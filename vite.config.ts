@@ -179,6 +179,12 @@ function resolveBuildVersion() {
   };
 }
 
+/** The database's address and public key, for the requests a page starts before the app is there. */
+function publicDatabase() {
+  const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } = loadEnv('production', __dirname, 'VITE_SUPABASE_');
+  return { url, key };
+}
+
 /**
  * Publishes the build identity two ways so a running tab can tell it has gone
  * stale: in index.html as `window.__BUILD_ID__`, and written to
@@ -494,11 +500,10 @@ function postLinkCodePlugin() {
           throw new Error('HomeFeed entered the initial welcome graph. Keep the cards behind the Home feed loader.');
         }
         const carried = new Set([...linked, ...layoutCode]);
-        const database = loadEnv('production', __dirname, 'VITE_SUPABASE_');
         const started = pages = await pageStartFiles(__dirname, (sources, alone) => {
           const code = sources.map(chunkOf);
           return code.every(chunk => chunk) ? closure(code, alone ? linked : carried) : null;
-        }, { url: database.VITE_SUPABASE_URL, key: database.VITE_SUPABASE_PUBLISHABLE_KEY });
+        }, publicDatabase());
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__SIDEBAR_CODE__"', () => JSON.stringify(sidebarCode))
@@ -981,7 +986,7 @@ export default defineConfig(({ mode, command }) => ({
   },
   plugins: [
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
-    firstPostsPlugin(__dirname),
+    firstPostsPlugin(__dirname, publicDatabase()),
     builtInWordsPlugin(__dirname),
     sharedTranslationPlugin(),
     iconImportsPlugin(),

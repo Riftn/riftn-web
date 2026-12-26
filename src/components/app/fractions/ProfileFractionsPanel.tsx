@@ -172,6 +172,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
           tokenId={selling.tokenId}
           chainId={selling.chainId}
           post={{ title: selling.title || undefined, imageUrl: selling.imageUrl || undefined, type: selling.postType || undefined }}
+          held={selling.balance}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
         />

@@ -5,6 +5,8 @@
  */
 import { buildAvatarUrl, buildCoverUrl, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { defaultBannerNumber } from '@/lib/default-banner';
+import { holdPagePosts } from '@/lib/page-posts';
+import type { FeedRow } from './first-post-card';
 import { readFirstPosts } from './first-posts-record';
 
 export interface FirstProfile {
@@ -18,6 +20,8 @@ export interface FirstProfile {
   defaultCover?: string;
   bio?: string;
   customs?: Record<string, unknown>;
+  /** They arranged their posts themselves. */
+  hasCustomOrder?: boolean;
 }
 
 interface FirstProfileState {
@@ -43,6 +47,8 @@ export type ProfileWindow = Window & {
 const MAX_AGE = 20_000;
 /** The file names of the default covers, with spaces between them: the build knows them last (first-posts-plugin.ts). */
 const DEFAULT_COVERS = '%DEFAULT_COVERS%';
+/** The address and public key of the database, with a space between them: filled in by the build as well. */
+const DATABASE = '%PUBLIC_DATABASE%';
 export const COVER_WIDTHS = [480, 736, 1100, 1500];
 export const COVER_SIZES = '(min-width: 1024px) 700px, 100vw';
 
@@ -99,7 +105,48 @@ function seedFrom(answer: unknown, hidden: string[]): FirstProfile | undefined {
     walletAddress: address,
     bio: user.bio || user.aboutMe,
     customs: user.customs,
+    hasCustomOrder: !!user.profileOrderAt,
   };
+}
+
+/**
+ * What a profile's page waits for before it shows (`holdForReveal` in
+ * ProfilePage), asked for while the app is still loading. Each address is
+ * spelled exactly as the page asks: only then does it find this answer.
+ * A member's requests carry their token, so theirs are left to the app.
+ * Returns the posts on the profile's first tab.
+ */
+export function askProfileDetails(seed: FirstProfile | undefined, viewer: string | null, database = DATABASE): Promise<FeedRow[]> | undefined {
+  const wallet = seed?.walletAddress;
+  if (!wallet || viewer || localStorage.getItem('dehub_token')) return;
+  const [base, key] = database.split(' ');
+  const api = 'https://api.dehub.io/api/';
+  for (const href of [
+    `${api}profile_counts/${wallet}`,
+    `${api}users/${wallet}/milestones`,
+    `${api}live-overlay/creator/${wallet}/pet`,
+    key && `${base}/rest/v1/pinned_communities?select=*%2Ccommunities%28*%29&wallet_address=eq.${wallet.toLowerCase()}&order=display_order.asc&apikey=${key}`,
+  ]) {
+    if (href) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href }));
+  }
+  const tab = seed.customs?.defaultProfileTab;
+  if ((tab && tab !== 'home') || /[?&](?:tab|playlist|id)=/.test(location.search)) return;
+  const url = `${api}feed?page=1&limit=10&minter=${wallet}&sortBy=${seed.hasCustomOrder ? 'custom' : 'createdAt'}&sortOrder=desc&status=all`;
+  const answer = fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) })
+    .then((response) => (response.ok ? response.json() : null)).catch(() => null);
+  holdPagePosts(url, answer);
+  return answer.then((posts) => posts?.result ?? []);
+}
+
+/** Where no profile is drawn early (computers): its cover is on its way before the app, and so is the rest. */
+export function warmProfile(w: ProfileWindow, viewer: string | null, known: (seed: FirstProfile | undefined) => void): void {
+  const first = askProfile(w, viewer);
+  const warm = (seed: FirstProfile | undefined) => {
+    if (seed?.coverUrl) image('bprof-cover', seed.coverUrl, cdnImageSrcSet(seed.coverUrl, COVER_WIDTHS));
+    known(seed);
+  };
+  if (first?.seed) warm(first.seed);
+  else void first?.answer.then((answer) => warm(seedFrom(answer, readFirstPosts(viewer)?.hidden || [])));
 }
 
 function image(className: string, src: string, srcset?: string): HTMLImageElement {

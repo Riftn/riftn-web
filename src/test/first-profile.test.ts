@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { defaultCover, firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { askProfileDetails, defaultCover, firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
 import { defaultCoverFiles } from '@/build/default-covers';
 import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
 import { DEFAULT_BANNER_COUNT } from '@/lib/default-banner';
+import { takePagePosts } from '@/lib/page-posts';
 
 const person = { address: '0xabc', username: 'sandy', displayName: 'Sandy', avatarImageUrl: 'statics/avatars/0xabc.jpg', coverImageUrl: 'statics/covers/0xabc.jpg' };
 const w = window as ProfileWindow;
@@ -108,4 +109,42 @@ it('takes the covers from the build in the order the app counts them', () => {
   expect(defaultCoverFiles(bundle)[0]).toBe('assets/default-banner-1-x.webp');
   expect(defaultCoverFiles(bundle).at(-1)).toBe(`assets/default-banner-${DEFAULT_BANNER_COUNT}-x.webp`);
   expect(() => defaultCoverFiles({})).toThrow('default cover 1');
+});
+
+describe('what the page needs next', () => {
+  const seed = { walletAddress: '0xAbC', hasCustomOrder: true };
+  const feed = 'https://api.dehub.io/api/feed?page=1&limit=10&minter=0xAbC&sortBy=custom&sortOrder=desc&status=all';
+  const asked = () => [...document.head.querySelectorAll<HTMLLinkElement>('link[rel=preload]')].map((link) => link.href);
+  beforeEach(() => {
+    document.head.innerHTML = '';
+    request = vi.fn(async () => ({ ok: true, json: async () => ({ result: [{ tokenId: 5 }] }) }));
+    vi.stubGlobal('fetch', request);
+  });
+
+  it('asks as the page does, and hands the posts to the feed', async () => {
+    expect(await askProfileDetails(seed, null, 'https://db.co key')).toEqual([{ tokenId: 5 }]);
+    expect(request.mock.calls.map(([url]) => url)).toEqual([feed]);
+    expect(asked()).toEqual([
+      'https://api.dehub.io/api/profile_counts/0xAbC',
+      'https://api.dehub.io/api/users/0xAbC/milestones',
+      'https://api.dehub.io/api/live-overlay/creator/0xAbC/pet',
+      'https://db.co/rest/v1/pinned_communities?select=*%2Ccommunities%28*%29&wallet_address=eq.0xabc&order=display_order.asc&apikey=key',
+    ]);
+    expect(await takePagePosts(feed)).toEqual({ result: [{ tokenId: 5 }] });
+  });
+
+  it('leaves the posts out when another tab opens first', () => {
+    askProfileDetails({ ...seed, customs: { defaultProfileTab: 'videos' } }, null, '');
+    history.replaceState(null, '', '/Sandy?ref=x&tab=music');
+    askProfileDetails(seed, null, '');
+    expect(request).not.toHaveBeenCalled();
+    expect(asked()).toHaveLength(6);
+  });
+
+  it('leaves a member to the app, whose requests carry their sign-in', () => {
+    askProfileDetails(seed, '0xme', '');
+    localStorage.setItem('dehub_token', 'x');
+    askProfileDetails(seed, null, '');
+    expect([...request.mock.calls, ...asked()]).toEqual([]);
+  });
 });

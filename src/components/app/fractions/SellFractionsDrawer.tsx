@@ -37,6 +37,8 @@ interface SellFractionsDrawerProps {
   tokenId: string;
   chainId?: number;
   post?: PostSnapshot;
+  /** How many the list it was opened from says you hold, so the sheet opens complete. */
+  held?: number;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onSuccess?: () => void;
@@ -46,6 +48,7 @@ export function SellFractionsDrawer({
   tokenId,
   chainId = 8453,
   post,
+  held: known,
   open,
   onOpenChange,
   onSuccess,
@@ -62,7 +65,7 @@ export function SellFractionsDrawer({
   // Gift straight to one person instead of listing a free claim for anyone.
   const [sendOpen, setSendOpen] = useState(false);
 
-  const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId);
+  const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId, undefined, known);
   const { data: listings = [] } = useFractionListings(tokenId);
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;

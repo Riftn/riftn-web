@@ -15,14 +15,14 @@ const MARKER = '<!-- first-posts -->';
  * A post link's code files are asked for right after it, so they can wait
  * their turn behind the post.
  */
-export function firstPostsPlugin(root: string) {
+export function firstPostsPlugin(root: string, database: { url?: string; key?: string } = {}) {
   return [{
     name: 'first-posts',
     transformIndexHtml: {
       order: 'pre' as const,
       async handler(html: string) {
         if (!html.includes(MARKER)) throw new Error('[first-posts] index.html lost its marker');
-        const code = await bundleFirstPosts(root);
+        const code = (await bundleFirstPosts(root)).replace('%PUBLIC_DATABASE%', database.url && database.key ? `${database.url} ${database.key}` : '');
         console.log(`[first-posts] ${(code.length / 1024).toFixed(1)} KB inlined`);
         return html.replace(MARKER, () => `<script data-first-posts-code>try{${code}}catch(e){}window.__postCode&&__postCode()</script>`);
       },

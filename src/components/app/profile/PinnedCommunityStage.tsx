@@ -24,15 +24,17 @@ export function featuredPinnedCommunity(pins: Array<{ communities?: Community | 
   return top?.banner_url ? top : null;
 }
 
+/** For the blurred copies: the blur throws away every detail, so a tiny picture looks the same and is there sooner. */
+const SOFT_WIDTH = 160;
+
 /** Sits behind the profile details; the parent must be positioned and isolated. */
 export function PinnedCommunityWash({ community }: { community: Community }) {
   if (!community.banner_url) return null;
   return (
     <div data-pinned-wash aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* A small image is plenty: the blur throws away every detail. */}
       <div
         className="absolute -inset-16 bg-cover bg-center"
-        style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }}
+        style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }}
       />
     </div>
   );
@@ -58,8 +60,8 @@ export function PinnedCommunityStrip({
       {/* The art turns sharp gradually: three blurred copies, each a little
           sharper and lower than the last, then the picture itself. */}
       <div data-pinned-dissolve aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10">
-        <div data-pinned-dissolve-layer="heavy"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }} /></div>
-        <div data-pinned-dissolve-layer="mid"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }} /></div>
+        <div data-pinned-dissolve-layer="heavy"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }} /></div>
+        <div data-pinned-dissolve-layer="mid"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }} /></div>
         <div data-pinned-dissolve-layer="soft"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 1100)})` }} /></div>
         <div data-pinned-dissolve-layer="sharp"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 1100)})` }} /></div>
         <div data-pinned-strip-shade />

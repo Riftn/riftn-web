@@ -9,6 +9,7 @@
 import { isReelVideo } from '@/lib/profile-reel';
 import { grownPage } from '@/lib/grown-page';
 import { noteSignInWall } from '@/lib/sign-in-wall';
+import { takePagePosts } from '@/lib/page-posts';
 import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { shouldRetryProfile } from '@/lib/profile-retry';
@@ -479,13 +480,14 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
     headers['Authorization'] = `Bearer ${token}`;
   }
   
-  const response = await fetch(url.toString(), { headers });
-  
-  if (!response.ok) {
-    throw new Error(`Feed API error: ${response.status}`);
+  // Asked for before the app was there (src/boot/first-profile.ts).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let json: any = token ? null : await takePagePosts(url.toString());
+  if (!json) {
+    const response = await fetch(url.toString(), { headers });
+    if (!response.ok) throw new Error(`Feed API error: ${response.status}`);
+    json = await response.json();
   }
-  
-  const json = await response.json();
   noteSignInWall(json);
   // Check the returned page before enrichment. isReposted is a viewer
   // action on an original post, distinct from a repost row.

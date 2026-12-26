@@ -1,6 +1,7 @@
 /**
- * The first posts of the Videos and Images tab, asked for before the app is
- * there (src/boot/page-start.ts) and taken over by the feed that shows them.
+ * The first posts of the Videos and Images tab and of a profile, asked for
+ * before the app is there (src/boot/page-start.ts, src/boot/first-profile.ts)
+ * and taken over by the feed that shows them.
  */
 type Posts = Promise<unknown>;
 type PostsWindow = Window & { __pagePosts?: { url: string; answer: Posts } };
