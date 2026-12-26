@@ -573,6 +573,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
   const quickReply = onReply ? () => onReply(message) : onSignIn;
   const actionRow = lineActions && canHold && !isEditing ? (
     <ChatLineActions
+      messageId={message.id}
       onReply={quickReply}
       onTip={onTip && !isMine ? () => onTip(message) : undefined}
       tips={message.tips}

@@ -61,7 +61,7 @@ import { emitTipMessageSent } from '@/lib/tip-events';
 import { toast } from 'sonner';
 import { noteSentGift, playSentGift, warmSentGiftStage } from '@/lib/live/sent-gifts';
 import { loadGiftEngine } from '@/lib/live/gift-engine';
-import { canFlyToPost, flyGiftToPost } from '@/lib/post-gift';
+import { canFlyToPost, chatLineGem, flyGiftToPost } from '@/lib/post-gift';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
@@ -148,8 +148,9 @@ function TipModalBody({
   const resolvedTokenId = tokenId || context;
   // A message goes with a tip on a post, not on a comment or a chat.
   const canMessage = !commentId && /^[1-9]\d*$/.test(String(resolvedTokenId ?? ''));
-  /** A tip on a post that is not on air: the same gifts, and the one sent flies into the post's diamond. */
-  const postGift = canMessage && !liveGift && !requestId && !chatMessageId;
+  /** A tip on a post that is not on air, or on a Public Chat line: the same gifts, and the one sent flies into the diamond there. */
+  const postGift = !liveGift && !requestId && (!!chatMessageId || canMessage);
+  const gemId = chatMessageId ? chatLineGem(chatMessageId) : String(resolvedTokenId ?? '');
   const gifts = liveGift || postGift;
   /** The gift is in the air: the post's count waits for it to land. */
   const flying = useRef(false);
@@ -213,13 +214,13 @@ function TipModalBody({
   const afterTipSent = () => {
     const sentNow = sending.current;
     const paid = lastTipAmount.current;
-    if (postGift && resolvedTokenId && sentNow && canFlyToPost(resolvedTokenId)) {
+    if (postGift && sentNow && canFlyToPost(gemId)) {
       flying.current = true;
       const key = tierFromAmount(directToken ? Math.round(sentNow.amount / DHB_PRELISTING_USD) : sentNow.amount).key;
-      flyGiftToPost(resolvedTokenId, key, () => {
+      flyGiftToPost(gemId, key, () => {
         flying.current = false;
         countTip(paid);
-        refreshPostTips(queryClient, resolvedTokenId);
+        if (resolvedTokenId) refreshPostTips(queryClient, resolvedTokenId);
       });
       finishTip();
       onOpenChange(false);
@@ -327,7 +328,7 @@ function TipModalBody({
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       // The server wrote the tip's record with the tip itself, so the post's
       // and comments' tip figures can be read back straight away.
-      if (postGift && canFlyToPost(String(resolvedTokenId))) flying.current = true;
+      if (postGift && canFlyToPost(gemId)) flying.current = true;
       afterTipConfirmed(res.receipt);
       if (liveGift) {
         playSentGift({
