@@ -196,7 +196,7 @@ import { DmCallMenu } from '@/components/app/chat/calls/DmCallMenu';
 import { useCallActions } from '@/contexts/CallContext';
 import { dismissKeyboard } from '@/hooks/use-keyboard-open';
 import { formatUnreadCount } from '@/lib/unread-count';
-import { isDmCallNotice, localizeDmCallPreview } from '@/lib/dm-call-notice';
+import { shouldShowCallCard, localizeDmCallPreview } from '@/lib/dm-call-notice';
 import { CallNoteCard } from './calls/CallNoteCard';
 import { VoiceStripPlayer } from '@/components/app/audio/VoiceStripPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
@@ -815,7 +815,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPaymentPending, message._id]);
   // The call notice branch lives below the hooks.
-  const isCallMessage = message.msgType === 'msg' && isDmCallNotice(message.content);
+  const isCallMessage = shouldShowCallCard(message);
 
   const avatarUrl = buildAvatarUrl(message.sender?.address || '', message.sender?.avatarImageUrl);
   const displayName = personName(message.sender, _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
@@ -1108,7 +1108,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   // Beside the words only when the bubble is nothing but words; the rest keeps its line under it.
   const ticksInline = !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
     && message.sendState !== 'failed' && message.tipAmount == null && !message.paymentStatus && !message.publicQuote && !message.whenOnline
-    && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isDmCallNotice(message.content);
+    && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isCallMessage;
   // Cozy layout: the other person's avatar and time belong to the run, so only
   // its last bubble carries them. Your own lines all show their time and ticks.
   const cozyShowMeta = !ticksInline && (!cozy || cozy.last || isOwnMessage);
