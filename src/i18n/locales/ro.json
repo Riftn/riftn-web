@@ -2819,7 +2819,6 @@
     "signUp": "Înscrie-te",
     "notFound": "Profilul nu a fost găsit",
     "unableToLoad": "Profilul nu poate fi încărcat. Te rugăm să încerci din nou mai târziu.",
-    "doesNotExist": "Acest utilizator nu există sau trebuie să vă conectați pentru a vă vizualiza profilul.",
     "makeOffer": "Fă o ofertă pentru {{handle}}",
     "enterOfferAmount": "Introdu suma în dolari pe care vrei să o oferi pentru acest nume de utilizator.",
     "submitOffer": "Trimite oferta",

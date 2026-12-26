@@ -2863,7 +2863,6 @@
     "signUp": "Zaregistrovať sa",
     "notFound": "Profil sa nenašiel",
     "unableToLoad": "Profil sa nepodarilo načítať. Skúste to neskôr.",
-    "doesNotExist": "Tento používateľ neexistuje, alebo sa musíte prihlásiť na zobrazenie svojho profilu.",
     "makeOffer": "Ponúknuť za {{handle}}",
     "enterOfferAmount": "Zadaj sumu v dolároch, ktorú chceš za toto používateľské meno ponúknuť.",
     "submitOffer": "Odoslať ponuku",

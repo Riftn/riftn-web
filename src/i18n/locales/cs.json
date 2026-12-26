@@ -2820,7 +2820,6 @@
     "signUp": "Registrace",
     "notFound": "Profil nenalezen",
     "unableToLoad": "Nelze načíst profil. Zkuste to později.",
-    "doesNotExist": "Tento uživatel neexistuje nebo je vyžadováno přihlášení.",
     "makeOffer": "Nabídnout {{handle}}",
     "enterOfferAmount": "Zadej částku v dolarech, kterou chceš za toto uživatelské jméno nabídnout.",
     "submitOffer": "Odeslat nabídku",

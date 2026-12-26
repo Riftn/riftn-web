@@ -2800,7 +2800,6 @@
     "signUp": "Registreeru",
     "notFound": "Profiili ei leitud",
     "unableToLoad": "Profiili laadimine ebaõnnestus. Palun proovi hiljem.",
-    "doesNotExist": "See kasutaja ei eksisteeri või pead sisse logima, et näha oma profiili.",
     "makeOffer": "Tee pakkumine {{handle}} jaoks",
     "enterOfferAmount": "Sisesta summa dollarites, mida soovid selle kasutajanime eest pakkuda.",
     "submitOffer": "Esita pakkumine",

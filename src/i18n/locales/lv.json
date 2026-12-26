@@ -2795,7 +2795,6 @@
     "signUp": "Reģistrēties",
     "notFound": "Profils nav atrasts",
     "unableToLoad": "Profila ielāde neizdevās. Lūdzu, mēģiniet vēlāk.",
-    "doesNotExist": "Šis lietotājs neeksistē vai jums jāpiesakās, lai redzētu savu profilu.",
     "makeOffer": "Izteikt piedāvājumu par {{handle}}",
     "enterOfferAmount": "Ievadi summu dolāros, ko vēlies piedāvāt par šo lietotājvārdu.",
     "submitOffer": "Iesniegt piedāvājumu",

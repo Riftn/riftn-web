@@ -2800,7 +2800,6 @@
     "signUp": "Registracija",
     "notFound": "Profil nije pronađen",
     "unableToLoad": "Profil se ne može učitati. Pokušajte ponovo kasnije.",
-    "doesNotExist": "Ovaj korisnik ne postoji ili se morate prijaviti za pregled profila.",
     "makeOffer": "Ponudi za {{handle}}",
     "enterOfferAmount": "Unesi iznos u dolarima koji želiš ponuditi za ovo korisničko ime.",
     "submitOffer": "Pošalji ponudu",

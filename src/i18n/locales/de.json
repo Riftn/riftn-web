@@ -2841,7 +2841,6 @@
     "signUp": "Registrieren",
     "notFound": "Profil nicht gefunden",
     "unableToLoad": "Profil konnte nicht geladen werden. Versuche es später.",
-    "doesNotExist": "Dieser Benutzer existiert nicht oder du musst dich anmelden.",
     "makeOffer": "Angebot für {{handle}} machen",
     "enterOfferAmount": "Gib den Dollarbetrag ein, den du für diesen Benutzernamen bieten willst.",
     "submitOffer": "Angebot einreichen",

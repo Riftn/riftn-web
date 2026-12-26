@@ -2704,7 +2704,6 @@
     "signUp": "注册",
     "notFound": "个人页不存在",
     "unableToLoad": "无法加载个人页。晚点再试。",
-    "doesNotExist": "此用户不存在或你需要登录来查看你其个人页。",
     "makeOffer": "为 {{handle}} 出价",
     "enterOfferAmount": "输入你想为这个用户名出的价钱（美元）。",
     "submitOffer": "提交出价",

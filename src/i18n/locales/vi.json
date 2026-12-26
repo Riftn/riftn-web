@@ -2849,7 +2849,6 @@
     "signUp": "Đăng ký",
     "notFound": "Trang thông tin không tìm thấy",
     "unableToLoad": "Không thể tải trang thông tin. Vui lòng thử lại sau.",
-    "doesNotExist": "Người dùng này không tồn tại hoặc bạn cần đăng nhập để xem trang thông tin của mình.",
     "makeOffer": "Đề nghị giá cho {{handle}}",
     "enterOfferAmount": "Nhập số tiền bằng đô la Mỹ bạn muốn đề nghị cho tên người dùng này.",
     "submitOffer": "Gửi đề nghị",

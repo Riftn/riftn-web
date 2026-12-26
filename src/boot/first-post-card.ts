@@ -47,6 +47,8 @@ export interface FirstPostCard {
   };
   /** The top card of a comic: its strip of foil, and what stands above and under the page. */
   comic?: { foil: string; face: string; name: string; pages: number; caption: string };
+  /** The player of a song: its name and whose it is stand in it, over the stage. */
+  song?: { by: string; cover?: string };
   /** Someone passed it on: Home says who in a line above the card (FeedRepostedLine). */
   reposted: boolean;
   title: string;
@@ -87,7 +89,8 @@ export type FirstLinks = Record<string, Partial<LinkCard>>;
 export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {}): FirstPostCard | null {
   // The first videos were posted before posts had a kind: their file is what marks them (isReelVideo).
   const type = row.postType || (row.videoUrl || row.videoExt ? 'video' : undefined);
-  const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' ? 'video' : null;
+  const song = type === 'audio' || type === 'feed-audio';
+  const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' || song ? 'video' : null;
   if (!kind || !row.tokenId || !row.minter) return null;
   const path = extractAvatarPath(row);
   const card: FirstPostCard = {
@@ -103,7 +106,8 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   };
   if (!card.name || !isPlain(row)) return card;
 
-  if (type === 'video') {
+  if (song) card.song = { by: card.name, cover: buildImageUrl(row.tokenId, row.imageUrl) || undefined };
+  else if (type === 'video') {
     const poster = buildImageUrl(row.tokenId, row.imageUrl);
     const { storedAspect } = storedPostAspect(row);
     if (poster && storedAspect) {

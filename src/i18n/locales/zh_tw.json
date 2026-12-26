@@ -2824,7 +2824,6 @@
     "signUp": "註冊",
     "notFound": "未找到個人資料",
     "unableToLoad": "無法載入。請稍後重試。",
-    "doesNotExist": "此使用者不存在或您需要登入。",
     "makeOffer": "為{{handle}}出價",
     "enterOfferAmount": "輸入你想為這個使用者名稱出的美元金額。",
     "submitOffer": "提交出價",

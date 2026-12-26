@@ -99,7 +99,7 @@ describe('what a drawn card leaves to the app', () => {
   });
 
   it('a post type it does not know', () => {
-    expect(firstPostCard(row({ postType: 'feed-audio' }))).toBeNull();
+    expect(firstPostCard(row({ postType: 'something-new' }))).toBeNull();
   });
 });
 
@@ -168,7 +168,7 @@ describe('which posts are drawn', () => {
   });
 
   it('stops at a post it cannot draw, so nothing moves when the app takes over', () => {
-    expect(firstPostCards([row({ postType: 'feed-audio' }), row({})], [], null, 2)).toEqual([]);
+    expect(firstPostCards([row({ postType: 'something-new' }), row({})], [], null, 2)).toEqual([]);
   });
 
   it.each([
@@ -240,6 +240,29 @@ describe('the page', () => {
     expect(document.querySelector('.bfirst-body')!.textContent).toBe('Hello <b>you</b>');
     (document.querySelector('[data-first-post]') as HTMLElement).click();
     expect(w.__firstPostTap__.id).toBe(String(rows[0].tokenId));
+  });
+
+  it('draws the player of a song with its name in it, and nothing under it', async () => {
+    page();
+    const song = row({ postType: 'feed-audio', name: 'A Message', description: 'Slow and wide', audioUrl: 'feed-audio/1-audio.mp3' });
+    start([song, row({})]);
+    await vi.waitFor(() => expect(drawn()).toEqual([String(song.tokenId)]));
+    expect(document.querySelector('.bfirst-song-name')!.textContent).toContain('A Message');
+    expect(document.querySelector('.bfirst-stage')).not.toBeNull();
+    expect(document.querySelector('.bfirst-body')!.textContent).toBe('Slow and wide');
+  });
+
+  it('lets the code through at once when the newest post is of a kind it does not know', async () => {
+    page();
+    const w = start([row({ postType: 'something-new' }), row({})]);
+    const styles = vi.fn();
+    void w.__firstCards.then(styles);
+    const files = document.createDocumentFragment();
+    for (let i = 0; i < 12; i++) files.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/assets/f${i}.js` }));
+    w.__queueCode?.(files);
+    await vi.waitFor(() => expect(document.head.querySelectorAll('link')).toHaveLength(12), { timeout: 900 });
+    await vi.waitFor(() => expect(styles).toHaveBeenCalled(), { timeout: 900 });
+    expect(drawn()).toEqual([]);
   });
 
   it('puts the boost on top that came along with the page', async () => {

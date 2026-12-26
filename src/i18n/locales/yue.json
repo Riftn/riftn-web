@@ -2821,7 +2821,6 @@
     "signUp": "註冊",
     "notFound": "搵唔到個人檔案",
     "unableToLoad": "無法載入個人檔案。請遲啲再試。",
-    "doesNotExist": "呢個用戶唔存在，或者你需要登入先可以睇個人檔案。",
     "makeOffer": "向 {{handle}} 出價",
     "enterOfferAmount": "輸入你想為呢個用戶名出嘅美金金額。",
     "submitOffer": "提交報價",

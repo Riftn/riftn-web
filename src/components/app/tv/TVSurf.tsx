@@ -471,13 +471,15 @@ export function TVSurf() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 px-3 pt-3">
+        <div data-tv-below className="px-3 pt-3">
+        <div data-scene-pane>
+        <div className="flex items-center gap-3">
           {name}
           {starButton}
           {channel && shareButton}
         </div>
 
-        <div ref={stripRef} className="relative mt-3 flex min-h-[68px] gap-2 overflow-x-auto px-3 scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
+        <div ref={stripRef} className="relative -mx-3 mt-3 flex min-h-[68px] gap-2 overflow-x-auto px-3 scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
           {stripWindow.map(({ ch, at }) => (
             <button
               key={ch.id}
@@ -496,9 +498,9 @@ export function TVSurf() {
             </button>
           ))}
         </div>
+        </div>
 
-        <div className="px-3 pt-4">
-          {channel && <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" />}
+        {channel && <div data-scene-pane className="mt-4"><TVChat channelId={channel.id} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" /></div>}
         </div>
       </div>
     );
@@ -563,7 +565,7 @@ export function TVSurf() {
           ); })}
           </div>
         </nav>
-        {channel && <div data-scene-pane className="rounded-2xl border border-white/10 p-3"><TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh] lg:h-[calc(64dvh-17.25rem-var(--im-height,0px))] min-h-[100px]" className="border-0 bg-transparent p-0" /></div>}
+        {channel && <div data-scene-pane className="rounded-2xl border border-white/10 p-3"><TVChat channelId={channel.id} enabled={onScreen} listClassName="h-[30dvh] lg:h-[calc(64dvh-17.25rem-var(--im-height,0px))] min-h-[100px]" className="border-0 bg-transparent p-0" /></div>}
       </div>
       </div>
     </div>

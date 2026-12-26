@@ -34,7 +34,7 @@ function loadPicture() {
   void import('@/assets/winter/portrait-frost.json').then(({ default: art }) => {
     const style = document.createElement('style');
     style.dataset.cardFrostArt = '';
-    style.textContent = `[data-card-frost] > i::before { background-image: url("${art.uri}"); }`;
+    style.textContent = `[data-card-frost] > i::before { border-image-source: url("${art.uri}"); }`;
     document.head.appendChild(style);
     picture = 'ready';
     update();

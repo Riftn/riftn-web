@@ -2800,7 +2800,6 @@
     "signUp": "Registrer deg",
     "notFound": "Profil ikke funnet",
     "unableToLoad": "Kunne ikke laste profilen. Prøv igjen senere.",
-    "doesNotExist": "Denne brukeren finnes ikke, eller du må logge inn for å se profilen din.",
     "makeOffer": "Gi tilbud på {{handle}}",
     "enterOfferAmount": "Skriv inn beløpet i dollar du vil by for dette brukernavnet.",
     "submitOffer": "Send tilbud",

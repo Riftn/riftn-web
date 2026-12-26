@@ -449,7 +449,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     </div>
   );
   const browseTop = floor ? (
-    <p data-nft-floor className="text-xs text-white/40">
+    <p data-nft-floor data-on-scene className="text-xs text-white/40">
       {t('fractions.listingsFloor', { count: shownListings.length })}{' '}
       <span className="text-white/70"><TokenAmount amount={formatPrice(floor.amount, floor.decimals)} currency={floor.symbol} /></span>
     </p>

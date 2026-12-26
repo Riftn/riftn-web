@@ -2705,7 +2705,6 @@
     "signUp": "注册",
     "notFound": "找不着资料",
     "unableToLoad": "加载资料失败。请稍后再试。",
-    "doesNotExist": "此用户不存在或你需要登录来看你的资料。",
     "makeOffer": "对 {{handle}} 出价",
     "enterOfferAmount": "填上你想给这个用户名出嘞美元数目。",
     "submitOffer": "提交出价",

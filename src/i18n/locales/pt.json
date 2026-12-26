@@ -2842,7 +2842,6 @@
     "signUp": "Cadastrar",
     "notFound": "Perfil não encontrado",
     "unableToLoad": "Não foi possível carregar. Tente novamente.",
-    "doesNotExist": "Este usuário não existe ou você precisa fazer login.",
     "makeOffer": "Fazer oferta por {{handle}}",
     "enterOfferAmount": "Introduz o valor em dólares que queres oferecer por este nome de utilizador.",
     "submitOffer": "Enviar oferta",

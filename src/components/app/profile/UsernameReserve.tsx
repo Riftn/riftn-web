@@ -114,13 +114,13 @@ export function UsernameReserve({ username, onTaken, preview }: Props) {
   }[state];
 
   return (
-    <div className="flex w-full max-w-[400px] flex-col items-center text-center" data-username-reserve={state}>
+    <div className="flex w-full max-w-[400px] flex-col items-center text-center" data-username-reserve={state} data-scene-pane="roomy">
       <ThemedIcon icon={state === 'held' ? 'lock' : 'usernames'} alt="" className="h-[76px] w-[76px] object-contain" />
       <div className="mt-3.5 text-xs font-semibold text-zinc-400">{eyebrow}</div>
       <h1
         className="mb-2.5 mt-3.5 max-w-full break-all font-extrabold leading-none tracking-[-0.035em] text-white"
         // Long names shrink to one line instead of wrapping a lone letter.
-        style={{ fontSize: `min(64px, calc(min(100vw - 32px, 400px) / ${((name.length + 1) * 0.62).toFixed(2)}))` }}
+        style={{ fontSize: `min(64px, calc(min(100vw - 64px, 368px) / ${((name.length + 1) * 0.62).toFixed(2)}))` }}
         data-reserve-name
       >
         @{name}
@@ -133,10 +133,10 @@ export function UsernameReserve({ username, onTaken, preview }: Props) {
       ) : null}
 
       <p className="mb-6 max-w-[340px] text-sm leading-relaxed text-zinc-400 [text-wrap:balance]">
-        {state === 'avail' && t('profile.reserve.availableBody', { defaultValue: 'riftn.com/{{name}} is free right now. Reserve it and we hold it for one minute while you sign up.', name })}
+        {state === 'avail' && t('profile.reserve.availableBody', { defaultValue: 'We hold riftn.com/{{name}} for one minute while you sign up.', name })}
         {state === 'held' && t('profile.reserve.heldBody', { defaultValue: 'Nobody else can take @{{name}} until the timer runs out. Finish sign up to keep it.', name })}
-        {state === 'ended' && t('profile.reserve.endedBody', { defaultValue: 'Your minute ran out, so @{{name}} is open to everyone again. It is still free.', name })}
-        {state === 'busy' && t('profile.reserve.busyBody', { defaultValue: 'Someone is signing up as @{{name}} right now. If they do not finish, it frees up when the timer ends.', name })}
+        {state === 'ended' && t('profile.reserve.endedBody', { defaultValue: '@{{name}} is still free.', name })}
+        {state === 'busy' && t('profile.reserve.busyBody', { defaultValue: 'If they do not finish, @{{name}} is free when the timer ends.', name })}
       </p>
 
       {state === 'held' ? (
