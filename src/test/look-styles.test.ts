@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { canApply, stylesForLook } from '../build/look-styles';
+import { parse } from 'postcss';
+import { canApply, stylesForLook, wrapColourfulRules } from '../build/look-styles';
 import { syncThemeGatedStyles } from '@/lib/theme-gated-styles';
 
 const winter = { 'data-theme': 'winter', 'data-system-tone': 'dark' };
@@ -9,6 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.systemTone;
+  delete document.documentElement.dataset.colourful;
 });
 
 it.each([
@@ -61,4 +63,37 @@ it('leaves a ready made sheet alone until the look changes, then switches it lik
   html.dataset.theme = 'winter';
   syncThemeGatedStyles();
   expect(now()).toEqual(['not all', '(min-width:0)']);
+});
+
+it("keeps System's dark rules, which also ask about Colourful, out of every other theme", () => {
+  const dark = 'html[data-theme=system]:not(:is([data-system-tone=light],[data-colourful])):not(#_)';
+  const root = parse(`.a{top:0}${dark} .a{top:1px}${dark} .b{top:1px}html[data-colourful] .a{top:2px}@media (min-width:640px){${dark} .a,.c{top:3px}${dark} .a{top:3px}}html[data-colourful][data-feed-sep] .a{top:4px}`);
+  expect(wrapColourfulRules(root)).toBe(4);
+  const css = root.toString();
+  expect(css).toBe(`.a{top:0}@media (min-width:0){${dark} .a{top:1px}${dark} .b{top:1px}}@media (min-width:0){html[data-colourful] .a{top:2px}}@media (min-width:640px){${dark} .a,.c{top:3px}@media (min-width:0){${dark} .a{top:3px}}}html[data-colourful][data-feed-sep] .a{top:4px}`);
+  expect(stylesForLook(css, winter)).toContain(`@media not all{${dark} .a{top:1px}`);
+  // System's own sheet serves Colourful too.
+  expect(stylesForLook(css, { 'data-theme': 'system', 'data-system-tone': 'dark' })).toBe(css);
+});
+
+it('switches rules that ask about Colourful when it comes and goes', () => {
+  class Media {
+    media = { mediaText: '(min-width:0)' };
+    cssRules: { selectorText: string }[];
+    constructor(selectorText: string) { this.cssRules = [{ selectorText }]; }
+  }
+  vi.stubGlobal('CSSMediaRule', Media);
+  const dark = new Media('html[data-theme="system"]:not([data-system-tone="light"]):not([data-colourful]):not(#_) .a');
+  const colour = new Media('html[data-colourful] .a');
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([{ ownerNode: null, cssRules: [dark, colour] }] as unknown as StyleSheetList);
+  const html = document.documentElement;
+  const now = () => { syncThemeGatedStyles(); return [dark, colour].map(rule => rule.media.mediaText !== 'not all'); };
+  html.dataset.theme = 'system';
+  html.dataset.systemTone = 'dark';
+  expect(now()).toEqual([true, false]);
+  html.dataset.colourful = '';
+  expect(now()).toEqual([false, true]);
+  delete html.dataset.colourful;
+  html.dataset.theme = 'winter';
+  expect(now()).toEqual([false, false]);
 });

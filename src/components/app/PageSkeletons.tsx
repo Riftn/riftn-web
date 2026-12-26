@@ -304,7 +304,9 @@ export interface ProfileSkeletonSeed {
 
 export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
   // A profile link: index.html already shows who it is.
-  const seed = given ?? firstProfileSeed();
+  const drawn = firstProfileSeed();
+  const seed = given ?? drawn;
+  const cover = seed?.coverUrl || drawn?.defaultCover;
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
   const { theme, themeChoice } = useAppTheme();
   if (theme === 'scroller' || theme === 'immersive') {
@@ -326,15 +328,15 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
     );
   }
   return (
-    <div className="p-2 max-sm:pt-px sm:p-3 lg:pt-2 space-y-2 sm:space-y-3">
-      {/* Profile Card Bento. Seated like the real header (top edge on phones,
-          12px down on tablets, 8px on desktop, inside its 1px border), so the photo lands
+    <div className={cn('p-2 sm:p-3 space-y-2 sm:space-y-3', theme === 'system' ? 'max-sm:pt-px lg:pt-2' : 'max-sm:pt-[9px]')}>
+      {/* Profile Card Bento. Seated like the real header (8px down on phones, at the very top in System,
+          12px down on wider screens, 8px in System on desktop, inside its 1px border), so the photo lands
           in exactly the spot the placeholder held instead of 4-8px higher. */}
       <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
-        {seed?.coverUrl ? (
+        {cover ? (
           <img
-            src={seed.coverUrl}
-            srcSet={cdnImageSrcSet(seed.coverUrl, COVER_WIDTHS)}
+            src={cover}
+            srcSet={cdnImageSrcSet(seed?.coverUrl, COVER_WIDTHS)}
             sizes={COVER_SIZES}
             fetchPriority="high"
             alt=""
@@ -344,8 +346,8 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
         ) : (
           <Skeleton className={`aspect-[3/1] w-full ${SK}`} />
         )}
-        <div className="px-4 sm:px-6 pb-4">
-          <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-4">
+        <div className="px-4 sm:px-6 pb-[19px] sm:pb-[17px]">
+          <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-1.5">
             {seed?.avatarUrl ? (
               <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-avatar border-2 border-zinc-900 object-cover bg-zinc-800" decoding="async" />
             ) : seed?.name ? (
@@ -358,30 +360,31 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
             <Skeleton className={`-mr-1 h-9 w-24 rounded-xl ${SK}`} />
           </div>
           {seed?.name || handle ? (
-            <div data-profile-seed-name className="min-w-0 space-y-1 py-1">
+            <div data-profile-seed-name className="min-w-0 space-y-0.5 py-1">
               {seed?.name && <div className="text-2xl font-bold text-white truncate">{seed.name}</div>}
               {handle && <div className="text-zinc-400 truncate leading-6">{handle}</div>}
             </div>
           ) : (
             // As high as the name and handle lines above, so the rows below
             // stay put when the name arrives.
-            <div className="py-2 space-y-3">
+            <div className="py-[9px] space-y-3">
               <Skeleton className={`h-5 w-40 ${SK}`} />
               <Skeleton className={`h-4 w-28 ${SK}`} />
             </div>
           )}
           {seed?.bio?.trim() ? (
-            <p data-profile-seed-bio dir="auto" className="mt-3 text-white/90 text-base leading-6 whitespace-pre-wrap break-words">{seed.bio.trim()}</p>
+            <p data-profile-seed-bio dir="auto" className="mt-2.5 text-white/90 text-base leading-6 whitespace-pre-wrap break-words">{seed.bio.trim()}</p>
           ) : (
-            <div className="mt-3 space-y-1.5">
+            <div className="mt-2.5 space-y-1.5">
               <Skeleton className={`h-4 w-full ${SK}`} />
               <Skeleton className={`h-4 w-3/4 ${SK}`} />
             </div>
           )}
-          <div className="flex gap-4 mt-3">
+          <div className="flex gap-4 mt-4">
             <Skeleton className={`h-4 w-24 ${SK}`} />
             <Skeleton className={`h-4 w-24 ${SK}`} />
           </div>
+          <Skeleton className={`h-4 w-32 mt-3.5 ${SK}`} />
         </div>
       </div>
 

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
+import { defaultCover, firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
+import { defaultCoverFiles } from '@/build/default-covers';
+import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
+import { DEFAULT_BANNER_COUNT } from '@/lib/default-banner';
 
 const person = { address: '0xabc', username: 'sandy', displayName: 'Sandy', avatarImageUrl: 'statics/avatars/0xabc.jpg', coverImageUrl: 'statics/covers/0xabc.jpg' };
 const w = window as ProfileWindow;
@@ -71,4 +74,38 @@ it('asks nothing while the sign-in has to be renewed first', () => {
   const drawn = open();
   expect(request).not.toHaveBeenCalled();
   expect(drawn).toHaveBeenCalled();
+});
+
+it('draws a member what everybody sees, while the sign-in is renewed', async () => {
+  localStorage.setItem('dehub_token', 'x');
+  localStorage.setItem('dehub_token_expires_at', String(Date.now() - 1));
+  w.__firstAnswer = (path, drawing) => (drawing && path === 'account_info/Sandy' ? Promise.resolve({ result: person }) : null);
+  open(undefined, '0xme');
+  await settle();
+  expect(name()).toBe('Sandy');
+  expect(request).not.toHaveBeenCalled();
+  // The app asks for its own answer: this one says nothing about the member.
+  expect(await takeFirstProfile('Sandy', '0xme', true)).toBeNull();
+  localStorage.setItem('dehub.firstPosts', JSON.stringify({ at: Date.now(), viewer: '0xme', hidden: [person.address], rows: [] }));
+  open(undefined, '0xme');
+  await settle();
+  expect(name()).toBe('');
+  w.__firstAnswer = undefined;
+});
+
+it('gives a person without a cover the one the app has for them', async () => {
+  const files = Array.from({ length: DEFAULT_BANNER_COUNT }, (_, i) => `assets/default-banner-${i + 1}.webp`);
+  const wallets = Array.from({ length: 40 }, (_, i) => '0xAb' + i);
+  for (const wallet of wallets) expect(getDefaultBanner(wallet)).toContain(defaultCover(wallet, files.join(' '))!.replace('/assets/', '/banners/'));
+  expect(new Set(wallets.map(wallet => defaultCover(wallet, files.join(' ')))).size).toBeGreaterThan(5);
+  // Without the build's file names, as in development, the place stays grey.
+  expect(defaultCover('0xabc')).toBeUndefined();
+});
+
+it('takes the covers from the build in the order the app counts them', () => {
+  const bundle = Object.fromEntries(Array.from({ length: DEFAULT_BANNER_COUNT }, (_, i) => i + 1).reverse()
+    .map(n => [`assets/default-banner-${n}-x.webp`, { fileName: `assets/default-banner-${n}-x.webp`, originalFileNames: [`src/assets/banners/default-banner-${n}.webp`] }]));
+  expect(defaultCoverFiles(bundle)[0]).toBe('assets/default-banner-1-x.webp');
+  expect(defaultCoverFiles(bundle).at(-1)).toBe(`assets/default-banner-${DEFAULT_BANNER_COUNT}-x.webp`);
+  expect(() => defaultCoverFiles({})).toThrow('default cover 1');
 });

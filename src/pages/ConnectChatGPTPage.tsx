@@ -12,12 +12,12 @@ const OG_IMAGE = 'https://riftn.com/og/connect-chatgpt.jpg';
 export default function ConnectChatGPTPage() {
   const { t } = useTranslation();
   const [query] = useSearchParams();
-  const requestId = query.get('authorization');
+  const asked = query.get('authorization') || query.get('payment');
 
   return (
     <div data-glass-page data-theme-page-surface className="relative z-[1] min-h-screen bg-black text-white">
       <SEOHead
-        title={t('accountConnect.chatgptTitle', { defaultValue: 'Riftn for ChatGPT' })}
+        title={asked ? t('accountConnect.approvalTitle', { defaultValue: 'Approve account access' }) : t('accountConnect.chatgptTitle', { defaultValue: 'Riftn for ChatGPT' })}
         description={t('accountConnect.chatgptDescription', { defaultValue: 'Connect your Riftn account to ChatGPT to browse posts, manage your profile and use Creator Studio.' })}
         url={PAGE_URL}
         image={OG_IMAGE}
@@ -25,8 +25,8 @@ export default function ConnectChatGPTPage() {
       />
 
       <main className="mx-auto max-w-3xl px-4 py-8 md:py-14">
-        {requestId ? (
-          <AccountConnection key={requestId} />
+        {asked ? (
+          <AccountConnection key={asked} />
         ) : (
           <>
             <Link to="/app" data-on-scene="" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">

@@ -18,9 +18,11 @@ import { compactPreview, getLinkPreviewFavicon, type LinkCard } from '@/lib/link
 import { cdnImageSource } from '@/lib/media-url';
 import { outsideImage } from '@/lib/outside-image';
 import { squeezeBlankLines } from '@/lib/post-caption';
-import { readFirstPosts } from './first-posts-record';
+import { hasFreshRows, readFirstPosts } from './first-posts-record';
 import { askProfile, startProfile } from './first-profile';
 
+/** The request index.html makes for Home's first posts. */
+const FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
 /** How long the last visit's posts wait for the new ones, so a quick answer is drawn once. */
 const FRESH_WAIT_MS = 600;
 /** Phones show at most this many cards on the first screen. */
@@ -46,9 +48,9 @@ const STYLES_LIMIT_MS = 1500;
 interface BootWindow extends Window {
   __DEHUB_FEED__?: Promise<{ result?: FeedRow[]; signInRequired?: boolean } | null> | null;
   __DEHUB_FEED_VIEWER__?: string | null;
-  /** What the edge sent along with the page, for a signed-out visitor (firstAnswers in CLOUDFLARE_WORKER_SEO.js). */
+  /** What the edge sent along with the page, as everybody gets it (firstAnswers in CLOUDFLARE_WORKER_SEO.js). Members only get it with `drawing`. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  __firstAnswer?: (path: string) => Promise<any> | null;
+  __firstAnswer?: (path: string, drawing?: boolean) => Promise<any> | null;
   /** How long the edge itself waited for that, in ms. */
   __firstAnswerWait?: number;
   /** The running boosts, asked for together with the feed (index.html). */
@@ -66,6 +68,8 @@ interface BootWindow extends Window {
   __firstLinks?: FirstLinks;
   /** The post a post link is about (index.html, src/lib/post-prefetch.ts). */
   __postPrefetch?: { p: Promise<unknown> };
+  /** The same post as the edge sent it along, for a member. */
+  __postSent?: Promise<unknown> | null;
   /** The post someone tapped before the app was there to open it. */
   __firstPostTap__?: { id: string; at: number };
   /** The drawn cards, which the app keeps up until the real ones are ready (FirstPostBones). */
@@ -99,7 +103,8 @@ function picture(src: string, high: boolean, srcset?: string, waits = false): HT
   if (high) img.setAttribute('fetchpriority', 'high');
   // A post minutes old may not have its smaller copies yet.
   img.onerror = () => {
-    img.onerror = null;
+    // Not there at all: a live throws its older frames away.
+    img.onerror = () => img.remove();
     img.removeAttribute('srcset');
     img.src = cdnImageSource(src);
   };
@@ -238,6 +243,22 @@ function leadPhoto(card: Element): HTMLImageElement | undefined {
   return photo && photo.getBoundingClientRect().top < innerHeight ? photo : undefined;
 }
 
+const runningBoost = (slots: BootBoost['slots']) => slots.find(boost => !(Date.parse(boost.endsAt) <= Date.now()));
+
+/**
+ * Home as everybody gets it, which the edge sent along with the page. A
+ * member's own answer takes a trip of its own, and after a day away their
+ * sign-in has to be renewed before the app can even ask. The newest posts are
+ * the same for all.
+ */
+async function sentHome(w: BootWindow): Promise<{ rows: FeedRow[]; boosted: FeedRow | null } | null> {
+  const [feed, boosts] = await Promise.all([w.__firstAnswer?.(FEED_PATH, true), w.__firstAnswer?.('superpowers/slots', true)]);
+  if (!feed?.result?.length || !Array.isArray(boosts?.result)) return null;
+  const top = runningBoost(boosts.result);
+  const answer = top && await w.__firstAnswer?.('nft_info/' + top.tokenId, true);
+  return top && !answer ? null : { rows: feed.result, boosted: answer ? answer.result || answer : null };
+}
+
 /** The boosted post goes on top of the feed, so its answer belongs to the first posts too. */
 function askBoost(w: BootWindow, viewer: string | null): Promise<BootBoost | null> {
   const token = viewer && localStorage.getItem('dehub_token');
@@ -245,7 +266,7 @@ function askBoost(w: BootWindow, viewer: string | null): Promise<BootBoost | nul
     headers: { Accept: 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
   }).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
   return (w.__DEHUB_SLOTS__ ?? get('superpowers/slots')).then(async ({ result: slots }: { result: BootBoost['slots'] }) => {
-    const top = slots.find(boost => !(Date.parse(boost.endsAt) <= Date.now()));
+    const top = runningBoost(slots);
     if (!top) return { slots, post: null };
     const path = 'nft_info/' + top.tokenId;
     const answer = (await w.__firstAnswer?.(path)) || await get(path);
@@ -369,17 +390,24 @@ function drawn(w: BootWindow, cards: Element[], queue: CodeQueue): void {
 /** A post link: the post itself, with all of its words, where the page will show it. */
 function startPost(w: BootWindow, viewer: string | null): void {
   const slot = document.querySelector('#root .bskel-post-loader');
-  if (!slot || !w.__postPrefetch) return;
+  const answers = [w.__postSent, w.__postPrefetch?.p].filter(Boolean) as Promise<unknown>[];
+  if (!slot || !answers.length) return;
   const queue = queueCode(w);
   const stylesNext = holdStyles(w);
-  w.__postPrefetch.p.then(answer => {
+  const draw = (answer: unknown) => {
     const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
     const hidden = readFirstPosts(viewer)?.hidden || [];
     const card = row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
       && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true, w.__firstLinks) : null;
-    if (!card || !slot.isConnected) return queue.release();
+    if (!card || !slot.isConnected) return;
     drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
-  }).catch(queue.release).finally(stylesNext);
+    stylesNext();
+  };
+  // Whichever comes first. The rest waits for a card no longer than for both.
+  Promise.allSettled(answers.map(answer => answer.then(draw))).then(() => {
+    if (slot.isConnected) queue.release();
+    stylesNext();
+  });
 }
 
 export function startFirstPosts(w: BootWindow = window as BootWindow): void {
@@ -414,11 +442,12 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   if (tab && tab !== 'home' && tab !== '"home"') return;
   if (/"home":"(?:list|grid)"/.test(store.getItem('feed-view-mode') || '')) return;
 
-  const saved = readFirstPosts(viewer);
-  const hidden: string[] = JSON.parse(store.getItem('dehub-deleted-posts') || '[]').concat(saved?.hidden || []);
-  // Without a saved copy, only a signed-out visitor on the normal feed is sure
-  // to see exactly these posts.
-  const usual = saved || (!viewer && !store.getItem('dehub:feedToggles') && !sessionStorage.getItem('feed-filter-states'));
+  const known = readFirstPosts(viewer);
+  const saved = known && hasFreshRows(known) ? known : null;
+  const hidden: string[] = JSON.parse(store.getItem('dehub-deleted-posts') || '[]').concat(known?.hidden || []);
+  // Without a record, only a signed-out visitor on the normal feed is sure to
+  // see exactly these posts.
+  const usual = known || (!viewer && !store.getItem('dehub:feedToggles') && !sessionStorage.getItem('feed-filter-states'));
 
   let shown = '';
   const draw = (cards: FirstPostCard[]) => {
@@ -454,19 +483,27 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     queue.release();
     stylesNext();
   };
-  if (!usual || !w.__DEHUB_FEED__ || (w.__DEHUB_FEED_VIEWER__ ?? null) !== viewer) return showSaved();
-  w.__DEHUB_BOOST__ = askBoost(w, viewer);
+  if (!usual) return showSaved();
   // With nothing to show, the answer is worth waiting for: letting all of the
   // code in here is what kept it, and the first photo, waiting on slow lines.
   const wait = saved ? setTimeout(showSaved, FRESH_WAIT_MS) : undefined;
-  Promise.all([w.__DEHUB_FEED__, w.__DEHUB_BOOST__]).then(([feed, boost]) => {
-    if (!feed?.result?.length || feed.signInRequired || !boost) return showSaved();
+  const show = (rows: FeedRow[], boosted: FeedRow | null) => {
     clearTimeout(wait);
-    draw(firstPostCards(feed.result, hidden, boost.post, CARDS, w.__firstLinks));
+    draw(firstPostCards(rows, hidden, boosted, CARDS, w.__firstLinks));
     // The newest post is one that can't be drawn here: the code must not wait for it.
     if (!shown) {
       queue.release();
       stylesNext();
     }
+  };
+  const sent = viewer ? sentHome(w).then(home => {
+    if (home) show(home.rows, home.boosted);
+    return !!home;
+  }).catch(() => false) : false;
+  const own = !!w.__DEHUB_FEED__ && (w.__DEHUB_FEED_VIEWER__ ?? null) === viewer;
+  if (own) w.__DEHUB_BOOST__ = askBoost(w, viewer);
+  Promise.all(own ? [w.__DEHUB_FEED__, w.__DEHUB_BOOST__] : []).then(async ([feed, boost]) => {
+    if (feed?.result?.length && !feed.signInRequired && boost) show(feed.result, boost.post);
+    else if (!await sent) showSaved();
   }).catch(showSaved);
 }

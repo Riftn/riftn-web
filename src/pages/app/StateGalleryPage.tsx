@@ -24,6 +24,10 @@ import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 import { ColdWalletGallery, LinkedWalletsGallery } from '@/components/app/settings/cold-wallet/ColdWalletGallery';
 import { ResetWalletSettings, type ResetWalletReadiness } from '@/components/app/settings/ResetWalletSettings';
 import PersonalKeys from '@/components/PersonalKeys';
+import ApproveConnection from '@/components/connect/ApproveConnection';
+import ApprovePayment from '@/components/connect/ApprovePayment';
+import LinkedApps from '@/components/connect/LinkedApps';
+import { PERMISSIONS, type PaymentRequest } from '@/lib/account-connector';
 import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicker, postBgHostProps, usePostBgHold } from '@/components/app/profile/PostBackground';
 import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/profile/ArticleTile';
 import type { ArticleTileLook } from '@/lib/article-tile';
@@ -377,7 +381,7 @@ function OwnKeysGallery() {
 }
 
 const MCP_KEY_ROWS = [
-  { id: 'k1', client_name: 'Posting bot', scopes: ['dehub:read', 'dehub:social', 'dehub:agents'], expires_at: Date.UTC(2026, 11, 9), kind: 'key', hint: '7f3a' },
+  { id: 'k1', client_name: 'Posting bot', scopes: ['dehub:read', 'dehub:social', 'dehub:agents', 'dehub:spend'], expires_at: Date.UTC(2026, 11, 9), kind: 'key', hint: '7f3a', daily_tokens: 5_000, spent_today: 1_200 },
   { id: 'k2', client_name: 'Cursor', scopes: ['dehub:read'], expires_at: Date.UTC(2026, 11, 2), kind: 'key', hint: 'c0de' },
 ];
 
@@ -411,8 +415,36 @@ function ProfileArrangeGallery() {
 function McpKeysGallery() {
   return (
     <section data-mcp-keys-gallery className="mb-5 grid gap-5 lg:grid-cols-2">
-      <PersonalKeys preview={{ keys: MCP_KEY_ROWS }} />
+      <PersonalKeys preview={{ keys: MCP_KEY_ROWS, scopes: ['dehub:read', 'dehub:social', 'dehub:spend'] }} />
       <PersonalKeys preview={{ keys: [], made: { key: `dhk_${'3f9c'.repeat(16)}`, name: 'Posting bot' } }} />
+    </section>
+  );
+}
+
+const CONNECT_SCOPES = PERMISSIONS.map(({ scope }) => scope);
+const CONNECT_PAYMENT: PaymentRequest = { id: 'pay', app: 'Claude', what: 'Tip Luna Park', to: 'Luna Park', tokens: 25_000, status: 'needs_approval' };
+
+/** What an app asks for, what it may not pay by itself, and the list of linked apps. */
+function ConnectGallery() {
+  return (
+    <section data-connect-gallery className="mb-5 grid items-start gap-5 lg:grid-cols-2">
+      <ApproveConnection requestId="gallery" preview={{ client_name: 'Claude', callback_origin: 'https://claude.ai', trusted: true, scopes: CONNECT_SCOPES, suggested: CONNECT_SCOPES.slice(0, 8) }} />
+      <ApproveConnection requestId="gallery" preview={{ client_name: 'Night Owl Notes', callback_origin: 'https://nightowl.example', scopes: ['dehub:read', 'dehub:social', 'dehub:spend'], suggested: ['dehub:read', 'dehub:social', 'dehub:spend'] }} />
+      <div className="grid gap-5">
+        <ApprovePayment paymentId="gallery" preview={CONNECT_PAYMENT} />
+        <ApprovePayment paymentId="gallery" preview={{ ...CONNECT_PAYMENT, status: 'done' }} />
+      </div>
+      <LinkedApps preview={{
+        connections: [
+          { id: 'a1', client_name: 'Claude', host: 'claude.ai', scopes: CONNECT_SCOPES, expires_at: Date.UTC(2026, 11, 28), used_at: Date.UTC(2026, 10, 28, 9, 12), daily_tokens: 5_000, spent_today: 1_250 },
+          { id: 'a2', client_name: 'ChatGPT', host: 'chatgpt.com', scopes: CONNECT_SCOPES.slice(0, 5), expires_at: Date.UTC(2026, 11, 20), used_at: Date.UTC(2026, 10, 20, 18, 40) },
+        ],
+        activity: [
+          { at: Date.UTC(2026, 10, 28, 9, 12), app: 'Claude', title: 'Post on Riftn', ok: true, url: 'https://riftn.com/app/post/1' },
+          { at: Date.UTC(2026, 10, 28, 9, 2), app: 'Claude', title: 'Comment on a post', ok: true, as: 'mybot' },
+          { at: Date.UTC(2026, 10, 27, 20, 30), app: 'ChatGPT', title: 'Edit your profile', ok: false },
+        ],
+      }} />
     </section>
   );
 }
@@ -3620,6 +3652,7 @@ export default function StateGalleryPage() {
 
         <OwnKeysGallery />
         <McpKeysGallery />
+        <ConnectGallery />
         <ProfileArrangeGallery />
         <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} categoryWord={params.get('categoryword') === '1'} badgeSource={params.get('badgesource')} />
         <ComicGallery />

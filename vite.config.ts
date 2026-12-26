@@ -15,7 +15,7 @@ import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { createHash } from "node:crypto";
-import { stylesForLook } from "./src/build/look-styles";
+import { stylesForLook, wrapColourfulRules } from "./src/build/look-styles";
 import { compactBootHead } from "./src/build/boot-html";
 import { firstPostsPlugin } from "./src/build/first-posts-plugin";
 import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
@@ -694,6 +694,7 @@ function indexClassAttributeSelectorsPlugin() {
           // Rules for a look that is not in use: src/lib/theme-gated-styles.ts
           // switches these wrappers off until <html> asks for that look.
           const wrapped: { rules: number; wrappers: number } = wrapThemeGatedRules(sheet.root, postcss);
+          wrapped.rules += wrapColourfulRules(sheet.root);
           // `:is(.a, .b)` on the styled element, written out so it is only
           // tried on elements that can match. See scripts/index-is-selectors.mjs.
           const written: { rules: number } = indexIsSelectors(sheet.root);

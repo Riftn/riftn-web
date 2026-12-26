@@ -33,6 +33,7 @@
           { "/": "/arcade/kings-gambit/online", "comment": "King's Gambit online lobby" },
           { "/": "/apps", "comment": "Mini app store" },
           { "/": "/apps/*", "comment": "One mini app" },
+          { "/": "/connect/*", "?": { "authorization": "?*" }, "exclude": true, "comment": "Allowing an app finishes in the browser that started it" },
           { "/": "/connect", "comment": "Connect AI" },
           { "/": "/connect/*", "comment": "One assistant guide" },
           { "/": "/premium", "comment": "Premium" },

@@ -76,7 +76,7 @@ import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
-import { FirstPostBones } from './FirstPostBones';
+import { DrawnHome, FirstPostBones } from './FirstPostBones';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -2557,7 +2557,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           </div>
         </Suspense>
       ) : (showFilterLoader || isLoadingState || isAutoRetrying || holdForBoost) ? (
-        <FeedCardSkeletonList count={6} columns={colCount} />
+        <DrawnHome><FeedCardSkeletonList count={6} columns={colCount} /></DrawnHome>
       ) : (
         <>
 

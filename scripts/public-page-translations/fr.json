@@ -283,5 +283,19 @@
   "Likes per view doesn't count against an account. A high number there just means strong engagement.": "Les j'aime par vue ne pénalisent pas un compte. Un chiffre élevé indique simplement un fort engagement.",
   "This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.": "Ce score compare des chiffres, il n'en donne pas la cause. X masque qui a aimé un post, et les comptes très critiqués peuvent aussi obtenir un score élevé.",
   "Check an account": "Vérifier un compte",
-  "Engagement checker for X accounts": "Analyse d'engagement pour les comptes X"
+  "Engagement checker for X accounts": "Analyse d'engagement pour les comptes X",
+  "Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.": "Connectez-vous une fois et votre assistant pourra publier, répondre, écrire aux autres, gérer communautés, événements, livres et boutique, consulter vos chiffres, créer images et vidéos, et payer avec vos Tokens dans la limite par jour de votre choix. Vous choisissez chaque autorisation et pouvez retirer chaque connexion à tout moment.",
+  "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.": "Ajoutez Riftn à Claude en un clic. Lisez publications et profils, ou connectez-vous pour publier, écrire, voir vos chiffres et payer avec des Tokens depuis votre chat.",
+  "Add Riftn to Claude": "Ajoutez Riftn à Claude",
+  "The button opens Claude with everything filled in. Press Add.": "Le bouton ouvre Claude avec tout déjà rempli. Appuyez sur Ajouter.",
+  "Connect your account": "Connectez votre compte",
+  "Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.": "Appuyez sur Connecter. Riftn s’ouvre : connectez-vous, choisissez ce que Claude peut faire et appuyez sur Autoriser la connexion.",
+  "Ask away": "Posez vos questions",
+  "In a chat, open the + menu, turn Riftn on under Connectors and ask.": "Dans un chat, ouvrez le menu +, activez Riftn sous Connecteurs et demandez.",
+  "Is the Riftn Claude connector free?": "Le connecteur Riftn Claude est-il gratuit ?",
+  "Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.": "Oui. Ajouter Riftn est gratuit et fonctionne avec toutes les offres Claude. L’offre gratuite de Claude permet un connecteur personnalisé.",
+  "What can Claude do with Riftn?": "Que peut faire Claude avec Riftn ?",
+  "Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.": "Sans compte, il lit les publications et profils publics. Avec votre compte, il peut publier, répondre, envoyer des messages, gérer communautés et événements, montrer vos chiffres et payer avec vos Tokens dans la limite par jour de votre choix. Vous choisissez chaque autorisation et pouvez y mettre fin à tout moment.",
+  "Do I need a Riftn account to use it?": "Ai-je besoin d'un compte Riftn pour l'utiliser ?",
+  "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.": "Non. La lecture du contenu public fonctionne sans compte. Vous n'avez besoin d'un compte Riftn que pour publier, donner un pourboire ou détenir des tokens Riftn."
 }

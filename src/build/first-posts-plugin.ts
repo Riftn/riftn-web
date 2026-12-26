@@ -1,5 +1,6 @@
 import path from 'path';
 import { build } from 'esbuild';
+import { defaultCoverFiles, type BuiltFile } from './default-covers';
 
 /** Where index.html wants the first posts code: right after #root. */
 const MARKER = '<!-- first-posts -->';
@@ -14,7 +15,7 @@ const MARKER = '<!-- first-posts -->';
  * their turn behind the post.
  */
 export function firstPostsPlugin(root: string) {
-  return {
+  return [{
     name: 'first-posts',
     transformIndexHtml: {
       order: 'pre' as const,
@@ -25,7 +26,14 @@ export function firstPostsPlugin(root: string) {
         return html.replace(MARKER, () => `<script data-first-posts-code>try{${code}}catch(e){}window.__postCode&&__postCode()</script>`);
       },
     },
-  };
+  }, {
+    name: 'first-posts-covers',
+    transformIndexHtml: {
+      order: 'post' as const,
+      handler: (html: string, { bundle }: { bundle?: Record<string, unknown> }) =>
+        html.replace('%DEFAULT_COVERS%', bundle ? defaultCoverFiles(bundle as Record<string, BuiltFile>).join(' ') : ''),
+    },
+  }];
 }
 
 export const bundleFirstPosts = (root: string) =>

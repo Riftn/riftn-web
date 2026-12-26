@@ -64,7 +64,7 @@ export interface FirstPostCard {
 function isPlain(row: FeedRow): boolean {
   const gate = row.streamInfo || {};
   return !(gate.isLockContent || gate.isPayPerView || gate.isAddBounty || row.is_w2e || row.plansDetails?.length
-    || row.spoilerText || row.isHidden || (row.visibility && row.visibility !== 'public'));
+    || row.spoilerText || row.isHidden || row.stream?.privateLive || (row.visibility && row.visibility !== 'public'));
 }
 
 /** Stands for a link in the words: the app shows a small sign there (PostLinkGlyph). */
@@ -107,8 +107,9 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   if (!card.name || !isPlain(row)) return card;
 
   if (song) card.song = { by: card.name, cover: buildImageUrl(row.tokenId, row.imageUrl) || undefined };
-  else if (type === 'video') {
-    const poster = buildImageUrl(row.tokenId, row.imageUrl);
+  else if (type === 'video' || type === 'live') {
+    // A live renews its picture on the stream while it runs (mapVideoItem).
+    const poster = buildImageUrl(row.tokenId, (type === 'live' && row.stream?.thumbnail) || row.imageUrl);
     const { storedAspect } = storedPostAspect(row);
     if (poster && storedAspect) {
       const src = cdnImage(poster, { width: deviceWidth(window.matchMedia('(min-width: 768px)').matches ? 680 : 360) });
