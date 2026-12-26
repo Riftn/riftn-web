@@ -12604,6 +12604,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      is_real_date: { Args: { at: string }; Returns: boolean }
       is_signed_costream_host: {
         Args: { p_costream_id: string }
         Returns: boolean
@@ -12687,7 +12688,7 @@ export type Database = {
       record_ai_provider_usage: { Args: { p_rows: Json }; Returns: undefined }
       record_anonymous_views: {
         Args: { p_token_ids: string[]; p_viewer_hash: string }
-        Returns: number
+        Returns: string[]
       }
       record_dex_market_sample: { Args: { p_sample: Json }; Returns: Json }
       record_dex_pool_positions: { Args: { p_rows: Json }; Returns: undefined }
