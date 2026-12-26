@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "שתפו פוסטים, סרטונים, קישורים וציטוטים מכל מקום ב-Riftn וצפו בהתראות שלכם."
+  },
+  "riftIt": {
+    "message": "ל-Riftn"
+  },
+  "shareToRiftn": {
+    "message": "שיתוף ב-Riftn"
+  },
+  "riftThisPage": {
+    "message": "שיתוף הדף הזה"
+  },
+  "openRiftn": {
+    "message": "פתיחת Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ התראות שלא נקראו",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "התחברו ב-riftn.com כדי לראות את ההתראות."
+  }
+}
