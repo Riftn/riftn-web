@@ -13,7 +13,7 @@ const KEEP_AFTER_MS = 4000;
  * keeps the top of Home for the next visit, and opens the post somebody
  * already tapped before the app was there.
  */
-export function useFirstPostsMemory(items: readonly unknown[] | undefined, usual: boolean, active: boolean, viewer: string | null): void {
+export function useFirstPostsMemory(items: readonly unknown[] | undefined, usual: boolean, active: boolean, viewer: string | null, videosOnly = false): void {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -27,7 +27,7 @@ export function useFirstPostsMemory(items: readonly unknown[] | undefined, usual
           if (gone) return;
           if (!usual) forgetFirstPosts();
           // On a slow line the block and mute lists can come later still.
-          else if (!saveFirstPosts(queryClient, viewer, items as FeedRow[]) && tries > 1) keep(tries - 1);
+          else if (!saveFirstPosts(queryClient, viewer, items as FeedRow[], videosOnly) && tries > 1) keep(tries - 1);
         }).catch(() => {});
       }, KEEP_AFTER_MS);
     };
@@ -36,7 +36,7 @@ export function useFirstPostsMemory(items: readonly unknown[] | undefined, usual
       gone = true;
       clearTimeout(timer);
     };
-  }, [active, usual, items, viewer, queryClient]);
+  }, [active, usual, items, viewer, videosOnly, queryClient]);
 
   useEffect(() => {
     if (!active) return;

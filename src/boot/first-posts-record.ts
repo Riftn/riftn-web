@@ -17,6 +17,8 @@ export interface FirstPostsRecord {
   viewer: string | null;
   /** Wallets whose posts this viewer blocked or muted. */
   hidden: string[];
+  /** The rows are from Immersive's Home, which shows only videos. */
+  videosOnly?: boolean;
   rows: FeedRow[];
 }
 

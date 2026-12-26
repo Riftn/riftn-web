@@ -300,6 +300,7 @@ export interface ProfileSkeletonSeed {
   avatarUrl?: string;
   coverUrl?: string;
   bio?: string;
+  customs?: Record<string, unknown>;
 }
 
 export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
@@ -380,6 +381,8 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
               <Skeleton className={`h-4 w-3/4 ${SK}`} />
             </div>
           )}
+          {/* Where their local time stands, for people who show it. */}
+          {!!seed?.customs?.publicTimeZone && <Skeleton className={`mb-5 mt-2 h-3 w-48 ${SK}`} />}
           <div className="flex gap-4 mt-4">
             <Skeleton className={`h-4 w-24 ${SK}`} />
             <Skeleton className={`h-4 w-24 ${SK}`} />

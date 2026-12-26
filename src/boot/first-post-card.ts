@@ -31,6 +31,7 @@ export type FeedRow = Record<string, any>;
 export interface FirstPostCard {
   id: string;
   kind: 'video' | 'image' | 'text';
+  live: boolean;
   name: string;
   handle: string;
   avatar?: string;
@@ -96,6 +97,7 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   const card: FirstPostCard = {
     id: String(row.tokenId),
     kind,
+    live: type === 'live',
     name: row.minterUser?.displayName || row.minterDisplayName || row.minterUsername || row.mintername || '',
     handle: row.minterUsername || row.mintername || '',
     avatar: path ? buildAvatarUrl(row.minter, path) : undefined,

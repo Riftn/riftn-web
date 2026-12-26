@@ -26,7 +26,7 @@ function slim(row: FeedRow): FeedRow {
  * lists: a hidden person must never show, not even for a second. False when
  * those are not there yet.
  */
-export function saveFirstPosts(queryClient: QueryClient, viewer: string | null, items: FeedRow[]): boolean {
+export function saveFirstPosts(queryClient: QueryClient, viewer: string | null, items: FeedRow[], videosOnly = false): boolean {
   const lists = ['block-list', 'mute-list'].map(key => queryClient.getQueryData<{ address: string }[]>([key]));
   if (viewer && lists.some(list => !list)) return false;
   const hidden = viewer ? lists.flatMap(list => list!.map(person => person.address.toLowerCase())) : [];
@@ -35,10 +35,10 @@ export function saveFirstPosts(queryClient: QueryClient, viewer: string | null, 
     .filter(row => homePostVisible(row, false) && !deleted.has(String(row.tokenId)) && !hidden.includes(String(row.minter).toLowerCase()))
     .slice(0, ROWS);
   if (!rows.length) return true;
-  const key = JSON.stringify([viewer, hidden, rows.map(row => [row.tokenId, row.updatedAt])]);
+  const key = JSON.stringify([viewer, hidden, videosOnly, rows.map(row => [row.tokenId, row.updatedAt])]);
   if (key === last) return true;
   try {
-    const record: FirstPostsRecord = { at: Date.now(), viewer, hidden, rows: rows.map(slim) };
+    const record: FirstPostsRecord = { at: Date.now(), viewer, hidden, ...(videosOnly && { videosOnly }), rows: rows.map(slim) };
     localStorage.setItem(FIRST_POSTS_KEY, JSON.stringify(record));
     last = key;
   } catch {

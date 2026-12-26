@@ -17,6 +17,7 @@ export interface FirstProfile {
   /** What stands there for people without a cover, once it is drawn. */
   defaultCover?: string;
   bio?: string;
+  customs?: Record<string, unknown>;
 }
 
 interface FirstProfileState {
@@ -97,6 +98,7 @@ function seedFrom(answer: unknown, hidden: string[]): FirstProfile | undefined {
     coverUrl: buildCoverUrl(address, user.coverImageUrl || user.coverUrl),
     walletAddress: address,
     bio: user.bio || user.aboutMe,
+    customs: user.customs,
   };
 }
 
@@ -139,6 +141,11 @@ function draw(card: Element, seed: FirstProfile): HTMLImageElement | undefined {
   if (seed.bio?.trim()) {
     words('line', seed.bio.trim());
     card.querySelector('i.bprof-line')?.remove();
+  }
+  if (seed.customs?.publicTimeZone) {
+    const time = document.createElement('i');
+    time.className = 'bskel-wash bprof-time';
+    card.querySelector('.bprof-stats')?.before(time);
   }
   return cover || face;
 }

@@ -221,7 +221,14 @@ const titles = {
   '/guides/riftn-vs-nostr-censorship-resistance-token-incentives': { ar: 'مقارنة بين Riftn وNostr للبث المباشر والتواصل' },
   '/guides/uk-creators-guide-leaving-tiktok': { tr: 'Birleşik Krallık’taki içerik üreticileri için TikTok alternatifi' },
   '/images': { ar: 'استكشف الصور والأعمال الفنية على منصة Riftn' },
-  '/jobs': { en: 'Riftn Careers | Explore Open Positions', ar: 'الوظائف المتاحة وفرص الانضمام إلى فريق Riftn' },
+  '/jobs': {
+    en: 'Careers | Jobs at Riftn and verified companies',
+    ar: 'الوظائف | وظائف في Riftn وشركات موثّقة',
+    es: 'Empleo | Empleos en Riftn y empresas verificadas',
+    fr: 'Carrières | Offres chez Riftn et des entreprises vérifiées',
+    nl: 'Vacatures | Banen bij Riftn en geverifieerde bedrijven',
+    tr: 'Kariyer | Riftn ve doğrulanmış şirketlerde işler',
+  },
   '/launchpad': { en: 'Riftn Launchpad | Browse and Create Business Tokens' },
   '/leaderboard': { en: 'Riftn Leaderboard | Top Creators, Tippers and Holders' },
   '/premium': {
@@ -246,6 +253,7 @@ const titles = {
 };
 
 const descriptions = {
+  '/jobs': 'Jobs at Riftn and verified companies. Interviews happen on Riftn video. Hiring? Get your own Careers page, free.',
   '/live-studio': 'Set up tip and follower alerts, goal bars and top supporter overlays for Riftn live streams from your phone, browser, capture card or encoder.',
   '/dehub-app': 'Download the official Riftn app from the App Store or Google Play. Follow creators, watch live streams and chat with your community at riftn.com.',
   '/': 'Riftn is an open source social network owned by its users. Share posts, watch videos, go live with your community and choose what appears in your feed.',
@@ -266,6 +274,13 @@ const descriptions = {
 };
 
 const translatedDescriptions = {
+  '/jobs': {
+    ar: 'وظائف في Riftn وشركات موثّقة. تتم المقابلات عبر فيديو Riftn. توظّف؟ احصل على صفحة وظائف خاصة بك مجانًا.',
+    es: 'Empleos en Riftn y empresas verificadas. Las entrevistas son por video de Riftn. ¿Contratas? Ten tu propia página de empleo, gratis.',
+    fr: 'Offres chez Riftn et des entreprises vérifiées. Les entretiens se font en vidéo sur Riftn. Vous recrutez ? Créez votre page Carrières, gratuitement.',
+    nl: 'Banen bij Riftn en geverifieerde bedrijven. Gesprekken gaan via Riftn-video. Zoek je mensen? Krijg gratis je eigen vacaturepagina.',
+    tr: 'Riftn ve doğrulanmış şirketlerde işler. Görüşmeler Riftn videosunda yapılır. İşe mi alıyorsun? Kendi kariyer sayfanı ücretsiz aç.',
+  },
   '/dehub-app': {
     ar: 'نزّل تطبيق Riftn الرسمي من App Store أو Google Play. تابع صنّاع المحتوى وشاهد البث المباشر وتحدّث مع مجتمعك على riftn.com.',
     es: 'Descarga la app oficial de Riftn en el App Store o Google Play. Sigue a creadores, mira directos y chatea con tu comunidad en riftn.com.',

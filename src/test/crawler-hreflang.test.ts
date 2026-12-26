@@ -1,3 +1,4 @@
+import { searchDocument } from '../../server/search-copy.js';
 import { localizedGuideRedirect } from '@/lib/blog-redirects.js';
 import { localizePublicChrome, localizeStructuredData } from '../../server/public-page-locales.js';
 /**
@@ -179,6 +180,37 @@ describe('?hl= that is not a served page', () => {
   it('keeps a translated noindex page available and redirects unsupported languages', () => {
     expect(api.unservedLocaleRedirect(new URL('https://riftn.com/events?hl=de'), '/events', TABLE)).toBeNull();
     expect(redirect('https://riftn.com/tv?hl=fr')).toBe('https://riftn.com/tv');
+  });
+});
+
+describe('jobs directory metadata', () => {
+  it.each(['en', 'ar', 'es', 'fr', 'nl', 'tr'])('serves directory metadata on the first /jobs response in %s', lang => {
+    const { careers } = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${lang}.json`), 'utf8'));
+    const table = JSON.parse(readFileSync(resolve(ROOT, 'public/seo-i18n.json'), 'utf8')) as Table;
+    const jobs = table['/jobs'];
+    const { asset } = jobs[lang];
+    if (asset) jobs[lang] = JSON.parse(readFileSync(resolve(ROOT, 'public' + asset), 'utf8'));
+    const canonical = 'https://riftn.com/jobs' + (lang === 'en' ? '' : `?hl=${lang}`);
+    const { title, description: summary } = jobs.en;
+    const html = `<html lang="en"><head><title>${title}</title>
+      <link rel="canonical" href="https://riftn.com/jobs">
+      <meta name="description" content="${summary}">
+      <meta property="og:title" content="${title}"><meta property="og:description" content="${summary}">
+      <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${summary}">
+      </head><body></body></html>`;
+    const localized = api.localizePage(html, '/jobs', api.requestedLocale(new URL(canonical)), table);
+    const result = searchDocument(localized, '/jobs', lang, '', '', false, true);
+    const doc = new DOMParser().parseFromString(result, 'text/html');
+    const description = `${careers.pageSubtitle}. ${careers.interviewsOnVideo} ${careers.hiringLine}`;
+    expect(doc.documentElement.lang).toBe(lang);
+    expect(doc.title).toContain(careers.pageTitle);
+    expect(doc.title).toContain(careers.pageSubtitle);
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(canonical);
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(description);
+    for (const [attr, prefix] of [['property', 'og'], ['name', 'twitter']]) {
+      expect(doc.querySelector(`meta[${attr}="${prefix}:title"]`)?.getAttribute('content')).toBe(doc.title);
+      expect(doc.querySelector(`meta[${attr}="${prefix}:description"]`)?.getAttribute('content')).toBe(description);
+    }
   });
 });
 

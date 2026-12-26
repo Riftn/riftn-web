@@ -44,6 +44,8 @@ import { usePinnedCommunities } from '@/hooks/use-communities';
 import { useProfileFollow } from '@/hooks/use-profile-follow';
 import { useUserPins } from '@/hooks/use-pins';
 import { useMilestones } from '@/hooks/use-milestones';
+import { useMutualFollowers } from '@/hooks/use-mutual-followers';
+import { useCreatorPet } from '@/components/app/pet/profile-pet';
 import { Pin } from 'lucide-react';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -256,6 +258,9 @@ export default function ProfilePage() {
   const { isFetched: pinsFetched } = usePinnedCommunities(revealAddress);
   // The badge card sits above the tabs: wait for it with the rest.
   const { isFetched: badgesFetched } = useMilestones(revealAddress);
+  // So do the people you both follow and the pet.
+  const { isLoading: mutualsLoading } = useMutualFollowers({ profileAddress: revealAddress });
+  const { isFetched: petFetched } = useCreatorPet(revealAddress);
   const [revealCapAddress, setRevealCapAddress] = useState<string>();
   const [revealedAddress, setRevealedAddress] = useState<string>();
   useEffect(() => {
@@ -264,7 +269,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched && badgesFetched);
+    && !(data.isCountsSettled && pinsFetched && badgesFetched && petFetched && !mutualsLoading);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {
@@ -737,7 +742,7 @@ return () => rail.removeEventListener('wheel', onWheel);
     // stays instead of a lone arrow that jumps when the profile arrives.
     // While the reveal holds, the name and photo are already known (seeded by
     // the tap or fetched): show them, so the page never opens faceless.
-    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl, bio: data.profile.bio } : null;
+    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl, bio: data.profile.bio, customs: data.profile.customs } : null;
     return <div className="relative"><CollapsingProfileHeader /><ProfileSkeleton seed={seed} /></div>;
   }
 

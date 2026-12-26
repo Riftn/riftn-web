@@ -216,6 +216,15 @@ describe('the posts kept for the next visit', () => {
     expect(readFirstPosts(null)).toBeNull();
   });
 
+  it('say when they are from a Home with only videos', () => {
+    forgetFirstPosts();
+    const rows = [row({})];
+    saveFirstPosts(new QueryClient(), null, rows, true);
+    expect(readFirstPosts(null)?.videosOnly).toBe(true);
+    saveFirstPosts(new QueryClient(), null, rows);
+    expect(readFirstPosts(null)?.videosOnly).toBeUndefined();
+  });
+
   it('wait for the block list and leave blocked people out', () => {
     forgetFirstPosts();
     const client = new QueryClient();
@@ -361,8 +370,18 @@ describe('the page', () => {
     });
   });
 
+  it('draws only videos in Immersive, whose Home has nothing else', async () => {
+    const video = () => row({ postType: 'video', imageUrls: undefined, imageUrl: 'images/1.jpg', videoInfo: { w: 1080, h: 1920 } });
+    const rows = [row({}), video(), row({}), video()];
+    page();
+    document.documentElement.dataset.theme = 'immersive';
+    start(rows);
+    await vi.waitFor(() => expect(drawn()).toEqual([rows[1], rows[3]].map(r => String(r.tokenId))));
+  });
+
   it.each([
-    ['Immersive', () => { document.documentElement.dataset.theme = 'immersive'; }],
+    ['Scroller', () => { document.documentElement.dataset.theme = 'scroller'; }],
+    ['Immersive on a computer', () => { phone(false); document.documentElement.dataset.homeIntro = 'off'; document.documentElement.dataset.theme = 'immersive'; }],
     ['another feed tab', () => localStorage.setItem('dehub:defaultFeedTab', 'following')],
     ['kids mode', () => localStorage.setItem('dhb_kids_mode', '1')],
     ['a computer with the welcome above the posts', () => phone(false)],

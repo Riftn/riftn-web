@@ -1284,9 +1284,10 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
   useFirstPostsMemory(
     singleFeed.data?.pages?.[0]?.items,
-    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: queryPostType }),
+    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: videoHome ? undefined : queryPostType }),
     isHomeActive && !isKidsMode,
     walletAddress?.toLowerCase() || null,
+    videoHome,
   );
 
 
