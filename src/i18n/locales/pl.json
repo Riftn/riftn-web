@@ -2508,11 +2508,7 @@
       "chattedBefore": "Rozmawialiście",
       "mutual": "Wzajemni",
       "dmsOff": "DM wyłączone",
-      "keepTyping": "Pisz dalej, aby szukać wśród wszystkich",
-      "noOne": "Nikogo nie znaleziono",
-      "tryUsername": "Spróbuj dokładnej @nazwy użytkownika",
-      "sayHi": "Przywitaj się z kimś",
-      "typeAny": "Wpisz dowolne imię lub @nazwę"
+      "noOne": "Nikogo nie znaleziono"
     },
     "reply": "Odpowiedz",
     "react": "Reaguj",

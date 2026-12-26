@@ -16,10 +16,12 @@ const Switch = React.forwardRef<
        state at all. Excluding the hook from each net only works until the next
        net is written; carrying no `bg-*` class at all makes the thumb
        unmatchable by every one of them, including future ones. Its colour
-       comes from the `[data-switch-thumb]` base rule in `index.css`. */
+       comes from the `[data-switch-thumb]` base rule in `index.css`.
+       Locked while it saves is not switched off: it fades only when that takes
+       longer than a moment, so a tap never makes the switches blink. */
     data-switch-track
     className={cn(
-      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-lg border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
+      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-lg border-2 border-transparent [transition:background-color_150ms,border-color_150ms,opacity_150ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 disabled:[transition-delay:0s,0s,700ms]",
       className,
     )}
     {...props}

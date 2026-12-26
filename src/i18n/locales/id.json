@@ -2524,11 +2524,7 @@
       "chattedBefore": "Pernah mengobrol",
       "mutual": "Saling mengikuti",
       "dmsOff": "DM nonaktif",
-      "keepTyping": "Terus ketik untuk mencari semua orang",
-      "noOne": "Tidak ada yang ditemukan",
-      "tryUsername": "Coba @username persisnya",
-      "sayHi": "Sapa seseorang",
-      "typeAny": "Ketik nama atau @username apa pun"
+      "noOne": "Tidak ada yang ditemukan"
     },
     "reply": "Balas",
     "react": "Reaksi",

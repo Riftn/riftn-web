@@ -2542,11 +2542,7 @@
       "chattedBefore": "Píšete si",
       "mutual": "Vzájomné",
       "dmsOff": "DM vypnuté",
-      "keepTyping": "Píšte ďalej a hľadajte medzi všetkými",
-      "noOne": "Nikto sa nenašiel",
-      "tryUsername": "Skúste presné @používateľské meno",
-      "sayHi": "Pozdravte niekoho",
-      "typeAny": "Zadajte akékoľvek meno alebo @používateľa"
+      "noOne": "Nikto sa nenašiel"
     },
     "reply": "Odpovedať",
     "react": "Reagovať",

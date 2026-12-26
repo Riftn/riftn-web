@@ -1,10 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askConfirm } from '@/lib/ask';
 import { jobErrorText } from '@/lib/creator/jobText';
-import { buildAvatarUrl } from "@/lib/media-url";
-import { useVideoDownload } from "@/hooks/use-video-download";
 import { LibraryManager } from './LibraryManager';
-import { useAuth } from "@/contexts/AuthContext";
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
  * Results feed and viewer.
@@ -32,8 +29,8 @@ import { useGenerationStore, type GenerationJob } from '@/store/generationStore'
 import { useCreatorFolderStore } from '@/store/creatorFolderStore';
 import { FolderBar, FolderPicker } from './LibraryFolders';
 import { MeshThumbnailQueue } from './MeshThumbnailQueue';
-import { cancelEditorImport, getEditorImportIds, sendJobToEditor, subscribeToEditorImports } from '@/lib/creator/sendToEditor';
-import { useEditorQuota } from '@/hooks/use-editor-quota';
+import { extensionFor, useJobDownload, useSendToTimeline } from './useJobActions';
+import { cancelEditorImport, getEditorImportIds, subscribeToEditorImports } from '@/lib/creator/sendToEditor';
 import { useCloseOnSurfaceSwitch } from '@/hooks/use-surface-switch';
 
 /** CSS aspect-ratio for a "w:h" string, falling back to 1:1. */
@@ -59,25 +56,6 @@ const Model3dViewer = lazy(() =>
 );
 
 /** File extension for a finished job, used for downloads. */
-function extensionFor(job: GenerationJob): string {
-  switch (job.kind) {
-    case 'video':
-      return 'mp4';
-    case 'audio':
-      return 'mp3';
-    case 'model3d':
-      // The format the creator actually asked for wins. fal's URLs do not
-      // reliably carry an extension, so sniffing one mislabels an FBX as .glb.
-      return (
-        job.exportFormat ??
-        job.url?.match(/\.(glb|gltf|usdz|fbx|obj|stl)(?:\?|$)/i)?.[1]?.toLowerCase() ??
-        'glb'
-      );
-    default:
-      return 'png';
-  }
-}
-
 /** Only GLB/glTF render in the browser; the rest are download-only. */
 function isViewableMesh(job: GenerationJob): boolean {
   if (!job.url) return false;
@@ -226,7 +204,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
             // walking away throws away a result that will still be produced.
             const ok =
               (job.kind !== 'video' && job.kind !== 'model3d') ||
-              await askConfirm(t('creator.stopWaitingConfirm'), { action: t('creator.stopWaiting'), danger: true });
+              await askConfirm(t('creator.stopWaitingAsk', { defaultValue: 'Stop waiting for this one? It is already paid for, so it keeps going and turns up in Your generations when it is done.' }), { action: t('creator.stopWaiting'), danger: true });
             if (ok) cancel(job.id);
           }}
           className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
@@ -362,11 +340,10 @@ function ResultViewer({
 }: ResultViewerProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const downloadVideo = useVideoDownload();
-  const { user } = useAuth();
+  const download = useJobDownload();
   const remove = useGenerationStore((s) => s.remove);
   const retry = useGenerationStore((s) => s.retry);
-  const quota = useEditorQuota();
+  const sendToTimeline = useSendToTimeline(wallet, onOpenEditor);
   const sending = useSyncExternalStore(subscribeToEditorImports, getEditorImportIds).includes(job.id);
   const save = useGenerationStore((s) => s.save);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -411,63 +388,8 @@ function ResultViewer({
   }, [onClose]);
 
   const handleSend = useCallback(async () => {
-    const id = await sendJobToEditor(job, { wallet,
-      badgeBalance: quota.badgeBalance, username: quota.username });
-    if (id) {
-      toast.success(t('creator.addedToTimeline'));
-      onClose();
-      onOpenEditor();
-    }
-  }, [job, wallet, quota.badgeBalance, quota.username, onClose, onOpenEditor, t]);
-
-  /**
-   * The `download` attribute is ignored for cross-origin URLs, and every video
-   * result and some image results are served from a provider origin, so a plain
-   * anchor just navigated away instead of saving. Fetch to a blob first so the
-   * link is same-origin and the filename sticks.
-   */
-  const handleDownload = useCallback(async () => {
-    // A transcript has no asset to fetch — it is already in hand, so it is
-    // written straight out as a text file rather than downloaded from anywhere.
-    if (!job.url && job.transcript) {
-      const blob = new Blob([job.transcript], { type: 'text/plain;charset=utf-8' });
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = `riftn-transcript-${job.id}.txt`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
-      return;
-    }
-    if (!job.url) return;
-    if (job.kind === "video") {
-      await downloadVideo({ url: job.url, title: "riftn-video-" + job.id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
-      return;
-    }
-    const filename = `riftn-${job.kind}-${job.id}.${extensionFor(job)}`;
-    let href = job.url;
-    let objectUrl: string | null = null;
-    try {
-      const res = await fetch(job.url);
-      if (res.ok) {
-        objectUrl = URL.createObjectURL(await res.blob());
-        href = objectUrl;
-      }
-    } catch {
-      // Blocked by CORS: fall back to opening the asset directly.
-    }
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = filename;
-    a.rel = 'noopener';
-    if (!objectUrl) a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl!), 30_000);
-  }, [job, downloadVideo, user?.username, user?.address, user?.avatarImageUrl, user?.avatarUrl]);
+    if (await sendToTimeline(job)) onClose();
+  }, [job, sendToTimeline, onClose]);
 
   const failed = job.status === 'failed' || job.status === 'cancelled';
 
@@ -682,7 +604,7 @@ function ResultViewer({
 
                 <button
                   type="button"
-                  onClick={() => void handleDownload()}
+                  onClick={() => void download(job)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-[13px] font-medium text-white/85 transition hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
                 >
                   <Download className="h-4 w-4" />

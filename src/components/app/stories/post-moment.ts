@@ -9,6 +9,7 @@ import { getMediaUrl } from '@/lib/api/dehub/core';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImageSource } from '@/lib/media-url';
 import { hasStreamEnded, isStreamLive } from '@/lib/live-status';
 import { resolveLikeCount, resolveViewCount } from '@/lib/engagement';
+import { stripSoundtrackTag } from '@/lib/soundtrack';
 
 export interface PostMomentMedia {
   kind: 'photo' | 'video';
@@ -51,6 +52,8 @@ export function postMomentKind(postType: unknown): PostMomentKind | undefined {
   return undefined;
 }
 
+const songless = (words: unknown) => (typeof words === 'string' ? stripSoundtrackTag(words) : undefined);
+
 function firstText(...values: unknown[]): string | undefined {
   return values.find((value): value is string => typeof value === 'string' && !!value.trim())?.trim();
 }
@@ -60,8 +63,9 @@ function postDetails(post: Record<string, any>): PostMomentDetails {
   const address = firstText(post.minter, user?.address);
   const avatar = firstText(user?.avatarImageUrl, post.minterAvatarUrl);
   const stream = post.postType === 'live' ? post.stream : undefined;
-  const title = firstText(stream?.title, post.title, post.name);
-  const description = firstText(stream?.description, post.description);
+  // A post with a song carries it as a tag in its words, which nobody should read.
+  const title = firstText(stream?.title, songless(post.title), songless(post.name));
+  const description = firstText(stream?.description, songless(post.description));
   return {
     authorName: firstText(user?.displayName, post.minterDisplayName, post.minterUsername, user?.username, post.mintername),
     authorHandle: firstText(user?.username, post.minterUsername, post.mintername),

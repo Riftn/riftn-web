@@ -16,7 +16,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Loader2 } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import X from '@/components/ui/cut-icons/close';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
@@ -28,10 +28,10 @@ import { useUserSearchForDM } from '@/hooks/use-messages';
 import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
-import { cn } from '@/lib/utils';
 import { personName, initialOf } from '@/lib/person-name';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -317,17 +317,14 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
             {q ? (
               matches.length > 0 ? (
                 <div className="pt-2">{matches.map((u) => <Row key={addrOf(u)} u={u} />)}</div>
-              ) : showSaved ? null : searching || q.length < 2 ? (
-                <div className="flex justify-center py-8 text-zinc-500">
-                  {q.length < 2 ? <span className="text-xs">{t('messages.newDrawer.keepTyping', { defaultValue: 'Keep typing to search everyone' })}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
-                </div>
+              ) : showSaved || q.length < 2 ? null : searching ? (
+                <PageRowsLoading rows={4} noTail className="px-2 pt-4" label={t('common.loading')} />
               ) : searchFailed ? (
                 <LoadFailed onRetry={searchAgain} size="drawer" />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-10 text-center">
                   <ThemedIcon icon="accounts" alt="" className="h-14 w-14 object-contain" />
                   <p className="text-sm text-zinc-300">{t('messages.newDrawer.noOne', { defaultValue: 'No one found' })}</p>
-                  <p className="text-xs text-zinc-500">{t('messages.newDrawer.tryUsername', { defaultValue: 'Try their exact @username' })}</p>
                 </div>
               )
             ) : (
@@ -360,12 +357,6 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                     </p>
                     {suggested.map((u) => <Row key={addrOf(u)} u={u} />)}
                   </>
-                )}
-                {recents.length === 0 && suggested.length === 0 && (
-                  <div className={cn('flex flex-col items-center gap-2 py-10 text-center')}>
-                    <p className="text-sm font-semibold text-white">{t('messages.newDrawer.sayHi', { defaultValue: 'Say hi to someone' })}</p>
-                    <p className="text-xs text-zinc-500">{t('messages.newDrawer.typeAny', { defaultValue: 'Type any name or @username' })}</p>
-                  </div>
                 )}
               </>
             )}

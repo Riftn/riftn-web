@@ -8,11 +8,11 @@ import { useGenerationStore, type GenerationJob } from '@/store/generationStore'
 
 /**
  * One sideways-scrolling row of the creator's latest generations, directly
- * under the composer, so a run in progress and the last few results are in
- * view without scrolling past the showcases to the full library.
+ * under the composer, so the last few results are in view without scrolling
+ * past the showcases to the full library. What is on the painting stage above
+ * it is left out; a run the stage has no seat for shows here as a skeleton.
  *
- * Reads the same store as the library, so it updates live: a new job lands at
- * the front as a waiting tile and fills in when it finishes. Tapping a tile opens
+ * Reads the same store as the library, so it updates live. Tapping a tile opens
  * the library's viewer (it lives in ResultsFeed, further down the page).
  */
 
@@ -27,11 +27,11 @@ function tileAspect(aspect: string): string {
   return `${ratio}`;
 }
 
-export const RecentGenerationsStrip = memo(function RecentGenerationsStrip() {
+export const RecentGenerationsStrip = memo(function RecentGenerationsStrip({ without }: { without: readonly string[] }) {
   const { t } = useTranslation();
   const jobs = useGenerationStore((s) => s.jobs);
   const focus = useGenerationStore((s) => s.focus);
-  const visible = jobs.filter((job) => !job.hidden).slice(0, MAX_TILES);
+  const visible = jobs.filter((job) => !job.hidden && !without.includes(job.id)).slice(0, MAX_TILES);
 
   const row = useRef<HTMLElement>(null);
   const shown = visible.length > 0;

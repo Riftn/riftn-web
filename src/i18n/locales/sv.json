@@ -2506,11 +2506,7 @@
       "chattedBefore": "Ni pratar",
       "mutual": "Ömsesidig",
       "dmsOff": "DM av",
-      "keepTyping": "Fortsätt skriva för att söka bland alla",
-      "noOne": "Ingen hittades",
-      "tryUsername": "Prova deras exakta @användarnamn",
-      "sayHi": "Säg hej till någon",
-      "typeAny": "Skriv valfritt namn eller @användarnamn"
+      "noOne": "Ingen hittades"
     },
     "reply": "Svara",
     "react": "Reagera",

@@ -2486,11 +2486,7 @@
       "chattedBefore": "Olette keskustelleet",
       "mutual": "Molemminpuolinen",
       "dmsOff": "Yksityisviestit pois",
-      "keepTyping": "Jatka kirjoittamista hakeaksesi kaikista",
-      "noOne": "Ketään ei löytynyt",
-      "tryUsername": "Kokeile tarkkaa @käyttäjänimeä",
-      "sayHi": "Tervehdi jotakuta",
-      "typeAny": "Kirjoita mikä tahansa nimi tai @käyttäjänimi"
+      "noOne": "Ketään ei löytynyt"
     },
     "reply": "Vastaa",
     "react": "Reagoi",

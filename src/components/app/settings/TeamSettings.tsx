@@ -9,6 +9,8 @@
  * The server enforces every switch (riftn-backend common/util/team-access.ts);
  * this screen only edits them and explains them.
  */
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { searchUsers } from '@/lib/api/dehub/users';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
@@ -375,10 +377,12 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
 
   const items = drafts.data?.items ?? [];
   if (!canApprove && !canWrite) return null;
+  // Someone who only approves has nothing to do here until a draft comes in.
+  if (!canWrite && items.length === 0 && !drafts.isLoadingError) return null;
 
   return (
     <section data-team-drafts>
-      <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.draftsHeading', 'Drafts waiting')}</h3>
+      <h3 className={SETTINGS_HEADING_CLASS}>{canWrite ? t('drafts.title', 'Drafts') : t('teamAccess.draftsHeading', 'Drafts waiting')}</h3>
       {canWrite && (
         <div className="mb-3 space-y-2">
           <Textarea
@@ -401,9 +405,8 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
           </div>
         </div>
       )}
-      {items.length === 0 ? (
-        <p className="text-[13px] text-zinc-400">{t('teamAccess.noDrafts', 'No drafts waiting.')}</p>
-      ) : (
+      {drafts.isLoadingError ? <LoadFailed onRetry={() => void drafts.refetch()} /> : null}
+      {items.length > 0 && (
         <div className="divide-y divide-white/10">
           {items.map((draft) => (
             <div key={draft.id} data-team-draft className="py-3 first:pt-0">
@@ -455,7 +458,11 @@ function ActivitySection() {
         <ChevronIcon className={cn('h-4 w-4 transition-transform duration-200', open && 'rotate-90')} />
       </button>
       {open && (
-        items.length === 0 ? (
+        activity.isLoading ? (
+          <PageRowsLoading rows={3} bare />
+        ) : activity.isLoadingError ? (
+          <LoadFailed onRetry={() => void activity.refetch()} />
+        ) : items.length === 0 ? (
           <p className="text-[13px] text-zinc-400">{t('teamAccess.noActivity', 'Nothing yet.')}</p>
         ) : (
           <ul className="divide-y divide-white/[0.06]">

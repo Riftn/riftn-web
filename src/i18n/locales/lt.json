@@ -2481,11 +2481,7 @@
       "chattedBefore": "Bendraujate",
       "mutual": "Abipusis",
       "dmsOff": "Žinutės išjungtos",
-      "keepTyping": "Rašykite toliau, kad ieškotumėte tarp visų",
-      "noOne": "Nieko nerasta",
-      "tryUsername": "Pabandykite tikslų @naudotojo_vardą",
-      "sayHi": "Pasisveikinkite su kuo nors",
-      "typeAny": "Įveskite bet kokį vardą arba @naudotojo_vardą"
+      "noOne": "Nieko nerasta"
     },
     "reply": "Atsakyti",
     "react": "Reaguoti",

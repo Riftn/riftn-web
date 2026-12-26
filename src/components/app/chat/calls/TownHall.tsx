@@ -172,7 +172,7 @@ function StageModMenu({ participant, onModerate }: { participant: GroupParticipa
 
 function StageName({ name, participant, muted, talking }: { name: string | null; participant: GroupParticipant | null; muted: boolean; talking: boolean }) {
   const peer = usePeerIdentity(participant?.wallet ?? '');
-  const shown = name ?? (participant?.wallet ? peer.name : '…');
+  const shown = name ?? (participant?.wallet ? peer.name : '');
   return (
     <span className="th-name">
       {muted ? <MicOff className="h-3.5 w-3.5" /> : <span className="th-meter" data-on={talking ? 'true' : 'false'} aria-hidden><i /><i /><i /></span>}
@@ -209,5 +209,5 @@ function StripTile({ name, avatarUrl, muted, talking, onStage, pinned, attach, m
 
 function RemoteStripTile({ participant, ...rest }: { participant: GroupParticipant } & Omit<React.ComponentProps<typeof StripTile>, 'name' | 'avatarUrl' | 'muted'>) {
   const peer = usePeerIdentity(participant.wallet ?? '');
-  return <StripTile {...rest} name={participant.wallet ? peer.name : '…'} avatarUrl={peer.avatarUrl} muted={!participant.audio} />;
+  return <StripTile {...rest} name={participant.wallet ? peer.name : ''} avatarUrl={peer.avatarUrl} muted={!participant.audio} />;
 }

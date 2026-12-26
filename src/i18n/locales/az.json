@@ -2487,11 +2487,7 @@
       "chattedBefore": "Danışırsınız",
       "mutual": "Qarşılıqlı",
       "dmsOff": "DM bağlıdır",
-      "keepTyping": "Hər kəsi axtarmaq üçün yazmağa davam edin",
-      "noOne": "Heç kim tapılmadı",
-      "tryUsername": "Onların dəqiq @istifadəçi_adını yoxlayın",
-      "sayHi": "Kiməsə salam deyin",
-      "typeAny": "İstənilən ad və ya @istifadəçi_adı yazın"
+      "noOne": "Heç kim tapılmadı"
     },
     "reply": "Cavabla",
     "react": "Reaksiya ver",

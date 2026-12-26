@@ -2481,11 +2481,7 @@
       "chattedBefore": "Jūs sarunājaties",
       "mutual": "Savstarpēji",
       "dmsOff": "DM izslēgtas",
-      "keepTyping": "Turpiniet rakstīt, lai meklētu visus",
-      "noOne": "Neviens nav atrasts",
-      "tryUsername": "Mēģiniet precīzu @lietotājvārdu",
-      "sayHi": "Sasveiciniet kādu",
-      "typeAny": "Ierakstiet jebkuru vārdu vai @lietotājvārdu"
+      "noOne": "Neviens nav atrasts"
     },
     "reply": "Atbildēt",
     "react": "Reaģēt",

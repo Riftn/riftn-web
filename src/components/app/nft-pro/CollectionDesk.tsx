@@ -11,12 +11,13 @@ import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { NftArt } from '@/components/app/nft-market/NftCard';
+import { CollectionArt } from './CollectionArt';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CHAIN_LABEL, walletAddress, type OpenSeaListing } from '@/lib/market/market';
 import { formatCount } from '@/lib/format-count';
 import {
-  RIFTN, buyLots, changeText, depth, pickSweep, priceText, useDesk, unitText,
+  RIFTN, buyLots, changeText, depth, moveOf, pickSweep, priceText, useDesk, unitText,
   type Lot, type ProPeriod,
 } from '@/lib/market/proMarket';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -156,7 +157,7 @@ export function CollectionDesk({
     <div className="space-y-3 pb-28">
       <section data-page-bento className="nft-pro-pane rounded-2xl bg-zinc-900 p-3">
         <div className="flex items-center gap-3">
-          <NftArt src={image} alt="" className="h-12 w-12 shrink-0 overflow-hidden rounded-[20%]" />
+          <CollectionArt image={image} riftn={riftn} className="h-12 w-12 shrink-0 overflow-hidden rounded-[20%]" />
           <div className="min-w-0">
             <h2 className="flex items-center gap-1.5 text-[17px] font-extrabold">
               <span className="truncate">{name}</span>
@@ -173,13 +174,14 @@ export function CollectionDesk({
             ) : null}
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-6">
-          {stat(t('nftPro.colFloor', { defaultValue: 'Floor' }), `${priceText(s?.floor)} ${s?.unit ?? ''}`)}
-          {stat(period === '24h' ? '1D' : period.toUpperCase(), changeText(s?.change), s?.change == null ? 'nft-pro-muted2' : s.change >= 0 ? 'nft-pro-up' : 'nft-pro-down')}
+        <div className={`mt-3 grid grid-cols-3 gap-x-4 gap-y-2 ${riftn ? '' : 'sm:grid-cols-6'}`}>
+          {stat(t('nftPro.colFloor', { defaultValue: 'Floor' }), desk.loading && s?.floor == null ? '\u00a0' : `${priceText(s?.floor)} ${s?.unit ?? ''}`)}
+          {/* Our own posts have no day change, volume or owner count to show. */}
+          {riftn ? null : stat(period === '24h' ? '1D' : period.toUpperCase(), changeText(s?.change), `nft-pro-${moveOf(s?.change)}`)}
           {stat(t('nftPro.colTopOffer', { defaultValue: 'Top offer' }), desk.book?.top != null ? `${priceText(desk.book.top)} ${unitText(desk.book.unit)}` : '—')}
-          {stat(t('nftPro.volume', { defaultValue: 'Volume' }), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : '—')}
-          {stat(t('nftPro.colOwners', { defaultValue: 'Owners' }), s?.owners != null ? formatCount(s.owners) : '—')}
-          {stat(t('nftPro.listed', { defaultValue: 'For sale' }), formatCount(listedCount))}
+          {riftn ? null : stat(t('nftPro.volume', { defaultValue: 'Volume' }), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : '—')}
+          {riftn ? null : stat(t('nftPro.colOwners', { defaultValue: 'Owners' }), s?.owners != null ? formatCount(s.owners) : '—')}
+          {stat(t('nftPro.listed', { defaultValue: 'For sale' }), desk.loading ? '\u00a0' : formatCount(listedCount))}
         </div>
       </section>
 

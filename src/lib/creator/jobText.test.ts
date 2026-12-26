@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobErrorText } from './jobText';
+import { jobErrorText, stageWithoutTime } from './jobText';
 
 describe('jobErrorText', () => {
   it('keeps a readable reason and says tokens', () => {
@@ -17,5 +17,14 @@ describe('jobErrorText', () => {
       'TypeError: x is not a function', 'Failed to fetch', 'Upstream 502', 'fal.ai 422: bad', '', undefined]) {
       expect(jobErrorText(raw, 'tokens')).toBeNull();
     }
+  });
+});
+
+describe('stageWithoutTime', () => {
+  it('drops the count and keeps the words, wherever the language puts it', () => {
+    expect(stageWithoutTime('Rendering (41s)')).toBe('Rendering');
+    expect(stageWithoutTime("(41'lar) Çizdirin")).toBe('Çizdirin');
+    expect(stageWithoutTime('Painting the frame')).toBe('Painting the frame');
+    expect(stageWithoutTime('')).toBe('');
   });
 });

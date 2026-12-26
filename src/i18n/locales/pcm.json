@@ -2454,11 +2454,7 @@
       "chattedBefore": "Una dey talk",
       "mutual": "Mutual",
       "dmsOff": "DMs dey off",
-      "keepTyping": "Dey type to search everybody",
-      "noOne": "We no find anybody",
-      "tryUsername": "Try their exact @username",
-      "sayHi": "Greet somebody",
-      "typeAny": "Type any name or @username"
+      "noOne": "We no find anybody"
     },
     "reply": "Reply am",
     "react": "Show feeling",

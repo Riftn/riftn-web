@@ -2486,11 +2486,7 @@
       "chattedBefore": "Dere prater",
       "mutual": "Gjensidig",
       "dmsOff": "DM av",
-      "keepTyping": "Fortsett å skrive for å søke blant alle",
-      "noOne": "Fant ingen",
-      "tryUsername": "Prøv det nøyaktige @brukernavnet",
-      "sayHi": "Si hei til noen",
-      "typeAny": "Skriv et navn eller @brukernavn"
+      "noOne": "Fant ingen"
     },
     "reply": "Svar",
     "react": "Reager",

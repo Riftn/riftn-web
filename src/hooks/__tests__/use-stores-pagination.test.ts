@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { useBrowseListings } from '../use-stores';
+import { listingsThatFit, useBrowseListings } from '../use-stores';
 
 const { builder } = vi.hoisted(() => {
   const builder: any = {};
@@ -7,7 +7,7 @@ const { builder } = vi.hoisted(() => {
   builder.abortSignal = vi.fn(async () => ({ data: [{ id: '51' }], error: null }));
   return { builder };
 });
-vi.mock('@tanstack/react-query', () => ({ useInfiniteQuery: (options: any) => options, keepPreviousData: (data: any) => data }));
+vi.mock('@tanstack/react-query', () => ({ useInfiniteQuery: (options: any) => options }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => builder } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({}) }));
 vi.mock('@/lib/supabase-wallet-client', () => ({ withWalletHeader: (query: any) => query }));
@@ -24,5 +24,22 @@ describe('store browse pagination', () => {
     expect(result).toEqual([{ id: '51' }]);
     expect(options.getNextPageParam(Array(50).fill({}), [[], []])).toBe(100);
     expect(options.getNextPageParam([{ id: '51' }], [[], []])).toBeUndefined();
+  });
+});
+
+describe('what stays on screen while a new filter loads', () => {
+  const book = { title: 'Night city', category: 'book' };
+  const print = { title: 'City print', category: 'art' };
+  const previous = { pages: [[book, print]], pageParams: [0] } as any;
+
+  it('keeps only the listings that fit it', () => {
+    expect(listingsThatFit('art')(previous)?.pages).toEqual([[print]]);
+    expect(listingsThatFit('all', 'city')(previous)?.pages).toEqual([[book, print]]);
+    expect(listingsThatFit('book', 'Night')(previous)?.pages).toEqual([[book]]);
+  });
+
+  it('waits when none of them do', () => {
+    expect(listingsThatFit('merch')(previous)).toBeUndefined();
+    expect(listingsThatFit('all')(undefined)).toBeUndefined();
   });
 });

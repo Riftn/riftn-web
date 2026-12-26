@@ -2509,11 +2509,7 @@
       "chattedBefore": "您在對話",
       "mutual": "共同關注",
       "dmsOff": "私信已關閉",
-      "keepTyping": "繼續輸入以搜尋所有人",
-      "noOne": "未找到相關結果",
-      "tryUsername": "嘗試輸入其準確的 @使用者名稱",
-      "sayHi": "向某人打個招呼",
-      "typeAny": "輸入任何姓名或 @使用者名稱"
+      "noOne": "未找到相關結果"
     },
     "reply": "回覆",
     "react": "表態",

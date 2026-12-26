@@ -64,7 +64,7 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
           {player?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : name.replace('@', '').charAt(0).toUpperCase() || '?'}
         </AvatarFallback>
       </Avatar>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name || '…'}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name}</span>
       {clock ? <span className={`shrink-0 tabular-nums text-xs ${active ? 'text-white' : 'text-zinc-500'}`}>{clock}</span> : null}
     </div>
   );

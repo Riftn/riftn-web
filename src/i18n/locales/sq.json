@@ -2486,11 +2486,7 @@
       "chattedBefore": "Keni biseduar",
       "mutual": "I përbashkët",
       "dmsOff": "DM joaktive",
-      "keepTyping": "Vazhdo të shkruash për të kërkuar të gjithë",
-      "noOne": "Nuk u gjet askush",
-      "tryUsername": "Provo @username-in e saktë",
-      "sayHi": "Përshëndet dikë",
-      "typeAny": "Shkruaj çdo emër ose @username"
+      "noOne": "Nuk u gjet askush"
     },
     "reply": "Përgjigju",
     "react": "Reago",

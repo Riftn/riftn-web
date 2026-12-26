@@ -75,7 +75,7 @@ export default function NftMarketProPage() {
   const fromTable = rows.find((r) => r.slug === slug) || watch.rows.find((r) => r.slug === slug);
   const deskHead = useDesk(slug && slug !== RIFTN && !fromTable ? slug : '', 0, period, viewer, !!slug && slug !== RIFTN && !fromTable).head;
   const head = slug === RIFTN
-    ? { name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }), image: riftnRow.image, verified: true }
+    ? { name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }), image: null, verified: true }
     : fromTable ?? deskHead ?? { name: slug, image: null, verified: false };
 
   const chains: Array<[ProChain, string]> = [

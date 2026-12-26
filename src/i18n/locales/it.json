@@ -2521,11 +2521,7 @@
       "chattedBefore": "Vi siete scritti",
       "mutual": "Reciproco",
       "dmsOff": "DM disattivati",
-      "keepTyping": "Continua a scrivere per cercare tra tutti",
-      "noOne": "Nessuno trovato",
-      "tryUsername": "Prova il suo @nomeutente esatto",
-      "sayHi": "Saluta qualcuno",
-      "typeAny": "Scrivi un nome o un @nomeutente"
+      "noOne": "Nessuno trovato"
     },
     "reply": "Rispondi",
     "react": "Reagisci",

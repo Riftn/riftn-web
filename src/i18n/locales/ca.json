@@ -2386,11 +2386,7 @@
       "chattedBefore": "Heu parlat",
       "mutual": "Mutu",
       "dmsOff": "MD desactivats",
-      "keepTyping": "Continua escrivint per cercar a tothom",
-      "noOne": "No s'ha trobat ningú",
-      "tryUsername": "Prova amb el seu @usuari exacte",
-      "sayHi": "Saluda algú",
-      "typeAny": "Escriu qualsevol nom o @usuari"
+      "noOne": "No s'ha trobat ningú"
     },
     "reply": "Respon",
     "react": "Reacciona",

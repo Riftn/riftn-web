@@ -120,7 +120,7 @@ import { remapAssetMentions } from '@/lib/creator/assetMentions';
 import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS, creatorFalImageAspects } from '../../../../../supabase/functions/_shared/creator-fal-catalog';
 import type { UserCharacter } from '@/hooks/use-user-characters';
 import { ResultsFeed } from './ResultsFeed';
-import { RecentGenerationsStrip } from './RecentGenerationsStrip';
+import { PaintingStage } from './PaintingStage';
 import { VoiceDesignDrawer } from './VoiceDesignDrawer';
 import { readStudioSnapshot, writeStudioSnapshot, StudioDraftScope } from './StudioDraftScope';
 import { StudioVoicePicker } from './StudioVoicePicker';
@@ -2375,11 +2375,11 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         </div>
       </div>
 
-      {/* Latest generations, one sideways row under the composer. Live: a new
-          run shows as a skeleton here the moment it starts. */}
+      {/* The run being made, as wide as the composer, then the latest ones in a
+          sideways row. */}
       <div className="px-3 sm:px-4">
         <div className="mx-auto max-w-[1040px]">
-          <RecentGenerationsStrip />
+          <PaintingStage wallet={walletAddress} onAnimate={loadJob} onOpenEditor={onOpenEditor} />
         </div>
       </div>
 

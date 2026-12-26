@@ -2461,11 +2461,7 @@
       "chattedBefore": "Una di tok",
       "mutual": "Mutual",
       "dmsOff": "DM off",
-      "keepTyping": "Continue type fo search everybody",
-      "noOne": "No person dey",
-      "tryUsername": "Try dia correct @username",
-      "sayHi": "Say hi to somebody",
-      "typeAny": "Type any name or @username"
+      "noOne": "No person dey"
     },
     "reply": "Ansa",
     "react": "Show feeling",

@@ -224,7 +224,9 @@ export function SettingsRow({
         interactive &&
           '-mx-2 w-[calc(100%+1rem)] rounded-xl px-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
         interactive && (compact ? 'py-1' : 'py-2'),
-        disabled ? 'cursor-default opacity-60' : undefined,
+        // A row that is only locked while it saves does not fade: see Switch.
+        !interactive && '[transition:opacity_150ms]',
+        disabled ? cn('cursor-default opacity-60', !interactive && '[transition-delay:700ms]') : undefined,
         className,
       )}
     >
