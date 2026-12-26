@@ -147,7 +147,7 @@ export function SmsNotificationsDialog({
             <MessageSquare className="h-5 w-5" />
             {t('settings.smsNotifications')}
           </DialogTitle>
-          <DialogDescription>{t('settings.smsDialogIntro')}</DialogDescription>
+          <DialogDescription className="sr-only">{t('settings.smsNotificationsDesc')}</DialogDescription>
         </DialogHeader>
 
         {!status?.available && (

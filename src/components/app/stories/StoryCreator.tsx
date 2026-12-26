@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { formatCount } from '@/lib/format-count';
 import { PhotoStudio, type StudioResult } from '@/features/post/components/PhotoStudio';
-import { AtSign, Crop, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
+import { X, AtSign, Crop, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
 import Back from '@/components/ui/cut-icons/back';
 import Close from '@/components/ui/cut-icons/close';
 import Images from '@/components/ui/cut-icons/images';
@@ -853,7 +853,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
               <div className="flex flex-wrap gap-2">
                 {(closeFriends ?? []).map(user => (
                   <button key={user.address} type="button" data-sc-chip data-st-dark-glass
-                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} ×</button>
+                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
                 ))}
               </div>
               {tool !== 'mention' && people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (
@@ -870,7 +870,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
                 aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-lg bg-white/10 px-4 py-2" />
               {audiencePeople.map(user => (
                 <button key={user.address} type="button" data-sc-chip data-st-dark-glass
-                  onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} ×</button>
+                  onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               ))}
               {tool !== 'mention' && people.filter(user => user.address && user.username && !audiencePeople.some(item => item.address === user.address)).map(user => (
                 <button type="button" key={user.address} className="block py-2" disabled={audiencePeople.length >= 50}

@@ -48,7 +48,7 @@ export interface SettingsSearchEntry {
 
 export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Profile
-  { tab: 'profile', anchor: 'cover-image', label: 'Cover Image', labelKey: 'copy.f94183029020', keywords: 'banner header photo' },
+  { tab: 'profile', anchor: 'cover-image', label: 'Cover image', labelKey: 'events.coverImage', keywords: 'banner header photo' },
   { tab: 'profile', anchor: 'account-type', label: 'Account type', labelKey: 'accountType.title', keywords: 'personal creator business category contact email professional brand shop' },
   { tab: 'profile', anchor: 'github-link', label: 'GitHub', keywords: 'github git code developer connect verify link account' },
   { tab: 'profile', anchor: 'own-ai-keys', label: 'Your own AI keys', labelKey: 'ownKeys.title', keywords: 'api key provider personal creator' },

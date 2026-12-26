@@ -147,7 +147,7 @@ export function useArcadePlaces(wallet: string | null) {
       for (const game of group.games) {
         if (game === SQUARE) {
           if (!kids) made.push({
-            id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place. Listen in, or host from your camera as a giant hologram.'),
+            id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
             action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker,
           });
         } else if ('listingSlug' in game) {

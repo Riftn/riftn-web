@@ -202,26 +202,7 @@ export default function PacksPage() {
       />
 
       <PageBody measure className="mx-auto">
-      {isAuthenticated && status.isLoading && (
-        <PageSection as="div" aria-hidden="true">
-          <Skeleton className="my-0.5 h-9 w-full rounded sm:h-4" />
-        </PageSection>
-      )}
-      {isAuthenticated && status.data && (
-        status.data.limits.packs === 0 ? (
-          <PageSection as="div" flush><PackLocked /></PageSection>
-        ) : (
-          <PageSection as="div" className="text-sm text-zinc-300">
-            {t('creatorPacks.yourTier', {
-              tier: status.data.tier,
-              packs: status.data.limits.packs,
-              emoji: status.data.limits.items.emoji,
-              stickers: status.data.limits.items.sticker,
-              gifs: status.data.limits.items.gif,
-            })}
-          </PageSection>
-        )
-      )}
+      {isAuthenticated && status.data?.limits.packs === 0 ? <PageSection as="div" flush><PackLocked /></PageSection> : null}
       <TierTable />
 
       {!isAuthenticated ? (

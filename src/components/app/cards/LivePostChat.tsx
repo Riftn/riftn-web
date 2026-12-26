@@ -1665,8 +1665,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               className={cn('live-reply-quote absolute left-3 top-2 z-[1] flex items-center gap-1.5 border-l-2 pl-2 text-[11px] leading-tight', overlay ? 'right-12 border-white' : 'right-12 border-current')}
             >
               {canPickEmoji && (photo ? (
-                <button type="button" className="max-w-[45%] truncate underline" disabled={uploading}
-                  onClick={() => setPhoto(null)} aria-label="Remove attachment">{photo.name} ×</button>
+                <button type="button" className="inline-flex max-w-[45%] items-center gap-1 underline" disabled={uploading}
+                  onClick={() => setPhoto(null)} aria-label="Remove attachment"><span className="truncate">{photo.name}</span><X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               ) : (
                 <label className="relative inline-flex shrink-0 cursor-pointer items-center p-1">
                   <ImagePlus className="h-4 w-4" />

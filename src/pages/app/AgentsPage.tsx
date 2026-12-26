@@ -326,7 +326,7 @@ export default function AgentsPage() {
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />
 
-        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` · ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
+        {agentAllowance && <p data-scene-pane className="rounded-xl px-4 py-3 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` · ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
 
         {/* Create new agent */}
         {isCreating ? (

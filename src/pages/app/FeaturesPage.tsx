@@ -683,7 +683,7 @@ const FeatureCard = walledRow(function FeatureCard({
                         aria-label={t('features.removeAttachment', 'Remove attachment')}
                         data-keep-dark
                         className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 ring-1 ring-white/50 text-white text-xs leading-none flex items-center justify-center"
-                      >×</button>
+                      ><X className="h-3 w-3" aria-hidden /></button>
                     </div>
                   ))}
                 </div>

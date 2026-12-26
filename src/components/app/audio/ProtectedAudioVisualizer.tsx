@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
+import { RotateCw } from 'lucide-react';
 import { apiCall } from '@/lib/api/dehub';
 import { AudioVisualizer } from './AudioVisualizer';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +23,7 @@ export function ProtectedAudioVisualizer({ requiresAccess, tokenId, viewerKey, .
     return <div className="w-full h-full flex items-center justify-center" role="status">
       {access.isError && <button type="button" aria-label={t('common.retry')} onClick={(event) => {
         event.stopPropagation(); void access.refetch();
-      }}>↻</button>}
+      }}><RotateCw className="h-5 w-5" aria-hidden /></button>}
     </div>;
   }
   const audioUrl = requiresAccess ? access.data!.url : props.audioUrl;

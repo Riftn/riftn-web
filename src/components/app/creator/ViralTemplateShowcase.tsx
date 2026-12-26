@@ -64,7 +64,7 @@ export function ViralTemplateShowcase({ onPick }: { onPick: (effect: ViralTempla
         </label>
         <div className="mb-4 flex gap-2 overflow-x-auto pb-2">{CATEGORIES.map(item => <button key={item} type="button" aria-pressed={category === item}
           onClick={() => { setCategory(item); setLimit(24); setPlaying(null); }} className={`min-h-11 shrink-0 rounded-[10px] px-4 text-sm ${category === item ? 'bg-white font-semibold text-black' : 'border border-white/20 text-white/70'}`}>{t(`viralTemplates.${item}`)}</button>)}</div>
-        <p role="status" className="mb-4 text-sm text-white/55">{t('viralTemplates.results', { count: results.length })}</p>
+        <p role="status" className="sr-only">{t('viralTemplates.results', { count: results.length })}</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">{visible.filter(effect => effect.preview && effect.poster).map(effect => card(effect))}</div>
         <div className="mt-5 divide-y divide-white/10">{visible.filter(effect => !effect.preview || !effect.poster).map(effect => <div key={effect.id} className="flex items-center justify-between gap-4 py-3">
           <div><h3 className="text-sm font-semibold">{effect.name}</h3><p className="mt-1 text-xs text-white/45">{t(`viralTemplates.${effect.category}`)} · {t('viralTemplates.previewUnavailable')}</p></div>

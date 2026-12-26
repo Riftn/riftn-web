@@ -19,7 +19,7 @@ const TokenWhereToBuy = () => {
 
       <Card data-token-buy>
         <CardContent>
-          <h2 className="text-xl font-semibold text-foreground">{_t('upload.buyTokens')}</h2>
+          <h2 className="text-xl font-semibold text-foreground">{_t('tokenPacks.title')}</h2>
           <p className="mt-2 text-muted-foreground leading-relaxed">
             {t('faq.a4LaunchCurrent')}
           </p>
@@ -27,7 +27,7 @@ const TokenWhereToBuy = () => {
             to="/buy"
             className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            {_t('upload.buyTokens')}
+            {_t('tokenPacks.title')}
           </Link>
         </CardContent>
       </Card>

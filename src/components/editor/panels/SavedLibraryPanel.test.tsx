@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ page: vi.fn(), send: vi.fn().mockResolvedValue
   importIds: [] as string[],
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, options: Record<string, unknown> = {}) => {
-  const words: Record<string, string> = { "bookmarks.recent": "Recent", "creator.yourLibrary": "Your library", "editor.captions.nextText": "Next", "editor.captions.previousText": "Previous", "editor.pages.page": `Page ${options.number}` };
+  const words: Record<string, string> = { "bookmarks.recent": "Recent", "books.tabLibrary": "Your library", "editor.captions.nextText": "Next", "editor.captions.previousText": "Previous", "editor.pages.page": `Page ${options.number}` };
   return words[key] ?? options.defaultValue ?? key;
 } }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

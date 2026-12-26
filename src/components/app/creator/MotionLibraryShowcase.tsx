@@ -82,16 +82,15 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     </button>
     <h3 className="mt-3 truncate text-base font-semibold">{clip.name}</h3>
     <p className="mt-1 text-xs text-white/60">{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</p>
-    {actions(clip)}
   </article>;
   const dialog = <>
     <Dialog open={library || !!preview} onOpenChange={open => { if (!open) { setLibrary(false); setPreview(null); } }}>
       <DialogContent data-creator-library-panel className="max-h-[90dvh] sm:max-w-6xl overflow-y-auto border-white/15 bg-[#111214] p-4 text-white sm:p-6">
         <DialogTitle className="pr-10 text-xl font-bold">{preview?.name ?? t('motionLibrary.title')}</DialogTitle>
-        {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}<button type="button" onClick={() => { setPreview(null); setLibrary(true); }} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button></> : <>
+        {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}{library ? <button type="button" onClick={() => setPreview(null)} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button> : null}</> : <>
           <input type="search" data-search-surface value={query} onChange={event => { setQuery(event.target.value); setLimit(24); }} placeholder={t('motionLibrary.search')} aria-label={t('motionLibrary.search')} className="min-h-12 rounded-xl px-4 text-white placeholder:text-white/55" />
           <div className="flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => { setCategory(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
-          <p role="status" className="text-sm text-white/65">{t('motionLibrary.results', { count: results.length })}</p>
+          <p role="status" className="sr-only">{t('motionLibrary.results', { count: results.length })}</p>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">{results.slice(0, limit).map(card)}</div>
           {!results.length && <p className="py-8 text-white/65">{t('explorePage.noResults')}</p>}
           {results.length > limit && <button type="button" onClick={() => setLimit(value => value + 24)} className="min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.loadMore')}</button>}

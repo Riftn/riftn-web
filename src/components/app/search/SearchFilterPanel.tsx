@@ -19,10 +19,10 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import { useTranslation } from 'react-i18next';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from '@/components/app/feeds/FilterReset';
 import { getCategories } from '@/lib/api/dehub';
 import {
   DATE_FILTER_OPTIONS,
@@ -30,6 +30,7 @@ import {
   type DateFilterValue,
   type ContentTypeFilterValue,
 } from '@/lib/feed-utils';
+import { cn } from '@/lib/utils';
 
 /**
  * The sorts search can honour. A subset of the feed's `SORT_OPTIONS`: For You,
@@ -82,9 +83,11 @@ interface SearchFilterPanelProps {
   filters: SearchFilterState;
   onChange: (filters: SearchFilterState) => void;
   onReset: () => void;
+  /** In the phone's pull-down drawer: the drawer is the surface, so no box of its own. */
+  drawer?: boolean;
 }
 
-export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPanelProps) {
+export function SearchFilterPanel({ filters, onChange, onReset, drawer = false }: SearchFilterPanelProps) {
   const { t } = useTranslation();
   const [categoryLimit, setCategoryLimit] = useState(24);
   const [categorySearch, setCategorySearch] = useSurfaceDraft("components/app/search/SearchFilterPanel.tsx:categorySearch", '');
@@ -109,8 +112,13 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
   return (
     <div
       data-no-swipe
-      data-feed-filter-panel
-      className="relative flex flex-col gap-4 px-2 sm:px-3 py-3 mt-3 rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px]"
+      data-no-pull
+      // The themes paint this marker as a box: inside a drawer it is none.
+      data-feed-filter-panel={drawer ? undefined : ''}
+      className={cn(
+        'relative mt-3 flex flex-col gap-4',
+        drawer ? 'px-1 pb-1' : 'rounded-xl border border-white/[0.12] bg-white/[0.03] px-3 py-3 backdrop-blur-[24px]',
+      )}
     >
       {/* Sort */}
       <div className="flex flex-col gap-2">
@@ -196,16 +204,11 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
         </div>
       </div>
 
-      {/* Reset. z-50 keeps it above the scroll rows (z-40), which overlap this
-          corner and would otherwise swallow the tap. */}
-      <button
-        type="button"
-        onClick={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
-        className="absolute z-50 bottom-0 right-0 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-        aria-label={t('filters.resetFilters')}
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-      </button>
+      <FilterReset
+        className={drawer ? 'right-0 top-0' : 'right-3 top-3'}
+        shown={countActiveSearchFilters(filters) > 0}
+        onReset={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
+      />
     </div>
   );
 }
