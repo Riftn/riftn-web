@@ -1,0 +1,32 @@
+/* The comment button once the viewer has commented: the three lines (holes in
+   the filled bubble's mask) draw in left to right, then a glint runs across
+   them, top line first. Only transforms are animated. */
+.commented-icon [data-line] {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.commented-icon[data-play] [data-line] {
+  animation: commented-line-in 520ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+.commented-icon[data-play] [data-line='1'] { animation-delay: 90ms; }
+.commented-icon[data-play] [data-line='2'] { animation-delay: 180ms; }
+.commented-icon [data-glint] { opacity: 0; }
+.commented-icon[data-play] [data-glint] {
+  animation: commented-glint 620ms cubic-bezier(0.45, 0, 0.1, 1) 560ms both;
+}
+.commented-icon[data-play] [data-glint='1'] { animation-delay: 630ms; }
+.commented-icon[data-play] [data-glint='2'] { animation-delay: 700ms; }
+
+@keyframes commented-line-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes commented-glint {
+  0% { opacity: 1; transform: translateX(0); }
+  95% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--glint-run, 13.4px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commented-icon[data-play] [data-line],
+  .commented-icon[data-play] [data-glint] { animation: none; }
+}
