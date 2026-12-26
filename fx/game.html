@@ -1,0 +1,10 @@
+<!doctype html><title>GameFixture</title><body style="margin:0;background:#000">
+<canvas id=c width=640 height=360></canvas><button id=go>start</button>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');let n=0;
+function draw(){n++;g.fillStyle=`hsl(${n%360},80%,50%)`;g.fillRect(0,0,640,360);g.fillStyle='#fff';g.font='48px sans-serif';g.fillText(String(n),20,80);}
+setInterval(draw,1000/30);
+window.startAudio=()=>{const a=new AudioContext();const m=a.createGain();m.gain.value=0.25;m.connect(a.destination);
+ for(const f of [55,880]){const o=a.createOscillator();o.frequency.value=f;o.connect(m);o.start();}
+ window.gameCtx=a;window.gameGain=m;return a.state;};
+</script>
