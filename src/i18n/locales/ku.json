@@ -213,6 +213,7 @@
     "chains": "Zincîr",
     "showOnProfile": "Di profîla min de nîşan bide",
     "showOnProfileOn": "Her kes dikare NFT-yên te yên di beşa Berhevkirî de bibîne.",
+    "walletProfileHint": "Tu dikarî vê mîhengê di {{profile}} → {{tab}} de jî biguherînî.",
     "showOnProfileOff": "Tenê tu dikarî beşa xwe ya Berhevkirî bibînî.",
     "private": "Berhevkirî taybet e",
     "privateBody": "Ev kes NFT-yên xwe yên ku xwediyê wan e ji kesên din veşêre.",

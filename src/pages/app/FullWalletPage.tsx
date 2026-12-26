@@ -485,7 +485,16 @@ export default function FullWalletPage() {
       {walletAddress ? (
         <PageSection data-wallet-nfts title={_copy("collected.walletTitle", { defaultValue: "NFTs" })}>
           <Suspense fallback={null}>
-            <CollectedNfts address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} />
+            <CollectedNfts
+              address={walletAddress}
+              own
+              showSwitch={!isBanned}
+              profileHint={t('collected.walletProfileHint', {
+                profile: t('nav.profile'),
+                tab: t('collected.tab'),
+              })}
+              quickRemove={!isBanned}
+            />
           </Suspense>
         </PageSection>
       ) : null}
