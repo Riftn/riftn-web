@@ -416,7 +416,6 @@
         "rarity": "Rango máximo"
       },
       "status": {
-        "error": "No se pudo cargar el mercado",
         "saved": "Aún no has guardado colecciones",
         "hidden": "Sin resultados en esta página",
         "none": "No se encontró nada"

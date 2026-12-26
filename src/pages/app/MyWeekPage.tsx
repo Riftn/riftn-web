@@ -269,6 +269,7 @@ export default function MyWeekPage() {
                 />
                 {quiet ? (
                   <PageEmpty
+                    icon="stats"
                     title={t('earningsView.quiet', { defaultValue: 'Quiet so far' })}
                   />
                 ) : null}

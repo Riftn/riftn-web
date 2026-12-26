@@ -6,6 +6,7 @@ import { NftArt, formatPrice } from './NftCard';
 import { FractionSearchResults } from './FractionSearchResults';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { PageEmpty, PageRowsLoading } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Skeleton } from '@/components/ui/skeleton';
 import { boards, networks, orders, keyOf, changeText, display, dateText, useDiscovery, type Entry } from '@/lib/market/useDiscovery';
 import type { OpenSeaListing } from '@/lib/market/market-data';
@@ -15,7 +16,7 @@ function Tabs({ options, value, select }: { options: string[][]; value: string; 
 }
 const fields = [['trait', 'Trait type'], ['value', 'Trait value'], ['rarity', 'Max rank']] as const;
 /** What the list says when it has no rows to show. */
-const STATUS = { error: 'Couldn’t load the market', saved: 'No collections saved yet', hidden: 'No matches on this page', none: 'Nothing found' } as const;
+const STATUS = { saved: 'No collections saved yet', hidden: 'No matches on this page', none: 'Nothing found' } as const;
 const field = 'min-w-0 rounded-xl border border-[color-mix(in_srgb,currentColor_18%,transparent)] bg-transparent px-3 py-2 text-sm text-inherit placeholder:text-current/60';
 const line = 'flex items-center gap-1.5 sm:gap-3 min-w-0';
 const metric = 'break-words text-right text-xs sm:text-sm tabular-nums font-semibold';
@@ -120,8 +121,9 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
         </div>)}
       </div>
       {d.status === 'loading' ? <PageRowsLoading rows={grid ? 4 : 8} />
-        : d.status && !d.rows.length && <PageEmpty title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })} />}
-      {feed.isError && mode !== 'saved' && <button type="button" data-kit-chip onClick={() => feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button>}
+        : d.status === 'error' ? !d.rows.length && <LoadFailed onRetry={() => feed.refetch()} size="section" icon="nftmarket" />
+        : d.status && !d.rows.length && <PageEmpty icon="nftmarket" title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })} />}
+      {feed.isError && mode !== 'saved' && !!d.rows.length && <button type="button" data-kit-chip onClick={() => feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button>}
       {feed.hasNextPage && mode !== 'saved' && !d.busy && <div ref={sentinel} className="flex justify-center"><button type="button" data-kit-chip disabled={feed.isFetching} onClick={d.more}>{feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })}</button></div>}
     </>}
   </section>;

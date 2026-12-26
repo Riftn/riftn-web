@@ -416,7 +416,6 @@
         "rarity": "Max rank"
       },
       "status": {
-        "error": "Couldn’t load the market",
         "saved": "No collections saved yet",
         "hidden": "No matches on this page",
         "none": "Nothing found"

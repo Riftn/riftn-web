@@ -95,6 +95,12 @@ html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallo
   padding-left: 1rem;
   padding-right: 1rem;
 }
+/* A row that reaches out over the page's side margin has none to reach over here:
+   its first chip stood 4px from the screen's edge, 12px left of everything below. */
+html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [class*='-mx-']:not([data-kit-section]):not([data-kit-flat-skip]) {
+  margin-left: 0;
+  margin-right: 0;
+}
 html[data-theme='system'] [data-kit-section][data-kit-section]:not(#_):not(#_):not(#_) {
   border-bottom: 1px solid var(--system-hairline) !important;
   padding: 1.125rem 1rem !important;
