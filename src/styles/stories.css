@@ -385,6 +385,8 @@ html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidd
 /* With system animations off the seats melt into the tiles, all in place and
    all at once. (index.css cuts every other animation to nothing there.) */
 @media (prefers-reduced-motion: reduce) {
+  /* Else the ring is gone for a frame when the drawn one hands over. */
+  [data-story-tile] [data-st-avatar] { transition: none !important; }
   [data-story-tile][data-paint]::before { mask: none; }
   [data-story-tile][data-paint]::after { display: none; }
   html [data-story-shelf] [data-story-tile][data-activity][data-paint] :is([data-st-avatar], [data-st-face-tag], [data-st-text] > *),
