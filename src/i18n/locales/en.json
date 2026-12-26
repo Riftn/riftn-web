@@ -11343,6 +11343,8 @@
     "replayAllowanceUsed": "You've used today's upload allowance, so this stream won't keep a replay. The allowance resets at midnight UTC.",
     "replayFreeTier": "Free accounts keep the first {{size}} of a stream as a replay. Staking badges raises the limit.",
     "replayTiered": "Up to {{size}} of this stream is kept as a replay ({{tier}} daily allowance).",
+    "replayTwoHours": "This stream keeps its first 2 hours as a replay.",
+    "replayTwoHoursMore": "This stream keeps at least its first 2 hours as a replay, and up to {{size}} if it runs longer.",
     "streamTitle": "Stream title *",
     "titlePlaceholder": "What's your stream about?",
     "description": "Description",

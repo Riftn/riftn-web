@@ -165,7 +165,7 @@
 .call-stage__note { font-size: 12px; color: var(--cs-mu); }
 .call-stage__hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--cs-line); background: var(--cs-glass); color: var(--cs-mu); font-size: 12px; }
 .call-dock { display: flex; align-items: flex-start; justify-content: center; gap: 14px; padding: 14px 18px; border-radius: 36px; border: 1px solid var(--cs-line); background: var(--cs-dock); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); }
-.call-stage[data-live="true"][data-video="true"] .call-dock { --cs-fg: #fff; --cs-on-fg: #0a0a0c; --cs-mu: rgb(255 255 255 / 0.8); --cs-glass-2: rgb(255 255 255 / 0.22); border-color: rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.5); }
+.call-stage[data-live="true"]:is([data-video="true"], [data-direct="true"]) .call-dock { --cs-fg: #fff; --cs-on-fg: #0a0a0c; --cs-mu: rgb(255 255 255 / 0.8); --cs-glass-2: rgb(255 255 255 / 0.22); border-color: rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.5); }
 .call-ctl { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 60px; font-size: 12px; font-weight: 600; color: var(--cs-mu); }
 .call-btn { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 999px; border: 0; background: var(--cs-glass-2); color: var(--cs-fg); transition: transform 0.12s ease, background-color 0.15s ease; }
 .call-btn:hover { background: color-mix(in srgb, var(--cs-fg) 24%, transparent); }
@@ -525,6 +525,22 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
 .call-screen__avatar { display: block; width: 100%; height: 100%; object-fit: cover; }
 .call-screen__initial { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; font-weight: 600; }
 @media (min-width: 768px) { .call-screen__face { width: 160px; height: 112px; } }
+
+/* Tapped clear: everything steps off the shared screen except the subtitles. */
+.call-stage :is(.call-stage__min, .call-stage__fx, .call-stage__top, .call-share-bar, .call-screen__label, .call-screen__face, .call-stage__foot > *:not(.call-captions)),
+.call-stage[data-direct="true"][data-live="true"] .call-stage__foot::before {
+  transition: opacity 0.18s ease, visibility 0s;
+}
+.call-stage[data-clear="true"] :is(.call-stage__min, .call-stage__fx, .call-stage__top, .call-share-bar, .call-screen__label, .call-screen__face, .call-stage__foot > *:not(.call-captions)),
+.call-stage[data-direct="true"][data-live="true"][data-clear="true"] .call-stage__foot::before {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0s 0.18s;
+}
+.call-stage[data-clear="true"] .call-stage__foot { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .call-stage :is(.call-stage__min, .call-stage__fx, .call-stage__top, .call-share-bar, .call-screen__label, .call-screen__face, .call-stage__foot > *) { transition: none !important; }
+}
 
 .call-share-bar { position: absolute; left: 50%; top: calc(max(16px, env(safe-area-inset-top)) + 56px); z-index: 3; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 6px 6px 6px 12px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.62); color: #fff; font-size: 13px; font-weight: 600; backdrop-filter: blur(18px) saturate(1.4); }
 .call-share-bar__dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: #ef4444; }
