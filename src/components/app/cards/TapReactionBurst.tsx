@@ -30,9 +30,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Heart } from "lucide-react";
+import { HeartIcon } from './HeartIcon';
 import ThumbsUp from "@/components/ui/cut-icons/like";
 
 import {
+  SHORTS_HEARTS,
   nextHeartTilt,
   subscribeTapReactionFeedback,
   type DoubleTapLikeEventDetail,
@@ -47,6 +49,7 @@ interface Burst {
   x: number;
   y: number;
   tilt: number;
+  heartPair?: boolean;
 }
 
 /**
@@ -138,6 +141,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
         id: nextId.current++,
         reaction: detail.reaction ?? 'like',
         tilt: nextHeartTilt(),
+        heartPair: detail.heartPair,
         x: keepOnScreen(x, window.innerWidth),
         y: keepOnScreen(y, window.innerHeight),
       };
@@ -181,7 +185,17 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
           className="pointer-events-none fixed"
           style={{ left: burst.x, top: burst.y, transform: 'translate(-50%, -50%)' }}
         >
-            {burst.reaction === 'love' ? (
+            {burst.heartPair ? SHORTS_HEARTS.map(({ size, x, y, direction }) => (
+              <motion.div
+                key={direction}
+                style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size }}
+                initial={reduceMotion ? { opacity: 1 } : { scale: 0.72, rotate: direction * burst.tilt }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 1, 0.96, 0], scale: [0.72, 1.1, 1, 0.92], y: [5, 0, -2, -14] }}
+                transition={{ duration: 1.42, times: [0, 0.17, 0.7, 1] }}
+              >
+                <HeartIcon liked className="h-full w-full" />
+              </motion.div>
+            )) : burst.reaction === 'love' ? (
               <>
                 <motion.div
                   // Start visible. A newly-mounted portal can miss its first

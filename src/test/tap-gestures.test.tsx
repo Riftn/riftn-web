@@ -180,6 +180,33 @@ describe('the tap ladder', () => {
     expect(casts).toEqual([]);
   });
 
+  it('shows two mirrored Shorts hearts for one double-tap action', () => {
+    const h = mountGesture({ postId: '7', shortsDoubleTap: true });
+    tapAt(h);
+    tapAt(h);
+    const hearts = document.querySelectorAll<SVGElement>('[data-tap-reaction-burst] svg');
+    expect(hearts).toHaveLength(2);
+    const angles = Array.from(hearts, heart => parseFloat(heart.style.getPropertyValue('--tilt')));
+    expect([15, 30, 45]).toContain(Math.abs(angles[0]));
+    expect(angles[1]).toBe(-angles[0]);
+    act(() => void vi.advanceTimersByTime(1600));
+    expect(document.querySelector('[data-tap-reaction-burst]')).toBeNull();
+    expect(casts.map(c => c.reaction)).toEqual(['love']);
+  });
+
+  it('draws the same pair in the Shorts fallback without casting a vote', () => {
+    const root = createRoot(document.createElement('div'));
+    act(() => root.render(createElement(TapReactionBurst, { postId: '7' })));
+    act(() => {
+      window.dispatchEvent(new CustomEvent(TAP_REACTION_FEEDBACK_EVENT, {
+        detail: { postId: '7', reaction: 'love', heartPair: true },
+      }));
+    });
+    expect(document.querySelectorAll('[data-tap-reaction-burst] svg.riftn-heart')).toHaveLength(2);
+    expect(casts).toHaveLength(0);
+    act(() => root.unmount());
+  });
+
   it('likes on a double tap and cancels the single tap', () => {
     const onSingleTap = vi.fn();
     const h = mountGesture({ postId: '7', onSingleTap });

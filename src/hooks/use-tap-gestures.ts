@@ -69,6 +69,8 @@ export interface UseTapGesturesOptions {
   postId?: string | number;
   /** Feed posts reserve only their central area for multi-tap reactions. */
   reactionArea?: 'center' | 'surface';
+  /** Use paired hearts only for a Shorts double tap, never a triple-tap upgrade. */
+  shortsDoubleTap?: boolean;
   /** Keep feedback attached to a moving media surface. */
   feedbackLayer?: React.RefObject<HTMLElement | null>;
   /** Navigable text opens on release; multi-tap reactions belong to its media. */
@@ -127,6 +129,7 @@ export function useTapGestures({
   postId,
   reactionArea = 'surface',
   feedbackLayer,
+  shortsDoubleTap,
   singleTapOnly = false,
   touchLadder = false,
   onSingleTap,
@@ -364,7 +367,7 @@ export function useTapGestures({
         const preferred = !!from.finger;
         const reaction = getDoubleTapReaction();
         pendingReaction.current = reaction;
-        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current);
+        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current, shortsDoubleTap);
         const atOnce = reaction === 'love';
         if (atOnce) emitTapReaction(id, reaction, point, preferred);
         tapTimer.current = setTimeout(() => {
@@ -386,7 +389,7 @@ export function useTapGestures({
       emitTapReactionFeedback(id, 'love', point, feedbackLayer?.current);
       emitTapReaction(id, 'love', point);
     },
-    [disabled, id, feedbackLayer, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
+    [disabled, id, feedbackLayer, shortsDoubleTap, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
   );
 
   const onPointerCancel = useCallback(() => {

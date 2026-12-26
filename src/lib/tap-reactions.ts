@@ -23,6 +23,7 @@
  * creating two notifications.
  */
 
+import { HEART_PATH as SHORTS_HEART_PATH } from '@/components/app/cards/HeartIcon';
 import { reactionMeta, type PostReaction } from './reactions';
 
 /**
@@ -58,6 +59,7 @@ export interface DoubleTapLikeEventDetail {
   /** Viewport coords of the tap, so the burst can start where the finger was. */
   x?: number;
   y?: number;
+  heartPair?: boolean;
   /** The synchronous painter already drew this acknowledgement. */
   painted?: boolean;
   /** A finger's double tap casting the preferred reaction: it only adds, never replaces. */
@@ -81,6 +83,11 @@ const tapReactionFeedbackListeners = new Set<TapReactionFeedbackListener>();
 
 const TAP_REACTION_STYLE_ID = 'dehub-tap-reaction-styles';
 const TAP_REACTION_BURST_SELECTOR = '[data-tap-reaction-burst]';
+
+export const SHORTS_HEARTS = [
+  { size: 84, x: -32, y: 10, direction: 1 },
+  { size: 64, x: 38, y: -16, direction: -1 },
+] as const;
 
 const HEART_PATH =
   'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
@@ -156,7 +163,8 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
   burst.className = `dehub-tap-reaction-burst dehub-tap-reaction-burst--${reaction}`;
   burst.setAttribute('data-tap-reaction-burst', reaction);
   burst.setAttribute('aria-hidden', 'true');
-  if (reaction === 'love') burst.style.setProperty('--tilt', `${nextHeartTilt()}deg`);
+  const tilt = reaction === 'love' ? nextHeartTilt() : 0;
+  if (tilt) burst.style.setProperty('--tilt', `${tilt}deg`);
   if (layer) {
     const rect = layer.getBoundingClientRect();
     const width = layer.clientWidth;
@@ -171,7 +179,13 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
     burst.style.top = `${clamp(detail.y == null ? undefined : detail.y - lift, window.innerHeight)}px`;
   }
 
-  if (reaction === 'love') {
+  if (detail.heartPair) {
+    burst.innerHTML = SHORTS_HEARTS.map(({ size, x, y, direction }) =>
+      `<svg class="dehub-tap-reaction-main" viewBox="0 0 24 24" fill="#ff2d55"
+        style="width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px;--tilt:${direction * tilt}deg">
+        <path d="${SHORTS_HEART_PATH}" /></svg>`
+    ).join('');
+  } else if (reaction === 'love') {
     burst.innerHTML = heartSvg('dehub-tap-reaction-main');
     LOVE_SPARKS.forEach(([dx, dy, size, delay]) => {
       const spark = document.createElement('span');
@@ -236,9 +250,11 @@ export function emitTapReactionFeedback(
   reaction: TapReaction,
   point?: { x: number; y: number },
   layer?: HTMLElement | null,
+  shortsDoubleTap = false,
 ) {
   if (!postId) return;
   const detail: DoubleTapLikeEventDetail = {
+    heartPair: shortsDoubleTap && reaction === 'love',
     postId: String(postId),
     reaction,
     x: point?.x,

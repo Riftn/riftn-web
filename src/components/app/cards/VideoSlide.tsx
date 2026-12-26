@@ -269,6 +269,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
    * ShortsViewer owns the listener for these, since it renders no ActionBar.
    */
   const tapGestures = useTapGestures({
+    shortsDoubleTap: true,
     enableLongPress: !feedMenuEnabled,
     postId: short.id,
     // Play/pause is a toggle, so it can fire on the first tap and be toggled
