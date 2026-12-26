@@ -73,6 +73,7 @@ import { useTranslation as useContentTranslation, splitTranslatedTitleAndBody } 
 import { useTranslation as useI18n } from 'react-i18next';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { BadgedName } from '@/components/app/BadgedName';
+import { useShortsPagination } from '@/hooks/use-shorts-pagination';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useVisualViewportBox } from '@/hooks/use-keyboard-open';
 import { useCommentsPullDismiss } from '@/hooks/use-comments-pull-dismiss';
@@ -1422,21 +1423,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     return true;
   }, [currentIndex, shorts, isMobile, showComments]);
 
-  // Load more when within 3 items of the end, however the viewer got there —
-  // opened near the end, a swipe, a key, a wheel. It used to run only inside
-  // goToNext, so a page that arrived while sitting on the last short (or one
-  // that added nothing new) never asked again and the feed just stopped.
-  // A few tries per list length covers pages that bring nothing new without
-  // hammering a feed that keeps failing.
-  const loadMoreTries = useRef({ length: -1, tries: 0 });
-  useEffect(() => {
-    if (currentIndex < shorts.length - 4 || !hasMore || isLoadingMore || !onLoadMore) return;
-    const tries = loadMoreTries.current;
-    if (tries.length !== shorts.length) { tries.length = shorts.length; tries.tries = 0; }
-    if (tries.tries >= 4) return;
-    tries.tries++;
-    onLoadMore();
-  }, [currentIndex, shorts.length, hasMore, isLoadingMore, onLoadMore]);
+  const continueLoading = useShortsPagination(currentIndex, shorts.length, hasMore, isLoadingMore, onLoadMore);
 
   const goToPrev = useCallback(() => {
     if (minimizedRef.current || (isMobile && showComments) || !(currentIndex > 0)) return false;
@@ -2905,6 +2892,16 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               })}
             </AnimatePresence>
           </motion.div>
+
+          {continueLoading && !mini.minimized && !menuOpen && !showComments && !filtersOpen && (
+            <button
+              type="button"
+              className="absolute left-1/2 top-1/3 z-20 min-h-11 -translate-x-1/2 rounded-full bg-black/80 px-5 text-sm text-white"
+              onClick={event => { event.stopPropagation(); continueLoading(); }}
+            >
+              {t('common.loadMore')}
+            </button>
+          )}
 
           {/* Immersive: a wide video sits in the middle with its full screen
               button right under the picture. A long caption pushes the button
