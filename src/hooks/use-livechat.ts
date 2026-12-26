@@ -172,6 +172,27 @@ function parsePublicCounts(raw: Record<string, unknown>): Pick<SupabaseLiveChatM
   return out;
 }
 
+/** Reading back to where someone left off: lines per request, and how far back at most. */
+const READ_BACK_PAGE = 100;
+const MAX_READ_BACK = 300;
+/** Lines from before that spot that come along, so that it does not stand at the very top. */
+const LINES_BEFORE = 10;
+
+const sentAt = (line: LiveChatMessage) => Date.parse(line.createdAt);
+
+function oldestOf(lines: LiveChatMessage[]): { id: string; at: number } | null {
+  let oldest: LiveChatMessage | null = null;
+  for (const line of lines) if (!oldest || sentAt(line) < sentAt(oldest)) oldest = line;
+  return oldest && { id: oldest.id, at: sentAt(oldest) };
+}
+
+/** The lines sent since `at`, and a few from before. */
+export function linesBackTo(lines: LiveChatMessage[], at: number): LiveChatMessage[] {
+  const newestFirst = [...lines].sort((a, b) => sentAt(b) - sentAt(a));
+  const read = newestFirst.findIndex((line) => sentAt(line) <= at);
+  return read < 0 ? newestFirst : newestFirst.slice(0, read + LINES_BEFORE);
+}
+
 function mapHistory(messages: LiveChatMessage[], roomId: string, deleted: ReadonlySet<string>) {
   return messages.filter((m) => !deleted.has(m.id)).map((m) => apiMsgToLocal(m, roomId));
 }
@@ -563,8 +584,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
    * The next page back. Signed out, one page past the opening one is all a
    * guest reads; after that the reader gets the sign-in wall instead (the
    * server enforces the same depth).
+   *
+   * `until` is where the reader left off: everything back to there comes in one
+   * go. Page by page, a slow phone drew the whole list again for each of them.
    */
-  const loadOlder = useCallback(async () => {
+  const loadOlder = useCallback(async (until?: string) => {
     if (!roomId || !pageSize || loadingOlderRef.current || !hasOlderRef.current) return;
     if (!authRef.current && olderPagesRef.current >= 1) {
       setSignInWall(true);
@@ -576,16 +600,29 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     setLoadingOlder(true);
     try {
       // Reading back takes more at a time than opening the room does; a guest's one older page keeps its size.
-      const limit = authRef.current ? Math.round(pageSize * 1.5) : pageSize;
+      const readUntil = authRef.current && until ? Date.parse(until) : NaN;
+      const limit = !authRef.current ? pageSize : readUntil ? READ_BACK_PAGE : Math.round(pageSize * 1.5);
       const page = await getLiveChatMessagePage(roomId, { limit, before: oldest.id, signedIn: authRef.current });
       if (page.signInRequired) {
         setSignInWall(true);
         setHasOlder(false);
         return;
       }
+      let { messages: lines, hasMore } = page;
+      while (readUntil && hasMore && lines.length < MAX_READ_BACK && oldestOf(lines)!.at > readUntil) {
+        const next = await getLiveChatMessagePage(roomId, { limit, before: oldestOf(lines)!.id, signedIn: true }).catch(() => null);
+        if (!next?.messages.length) break;
+        lines = [...lines, ...next.messages];
+        hasMore = next.hasMore;
+      }
+      if (readUntil) {
+        const kept = linesBackTo(lines, readUntil);
+        hasMore ||= kept.length < lines.length;
+        lines = kept;
+      }
       olderPagesRef.current += 1;
-      const mapped = mapHistory(page.messages, roomId, deletedIds.current);
-      setHasOlder(page.hasMore);
+      const mapped = mapHistory(lines, roomId, deletedIds.current);
+      setHasOlder(hasMore);
       if (!mapped.length) return;
       setMessages((prev) => {
         const next = deduplicateMessages([...mapped, ...prev]);

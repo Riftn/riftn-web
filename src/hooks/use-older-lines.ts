@@ -15,8 +15,14 @@ const STILL_MS = 150;
 const DRAWN_WITHIN_MS = 500;
 /** The place is held this long after lines landed. */
 const HOLD_AFTER_MS = 1000;
+/** A line whose last bit is still under the top edge counts as above it. */
+const NEARLY_ABOVE = 16;
 /** Close enough to the top to be told that more is on its way. */
 const AT_TOP = 120;
+
+const holds = new WeakMap<HTMLElement, () => void>();
+/** Keeps a list that was just opened on one of its lines where it is, until it is scrolled. */
+export const holdUntilRead = (box: HTMLElement): void => holds.get(box)?.();
 
 interface OlderLines {
   /** Another chat starts over: nothing is held, and nothing is read ahead until the reader scrolls. */
@@ -60,6 +66,8 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
   const turn = useRef(0);
   /** The browser keeps its hands off from the moment they are asked for until they are on screen. */
   const holding = useRef(false);
+  /** How far down the list was opened on a line, until it is scrolled away from there. */
+  const landed = useRef<number | null>(null);
   /** The height of every line, to notice one that changes above the reader. */
   const heights = useRef(new WeakMap<Element, number>());
   const sizes = useRef<ResizeObserver>();
@@ -85,7 +93,7 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
   }, [boxRef, line, depth]);
 
   const letGo = useCallback(() => {
-    if (asked.current) return;
+    if (asked.current || landed.current !== null) return;
     holding.current = false;
     if (boxRef.current) boxRef.current.style.overflowAnchor = '';
   }, [boxRef]);
@@ -107,6 +115,7 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
   /** Moves what is on screen down by `by`, to undo what grew above it. */
   const follow = useCallback((by: number) => {
     const box = boxRef.current!;
+    if (landed.current !== null) landed.current += by;
     const moving = touched.current || performance.now() - movedAt.current < STILL_MS;
     if (!shift.current || !moving || box.scrollTop <= 0 || !glideStops()) {
       box.scrollTop += by;
@@ -119,10 +128,11 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
     timer.current = window.setTimeout(settle, STILL_MS);
   }, [boxRef, gap, settle]);
 
-  const ask = useCallback(() => {
+  /** Whether older lines are on their way now because of this. */
+  const ask = useCallback((): boolean => {
     const { hasOlder, loadingOlder, loadOlder } = latest.current;
     const box = boxRef.current;
-    if (!box || !hasOlder || loadingOlder || asked.current) return;
+    if (!box || !hasOlder || loadingOlder || asked.current) return false;
     remember();
     asked.current = true;
     inARow.current += 1;
@@ -141,6 +151,7 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
         if (latest.current.oldest === was) quietUntil.current = performance.now() + AFTER_NOTHING_MS;
       }, DRAWN_WITHIN_MS);
     });
+    return true;
   }, [boxRef, remember, letGo]);
 
   const look = useCallback(() => {
@@ -159,11 +170,15 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
     const box = boxRef.current;
     if (!box) return;
     movedAt.current = performance.now();
+    if (landed.current !== null && Math.abs(box.scrollTop + owed.current - landed.current) > 2) {
+      landed.current = null;
+      letGo();
+    }
     if (byHand.current) inARow.current = 0;
     if (owed.current && box.scrollTop <= 0) settle();
     setAtTop(box.scrollTop + owed.current < AT_TOP);
     look();
-  }, [boxRef, settle, look]);
+  }, [boxRef, letGo, settle, look]);
   /** A finger or a wheel, also when the list has no room to move: it stands at the top. */
   const onReader = useCallback(() => {
     const now = performance.now();
@@ -174,6 +189,17 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
   }, [look]);
 
   useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    holds.set(box, () => {
+      landed.current = box.scrollTop;
+      holding.current = true;
+      box.style.overflowAnchor = 'none';
+    });
+    return () => { holds.delete(box); };
+  }, [boxRef]);
+
+  useLayoutEffect(() => {
     mark.current = null;
     byHand.current = false;
     inARow.current = 0;
@@ -182,6 +208,7 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
     if (shift.current) shift.current.style.removeProperty('margin-bottom');
     window.clearTimeout(release.current);
     asked.current = false;
+    landed.current = null;
     letGo();
     setAtTop(false);
   }, [chat, letGo]);
@@ -218,23 +245,40 @@ export function useOlderLines(boxRef: RefObject<HTMLElement>, options: OlderLine
   // while the older lines are being put in.
   useLayoutEffect(() => {
     if (typeof ResizeObserver !== 'function') return;
-    const observer = new ResizeObserver((entries) => {
+    const measure = (rows: Iterable<Element>) => {
       const box = boxRef.current;
       if (!box?.clientHeight) return;
-      const top = box.getBoundingClientRect().top;
+      const edge = box.getBoundingClientRect().top + NEARLY_ABOVE;
       const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight <= 4;
       let grew = 0;
-      for (const { target } of entries) {
-        const { height, bottom } = target.getBoundingClientRect();
-        const was = heights.current.get(target);
-        heights.current.set(target, height);
-        if (was && height && bottom <= top) grew += height - was;
+      const changed = Array.from(rows, (row) => ({ row, now: row.getBoundingClientRect() })).sort((a, b) => a.now.top - b.now.top);
+      for (const { row, now: { height, bottom } } of changed) {
+        const was = heights.current.get(row);
+        heights.current.set(row, height);
+        // Where it ended before it and the ones above it changed.
+        if (was && height && bottom - grew - (height - was) <= edge) grew += height - was;
       }
       if (Math.abs(grew) > 0.5 && !atEnd && (holding.current || glideStops())) follow(grew);
-    });
+    };
+    const observer = new ResizeObserver((entries) => measure(entries.map(({ target }) => target)));
     sizes.current = observer;
-    return () => observer.disconnect();
-  }, [boxRef, follow]);
+    // By the time sizes are reported the browser has counted a jump, also one
+    // that is undone before it is painted. What React puts in is seen before that.
+    const drawn = new MutationObserver((records) => {
+      if (!holding.current && !glideStops()) return;
+      const rows = new Set<Element>();
+      for (const { target } of records) {
+        const row = (target instanceof Element ? target : target.parentElement)?.closest(line);
+        if (row && heights.current.has(row)) rows.add(row);
+      }
+      if (rows.size) measure(rows);
+    });
+    if (boxRef.current) drawn.observe(boxRef.current, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      drawn.disconnect();
+    };
+  }, [boxRef, line, follow]);
   useLayoutEffect(() => {
     boxRef.current?.querySelectorAll(line).forEach((row) => {
       if (heights.current.has(row)) return;

@@ -1,3 +1,5 @@
+import { drawAfresh } from '@/lib/draw-afresh';
+
 export type Row = { element: Element; top: number; bottom: number };
 
 const SLIDE_MS = 280;
@@ -6,20 +8,6 @@ const EASE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 const still = () => document.documentElement.classList.contains('reduce-motion')
   || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const down = (by: number) => `translateY(${by}px)`;
-
-/**
- * Chrome compares where every picture and pane was with where it is, and gets
- * it wrong for one inside a rounded box that is being moved by a transform: a
- * post that never left its place on screen counts as a jump of the whole
- * screen. What has just been drawn is not compared. Nothing is painted between.
- */
-const drawAfresh = (element: HTMLElement) => {
-  if (!('LayoutShift' in window)) return;
-  const own = element.style.display;
-  element.style.display = 'none';
-  void getComputedStyle(element).display;
-  element.style.display = own;
-};
 
 /**
  * Moves posts to their new place when a post joins or leaves above them, so a
