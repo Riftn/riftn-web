@@ -78,6 +78,8 @@ export class WhipHttpError extends Error {
 }
 
 export interface WhipSession {
+  /** A video-only connection cannot gain an audio sender through replaceTrack. */
+  readonly hasAudioSender?: boolean;
   /** Tears down the peer connection and DELETEs the session resource. */
   stop: () => Promise<void>;
   /**
@@ -96,6 +98,17 @@ export interface WhipSession {
   pacedVideo?: () => { source: MediaStreamTrack; track: MediaStreamTrack } | null;
   /** How loud the microphone on it is right now, from nought to one. */
   loudness?: () => Promise<number>;
+}
+
+/** Only reopen a video-only connection for a live share that was actually
+ * adopted as the outgoing audio. The normal mixer already has a sender. */
+export function needsShareAudioSender(
+  session: Pick<WhipSession, 'hasAudioSender'> | null,
+  stream: MediaStream | null,
+  shared: MediaStreamTrack | null,
+): boolean {
+  return session?.hasAudioSender === false && shared?.readyState === 'live'
+    && stream?.getAudioTracks()[0] === shared;
 }
 
 /**
@@ -586,7 +599,7 @@ export async function publishToWhip({
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
     await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 
-    return { stop, replaceTrack, syncVideoEnabled, pacedVideo, loudness: () => voiceLevel(transceivers.audio?.sender) };
+    return { stop, replaceTrack, syncVideoEnabled, pacedVideo, hasAudioSender: !!transceivers.audio?.sender, loudness: () => voiceLevel(transceivers.audio?.sender) };
   } catch (error) {
     // Never leak a half-open peer connection or a live server-side session.
     await stop();

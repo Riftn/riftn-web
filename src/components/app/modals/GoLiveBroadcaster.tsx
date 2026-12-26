@@ -42,6 +42,7 @@ import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   publishToWhip,
+  needsShareAudioSender,
   WhipHttpError,
   type WhipHealth,
   type WhipSession,
@@ -1425,6 +1426,7 @@ export function GoLiveBroadcaster({
     videoSwapRef.current = true;
 
     let display: MediaStream | null = null;
+    let reconnectingShare: MediaStreamTrack | null = null;
     try {
       display = await requestDisplayCapture(SCREEN_CONSTRAINTS);
       const track = display.getVideoTracks()[0] ?? null;
@@ -1443,14 +1445,23 @@ export function GoLiveBroadcaster({
 
       screenStreamRef.current = display;
       watchForShareStop(track);
-      await applySystemAudio(display.getAudioTracks()[0] ?? null);
-      if (!display.getAudioTracks().length) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
+      const shared = display.getAudioTracks()[0] ?? null;
+      await applySystemAudio(shared);
+      if (!shared) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
 
       setMirror(false);
       setVideoOn(true);
       captureModeRef.current = 'screen';
       setCaptureMode('screen');
       display = null; // adopted — must not be stopped below
+
+      // Without Web Audio the first sound can arrive with this share.
+      // Reuse the same connection recovery as adding the first microphone.
+      const raw = program.unwrap(guestMixer.unwrap(sessionRef.current));
+      if (republishRef.current && track.readyState === 'live' && needsShareAudioSender(raw, streamRef.current, shared)) {
+        reconnectingShare = track;
+        await republishRef.current();
+      }
     } catch (error) {
       // Dismissing the picker throws NotAllowedError; that is a normal "no".
       logger.info('Screen share not started', error);
@@ -1458,7 +1469,12 @@ export function GoLiveBroadcaster({
       display?.getTracks().forEach((t) => t.stop());
       videoSwapRef.current = false;
     }
-  }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook]);
+    // The browser can end this share while the swap lock is held. Let the
+    // existing stop handler finish once the replacement session is ready.
+    if (reconnectingShare?.readyState === 'ended' && screenStreamRef.current?.getVideoTracks()[0] === reconnectingShare) {
+      await stopScreenShare();
+    }
+  }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook, program, guestMixer, stopScreenShare, t]);
 
   const changeSharedTabMonitor = (hear: boolean) => {
     sharedAudioMonitor.setHear(hear);
