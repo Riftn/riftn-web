@@ -1,9 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, renderHook, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { useCloseFriends } from './useCloseFriends';
 import { StoryCreator } from './StoryCreator';
 import { shareMoment } from './story-upload';
 
+vi.mock('@/contexts/AuthContext', async () => ({
+  AuthContext: (await import('react')).createContext({ isAuthenticated: true, walletAddress: 'owner' }),
+}));
 const address = '0x0000000000000000000000000000000000000001';
 vi.mock('@/lib/api/dehub/dm', () => ({ searchUsersForDM: async () => ({ items: [{ username: 'alice', address }] }) }));
 const closeFriends = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
@@ -20,6 +24,7 @@ vi.mock('./story-upload', () => ({ shareMoment: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, options: { defaultValue: string }) => options.defaultValue }) }));
 
 beforeEach(() => {
+  localStorage.setItem('dehub_wallet', 'owner');
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: () => 'blob:photo' });
   vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
@@ -27,7 +32,7 @@ beforeEach(() => {
   closeFriends.get.mockReset().mockResolvedValue({ friends: [] });
   closeFriends.set.mockReset().mockImplementation(async (addresses: string[]) => ({ friends: addresses.map(a => ({ address: a, username: 'alice' })) }));
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { localStorage.removeItem('dehub_wallet'); localStorage.removeItem('riftn.stories.closeFriends'); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it.each([['Only selected people', 'selected'], ['Hide from selected people', 'except']])('posts with %s from the web editor', async (label, mode) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -65,4 +70,101 @@ it('posts to Close friends and keeps the list on the account', async () => {
   }), expect.any(Function)));
   view.unmount();
   client.clear();
+});
+
+it('ignores unowned legacy data and makes no writes on load', async () => {
+  localStorage.setItem('riftn.stories.closeFriends', JSON.stringify([{ address }]));
+  const { result } = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  expect(closeFriends.set).not.toHaveBeenCalled();
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+});
+
+it('serializes replacements and checks the latest membership again on upload', async () => {
+  const { result } = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: 'alice' } as NonNullable<typeof result.current.closeFriends>[number];
+  const bob = { ...alice, address: 'b' };
+  let finish!: () => void;
+  closeFriends.set.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ friends: [alice, bob] });
+  })).mockResolvedValueOnce({ friends: [bob] });
+  act(() => result.current.changeCloseFriends([alice, bob]));
+  await waitFor(() => expect(closeFriends.set).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  act(() => result.current.changeCloseFriends([bob]));
+  const confirmation = result.current.confirmCloseFriends();
+  expect(closeFriends.set).toHaveBeenCalledTimes(1);
+  finish();
+  const verify = await confirmation;
+  expect(closeFriends.set).toHaveBeenLastCalledWith(['b']);
+  closeFriends.get.mockResolvedValueOnce({ friends: [bob] }).mockResolvedValueOnce({ friends: [alice, bob] });
+  await expect(verify()).resolves.toBeUndefined();
+  await expect(verify()).rejects.toThrow();
+  localStorage.setItem('dehub_wallet', 'different');
+  await expect(verify()).rejects.toThrow();
+});
+
+it('blocks a replacement after a failed read', async () => {
+  closeFriends.get.mockRejectedValueOnce(new Error());
+  const error = vi.fn();
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(error).toHaveBeenCalled());
+  act(() => result.current.changeCloseFriends([]));
+  expect(closeFriends.set).not.toHaveBeenCalled();
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+});
+
+it('keeps the editor open after a failed Close Friends removal', async () => {
+  closeFriends.get.mockResolvedValue({ friends: [{ address, username: 'alice' }, { address: 'b', username: 'bob' }] });
+  closeFriends.set.mockRejectedValue(new Error());
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const onClose = vi.fn();
+  const view = render(<QueryClientProvider client={client}><StoryCreator onClose={onClose} /></QueryClientProvider>);
+  fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })] } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Everyone' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Close friends/ }));
+  fireEvent.click(await screen.findByRole('button', { name: '@alice ×' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Share' })); });
+  expect(closeFriends.set).toHaveBeenCalledWith(['b']);
+  expect(shareMoment).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+  view.unmount();
+  client.clear();
+});
+
+it('rejects a mismatched save response and skips superseded edits', async () => {
+  const error = vi.fn();
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: 'alice' } as NonNullable<typeof result.current.closeFriends>[number];
+  closeFriends.set.mockResolvedValue({ friends: [alice, { address: 'extra' }] });
+  act(() => result.current.changeCloseFriends([alice, { ...alice, address: 'extra' }]));
+  act(() => result.current.changeCloseFriends([alice]));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(closeFriends.set).toHaveBeenCalledTimes(1);
+  expect(closeFriends.set).toHaveBeenCalledWith([address]);
+  expect(error).toHaveBeenCalled();
+});
+
+it('does not send a queued edit under another account', async () => {
+  const { result } = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toEqual([]));
+  const alice = { address, username: 'alice' } as NonNullable<typeof result.current.closeFriends>[number];
+  act(() => result.current.changeCloseFriends([alice]));
+  localStorage.setItem('dehub_wallet', 'different');
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(closeFriends.set).not.toHaveBeenCalled();
+});
+
+it('discards a membership read that completes after an account switch', async () => {
+  const error = vi.fn();
+  closeFriends.get.mockImplementationOnce(async () => {
+    localStorage.setItem('dehub_wallet', 'different');
+    return { friends: [{ address }] };
+  });
+  const { result } = renderHook(() => useCloseFriends(true, error));
+  await waitFor(() => expect(error).toHaveBeenCalled());
+  expect(result.current.closeFriends).toBeNull();
+  expect(closeFriends.set).not.toHaveBeenCalled();
 });
