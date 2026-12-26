@@ -558,7 +558,7 @@ export function MobileBottomNav() {
                     className="relative z-10 flex-shrink-0 w-1/5 h-12 md:h-14 flex items-center justify-center text-white"
                   >
                       <div data-nav-create className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center relative transition-transform duration-300 active:scale-95">
-                        {media ? <Plus size={23} /> : <>
+                        {media ? <Plus size={scroller ? 26 : 23} /> : <>
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 rounded-xl border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_8px_rgba(0,0,0,0.3)]"
