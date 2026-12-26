@@ -3,7 +3,7 @@ import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
 import { renderLocaleBody } from './src/lib/seo/locale-routes.js';
 import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
-import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
+import { jobsDirectoryCopy, localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
 import { INVITE_EDITION, inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
@@ -2254,6 +2254,8 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <h2>Claiming a prize</h2>
 <p>Winners are notified in-app and have 14 days to claim. Token prizes settle to the winner's Riftn wallet on Base; physical prizes are arranged with the team directly. Draws are void where local law prohibits them, and Riftn staff are not eligible.</p>`,
   },
+  // Frozen input for the versioned locale catalog. The live directory uses
+  // jobsDirectoryCopy in buildMarketingHtml and localizePage.
   'jobs': {
     title: 'Careers: Join the Riftn Team',
     description: 'Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social.',
@@ -2462,6 +2464,10 @@ function englishComparePage(html) {
 }
 
 function buildMarketingHtml(key, meta) {
+  if (key === 'jobs') {
+    const page = jobsDirectoryCopy('en');
+    meta = { ...meta, title: page.title, heading: page.h1, description: page.description, bodyHtml: page.body, cta: page.seeRoles };
+  }
   // `path` for the pages that live only under /app: `/${key}` would name a URL
   // the router has no route for, and a canonical pointing at a page that does
   // not exist is worse than none.
@@ -2524,7 +2530,7 @@ ${(meta.extraJsonLd || []).map((node) => `<script type="application/ld+json">${j
 <h1>${escHtml(meta.heading)}</h1>
 <!--hl-body-->${meta.bodyHtml || `<p>${escHtml(meta.description)}</p>`}<!--/hl-body-->
 ${primaryNavHtml()}
-<p style="margin-top:24px"><a class="dh-cta" href="${appHref(canonicalUrl)}" rel="nofollow">Open ${escHtml(meta.heading)} on Riftn</a></p>
+<p style="margin-top:24px"><a class="dh-cta" href="${appHref(canonicalUrl)}" rel="nofollow">${escHtml(meta.cta || `Open ${meta.heading} on Riftn`)}</a></p>
 </body>
 </html>`;
 }
@@ -3315,7 +3321,8 @@ function localizePage(html, route, hl, table) {
   const langs = servedLocales(route, table);
   if (!langs.length) return html;
   const noindex = NOINDEX_META.test(html);
-  const t = hl && langs.includes(hl) ? table[route][hl] : null;
+  const row = hl && langs.includes(hl) ? table[route][hl] : null;
+  const t = row && route === '/jobs' ? jobsDirectoryCopy(hl) : row;
   if (noindex && !t) return html;
   let out = noindex ? html : html.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '').replace('</head>', () => `${hreflangLinks(route, table)}\n</head>`);
   out = withOgLocale(out, t ? hl : 'en', noindex ? [hl] : ['en', ...langs]);
@@ -4439,12 +4446,14 @@ async function careersRead(path) {
 }
 
 /** Every company page with open jobs, linked from /jobs so crawlers can reach it. */
-export function careersListHtml(companies) {
+export function careersListHtml(companies, lang = 'en') {
+  const copy = jobsDirectoryCopy(lang);
+  const label = name => escHtml(copy.careersAt.replace('{{company}}', () => name));
   const items = (Array.isArray(companies) ? companies : []).slice(0, 200).map((c) =>
-    `<li><a href="${APP_URL}/careers/${encodeURIComponent(c.slug)}">Careers at ${escHtml(truncate(c.name, 60))}</a>, open roles: ${Number(c.openRoles) || 0}</li>`);
-  return `<h2>Companies hiring on Riftn</h2>
-<p>Every company here confirmed a work email on its own domain. Apply with your Riftn account, interview on Riftn video, and never pay to apply.</p>
-<ul><li><a href="${APP_URL}/careers/riftn">Careers at Riftn</a></li>${items.join('')}</ul>`;
+    `<li><a href="${APP_URL}/careers/${encodeURIComponent(c.slug)}">${label(truncate(c.name, 60))}</a>, ${escHtml(copy.openRoles.replace('{{total}}', String(Number(c.openRoles) || 0)))}</li>`);
+  return `<h2>${escHtml(copy.companiesHiring)}</h2>
+<p>${escHtml(copy.interviewBody)}</p>
+<ul><li><a href="${APP_URL}/careers/riftn">${label('Riftn')}</a></li>${items.join('')}</ul>`;
 }
 
 /** riftn.com/careers/<company>: the company and its open jobs. */
@@ -10191,7 +10200,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     }
     // Company pages hang off /jobs, so its bot HTML links to each of them.
     if (sectionKey === 'jobs') {
-      html = injectBeforeCta(html, careersListHtml(await careersRead('/companies')));
+      html = injectBeforeCta(html, careersListHtml(await careersRead('/companies'), requestedLocale(url)));
     }
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
