@@ -48,6 +48,25 @@ const PAIR_LINK_MS = 40_000;
 const SIGN_MS = 5 * 60_000;
 let session: any = null;
 
+/**
+ * An address the wallet approved, with a chain it approved it on. Read from the
+ * session itself: the provider follows whichever network the wallet shows, and
+ * when that is one it did not approve here it reports no address and refuses to
+ * ask for a signature.
+ */
+function approvedAccount(provider: any): { chain: string; address: string } | null {
+  const accounts: string[] = provider?.session?.namespaces?.eip155?.accounts ?? [];
+  const [space, id, address] = accounts[0]?.split(':') ?? [];
+  return address ? { chain: `${space}:${id}`, address: address.toLowerCase() } : null;
+}
+
+function askToSign(provider: any, params: unknown): Promise<string> {
+  const chainId = approvedAccount(provider)?.chain;
+  const client = provider?.signer?.client;
+  if (!chainId || !client) return provider.request({ method: 'personal_sign', params });
+  return client.request({ topic: provider.session.topic, chainId, request: { method: 'personal_sign', params } });
+}
+
 /** The linked wallet app's own link, to bring it forward on a phone. */
 export function outsideWalletLink(): string | null {
   const redirect = session?.session?.peer?.metadata?.redirect;
@@ -62,7 +81,8 @@ export async function connectByWalletConnect(onLink: (uri: string) => void): Pro
   await forgetWalletConnect();
   session = await EthereumProvider.init({
     projectId: WALLET_CONNECT_PROJECT_ID,
-    optionalChains: [BASE_CHAIN_ID, 1],
+    // Base, BNB Chain (where most people hold their tokens) and Ethereum.
+    optionalChains: [BASE_CHAIN_ID, 56, 1],
     showQrModal: false,
     customStoragePrefix: 'riftn-cold',
     metadata: { name: 'Riftn', description: 'Riftn', url: window.location.origin, icons: [`${window.location.origin}/icon-192.png`] },
@@ -80,9 +100,13 @@ export async function connectByWalletConnect(onLink: (uri: string) => void): Pro
   } finally { sleep(); }
   return {
     request: async args => {
+      if (args.method === 'eth_requestAccounts') {
+        const own = approvedAccount(mine);
+        return own ? [own.address] : mine.request(args);
+      }
       if (!/^(personal_sign|eth_sendTransaction)$/.test(args.method)) return mine.request(args);
       await prepareWalletRelay(mine);
-      if (args.method === 'personal_sign') return waitForWalletSignature(() => mine.request(args), mine, SIGN_MS);
+      if (args.method === 'personal_sign') return waitForWalletSignature(() => askToSign(mine, args.params), mine, SIGN_MS);
       // A payment never times out here: it may still go through.
       const awake = keepRelayAwake(mine);
       return mine.request(args).finally(awake);
