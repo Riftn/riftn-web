@@ -3152,7 +3152,7 @@ const THEMES = [
 ] as const;
 
 const ICONS: ThemeIconKey[] = [
-  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
+  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'botcheck', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'debates', 'deep-current',
   'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row', 'glossary', 'governance',
   'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'notifications', 'pinned', 'podcasters',

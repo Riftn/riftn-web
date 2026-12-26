@@ -1,5 +1,5 @@
 {
-  "version": "5a4acff86119e96a",
+  "version": "a4f3fe5f4b663282",
   "routes": {
     "/": [
       "ar",
@@ -191,6 +191,13 @@
       "tr"
     ],
     "/assistant": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/botcheck": [
       "ar",
       "es",
       "fr",
