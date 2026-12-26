@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
@@ -20,9 +20,11 @@ const TwitchMark = () => (
  */
 export function TwitchMirrorSettings() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const address = isAuthenticated ? user?.address : undefined;
+  const [confirmFor, setConfirmFor] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const status = useQuery({ queryKey: ['twitch-mirror', user?.address], queryFn: twitchMirror.status, enabled: !!user?.address, staleTime: 10_000 });
+  const status = useQuery({ queryKey: ['twitch-mirror', address], queryFn: twitchMirror.status, enabled: !!address, staleTime: 10_000 });
   // A failed refresh can leave the previous account and live flag in the query cache.
   const data = status.isError ? undefined : status.data;
   const failed = status.isError || (data && !data.connected && (data.state === 'error' || data.lastError));
@@ -34,19 +36,44 @@ export function TwitchMirrorSettings() {
     finally { setBusy(false); }
   };
 
-  // Coming back from Twitch: say how it went once, then tidy the address bar.
+  // Consume the redirect once, even when Strict Mode replays mount effects.
+  const failedMessage = t('twitchMirror.failed');
+  const connectedMessage = t('twitchMirror.connected');
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const result = params.get('twitch');
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get('twitch');
     if (result !== 'connected' && result !== 'failed') return;
-    params.delete('twitch');
-    const rest = params.toString();
-    window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
-    if (result === 'connected') toast.success(t('twitchMirror.connected'));
-    else toast.error(t('twitchMirror.failed'));
+    url.searchParams.delete('twitch');
+    window.history.replaceState(window.history.state, '', url);
     revealSettingAnchor('twitch-mirror');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (result === 'connected' && address && onlineManager.isOnline() && navigator.onLine) {
+      setConfirmFor(address);
+    } else {
+      toast.error(failedMessage);
+    }
+  }, [address, failedMessage]);
+
+  // A redirect and cached status are both insufficient proof of a new link.
+  const { refetch } = status;
+  useLayoutEffect(() => {
+    if (!confirmFor) return;
+    if (confirmFor !== address) {
+      setConfirmFor(undefined);
+      return;
+    }
+    let active = true;
+    const finish = (connected: boolean) => {
+      if (!active) return;
+      setConfirmFor(undefined);
+      if (connected && onlineManager.isOnline() && navigator.onLine) toast.success(connectedMessage);
+      else toast.error(failedMessage);
+    };
+    void refetch({ throwOnError: true }).then(
+      fresh => finish(fresh.isSuccess && fresh.data.connected === true),
+      () => finish(false),
+    );
+    return () => { active = false; };
+  }, [confirmFor, address, refetch, connectedMessage, failedMessage]);
 
   const state = !data?.connected ? null :
     data.state === 'error' ? 'twitchMirror.error' :
