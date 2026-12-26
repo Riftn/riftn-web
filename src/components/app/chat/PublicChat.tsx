@@ -68,7 +68,7 @@ import { chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
 import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMessage } from '@/lib/chat-message-link';
 import { useOlderLines } from '@/hooks/use-older-lines';
-import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
+import { followsNewest, useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
 import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
 import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleChatPanes } from './WhaleChatTab';
@@ -1245,7 +1245,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             const el = event.currentTarget;
             const fromEnd = el.scrollHeight - el.clientHeight - el.scrollTop;
             // In old history the end of the list is not the newest line yet.
-              followLatest.current = !hasNewer && fromEnd <= 4;
+            followLatest.current = !hasNewer && followsNewest(el, followLatest.current);
             scheduleScrollWork();
             older.onScroll();
             if (hasNewer && fromEnd < LOAD_MORE_AT) void loadNewer();

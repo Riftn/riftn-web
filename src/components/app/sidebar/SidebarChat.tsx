@@ -7,7 +7,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { InPlaceEditField, editOnClick } from '@/components/app/chat/InPlaceEdit';
 import { cn } from '@/lib/utils';
 import { useDraft } from '@/hooks/use-draft';
-import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
+import { followsNewest, useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { useState, useId, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { Loader2 } from "lucide-react";
@@ -539,8 +539,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         <div
           ref={scrollContainerRef}
           onScroll={(event) => {
-            const el = event.currentTarget;
-            followLatest.current = el.scrollHeight - el.clientHeight - el.scrollTop < 120;
+            followLatest.current = followsNewest(event.currentTarget, followLatest.current, 120);
           }}
           className="absolute inset-0 chat-text-zone overflow-y-auto overflow-x-hidden py-2 space-y-2"
         >

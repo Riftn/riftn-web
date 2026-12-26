@@ -88,6 +88,86 @@ describe('holding the reader\'s place in a list of posts', () => {
     expect(scrollY).toBe(60);
   });
 
+  it('slides the posts down for a new one at the top, from where they were', () => {
+    const slid: [Element, string, string][] = [];
+    for (const row of column.children) (row as HTMLElement).animate = ((frames: Keyframe[]) => {
+      slid.push([row, String(frames[0].transform), String(frames[1].transform)]);
+      return { cancel() {} };
+    }) as unknown as HTMLElement['animate'];
+    const [first, second, third, fourth] = Array.from(column.children) as HTMLElement[];
+    const joined = post(200);
+    const seen = vi.fn(() => ({ cancel() {} }));
+    joined.animate = seen as unknown as HTMLElement['animate'];
+    column.prepend(joined);
+    laidOut();
+    // 100, 400 and 700 down the screen before; the third one leaves it and stops at the edge.
+    expect(slid).toEqual([
+      [first, 'translateY(-200px)', 'translateY(0px)'],
+      [second, 'translateY(-200px)', 'translateY(0px)'],
+      [third, 'translateY(-200px)', 'translateY(-100px)'],
+    ]);
+    expect(slid.some(([row]) => row === fourth)).toBe(false);
+    expect(seen).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.anything());
+  });
+
+  it('deals with a post that joins before the browser reports its size', async () => {
+    moveTo(900);
+    const reading = at(2);
+    const before = onScreen(reading);
+    column.prepend(post(80));
+    await Promise.resolve();
+    expect(onScreen(reading)).toBe(before);
+  });
+
+  it('only slides on a computer, where the browser holds the place', () => {
+    stop();
+    stop = holdFeedPlace(column, false, false);
+    laidOut();
+    expect(column.parentElement!.style.overflowAnchor || '').toBe('');
+    moveTo(900);
+    column.prepend(post(80));
+    laidOut();
+    expect(scrollY).toBe(900);
+    moveTo(0);
+    const slid = vi.fn(() => ({ cancel() {} }));
+    (at(0) as HTMLElement).animate = slid as unknown as HTMLElement['animate'];
+    column.prepend(post(200));
+    laidOut();
+    expect(slid).toHaveBeenCalledOnce();
+  });
+
+  it('leaves posts that stand side by side alone', () => {
+    const slid = vi.fn(() => ({ cancel() {} }));
+    const all = () => Array.from(column.children) as HTMLElement[];
+    const pairs = (row: HTMLElement) => {
+      row.animate = slid as unknown as HTMLElement['animate'];
+      row.getBoundingClientRect = () => {
+        const top = 100 + Math.floor(all().indexOf(row) / 2) * 300;
+        return { top, bottom: top + 300 } as DOMRect;
+      };
+      return row;
+    };
+    all().forEach(pairs);
+    laidOut();
+    column.prepend(pairs(post(300)));
+    laidOut();
+    expect(slid).not.toHaveBeenCalled();
+  });
+
+  it('does not slide what only grew, what a tap changed, or a list that was swapped', () => {
+    const slid = vi.fn(() => ({ cancel() {} }));
+    const watch = (row: Element) => { (row as HTMLElement).animate = slid as unknown as HTMLElement['animate']; return row; };
+    Array.from(column.children, watch);
+    at(0).h = 400;
+    laidOut();
+    window.dispatchEvent(new Event('click'));
+    column.prepend(watch(post(200)));
+    laidOut();
+    column.replaceChildren(...[300, 300].map(h => watch(post(h))));
+    laidOut();
+    expect(slid).not.toHaveBeenCalled();
+  });
+
   it('does not stop the page on its way to the top after a tap', () => {
     window.dispatchEvent(new Event('click'));
     moveTo(900);
