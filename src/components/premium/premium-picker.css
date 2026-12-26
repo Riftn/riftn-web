@@ -1,0 +1,36 @@
+/* One label column and three equal plans. The highlight slides between them. */
+.premium-pick { --cols: 1.25fr repeat(3, minmax(0, 1fr)); }
+.premium-pick-grid { position: relative; font-variant-numeric: tabular-nums; }
+.premium-pick-grid > i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((1.25 + var(--pick)) / 4.25 * 100%);
+  width: calc(100% / 4.25);
+  border-radius: 10px;
+  background: var(--dial-line);
+  transition: inset-inline-start .22s cubic-bezier(.45, 0, .1, 1);
+}
+.premium-pick-head, .premium-pick-row { position: relative; display: grid; grid-template-columns: var(--cols); }
+html[data-theme] .premium-pick .premium-pick-head button:not(#_):not(#_):not(#_) {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 12px 2px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  opacity: 1;
+  text-align: center;
+}
+.premium-pick-head b, .premium-pick-head button span { font-size: 13px; line-height: 1.25; }
+.premium-pick-head strong { margin-block: 3px; font-size: 20px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; }
+.premium-pick-row { min-height: 48px; border-top: 1px solid var(--dial-line); font-size: 13px; }
+.premium-pick-row > span { display: grid; place-items: center; padding: 6px 2px; font-weight: 600; text-align: center; cursor: pointer; }
+.premium-pick-row > span:first-child { place-items: center start; padding-inline: 0 8px; text-align: start; cursor: default; }
+.premium-pick-left { display: flex; min-height: 44px; margin-top: 6px; align-items: center; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+html[data-theme] .premium-pick .token-dial-buy:disabled { opacity: .55; }
+.premium-pick-legal { display: flex; justify-content: center; gap: 24px; font-size: 13px; }
+.premium-pick-legal a { display: grid; min-height: 40px; place-items: center; }
+@media (min-width: 640px) { .premium-pick-head strong { font-size: 24px; } }
