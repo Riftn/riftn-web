@@ -1,13 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Film, Loader2, Pencil, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { useKidsModeLock } from '@/hooks/use-kids-mode';
-import { useMatureContent } from '@/hooks/use-mature-content';
-import { getStoryArchive, momentStill } from '@/lib/api/dehub/stories';
-import { getHighlights, openHighlight, type StoryHighlight } from '@/lib/api/dehub/story-highlights';
+import { useStoryHighlights } from '@/hooks/use-story-highlights';
+import { momentStill } from '@/lib/api/dehub/stories';
+import { openHighlight, type StoryHighlight } from '@/lib/api/dehub/story-highlights';
 import { cn } from '@/lib/utils';
 import { useStoriesStore } from '@/store/storiesStore';
 
@@ -20,33 +18,14 @@ const HighlightEditor = lazy(() => import('./HighlightEditor'));
  */
 export function StoryHighlights({ profileAddress }: { profileAddress: string }) {
   const { t } = useTranslation();
-  const { walletAddress, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const address = profileAddress.toLowerCase();
-  const own = isAuthenticated && walletAddress?.toLowerCase() === address;
-  const { showMatureContent } = useMatureContent();
-  const kidsMode = useKidsModeLock();
-  const canSeeMature = showMatureContent && !kidsMode;
+  const { highlights, own, canAdd, canSeeMature } = useStoryHighlights(address);
   const openViewer = useStoriesStore(s => s.openViewer);
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<StoryHighlight | 'new' | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
 
-  const { data } = useQuery({
-    queryKey: ['story-highlights', address, isAuthenticated ? walletAddress?.toLowerCase() : 'guest', canSeeMature],
-    queryFn: () => getHighlights(address, isAuthenticated),
-    staleTime: 60_000,
-    retry: false,
-  });
-  // Nothing to add from until there is a story in the archive.
-  const archive = useQuery({
-    queryKey: ['story-highlights-archive', address],
-    queryFn: () => getStoryArchive(undefined, 1),
-    enabled: own && data?.highlights.length === 0,
-    staleTime: 60_000,
-    retry: false,
-  });
-  const highlights = data?.highlights ?? [];
-  const canAdd = own && !!data && (highlights.length > 0 || !!archive.data?.items.length);
   if (!highlights.length && !canAdd) return null;
 
   const play = async (highlight: StoryHighlight, from: DOMRect) => {

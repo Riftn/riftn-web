@@ -249,7 +249,7 @@ describe('blog post crawler markup', () => {
       headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
     }), makeEnv(), { waitUntil() {} });
     expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(response.headers.get('Cache-Control')).toBe('private, no-cache');
     const html = await response.text();
     const fallback = html.match(/<noscript><div class="edge-public-content">([\s\S]*?)<\/noscript>/)?.[1];
     expect(fallback).toContain('<article>');

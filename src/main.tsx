@@ -15,6 +15,7 @@ import { registerServiceWorker } from "./lib/register-sw";
 import "./lib/pwa-install"; // Catch the browser's one-time install offer for the Install Riftn button.
 import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
 import { installOverlayClickGuard } from "./lib/overlay-click-guard";
+import { installReturnGuard } from "./lib/return-guard";
 import { overlayRoot } from "./lib/overlay-root";
 import { installFocusKeys } from "./lib/focus-keys";
 import { installQuietTextareas } from "./lib/quiet-textarea";
@@ -289,6 +290,8 @@ registerServiceWorker();
 // See lib/scroll-freeze-watchdog.ts.
 installScrollFreezeWatchdog();
 installOverlayClickGuard();
+// Back from another site: the page as it was left. See lib/return-guard.ts.
+installReturnGuard();
 // Before the first overlay opens, so nothing portals to <body> in the meantime.
 overlayRoot();
 

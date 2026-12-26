@@ -46,6 +46,7 @@ import { useUserPins } from '@/hooks/use-pins';
 import { useMilestones } from '@/hooks/use-milestones';
 import { useMutualFollowers } from '@/hooks/use-mutual-followers';
 import { useCreatorPet } from '@/components/app/pet/profile-pet';
+import { useStoryHighlights } from '@/hooks/use-story-highlights';
 import { Pin } from 'lucide-react';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -261,9 +262,10 @@ export default function ProfilePage() {
   const { data: museum, isFetched: badgesFetched } = useMilestones(revealAddress);
   const [panelReady, setPanelReady] = useState(badgePanelReady);
   useEffect(() => { void loadBadgePanel().then(() => setPanelReady(true)).catch(() => {}); }, []);
-  // So do the people you both follow and the pet.
+  // So do the people you both follow, the pet and the story highlights.
   const { isLoading: mutualsLoading } = useMutualFollowers({ profileAddress: revealAddress });
   const { isFetched: petFetched } = useCreatorPet(revealAddress);
+  const { isSettled: highlightsSettled } = useStoryHighlights(revealAddress);
   const [revealCapAddress, setRevealCapAddress] = useState<string>();
   const [revealedAddress, setRevealedAddress] = useState<string>();
   useEffect(() => {
@@ -272,7 +274,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched && badgesFetched && (panelReady || !museum || museum.hidden) && petFetched && !mutualsLoading);
+    && !(data.isCountsSettled && pinsFetched && badgesFetched && (panelReady || !museum || museum.hidden) && petFetched && highlightsSettled && !mutualsLoading);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {

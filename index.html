@@ -1507,9 +1507,16 @@
       /* The drawn posts wear each theme the way the real cards do. */
       html[data-system-tone="light"]:not([data-theme="immersive"]) .bfirst { border: 1px solid rgba(11,11,13,.11); border-radius: 16px; }
       html[data-system-tone="light"] .bfirst-handle { color: rgba(11,11,13,.76); }
-      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-avatar { border-radius: 20%; }
-      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-media { border-radius: 16px; }
+      html[data-theme="hacker"] .bfirst .bskel-avatar { border-radius: 20%; }
+      html[data-theme="hacker"] .bfirst .bskel-media { border-radius: 16px; }
       html[data-theme="hacker"] .bfirst { border-radius: 0; }
+      /* War has square corners, and its own type for a card's name and title. It
+         is wider: in ours a title took fewer lines, then moved the page. */
+      html[data-theme="war"] :is(.bfirst, .bfirst *, .bprof i, .bprof img) { border-radius: 0; }
+      html[data-theme="war"] :is(.bfirst-name, .bfirst-title) { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', monospace; }
+      html[data-theme="war"] .bfirst-name { letter-spacing: .05em; }
+      html[data-theme="war"] :is(.bfirst-title, .bprof-name) { letter-spacing: .1em; }
+      html[data-theme="war"] .bprof-name { text-transform: uppercase; }
       html:is([data-theme="light"],[data-theme="minimal"]) .bfirst { border: 0; }
       html:is([data-theme="light"],[data-theme="minimal"]) :is(.bfirst, .bfirst *) { border-radius: 0; }
       html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: auto; margin-left: -21px; margin-right: -21px; }

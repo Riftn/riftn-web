@@ -128,6 +128,7 @@ describe('what the page needs next', () => {
       'https://api.dehub.io/api/profile_counts/0xAbC',
       'https://api.dehub.io/api/users/0xAbC/milestones',
       'https://api.dehub.io/api/live-overlay/creator/0xAbC/pet',
+      'https://api.dehub.io/api/stories/highlights/of/0xabc',
       'https://db.co/rest/v1/pinned_communities?select=*%2Ccommunities%28*%29&wallet_address=eq.0xabc&order=display_order.asc&apikey=key',
     ]);
     expect(await takePagePosts(feed)).toEqual({ result: [{ tokenId: 5 }] });
@@ -138,7 +139,7 @@ describe('what the page needs next', () => {
     history.replaceState(null, '', '/Sandy?ref=x&tab=music');
     askProfileDetails(seed, null, '');
     expect(request).not.toHaveBeenCalled();
-    expect(asked()).toHaveLength(6);
+    expect(asked()).toHaveLength(8);
   });
 
   it('leaves a member to the app, whose requests carry their sign-in', () => {

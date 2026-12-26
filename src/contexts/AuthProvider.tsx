@@ -91,7 +91,7 @@ import {
 } from '@/lib/smart-wallet';
 import { fetchWallet, saveWallet, clearWalletCache, getCachedWallet } from '@/lib/wallet-core/store';
 import { replaceStoredWallet, getPendingWalletReplacement, completeWalletReplacement, getReplacementToResume } from '@/lib/wallet-core/replacement';
-import { hasBiometricUsableHere } from '@/lib/wallet-core/biometric-unlock';
+import { hasBiometricUsableHere } from '@/lib/wallet-core/biometric-here';
 import {
   WALLET_UNLOCK_INTERVAL_KEY,
   DEFAULT_WALLET_UNLOCK_INTERVAL,
