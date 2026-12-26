@@ -9,7 +9,7 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_ALONE, PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
-import { POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
+import { applicationGroup, POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
 import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
 import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
@@ -1090,7 +1090,7 @@ export default defineConfig(({ mode, command }) => ({
             { name: 'boot', tags: ['$initial'], priority: 5 },
             // Keep App's previously static dependencies together. Routes
             // reached through dynamic imports retain their own boundaries.
-            { name: 'application', test: /[\\/]src[\\/]App\.tsx$/, priority: 4 },
+            applicationGroup,
             // Assign shared static dependencies to the earliest shell that uses
             // them. Avoid a separate response and module evaluation for each
             // tiny hook shared with a later route. Keep the route boundaries.

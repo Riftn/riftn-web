@@ -22,6 +22,14 @@ interface Graph {
 }
 
 const component = (path: string) => new RegExp(`[\\\\/]src[\\\\/]components[\\\\/]app[\\\\/]${path}\\.tsx$`);
+// Guest sessions clear the viewer's referral code on every start. Keep
+// this tiny helper with App so the clear doesn't pull in shared post cards.
+export const applicationGroup = {
+  name: 'application',
+  test: /[\\/]src[\\/](?:App\.tsx|lib[\\/]share-url\.ts)$/,
+  priority: 4,
+};
+
 /** What the first screen draws posts with. */
 export const POST_CARDS = component('(?:feeds[\\\\/]HomeFeed|cards[\\\\/](?:VideoCard|ImageCard|PostCard))');
 /** These load on every visit, in files of their own. */
