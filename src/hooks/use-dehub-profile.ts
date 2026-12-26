@@ -341,7 +341,7 @@ export interface ProfileContentFilters {
   /** Category id, or null for every category. */
   category: string | null;
   date: DateFilterValue;
-  postType: PostTypeFilterValue;
+  postType: PostTypeFilterValue | 'live';
   /** Pay-per-view only. */
   ppv: boolean;
   /** Bounty (watch-to-earn) only. */
@@ -548,6 +548,8 @@ export function useDeHubUserContent({
 }: UseDeHubUserContentOptions = {}) {
   const queryClient = useQueryClient();
   const trimmedSearch = search.trim();
+  // A stream can start or end between two visits to the same Live tab.
+  const live = filters.postType === 'live';
   return useInfiniteQuery({
     queryKey: userContentKey({ userId, viewerAddress, sortMode, trimmedSearch, filters, includeOwnScheduled }),
     queryFn: ({ pageParam = 1 }) => fetchUserContentPage(queryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }, pageParam as number),
@@ -559,10 +561,10 @@ export function useDeHubUserContent({
     },
     initialPageParam: 1,
     enabled: enabled && !!userId,
-    staleTime: 1000 * 60 * 10, // 10 minutes - data is fresh for longer
+    staleTime: live ? 0 : 1000 * 60 * 10,
     gcTime: 1000 * 60 * 30, // Keep in cache for 30 minutes
     refetchOnWindowFocus: false, // Don't refetch when tab switching
-    refetchOnMount: false, // Don't refetch when component remounts
+    refetchOnMount: live,
     retry: 2,
   });
 }
