@@ -1,0 +1,105 @@
+/* Tips on a post: one line, the list it opens, and the landing glow every new
+   comment gets.
+
+   Glass colours come from currentColor, so they read on every theme without a
+   per-theme sheet; the gold stays gold everywhere. */
+
+.dh-tip-line, .dh-tip-list { --tip-r: 8px; }
+html:is([data-theme="war"], [data-theme="hacker"]) :is(.dh-tip-line, .dh-tip-list) { --tip-r: 4px; }
+
+.dh-tip-line {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 6px 0;
+  color: inherit; text-align: start;
+  font-size: 13px; line-height: 1.2;
+  border-radius: 10px;
+}
+.dh-tip-line:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 60%, transparent); outline-offset: 2px; }
+.dh-tip-line-count { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-tip-line-total {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  margin-inline-start: auto;
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+/* The sheet's close button sits at the far end, so its total stays by the title. */
+.dh-tip-sheet-title .dh-tip-line-total { margin-inline-start: 0; }
+.dh-tip-faces { display: flex; flex: none; padding-inline-end: 6px; }
+.dh-tip-faces .dh-tip-face { margin-inline-end: -6px; }
+.dh-tip-face {
+  width: 26px; height: 26px; flex: none; object-fit: cover;
+  border-radius: var(--tip-r);
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.dh-tip-list { list-style: none; margin: 0; padding: 0; }
+.dh-tip-list > li { content-visibility: auto; contain-intrinsic-size: auto 48px; }
+.dh-tip-list-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 6px 14px;
+  color: inherit; text-align: start;
+  transition: background-color 0.2s ease;
+}
+.dh-tip-list-row:hover, .dh-tip-list-row:focus-visible, .dh-tip-list-row.is-open { background: color-mix(in srgb, currentColor 8%, transparent); outline: none; }
+.dh-tip-list-row .dh-tip-face { width: 32px; height: 32px; font-size: 13px; }
+.dh-tip-list-rank { min-width: 16px; font-size: 12px; font-weight: 700; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.dh-tip-list-who { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 13px; line-height: 1.35; }
+.dh-tip-list-name { font-weight: 600; }
+.dh-tip-list-said { font-size: 12px; opacity: 0.7; }
+.dh-tip-list-name, .dh-tip-list-said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The gold coin: a struck disc with Riftn's mark, used wherever a tip shows. */
+.dh-gold-coin {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* The amount next to a tipped comment's name: the coin and the figure, no
+   box (the gold box read as a loud yellow button). */
+.dh-tip-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* The landing: one soft glow that rises and settles. Used by tip cards and by
+   every comment the viewer just sent, wherever it lands. */
+@keyframes dh-land-glow {
+  0% { box-shadow: 0 0 0 0 transparent; }
+  30% { box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent), 0 0 22px 2px color-mix(in srgb, currentColor 35%, transparent); }
+  70% { box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent), 0 0 10px 0 color-mix(in srgb, currentColor 15%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.dh-land-glow { animation: dh-land-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-land-glow { animation: none; }
+}
+
+/* A comment the viewer just sent: the text itself glows and settles. Text
+   shadow only, about two thirds of the old row glow, so the row has no edge
+   for the sheet to clip. */
+@keyframes dh-sent-text-glow {
+  0% { text-shadow: 0 0 0 transparent; }
+  30% { text-shadow: 0 0 8px color-mix(in srgb, currentColor 45%, transparent); }
+  70% { text-shadow: 0 0 5px color-mix(in srgb, currentColor 20%, transparent); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+.dh-sent-text-glow { animation: dh-sent-text-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-sent-text-glow { animation: none; }
+}
+
+/* A new line in a chat glides up into its place. */
+@keyframes dh-chat-land {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.dh-chat-land { animation: dh-chat-land 0.42s cubic-bezier(.2,.8,.2,1) both; }
+.dh-chat-land.dh-land-glow { animation: dh-chat-land 0.42s cubic-bezier(.2,.8,.2,1) both, dh-land-glow 1.6s cubic-bezier(.3,.7,.2,1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dh-chat-land, .dh-chat-land.dh-land-glow { animation: none; }
+}
