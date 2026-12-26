@@ -1,0 +1,66 @@
+/* The Arcade street: a night scene in every theme, so its words are always light on dark. */
+[data-arcade-street] {
+  position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #070912; color: #fff;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+html:has([data-arcade-street]) { scrollbar-gutter: auto; }
+[data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease-out; }
+[data-street-world][data-ready] { opacity: 1; }
+[data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
+[data-arcade-street]::before { top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / .62), transparent); }
+[data-arcade-street]::after { bottom: 0; height: 210px; background: linear-gradient(transparent, rgb(0 0 0 / .8) 68%); }
+
+[data-arcade-street] > :is([data-street-top], footer) { position: absolute; inset-inline: 0; z-index: 2; display: flex; pointer-events: none; }
+[data-arcade-street] > :is([data-street-top], footer) button { pointer-events: auto; }
+[data-arcade-street] > [data-street-top] { top: 0; align-items: center; gap: 4px; padding: calc(14px + max(env(safe-area-inset-top), var(--street-top, 0px))) 28px 0 36px; }
+[data-arcade-street] h1 { margin: 0; margin-inline-end: auto; font-size: 18px; font-weight: 600; line-height: 44px; color: #fff; }
+[data-arcade-street] > footer { bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; opacity: 0; transition: opacity .22s ease-out; }
+[data-arcade-street] > footer[data-shown] { opacity: 1; }
+[data-arcade-street] > footer p { margin: 0; min-width: 0; max-width: 46ch; font-size: 18px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
+[data-arcade-street] > footer > div { display: flex; align-items: center; gap: 8px; flex: none; }
+
+[data-street-word] { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #fff; }
+[data-street-word] svg { width: 18px; height: 18px; }
+[data-street-word][data-make] svg { display: none; }
+[data-street-icon] { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 10px; color: #fff; transition: opacity .16s, scale .12s; }
+[data-street-icon] svg { width: 22px; height: 22px; flex-shrink: 0; }
+[data-street-icon]:disabled { opacity: .32; }
+[dir='rtl'] [data-street-icon] svg { scale: -1 1; }
+[data-street-play] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 22px; border-radius: 10px; background: #fff; color: #111114; font-size: 14px; font-weight: 600; transition: scale .12s; }
+[data-arcade-street][data-keep-dark] [data-street-play][type], [data-arcade-street][data-keep-dark] [data-street-play][type] * { color: #111114 !important; }
+[data-street-play] svg { width: 16px; height: 16px; }
+[data-arcade-street] button:active:not(:disabled) { scale: .97; }
+[data-arcade-street] button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) {
+  [data-street-word]:hover, [data-street-icon]:hover:not(:disabled) { background: rgb(255 255 255 / .1); }
+}
+[data-arcade-street] [data-for='mouse'] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-arcade-street] [data-for='mouse'] { display: inline; }
+  [data-arcade-street] [data-for='touch'] { display: none; }
+}
+
+/* The bar along the bottom of phones and tablets. */
+@media (max-width: 1023px) {
+  [data-arcade-street]:not([data-app]) > footer { padding-bottom: calc(84px + max(env(safe-area-inset-bottom), var(--street-bottom, 0px))); }
+}
+@media (max-width: 767px) {
+  [data-arcade-street] > [data-street-top] { padding: calc(6px + max(env(safe-area-inset-top), var(--street-top, 0px))) 6px 0 6px; }
+  [data-arcade-street] > [data-street-top] h1:first-child { padding-inline-start: 10px; }
+  [data-arcade-street] > footer { flex-direction: column; align-items: stretch; gap: 12px; padding-inline: 12px; }
+  [data-arcade-street][data-app] > footer { padding-bottom: calc(16px + max(env(safe-area-inset-bottom), var(--street-bottom, 0px))); }
+  [data-arcade-street] > footer p { padding-inline: 4px; font-size: 16px; max-width: none; }
+  [data-street-play] { flex: 1; }
+  [data-arcade-street]::after { height: 270px; }
+  [data-street-word][data-make] { width: 44px; justify-content: center; padding: 0; }
+  [data-street-word][data-make] svg { display: block; width: 22px; height: 22px; }
+  [data-street-word][data-make] span { display: none; }
+}
+/* A phone on its side: the building's own sign says enough. */
+@media (max-height: 480px) {
+  [data-arcade-street] > footer p { visibility: hidden; }
+  [data-arcade-street]::after { height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-street-world], [data-arcade-street] > footer { transition: none; }
+}
