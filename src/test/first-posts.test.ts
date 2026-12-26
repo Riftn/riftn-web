@@ -538,6 +538,30 @@ describe('the page', () => {
       expect(drawn()).toEqual([]);
     });
 
+    it('opens an article with its cover and the title on it', async () => {
+      await open({ result: row({ name: 'Town hall', articleBody: '## One\n\nWords', articleImageUrl: 'nfts/images/7-article-1.jpg', imageUrls: [] }) });
+      const cover = document.querySelector('.bfirst-post .bfirst-cover')!;
+      expect(cover.querySelector('img')!.src).toContain('feed-images/7-article-1.jpg');
+      expect(cover.textContent).toBe('Town hall');
+    });
+
+    it('loads the photo ahead on a computer, where the app draws the post', async () => {
+      const made: HTMLImageElement[] = [];
+      const make = document.createElement.bind(document);
+      const spy = vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+        const el = make(tag);
+        if (tag === 'img') made.push(el as HTMLImageElement);
+        return el;
+      }) as typeof document.createElement);
+      phone(false);
+      const post = photo();
+      await open({ result: post });
+      expect(drawn()).toEqual([]);
+      expect(made).toHaveLength(1);
+      expect(made[0].getAttribute('fetchpriority')).toBe('high');
+      spy.mockRestore();
+    });
+
     it('stays quiet when the post is gone', async () => {
       await open(null);
       expect(drawn()).toEqual([]);

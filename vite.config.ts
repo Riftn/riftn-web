@@ -388,6 +388,7 @@ function preloadWalletChunkPlugin() {
  *
  *   r  the post page and everything it imports
  *   l  the live player and live chat, less what the post page already has
+ *   a  the article's page, the same way
  *
  * Nothing here is executed early, and nothing is fetched that the page would
  * not fetch anyway a moment later.
@@ -475,6 +476,7 @@ function postLinkCodePlugin() {
 
         const postPage = chunkOf('pages/app/SinglePostPage.tsx');
         const player = chunkOf('components/app/cards/LiveStreamCard.tsx');
+        const article = chunkOf('components/app/article/ArticleReader.tsx');
         const chat = chunkOf('components/app/cards/LivePostChat.tsx');
         const fullScreenChat = chunkOf('pages/app/FullScreenChatPage.tsx');
         const appLayout = chunkOf('components/app/AppLayout.tsx');
@@ -556,7 +558,7 @@ function postLinkCodePlugin() {
           `[post-link-code] post page ${route.length} files ${kb(route)} KB, ` +
             `live player and chat ${live.length} files ${kb(live)} KB`,
         );
-        return html.replace(MARKER, () => JSON.stringify({ r: route, l: live }));
+        return html.replace(MARKER, () => JSON.stringify({ r: route, l: live, a: article ? closure([article], new Set([...linked, ...route])) : [] }));
       },
     },
   };

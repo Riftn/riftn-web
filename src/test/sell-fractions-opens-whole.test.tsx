@@ -47,6 +47,20 @@ it('opens complete with what the list says you hold, then goes by the contract',
   expect(amount()?.value).toBe('20');
 });
 
+it('stays complete when the contract cannot be read', async () => {
+  open(200);
+  await act(async () => { read.answer(null); await new Promise(done => setTimeout(done, 20)); });
+  expect(amount()?.max).toBe('200');
+  expect(amount()?.value).toBe('20');
+});
+
+it('says so when nothing is known and the contract cannot be read', async () => {
+  open();
+  await act(async () => { read.answer(null); await Promise.resolve(); });
+  await vi.waitFor(() => expect(screen.getByText(/couldn.t read|balanceReadFailed/i)).toBeTruthy());
+  expect(amount()).toBeNull();
+});
+
 it('waits for the contract when nothing is known yet', async () => {
   open();
   expect(amount()).toBeNull();

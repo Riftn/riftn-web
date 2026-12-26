@@ -11,6 +11,7 @@ import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { articleHeadings, articleReadingMinutes } from '@/lib/article';
 import { ArticleBody } from './ArticleBody';
+import { firstPictureDecoding } from '@/lib/first-picture';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
@@ -120,7 +121,7 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
     <article ref={rootRef} data-article data-size={size} className="relative">
       {coverUrl ? (
         <div className="article-cover aspect-[4/3] sm:aspect-[1.91/1]">
-          <img src={coverUrl} alt="" decoding="async" fetchPriority="high" />
+          <img src={coverUrl} alt="" decoding={firstPictureDecoding()} fetchPriority="high" />
           <div className="article-cover-text sm:p-6">
             <span className="article-label">{t('articles.label', 'Article')}</span>
             {title && <h1 className="article-title mt-2 text-[27px] sm:text-[36px]">{title}</h1>}

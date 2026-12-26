@@ -88,6 +88,7 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
+import { articleReaderReady } from '@/components/app/article/article-reader';
 import { PostBgLayer, ProfilePostBgArtContext, postBgHostProps, useAuthorPostBg } from '@/components/app/profile/PostBackground';
 import { CommentsWrapper } from '@/components/app/cards/CommentsWrapper';
 import { PostAIChatLazy } from '@/components/app/cards/PostAIChatLazy';
@@ -1269,6 +1270,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       const loadPost = async (nftId: string): Promise<DeHubNFT> => {
         // A post link asked for this during page load (index.html).
         const nft = (await takePrefetchedPost(nftId)) ?? await loadPostData(nftId);
+        if (nft.articleBody) await articleReaderReady();
         const normalizedNft = {
           ...nft,
           createdAt: nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at || '',

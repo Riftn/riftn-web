@@ -48,6 +48,8 @@ export interface FirstPostCard {
   };
   /** The top card of a comic: its strip of foil, and what stands above and under the page. */
   comic?: { foil: string; face: string; name: string; pages: number; caption: string };
+  /** The top of an article on its own page: its cover, with the title on it (ArticleReader). */
+  article?: { cover: string; title: string };
   /** The player of a song: its name and whose it is stand in it, over the stage. */
   song?: { by: string; cover?: string };
   /** Someone passed it on: Home says who in a line above the card (FeedRepostedLine). */
@@ -141,9 +143,11 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   }
 
   const words = String(row.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').replace(/\r\n/g, '\n').trim();
-  card.title = displayPostTitle(row.name, words);
+  const title = card.title = displayPostTitle(row.name, words);
   if (!row.articleBody && (whole || !/riftn\.com|dehub\.io|\$[a-z]|0x[\da-f]{8}/i.test(card.title + ' ' + words))) card.body = readable(words);
   else card.title = '';
+  const cover = whole && row.articleBody && row.articleImageUrl ? buildFeedImageUrls([row.articleImageUrl])?.[0] : undefined;
+  if (cover) card.article = { cover, title };
   card.title = readable(card.title);
   // A link between <> is read in full, and has its card all the same.
   const linked = card.body !== null && /(?:^|[\s<>])[("'[]*https?:\/\//i.test(words);

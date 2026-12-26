@@ -208,6 +208,7 @@
                   var n = j && (j.result || j);
                   // Same test as the post page's getContentType.
                   if (code && n && (n.postType === 'live' || n.isLive !== undefined)) want(code.l);
+                  else if (code && n && n.articleBody) want(code.a);
                 } catch (e) {}
                 return j;
               })
@@ -1260,6 +1261,12 @@
       .bfirst-post { margin: 0 8px 12px; cursor: auto; }
       .bfirst-post .bfirst-video { max-height: 75svh; }
       .bfirst-post .bfirst-several { margin-bottom: 0; }
+      /* An article's cover, as article.css has it. The day and the minutes come with the app: their place under the title is kept. */
+      .bfirst .bfirst-cover { position: relative; aspect-ratio: 4/3; max-height: none; margin-top: 20px; color: #fff; }
+      .bfirst-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 38%, transparent 70%); }
+      .bfirst-cover b { position: absolute; left: 18px; right: 18px; bottom: 43.5px; z-index: 1; font: 650 27px/1.12 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; letter-spacing: -.01em; text-wrap: balance; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst-cover b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .03em; }
+      html[data-theme="war"] .bfirst-cover b { letter-spacing: .1em; }
       .bfirst-post .bfirst-body { display: block; }
       .bfirst-line { width: 80%; height: 14px; margin: 4px 0; }
       .bfirst-meta { width: 72px; height: 12px; margin-top: 14px; }
