@@ -120,6 +120,7 @@ import {
   clearProfiles,
   removeProfile,
 } from '@/lib/profiles';
+import { restoreProfileSession } from '@/lib/restore-profile-session';
 import { unregisterPushToken } from '@/lib/api/dehub/push';
 import { getDeviceId } from '@/lib/device-id';
 import { AuthContext, ConnectingContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
@@ -3616,15 +3617,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // wiped Supabase storage as part of restoring the previous account,
         // and a straggling persist can only be corrected by the next login or
         // switch, which wipe it again.
-        await Promise.race([
-          supabase.auth.setSession({
-            access_token: plan.supabase.access_token,
-            refresh_token: plan.supabase.refresh_token,
-          }),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('Supabase session restore timed out')), 10_000),
-          ),
-        ]);
+        await restoreProfileSession(supabase.auth.setSession(plan.supabase), plan.uid);
       }
       if (plan.uid) writeLastSession(plan.uid, plan.address);
       markProfileSwitched(targetName);
