@@ -41,11 +41,8 @@ import {
   useRevokeDelegation,
   useSetDelegationAcceptance,
 } from '@/hooks/use-badge-delegations';
+import { usePersonName } from '@/hooks/use-person-name';
 import type { DelegationEntry } from '@/lib/api/dehub/badges';
-
-function shortAddress(address: string): string {
-  return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
-}
 
 function TierBadge({ tier }: { tier: string }) {
   const tierLabel = useBadgeTierLabel();
@@ -70,10 +67,11 @@ function DelegationRow({
   label: string;
 }) {
   const { t } = useTranslation();
+  const name = usePersonName(entry.address);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-800 p-3">
+    <div className="flex min-h-11 items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate font-mono text-sm text-white">{shortAddress(entry.address)}</span>
+        <span className="truncate text-sm text-white">{name}</span>
         <span className="text-xs text-zinc-500">{label}</span>
       </div>
       <div className="flex shrink-0 items-center gap-3">
@@ -82,8 +80,8 @@ function DelegationRow({
           type="button"
           onClick={onEnd}
           disabled={ending}
-          aria-label={t('settings.badgeDelegationEnd', { address: entry.address })}
-          className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-700 hover:text-white disabled:opacity-50"
+          aria-label={t('settings.badgeDelegationEnd', { address: name })}
+          className="-mr-1.5 rounded-lg p-1.5 text-zinc-500 transition-colors hover:text-white disabled:opacity-50"
         >
           {ending ? <Loader2 className="size-4 animate-spin" /> : <X className="size-4" />}
         </button>
@@ -115,14 +113,8 @@ export function BadgeDelegationSection() {
     setTier(ceiling);
   }, [ceiling]);
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-zinc-500">
-        <Loader2 className="size-4 animate-spin" />
-        {t('settings.badgeDelegationLoading')}
-      </div>
-    );
-  }
+  // The row itself, not a spinner in its place: nothing under it moves.
+  if (isLoading) return <SettingsFold icon={<Award />} title={t('settings.badgeDelegation')}>{null}</SettingsFold>;
 
   if (!data) return null;
 
@@ -194,10 +186,10 @@ export function BadgeDelegationSection() {
                   aria-checked={selected}
                   onClick={() => setTier(name)}
                   disabled={!canGrant || grant.isPending}
-                  className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-sm transition-colors disabled:opacity-50 ${
+                  className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors disabled:opacity-50 ${
                     selected
-                      ? 'border-foreground bg-accent text-accent-foreground'
-                      : 'border-border bg-card text-card-foreground [@media(hover:hover)]:hover:bg-accent'
+                      ? 'border-white/40 bg-white/[0.14] text-white'
+                      : 'border-white/10 bg-white/[0.04] text-zinc-300'
                   }`}
                 >
                   {src ? <img src={src} alt="" className="size-4 shrink-0" /> : null}

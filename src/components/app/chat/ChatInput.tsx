@@ -609,7 +609,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       return;
     }
     if (!allowDocuments) {
-      toast.error(_copy("toasts.please_select_an_image_file", { defaultValue: "Please select an image file" }));
+      toast.error(_copy("toasts.please_select_an_image_file", { defaultValue: "Select an image file" }));
       return;
     }
     const check = validateAttachment(file);
@@ -852,7 +852,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       });
 
       if (error) {
-        toast.error(error.message || _copy("copy.95724793b6b1", { defaultValue: "Failed to enhance text" }));
+        toast.error(error.message || _copy("copy.95724793b6b1", { defaultValue: "Couldn't enhance text" }));
         return;
       }
 
@@ -863,7 +863,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
         toast.error(data.error);
       }
     } catch (err) {
-      toast.error(_copy("copy.95724793b6b1", { defaultValue: "Failed to enhance text" }));
+      toast.error(_copy("copy.95724793b6b1", { defaultValue: "Couldn't enhance text" }));
     } finally {
       setIsEnhancing(false);
       textareaRef.current?.focus();

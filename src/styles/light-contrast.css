@@ -333,3 +333,32 @@ html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line
 html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='ok'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #047857 !important; }
 html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='care'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #b45309 !important; }
 html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='stop'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #b91c1c !important; }
+
+/* A strong see-through white is a mark, not a wash. The light themes turn every
+   `bg-white/` and `border-white/` into the same faint ink (or leave it white on
+   white), so a filled progress bar, a waveform, an empty tick circle and the rim
+   of the chosen key could not be seen. These keep their strength, in ink. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & :is(.bg-white\/60, .bg-white\/65, .bg-white\/70, .bg-white\/75, .bg-white\/80, .bg-white\/85, .bg-white\/90):empty:not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.72) !important;
+  }
+  & :is(.bg-white\/40, .bg-white\/45, .bg-white\/50):empty:not([data-drawer-handle], [data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.38) !important;
+  }
+  /* The rail under a bar. */
+  & :is(.h-1, .h-1\.5, .h-2, .h-2\.5).rounded-full[class*='bg-white/']:not(:empty):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.1) !important;
+  }
+  & :is(.border-white\/40, .border-white\/50, .border-white\/60, .border-white\/70, .border-white\/80, .border-white\/90):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    border-color: rgb(11 11 13 / 0.6) !important;
+  }
+  /* The ring around the picked card, or the message just jumped to. */
+  & :is(.ring-white, .ring-white\/40, .ring-white\/50, .ring-white\/60, .ring-white\/70, .ring-white\/80):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    --tw-ring-color: rgb(11 11 13 / 0.7) !important;
+    --tw-ring-offset-color: #fff !important;
+  }
+  /* A chosen colour dot, whose own fill is the colour. */
+  & button.border-white[aria-pressed='true']:empty:not([data-keep-dark] *, [data-on-media] *) {
+    border-color: #0b0b0d !important;
+  }
+}

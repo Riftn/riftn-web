@@ -45,7 +45,7 @@ export function SongHeart({ item }: { item: VideoItem }) {
       setLiked(liked);
       setVoteCache(item.id, base, true);
       patchFeedCaches(queryClient, item.id, base);
-      toast.error(t('copy.520424cf959c', { defaultValue: 'Failed to react. Please try again.' }));
+      toast.error(t('copy.520424cf959c', { defaultValue: "Couldn't react. Try again." }));
     } finally {
       sending.current = false;
     }

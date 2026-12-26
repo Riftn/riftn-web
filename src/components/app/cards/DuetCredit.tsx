@@ -12,7 +12,7 @@ export function DuetCredit({ duetOf, className = '' }: { duetOf?: DuetOf; classN
       to={`/app/post/${duetOf.tokenId}`}
       onClick={event => event.stopPropagation()}
       data-no-navigate
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/90 hover:bg-white/20 ${className}`}
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white/90 hover:bg-white/20 ${className}`}
     >
       <Columns2 className="h-3.5 w-3.5 shrink-0" />
       <span className="truncate">

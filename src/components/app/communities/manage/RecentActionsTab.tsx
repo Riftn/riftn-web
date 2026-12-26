@@ -12,7 +12,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { actionMatcher, actionsCsv, logDate, logLabels, periods, shortWallet, type LogPeriod } from '@/lib/moderation-search';
+import { actionMatcher, actionsCsv, logDate, logLabels, periods, type LogPeriod } from '@/lib/moderation-search';
 import { Activity, type LucideIcon } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Users from "@/components/ui/cut-icons/communities";
@@ -33,6 +33,7 @@ import {
 } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { personName } from '@/lib/person-name';
+import { PersonName } from '@/components/app/person/PersonName';
 
 // ─── Buckets ─────────────────────────────────────────────────────────────────
 
@@ -302,6 +303,13 @@ const ActionRow = memo(function ActionRow({ entry, onPerson }: { entry: Communit
 
 // ─── Tab ─────────────────────────────────────────────────────────────────────
 
+/** One look for both rows of filters. */
+const chip = (active: boolean) => `h-8 px-3 rounded-lg text-xs border transition-colors ${
+  active
+    ? 'bg-white/[0.12] border-white/20 text-white'
+    : 'bg-white/[0.04] border-white/10 text-zinc-400 hover:bg-white/[0.06] hover:text-white'
+}`;
+
 const INITIAL_VISIBLE = 100;
 const PAGE_STEP = 50;
 
@@ -374,13 +382,13 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
       <div className="flex flex-wrap items-center gap-1.5">
         {periods.map(value => (
           <button key={value} type="button" aria-pressed={period === value}
-            className="min-h-8 rounded-xl border border-white/10 px-3 text-xs text-zinc-300 aria-pressed:bg-white/15 aria-pressed:text-white"
+            className={chip(period === value)}
             onClick={() => { setPeriod(value); setVisible(INITIAL_VISIBLE); }}>
             {copy[value]}
           </button>
         ))}
         {person && <button type="button" title={person} className="rounded-xl bg-white/10 px-3 py-2 text-xs text-white"
-          onClick={() => onPerson('')}>{shortWallet(person)} ×</button>}
+          onClick={() => onPerson('')}><PersonName address={person} /> ×</button>}
         {(searching || filter !== 'all') && (
           <button type="button" className="px-2 py-1 text-xs text-zinc-300 underline" onClick={() => {
             setFilter('all'); setQuery(''); setPeriod('all'); onPerson('');
@@ -396,11 +404,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
               type="button"
               aria-pressed={active}
               onClick={() => { setFilter(option.key); setVisible(INITIAL_VISIBLE); }}
-              className={`h-8 px-3 rounded-xl text-xs border transition-colors ${
-                active
-                  ? 'bg-white/[0.12] border-white/20 text-white'
-                  : 'bg-white/[0.04] border-white/10 text-zinc-400 hover:bg-white/[0.06] hover:text-white'
-              }`}
+              className={chip(active)}
             >
               {t(`communities.manage.recentActions.filter.${option.i18nKey}`, { defaultValue: option.fallback })}
             </button>
@@ -408,8 +412,8 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
         })}
       </div>
 
-      {!isLoading && <p role="status" className="text-xs text-zinc-400">{copy.matches} · {filtered.length} / {entries.length}</p>}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+      {!isLoading && (searching || filter !== 'all') && <p role="status" className="text-xs text-zinc-400">{copy.matches} · {filtered.length} / {entries.length}</p>}
+      <div>
         {isLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (

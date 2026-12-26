@@ -150,7 +150,7 @@ export function ReportModal({
 
   const handleSubmit = async () => {
     if (!selectedReason) {
-      toast.error(_copy("copy.00219dda7288", { defaultValue: "Please select a reason for your report" }));
+      toast.error(_copy("copy.00219dda7288", { defaultValue: "Select a reason for your report" }));
       return;
     }
 
@@ -200,7 +200,7 @@ export function ReportModal({
       } else if (error.message?.includes('Unauthorized')) {
         askSignIn();
       } else {
-        toast.error(error.message || _copy("copy.4fd65ff8fec4", { defaultValue: "Failed to submit report" }));
+        toast.error(error.message || _copy("copy.4fd65ff8fec4", { defaultValue: "Couldn't submit report" }));
       }
     } finally {
       setIsSubmitting(false);

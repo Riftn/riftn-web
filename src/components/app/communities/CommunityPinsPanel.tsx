@@ -42,7 +42,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
       <SheetContent
         side={mobile ? 'bottom' : 'right'}
         data-community-pins-panel
-        className={cn('flex flex-col gap-3 border-border bg-card text-card-foreground', mobile ? 'max-h-[80vh] rounded-t-2xl' : 'w-[360px] sm:max-w-[360px]')}
+        className={cn('flex flex-col gap-3', mobile ? 'max-h-[80vh] rounded-t-2xl' : 'w-[360px] sm:max-w-[360px]')}
       >
         <SheetHeader>
           <SheetTitle>{t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })} · {items.length}</SheetTitle>

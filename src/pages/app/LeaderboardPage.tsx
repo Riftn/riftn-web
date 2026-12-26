@@ -25,7 +25,7 @@ import Live from "@/components/ui/cut-icons/live";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import { liveTime, rankLive, type LiveMetric } from '@/lib/live-board';
-import { metrics, explain, scoreText, personal, type Metric } from '@/lib/audience-board';
+import { metrics, scoreText, personal, type Metric } from '@/lib/audience-board';
 import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
@@ -611,7 +611,7 @@ export default function LeaderboardPage() {
             type="button"
             onClick={() => setSortDirection(d => d === 'desc' ? 'asc' : 'desc')}
             data-on-scene
-            className={cn('flex items-center gap-1 px-1 pt-1 text-xs text-zinc-400', FOCUS_RING)}
+            className={cn('flex items-center gap-1 px-1 py-1.5 text-xs text-zinc-400', FOCUS_RING)}
             aria-pressed={sortDirection === 'asc'}
           >
             {sortDirection === 'desc' ? <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -630,7 +630,6 @@ export default function LeaderboardPage() {
                 if (next === 'rising') setTimePeriod('week');
               }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: t(metrics[id]) }))} />
             </ScrollableTabs>
-            <p className="text-xs text-zinc-400">{t(explain(metric))}</p>
             {mine && <p className="text-sm font-semibold tabular-nums">{mine}</p>}
           </div>
         )}

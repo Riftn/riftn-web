@@ -1,5 +1,4 @@
 import { useDraftState } from '@/hooks/use-draft-state';
-import { CharCount } from '@/components/ui/CharCount';
 /**
  * Rules tab
  * =========
@@ -19,6 +18,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
+import { CharCount } from '@/components/ui/CharCount';
 import { Input } from '@/components/ui/input';
 import { useCommunityAbilities, useUpdateCommunitySettings } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
@@ -109,20 +109,15 @@ export function RulesTab({ community, membership }: RulesTabProps) {
   }
 
   return (
-    <div className="space-y-3">
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <section>
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-white font-medium text-sm flex items-center gap-2">
             <ScrollText className="w-4 h-4 text-zinc-400" />
             {t('communities.manage.rules', { defaultValue: 'Community rules' })}
           </h3>
-          <span className="text-zinc-500 text-xs shrink-0">
-            {rules.length}/{MAX_RULES}
-          </span>
+          <CharCount className="shrink-0 text-xs text-zinc-500" length={rules.length} max={MAX_RULES} />
         </div>
-        <p className="text-zinc-500 text-xs mt-1">
-          {t('communities.manage.rulesHint', { defaultValue: 'Shown on the About tab.' })}
-        </p>
 
         {rules.length === 0 ? (
           <AppState
@@ -135,22 +130,26 @@ export function RulesTab({ community, membership }: RulesTabProps) {
             {rules.map((rule, index) => (
               <li key={index} className="flex items-center gap-2">
                 <span className="text-zinc-600 text-xs w-4 text-right shrink-0">{index + 1}.</span>
-                <Input
-                  value={rule}
-                  maxLength={MAX_RULE_LENGTH}
-                  onChange={event => updateRule(index, event.target.value)}
-                  placeholder={t('communities.manage.rulePlaceholder', {
-                    defaultValue: 'Describe the rule',
-                  })}
-                  aria-label={t('communities.manage.ruleNumber', {
-                    defaultValue: 'Rule {{number}}',
-                    number: index + 1,
-                  })}
-                  className="h-9 flex-1 min-w-0 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm placeholder:text-zinc-600"
-                />
-                <span className="text-zinc-600 text-[11px] w-12 text-right shrink-0 tabular-nums">
-                  <CharCount length={rule.length} max={MAX_RULE_LENGTH} />
-                </span>
+                <div className="relative flex-1 min-w-0">
+                  <Input
+                    value={rule}
+                    maxLength={MAX_RULE_LENGTH}
+                    onChange={event => updateRule(index, event.target.value)}
+                    placeholder={t('communities.manage.rulePlaceholder', {
+                      defaultValue: 'Describe the rule',
+                    })}
+                    aria-label={t('communities.manage.ruleNumber', {
+                      defaultValue: 'Rule {{number}}',
+                      number: index + 1,
+                    })}
+                    className={`h-9 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm placeholder:text-zinc-600 ${rule.length >= MAX_RULE_LENGTH * 0.8 ? 'pr-16' : ''}`}
+                  />
+                  <CharCount
+                    length={rule.length}
+                    max={MAX_RULE_LENGTH}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-zinc-500"
+                  />
+                </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button
                     size="sm"
@@ -204,6 +203,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
           </Button>
           <Button
             size="sm"
+            data-primary-cta
             onClick={handleSave}
             disabled={!isDirty || isSaving}
             className="rounded-xl h-9 px-3 bg-white text-black hover:bg-white/90 gap-1.5"

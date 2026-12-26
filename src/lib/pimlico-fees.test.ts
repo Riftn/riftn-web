@@ -16,7 +16,7 @@ describe('user-operation fees and errors', () => {
     const request = vi.fn().mockRejectedValue(new Error('Fee RPC unavailable'));
     await expect(pimlicoUserOperationFees.estimateFeesPerGas({ bundlerClient: { request } })).rejects.toThrow('Fee RPC unavailable');
     request.mockResolvedValue({ fast: { maxFeePerGas: '0x1', maxPriorityFeePerGas: '0x2' } });
-    await expect(pimlicoUserOperationFees.estimateFeesPerGas({ bundlerClient: { request } })).rejects.toThrow('Gas fee quote unavailable');
+    await expect(pimlicoUserOperationFees.estimateFeesPerGas({ bundlerClient: { request } })).rejects.toThrow("Couldn't get the network fee");
   });
 
   it('keeps a nested provider reason without logging its RPC credentials or request', () => {
@@ -24,7 +24,7 @@ describe('user-operation fees and errors', () => {
       details: 'maxPriorityFeePerGas must be at least 1000\nURL: https://rpc.example/?apikey=secret\nRequest body: signature',
     } });
     expect(detail).toBe('maxPriorityFeePerGas must be at least 1000');
-    expect(userOperationValidationMessage(detail)).toContain('gas quote changed');
-    expect(userOperationValidationMessage('AA25 invalid account nonce')).toContain('nonce changed');
+    expect(userOperationValidationMessage(detail)).toContain('network fee changed');
+    expect(userOperationValidationMessage('AA25 invalid account nonce')).toContain('Something changed in your wallet');
   });
 });

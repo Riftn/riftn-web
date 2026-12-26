@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Community } from '@/hooks/use-communities';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { formatHolderAmount, holderGateOf, isDehubToken, useCommunityHolders } from '@/hooks/use-holder-gate';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
@@ -28,12 +29,12 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
   if (!gate) return null;
 
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5" data-top-holders>
+    <section data-top-holders>
       <h3 className="text-white font-medium text-sm">
         {t('communities.holderGate.topHolders', { defaultValue: 'Top holders' })}
       </h3>
       {isLoading ? (
-        <p className="text-zinc-500 text-xs mt-2">…</p>
+        <PageRowsLoading rows={3} round oneLine label={t('common.loading', 'Loading…')} className="mt-3" />
       ) : eligible.length === 0 ? (
         <p className="text-zinc-500 text-xs mt-1">
           {t('communities.holderGate.noHolders', { defaultValue: 'Holders appear here once they join.' })}

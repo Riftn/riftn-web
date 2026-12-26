@@ -357,7 +357,7 @@ export function useApproveMember() {
     v => (v.displayName
       ? _translateCopy("copy.b4923ce2de2c", { defaultValue: "{{value1}} approved", value1: v.displayName })
       : _translateCopy("copy.6c28a74c6e1d", { defaultValue: "Member approved" })),
-    () => _translateCopy("copy.de0c2e40fd7a", { defaultValue: "Failed to approve" }),
+    () => _translateCopy("copy.de0c2e40fd7a", { defaultValue: "Couldn't approve" }),
   );
 }
 
@@ -365,7 +365,7 @@ export function useRejectMember() {
   return useModerationMutation<TargetVars>(
     v => ({ fn: 'community_reject_member', args: { _community_id: v.communityId, _target: v.wallet } }),
     () => _translateCopy("copy.21b36b609f86", { defaultValue: "Request rejected" }),
-    () => _translateCopy("copy.46960413b9a8", { defaultValue: "Failed to reject" }),
+    () => _translateCopy("copy.46960413b9a8", { defaultValue: "Couldn't reject" }),
   );
 }
 
@@ -375,7 +375,7 @@ export function useKickMember() {
     v => (v.displayName
       ? _translateCopy("copy.50f8429f0d7c", { defaultValue: "{{value1}} removed", value1: v.displayName })
       : _translateCopy("copy.5dcec1a428cd", { defaultValue: "Member removed" })),
-    () => _translateCopy("copy.1cff79b7eb0b", { defaultValue: "Failed to remove member" }),
+    () => _translateCopy("copy.1cff79b7eb0b", { defaultValue: "Couldn't remove member" }),
   );
 }
 
@@ -393,7 +393,7 @@ export function useBanMember() {
     v => (v.displayName
       ? _translateCopy("copy.69117b59817b", { defaultValue: "{{value1}} banned", value1: v.displayName })
       : _translateCopy("copy.8fd51b2a8403", { defaultValue: "Member banned" })),
-    () => _translateCopy("copy.3e127b875965", { defaultValue: "Failed to ban member" }),
+    () => _translateCopy("copy.3e127b875965", { defaultValue: "Couldn't ban member" }),
   );
 }
 
@@ -403,7 +403,7 @@ export function useUnbanMember() {
     v => (v.displayName
       ? _translateCopy("copy.af707a1ddd84", { defaultValue: "{{value1}} unbanned", value1: v.displayName })
       : _translateCopy("copy.1471e79421ff", { defaultValue: "Member unbanned" })),
-    () => _translateCopy("copy.fa3f8b4f0df9", { defaultValue: "Failed to unban member" }),
+    () => _translateCopy("copy.fa3f8b4f0df9", { defaultValue: "Couldn't unban member" }),
   );
 }
 
@@ -423,7 +423,7 @@ export function useMuteMember() {
         ? _translateCopy("copy.76ffa3511068", { defaultValue: "{{value1}} muted indefinitely", value1: v.displayName })
         : _translateCopy("copy.31405b373d83", { defaultValue: "Member muted indefinitely" });
     },
-    () => _translateCopy("copy.193a04ac4a9c", { defaultValue: "Failed to mute member" }),
+    () => _translateCopy("copy.193a04ac4a9c", { defaultValue: "Couldn't mute member" }),
   );
 }
 
@@ -433,7 +433,7 @@ export function useUnmuteMember() {
     v => (v.displayName
       ? _translateCopy("copy.47ad279da2d8", { defaultValue: "{{value1}} unmuted", value1: v.displayName })
       : _translateCopy("copy.5df3c2e740a8", { defaultValue: "Member unmuted" })),
-    () => _translateCopy("copy.2f3648d86b9d", { defaultValue: "Failed to unmute member" }),
+    () => _translateCopy("copy.2f3648d86b9d", { defaultValue: "Couldn't unmute member" }),
   );
 }
 
@@ -461,7 +461,7 @@ export function useSetMemberRole() {
         ? _translateCopy("copy.c7fbcf193b1d", { defaultValue: "{{value1}} is no longer an admin", value1: v.displayName })
         : _translateCopy("copy.1fa6b2294d22", { defaultValue: "Member is no longer an admin" });
     },
-    () => _translateCopy("copy.e4143613f121", { defaultValue: "Failed to update role" }),
+    () => _translateCopy("copy.e4143613f121", { defaultValue: "Couldn't update role" }),
   );
 }
 
@@ -471,7 +471,7 @@ export function useTransferOwnership() {
     v => (v.displayName
       ? _translateCopy("copy.e7028443a798", { defaultValue: "{{value1}} now owns this community", value1: v.displayName })
       : _translateCopy("copy.64a81dd4c9bb", { defaultValue: "Member now owns this community" })),
-    () => _translateCopy("copy.b37288814357", { defaultValue: "Failed to transfer ownership" }),
+    () => _translateCopy("copy.b37288814357", { defaultValue: "Couldn't transfer ownership" }),
   );
 }
 
@@ -492,7 +492,7 @@ export function usePurgeMemberMessages() {
         ? _translateCopy("copy.ac929101ae36", { defaultValue: "Deleted {{count}} messages", count: removed })
         : _translateCopy("copy.890e0324b85b", { defaultValue: "No messages to delete" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.b9442cc89e40", { defaultValue: "Failed to delete messages" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.b9442cc89e40", { defaultValue: "Couldn't delete messages" }))),
   });
 }
 
@@ -529,7 +529,7 @@ export function useUpdateCommunitySettings() {
       qc.invalidateQueries({ queryKey: ['communities', 'pending-members', communityId] });
       qc.invalidateQueries({ queryKey: ['communities', 'members', communityId] });
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.1b97419f8a5c", { defaultValue: "Failed to update community" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.1b97419f8a5c", { defaultValue: "Couldn't update community" }))),
   });
 }
 
@@ -545,7 +545,7 @@ export function useDeleteCommunity() {
       qc.invalidateQueries({ queryKey: ['communities'] });
       toast.success(_copy("copy.7793fc7ea486", { defaultValue: "Community deleted" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.cd9a989be4a3", { defaultValue: "Failed to delete community" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.cd9a989be4a3", { defaultValue: "Couldn't delete community" }))),
   });
 }
 
@@ -619,7 +619,7 @@ export function useCreateInvite() {
       qc.invalidateQueries({ queryKey: ['communities', 'admin-log', vars.communityId] });
       toast.success(_copy("copy.f2661a2edcee", { defaultValue: "Invite link created" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.7d400b75a897", { defaultValue: "Failed to create invite link" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.7d400b75a897", { defaultValue: "Couldn't create invite link" }))),
   });
 }
 
@@ -635,7 +635,7 @@ export function useRevokeInvite() {
       qc.invalidateQueries({ queryKey: ['communities', 'invites', communityId] });
       toast.success(_copy("copy.0727efedeb3b", { defaultValue: "Invite link revoked" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.e7c82bd74723", { defaultValue: "Failed to revoke invite link" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.e7c82bd74723", { defaultValue: "Couldn't revoke invite link" }))),
   });
 }
 
@@ -678,7 +678,7 @@ export function useJoinViaInvite() {
       qc.invalidateQueries({ queryKey: ['communities'] });
       toast.success(status === 'pending' ? _translateCopy("copy.2b01b19485cc", { defaultValue: "Join request sent" }) : _translateCopy("copy.c63f7d3830bc", { defaultValue: "Joined community" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.6d163522af89", { defaultValue: "Failed to join" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _translateCopy("copy.6d163522af89", { defaultValue: "Couldn't join" }))),
   });
 }
 

@@ -70,7 +70,7 @@ export function ActiveSessions() {
       setLoadError(false);
     } catch {
       setLoadError(true);
-      toast.error(t('settings.sessionsLoadFailed', 'Failed to load sessions'));
+      toast.error(t('settings.sessionsLoadFailed', "Couldn't load sessions"));
     } finally {
       setLoading(false);
     }

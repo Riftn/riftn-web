@@ -127,7 +127,7 @@ export function useImageTranslation(): UseImageTranslationReturn {
 
     } catch {
       // The raw reply ("Edge Function returned a non-2xx status code") means nothing to a reader.
-      setError(_translateCopy("copy.352e9cca701e", { defaultValue: "Failed to translate image" }));
+      setError(_translateCopy("copy.352e9cca701e", { defaultValue: "Couldn't translate image" }));
       return null;
     } finally {
       setIsLoading(false);

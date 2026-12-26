@@ -378,7 +378,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     } catch (err: any) {
       console.error('[SidebarChat] Voice upload failed:', err);
       if (wasShownToUser(err)) toast.dismiss(toastId);
-      else toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Failed to send voice note" }), { id: toastId });
+      else toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Couldn't send voice note" }), { id: toastId });
     }
   }, [isAuthenticated, openLoginModal, send, replyTo, _copy]);
 
@@ -413,7 +413,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       setNewMessage(current => current === newMessage ? '' : current);
     } catch (err) {
       console.error('[SidebarChat] Send failed:', err);
-      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
     } finally {
       mediaSendInFlight.current = false;
       setUploadingImage(false);
@@ -436,7 +436,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       await send('', 'gif', gifUrl, replyToId);
     } catch (err) {
       console.error('[SidebarChat] GIF send failed:', err);
-      if (!wasShownToUser(err)) toast.error(_copy("copy.f59dcbd274a8", { defaultValue: "Failed to send GIF" }));
+      if (!wasShownToUser(err)) toast.error(_copy("copy.f59dcbd274a8", { defaultValue: "Couldn't send GIF" }));
     }
   };
 

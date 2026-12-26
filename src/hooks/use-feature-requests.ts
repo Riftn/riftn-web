@@ -790,7 +790,7 @@ export function useSubmitFeatureRequest() {
     onError: (error) => {
       console.error('Submit feature request failed:', error);
       // The server was asked and has no copy, so it truly did not go through.
-      toast.error(_copy("copy.c7ea1b9c02fb", { defaultValue: "Failed to submit feature request" }), isNetworkError(error)
+      toast.error(_copy("copy.c7ea1b9c02fb", { defaultValue: "Couldn't submit feature request" }), isNetworkError(error)
         ? { description: _copy('copy.481859b689b0', { defaultValue: 'Check your connection and try again.' }) }
         : undefined);
     },
@@ -899,7 +899,7 @@ export function useVoteFeatureRequest() {
       if (context?.previousVotes) {
         queryClient.setQueryData(['feature-request-votes', walletAddress], context.previousVotes);
       }
-      toast.error(_copy("copy.485fbbcb6b0e", { defaultValue: "Vote failed. Please try again." }));
+      toast.error(_copy("copy.485fbbcb6b0e", { defaultValue: "Vote failed. Try again." }));
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['feature-request-votes'] });
@@ -948,7 +948,7 @@ export function useEditFeatureRequest() {
       toast.success(_copy("copy.b8af57e311aa", { defaultValue: "Feature request updated!" }));
     },
     onError: () => {
-      toast.error(_copy("copy.db455cae992e", { defaultValue: "Failed to update feature request" }));
+      toast.error(_copy("copy.db455cae992e", { defaultValue: "Couldn't update feature request" }));
     },
   });
 }
@@ -1083,7 +1083,7 @@ export function useDeleteFeatureRequest() {
       toast.success(_copy("copy.be692c8e223e", { defaultValue: "Feature request deleted" }));
     },
     onError: () => {
-      toast.error(_copy("copy.b500b2068ac7", { defaultValue: "Failed to delete feature request" }));
+      toast.error(_copy("copy.b500b2068ac7", { defaultValue: "Couldn't delete feature request" }));
     },
   });
 }

@@ -425,7 +425,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -711,7 +711,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                         await updateTokenVisibility(post.id, next);
                         setVisibility(next);
                         toast.success(next === 'private' ? _copy("copy.bc3aabd76a18", { defaultValue: "Post set to private" }) : _copy("copy.30a9e349befb", { defaultValue: "Post set to public" }));
-                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Failed to update visibility" })); }
+                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Couldn't update visibility" })); }
                     }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
@@ -793,8 +793,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowSubDrawer(true); }}
                     className={cn(
-                      "flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 transition-colors w-fit",
-                      cheapestQuote ? "rounded-2xl" : "rounded-full",
+                      "flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 rounded-lg transition-colors w-fit",
                     )}
                   >
                     <Star className="w-3.5 h-3.5" />
@@ -808,7 +807,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 {isLocked && (
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowLockedDrawer(true); }}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-full px-3.5 py-1.5 transition-colors w-fit"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-3.5 py-1.5 transition-colors w-fit"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     {/* Deliberately not "Subscribe" — isLockContent is "hold N

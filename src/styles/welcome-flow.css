@@ -56,6 +56,8 @@ html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :i
   border-color: #0b0b0d !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="on"] { background: #0b0b0d; }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="past"] { background: rgb(0 0 0 / 0.5); }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="next"] { background: rgb(0 0 0 / 0.18); }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :is(.border-white\/15, .border-white\/20, .border-white\/12) {
   border-color: rgb(0 0 0 / 0.14) !important;
 }

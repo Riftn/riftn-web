@@ -131,7 +131,7 @@ function BuilderRow({ b, rank, max, open, onToggle, mine }: { b: TopBuilder; ran
   // exact-number: the expanded leaderboard row reveals the actual score.
   const exactScore = b.points.toLocaleString();
   return (
-    <div className={cn('rounded-xl', mine && 'bg-white/[0.06] ring-1 ring-white/10')}>
+    <div className={cn('rounded-xl', mine && 'bg-white/[0.06]')}>
       <button
         type="button"
         onClick={onToggle}
@@ -205,16 +205,16 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
   if (!isLoading && builders.length === 0 && period === 'all') return null;
 
   const pinText = pin?.gap && pin.target
-    ? t('features.topBuilders.gap', '{{n}} pts to pass {{name}}', { n: pin.gap, name: `@${displayName(pin.target)}` })
+    ? t('features.topBuilders.gap', '{{n}} pts to pass {{name}}', { n: formatCount(pin.gap), name: `@${displayName(pin.target)}` })
     : t('features.topBuilders.join', 'Post a prompt that ships to join the board');
 
   const pinBody = pin && (
-    <div className="flex items-center gap-2.5">
-      <span className="w-7 shrink-0 text-center text-xs tabular-nums text-zinc-500">{pin.rank ? `#${pin.rank}` : '–'}</span>
+    <div className="flex items-center gap-2.5 px-1.5">
+      {pin.rank && <span className="w-5 shrink-0 text-center text-xs tabular-nums text-zinc-500">{pin.rank}</span>}
       <div className="min-w-0 flex-1">
         <div className="flex justify-between text-[13px] font-semibold text-white">
           <span>{t('features.topBuilders.you', 'You')}</span>
-          <span className="tabular-nums">{t('features.topBuilders.pts', '{{n}} pts', { n: pin.points })}</span>
+          {pin.points > 0 && <span className="tabular-nums">{formatCount(pin.points)}</span>}
         </div>
         <div className="text-[11.5px] text-zinc-400">{pinText}</div>
         {pin.target && (
@@ -247,8 +247,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 )}
               >
                 {p === 'month' ? t('features.topBuilders.month', 'This month') : t('features.topBuilders.allTime', 'All time')}
-                {/* Themes that draw no pill still need to show which one is on. */}
-                {period === p && <span aria-hidden="true" className="pointer-events-none absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-current" />}
+                {/* Dark System draws no pill, so there a line shows which one is on. */}
+                {period === p && <span aria-hidden="true" data-pill-line className="pointer-events-none absolute inset-x-2.5 bottom-0 hidden h-0.5 rounded-full bg-current" />}
               </button>
             ))}
           </div>
@@ -270,7 +270,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
           {!isLoading && builders.length === 0 && !pin && (
             <p className="py-3 text-center text-[12.5px] text-zinc-400">{t('features.topBuilders.join', 'Post a prompt that ships to join the board')}</p>
           )}
-          {pin && !isLoading && builders.length > 0 && <div className={cn('mt-1 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
+          {pin && !isLoading && builders.length > 0 && <div className={cn('mt-1.5 border-t border-white/10 py-2', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
           {!isLoading && builders.length > 0 && (
             <div className="mt-1.5 flex items-center gap-2">
               {limit < builders.length && (

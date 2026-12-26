@@ -9,13 +9,14 @@ import { useEffect, useState } from 'react';
 import { personName } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Loader2, Trash2, Undo2 } from 'lucide-react';
+import { Check, Trash2, Undo2 } from 'lucide-react';
 import Plus from '@/components/ui/cut-icons/add';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
 import { buildAvatarUrl } from '@/lib/media-url';
 import {
@@ -83,7 +84,7 @@ export function RewardsPanel() {
       <p className="mb-3 text-xs text-zinc-500">{t('livePoints.studio.intro')}</p>
 
       {saved.isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={3} bare label={t('common.loading')} />
       ) : (
         <div className="space-y-2" data-rewards-editor>
           {list.length === 0 && (
@@ -155,7 +156,7 @@ export function RewardsPanel() {
 
       <h4 className="mb-2 mt-5 text-sm font-semibold text-white">{t('livePoints.studio.queue')}</h4>
       {queue.isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={3} bare label={t('common.loading')} />
       ) : !pending.length && !handled.length ? (
         <p className="text-sm text-zinc-500">{t('livePoints.studio.queueEmpty')}</p>
       ) : (

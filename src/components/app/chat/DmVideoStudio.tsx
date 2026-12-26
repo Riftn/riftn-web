@@ -421,7 +421,7 @@ export function DmMediaStudio({
               <button
                 type="button"
                 onClick={onReplace}
-                className="flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
                 aria-label={_copy('post.media.replaceVideo', { defaultValue: 'Change video' })}
               >
                 <Upload className="h-4 w-4" />
@@ -701,7 +701,7 @@ export function DmMediaStudio({
                       type="button"
                       data-testid="video-split"
                       onClick={splitHere}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       <Scissors className="h-3.5 w-3.5" />
                       {_copy('dmVideo.split', { defaultValue: 'Split' })}
@@ -711,7 +711,7 @@ export function DmMediaStudio({
                         type="button"
                         data-testid="video-piece-delete"
                         onClick={dropPiece}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                       >
                         {isDropped(pieces[piece], dropped) ? <Undo2 className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
                         {isDropped(pieces[piece], dropped)
@@ -723,7 +723,7 @@ export function DmMediaStudio({
                       <button
                         type="button"
                         onClick={undoSplits}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         {_copy('dmVideo.splitReset', { defaultValue: 'Join all' })}
@@ -738,7 +738,7 @@ export function DmMediaStudio({
                   <button
                     type="button"
                     onClick={onUploadCover}
-                    className="mt-1 inline-flex items-center justify-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                    className="mt-1 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                   >
                     {item.coverUrl
                       ? <img src={item.coverUrl} alt="" className="h-5 w-5 rounded object-cover" />
@@ -789,7 +789,7 @@ export function DmMediaStudio({
                           type="button"
                           onClick={() => patchText(pickedText.id, { style: st })}
                           aria-pressed={pickedText.style === st}
-                          className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors', pickedText.style === st ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white')}
+                          className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors', pickedText.style === st ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white')}
                           style={{ fontFamily: st === 'serif' ? 'Georgia, serif' : st === 'mono' ? 'ui-monospace, monospace' : undefined, fontWeight: st === 'bold' ? 800 : 600, fontStyle: st === 'serif' ? 'italic' : undefined }}
                         >
                           {{ clean: _copy('dmVideo.textClean', { defaultValue: 'Clean' }), bold: _copy('dmVideo.textBold', { defaultValue: 'Bold' }), serif: _copy('dmVideo.textSerif', { defaultValue: 'Serif' }), mono: _copy('dmVideo.textMono', { defaultValue: 'Mono' }) }[st]}
@@ -830,7 +830,7 @@ export function DmMediaStudio({
                   data-testid="video-text-add"
                   onClick={addText}
                   disabled={texts.length >= 8}
-                  className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 self-start rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {_copy('dmVideo.textAdd', { defaultValue: 'Add text' })}
@@ -849,7 +849,7 @@ export function DmMediaStudio({
                         onClick={() => pickCropRatio(r.id)}
                         aria-pressed={on}
                         className={cn(
-                          'shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors',
+                          'shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors',
                           on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
                         )}
                       >
@@ -912,7 +912,7 @@ export function DmMediaStudio({
                 <button
                   type="button"
                   onClick={() => set({ rotate: nextQuarterTurn(options.rotate) || undefined })}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white py-2 text-xs font-bold text-black"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white py-2 text-xs font-bold text-black"
                 >
                   <RotateCw className="h-4 w-4" /> {_copy('dmVideo.rotate90', { defaultValue: 'Rotate 90°' })}
                 </button>
@@ -997,7 +997,7 @@ export function DmMediaStudio({
                       type="button"
                       aria-pressed={adjustKey === k}
                       onClick={() => setAdjustKey(k)}
-                      className={cn('relative shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', adjustKey === k && 'border-white bg-white text-black')}
+                      className={cn('relative shrink-0 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', adjustKey === k && 'border-white bg-white text-black')}
                     >
                       {adjustLabel(k)}
                       {adjust[k] !== 0 && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-sky-400" />}
@@ -1015,7 +1015,7 @@ export function DmMediaStudio({
                       type="button"
                       aria-pressed={postTimer.value === c}
                       onClick={() => postTimer.onChange(c)}
-                      className={cn('rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', postTimer.value === c && 'border-white bg-white text-black')}
+                      className={cn('rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', postTimer.value === c && 'border-white bg-white text-black')}
                     >
                       {c == null ? _copy('dmVideo.timerOff', { defaultValue: 'Off' }) : _copy(`post.destruct.${c}`, { defaultValue: postDestructLabel(c) })}
                     </button>
@@ -1067,7 +1067,7 @@ export function DmMediaStudio({
                       aria-pressed={destruct === c}
                       onClick={() => onDestructChange(c)}
                       className={cn(
-                        'rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
+                        'rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
                         destruct === c && 'border-white bg-white text-black',
                       )}
                     >
@@ -1090,7 +1090,7 @@ export function DmMediaStudio({
                       aria-pressed={destruct === c}
                       onClick={() => onDestructChange(c)}
                       className={cn(
-                        'rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
+                        'rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
                         destruct === c && 'border-white bg-white text-black',
                       )}
                     >

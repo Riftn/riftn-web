@@ -1062,7 +1062,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                     }
                   } catch (err) {
                     console.error('[Staking] Sync failed:', err);
-                    toast.error(_copy("copy.2d240e231566", { defaultValue: "Failed to sync deposits" }));
+                    toast.error(_copy("copy.2d240e231566", { defaultValue: "Couldn't check for deposits" }));
                   }
                   setSyncingDeposits(false);
                 }}

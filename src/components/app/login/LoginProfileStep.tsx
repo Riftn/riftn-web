@@ -56,6 +56,7 @@ import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { usePendingAction } from '@/hooks/use-pending-action';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { currentHold } from '@/lib/username-hold';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { cn } from '@/lib/utils';
 import { createLogger } from '@/lib/logger';
 import { clearAuthTrace } from '@/lib/auth-trace';
@@ -206,7 +207,7 @@ export function LoginProfileStep() {
     } catch (err) {
       if (signal.aborted) return;
       console.error('Username check failed:', err);
-      const errorMessage = err instanceof Error ? err.message : _copy("copy.c8e20022262b", { defaultValue: "Failed to check username" });
+      const errorMessage = err instanceof Error ? err.message : _copy("copy.c8e20022262b", { defaultValue: "Couldn't check username" });
       setUsernameAvailable(false);
       setUsernameError(errorMessage);
     } finally {
@@ -258,7 +259,7 @@ export function LoginProfileStep() {
   const handleLanguageChange = useCallback(async (lang: string) => {
     const ok = await loadLanguage(lang);
     if (!ok) {
-      toast.error(_copy("copy.51af2182291a", { defaultValue: "Could not load language. Please try again." }));
+      toast.error(_copy("copy.51af2182291a", { defaultValue: "Could not load language. Try again." }));
       return;
     }
     try { localStorage.setItem(LANGUAGE_STORAGE_KEY, lang); } catch { /* private mode */ }
@@ -283,7 +284,7 @@ export function LoginProfileStep() {
     // here made the two sides disagree about which names are even legal.
     if (!/^[a-z0-9_-]+$/.test(trimmedUsername)) return _copy("copy.ef9ec9824090", { defaultValue: "Username can only contain letters, numbers, hyphens and underscores" });
     if (isReservedUsername(trimmedUsername)) return _copy("copy.71bfd7fdb453", { defaultValue: "This username is reserved" });
-    if (!usernameAvailable) return _copy("copy.394c42f9308f", { defaultValue: "Please choose an available username" });
+    if (!usernameAvailable) return _copy("copy.394c42f9308f", { defaultValue: "Choose an available username" });
     return null;
   };
 
@@ -341,9 +342,9 @@ export function LoginProfileStep() {
     } catch (err) {
       console.error('Failed to update profile:', err);
       signupLog.trace?.('profile-save-error', { reason: err instanceof Error ? err.message : String(err) });
-      const errorMessage = err instanceof Error ? err.message : _copy("copy.b689d74cef45", { defaultValue: "Failed to save profile" });
+      const errorMessage = err instanceof Error ? err.message : _copy("copy.b689d74cef45", { defaultValue: "Couldn't save profile" });
       if (errorMessage.toLowerCase().includes('taken') || errorMessage.toLowerCase().includes('exists')) {
-        setError(_copy("copy.1c8d76a789fd", { defaultValue: "This username is already taken. Please choose another." }));
+        setError(_copy("copy.1c8d76a789fd", { defaultValue: "This username is already taken. Choose another." }));
         setUsernameAvailable(false);
         setStep('username');
       } else {
@@ -491,15 +492,10 @@ export function LoginProfileStep() {
     done: _copy('welcome.done.title', { defaultValue: 'Looking good, {{name}}', name: card.name || trimmedUsername }),
   }[step];
 
-  const subtitle = {
-    about: _copy('welcome.about.sub', { defaultValue: 'Your birthday stays private. Pick a look, you can change it any time.' }),
-    name: _copy('welcome.name.sub', { defaultValue: 'This is the name people see on your posts.' }),
-    username: _copy('welcome.username.sub', { defaultValue: 'Letters, numbers and underscores. You can change it later.' }),
-    photo: _copy('welcome.photo.sub', { defaultValue: 'Optional. People follow faces faster.' }),
-    interests: _copy('welcome.interests.sub', { defaultValue: 'Pick at least 3. They go first in your categories.' }),
-    people: _copy('welcome.people.sub', { defaultValue: 'Tap to follow. Their posts fill your Following feed.' }),
-    done: _copy('welcome.done.sub', { defaultValue: 'Everyone sees this card from today.' }),
-  }[step];
+  // Only what the step itself can't show: the birthday is private, the name isn't for ever.
+  const subtitle = step === 'about' ? _copy('welcome.about.private', { defaultValue: 'Your birthday stays private.' })
+    : step === 'username' ? _copy('welcome.username.later', { defaultValue: 'You can change it later.' })
+    : null;
 
   const ctaLabel = step === 'done'
     ? _copy('welcome.enter', { defaultValue: 'Enter Riftn' })
@@ -602,7 +598,7 @@ export function LoginProfileStep() {
             data-welcome-ghost
             disabled={saved}
             onClick={() => avatarInputRef.current?.click()}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl disabled:opacity-50"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl disabled:opacity-50"
           >
             <Camera className="h-4 w-4" />
             {avatarFile ? _copy('welcome.photo.change', { defaultValue: 'Choose another' }) : _copy('welcome.photo.choose', { defaultValue: 'Choose a photo' })}
@@ -635,21 +631,19 @@ export function LoginProfileStep() {
         </div>
       )}
 
-      {step === 'people' && (
-        <div className="space-y-2">
-          {peopleLoading && Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-[68px] animate-pulse rounded-2xl bg-white/[0.06]" />
-          ))}
-          {!peopleLoading && people.length === 0 && (
-            <p className="text-[14px] text-white/55">{_copy('welcome.people.empty', { defaultValue: 'No suggestions right now. Explore has more people to find.' })}</p>
-          )}
+      {step === 'people' && !peopleLoading && people.length === 0 && (
+        <p className="text-[14px] text-white/55">{_copy('welcome.people.none', { defaultValue: 'No suggestions right now' })}</p>
+      )}
+      {step === 'people' && (peopleLoading || people.length > 0) && (
+        <div data-page-bento className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05]">
+          {peopleLoading && <PageRowsLoading rows={4} round picture="h-11 w-11" className="gap-0 divide-y divide-white/10" rowClassName="p-3" />}
           {people.map((person) => {
             const on = followed.has(person.address);
             const avatarPath = person.avatarImageUrl || person.avatarUrl;
             const avatar = avatarPath ? buildAvatarUrl(person.address, avatarPath, deviceWidth(44)) : undefined;
             const name = personName(person);
             return (
-              <div key={person.address} data-page-bento className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3">
+              <div key={person.address} className="flex items-center gap-3 p-3">
                 <Avatar className="h-11 w-11">
                   {avatar && <AvatarImage src={avatar} alt="" className="object-cover" />}
                   <AvatarFallback className="text-sm font-semibold">{initialOf(name)}</AvatarFallback>
@@ -692,7 +686,7 @@ export function LoginProfileStep() {
   const dots = (
     <div className="flex gap-1.5" aria-hidden="true">
       {STEPS.slice(0, -1).map((s, i) => (
-        <span key={s} data-welcome-dot={i === stepIndex ? 'on' : undefined} className={cn('h-1.5 rounded-full transition-all', i === stepIndex ? 'w-5 bg-white' : i < stepIndex ? 'w-1.5 bg-white/60' : 'w-1.5 bg-white/25')} />
+        <span key={s} data-welcome-dot={i === stepIndex ? 'on' : i < stepIndex ? 'past' : 'next'} className={cn('h-1.5 rounded-full transition-all', i === stepIndex ? 'w-5 bg-white' : i < stepIndex ? 'w-1.5 bg-white/60' : 'w-1.5 bg-white/25')} />
       ))}
     </div>
   );
@@ -701,7 +695,7 @@ export function LoginProfileStep() {
   const buttons = (
     <div className="flex gap-3">
       {showBack && (
-        <button type="button" data-welcome-ghost onClick={back} disabled={isSubmitting} className="h-12 flex-1 rounded-full border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl">
+        <button type="button" data-welcome-ghost onClick={back} disabled={isSubmitting} className="h-12 flex-1 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl">
           {_copy('welcome.back', { defaultValue: 'Back' })}
         </button>
       )}
@@ -712,7 +706,7 @@ export function LoginProfileStep() {
         data-off={canContinue ? undefined : ''}
         disabled={!canContinue || isSubmitting}
         onClick={() => void next()}
-        className="flex h-12 flex-1 items-center justify-center rounded-full text-[15px] font-semibold"
+        className="flex h-12 flex-1 items-center justify-center rounded-2xl text-[15px] font-semibold"
       >
         {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : ctaLabel}
       </button>
@@ -735,10 +729,8 @@ export function LoginProfileStep() {
   if (step === 'done') {
     return (
       <div data-welcome-step="done" data-welcome-body data-dir="fwd" className="flex flex-1 flex-col items-center justify-center px-5 py-10">
-        <p className="mb-3 text-[12px] font-semibold text-emerald-400">{_copy('welcome.done.eyebrow', { defaultValue: 'Profile live' })}</p>
         <div className="w-full max-w-[400px]"><WelcomeCard {...card} preview={false} /></div>
         <h1 className="mt-6 text-center text-[28px] font-bold text-white">{title}</h1>
-        <p className="mt-1 text-center text-[14px] text-white/55">{subtitle}</p>
         <div className="mt-8 w-full max-w-[400px]">{buttons}</div>
       </div>
     );
@@ -748,14 +740,13 @@ export function LoginProfileStep() {
     <div data-welcome-step={step} className="flex flex-1 flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:px-10">
       <div className="px-4 pt-3 lg:flex lg:w-[400px] lg:flex-col lg:items-center lg:gap-4 lg:p-0">
         <WelcomeCard {...card} preview />
-        <p className="hidden text-[13px] text-white/45 lg:block">{_copy('welcome.cardHint', { defaultValue: 'This is how people will see you' })}</p>
       </div>
       <div className="flex justify-center pt-3 lg:hidden">{dots}</div>
       <div className="flex flex-1 flex-col px-5 pt-5 lg:w-[440px] lg:flex-none lg:p-0">
         <div className="mb-6 hidden lg:block">{dots}</div>
         <div key={step} data-welcome-body data-dir={dir} className="min-h-0">
-          <h1 className="text-[26px] font-bold leading-tight text-white lg:text-[34px]">{title}</h1>
-          <p className="mb-5 mt-1 text-[14px] text-white/55">{subtitle}</p>
+          <h1 className={`text-[26px] font-bold leading-tight text-white lg:text-[34px] ${subtitle ? '' : 'mb-5'}`}>{title}</h1>
+          {subtitle && <p className="mb-5 mt-1 text-[14px] text-white/55">{subtitle}</p>}
           {body}
         </div>
         <div className="mt-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-6 lg:mt-8 lg:pb-0">
@@ -788,7 +779,7 @@ export function WelcomeCard({
   const covers = interests.map((id) => ({ id, cover: topicCover(id) })).slice(0, 4);
   const initial = (name || username || '?').slice(0, 1).toUpperCase();
   return (
-    <div data-welcome-card data-page-bento className="relative w-full overflow-hidden rounded-[28px] border border-white/12 bg-white/[0.06] backdrop-blur-xl">
+    <div data-welcome-card data-page-bento className="relative w-full overflow-hidden rounded-2xl border border-white/12 bg-white/[0.06] backdrop-blur-xl">
       <div className="relative h-24 overflow-hidden" data-media-scrim>
         {covers.length ? (
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
@@ -821,9 +812,8 @@ export function WelcomeCard({
             : <span className="rounded-lg border border-dashed border-white/20 px-2.5 py-1 text-[11px] text-white/35">{_copy('welcome.card.interests', { defaultValue: 'Your interests' })}</span>}
           {interests.length > 6 && <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] text-white/60">+{interests.length - 6}</span>}
         </div>
-        <div className="mt-3 flex gap-4 text-[13px] text-white/55">
-          <span><b key={following} data-welcome-pop className="inline-block text-white">{formatCount(following)}</b> {_copy('welcome.card.following', { defaultValue: 'following' })}</span>
-          <span><b className="text-white">0</b> {_copy('welcome.card.followers', { defaultValue: 'followers' })}</span>
+        <div className="mt-3 min-h-5 text-[13px] text-white/55">
+          {following > 0 && <span><b key={following} data-welcome-pop className="inline-block text-white">{formatCount(following)}</b> {_copy('welcome.card.following', { defaultValue: 'following' })}</span>}
         </div>
       </div>
     </div>

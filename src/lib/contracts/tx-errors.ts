@@ -139,8 +139,8 @@ export function parseTxError(error: unknown, context: string = 'transaction'): s
   if (unavailableChain) {
     const chain = CHAIN_CONFIGS[Number(unavailableChain[1]) as ChainId]?.name;
     return chain
-      ? _translateCopy("copy.455d64d06084", { defaultValue: "{{value1}} transactions are temporarily unavailable. Please try again.", value1: chain })
-      : _translateCopy("copy.00140a37bd26", { defaultValue: "Transactions on that network are temporarily unavailable. Please try again." });
+      ? _translateCopy("copy.455d64d06084", { defaultValue: "{{value1}} transactions are temporarily unavailable. Try again.", value1: chain })
+      : _translateCopy("copy.00140a37bd26", { defaultValue: "Transactions on that network are temporarily unavailable. Try again." });
   }
   if (lowerError.includes('user rejected') || lowerError.includes('user denied')) {
     return 'Transaction was rejected by user.';
@@ -208,7 +208,7 @@ export function parseTxError(error: unknown, context: string = 'transaction'): s
   }
 
   if (context === 'approval') {
-    return _translateCopy("copy.8c4b27f2f47f", { defaultValue: "Token approval failed. Please try again." });
+    return _translateCopy("copy.8c4b27f2f47f", { defaultValue: "Token approval failed. Try again." });
   }
 
   return `Failed to ${context}: ${errorStr.slice(0, 100)}`;

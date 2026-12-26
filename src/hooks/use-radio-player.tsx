@@ -196,7 +196,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
         error: 'Stream unavailable'
       }));
       toast.error(_copy("copy.fb89f39a0240", { defaultValue: "Stream error" }), {
-        description: _copy("copy.86e07faffa39", { defaultValue: "Unable to play this station. Try another one." }),
+        description: _copy("copy.86e07faffa39", { defaultValue: "Couldn't play this station. Try another one." }),
       });
     };
     

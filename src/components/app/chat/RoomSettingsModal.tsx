@@ -54,7 +54,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
       onUpdated();
     } catch (err) {
       console.error('[LiveChat] Failed to update room settings:', err);
-      toast.error(_copy("copy.63f6bf5375c1", { defaultValue: "Failed to update settings" }));
+      toast.error(_copy("copy.63f6bf5375c1", { defaultValue: "Couldn't update settings" }));
     } finally {
       setIsSaving(false);
     }
@@ -73,7 +73,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
       onUpdated();
     } catch (err) {
       console.error('[LiveChat] Failed to add moderator:', err);
-      toast.error(_copy("copy.7e3d41236c7a", { defaultValue: "Failed to add moderator" }));
+      toast.error(_copy("copy.7e3d41236c7a", { defaultValue: "Couldn't add moderator" }));
     } finally {
       setIsAddingMod(false);
     }

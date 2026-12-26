@@ -78,15 +78,12 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
     <PageSection
       title={t('liveStudio.obs.title')}
       action={
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium',
-            obsConnected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400',
-          )}
-        >
-          <span className={cn('h-1.5 w-1.5 rounded-full', obsConnected ? 'bg-emerald-400' : 'bg-zinc-500')} />
-          {obsConnected ? t('liveStudio.obs.connected') : t('liveStudio.obs.notConnected')}
-        </span>
+        obsConnected && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            {t('liveStudio.obs.connected')}
+          </span>
+        )
       }
     >
       <div className="space-y-4">

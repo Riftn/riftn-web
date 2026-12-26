@@ -404,9 +404,9 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
       {items.length === 0 ? (
         <p className="text-[13px] text-zinc-400">{t('teamAccess.noDrafts', 'No drafts waiting.')}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {items.map((draft) => (
-            <div key={draft.id} data-team-draft className="rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+            <div key={draft.id} data-team-draft className="py-3 first:pt-0">
               <div className="mb-2 flex items-center gap-2">
                 <ProfileFaceLink person={draft.author} name={personName(draft.author)}>
                   <Face person={draft.author} size={24} />
@@ -499,7 +499,7 @@ function ActingView({ overview }: { overview: TeamOverview }) {
 
   return (
     <div className="space-y-6">
-      <div data-team-acting className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+      <div data-team-acting className="flex items-center gap-3">
         <Face person={acting.owner} />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-sm font-medium text-white">
@@ -605,7 +605,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
               <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.invitesHeading', 'Invites for you')}</h3>
               <div className="space-y-2">
                 {invites.map((invite) => (
-                  <div key={invite.owner.address} className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+                  <div key={invite.owner.address} className="flex items-center gap-3 py-1">
                     <ProfileFaceLink person={invite.owner} name={personName(invite.owner)}>
                       <Face person={invite.owner} />
                     </ProfileFaceLink>

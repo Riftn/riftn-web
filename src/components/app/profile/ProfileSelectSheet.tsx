@@ -114,7 +114,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
         ? t('profile.select.hidden', 'Posts hidden. Only you can see them now.')
         : t('profile.select.shown', 'Everyone can see these posts again'));
     }
-    if (result.failed.length) toast.error(t('profile.select.changeFailed', 'Some posts could not be changed. Please try again.'));
+    if (result.failed.length) toast.error(t('profile.select.changeFailed', 'Some posts could not be changed. Try again.'));
     setWorking(null);
     lastTouched.current = null;
     setSelected(new Set(result.failed));
@@ -142,7 +142,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
       toast.success(t('profile.select.done', 'Posts deleted'));
     }
     if (result.held.length) toast.error(t('profile.select.held', "People own fractions of some posts, so those can't be deleted. You can hide them instead."));
-    if (result.failed.length) toast.error(t('profile.select.failed', 'Some posts could not be deleted. Please try again.'));
+    if (result.failed.length) toast.error(t('profile.select.failed', 'Some posts could not be deleted. Try again.'));
     setWorking(null);
     setAsking(false);
     lastTouched.current = null;

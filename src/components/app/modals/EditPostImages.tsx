@@ -136,14 +136,14 @@ export function EditPostImages({ tokenId, disabled, onBusyChange }: {
   // Nothing while the post loads: most posts have no images, and a loading
   // line that showed and then vanished shoved every field under it up a row.
   if (loading) return null;
-  if (failed) return <button type="button" className="text-sm text-zinc-300" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.868ffd193290", { defaultValue: "Could not load post images. Retry" })}</button>;
+  if (failed) return <button type="button" className="text-sm text-zinc-300" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.868ffd193290", { defaultValue: "Could not load post images. Try again." })}</button>;
   if (!images.length) return null;
   const previews = buildFeedImageUrls(images) ?? [];
   return <section className="space-y-2">
     <h3 className="text-sm font-medium text-zinc-300">{_copy("copy.be7e2f201293", { defaultValue: "Images" })}</h3>
     {comic ? <ComicBorderPicker value={border} onChange={(next) => { void saveBorder(next); }} cover={previews[0]} disabled={busy || disabled} /> : null}
     <p className="text-xs text-zinc-400">{_copy("copy.0f0d5afa82cf", { defaultValue: "Saves right away. Your link, views and comments stay." })}</p>
-    {imageLimit === null ? <button type="button" disabled={busy || disabled} className="text-xs text-zinc-400" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.f6a4983ea9c5", { defaultValue: "Image allowance unavailable. Retry" })}</button> :
+    {imageLimit === null ? <button type="button" disabled={busy || disabled} className="text-xs text-zinc-400" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.f6a4983ea9c5", { defaultValue: "Image allowance unavailable. Try again." })}</button> :
       <p className="text-xs text-zinc-400">{_copy("copy.1034a88fc92e", { defaultValue: "{{value1}} / {{value2}} images · Based on your badge tier", value1: images.length, value2: imageLimit })}</p>}
     <input ref={addInput} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif" className="hidden" onChange={event => {
       const files = Array.from(event.target.files ?? []);

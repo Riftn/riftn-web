@@ -29,7 +29,7 @@ function useSummary(tokenId: string | number | undefined) {
   return summary;
 }
 
-const chipClass = 'inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md hover:bg-black/70';
+const chipClass = 'inline-flex max-w-full items-center gap-1.5 truncate rounded-lg bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md hover:bg-black/70';
 
 function OriginalLink({ tokenId, username, label, className }: { tokenId: number; username: string | null; label: string; className?: string }) {
   // The tracker is typed for the feed's divs; it only observes the element.

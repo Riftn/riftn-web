@@ -10,7 +10,7 @@ import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModerationPreview } from '@/lib/use-moderation-preview';
-import { Bot, Loader2, ShieldAlert } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Switch } from '@/components/ui/switch';
@@ -101,37 +101,25 @@ export function AutoModTab({ community }: AutoModTabProps) {
     saving === key ? <Loader2 className="w-3.5 h-3.5 text-zinc-400 animate-spin shrink-0" /> : null;
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {/* ── Buy bot ─────────────────────────────────────────────────────── */}
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-        <h3 className="text-white font-medium text-sm flex items-center gap-2">
-          <Bot className="w-4 h-4 text-zinc-400" />
-          {t('communities.buyBot.title', { defaultValue: 'Buy bot' })}
-        </h3>
-
+      <section>
         {!token.address ? (
-          <p className="text-zinc-500 text-xs mt-1.5">
+          <p className="text-sm text-zinc-400">
             {t('communities.buyBot.noToken', {
-              defaultValue: 'Link a token from the group header (edit, then Ticker) and every buy shows up in this chat.',
+              defaultValue: 'Add your token to post its buys here: edit the group, then Ticker.',
             })}
           </p>
         ) : !token.supported ? (
-          <p className="text-zinc-500 text-xs mt-1.5">
+          <p className="text-sm text-zinc-400">
             {t('communities.buyBot.unsupported', {
-              defaultValue:
-                '${{symbol}} is on a chain or pool type the buy bot does not watch yet. Supported: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools).',
+              defaultValue: '${{symbol}} is on a chain we can’t post buys from yet.',
               symbol: token.symbol ?? '',
             })}
           </p>
         ) : (
           <>
-            <p className="text-zinc-500 text-xs mt-1">
-              {t('communities.buyBot.hint', {
-                defaultValue: 'Posts every ${{symbol}} buy into this chat, about a minute after it happens.',
-                symbol: token.symbol ?? '',
-              })}
-            </p>
-            <label className="mt-2 flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3">
               <span className="flex-1 text-white text-sm">
                 {t('communities.buyBot.enabled', { defaultValue: 'Post buy alerts' })}
               </span>
@@ -143,7 +131,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
                 aria-label={t('communities.buyBot.enabled', { defaultValue: 'Post buy alerts' })}
               />
             </label>
-            <div className="flex items-center gap-3 p-2.5">
+            <div className="flex min-h-12 items-center gap-3">
               <span className="flex-1 text-white text-sm">
                 {t('communities.buyBot.minUsd', { defaultValue: 'Smallest buy to post' })}
               </span>
@@ -174,39 +162,24 @@ export function AutoModTab({ community }: AutoModTabProps) {
       </section>
 
       {/* ── Auto-mod ────────────────────────────────────────────────────── */}
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-        <h3 className="text-white font-medium text-sm flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-zinc-400" />
-          {t('communities.automod.title', { defaultValue: 'Auto-mod' })}
-        </h3>
-        <p className="text-zinc-500 text-xs mt-1">
-          {t('communities.automod.hint', {
-            defaultValue: 'Blocks a message before anyone sees it and tells the sender why. Owners and admins are never blocked.',
-          })}
-        </p>
-
-        <label className="mt-2 flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
+      <section>
+        <label className="flex min-h-12 cursor-pointer items-center gap-3">
           <span className="flex-1 text-white text-sm">
-            {t('communities.automod.enabled', { defaultValue: 'Auto-mod on' })}
+            {t('communities.automod.title', { defaultValue: 'Auto-mod' })}
           </span>
           {spin('am-enabled')}
           <Switch
             checked={automod.enabled}
             disabled={saving !== null}
             onCheckedChange={(next) => save('am-enabled', { automod: { enabled: next } })}
-            aria-label={t('communities.automod.enabled', { defaultValue: 'Auto-mod on' })}
+            aria-label={t('communities.automod.title', { defaultValue: 'Auto-mod' })}
           />
         </label>
 
         <div className={automod.enabled ? 'space-y-0.5' : 'space-y-0.5 opacity-50 pointer-events-none'}>
-          <div className="p-2.5">
+          <div className="py-3">
             <span className="block text-white text-sm">
               {t('communities.automod.bannedWords', { defaultValue: 'Banned words' })}
-            </span>
-            <span className="block text-zinc-500 text-xs">
-              {t('communities.automod.bannedWordsHint', {
-                defaultValue: 'One per line or comma. Whole words only, and spaced-out spellings like s.c.a.m are caught too.',
-              })}
             </span>
             <Textarea
               value={wordsDraft}
@@ -216,13 +189,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
               placeholder={t('communities.automod.bannedWordsPlaceholder', { defaultValue: 'scam\nrug pull' })}
               className="mt-2 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm"
             />
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-zinc-500 text-xs">
-                {t('communities.automod.wordCount', {
-                  defaultValue: '{{count}} words',
-                  count: parseBannedWords(wordsDraft).length,
-                })}
-              </span>
+            <div className="mt-2 flex justify-end">
               <Button
                 size="sm"
                 disabled={!wordsChanged || saving !== null}
@@ -233,13 +200,8 @@ export function AutoModTab({ community }: AutoModTabProps) {
             </div>
           </div>
 
-          <label className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
-            <span className="flex-1 min-w-0">
-              <span className="block text-white text-sm">{t('communities.automod.blockLinks', { defaultValue: 'Block links' })}</span>
-              <span className="block text-zinc-500 text-xs">
-                {t('communities.automod.blockLinksHint', { defaultValue: 'Off-site links and Telegram/Discord invites. Riftn links still work.' })}
-              </span>
-            </span>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3">
+            <span className="min-w-0 flex-1 text-sm text-white">{t('communities.automod.blockLinks', { defaultValue: 'Block links' })}</span>
             {spin('am-links')}
             <Switch
               checked={automod.block_links}
@@ -248,7 +210,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
             />
           </label>
 
-          <div className="space-y-2 px-2.5 py-3">
+          <div className="space-y-2 py-3">
             <Input value={preview.sample} maxLength={1000} placeholder={preview.placeholder}
               aria-label={preview.placeholder} onChange={(e) => preview.change(e.target.value)} />
             <Button type="button" size="sm" variant="outline" disabled={preview.disabled || saving !== null}
@@ -259,13 +221,8 @@ export function AutoModTab({ community }: AutoModTabProps) {
             <p aria-live="polite" className="text-sm break-words text-zinc-300">{preview.label}</p>
           </div>
 
-          <label className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
-            <span className="flex-1 min-w-0">
-              <span className="block text-white text-sm">{t('communities.automod.repeats', { defaultValue: 'Block repeats' })}</span>
-              <span className="block text-zinc-500 text-xs">
-                {t('communities.automod.repeatsHint', { defaultValue: 'Stops someone sending the same line again within 10 minutes.' })}
-              </span>
-            </span>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3">
+            <span className="min-w-0 flex-1 text-sm text-white">{t('communities.automod.repeats', { defaultValue: 'Block repeated messages' })}</span>
             {spin('am-repeats')}
             <Switch
               checked={automod.block_repeats}
@@ -274,17 +231,8 @@ export function AutoModTab({ community }: AutoModTabProps) {
             />
           </label>
 
-          <label className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer">
-            <span className="flex-1 min-w-0">
-              <span className="block text-white text-sm">{t('communities.automod.flood', { defaultValue: 'Anti-flood' })}</span>
-              <span className="block text-zinc-500 text-xs">
-                {t('communities.automod.floodHint', {
-                  defaultValue: 'At most {{max}} messages every {{seconds}}s per person.',
-                  max: automod.flood_max,
-                  seconds: automod.flood_seconds,
-                })}
-              </span>
-            </span>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3">
+            <span className="min-w-0 flex-1 text-sm text-white">{t('communities.automod.flood', { defaultValue: 'Limit messages per person' })}</span>
             {spin('am-flood')}
             <Switch
               checked={automod.flood_enabled}
@@ -293,7 +241,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
             />
           </label>
           {automod.flood_enabled && (
-            <div className="flex items-center gap-2 px-2.5 pb-1">
+            <div className="flex items-center gap-2 pb-1">
               <Select
                 value={String(automod.flood_max)}
                 disabled={saving !== null}

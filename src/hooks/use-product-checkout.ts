@@ -111,7 +111,7 @@ export function useProductCheckout(tokenId: string | null) {
       const { listingId, variantId } = typeof target === 'string' ? { listingId: target, variantId: null } : target;
       return callFn<ProductQuote>('live-checkout', { action: 'quote', tokenId, listingId, variantId: variantId ?? undefined }, walletAddress).then((quote) => {
         // A checkout that doesn't know options yet would charge the base price and drop the pick.
-        if (variantId && !quote?.variantId) throw new Error(i18n.t('stores.optionsCheckoutSoon', 'Buying with options opens shortly. Please try again in a little while.'));
+        if (variantId && !quote?.variantId) throw new Error(i18n.t('stores.optionsCheckoutSoon', 'Buying with options opens shortly. Try again in a little while.'));
         return quote;
       }).then(async (quote) => {
         // App tokens on: Shop items are paid from the app balance, not a wallet

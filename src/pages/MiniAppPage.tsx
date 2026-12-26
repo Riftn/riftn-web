@@ -380,7 +380,7 @@ function Unavailable({ message }: { message: string }) {
       <SEOHead title={`${t('miniApps.store.title')} | Riftn`} noindex />
       <AlertTriangle className="h-8 w-8 text-zinc-600" />
       <p className="max-w-sm text-sm text-zinc-400">{message}</p>
-      <Button asChild size="sm" className="rounded-full text-xs">
+      <Button asChild size="sm" className="rounded-lg text-xs">
         <Link to="/apps">{t('miniApps.host.backToStore')}</Link>
       </Button>
     </div>

@@ -1130,7 +1130,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [video.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -3513,7 +3513,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             style={pictureCentre ? { left: pictureCentre } : undefined}
             className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-transparent text-white"
           >
-            {hasError ? <span className="rounded-full bg-black/70 px-4 py-2 text-sm">{t('common.retry')}</span> : <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />}
+            {hasError ? <span className="rounded-lg bg-black/70 px-4 py-2 text-sm">{t('common.retry')}</span> : <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />}
           </button>
         )}
 

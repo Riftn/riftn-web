@@ -191,7 +191,9 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
-  & [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+  /* The chosen one keeps a white line. (:not(#_): the card rule above names more
+     classes and won, so a chosen chip looked like the others.) */
+  &:not(#_) [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border-bottom-color: #fff !important;
   }
 
@@ -356,6 +358,8 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
   & [data-main-panel] [role='group'].rounded-full:has(> [aria-pressed]) { background: transparent !important; box-shadow: none !important; }
   & [data-main-panel] [role='group'] > button[aria-pressed='true'] { color: #fff !important; }
+  /* Only here does the chosen one lose its fill, so only here does it get a line. */
+  & [data-pill-line] { display: block; }
 
   & [data-main-panel] span.rounded[class~='bg-white/10'][class~='text-[10px]']:not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; background: transparent !important; color: var(--lo-mute); }
 

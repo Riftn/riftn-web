@@ -1585,7 +1585,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   the broadcast binds to that post when it arrives.
                 */}
                 {source === 'rtmp' && encoderKey && (
-                  <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-800/40 p-3">
+                  <div className="space-y-3">
                     <p className="text-[11px] text-zinc-400">
                       {t('goLive.encoderPermanentHint')}
                     </p>

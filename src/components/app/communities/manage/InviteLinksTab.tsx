@@ -288,9 +288,9 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {/* Create */}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 space-y-3">
+      <div className="space-y-3">
         <h3 className="text-white font-medium text-sm">
           {t('communities.manage.invites.createTitle', { defaultValue: 'Create invite link' })}
         </h3>
@@ -380,7 +380,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
       </div>
 
       {/* List */}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+      <div>
         <h3 className="text-white font-medium text-sm mb-2">
           {t('communities.manage.invites.listTitle', { defaultValue: 'Invite links' })}
         </h3>

@@ -673,7 +673,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
 
             {tab === 'draw' && selected !== null && edits.items[selected]?.kind === 'text' ? (() => {
               const b = textBox(edits.items[selected] as StudioText, box.w, box.h);
-              return <div className="pointer-events-none absolute rounded-lg border border-dashed border-white/80" style={{ left: b.x - 4, top: b.y - 4, width: b.w + 8, height: b.h + 8 }} />;
+              return <div data-keep-white className="pointer-events-none absolute rounded-lg border border-dashed border-white/80" style={{ left: b.x - 4, top: b.y - 4, width: b.w + 8, height: b.h + 8 }} />;
             })() : null}
 
             {pendingText ? (

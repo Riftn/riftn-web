@@ -209,7 +209,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
         ) : team && !browsing ? (
           <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-4">
             <Button variant="outline" onClick={() => setBrowsing(true)}>{t('superpowers.teamUp.searchPlaceholder')}</Button>
-            <section className="rounded-xl border border-white/15 bg-white/[0.05] p-4 flex flex-col gap-3">
+            <section className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-white font-semibold flex items-center gap-2 min-w-0">

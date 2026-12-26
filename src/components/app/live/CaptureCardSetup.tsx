@@ -101,7 +101,7 @@ export function CaptureCardSetup() {
 
   if (!devices) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-800/40 p-3 text-xs text-zinc-400">
+      <div className="flex items-center gap-2 py-3 text-xs text-zinc-400">
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
         {_copy("copy.0f3dd376ee85", { defaultValue: "Looking for your capture card…" })}
       </div>
@@ -109,7 +109,7 @@ export function CaptureCardSetup() {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-800/40 p-3">
+    <div className="space-y-3">
       <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {choice.videoId && !previewError && (
           <video ref={videoRef} autoPlay muted playsInline className="h-full w-full object-contain" />

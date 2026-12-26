@@ -153,7 +153,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         )}
       </div>
       {!signedIn ? (
-        <button type="button" data-st-dark-glass className="mt-2 h-11 w-full rounded-full px-4 text-[14px] text-left text-white/80" onClick={onSignIn}>
+        <button type="button" data-st-dark-glass className="mt-2 h-11 w-full rounded-lg px-4 text-[14px] text-left text-white/80" onClick={onSignIn}>
           {t('stories.signInToComment', { defaultValue: 'Sign in to comment' })}
         </button>
       ) : allow ? (
@@ -170,7 +170,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
           <input
             ref={input}
             data-st-dark-glass
-            className="h-11 flex-1 min-w-0 rounded-full px-4 text-[14px] bg-transparent outline-none"
+            className="h-11 flex-1 min-w-0 rounded-lg px-4 text-[14px] bg-transparent outline-none"
             value={text}
             maxLength={300}
             onChange={e => setText(e.target.value)}

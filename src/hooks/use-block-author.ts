@@ -59,7 +59,7 @@ export function useBlockAuthor() {
       onChange?.();
     } catch (error) {
       console.error('[blockAuthor]', error);
-      toast.error(_copy("copy.5ce62627732e", { defaultValue: "Failed to block account" }));
+      toast.error(_copy("copy.5ce62627732e", { defaultValue: "Couldn't block account" }));
     } finally {
       setIsBlocking(false);
     }

@@ -502,7 +502,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                     type="button"
                     onClick={() => { setLength(seconds); if (duration) setStart(s => Math.min(s, Math.max(0, duration - seconds))); }}
                     className={cn(
-                      'h-9 flex-1 rounded-full text-sm font-medium transition-colors',
+                      'h-9 flex-1 rounded-lg text-sm font-medium transition-colors',
                       length === seconds ? 'bg-white/25 text-white font-semibold ring-1 ring-inset ring-white/60' : 'bg-white/[0.06] text-white/60 hover:bg-white/10',
                     )}
                   >
@@ -519,7 +519,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               onClick={confirm}
               disabled={uploading}
               aria-busy={uploading || undefined}
-              className="h-12 w-full rounded-full bg-white text-base font-semibold text-black transition-opacity hover:opacity-90"
+              className="h-12 w-full rounded-[10px] bg-white text-base font-semibold text-black transition-opacity hover:opacity-90"
             >
               {uploading ? t('profileSong.uploading', 'Uploading song…') : _copy("copy.0418db35eb35", { defaultValue: "Use this sound" })}
             </button>

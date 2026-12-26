@@ -150,7 +150,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
         : t('profile.arrange.resetDone', 'Back to newest first'));
       onOpenChange(false);
     } catch {
-      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Please try again.'));
+      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Try again.'));
     } finally {
       setSaving(false);
     }

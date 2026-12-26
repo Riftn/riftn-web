@@ -4,7 +4,7 @@ import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
-import { useEffect, useState, useMemo, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, useMemo, lazy, Suspense } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import qrcode from 'qrcode-generator';
 import { useQuery } from '@tanstack/react-query';
@@ -255,6 +255,16 @@ export default function FullWalletPage() {
       .sort((a, b) => value(b) - value(a));
   }, [allTokens, appTokensOn, prices]);
 
+  // "Send" in the command centre lands here on the pick of what to send. The
+  // ask is dropped from the address, so Back or a refresh does not repeat it.
+  const askedToSend = isAuthenticated && location.state?.send === true;
+  const sendRef = useRef(() => {});
+  useEffect(() => {
+    if (!askedToSend || (isLoading && !sendable.length)) return;
+    navigate('/app/wallet', { replace: true, state: { from: 'command-centre' } });
+    sendRef.current();
+  }, [askedToSend, isLoading, sendable.length, navigate]);
+
   if (!isAuthenticated) {
     return <AuthGate description={t('wallet.loginRequired')} />;
   }
@@ -285,6 +295,8 @@ export default function FullWalletPage() {
     else if (coins.length > 0) { setPicker({ coins, withTokens }); setPickerOpen(true); }
     else toast.info(t('wallet.noTokensToSend'));
   };
+
+  sendRef.current = () => chooseWhatToSend(sendable, appTokensOn);
 
   // Always open action drawer directly
   const handleGroupedTokenClick = (grouped: GroupedToken) => {
@@ -439,7 +451,7 @@ export default function FullWalletPage() {
       <div className="px-1 pb-1">
         {failedChains.length > 0 && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm text-zinc-400">
-            <span>{t('common.failedToLoad', 'Failed to load')}: {failedChains.join(', ')}</span>
+            <span>{t('common.failedToLoad', "Couldn't load")}: {failedChains.join(', ')}</span>
             <Button variant="glass" size="sm" onClick={() => { void refetch(); }}>{t('common.retry', 'Retry')}</Button>
           </div>
         )}

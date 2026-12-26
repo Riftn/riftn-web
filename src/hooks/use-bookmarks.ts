@@ -257,7 +257,7 @@ export function useClearWatchHistory() {
       toast.success(_copy("copy.4c295ff782b6", { defaultValue: "Watch history cleared" }));
     },
     onError: () => {
-      toast.error(_copy("copy.00a9c07f6bd4", { defaultValue: "Failed to clear history" }));
+      toast.error(_copy("copy.00a9c07f6bd4", { defaultValue: "Couldn't clear history" }));
     },
   });
 }
@@ -315,7 +315,7 @@ export function useBookmarkPost(tokenId: string | number) {
     onError: (_err, { next }) => {
       setOverride(!next);
       bumpSaveCount(queryClient, tokenId, next ? -1 : 1);
-      toast.error(_copy("copy.eb59ee20e10b", { defaultValue: "Failed to update bookmark" }));
+      toast.error(_copy("copy.eb59ee20e10b", { defaultValue: "Couldn't update bookmark" }));
     },
   });
 

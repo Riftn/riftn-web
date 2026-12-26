@@ -374,6 +374,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
                       key={k}
                       type="button"
                       onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) { setMediaUrl(null); setMediaDuration(null); setMediaSize(NO_SIZE); } }}
+                      aria-pressed={kind === k}
                       className={cn(
                         'flex-auto flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors',
                         kind === k ? 'border-white/50 bg-white/10 text-white' : 'border-white/10 text-zinc-400 hover:bg-white/5',
@@ -461,7 +462,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
             {/* Live preview */}
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-400 mb-2">{t('ads.feedPreview')}</p>
-              <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
+              <div className="pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
               </div>
               <p className="text-[11px] text-zinc-500 mt-2">{t('ads.buildHint', { defaultValue: 'This is how people see it between posts. {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}</p>
@@ -517,7 +518,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
               <Slider value={[frequencyCap]} onValueChange={(v) => setFrequencyCap(v[0])} min={1} max={10} step={1} className="mt-2" />
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4">
               <div>
                 <p className="text-[11px] text-zinc-500">{t('ads.perThousand', 'Per 1,000 views')}</p>
                 <p className="text-base font-bold text-white">{formatUsd(AD_CPM_USD)}</p>
@@ -545,7 +546,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
         {step === 3 && (
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-2 text-sm">
+              <div className="space-y-2 text-sm">
                 <p className="text-white font-semibold">{name || t('ads.untitledCampaign')}</p>
                 <p className="text-zinc-400">{t('ads.reviewObjective')}<span className="text-white capitalize">{objective}</span></p>
                 <p className="text-zinc-400">{t('ads.reviewBudget')}<span className="text-white">{formatUsd(dailyBudget)}{_copy("copy.09140fcc0a62", { defaultValue: "/day · " })}{formatUsd(totalBudget)}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</span></p>
@@ -558,7 +559,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
                 </p>
                 <p className="text-[11px] text-zinc-500 pt-2">{t('ads.reviewNote', { defaultValue: 'Your ad starts once we have checked it, and runs while your ads balance has money in it. You pay {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
+              <div className="pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
               </div>
             </div>

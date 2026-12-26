@@ -95,7 +95,7 @@ export function useMuteAuthor() {
                     : _copy("copy.73b1ced97680", { defaultValue: "Unmuted account" }));
                 } catch (error) {
                   console.error('[unmuteAuthor]', error);
-                  toast.error(_copy("copy.6487e666c44d", { defaultValue: "Failed to unmute account" }));
+                  toast.error(_copy("copy.6487e666c44d", { defaultValue: "Couldn't unmute account" }));
                 }
               })();
             },
@@ -104,7 +104,7 @@ export function useMuteAuthor() {
         onChange?.();
       } catch (error) {
         console.error('[muteAuthor]', error);
-        toast.error(_copy("copy.a82fcbd4b343", { defaultValue: "Failed to mute account" }));
+        toast.error(_copy("copy.a82fcbd4b343", { defaultValue: "Couldn't mute account" }));
       } finally {
         setIsMuting(false);
       }

@@ -6,10 +6,10 @@
  * limit set here, so points can't be farmed onto one account. The log below
  * shows who gave what.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +53,7 @@ export function PointsGivingSection() {
     refetchInterval: 15_000,
   });
 
-  if (saved.isLoading || !saved.data || !draft) return <Loader2 className="mt-5 h-4 w-4 animate-spin text-zinc-400" />;
+  if (saved.isLoading || !saved.data || !draft) return <PageRowsLoading rows={2} bare className="mt-5" label={t('common.loading')} />;
   const capValid = draft.dailyCap >= 1 && draft.dailyCap <= GIVING_CAP_MAX;
   const capDirty = saved.data.dailyCap !== draft.dailyCap;
   const savedCap = saved.data.dailyCap;
@@ -97,7 +97,7 @@ export function PointsGivingSection() {
         <>
           <h4 className="mb-2 mt-4 text-sm font-semibold text-white">{t('livePoints.give.studio.log')}</h4>
           {gifts.isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+            <PageRowsLoading rows={3} bare label={t('common.loading')} />
           ) : !gifts.data?.length ? (
             <p className="text-sm text-zinc-500">{t('livePoints.give.studio.logEmpty')}</p>
           ) : (

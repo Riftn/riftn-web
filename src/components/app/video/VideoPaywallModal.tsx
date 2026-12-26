@@ -497,6 +497,7 @@ setModelSearch('');
                         key={d}
                         type="button"
                         onClick={() => setDuration(d)}
+                        aria-pressed={duration === d}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           duration === d
                             ? 'bg-white/20 text-white border border-white/40'
@@ -540,6 +541,7 @@ setModelSearch('');
                         key={res}
                         type="button"
                         onClick={() => setResolution(res as string)}
+                        aria-pressed={resolution === res}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           resolution === res
                             ? 'bg-white/20 text-white border border-white/40'

@@ -416,7 +416,7 @@ function BuyCoinsCheckout() {
       const supply = availableSupply ?? Infinity;
       if (tokensToReceive > supply) {
         toast.error(
-          _copy("copy.43b2600ae3fb", { defaultValue: "Only {{value1}} {{value2}} available. Please reduce your purchase amount.", value1: supply.toLocaleString(), value2: symbol })
+          _copy("copy.43b2600ae3fb", { defaultValue: "Only {{value1}} {{value2}} available. Reduce your purchase amount.", value1: supply.toLocaleString(), value2: symbol })
         );
         return;
       }
@@ -693,7 +693,7 @@ function BuyCoinsCheckout() {
               <>
                 <XCircle className="w-10 h-10 text-red-400 mx-auto" />
                 <h3 className="text-white font-semibold text-lg">{_copy("copy.e46464aa55f4", { defaultValue: "Purchase failed" })}</h3>
-                <p className="text-sm text-zinc-400">{_copy("copy.cb1ac99de8c5", { defaultValue: "Something went wrong. Please try again or contact support." })}</p>
+                <p className="text-sm text-zinc-400">{_copy("copy.cb1ac99de8c5", { defaultValue: "Something went wrong. Try again or contact support." })}</p>
                 <Button
                   variant="glass"
                   className="mt-2"

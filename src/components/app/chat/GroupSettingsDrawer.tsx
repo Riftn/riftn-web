@@ -98,7 +98,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Add member failed:', err);
-      toast.error(_copy("copy.6ced81e1675d", { defaultValue: "Failed to add member" }));
+      toast.error(_copy("copy.6ced81e1675d", { defaultValue: "Couldn't add member" }));
     } finally {
       setIsAddingMember(false);
     }
@@ -114,7 +114,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       setEditDescription(data.description || '');
     } catch (err) {
       console.error('[GroupSettings] Failed to fetch info:', err);
-      toast.error(_copy("copy.edbff8a650ac", { defaultValue: "Failed to load group info" }));
+      toast.error(_copy("copy.edbff8a650ac", { defaultValue: "Couldn't load group info" }));
     } finally {
       setIsLoading(false);
     }
@@ -141,7 +141,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Update failed:', err);
-      toast.error(_copy("copy.af15a4d02eb0", { defaultValue: "Failed to update group" }));
+      toast.error(_copy("copy.af15a4d02eb0", { defaultValue: "Couldn't update group" }));
     } finally {
       setIsSaving(false);
     }
@@ -156,7 +156,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onLeft();
     } catch (err) {
       console.error('[GroupSettings] Leave failed:', err);
-      toast.error(_copy("copy.56bdfa488d3d", { defaultValue: "Failed to leave group" }));
+      toast.error(_copy("copy.56bdfa488d3d", { defaultValue: "Couldn't leave group" }));
     } finally {
       setIsLeaving(false);
       setShowLeaveConfirm(false);
@@ -171,7 +171,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       fetchInfo();
     } catch (err) {
       console.error('[GroupSettings] Block failed:', err);
-      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     } finally {
       setBlockingUser(null);
     }
@@ -185,7 +185,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Join failed:', err);
-      toast.error(_copy("copy.4c674e467017", { defaultValue: "Failed to join group" }));
+      toast.error(_copy("copy.4c674e467017", { defaultValue: "Couldn't join group" }));
     }
   };
 

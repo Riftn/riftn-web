@@ -20,3 +20,16 @@ export async function gifAsFile(url: string): Promise<File> {
   if (!response.ok) throw new Error(`fetch failed (${response.status})`);
   return new File([await response.blob()], 'saved.gif', { type: 'image/gif' });
 }
+
+/** The picker shows GIPHY's small preview; a post gets the bigger copy of the same GIF. */
+export const fullSizeGif = (url: string) =>
+  url.replace(/^(https:\/\/[\w.-]+\.giphy\.com\/.+\/)200w\.gif(\?|$)/, '$1giphy-downsized-medium.gif$2');
+
+/** A picked GIF as a file the composer can post, or null when it cannot be read. */
+export async function gifFile(url: string): Promise<File | null> {
+  for (const link of new Set([fullSizeGif(url), url])) {
+    const file = await gifAsFile(link).catch(() => null);
+    if (file?.size) return file;
+  }
+  return null;
+}

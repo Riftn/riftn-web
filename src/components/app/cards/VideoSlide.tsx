@@ -896,7 +896,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       )}
 
       {(playbackPhase === 'failed' || playbackPhase === 'blocked') && isActive && <button type="button"
-        className="absolute top-32 left-1/2 -translate-x-1/2 z-20 min-h-11 rounded-full bg-black/70 px-4 text-white"
+        className="absolute top-32 left-1/2 -translate-x-1/2 z-20 min-h-11 rounded-lg bg-black/70 px-4 text-white"
         onPointerDown={event => event.stopPropagation()}
         onClick={event => {
           event.stopPropagation();

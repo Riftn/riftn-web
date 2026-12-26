@@ -6,7 +6,7 @@ export async function fetchWalletChallenge(address: string, chainId: number, pur
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ address: address.toLowerCase(), chainId, purpose, brand: 'riftn' }),
     });
-    if (!response.ok) throw new Error(_translateCopy('copy.2015edac19e5', { defaultValue: 'Could not start wallet verification. Please try again.' }));
+    if (!response.ok) throw new Error(_translateCopy('copy.2015edac19e5', { defaultValue: 'Could not start wallet verification. Try again.' }));
     return validateWalletChallenge(await response.json(), address, chainId, purpose);
 }
 export type WalletProofPurpose = 'login-web' | 'login-mobile' | 'rotate-wallet';

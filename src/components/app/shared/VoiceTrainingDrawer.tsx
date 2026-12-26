@@ -106,7 +106,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
       onOpenChange(false);
     } catch (err: any) {
       console.error('Voice clone error:', err);
-      toast.error(err.message || _copy("copy.1efd290efaf9", { defaultValue: "Failed to clone voice" }));
+      toast.error(err.message || _copy("copy.1efd290efaf9", { defaultValue: "Couldn't clone voice" }));
     } finally {
       setIsSubmitting(false);
     }

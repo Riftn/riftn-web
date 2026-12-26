@@ -198,7 +198,7 @@ export async function toggleFollowFor(
     // whatever generic message the caller would have shown.
     const handled = await announceRateLimit(error);
     if (opts.onError) opts.onError(error, { handled });
-    else if (!handled) toast.error(next ? _translateCopy("copy.add025e2b83c", { defaultValue: "Failed to follow" }) : _translateCopy("copy.5f6fa5654ead", { defaultValue: "Failed to unfollow" }));
+    else if (!handled) toast.error(next ? _translateCopy("copy.add025e2b83c", { defaultValue: "Couldn't follow" }) : _translateCopy("copy.5f6fa5654ead", { defaultValue: "Couldn't unfollow" }));
     return false;
   } finally {
     const nextPending = new Set(pendingAddresses);

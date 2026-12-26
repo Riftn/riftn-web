@@ -108,7 +108,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
       }
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : _copy("copy.2c07997249ab", { defaultValue: "Failed to save" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.2c07997249ab", { defaultValue: "Couldn't save" }));
     }
   };
 

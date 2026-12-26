@@ -60,7 +60,7 @@ export function SoundMixer({ mix, onChange, className }: Props) {
               aria-pressed={on}
               onClick={() => onChange({ ...pick.mix })}
               className={cn(
-                'h-7 flex-1 rounded-full border text-[11px] font-semibold transition-colors',
+                'h-7 flex-1 rounded-lg border text-[11px] font-semibold transition-colors',
                 on ? 'border-white bg-white text-black' : 'border-white/15 bg-white/[0.06] text-white/80 hover:bg-white/[0.12]',
               )}
             >

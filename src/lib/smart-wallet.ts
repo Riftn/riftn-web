@@ -372,7 +372,7 @@ export async function signDerivedSolanaVersionedTransaction(
 export async function ensureWalletUnlocked(): Promise<void> {
   if (!isWalletUnlocked() && !(await restoreWalletSession()) && !(await unlockFromDeviceSeed())) {
     await waitForWalletUnlock();
-    if (!isWalletUnlocked()) throw new Error(_translateCopy('copy.1edbb3e2e8bd', { defaultValue: 'Wallet unlock did not complete. Please try again.' }));
+    if (!isWalletUnlocked()) throw new Error(_translateCopy('copy.1edbb3e2e8bd', { defaultValue: 'Wallet unlock did not complete. Try again.' }));
   }
   // A wallet made silently at sign-up is secured here, at the first action
   // that uses it, rather than at the door (see lib/wallet-secure-flow.ts).

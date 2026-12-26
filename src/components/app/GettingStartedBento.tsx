@@ -1,9 +1,10 @@
 /**
  * Getting Started Bento
  * =====================
- * The opt-in guided walkthrough, as a bento in the right rail: one step at a
- * time, a plain sentence, a Go button, a tick, a Skip link, and — once a step
- * is behind you — "Was this easy?".
+ * The opt-in guided walkthrough, as a bento in the right rail. One row per
+ * step: click it to go there, click its circle to tick it off. Only the next
+ * step says a word about itself, and only the step just finished asks "Was
+ * this easy?".
  *
  * Deliberately NOT part of HomeIntro. That panel is prerendered into
  * index.html by scripts/build-home-intro-html.mjs, so it may not use hooks,
@@ -13,7 +14,7 @@
  * Three states, in order of how often they are drawn:
  *   1. the opt-in card, for a brand-new account that has not been asked;
  *   2. the checklist, once somebody says yes;
- *   3. a thank-you with a chip, once every step is done or skipped.
+ *   3. a thank-you, once every step is done or skipped.
  *
  * The rating is the whole point of the feature and is asked per step rather
  * than once at the end: "was the app easy" produces a mood, "was setting a
@@ -25,41 +26,22 @@
 import { useEffect } from 'react';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useTranslation } from 'react-i18next';
+import { ChevronRight } from 'lucide-react';
 import Check from "@/components/ui/cut-icons/check";
-import PenLine from "@/components/ui/cut-icons/edit";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
-import Trophy from "@/components/ui/cut-icons/leaderboard";
-import UserRound from "@/components/ui/cut-icons/profile";
-import UsersRound from "@/components/ui/cut-icons/communities";
-import Wallet from "@/components/ui/cut-icons/wallet";
-import Share from "@/components/ui/cut-icons/share";
-
-import MessageCircle from "@/components/ui/cut-icons/messages";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 import X from "@/components/ui/cut-icons/close";
-
 
 import { Button } from '@/components/ui/button';
 import { useOnboarding } from '@/contexts/OnboardingChecklistContext';
 import { useOptionalGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import {
   ONBOARDING_STEPS,
+  lastDoneStep,
   nextOnboardingStep,
   type OnboardingStepDef,
 } from '@/lib/onboarding-steps';
 import { cn } from '@/lib/utils';
-
-const ICONS = {
-  UserRound,
-  Wallet,
-  Sparkles,
-  PenLine,
-  UsersRound,
-  MessageCircle,
-  Trophy,
-  Share,
-} as const;
 
 /** Same chrome as the panels either side of it in the rail. */
 const BENTO_CLASS = 'bg-zinc-900 rounded-2xl p-4';
@@ -132,15 +114,12 @@ export function GettingStartedBento() {
         <p className="mt-1 text-sm leading-5 text-zinc-400">
           {t('onboarding.checklist.finishedBody')}
         </p>
-        <span className="mt-3 inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-white/[0.12] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white/75">
-          <Trophy className="h-2.5 w-2.5" />
-          {t('onboarding.checklist.chip')}
-        </span>
       </div>
     );
   }
 
   // ── 2. The checklist ──────────────────────────────────────────────────────
+  const rated = lastDoneStep(steps);
   const go = (step: OnboardingStepDef) => {
     onboarding.recordView(step.id);
     if (step.route) navigate(step.route);
@@ -150,12 +129,9 @@ export function GettingStartedBento() {
   return (
     <div data-side-panel className={BENTO_CLASS}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <img src={TOUR_ICON} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
-            <h2 className="text-base font-bold text-white">{t('onboarding.checklist.title')}</h2>
-          </div>
-          
+        <div className="flex min-w-0 items-center gap-2">
+          <img src={TOUR_ICON} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
+          <h2 className="text-base font-bold text-white">{t('onboarding.checklist.title')}</h2>
         </div>
         <button
           type="button"
@@ -167,109 +143,88 @@ export function GettingStartedBento() {
         </button>
       </div>
 
-      <div className="mt-3">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-          <div
-            className="h-full rounded-full bg-white/70 transition-[width] duration-500"
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
-        <p className="mt-1.5 text-xs text-zinc-500">
-          {t('onboarding.checklist.progress', { done: settled, total })}
-        </p>
+      <div
+        role="img"
+        aria-label={t('onboarding.checklist.progress', { done: settled, total })}
+        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+      >
+        <div
+          className="h-full rounded-full bg-white/70 transition-[width] duration-500"
+          style={{ width: `${percentage}%` }}
+        />
       </div>
 
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-1 divide-y divide-white/10">
         {ONBOARDING_STEPS.map((step) => {
           const state = steps[step.id] || {};
-          const Icon = ICONS[step.icon];
-          const settledStep = !!state.done || !!state.skipped;
+          const done = !!state.done || !!state.skipped;
           return (
-            <li
-              key={step.id}
-              className={cn(
-                'rounded-xl bg-zinc-800/60 p-3 transition-opacity',
-                settledStep && 'opacity-70',
-              )}
-            >
-              <div className="flex items-start gap-2.5">
-                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
-                <div className="min-w-0 flex-1">
-                  <p
+            <li key={step.id}>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={done}
+                  aria-label={t('onboarding.checklist.done')}
+                  onClick={() => { if (!done) onboarding.markDone(step.id); }}
+                  className="-ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center"
+                >
+                  <span
                     className={cn(
-                      'text-sm font-medium leading-5 text-white',
-                      state.done && 'line-through decoration-zinc-500',
+                      'flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] transition-colors',
+                      done ? 'border-white bg-white text-black' : 'border-white/60',
                     )}
                   >
-                    {t(`onboarding.steps.${step.id}.title`)}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-5 text-zinc-400">
-                    {t(`onboarding.steps.${step.id}.body`)}
-                  </p>
+                    {done && <Check className="h-3 w-3" />}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(step)}
+                  className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block text-sm leading-5', done ? 'text-zinc-400' : 'font-medium text-white')}>
+                      {t(`onboarding.steps.${step.id}.title`)}
+                    </span>
+                    {step.id === nextStepId && (
+                      <span className="mt-0.5 block text-[13px] leading-5 text-zinc-400">
+                        {t(`onboarding.steps.${step.id}.body`)}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
+                </button>
+              </div>
 
-                  {!settledStep && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Button
-                        size="sm"
-                        className="h-7 rounded-lg px-2.5 text-xs font-semibold"
-                        onClick={() => go(step)}
-                      >
-                        {t('onboarding.checklist.go')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-7 rounded-lg px-2.5 text-xs"
-                        onClick={() => onboarding.markDone(step.id)}
-                      >
-                        <Check className="mr-1 h-3 w-3" />
-                        {t('onboarding.checklist.done')}
-                      </Button>
+              {/* Asked about the step just finished, not in a column of eight. */}
+              {step.id === rated && (
+                <div className="flex items-center gap-2 pb-2 pl-[34px]">
+                  <span className="flex-1 text-[13px] text-zinc-400">
+                    {t(state.rating ? 'onboarding.rating.thanks' : 'onboarding.rating.question')}
+                  </span>
+                  {!state.rating && (
+                    <>
                       <button
                         type="button"
-                        onClick={() => onboarding.skip(step.id)}
-                        className="text-xs text-zinc-500 underline-offset-2 transition-colors hover:text-zinc-300 hover:underline"
+                        aria-label={t('onboarding.rating.easy')}
+                        onClick={() => onboarding.rate(step.id, 'easy')}
+                        className="rounded-lg p-2 text-zinc-400 transition-colors hover:text-white"
                       >
-                        {t('onboarding.checklist.skip')}
+                        <ThumbsUp className="h-4 w-4" />
                       </button>
-                    </div>
-                  )}
-
-                  {/* The rating only makes sense about something you actually
-                      did, so a skipped step is never asked. */}
-                  {state.done && (
-                    <div className="mt-2 flex items-center gap-2">
-                      {state.rating ? (
-                        <span className="text-xs text-zinc-500">
-                          {t('onboarding.rating.thanks')}
-                        </span>
-                      ) : (
-                        <>
-                          <span className="text-xs text-zinc-400">
-                            {t('onboarding.rating.question')}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={t('onboarding.rating.easy')}
-                            onClick={() => onboarding.rate(step.id, 'easy')}
-                            className="rounded-lg p-1 text-zinc-500 transition-colors hover:text-white"
-                          >
-                            <ThumbsUp className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={t('onboarding.rating.hard')}
-                            onClick={() => onboarding.rate(step.id, 'hard')}
-                            className="rounded-lg p-1 text-zinc-500 transition-colors hover:text-white"
-                          >
-                            <ThumbsDown className="h-3.5 w-3.5" />
-                          </button>
-                        </>
-                      )}
-                    </div>
+                      <button
+                        type="button"
+                        aria-label={t('onboarding.rating.hard')}
+                        onClick={() => onboarding.rate(step.id, 'hard')}
+                        className="rounded-lg p-2 text-zinc-400 transition-colors hover:text-white"
+                      >
+                        <ThumbsDown className="h-4 w-4" />
+                      </button>
+                    </>
                   )}
                 </div>
-              </div>
+              )}
             </li>
           );
         })}

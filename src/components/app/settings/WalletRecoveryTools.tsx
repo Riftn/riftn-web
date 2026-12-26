@@ -68,7 +68,7 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
       setBackup(result);
     } catch (err) {
       if (err instanceof PasskeyCancelledError) return;
-      setError(err instanceof Error ? err.message : _copy("copy.a7d4175ad6b1", { defaultValue: "Failed to export key" }));
+      setError(err instanceof Error ? err.message : _copy("copy.a7d4175ad6b1", { defaultValue: "Couldn't export key" }));
     } finally {
       setBusy(false);
     }

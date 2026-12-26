@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { StudioGroup } from './studio-groups';
 import { cn } from '@/lib/utils';
 import { getMyOverlay, saveMyOverlay, sendOverlayTest, type OverlayTestKind } from '@/lib/api/dehub/live-overlay';
@@ -242,8 +243,9 @@ export function LiveStudio() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 py-10 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" />
+      <div className="mx-auto w-full max-w-3xl space-y-3">
+        <PageSection title={t('liveStudio.controls.title')}><PageRowsLoading rows={3} bare oneLine label={t('common.loading')} /></PageSection>
+        <PageSection title={t('liveStudio.destinations.title')}><PageRowsLoading rows={2} /></PageSection>
       </div>
     );
   }
@@ -302,7 +304,6 @@ export function LiveStudio() {
               </PollContext.Provider>
             </RuleBusContext.Provider>
           </OverlayEventContext.Provider>
-          <p className="mt-3 text-xs text-zinc-400">{t('liveStudio.layoutHint')}</p>
         </PageSection>
 
         <PageSection
@@ -317,9 +318,8 @@ export function LiveStudio() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 {OVERLAY_KINDS.map((kind) => (
-                  <DropdownMenuItem key={kind} onSelect={() => add(kind)} className="flex-col items-start gap-0.5">
-                    <span className="text-sm font-medium">{t(`liveStudio.kinds.${kind}`)}</span>
-                    <span className="text-xs text-zinc-500">{t(`liveStudio.hints.${kind}`)}</span>
+                  <DropdownMenuItem key={kind} onSelect={() => add(kind)} className="text-sm font-medium">
+                    {t(`liveStudio.kinds.${kind}`)}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -358,9 +358,8 @@ export function LiveStudio() {
               ))}
             </ul>
           )}
-          <div className="mt-4 border-t border-white/10 pt-4">
-            {selected ? (
-              <>
+          {selected && (
+            <div className="mt-4 border-t border-white/10 pt-4">
                 <h3 className="mb-3 text-sm font-semibold text-white">{t(`liveStudio.kinds.${selected.kind}`)}</h3>
                 {sizes.length > 0 && (
                   <fieldset className="mb-4">
@@ -381,11 +380,8 @@ export function LiveStudio() {
                   </fieldset>
                 )}
                 <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings })} />
-              </>
-            ) : (
-              <p className="text-sm text-zinc-400">{t('liveStudio.selectHint')}</p>
-            )}
-          </div>
+            </div>
+          )}
         </PageSection>
 
         <PageSection title={t('liveStudio.test')}>

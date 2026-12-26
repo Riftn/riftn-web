@@ -12,6 +12,7 @@ import { useState, useRef, useCallback, useEffect, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { useNavigate } from 'react-router-dom';
+import { gifFile } from '@/lib/gif-file';
 import { supabase } from '@/integrations/supabase/client';
 import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
 import { DRAFTS_STORAGE_KEY, loadDraftsLocal, saveDraftsLocal, loadDraftsFromDb, saveDraftToDb, deleteDraftFromDb } from '../lib/saved-drafts';
@@ -206,7 +207,7 @@ interface UsePostFormReturn {
     setShopListingIds: (ids: string[]) => void;
     setTitleText: (text: string) => void;
     insertEmoji: (emoji: string) => void;
-    insertGif: (gifUrl: string) => void;
+    insertGif: (gifUrl: string) => Promise<void>;
     openCameraCapture: () => void;
     closeCameraCapture: () => void;
     handleCameraVideoRecorded: (videoBlob: Blob) => void;
@@ -1152,7 +1153,7 @@ export function usePostForm(
 
       if (error) {
         console.error('Enhancement error:', error);
-        toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Failed to process text" }));
+        toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Couldn't process text" }));
         return;
       }
 
@@ -1191,7 +1192,7 @@ export function usePostForm(
       }
     } catch (err) {
       console.error('Enhancement error:', err);
-      toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Failed to process text" }));
+      toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Couldn't process text" }));
     } finally {
       setIsEnhancing(false);
     }
@@ -1291,12 +1292,15 @@ export function usePostForm(
     if (!document.execCommand('insertText', false, emoji)) setText(prev => prev + emoji);
   }, [setText, setTitleText]);
 
-  const insertGif = useCallback((gifUrl: string) => {
-    // For now, GIFs can be added as media attachments
-    // We'll create a temporary image file from the GIF URL
-    toast.info(_copy("copy.d0f6e501c24e", { defaultValue: "GIF support coming soon!" }));
-    // TODO: Download GIF and add as media
-  }, [_copy]);
+  // A picked GIF joins the post as a picture, the same as one from the device.
+  // Declared before the fetch settles, so it lands on the latest media list.
+  const addImagesRef = useRef(processImageFiles);
+  addImagesRef.current = processImageFiles;
+  const insertGif = useCallback(async (gifUrl: string) => {
+    const file = await gifFile(gifUrl);
+    if (file) addImagesRef.current([file]);
+    else toast.error(t('createPage.gifFailed', { defaultValue: "Couldn't add that GIF. Try another." }));
+  }, [t]);
 
   // Camera modal state
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
@@ -1623,7 +1627,7 @@ export function usePostForm(
       if (recordingRequest.current !== request) return;
       resetRecording();
       console.error('Failed to start recording:', err);
-      toast.error(_copy("copy.d82a155e3482", { defaultValue: "Could not access microphone. Please check permissions." }));
+      toast.error(_copy("copy.d82a155e3482", { defaultValue: "Could not access microphone. Check permissions." }));
     } finally {
       if (recordingRequest.current === request) recordingRequest.current = null;
     }
@@ -1946,7 +1950,7 @@ export function usePostForm(
 
         // Video posts MUST have a thumbnail; audio posts can optionally have one
         if (!thumbnail && hasVideo) {
-          toast.error(_copy("copy.dc66efe388fe", { defaultValue: "Could not generate thumbnail. Please add a custom thumbnail and try again." }));
+          toast.error(_copy("copy.dc66efe388fe", { defaultValue: "Could not generate thumbnail. Add a custom thumbnail and try again." }));
           setIsPosting(false);
           return;
         }
@@ -2463,7 +2467,7 @@ export function usePostForm(
       if (uploadOnSolana && !isSolanaMint && !alreadyOnChain) {
         throw new PostCopyError(
           mintResponse.isSolana
-            ? _copy("copy.84b7e19c6085", { defaultValue: "Solana mint data incomplete from server. Please try again." })
+            ? _copy("copy.84b7e19c6085", { defaultValue: "Couldn't finish the mint. Try again." })
             : _copy("copy.4a840d259f17", { defaultValue: "Solana minting is not enabled on the server. Contact support or try an EVM chain." }),
         );
       }
@@ -2711,7 +2715,7 @@ export function usePostForm(
           duration: 12000,
         });
       } else {
-        toast.success(_copy("copy.eb1d942a2e5a", { defaultValue: "Posted successfully" }));
+        toast.success(_copy("copy.eb1d942a2e5a", { defaultValue: "Posted" }));
       }
       trackFirstPost(user?.address);
 
@@ -3104,7 +3108,7 @@ export function usePostForm(
         // words the user can act on: the raw provider error that used to land
         // here reads as "you are logged out" to someone whose name and avatar
         // are still on screen, which is how this turned into support tickets.
-        toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Please sign in again to post" }), {
+        toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Sign in again to post" }), {
           description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
           action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
           duration: 10000,
@@ -3123,7 +3127,7 @@ export function usePostForm(
             duration: 8000,
           });
         } else {
-          toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Please sign in again to post" }), {
+          toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Sign in again to post" }), {
             description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
             duration: 10000,
@@ -3136,7 +3140,7 @@ export function usePostForm(
         const readsEnglish = language === 'en' || language.startsWith('en-');
         toast.error(error instanceof PostCopyError || readsEnglish
           ? _copy("copy.209e2e6fd656", { defaultValue: "Post failed: {{value1}}", value1: errorMsg })
-          : _copy("copy.06bcf36e88e7", { defaultValue: "Post failed. Please try again." }));
+          : _copy("copy.06bcf36e88e7", { defaultValue: "Post failed. Try again." }));
       }
     } finally {
       setIsPosting(false);

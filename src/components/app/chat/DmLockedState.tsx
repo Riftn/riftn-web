@@ -38,7 +38,7 @@ export function DmLockedState({ status, needsWalletConnection, peerName, onUnloc
         : tr('messages.lockedUnlock', { defaultValue: 'Unlock wallet' });
 
   const body = status === 'error'
-    ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Please try again.' })
+    ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Try again.' })
     : needsWalletConnection
       ? tr('messages.encryptionReconnect', { defaultValue: 'Reconnect your wallet to turn on encryption.' })
       : tr('messages.lockedBody', {

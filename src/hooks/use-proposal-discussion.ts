@@ -137,7 +137,7 @@ export function useSubmitProposalComment() {
         toast.error(_copy('governance.badgeHoldersOnly'));
         return;
       }
-      toast.error(_copy("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
+      toast.error(_copy("copy.791ab06be905", { defaultValue: "Couldn't post comment" }));
     },
   });
 }
@@ -165,7 +165,7 @@ export function useEditProposalComment() {
         toast.error(_copy('governance.badgeHoldersOnly'));
         return;
       }
-      toast.error(_copy("copy.78443791af16", { defaultValue: "Failed to save comment" }));
+      toast.error(_copy("copy.78443791af16", { defaultValue: "Couldn't save comment" }));
     },
   });
 }
@@ -190,7 +190,7 @@ export function useDeleteProposalComment() {
       toast.success(_copy("copy.7199a134a339", { defaultValue: "Comment deleted" }));
     },
     onError: () => {
-      toast.error(_copy("copy.c65a5314ca9e", { defaultValue: "Failed to delete comment" }));
+      toast.error(_copy("copy.c65a5314ca9e", { defaultValue: "Couldn't delete comment" }));
     },
   });
 }
@@ -244,7 +244,7 @@ export function useReactToProposalComment() {
       queryClient.invalidateQueries({ queryKey: ['governance-comments', variables.proposalId] });
     },
     onError: () => {
-      toast.error(_copy("copy.13931898084d", { defaultValue: "Failed to react" }));
+      toast.error(_copy("copy.13931898084d", { defaultValue: "Couldn't react" }));
     },
   });
 }

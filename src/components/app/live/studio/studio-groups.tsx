@@ -90,13 +90,10 @@ export function StudioGroup({
 }) {
   return (
     <section id={`studio-${id}`} data-studio-group={id} aria-labelledby={`studio-${id}-title`} className="space-y-3">
-      {/* Lines up with the boxes' edges on boxed themes, and with the section
-          titles on System, where sections draw no box. */}
-      <header data-studio-group-head className="px-1 pt-2 lg:px-0 max-lg:[html[data-theme^='system']_&]:px-4">
-        <h2 id={`studio-${id}-title`} className="text-[20px] font-bold leading-tight text-white">
-          {title}
-        </h2>
-      </header>
+      {/* The tabs in the top bar already say which group this is. */}
+      <h2 id={`studio-${id}-title`} className="sr-only">
+        {title}
+      </h2>
       {children}
     </section>
   );

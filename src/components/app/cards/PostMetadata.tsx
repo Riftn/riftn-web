@@ -166,7 +166,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
           data-no-navigate
           onClick={(e) => { e.stopPropagation(); setStatsOpen(true); }}
           aria-label={t('postStats.open', 'See how your post is doing')}
-          className="flex items-center gap-1 rounded-full px-2 py-0.5 -my-0.5 bg-white/10 text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+          className="flex items-center gap-1 rounded-lg px-2 py-0.5 -my-0.5 bg-white/10 text-white/80 hover:text-white hover:bg-white/15 transition-colors"
         >
           {isAudio ? <Headphones className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
           <span className="tabular-nums">{formatCount(displayedCount)}</span>

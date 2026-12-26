@@ -192,7 +192,7 @@ function HoveredProfileCard({
       name: profile.displayName || profile.username || _copy("copy.04f8996da763", { defaultValue: "user" }),
       onError: () => {
         setProfile(prev => prev ? { ...prev, followers: Math.max(0, prev.followers - 1) } : null);
-        toast.error(_copy("copy.add025e2b83c", { defaultValue: "Failed to follow" }));
+        toast.error(_copy("copy.add025e2b83c", { defaultValue: "Couldn't follow" }));
       },
     });
   }, [walletAddress, openLoginModal, profile, toggleFollow, _copy]);

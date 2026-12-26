@@ -1872,7 +1872,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         return space as AudioSpace;
       } catch (err) {
         console.error('Error scheduling stage:', err);
-        toast.error(_copy("copy.6f7b8b255535", { defaultValue: "Failed to schedule stage" }));
+        toast.error(_copy("copy.6f7b8b255535", { defaultValue: "Couldn't schedule stage" }));
         return null;
       } finally {
         setIsLoading(false);
@@ -1972,7 +1972,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         toast.success(_copy("copy.81e4cd3539c6", { defaultValue: "Stage cancelled" }));
       } catch (err) {
         console.error('Error cancelling scheduled stage:', err);
-        toast.error(_copy("copy.6149a8421d78", { defaultValue: "Failed to cancel stage" }));
+        toast.error(_copy("copy.6149a8421d78", { defaultValue: "Couldn't cancel stage" }));
       }
     },
     [walletAddress, refreshScheduledSpaces, _copy],
@@ -2508,7 +2508,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       toast.success(_translateCopy("copy.aa8ca1cc3aa2", { defaultValue: "Voice effect: {{value1}}", value1: VOICE_EFFECTS.find((effect) => effect.id === effectId)?.name ?? effectId }));
     } catch (err) {
       console.error('Error switching voice effect:', err);
-      toast.error(_copy("copy.85e022c71fbe", { defaultValue: "Failed to switch voice effect" }));
+      toast.error(_copy("copy.85e022c71fbe", { defaultValue: "Couldn't switch voice effect" }));
     } finally {
       isEffectSwitchingRef.current = false;
     }
@@ -2684,7 +2684,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       const name = (err as { name?: string } | null)?.name;
       if (code === 'PERMISSION_DENIED' || name === 'NotAllowedError' || name === 'AbortError') return;
       console.error('Error starting screen share:', err);
-      toast.error(_copy("copy.5c70d1026341", { defaultValue: "Failed to share screen" }));
+      toast.error(_copy("copy.5c70d1026341", { defaultValue: "Couldn't share screen" }));
     }
   }, [stopScreenShare, reannounceMixedAudio, _copy]);
 
@@ -2932,7 +2932,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       toast.success(_copy("copy.548ec41068da", { defaultValue: "Hand raised! Waiting for host approval." }));
     } catch (err) {
       console.error('Error raising hand:', err);
-      toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Failed to raise hand" }));
+      toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Couldn't raise hand" }));
     } finally {
       handBusyRef.current = false;
     }
@@ -3062,7 +3062,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       // Directly promote listener to speaker (no hand-raise needed)
       const moved = await setSeatRole(currentSpace.id, targetWallet, 'speaker');
       if (!moved) {
-        toast.error(_copy("copy.a0c9cc42d54d", { defaultValue: "Failed to invite speaker" }));
+        toast.error(_copy("copy.a0c9cc42d54d", { defaultValue: "Couldn't invite speaker" }));
         return;
       }
       await recountSpace(currentSpace.id);

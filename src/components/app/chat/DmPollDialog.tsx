@@ -73,7 +73,7 @@ export function DmPollDialog({ open, onOpenChange, conversationId, onSent }: DmP
             size="sm"
             disabled={!canCreate}
             onClick={submit}
-            className="rounded-full bg-white text-black hover:bg-white/90 disabled:bg-white/10 disabled:text-white/50"
+            className="rounded-lg bg-white text-black hover:bg-white/90 disabled:bg-white/10 disabled:text-white/50"
           >
             {createPoll.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : _copy("copy.4759498ac2a7", { defaultValue: "Create" })}
           </Button>

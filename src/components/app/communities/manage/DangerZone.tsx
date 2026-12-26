@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { useCommunityAbilities, useDeleteCommunity, useTransferOwnership } from '@/hooks/use-community-admin';
 import { useCommunityMembers, type Community, type CommunityMember } from '@/hooks/use-communities';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { personHandle, personName } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface DangerZoneProps {
@@ -43,10 +44,6 @@ export interface DangerZoneProps {
 interface TransferCandidate {
   wallet: string;
   displayName: string;
-}
-
-function shortWallet(address: string): string {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
 function CandidateRow({
@@ -63,9 +60,8 @@ function CandidateRow({
   const { t } = useTranslation();
   const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
 
-  const fallback = shortWallet(member.wallet_address);
-  const displayName = profile?.name || fallback;
-  const handle = profile?.handle;
+  const displayName = personName(profile);
+  const handle = personHandle(profile);
   const avatarUrl = profile?.avatarUrl;
 
   const needle = query.trim().toLowerCase();
@@ -98,7 +94,7 @@ function CandidateRow({
       </div>
       <div className="flex-1 min-w-0">
         <span className="block text-white text-sm font-medium truncate">{displayName}</span>
-        <span className="block text-zinc-500 text-xs truncate">{handle || fallback}</span>
+        {handle && handle !== displayName && <span className="block text-zinc-500 text-xs truncate">{handle}</span>}
       </div>
       <span className="text-zinc-500 text-xs shrink-0">
         {t('communities.manage.transferSelect', { defaultValue: 'Make owner' })}
@@ -175,9 +171,9 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
   };
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {/* ── Transfer ownership ─────────────────────────────────────────────── */}
-      <section className="rounded-xl border border-red-500/20 bg-white/[0.04] p-3.5">
+      <section>
         <h3 className="text-white font-medium text-sm flex items-center gap-2">
           <Crown className="w-4 h-4 text-amber-400" />
           {t('communities.manage.transferOwnership', { defaultValue: 'Transfer ownership' })}
@@ -233,7 +229,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
       </section>
 
       {/* ── Delete community ───────────────────────────────────────────────── */}
-      <section className="rounded-xl border border-red-500/20 bg-white/[0.04] p-3.5">
+      <section>
         <h3 className="text-white font-medium text-sm flex items-center gap-2">
           <Trash2 className="w-4 h-4 text-red-400" />
           {t('communities.manage.deleteCommunity', { defaultValue: 'Delete community' })}

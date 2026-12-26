@@ -147,7 +147,7 @@ export default function DeleteAccount() {
                     </div>
                   </div>
                 ))}
-                {pauseError && <p role="alert" className="text-sm" style={{ color: '#ef4444' }}>{t('accountDeactivation.error', 'Could not deactivate your account. Please try again.')}</p>}
+                {pauseError && <p role="alert" className="text-sm" style={{ color: '#ef4444' }}>{t('accountDeactivation.error', 'Could not deactivate your account. Try again.')}</p>}
               </>
             )}
           </section>

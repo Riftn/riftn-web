@@ -45,7 +45,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
       onOpenChange(false);
     } catch (err) {
       console.error('[LiveChat] Failed to create room:', err);
-      toast.error(_copy("copy.bc58154a4909", { defaultValue: "Failed to create room" }));
+      toast.error(_copy("copy.bc58154a4909", { defaultValue: "Couldn't create room" }));
     } finally {
       setIsCreating(false);
     }

@@ -23,7 +23,7 @@ const FOCUS_RING_CLASS = 'focus-visible:ring-[color:var(--control-ink,white)] fo
 
 /**
  * Settings > Profile > Badge Museum: the museum's home. It is off by default,
- * so it shows here and nowhere else until "Show Badge Museum on my profile"
+ * so it shows here and nowhere else until "Show my Badge Museum"
  * is switched on. "View my Badge Museum" opens the full museum (earned and
  * locked, with progress) for yourself either way.
  */
@@ -69,12 +69,12 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
     <div data-setting-anchor="badge-museum" data-badge-museum-setting className="space-y-2">
       <SettingsRow
         icon={<ThemedIcon icon="dao" aria-hidden />}
-        title={t('badgeMuseum.showSetting', 'Show Badge Museum on my profile')}
+        title={t('badgeMuseum.showSetting', 'Show my Badge Museum')}
         htmlFor="settings-badge-museum"
         action={
           <Switch
             id="settings-badge-museum"
-            aria-label={t('badgeMuseum.showSetting', 'Show Badge Museum on my profile')}
+            aria-label={t('badgeMuseum.showSetting', 'Show my Badge Museum')}
             aria-busy={busy}
             checked={shown}
             disabled={disabled}

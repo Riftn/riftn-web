@@ -128,7 +128,7 @@ function ConnectLinkedWalletBodyInner({ expectedAddress, onConnected }: ConnectL
         setActiveProvider(null);
         if (err?.name === 'ConnectorAlreadyConnectedError') return; // address effect has it
         if (isUserRejection(err)) return; // closing the popup is a "not now", not a failure
-        setError(err instanceof Error ? err.message : _copy("copy.964564355dd6", { defaultValue: "Could not connect. Please try again." }));
+        setError(err instanceof Error ? err.message : _copy("copy.964564355dd6", { defaultValue: "Could not connect. Try again." }));
       } finally {
         setBusy(false);
       }

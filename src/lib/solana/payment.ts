@@ -72,7 +72,7 @@ export async function sendSolanaPayment(
   });
 
   if (!build?.transaction) {
-    throw new Error(_translateCopy('copy.92d19a8fe155', { defaultValue: 'Could not prepare the Solana payment. Please try again.' }));
+    throw new Error(_translateCopy('copy.92d19a8fe155', { defaultValue: 'Could not prepare the Solana payment. Try again.' }));
   }
 
   const { Connection, Transaction: SolTransaction } = await import('@solana/web3.js');
@@ -84,7 +84,7 @@ export async function sendSolanaPayment(
     const raw = Uint8Array.from(atob(build.transaction), (c) => c.charCodeAt(0));
     tx = SolTransaction.from(raw);
   } catch {
-    throw new Error(_translateCopy('copy.209d989eb7bf', { defaultValue: 'Invalid payment transaction from server. Please try again.' }));
+    throw new Error(_translateCopy('copy.209d989eb7bf', { defaultValue: "Couldn't prepare the payment. Try again." }));
   }
 
   // 2. Sign as payer + broadcast.
@@ -96,7 +96,7 @@ export async function sendSolanaPayment(
   } catch (err: unknown) {
     const code = (err as { code?: number })?.code;
     if (code === 4001) throw new Error(_translateCopy('copy.3d4886fba03b', { defaultValue: 'Payment was rejected' }));
-    throw new Error(err instanceof Error ? err.message : _translateCopy('copy.b397b6d54c82', { defaultValue: 'Failed to sign Solana transaction' }));
+    throw new Error(err instanceof Error ? err.message : _translateCopy('copy.b397b6d54c82', { defaultValue: "Couldn't sign Solana transaction" }));
   }
 
   let signature: string;
@@ -113,7 +113,7 @@ export async function sendSolanaPayment(
       throw new Error(_translateCopy('copy.4272dfaea8ac', { defaultValue: 'Insufficient balance. Check the token amount and your SOL for fees.' }));
     }
     if (lower.includes('blockhash') || lower.includes('expired') || lower.includes('timeout')) {
-      throw new Error(_translateCopy('copy.3e9abebf2d88', { defaultValue: 'Solana transaction expired. Please try again.' }));
+      throw new Error(_translateCopy('copy.3e9abebf2d88', { defaultValue: 'Solana transaction expired. Try again.' }));
     }
     throw new Error(_translateCopy('copy.d3b5f68b4641', { defaultValue: 'Solana payment failed: {{value1}}', value1: msg }));
   }

@@ -137,7 +137,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/20 sm:to-transparent" />
         {pick && <div className="absolute inset-x-4 bottom-4 sm:inset-x-8 sm:bottom-8 sm:max-w-md">
           <div className="flex gap-1.5">{[t('creator.madeOnDehub', { defaultValue: 'Made on Riftn' }), `${t(`motionLibrary.category${pick.category}`)} · ${Math.ceil(pick.seconds)}s`].map(label => <span key={label} className="rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold">{label}</span>)}</div>
-          <h2 className="mt-2.5 line-clamp-2 text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">{pick.name}</h2>
+          <h2 className="-mb-1 mt-2.5 line-clamp-2 pb-1 text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">{pick.name}</h2>
           <div className="mt-3.5 flex gap-2">
             <button type="button" onClick={() => choose(pick, 'swap')} className="h-11 flex-1 rounded-[10px] bg-white px-5 text-sm font-bold text-black active:scale-[0.97] sm:flex-none">{t('creator.useThisLook', { defaultValue: 'Use this look' })}</button>
             <button type="button" onClick={() => setPreview(pick)} aria-label={t('motionLibrary.preview', { name: pick.name })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/20 bg-white/15 active:scale-[0.97]"><Play className="h-4 w-4" /></button>

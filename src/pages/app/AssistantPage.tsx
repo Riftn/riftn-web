@@ -1833,7 +1833,7 @@ function AssistantPageForAccount() {
       } else if (isVideoRequest) {
         // Validate Runway requires an image
         if (selectedVideoModel === 'runway-gen4' && !currentAttachedImage) {
-          toast.error(_copy("copy.b26e58f90d58", { defaultValue: "Runway Gen-4 requires an image to animate. Please attach an image or select a different model." }));
+          toast.error(_copy("copy.b26e58f90d58", { defaultValue: "Runway Gen-4 requires an image to animate. Attach an image or select a different model." }));
           setIsLoading(false);
           return;
         }
@@ -3468,7 +3468,7 @@ function AssistantPageForAccount() {
           } catch (err) {
             toast.dismiss('poster-payment');
             console.error('Poster generation error:', err);
-            toast.error(_copy("copy.aafb702d12cc", { defaultValue: "Failed to start poster generation" }));
+            toast.error(_copy("copy.aafb702d12cc", { defaultValue: "Couldn't start poster generation" }));
           } finally {
             setPendingPosterPrompt('');
           }

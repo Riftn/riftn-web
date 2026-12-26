@@ -654,7 +654,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
               placeholder={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
               aria-label={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
               style={{ fontSize: size, ['--note-size' as string]: `${size}px`, caretColor: '#fff', textShadow: WORD_SHADOW }}
-              className="block w-full resize-none overflow-hidden bg-transparent text-center font-extrabold leading-[1.18] text-white outline-none"
+              className="-mb-1 block w-full resize-none overflow-hidden bg-transparent pb-1 text-center font-extrabold leading-[1.18] text-white outline-none"
             />
             <span data-note-dim className="text-[12px] tabular-nums text-white/65">{t('notes.charsLeft', { defaultValue: '{{count}} left', count: NOTE_TEXT_MAX - text.length })}</span>
             {song && (

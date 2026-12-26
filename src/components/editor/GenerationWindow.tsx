@@ -48,7 +48,7 @@ export function GenerationWindow() {
 
   return <>
     {state === 'minimized' && <button type="button" onClick={() => setWindow('open')}
-      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/80 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl">
+      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/80 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl">
       <Wand2 className="h-4 w-4" /> {t('copy.d0f3b9c25380', { defaultValue: 'Generate content' })}
     </button>}
     {mounted && <section role="dialog" aria-modal="false" aria-label={t('copy.d0f3b9c25380', { defaultValue: 'Generate content' })}

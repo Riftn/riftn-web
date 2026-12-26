@@ -349,7 +349,7 @@ export async function authenticateWithSupabaseSession(
   const data: AuthResponse = await response.json();
 
   if (!data.token || !/^0x[0-9a-f]{40}$/i.test(data.user?.address ?? '')) {
-    throw new Error(_translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Please try again." }));
+    throw new Error(_translateCopy("copy.62dafb71c505", { defaultValue: "Could not finish signing in to your profile. Try again." }));
   }
 
   // Check public addresses before adopting any credential. This never opens a wallet.

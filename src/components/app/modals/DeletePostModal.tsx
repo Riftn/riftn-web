@@ -107,7 +107,7 @@ function DeletePostModalBody({
         onSuccess?.();
         onOpenChange(false);
       } else {
-        toast.error(_copy("copy.95ff1729b2c2", { defaultValue: "Failed to delete post" }));
+        toast.error(_copy("copy.95ff1729b2c2", { defaultValue: "Couldn't delete post" }));
       }
     } catch (error: any) {
       console.error('[DeletePostModal] Error:', error);
@@ -116,7 +116,7 @@ function DeletePostModalBody({
         toast.error(_copy("copy.8bee577cd6f5", { defaultValue: "People own fractions of this post, so it can't be deleted." }));
         return;
       }
-      toast.error(error.message || _copy("copy.95ff1729b2c2", { defaultValue: "Failed to delete post" }));
+      toast.error(error.message || _copy("copy.95ff1729b2c2", { defaultValue: "Couldn't delete post" }));
     } finally {
       setIsDeleting(false);
     }

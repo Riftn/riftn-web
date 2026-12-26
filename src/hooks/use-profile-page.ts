@@ -720,7 +720,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
         isBlocked: isBlocked,
         isBlockedBy: isBlockedBy,
       });
-      handleApiError(error, isBlocked ? _copy("copy.91509428edaa", { defaultValue: "Failed to unblock user" }) : _copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      handleApiError(error, isBlocked ? _copy("copy.91509428edaa", { defaultValue: "Couldn't unblock user" }) : _copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     } finally {
       setIsBlockLoading(false);
     }

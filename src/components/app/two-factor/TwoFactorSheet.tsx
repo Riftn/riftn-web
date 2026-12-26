@@ -171,17 +171,12 @@ export function TwoFactorSheet({
         <div className="mx-auto w-full max-w-[420px] overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           {step === 'intro' && (
             <div className="flex flex-col items-center gap-5">
-              <div className="grid size-20 place-items-center rounded-[22px] border border-white/10 bg-white/[0.06]">
+              <div className="grid size-20 place-items-center rounded-2xl border border-white/10 bg-white/[0.06]">
                 <ThemedIcon icon="lock" className="size-12 object-contain" />
               </div>
               <p className="max-w-[34ch] text-center text-sm text-white/60">
                 {t('twoFactor.introBody', 'After you sign in, Riftn asks for a code from an app on your phone. Someone with your password, email or wallet still can’t get in.')}
               </p>
-              <ul className="w-full space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm">
-                <Bullet>{t('twoFactor.introPoint1', 'A new code every 30 seconds, only on your phone')}</Bullet>
-                <Bullet>{t('twoFactor.introPoint2', 'Works however you sign in: Google, Apple, email, phone or wallet')}</Bullet>
-                <Bullet>{t('twoFactor.introPoint3', 'Asked once per device, not every time you open Riftn')}</Bullet>
-              </ul>
               <p className="text-center text-xs text-white/40">
                 {t('twoFactor.introApps', 'Use any authenticator app: Google Authenticator, Microsoft Authenticator, Authy, 1Password or your phone’s Passwords app.')}
               </p>
@@ -292,7 +287,7 @@ export function TwoFactorSheet({
 
           {step === 'manage' && (
             <div className="flex flex-col gap-2">
-              <div className="mb-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <div className="mb-3 flex items-center gap-3">
                 <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.06]">
                   <ThemedIcon icon="lock" className="size-7 object-contain" />
                 </div>
@@ -329,15 +324,6 @@ export function TwoFactorSheet({
         </div>
       </DrawerContent>
     </Drawer>
-  );
-}
-
-function Bullet({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3 text-white/80">
-      <CheckIcon className="mt-0.5 size-4 shrink-0 text-white" />
-      <span>{children}</span>
-    </li>
   );
 }
 
@@ -406,7 +392,7 @@ function SecretKey({ secret }: { secret: string }) {
             void navigator.clipboard?.writeText(secret);
             toast.success(t('twoFactor.keyCopied', 'Setup key copied'));
           }}
-          className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/10 text-white transition-colors hover:bg-white/15"
+          className="grid size-10 shrink-0 place-items-center rounded-xl text-white transition-colors hover:bg-white/10"
         >
           <CopyIcon className="size-4" />
         </button>

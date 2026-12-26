@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { cn } from '@/lib/utils';
 import {
   DESTINATION_PLATFORMS,
@@ -92,8 +93,6 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
         )
       }
     >
-      <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.destinations.intro')}</p>
-
       {adding && (
         <AddDestination
           onCancel={() => setAdding(false)}
@@ -105,7 +104,7 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
       )}
 
       {isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={2} label={t('common.loading')} />
       ) : isError ? (
         <p role="alert" className="text-sm text-red-400">{t('common.failedToLoad')}</p>
       ) : rows.length === 0 ? (

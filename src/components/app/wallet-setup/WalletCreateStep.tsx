@@ -315,7 +315,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
       )}
 
       {showBiometricStep && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-start gap-3">
+        <div className="flex items-start gap-3">
           <Fingerprint className="w-5 h-5 mt-0.5 text-white shrink-0" />
           <div className="space-y-1">
             <p className="text-white text-sm font-medium">{_copy("copy.cf3847db61fe", { defaultValue: "Unlock with your fingerprint or face" })}</p>

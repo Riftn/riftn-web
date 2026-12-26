@@ -40,12 +40,12 @@ export function actionMatcher(query: string, person: string, period: LogPeriod, 
 }
 
 const labels = {
-  en: ['Action, wallet or YYYY-MM-DD', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions', 'Load older actions', 'Export CSV'],
-  es: ['Acción, cartera o AAAA-MM-DD', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes', 'Cargar acciones anteriores', 'Exportar CSV'],
-  fr: ['Action, portefeuille ou AAAA-MM-JJ', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes', 'Charger les actions plus anciennes', 'Exporter en CSV'],
-  nl: ['Actie, wallet of JJJJ-MM-DD', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties', 'Oudere acties laden', 'CSV exporteren'],
-  tr: ['İşlem, cüzdan veya YYYY-AA-GG', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler', 'Daha eski işlemleri yükle', 'CSV olarak dışa aktar'],
-  ar: ['إجراء أو محفظة أو YYYY-MM-DD', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة', 'تحميل الإجراءات الأقدم', 'تصدير CSV'],
+  en: ['Search actions', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions', 'Load older actions', 'Export CSV'],
+  es: ['Buscar acciones', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes', 'Cargar acciones anteriores', 'Exportar CSV'],
+  fr: ['Rechercher des actions', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes', 'Charger les actions plus anciennes', 'Exporter en CSV'],
+  nl: ['Acties zoeken', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties', 'Oudere acties laden', 'CSV exporteren'],
+  tr: ['İşlem ara', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler', 'Daha eski işlemleri yükle', 'CSV olarak dışa aktar'],
+  ar: ['البحث في الإجراءات', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة', 'تحميل الإجراءات الأقدم', 'تصدير CSV'],
 } as const;
 
 export function logLabels(language = 'en') {

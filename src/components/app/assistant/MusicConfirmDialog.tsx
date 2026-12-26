@@ -110,7 +110,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
       }
     } catch (err: any) {
       console.error('Lyrics generation error:', err);
-      toast.error(err?.message || _copy("copy.17fb85a7f9d4", { defaultValue: "Failed to generate lyrics" }));
+      toast.error(err?.message || _copy("copy.17fb85a7f9d4", { defaultValue: "Couldn't generate lyrics" }));
     } finally {
       setIsGeneratingLyrics(false);
     }

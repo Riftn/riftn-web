@@ -286,7 +286,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
               onClick={handleUnlock}
               disabled={pending || !status}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border border-current/30 bg-black/30 px-4 py-1.5 text-sm font-semibold transition-transform hover:bg-black/40 active:scale-95',
+                'inline-flex items-center gap-1.5 rounded-lg border border-current/30 bg-black/30 px-4 py-1.5 text-sm font-semibold transition-transform hover:bg-black/40 active:scale-95',
                 (pending || !status) && 'opacity-80',
               )}
             >
@@ -389,7 +389,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
           onClick={handleUnlock}
           disabled={pending || !status}
           className={cn(
-            'mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/55 px-4 py-2 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-transform hover:bg-black/70 active:scale-95',
+            'mt-1 inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-black/55 px-4 py-2 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-transform hover:bg-black/70 active:scale-95',
             (pending || !status) && 'opacity-80',
           )}
         >

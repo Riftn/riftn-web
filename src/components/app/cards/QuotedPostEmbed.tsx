@@ -388,7 +388,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
               data-no-navigate
               onClick={handleRemove}
               disabled={removing}
-              className="ml-auto shrink-0 rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
+              className="ml-auto shrink-0 rounded-lg border border-white/15 px-2.5 py-0.5 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
             >
               {t('quotePolicy.remove')}
             </button>

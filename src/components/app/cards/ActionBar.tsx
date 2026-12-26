@@ -759,7 +759,7 @@ export function ActionBar({
           );
         }
         if (!hasExternalHandler) voteFailuresRef.current += 1;
-      toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
+      toast.error(_copy("copy.520424cf959c", { defaultValue: "Couldn't react. Try again." }));
       } finally {
         if (hasExternalHandler) {
           voteInFlightRef.current = false;

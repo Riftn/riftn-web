@@ -156,7 +156,7 @@ export function SmsNotificationsDialog({
 
         {status?.available && !status.unlocked && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-zinc-700 bg-zinc-800/60 p-4">
+            <div>
               <p className="text-sm text-white">
                 {t('settings.smsUnlockPrice', {
                   dhb: nf(status.minDepositDhb),
@@ -179,7 +179,7 @@ export function SmsNotificationsDialog({
 
         {status?.available && status.unlocked && (
           <div className="space-y-5">
-            <div className="rounded-xl border border-zinc-700 bg-zinc-800/60 p-4">
+            <div>
               <p className="text-sm text-white">
                 {t('settings.smsBalance', {
                   dhb: nf(status.balanceDhb),

@@ -48,7 +48,7 @@ export function CommunityAbout({ community, canManageSettings: canEdit = false }
       )}
 
       {canEdit && (
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 space-y-3">
+        <div className="space-y-3">
           <label className={`flex items-center justify-between gap-3 ${updateMutation.isPending ? '' : 'cursor-pointer'}`}>
             <div className="flex items-center gap-2 min-w-0">
               {community.is_private ? (

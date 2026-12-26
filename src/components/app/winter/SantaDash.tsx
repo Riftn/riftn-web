@@ -6,7 +6,8 @@ import { Pause, Play, Shield, ShieldCheck, Trophy, Volume2, VolumeX, X } from 'l
 import { useAuth } from '@/contexts/AuthContext';
 import { acquireBackgroundPause } from '@/lib/background-gate';
 import { lockDocumentScroll } from '@/lib/body-scroll-lock';
-import { fetchSantaLeaderboard, shortWallet, submitSantaScore, type SantaScore } from '@/lib/api/santa-leaderboard';
+import { PersonName } from '@/components/app/person/PersonName';
+import { fetchSantaLeaderboard, submitSantaScore, type SantaScore } from '@/lib/api/santa-leaderboard';
 import { WinterSky } from '../WinterSnow';
 import { createRunner, type Display } from './runner';
 import './santa-dash.css';
@@ -168,7 +169,7 @@ export default function SantaDash() {
                     {board.map((row, i) => (
                       <li key={row.wallet_address} data-me={!!auth.walletAddress && row.wallet_address.toLowerCase() === auth.walletAddress.toLowerCase()}>
                         <strong>{i + 1}</strong>
-                        <bdi>{row.username?.trim() || shortWallet(row.wallet_address)}</bdi>
+                        <bdi><PersonName address={row.wallet_address} person={row} /></bdi>
                         <span>{row.score}</span>
                       </li>
                     ))}

@@ -188,7 +188,7 @@ export function VerifyUnlockButton({
         <Link
           to={`/app/post/${nftId}`}
           data-nft-gate-view
-          className="w-full py-3 rounded-full border border-white/20 text-center text-white text-sm font-medium hover:bg-white/10 transition-colors"
+          className="w-full py-3 rounded-[10px] border border-white/20 text-center text-white text-sm font-medium hover:bg-white/10 transition-colors"
         >
           {_copy("copy.1cc4d68c38ef", { defaultValue: "View the NFT" })}
         </Link>

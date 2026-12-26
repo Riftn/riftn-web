@@ -65,7 +65,7 @@ export function KeywordFilteredNotice({ phrase, onShow, className }: { phrase: s
           e.stopPropagation();
           onShow();
         }}
-        className="shrink-0 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white hover:bg-white/10"
+        className="shrink-0 rounded-lg border border-white/15 px-3 py-1 text-xs font-medium text-white hover:bg-white/10"
       >
         {t('keywordFilters.showAnyway')}
       </button>

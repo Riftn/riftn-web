@@ -16,7 +16,7 @@ import { PageSearch, useImmersivePage } from '@/components/app/navigation/Immers
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
-import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown, ChevronRight } from "lucide-react";
+import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronRight } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
 import ReplyIcon from "@/components/ui/cut-icons/reply";
 import SettingsCog from "@/components/ui/cut-icons/settings-cog";
@@ -35,7 +35,6 @@ import { FEED_TABS } from "@/constants/app.constants";
 import { FEED_DEFAULTS_CHANGED_EVENT, hasFeedToggles, parseDefaultFeedTab, readDefaultFeedTab, resetFeedToggles, setDefaultFeedTab, type FeedTabValue } from "@/lib/feed-defaults";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import Sparkles from "@/components/ui/cut-icons/assistant";
-import MapPin from "@/components/ui/cut-icons/location";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import PieChart from "@/components/ui/cut-icons/fractions";
@@ -417,7 +416,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
     if (!immersiveSettings) revealSettingAnchor(result.anchor);
   }, [immersiveSettings, selectCategory, setSettingsSearch, settingsSearch]);
 
-  // `?highlight=geo-blocking` opens one specific setting — the same jump
+  // `?highlight=muted-words` opens one specific setting — the same jump
   // search makes, reusable from a toast or a support reply. The tab it lives
   // in is looked up above, so the link only needs the one parameter.
   // Settings can stay mounted between visits, so a later link (Edit Profile
@@ -1997,7 +1996,7 @@ function PrivacySettings() {
     try {
       await setNewMemberOptedOut(!checked);
     } catch {
-      toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Failed to update" }));
+      toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Couldn't update" }));
     }
   }, [setNewMemberOptedOut, _copy]);
 
@@ -2028,7 +2027,7 @@ function PrivacySettings() {
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.b7380bf75280", { defaultValue: "All requests accepted. Account is now public." }));
     } catch {
-      toast.error(_copy("copy.6064f2a6586f", { defaultValue: "Failed to accept requests" }));
+      toast.error(_copy("copy.6064f2a6586f", { defaultValue: "Couldn't accept requests" }));
     } finally {
       setGoPublicBusy(null);
     }
@@ -2043,7 +2042,7 @@ function PrivacySettings() {
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.dd2a6b92f9c0", { defaultValue: "All requests declined. Account is now public." }));
     } catch {
-      toast.error(_copy("copy.05a9b84aa310", { defaultValue: "Failed to decline requests" }));
+      toast.error(_copy("copy.05a9b84aa310", { defaultValue: "Couldn't decline requests" }));
     } finally {
       setGoPublicBusy(null);
     }
@@ -2388,13 +2387,6 @@ function PrivacySettings() {
         <KeywordFiltersSection />
       </div>
 
-      {/* Geo-Blocking */}
-      <div data-setting-anchor="geo-blocking">
-        <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.geoBlocking')}</h3>
-        <p className="text-foreground text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
-        <GeoBlockingSelector />
-      </div>
-
       <Dialog open={goPublicModalOpen} onOpenChange={(open) => { if (!open && !goPublicBusy) setGoPublicModalOpen(false); }}>
         <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
           <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</DialogTitle>
@@ -2445,7 +2437,7 @@ function BlockedUsersSection() {
       queryClient.invalidateQueries({ queryKey: ['block-list-settings'] });
       queryClient.invalidateQueries({ queryKey: ['block-list'] });
     } catch {
-      toast.error(_copy("copy.91509428edaa", { defaultValue: "Failed to unblock user" }));
+      toast.error(_copy("copy.91509428edaa", { defaultValue: "Couldn't unblock user" }));
     } finally {
       setUnblockingId(null);
     }
@@ -2805,7 +2797,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
   ];
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4">
+    <div className="mt-4 space-y-4 border-t border-white/10 pt-4">
       <SettingsRow
         icon={<Paintbrush />}
         title={t('settings.themeColor', 'Theme color')}
@@ -3325,8 +3317,8 @@ function FreeAccessListSection() {
       ? t('settings.freeDmGranted', 'Free access granted')
       : _copy('copy.dbadc4f1e698', { defaultValue: 'Free access revoked' })),
     onError: (_, { grant }) => toast.error(grant
-      ? t('settings.freeDmGrantFailed', 'Failed to grant access')
-      : _copy('copy.d461cbfcf242', { defaultValue: 'Failed to revoke access' })),
+      ? t('settings.freeDmGrantFailed', "Couldn't grant access")
+      : _copy('copy.d461cbfcf242', { defaultValue: "Couldn't revoke access" })),
   });
 
   const freeAccessUsers = list.data ?? [];
@@ -3359,7 +3351,7 @@ function FreeAccessListSection() {
         <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : failedQuery ? (
         <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-500">
-          {t('common.failedToLoad', 'Failed to load')}
+          {t('common.failedToLoad', "Couldn't load")}
           <Button type="button" variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => void failedQuery.refetch()}>
             {t('common.retry', 'Retry')}
           </Button>
@@ -3456,7 +3448,6 @@ function SettingToggle({
   defaultChecked = false,
   onCheckedChange,
   disabled = false,
-  comingSoon = false,
   anchor,
 }: { 
   icon: any; 
@@ -3468,30 +3459,15 @@ function SettingToggle({
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
-  comingSoon?: boolean;
   /** Search anchor — see src/lib/settings-search.ts. */
   anchor?: string;
 }) {
-  const { t } = useTranslation();
-  // A switch that only ever toasts used to look exactly like one that works.
-  // Say so on the row, and dim the control, so nobody flips it three times
-  // wondering why nothing sticks.
-  const soon = t('settings.comingSoon', 'Coming soon');
   return (
     <SettingsRow
       as="label"
       anchor={anchor}
       icon={<Icon />}
-      title={
-        comingSoon ? (
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{title}</span>
-            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-zinc-300">
-              {soon}
-            </span>
-          </span>
-        ) : title
-      }
+      title={title}
       description={description}
       info={info}
       className={disabled ? undefined : 'cursor-pointer'}
@@ -3499,10 +3475,9 @@ function SettingToggle({
       action={<Switch
         defaultChecked={defaultChecked}
         checked={onCheckedChange ? defaultChecked : undefined}
-        onCheckedChange={comingSoon ? () => toast.info(soon) : onCheckedChange}
+        onCheckedChange={onCheckedChange}
         disabled={disabled}
         aria-label={typeof title === 'string' ? title : undefined}
-        className={comingSoon ? 'opacity-50' : undefined}
       />}
     />
   );
@@ -4334,188 +4309,6 @@ function MessagesSettings() {
           />
         </div>
       </div>
-    </div>
-  );
-}
-
-const COUNTRIES = [
-  { code: 'US', name: 'United States' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'ES', name: 'Spain' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'BE', name: 'Belgium' },
-  { code: 'CH', name: 'Switzerland' },
-  { code: 'AT', name: 'Austria' },
-  { code: 'SE', name: 'Sweden' },
-  { code: 'NO', name: 'Norway' },
-  { code: 'DK', name: 'Denmark' },
-  { code: 'FI', name: 'Finland' },
-  { code: 'PL', name: 'Poland' },
-  { code: 'PT', name: 'Portugal' },
-  { code: 'IE', name: 'Ireland' },
-  { code: 'GR', name: 'Greece' },
-  { code: 'CZ', name: 'Czech Republic' },
-  { code: 'RO', name: 'Romania' },
-  { code: 'HU', name: 'Hungary' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'KR', name: 'South Korea' },
-  { code: 'CN', name: 'China' },
-  { code: 'IN', name: 'India' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'HK', name: 'Hong Kong' },
-  { code: 'TW', name: 'Taiwan' },
-  { code: 'TH', name: 'Thailand' },
-  { code: 'MY', name: 'Malaysia' },
-  { code: 'ID', name: 'Indonesia' },
-  { code: 'PH', name: 'Philippines' },
-  { code: 'VN', name: 'Vietnam' },
-  { code: 'NZ', name: 'New Zealand' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'MX', name: 'Mexico' },
-  { code: 'AR', name: 'Argentina' },
-  { code: 'CL', name: 'Chile' },
-  { code: 'CO', name: 'Colombia' },
-  { code: 'PE', name: 'Peru' },
-  { code: 'ZA', name: 'South Africa' },
-  { code: 'EG', name: 'Egypt' },
-  { code: 'NG', name: 'Nigeria' },
-  { code: 'KE', name: 'Kenya' },
-  { code: 'AE', name: 'United Arab Emirates' },
-  { code: 'SA', name: 'Saudi Arabia' },
-  { code: 'IL', name: 'Israel' },
-  { code: 'TR', name: 'Turkey' },
-  { code: 'RU', name: 'Russia' },
-  { code: 'UA', name: 'Ukraine' },
-];
-
-function GeoBlockingSelector() {
-  const { t } = useTranslation();
-  const [blockedCountries, setBlockedCountries] = useState<string[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useSurfaceDraft("pages/app/SettingsPage.tsx:search", '');
-
-  const filteredCountries = COUNTRIES.filter(c => 
-    c.name.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const toggleCountry = (code: string) => {
-    setBlockedCountries(prev => 
-      prev.includes(code) 
-        ? prev.filter(c => c !== code)
-        : [...prev, code]
-    );
-  };
-
-  const removeCountry = (code: string) => {
-    setBlockedCountries(prev => prev.filter(c => c !== code));
-  };
-
-  return (
-    <div className="space-y-3">
-      {/* Selected Countries */}
-      {blockedCountries.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {blockedCountries.map(code => {
-            const country = COUNTRIES.find(c => c.code === code);
-            return (
-              <span
-                key={code}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 pl-2.5 pr-1.5 text-sm text-white"
-              >
-                <MapPin className="size-3.5 text-zinc-400" />
-                {country?.name}
-                <button
-                  type="button"
-                  onClick={() => removeCountry(code)}
-                  aria-label={`${country?.name}: ×`}
-                  className="flex size-5 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <X className="size-3.5" />
-                </button>
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-card-foreground hover:bg-accent"
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-current" />
-          <span className="truncate text-current">
-            {blockedCountries.length === 0
-              ? t('settings.selectCountries')
-              : `${blockedCountries.length} ${blockedCountries.length === 1 ? t('settings.countryBlocked') : t('settings.countriesBlocked')}`}
-          </span>
-        </span>
-        <ChevronDown className="size-4 shrink-0 text-current" aria-hidden="true" />
-      </button>
-
-      {/* Drawer */}
-      <Drawer open={isOpen} onOpenChange={setIsOpen}>
-        <DrawerContent column glass data-country-block-drawer className="max-h-[70dvh]">
-          <DrawerHeader className="border-b border-white/10">
-            <DrawerTitle className="text-white">{t('settings.blockCountries')}</DrawerTitle>
-          </DrawerHeader>
-          
-          {/* Search input */}
-          <div className="p-4 border-b border-white/10">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-              <input
-                type="text"
-                placeholder={t('settings.searchCountries')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch.complete(search, '')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-white transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-          
-          {/* Country List */}
-          <div className="flex-1 overflow-y-auto max-h-[50vh] pb-safe">
-            {filteredCountries.length > 0 ? (
-              filteredCountries.map(country => (
-                <button
-                  key={country.code}
-                  onClick={() => toggleCountry(country.code)}
-                  className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left"
-                >
-                  <span className="text-white text-sm">{country.name}</span>
-                  {blockedCountries.includes(country.code) && (
-                    <span className="flex size-5 items-center justify-center rounded-md bg-white">
-                      <Check className="size-3 text-black" />
-                    </span>
-                  )}
-                </button>
-              ))
-            ) : (
-              <div className="px-4 py-8 text-center text-sm text-zinc-500">
-                {t('settings.noCountriesFound')}
-              </div>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
     </div>
   );
 }

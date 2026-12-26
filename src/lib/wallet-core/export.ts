@@ -28,7 +28,7 @@ export async function exportWalletBackup(
   accountAddress: string,
   password?: string,
 ): Promise<WalletBackup> {
-  if (!accountAddress) throw new Error(_translateCopy('copy.d3128f762c4c', { defaultValue: 'The active wallet could not be verified. Please reopen your account.' }));
+  if (!accountAddress) throw new Error(_translateCopy('copy.d3128f762c4c', { defaultValue: 'The active wallet could not be verified. Reopen your account.' }));
   const protection = await getWalletProtection(userId);
   const wallet = protection.wallet;
   let secret: string;

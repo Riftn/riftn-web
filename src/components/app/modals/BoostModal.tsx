@@ -354,8 +354,9 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                             prev.includes(name) ? prev.filter(t => t !== name) : [...prev, name],
                           )
                         }
+                        aria-pressed={picked}
                         className={cn(
-                          'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                          'rounded-lg border px-3 py-1 text-[12px] transition-colors',
                           picked
                             ? 'border-white/40 bg-white/15 text-white'
                             : 'border-white/10 text-zinc-400 hover:bg-white/5',

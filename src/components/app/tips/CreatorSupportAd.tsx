@@ -29,7 +29,7 @@ export default function CreatorSupportAd({ postId, walletAddress, quiet = false 
     const { data, error } = await supabase.functions.invoke(name, {
       body, headers: { 'x-dehub-token': token, 'x-wallet-address': walletAddress.toLowerCase() },
     });
-    if (error || data?.error) throw new Error(data?.error || _copy("copy.dad2b39d6702", { defaultValue: "Creator support is unavailable. Please retry." }));
+    if (error || data?.error) throw new Error(data?.error || _copy("copy.dad2b39d6702", { defaultValue: "Creator support is unavailable. Try again." }));
     return data;
   };
   const start = async () => {

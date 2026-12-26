@@ -319,7 +319,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         setPasskeyError(t('loginModal.passkeyUnsupported', "This device can't sign in with a fingerprint or face. Use another option."));
       } else if (error instanceof PasskeyLoginError && error.code === 'UNKNOWN_CREDENTIAL') {
         setPasskeyUnknown(true);
-        setPasskeyError(t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Please try again.'));
+        setPasskeyError(t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Try again.'));
       } else if (error instanceof PasskeyLoginError && error.code === 'ALREADY_REGISTERED') {
         setPasskeyError(t('loginModal.passkeyAlreadyRegistered', 'That fingerprint already has an account. Use Sign in instead.'));
       } else if (isChunkLoadError(error) && recoverFromChunkError(error) === 'reloading') {
@@ -328,7 +328,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         console.error('Passkey login failed:', error);
         setPasskeyError(error instanceof Error && error.message
           ? error.message
-          : t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Please try again.'));
+          : t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Try again.'));
       }
     } finally {
       setActiveProvider(null);
@@ -431,7 +431,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       // a code a newer email replaced; the second is the common one.
       setEmailError(/expired or is invalid/i.test(String(error?.message ?? ''))
         ? t('loginModal.codeExpiredOrReplaced', 'That code has expired or a newer one replaced it. Use the code in the newest email.')
-        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
+        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." }));
     } finally {
       verifyingEmailCode.current = false;
       setActiveProvider(null);
@@ -522,7 +522,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       await verifyPhoneOtp(phone.trim(), code, addPhonePasskey);
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
-      setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
+      setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." }));
     } finally {
       setActiveProvider(null);
     }
