@@ -9,7 +9,8 @@ const input={clientJobId:'prepared-job',phase:'prepared' as const,imageDataUrl:'
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key})}));
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>({walletAddress:state.owner})}));
 vi.mock('@/lib/ai-invoke',()=>({invokeAi:state.invoke}));
-vi.mock('@/lib/ai-payment',()=>({payForJob:state.pay}));
+vi.mock('@/lib/ai-payment',()=>({payForJob:state.pay,useSpendableDhb:()=>({walletDhb:9999,inAppDhb:9999,isLoading:false})}));
+vi.mock('@/components/app/credits/top-up',()=>({useTopUpAndCreate:()=>false}));
 vi.mock('@/lib/creator/avatar',async importOriginal=>({...await importOriginal<typeof import('@/lib/creator/avatar')>(),loadPreparedAvatar:async()=>input,savePreparedAvatar:state.save}));
 vi.mock('@/components/ui/drawer',()=>({Drawer:({children}:{children:React.ReactNode})=><div>{children}</div>,DrawerContent:({children}:{children:React.ReactNode})=><div>{children}</div>,DrawerHeader:({children}:{children:React.ReactNode})=><div>{children}</div>,DrawerTitle:({children}:{children:React.ReactNode})=><div>{children}</div>}));
 

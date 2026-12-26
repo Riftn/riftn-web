@@ -3,6 +3,7 @@ import { selectedCalendar, type EventTime } from '@/lib/community-calendar';
 import { localRange, planEvents, plannerLabels, togglePlan } from '@/lib/event-planner';
 import { formatCount } from '@/lib/format-count';
 import { sessionLabels } from '@/lib/community-sessions';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 
 export function EventPlanner({ events, language }: { events: readonly EventTime[]; language: string }) {
@@ -29,11 +30,11 @@ export function EventPlanner({ events, language }: { events: readonly EventTime[
   const button = 'rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10 disabled:opacity-50';
   return (
     <section className="mb-3 text-sm text-zinc-100">
-      <button type="button" data-on-scene className={button} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <KitButton variant="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? labels.close : labels.title}
-      </button>
+      </KitButton>
       {open && (
-        <div className="mt-2 space-y-3 rounded-xl border border-white/10 p-3">
+        <div data-scene-pane="" className="mt-2 space-y-3 rounded-xl border border-white/10 p-3">
           <p className="text-xs text-zinc-300">{labels.hint} {labels.duration}</p>
           <div className="max-h-72 overflow-y-auto divide-y divide-white/10">
             {eligible.slice(0, limit).map(event => (

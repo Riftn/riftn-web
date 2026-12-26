@@ -29,7 +29,7 @@
  * task falls back to the local estimate: it is not server-charged yet, and a
  * quote it cannot pay against would only invent a disagreement.
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import {
@@ -51,12 +51,13 @@ import {
 } from '@/constants/audio-models.constants';
 import { supabase } from '@/integrations/supabase/client';
 import dhbCoinImage from '@/assets/dehub-coin.png';
-import { useAuth } from '@/contexts/AuthContext';
-import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { toast } from 'sonner';
 import { toastTxError } from '@/lib/tx-error-toast';
-import { payForJob } from '@/lib/ai-payment';
+import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { useJobQuote } from '@/hooks/use-ai-quote';
+
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 interface AudioPaywallModalProps {
   open: boolean;
@@ -66,6 +67,8 @@ interface AudioPaywallModalProps {
   units: number;
   /** Human summary of what is being charged for, e.g. "60s track". */
   quantityLabel: string;
+  /** What was asked for, shown beside the price when Tokens run short. */
+  prompt?: string;
   /**
    * The confirmed transfer. Pass it to the generation function as `txHash` —
    * that is what proves the payment happened to the endpoint that spends it.
@@ -80,6 +83,7 @@ export function AudioPaywallModal({
   units,
   quantityLabel,
   onConfirm,
+  prompt,
 }: AudioPaywallModalProps) {
   const { t } = useTranslation();
   const [dhbPrice, setDhbPrice] = useState<number | null>(null);
@@ -87,12 +91,7 @@ export function AudioPaywallModal({
   const [error, setError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
 
-  const { walletAddress } = useAuth();
-  const { data: profile } = useDeHubProfile({
-    userId: walletAddress || undefined,
-    enabled: !!walletAddress,
-  });
-  const userBalance = profile?.badgeBalance ?? 0;
+  const { walletDhb, inAppDhb, isLoading: isWalletLoading } = useSpendableDhb();
 
   useEffect(() => {
     if (open) void fetchDhbPrice();
@@ -139,7 +138,8 @@ export function AudioPaywallModal({
   // why — the local path's fallback price means its own error is only ever a
   // warning, but a missing quote is the whole reason nothing can be paid.
   const shownError = isQuoted ? quote.error : error;
-  const hasEnoughBalance = userBalance >= costDhb;
+  const hasEnoughBalance = isWalletLoading || walletDhb >= costDhb;
+  const topUp = useTopUpAndCreate({ open, short: !isPriceLoading && !hasEnoughBalance, cost: costDhb, held: inAppDhb });
 
   const formatDhb = (amount: number) => {
     if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(2)}M`;
@@ -172,8 +172,9 @@ export function AudioPaywallModal({
     // Locked while paying: dismissing mid-transfer only unmounts the UI, it
     // cannot recall the on-chain transfer, and the generation would be lost
     // with the money already gone.
+    <>
     <Drawer
-      open={open}
+      open={open && !topUp}
       onOpenChange={(next) => {
         if (!next && isPaying) return;
         onOpenChange(next);
@@ -238,7 +239,7 @@ export function AudioPaywallModal({
               <div className="mt-1.5 flex items-center justify-between text-xs">
                 <span className="text-zinc-500">{t('creator.yourBalance')}</span>
                 <span className={hasEnoughBalance ? 'text-zinc-400' : 'text-red-400'}>
-                  {formatDhb(userBalance)} <DhbCoin label={t('buyCoins.tokensUnit')} />
+                  {isWalletLoading ? '…' : formatDhb(walletDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />
                 </span>
               </div>
             </div>
@@ -255,7 +256,7 @@ export function AudioPaywallModal({
         <div className="p-4 pt-2">
           <Button
             onClick={() => void handlePayAndGenerate()}
-            disabled={isPriceLoading || isPaying || !hasEnoughBalance || costDhb <= 0}
+            disabled={isPriceLoading || isWalletLoading || isPaying || !hasEnoughBalance || costDhb <= 0}
             className="w-full"
           >
             {isPaying ? (
@@ -274,5 +275,19 @@ export function AudioPaywallModal({
         </div>
       </DrawerContent>
     </Drawer>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={costDhb}
+            held={inAppDhb}
+            busy={isPaying}
+            onFunded={() => void handlePayAndGenerate()}
+            job={{ kind: 'audio', name: t(spec.labelKey), detail: quantityLabel, prompt }}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }

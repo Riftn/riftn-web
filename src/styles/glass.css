@@ -389,9 +389,20 @@ html[data-theme='glass'] [data-fsc-chat] :is([data-chat-header], [data-drop-atta
 
 /* Lists that sit straight on the pool light (Explore, Leaderboards, Books,
    SuperPowers, Music) had their small grey text washed out by the bright
-   ripples. They get one quiet pane, like every other Glass page. No blur: the
-   body is tall and moves with the scroll. */
-html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])),
+   ripples. They get one quiet pane, like every other Glass page. A page's own
+   pane is a layer under the words, as on the other scene themes (page-kit.css). */
+html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane] { position: relative; isolation: isolate; padding: 12px; border-radius: var(--glass-r-bento); }
+html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-pane);
+  box-shadow: var(--glass-edge-flat);
+  backdrop-filter: var(--tint-glass-blur);
+}
 html[data-theme='glass'] [data-music-sections] [data-listening-desk] {
   /* The same thin fill as every other Glass card, never darker. */
   background: var(--glass-pane);
@@ -399,10 +410,10 @@ html[data-theme='glass'] [data-music-sections] [data-listening-desk] {
   box-shadow: var(--glass-edge-flat);
 }
 @media (max-width: 1023px) {
-  html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 12px; }
+  html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 0; padding-top: 0; }
 }
 @media (min-width: 1024px) {
-  html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 12px; width: auto; padding-inline: 12px; }
+  html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 12px; width: auto; padding-inline: 0; padding-top: 0; }
 }
 
 /* Phone bottom bar: page text read straight through the clear glass behind the

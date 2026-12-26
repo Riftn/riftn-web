@@ -76,7 +76,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
   overflow: hidden;
 }
 /* The accent edge: a sliver of light down the leading side. */
@@ -181,7 +180,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
 }
 [data-ow-goal-head] {
   display: flex;
@@ -264,7 +262,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
 }
 [data-ow-list-title] {
   font-size: calc(var(--ow-row) * 0.3);
@@ -326,7 +323,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
   text-shadow: none;
   overflow: hidden;
 }
@@ -351,7 +347,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
   font-size: calc(var(--ow-h) * 0.4);
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -421,7 +416,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), 0 6px 18px -8px rgb(0 0 0 / 0.6);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
   font-size: calc(var(--ow-row) * 0.4);
   font-weight: 500;
 }
@@ -444,7 +438,6 @@
   background: var(--ow-glass);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
   font-size: calc(var(--ow-h) * 0.44);
   font-weight: 700;
   /* Text fades in and out at the edges instead of being cut. */
@@ -499,7 +492,6 @@
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
 }
 [data-ow-poll-head] {
   display: flex;
@@ -653,7 +645,6 @@ button[data-ow-poll-option]:focus-visible { outline: 2px solid var(--ow-accent, 
   border: 1px solid var(--ow-edge);
   box-shadow: var(--ow-lip), var(--ow-drop);
   backdrop-filter: var(--ow-blur);
-  -webkit-backdrop-filter: var(--ow-blur);
 }
 [data-ow-subathon-label] {
   font-size: calc(var(--ow-h) * 0.15);

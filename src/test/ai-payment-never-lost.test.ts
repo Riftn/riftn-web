@@ -102,6 +102,18 @@ describe('a paid transfer is never lost', () => {
     expect(mocks.writeContractAA.mock.calls[0][3][1]).toBe(173125000000000000000n);
   });
 
+  it('moves only what the Studio balance is missing from the in-app tokens', async () => {
+    const { payForJob, CREDITS_PAYMENT } = await import('@/lib/ai-payment');
+    mocks.apiCall.mockImplementation(async (path: string) =>
+      path === '/api/subscription-credits' ? { credits: { usd: 0.02 } }
+        : path.startsWith('/api/app-tokens/config') ? { enabled: true }
+          : path.startsWith('/api/app-tokens') ? { balance: '10' } : {});
+    await expect(payForJob(24)).resolves.toBe(CREDITS_PAYMENT);
+    expect(mocks.apiCall).toHaveBeenCalledWith('/api/subscription-credits/from-app-tokens',
+      expect.objectContaining({ body: expect.objectContaining({ tokens: 4 }) }));
+    expect(mocks.writeContractAA).not.toHaveBeenCalled();
+  });
+
   it('records the confirmed transfer with the server', async () => {
     const { payForJob } = await import('@/lib/ai-payment');
     mocks.writeContractAA.mockResolvedValue({

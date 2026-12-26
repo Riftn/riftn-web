@@ -6,6 +6,7 @@ import { BADGE_TAP_AREA, BADGE_TAP_LINE, PREMIUM_TICK_PATHS, nameBadgeHeight } f
 import { cn } from '@/lib/utils';
 
 const PremiumNote = lazy(() => import('./PremiumNote'));
+const PremiumSheet = lazy(() => import('./PremiumPicker'));
 
 /** The blue tick itself. Its colours are fixed, so it reads the same in every theme. */
 export function PremiumTick(props: SVGProps<SVGSVGElement>) {
@@ -41,6 +42,7 @@ function Mark({ artworkSize, cardTarget }: Pick<PremiumMarkProps, 'artworkSize' 
   const anchor = useInlineBadgeFont();
   // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
   const [open, setOpen] = useState<boolean | null>(null);
+  const [plans, setPlans] = useState<boolean | null>(null);
   const side = artworkSize ?? nameBadgeHeight();
   const box: CSSProperties = { display: 'inline-block', position: 'relative', width: side, height: side, lineHeight: 0, verticalAlign: 'baseline' };
   const art = <PremiumTick className="absolute inset-0 h-full w-full" />;
@@ -70,8 +72,16 @@ function Mark({ artworkSize, cardTarget }: Pick<PremiumMarkProps, 'artworkSize' 
       </span>
       {open !== null && (
         <Suspense fallback={null}>
-          <PremiumNote open={open} onOpenChange={setOpen} anchor={anchor} />
+          <PremiumNote open={open} onOpenChange={setOpen} anchor={anchor} onMore={() => setPlans(true)} />
         </Suspense>
+      )}
+      {plans !== null && (
+        // Drawn inside the row it was opened from, so its presses stop here.
+        <span className="contents" onClick={(event) => event.stopPropagation()}>
+          <Suspense fallback={null}>
+            <PremiumSheet open={plans} onClose={() => setPlans(false)} />
+          </Suspense>
+        </span>
       )}
     </>
   );
