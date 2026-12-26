@@ -22,10 +22,10 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { topicLabel } from '@/lib/topic-label';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import { useTranslation } from 'react-i18next';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from '@/components/app/feeds/FilterReset';
 import { getCategories } from '@/lib/api/dehub';
 import {
   DATE_FILTER_OPTIONS,
@@ -35,7 +35,7 @@ import {
   type PostTypeFilterValue,
   type ContentTypeFilterValue,
 } from '@/lib/feed-utils';
-import type { ProfileContentFilters } from '@/hooks/use-dehub-profile';
+import { countActiveProfileFilters, type ProfileContentFilters } from '@/hooks/use-dehub-profile';
 import { cn } from '@/lib/utils';
 
 /** Same label mapping the home feed's panel uses, so the two rows read alike. */
@@ -84,7 +84,9 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
   return (
     <div
       data-no-swipe
-      data-feed-filter-panel
+      data-no-pull
+      // The themes paint this marker as a box: inside a drawer it is none.
+      data-feed-filter-panel={drawer ? undefined : ''}
       className={cn(
         'relative flex flex-col gap-4 px-2 sm:px-3 py-3',
         !drawer && 'rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px]',
@@ -171,16 +173,11 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
         </div>
       </div>
 
-      {/* Reset. z-50 keeps it above the scroll rows (z-40), which overlap this
-          corner and would otherwise swallow the tap. */}
-      <button
-        type="button"
-        onClick={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
-        className="absolute z-50 bottom-0 right-0 p-1.5 rounded-lg text-white hover:bg-zinc-800 transition-colors"
-        aria-label={t('filters.resetFilters')}
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-      </button>
+      <FilterReset
+        className={drawer ? 'right-0 top-0' : 'right-3 top-3'}
+        shown={countActiveProfileFilters(showPostType ? filters : { ...filters, postType: 'all' }) > 0}
+        onReset={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
+      />
     </div>
   );
 }

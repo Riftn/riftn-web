@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { useFeatureDeviceInfo } from '@/hooks/use-feature-requests';
 import { cn } from '@/lib/utils';
 
@@ -76,7 +76,7 @@ export function FeatureDeviceInfo({ featureId }: { featureId: string }) {
         onClick={() => setOpen(v => !v)}
         className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-zinc-300 hover:text-white"
       >
-        <span className={cn('inline-block transition-transform', open && 'rotate-90')} aria-hidden>›</span>
+        <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-90')} aria-hidden />
         <span className="font-medium">{t('features.deviceInfo', 'Device info')}</span>
         <span className="ml-auto text-[10px] text-zinc-500">{t('features.deviceInfoOwners', 'Only board owners see this')}</span>
       </button>

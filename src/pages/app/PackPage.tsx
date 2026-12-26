@@ -231,7 +231,7 @@ export default function PackPage() {
         title={pack.name}
         subtitle={
           <>
-            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} {pack.save_count > 0 ? <>· {t('creatorPacks.saveCount', { count: pack.save_count })} </> : null}· {t('creatorPacks.by', { owner: ownerName })}
+            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} {pack.save_count > 0 ? <>· {t('creatorPacks.saveCount', { count: pack.save_count })} </> : null}{ownerName && !/^0x/i.test(ownerName) ? <>· {t('creatorPacks.by', { owner: ownerName })}</> : null}
           </>
         }
         actions={

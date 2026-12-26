@@ -72,14 +72,14 @@ export function LibraryPanel() {
 
       <div className="mb-3 grid grid-cols-2 gap-2" role="tablist">
         <button type="button" role="tab" aria-selected={source === 'recent'} onClick={() => setSource('recent')} className={cn('min-h-11 rounded-lg border px-2 text-xs', source === 'recent' ? 'border-white bg-white text-black' : 'border-white/20 text-white/80')}>{_copy('bookmarks.recent')}</button>
-        <button type="button" role="tab" aria-selected={source === 'saved'} onClick={() => setSource('saved')} className={cn('min-h-11 rounded-lg border px-2 text-xs', source === 'saved' ? 'border-white bg-white text-black' : 'border-white/20 text-white/80')}>{_copy('creator.yourLibrary')}</button>
+        <button type="button" role="tab" aria-selected={source === 'saved'} onClick={() => setSource('saved')} className={cn('min-h-11 rounded-lg border px-2 text-xs', source === 'saved' ? 'border-white bg-white text-black' : 'border-white/20 text-white/80')}>{_copy('books.tabLibrary')}</button>
       </div>
       {source === 'saved' && <div className="mb-3 flex items-center justify-between gap-2">
         <button type="button" disabled={offset === 0 || saved.isFetching} onClick={() => changePage(Math.max(0, offset - 100))} className="min-h-11 rounded-lg border border-white/20 px-3 text-xs text-white/80 disabled:opacity-30">{_copy('editor.captions.previousText')}</button>
         <span className="text-xs text-white/65">{_copy('editor.pages.page', { number: Math.floor(offset / 100) + 1 })}</span>
         <button type="button" disabled={saved.data?.nextOffset == null || saved.isFetching} onClick={() => changePage(saved.data!.nextOffset!)} className="min-h-11 rounded-lg border border-white/20 px-3 text-xs text-white/80 disabled:opacity-30">{_copy('editor.captions.nextText')}</button>
       </div>}
-      {source === 'saved' && !wallet ? <p className="text-sm text-white/65">{_copy('creator.signInToSee')}</p> : source === 'saved' && saved.isPending ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-white/70" aria-label={_copy('common.loading')} /> : source === 'saved' && saved.error ? <div role="alert" className="space-y-2 text-sm text-white/75"><p>{_copy('creator.libraryEmpty')}</p><button type="button" onClick={() => void saved.refetch()} className="min-h-11 rounded-lg border border-white/20 px-3">{_copy('common.retry')}</button></div> : visible.length === 0 ? (
+      {source === 'saved' && !wallet ? <p className="text-sm text-white/65">{_copy('work.signIn')}</p> : source === 'saved' && saved.isPending ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-white/70" aria-label={_copy('common.loading')} /> : source === 'saved' && saved.error ? <div role="alert" className="space-y-2 text-sm text-white/75"><p>{_copy('creator.libraryEmpty')}</p><button type="button" onClick={() => void saved.refetch()} className="min-h-11 rounded-lg border border-white/20 px-3">{_copy('common.retry')}</button></div> : visible.length === 0 ? (
         <AppState
           icon="wand"
           title={_copy("copy.76f613ec06cb", { defaultValue: "Nothing generated yet" })}

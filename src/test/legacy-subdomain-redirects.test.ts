@@ -15,14 +15,26 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../../CLOUDFLARE_WORKER_SEO.js';
 
 const ROOT = resolve(__dirname, '../..');
 const WRANGLER = readFileSync(resolve(ROOT, 'wrangler.jsonc'), 'utf8');
 
+// /live/<id> first looks like a handle and article slug. No article matches.
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
+});
+afterEach(() => {
+  const calls = vi.mocked(fetch).mock.calls;
+  vi.unstubAllGlobals();
+  for (const [url] of calls) expect(String(url)).toMatch(/^https:\/\/api\.dehub\.io\/api\/article\/live\/[a-z0-9]+$/);
+});
+
 const redirect = async (url: string) => {
   const res = await worker.fetch(new Request(url), {});
+  expect(res.status, url).toBe(301);
+  expect(res.headers.get('X-Robots-Tag'), url).toBeNull();
   return { status: res.status, to: res.headers.get('Location'), robots: res.headers.get('X-Robots-Tag') };
 };
 
@@ -67,8 +79,10 @@ describe('legacy.dehub.io', () => {
   it('never stamps noindex on the redirect', async () => {
     // noindex is for mirror hosts serving duplicate content. On a domain-move
     // 301 it risks suppressing the transfer this whole branch exists to make.
-    for (const from of ['https://legacy.dehub.io/raw', 'https://legacy.dehub.io/live/abc']) {
-      expect((await redirect(from)).robots, from).toBeNull();
+    for (const [path, target] of [['/raw', '/raw'], ['/live/abc', '/videos']]) {
+      expect(await redirect(`https://legacy.dehub.io${path}`), path).toEqual({
+        status: 301, to: `https://riftn.com${target}`, robots: null,
+      });
     }
   });
 

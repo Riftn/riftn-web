@@ -127,7 +127,7 @@ it('keeps the editor open after a failed Close Friends removal', async () => {
   fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })] } });
   fireEvent.click(await screen.findByRole('button', { name: 'Everyone' }));
   fireEvent.click(await screen.findByRole('button', { name: /Close friends/ }));
-  fireEvent.click(await screen.findByRole('button', { name: '@alice ×' }));
+  fireEvent.click(await screen.findByRole('button', { name: '@alice' }));
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Share' })); });
   expect(closeFriends.set).toHaveBeenCalledWith(['b']);

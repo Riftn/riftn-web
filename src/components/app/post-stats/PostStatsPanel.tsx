@@ -6,6 +6,7 @@ import { tokenLabel } from '@/lib/token-label';
  */
 
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
@@ -259,7 +260,7 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
     <details className="group">
       <summary className="text-sm font-medium text-white/60 cursor-pointer list-none flex items-center justify-between">
         {t('postStats.howCounted', 'How each number is counted')}
-        <span className="text-white/40 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-white/40 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <ul className="mt-3 flex flex-col gap-1.5 text-xs text-white/70 leading-relaxed">
         {rows.map((r) => <li key={r}>{r}</li>)}
@@ -355,7 +356,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
           <StatTile label={playable ? t('postStats.playsMembers', 'Plays by members') : t('postStats.opensMembers', 'Opens by members')} value={fmt(reach.playsSignedIn)} />
           <StatTile label={playable ? t('postStats.playsVisitors', 'Plays signed out') : t('postStats.opensVisitors', 'Opens signed out')} value={fmt(reach.playsSignedOut)} />
           {downloads ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={t('postStats.downloadsSub', 'people who saved the photo, each once')} />
+            <StatTile className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={t('postStats.downloadsSub', 'people who saved the photo, each once')} />
           ) : null}
         </div>
       </StatsSection>
@@ -431,7 +432,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>}
+          <StatTile
             label={t('postInfo.likes')}
             value={fmt(engagement.likes)}
             sub={likers != null ? (
@@ -441,26 +442,26 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               </span>
             ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
           />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">💬</span>} label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔖</span>} label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔁</span>} label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">💭</span>} label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">👎</span>} label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
+          <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+          <StatTile label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
+          <StatTile label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
+          <StatTile label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
+          <StatTile label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
           {likeBoost + viewBoost > 0 ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">⚡</span>}
+            <StatTile
               className="col-span-3"
               label={t('postStats.badgeBoost', 'Badge boost')}
               value={t('postStats.badgeBoostValue', { defaultValue: '+{{likes}} likes · +{{views}} views', likes: fmt(likeBoost), views: fmt(viewBoost) })}
               sub={t('postStats.badgeBoostSub', 'extra weight from viewers and likers with badges')}
             />
           ) : null}
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>} className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">📤</span>} className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+          <StatTile className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
+          <StatTile className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
           {downloads ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={inOut(downloads)} />
+            <StatTile className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={inOut(downloads)} />
           ) : null}
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔗</span>} className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">👤</span>} className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+          <StatTile className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
+          <StatTile className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
         </div>
         {Object.keys(engagement.reactions || {}).length ? (
           <div className="flex flex-wrap gap-2 mt-3">

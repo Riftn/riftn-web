@@ -464,7 +464,7 @@ export default function FullWalletPage() {
               <GroupedTokenRow key={grouped.symbol} grouped={grouped} onClick={() => handleGroupedTokenClick(grouped)} price={prices[grouped.symbol]} />
             ))}
             {!isLoading && !withBalance.length && !failedChains.length && !showAppTokens && (
-              <p className="py-8 text-center text-sm text-zinc-400">{t(searchQuery.trim() ? 'common.noResults' : 'wallet.zeroBalance')}</p>
+              <p className="py-8 text-center text-sm text-zinc-400">{t(searchQuery.trim() ? 'follow.noResults' : 'wallet.zeroBalance')}</p>
             )}
             <SubscriptionTokensRow />
           </>

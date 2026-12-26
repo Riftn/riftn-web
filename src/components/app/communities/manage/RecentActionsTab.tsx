@@ -13,7 +13,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { actionMatcher, actionsCsv, logDate, logLabels, periods, type LogPeriod } from '@/lib/moderation-search';
-import { Activity, type LucideIcon } from "lucide-react";
+import { X, Activity, type LucideIcon } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Users from "@/components/ui/cut-icons/communities";
 
@@ -387,8 +387,8 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
             {copy[value]}
           </button>
         ))}
-        {person && <button type="button" title={person} className="rounded-xl bg-white/10 px-3 py-2 text-xs text-white"
-          onClick={() => onPerson('')}><PersonName address={person} /> ×</button>}
+        {person && <button type="button" title={person} className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs text-white"
+          onClick={() => onPerson('')}><PersonName address={person} /> <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>}
         {(searching || filter !== 'all') && (
           <button type="button" className="px-2 py-1 text-xs text-zinc-300 underline" onClick={() => {
             setFilter('all'); setQuery(''); setPeriod('all'); onPerson('');

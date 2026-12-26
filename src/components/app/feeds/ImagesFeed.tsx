@@ -40,6 +40,7 @@ import { postTileMenuProps } from '@/lib/post-menu';
 import { imagePostMenuTarget } from '@/lib/post-menu-targets';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from './FilterReset';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
@@ -684,14 +685,11 @@ export function ImagesFeed({
                 </div>
               </div>
               <div className="hidden md:block"><FeedViewFilterRow tab="images" /></div>
-              {/* Reset filters - bottom right */}
-              <button
-                onClick={resetAllFilters}
-                className="absolute z-50 bottom-3 right-3 sm:bottom-4 sm:right-4 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-                aria-label={t('filters.resetFilters')}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+              <FilterReset
+                className="right-3 top-3"
+                shown={selectedSort.value !== DEFAULT_FEED_SORT.value || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked}
+                onReset={resetAllFilters}
+              />
             </div>
           </motion.div>
         )}

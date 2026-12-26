@@ -131,7 +131,7 @@ export function FeedIslandCapsule({
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center pl-1">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
           </button>
-          <button onClick={onAvatarClick} aria-label={_copy('common.openMenu')} className="grid size-11 place-items-center">
+          <button onClick={onAvatarClick} aria-label={_copy('copy.99af6606ff9d', { defaultValue: 'Menu' })} className="grid size-11 place-items-center">
             {avatar ?? <Menu className="size-5" />}
           </button>
           <button data-chat-inbox-toggle onClick={isAuthenticated ? inbox.toggle : onAvatarClick} aria-label={_copy('nav.messages')} className="grid size-11 place-items-center">

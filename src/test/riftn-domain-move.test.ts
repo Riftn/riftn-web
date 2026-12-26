@@ -4,18 +4,31 @@
  * and apps get a path-preserving 301, machine-facing paths keep answering on
  * dehub.io.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker, { oldAddressSitemapXml, postSitemapXml } from '../../CLOUDFLARE_WORKER_SEO.js';
 
+// Exercise the worker, including its article lookup and relay, without a network.
+const unexpected: string[] = [];
+beforeEach(() => {
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    if (url.hostname.endsWith('.supabase.co') && url.pathname === '/rest/v1/x') {
+      return new Response(null, { status: 202 });
+    }
+    if (url.href !== 'https://api.dehub.io/api/article/api/oembed') unexpected.push(url.href);
+    return new Response(null, { status: 404 });
+  });
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  expect(unexpected.splice(0)).toEqual([]);
+});
+
 const hit = async (url: string, headers: Record<string, string> = {}, method = 'GET') => {
-  // Paths that are not redirected fall through to asset and upstream
-  // bindings this test does not provide; reaching them means "served here".
-  try {
-    const res = await worker.fetch(new Request(url, { method, headers }), {});
-    return { status: res.status, to: res.headers.get('Location') };
-  } catch {
-    return { status: 0, to: null };
-  }
+  const res = await worker.fetch(new Request(url, { method, headers }), {
+    ASSETS: { fetch: async () => Response.json({}) },
+  });
+  return { status: res.status, to: res.headers.get('Location') };
 };
 
 describe('dehub.io forwards to riftn.com', () => {
@@ -38,15 +51,21 @@ describe('dehub.io forwards to riftn.com', () => {
   });
 
   it('serves the hand-off page itself on dehub.io', async () => {
-    expect((await hit('https://dehub.io/_handoff-out?next=/', { 'Sec-Fetch-Mode': 'navigate', Cookie: 'dh_local=1' })).status).toBe(200);
+    expect(await hit('https://dehub.io/_handoff-out?next=/', { 'Sec-Fetch-Mode': 'navigate', Cookie: 'dh_local=1' }))
+      .toEqual({ status: 200, to: null });
   });
 
   it('keeps machine-facing paths and in-page fetches on dehub.io', async () => {
-    for (const path of ['/.well-known/assetlinks.json', '/.well-known/webauthn', '/_sb/rest/v1/x', '/api/oembed']) {
-      expect((await hit(`https://dehub.io${path}`)).status, path).not.toBe(301);
+    for (const [path, status] of [
+      ['/.well-known/assetlinks.json', 200],
+      ['/.well-known/webauthn', 200],
+      ['/_sb/rest/v1/x', 202],
+      ['/api/oembed', 404], // No post URL supplied.
+    ] as const) {
+      expect(await hit(`https://dehub.io${path}`), path).toEqual({ status, to: null });
     }
-    expect((await hit('https://dehub.io/version.json', { 'Sec-Fetch-Mode': 'cors' })).status).not.toBe(301);
-    expect((await hit('https://dehub.io/mal', {}, 'POST')).status).not.toBe(301);
+    expect(await hit('https://dehub.io/version.json', { 'Sec-Fetch-Mode': 'cors' })).toEqual({ status: 200, to: null });
+    expect(await hit('https://dehub.io/mal', {}, 'POST')).toEqual({ status: 200, to: null });
   });
 
   it('keeps serving the app WebViews on dehub.io', async () => {
@@ -54,11 +73,11 @@ describe('dehub.io forwards to riftn.com', () => {
     const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
     for (const ua of [android, ios]) {
       const res = await hit('https://dehub.io/arcade/street-slayer', { 'Sec-Fetch-Mode': 'navigate', 'User-Agent': ua });
-      expect(res.status, ua).not.toBe(302);
-      expect(res.status, ua).not.toBe(301);
+      expect(res, ua).toEqual({ status: 200, to: null });
     }
     const safari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-    expect((await hit('https://dehub.io/mal', { 'Sec-Fetch-Mode': 'navigate', 'User-Agent': safari })).status).toBe(302);
+    expect(await hit('https://dehub.io/mal', { 'Sec-Fetch-Mode': 'navigate', 'User-Agent': safari }))
+      .toEqual({ status: 302, to: '/_handoff-out?next=%2Fmal' });
   });
 
   it('folds www into the apex on both domains', async () => {
@@ -71,8 +90,14 @@ describe('dehub.io sitemaps list the old addresses', () => {
   const googlebot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
   it('answers sitemap files on dehub.io instead of forwarding them', async () => {
+    // A fresh edge hit keeps sitemap generation out of this routing test.
+    vi.stubGlobal('caches', { default: {
+      match: async (key: Request) => new URL(key.url).hostname === 'dehub.io'
+        ? new Response('<urlset/>', { headers: { 'X-Sitemap-Built': String(Date.now()) } })
+        : undefined,
+    } });
     for (const path of ['/sitemap.xml', '/sitemap-static.xml', '/sitemap-posts-1.xml', '/sitemap-profiles-2.xml', '/sitemap-bounties.xml']) {
-      expect((await hit(`https://dehub.io${path}`, { 'User-Agent': googlebot })).status, path).not.toBe(301);
+      expect(await hit(`https://dehub.io${path}`, { 'User-Agent': googlebot }), path).toEqual({ status: 200, to: null });
     }
     // Only sitemap files: a page that merely starts with the word still forwards.
     expect(await hit('https://dehub.io/sitemap', { 'User-Agent': googlebot }))
@@ -119,6 +144,8 @@ describe('old @name@dehub.io fediverse handles', () => {
     }) as typeof fetch;
     try {
       const res = await worker.fetch(new Request(url, { method, headers: { Accept: 'application/activity+json' }, body: method === 'POST' ? '{}' : undefined }), {});
+      expect(res.status, url).toBe(200);
+      expect(res.headers.get('Location'), url).toBeNull();
       return { status: res.status, seen };
     } finally {
       globalThis.fetch = realFetch;

@@ -1,3 +1,4 @@
+import { inSentence } from '@/lib/in-sentence';
 import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { profileSearchTitle, profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -977,7 +978,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                     onClick={() => {
                       // Someone else's empty tab says so instead of opening a blank panel.
                       if (!data.isViewingOwnProfile && tab.count === 0 && !isActive) {
-                        toast.error(t('profile.tabEmptyToast', { tab: t(`profile.tabs.${tab.value}`, tab.label), defaultValue: 'No {{tab}} here yet' }));
+                        toast.error(t('profile.tabEmptyToast', { tab: inSentence(t(`profile.tabs.${tab.value}`, tab.label), i18n.language), defaultValue: 'No {{tab}} here yet' }));
                         return;
                       }
                       selectTab(tab.value);

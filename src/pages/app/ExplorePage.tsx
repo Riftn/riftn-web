@@ -899,7 +899,7 @@ export default function ExplorePage() {
             // (all, people, posts...) and the filters.
             <>
               {exploreTabs}
-              <SearchFilterPanel filters={filters} onChange={setFilters} onReset={resetFilters} />
+              <SearchFilterPanel drawer filters={filters} onChange={setFilters} onReset={resetFilters} />
             </>
           ) : (
             <>

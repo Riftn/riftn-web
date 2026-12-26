@@ -20,6 +20,7 @@ import {
   type SavedFolder, type SavedFolders, type SavedMessage,
 } from '@/lib/api/dehub/saved-messages';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 const SECTION = 'flex items-center gap-1.5 px-1 pb-1.5 text-[12px] font-semibold text-zinc-300';
@@ -301,10 +302,11 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
           {list.isLoading && <PageRowsLoading rows={5} label={t('common.loading', { defaultValue: 'Loading…' })} className="px-3 py-2" />}
           {list.isError && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" onClick={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button>}
           {empty && (
-            <p className="px-3 py-6 text-center text-[13px] text-zinc-400">
-              {folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty. Use the message menu on a saved message to move it here' })
-                : <>{t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}<br />{t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })}</>}
-            </p>
+            <div className="flex flex-col items-center px-6 py-10 text-center">
+              <ThemedIcon icon="messages" alt="" className="h-14 w-14 object-contain" />
+              <p className="mt-4 text-[15px] font-semibold text-white">{folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty' }) : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}</p>
+              {!folderId && <p className="mt-1 text-[13px] text-zinc-400">{t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })}</p>}
+            </div>
           )}
           {!!pinned.length && (
             <section data-saved-pins className="mt-2">

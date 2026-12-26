@@ -49,9 +49,11 @@ export function EventTimeline({ groups, now, onOpenEvent }: {
   const row = (item: Item) => {
     if (item.kind === 'stream') {
       const name = personHandle({ username: item.stream.creatorUsername }, item.stream.streamer || someone());
+      const by = t('events.streamBy', { defaultValue: 'Live by {{name}}', name });
+      const title = item.stream.title?.trim();
       return (
-        <Row key={item.key} lead={<Picture src={isOpen(item.stream) ? item.stream.thumbnail : null} icon={<Live className="h-5 w-5" />} />} title={item.stream.title}
-          detail={t('events.streamBy', { defaultValue: 'Live by {{name}}', name })}
+        <Row key={item.key} lead={<Picture src={isOpen(item.stream) ? item.stream.thumbnail : null} icon={<Live className="h-5 w-5" />} />} title={title || by}
+          detail={title ? by : ''}
           end={<End>{t('events.watch', { defaultValue: 'Watch' })}</End>}
           onClick={() => navigate(liveTargetPath({ kind: 'stream', id: String(item.stream.id) }))} />
       );
@@ -123,7 +125,7 @@ function Row({ lead, title, detail, badge, end, after, path, onClick, innerRef }
         {lead}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">{badge}<span className="line-clamp-2 break-words text-[14px] font-semibold leading-snug">{title}</span></span>
-          <span className="mt-0.5 block truncate text-[12px] opacity-80">{detail}</span>
+          {detail ? <span className="mt-0.5 block truncate text-[12px] opacity-80">{detail}</span> : null}
         </span>
         {end}
       </button>

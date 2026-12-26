@@ -41,6 +41,7 @@ import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from './FilterReset';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ShortsReel } from '@/components/app/cards/ShortsReel';
@@ -854,14 +855,11 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                 </div>
               </div>
               <FeedViewFilterRow tab="videos" />
-              {/* Reset filters - bottom right */}
-              <button
-                onClick={resetAllFilters}
-                className="absolute z-50 bottom-4 right-4 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-                aria-label={t('filters.resetFilters')}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+              <FilterReset
+                className="right-3 top-3"
+                shown={hasActiveFilters || selectedSort.value !== DEFAULT_FEED_SORT.value || !!selectedCategory}
+                onReset={resetAllFilters}
+              />
             </div>
           </motion.div>
         )}

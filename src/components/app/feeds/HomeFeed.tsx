@@ -64,7 +64,6 @@ const shortsHistoryStore: ShortsHistoryStore = {
   read: async key => localStorage.getItem(key),
   write: async (key, value) => { localStorage.setItem(key, value); },
 };
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Radio from "@/components/ui/cut-icons/live";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
@@ -110,6 +109,7 @@ import {
   toHomePostType,
   } from '@/lib/feed-utils';
 import { NamedFeedsRow } from './NamedFeedsRow';
+import { FilterReset } from './FilterReset';
   import { getPostAllowanceForBadge } from '@/lib/post-quota';
 import { resolveViewCount } from '@/lib/engagement';
 
@@ -309,6 +309,8 @@ interface FilterSectionProps {
   contentFilters: ContentTypeFilters;
   onContentFilterToggle: (filter: keyof ContentTypeFilters) => void;
   onReset: () => void;
+  /** Something is set, so there is something to reset. */
+  canReset: boolean;
   /** Phone only: the "My presets" row on top of the options. */
   presetsRow?: ReactNode;
 }
@@ -327,6 +329,7 @@ function SortFilterSection({
   contentFilters,
   onContentFilterToggle,
   onReset,
+  canReset,
   presetsRow,
 }: FilterSectionProps) {
   const { t } = useI18n();
@@ -441,15 +444,7 @@ function SortFilterSection({
         </div>
       </div>
 
-      {/* Reset filters - bottom right. z-50 keeps it above the scroll rows
-          (z-40), which overlap it and otherwise swallow the tap. */}
-      <button
-        onClick={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
-        className="absolute z-50 bottom-0 right-0 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-        aria-label={t('filters.resetFilters')}
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-      </button>
+      <FilterReset shown={canReset} onReset={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }} />
     </div>
   );
 }
@@ -2461,13 +2456,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
                     onSaveCurrent={(name) => saveFeedPreset({ name, ...currentPresetShape })}
                   /></Suspense>
                 )}
-                onReset={() => {
-                  setSelectedSort(DEFAULT_HOME_SORT);
-                  setSelectedCategories([]);
-                  setSelectedDate(DATE_FILTER_OPTIONS[0]);
-                  setSelectedPostType('all');
-                  resetContentFilters();
-                }}
+                onReset={clearAllFilters}
+                canReset={filterLineItems.length > 0 || optimisticCategories.length > 0}
               />
             </div>
           </motion.div>
