@@ -1635,6 +1635,7 @@ function NotificationSettings() {
   });
 
   const updatePrefMutation = useMutation({
+    mutationKey: ['notification-pref'],
     // Turning a type back on also turns its push back on, so a type muted
     // from a notification (in-app + push) comes fully back from here.
     mutationFn: ({ key, value }: { key: NotificationKey; value: boolean }) => value
@@ -1653,7 +1654,9 @@ function NotificationSettings() {
       if (context?.prev) queryClient.setQueryData(prefsKey, context.prev);
       toast.error(t('settings.failedUpdateProfile'));
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: prefsKey }),
+    // After the last one only, or an older answer flicks a later switch back.
+    onSettled: () => queryClient.isMutating({ mutationKey: ['notification-pref'] }) > 1
+      ? undefined : queryClient.invalidateQueries({ queryKey: prefsKey }),
   });
 
   const handleToggle = (key: NotificationKey) => (checked: boolean) => {
@@ -1675,7 +1678,8 @@ function NotificationSettings() {
     onError: () => toast.error(t('settings.failedUpdateProfile')),
   });
 
-  const isDisabled = prefsLoading || updatePrefMutation.isPending;
+  // Never locked while one is saving: the whole page faded at every tap.
+  const isDisabled = prefsLoading;
 
   return (
     <div className="space-y-6">
@@ -1985,7 +1989,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, tvTips, showDislikes, showLikes, showVisits, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, tvTips, showDislikes, showLikes, showVisits, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const { user } = useAuthContext();
   const [followRequestsOpen, setFollowRequestsOpen] = useState(false);
@@ -2083,7 +2087,7 @@ function PrivacySettings() {
             description={t('settings.privateAccountDesc')}
             defaultChecked={isPrivate}
             onCheckedChange={handlePrivateToggle}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={EyeOff}
@@ -2092,7 +2096,7 @@ function PrivacySettings() {
             description={_copy("copy.72bb78fb365d", { defaultValue: "Hides your badge, token balances, and tip history from public view. Riftn will also disable sends and tips to you." })}
             defaultChecked={hideBadgeAndBalance}
             onCheckedChange={(checked) => updateSettings({ hide_badge_and_balance: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <ActivityPrivacyToggle />
           {hideBadgeAndBalance && !isLoading && (
@@ -2122,7 +2126,7 @@ function PrivacySettings() {
             title={t('settings.showOnline')}
             defaultChecked={showOnline}
             onCheckedChange={(checked) => updateSettings({ show_online: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={LastSeenIcon}
@@ -2130,7 +2134,7 @@ function PrivacySettings() {
             title={t('settings.showLastSeen')}
             defaultChecked={showLastSeen}
             onCheckedChange={(checked) => updateSettings({ show_last_seen: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ListeningIcon}
@@ -2138,7 +2142,7 @@ function PrivacySettings() {
             title={t('settings.showListening')}
             defaultChecked={showListening}
             onCheckedChange={(checked) => updateSettings({ show_listening: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ListTree}
@@ -2146,7 +2150,7 @@ function PrivacySettings() {
             title={t('settings.autoChapters')}
             defaultChecked={autoChapters}
             onCheckedChange={(checked) => updateSettings({ auto_chapters: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Heart}
@@ -2154,7 +2158,7 @@ function PrivacySettings() {
             title={t('settings.showLikes')}
             defaultChecked={showLikes}
             onCheckedChange={(checked) => updateSettings({ show_likes: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Eye}
@@ -2162,7 +2166,7 @@ function PrivacySettings() {
             title={t('settings.showVisits', 'Show my name when I visit a profile')}
             defaultChecked={showVisits}
             onCheckedChange={(checked) => updateSettings({ show_visits: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Coins}
@@ -2171,7 +2175,7 @@ function PrivacySettings() {
             info={t('settings.showTipNameDesc')}
             defaultChecked={showTipName}
             onCheckedChange={(checked) => updateSettings({ show_tip_name: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={LiveTvIcon}
@@ -2180,7 +2184,7 @@ function PrivacySettings() {
             info={t('settings.tvTipsDesc')}
             defaultChecked={tvTips}
             onCheckedChange={(checked) => updateSettings({ tv_tips: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ThumbsDown}
@@ -2188,7 +2192,7 @@ function PrivacySettings() {
             title={t('settings.showDislikes')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ReplyIcon}
@@ -2196,7 +2200,7 @@ function PrivacySettings() {
             title={t('settings.showReplies')}
             defaultChecked={showReplies}
             onCheckedChange={(checked) => updateSettings({ show_replies: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Gem}
@@ -2204,7 +2208,7 @@ function PrivacySettings() {
             title={t('collected.settingsTitle', { defaultValue: 'Show my NFTs on my profile' })}
             defaultChecked={showCollected}
             onCheckedChange={(checked) => updateSettings({ show_collected: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           {/* Stream cards under your own profile (Requests c131a094). */}
           <SettingToggle
@@ -2213,7 +2217,7 @@ function PrivacySettings() {
             title={t('profileCards.level')}
             defaultChecked={showStreamerLevel}
             onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={BookOpen}
@@ -2221,7 +2225,7 @@ function PrivacySettings() {
             title={t('profileCards.books')}
             defaultChecked={showBooks}
             onCheckedChange={(checked) => updateSettings({ show_books: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <StreamPetProfileToggle />
           {/* Only rendered while it still does something. Outside the 30-day
@@ -2243,7 +2247,7 @@ function PrivacySettings() {
             title={t('settings.showFollowersList')}
             defaultChecked={showFollowersList}
             onCheckedChange={(checked) => updateSettings({ show_followers_list: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={UserCheck}
@@ -2251,7 +2255,7 @@ function PrivacySettings() {
             title={t('settings.showFollowingList')}
             defaultChecked={showFollowingList}
             onCheckedChange={(checked) => updateSettings({ show_following_list: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Hash}
@@ -2259,7 +2263,7 @@ function PrivacySettings() {
             title={t('settings.showFollowCounts')}
             defaultChecked={!hideFollowerCounts}
             onCheckedChange={(checked) => updateSettings({ show_follower_counts: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
         </div>
       </div>
@@ -2275,7 +2279,7 @@ function PrivacySettings() {
             action={<SettingDrawerSelect
               value={defaultPostVisibility}
               onValueChange={(value) => handlePostVisibilityChange(value as 'public' | 'private')}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.defaultPostVisibility')}
               options={[
                 { value: 'public', label: t('settings.public') },
@@ -2290,7 +2294,7 @@ function PrivacySettings() {
             action={<SettingDrawerSelect
               value={defaultLicense}
               onValueChange={(value) => updateSettings({ default_license: value as PostLicense })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('postLicense.default', 'Default license')}
               options={POST_LICENSES.map((id) => ({
                 value: id,
@@ -2313,7 +2317,7 @@ function PrivacySettings() {
             description={aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
             defaultChecked={aiScraping === 'allow'}
             onCheckedChange={(checked) => updateSettings({ ai_scraping: checked ? 'allow' : 'deny' })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
         </div>
       </div>
@@ -2942,7 +2946,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
   const { isCollapsed, setCollapsed } = useSidebarCollapse();
   const navigate = useNavigate();
   const [feedLayout, setFeedLayout] = useState('comfortable');
-  const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isLoading } = usePrivacySettings();
   return (
     <div className="space-y-6">
       <div data-settings-row="" className="flex items-center gap-3 mb-6">
@@ -3055,7 +3059,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             action={<SettingDrawerSelect
               value={defaultProfileTab}
               onValueChange={(value) => updateSettings({ default_profile_tab: value })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.defaultProfileTab', 'Default profile tab')}
               options={PROFILE_TAB_OPTIONS.map((o) => ({
                 value: o.value,
@@ -3070,7 +3074,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             action={<SettingDrawerSelect
               value={defaultProfileView}
               onValueChange={(value) => updateSettings({ default_profile_view: value === 'list' ? 'list' : 'grid' })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.defaultProfileView', 'Profile posts layout')}
               options={[
                 { value: 'grid', label: t('profile.viewGrid', 'Grid view') },
@@ -3085,7 +3089,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             action={<SettingDrawerSelect
               value={readerProfileView}
               onValueChange={(value) => updateSettings({ reader_profile_view: value === 'grid' || value === 'list' ? value : 'owner' })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.readerProfileView', 'Open other profiles as')}
               options={[
                 { value: 'owner', label: t('settings.readerProfileViewOwner', 'Each person\'s choice') },

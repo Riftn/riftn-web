@@ -2506,11 +2506,7 @@
       "chattedBefore": "Píšete si",
       "mutual": "Vzájemní",
       "dmsOff": "DM vypnuté",
-      "keepTyping": "Pište dál a hledejte mezi všemi",
-      "noOne": "Nikdo nenalezen",
-      "tryUsername": "Zkuste jejich přesné @uživatelské jméno",
-      "sayHi": "Pozdravte někoho",
-      "typeAny": "Napište jakékoli jméno nebo @uživatelské jméno"
+      "noOne": "Nikdo nenalezen"
     },
     "reply": "Odpovědět",
     "react": "Reagovat",

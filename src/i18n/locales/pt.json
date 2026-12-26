@@ -2528,11 +2528,7 @@
       "chattedBefore": "Você fala",
       "mutual": "Mútuo",
       "dmsOff": "DMs desativadas",
-      "keepTyping": "Continue digitando para pesquisar todos",
-      "noOne": "Ninguém encontrado",
-      "tryUsername": "Tente o @nome de usuário exato",
-      "sayHi": "Diga oi para alguém",
-      "typeAny": "Digite qualquer nome ou @nome de usuário"
+      "noOne": "Ninguém encontrado"
     },
     "reply": "Responder",
     "react": "Reagir",

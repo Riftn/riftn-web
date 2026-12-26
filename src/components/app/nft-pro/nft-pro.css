@@ -32,6 +32,10 @@ html:is([data-theme='light'], [data-system-tone='light']) .nft-pro-sweep {
 }
 
 .nft-pro .nft-pro-pane { color: var(--np-ink); }
+/* System has no box here: the words start where the page's words do. */
+@media (max-width: 767px) {
+  html[data-theme='system'] .nft-pro .nft-pro-pane { margin-inline: -12px; }
+}
 .nft-pro .nft-pro-ink { color: var(--np-ink); }
 .nft-pro .nft-pro-muted { color: var(--np-muted); }
 .nft-pro .nft-pro-muted2, .nft-pro-sweep .nft-pro-muted2 { color: var(--np-muted2); }

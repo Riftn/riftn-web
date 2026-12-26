@@ -2486,11 +2486,7 @@
       "chattedBefore": "Kua kōrero kōrua",
       "mutual": "Tahi",
       "dmsOff": "Kua weto ngā DM",
-      "keepTyping": "Patohia tonu kia rapua te katoa",
-      "noOne": "Kāore tētahi i kitea",
-      "tryUsername": "Whakamātauria tō rātou @ingoakaiwhakamahi tika",
-      "sayHi": "Mihi atu ki tētahi",
-      "typeAny": "Patohia tētahi ingoa, @ingoakaiwhakamahi rānei"
+      "noOne": "Kāore tētahi i kitea"
     },
     "reply": "Whakautu",
     "react": "Tauhohe",

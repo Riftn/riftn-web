@@ -2535,11 +2535,7 @@
       "chattedBefore": "Đã trò chuyện",
       "mutual": "Theo dõi chéo",
       "dmsOff": "Tắt tin nhắn",
-      "keepTyping": "Tiếp tục gõ để tìm mọi người",
-      "noOne": "Không tìm thấy ai",
-      "tryUsername": "Thử đúng @tên người dùng của họ",
-      "sayHi": "Chào ai đó",
-      "typeAny": "Nhập tên bất kỳ hoặc @tên người dùng"
+      "noOne": "Không tìm thấy ai"
     },
     "reply": "Trả lời",
     "react": "Bày tỏ cảm xúc",

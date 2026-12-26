@@ -132,7 +132,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
           onClick={async () => {
             const ok =
               (job.kind !== 'video' && job.kind !== 'model3d') ||
-              await askConfirm(_copy('creator.stopWaitingConfirm'), { action: _copy("copy.d4af24be4049", { defaultValue: "Stop waiting" }), danger: true });
+              await askConfirm(_copy('creator.stopWaitingAsk', { defaultValue: "Stop waiting for this one? It is already paid for, so it keeps going and turns up in Your generations when it is done." }), { action: _copy("copy.d4af24be4049", { defaultValue: "Stop waiting" }), danger: true });
             if (ok) onCancel();
           }}
           className="rounded-lg border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"

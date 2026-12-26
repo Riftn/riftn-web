@@ -91,10 +91,40 @@ html[data-focus-keys][data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_
 [data-cr-making] { background: var(--cr-tile); animation: cr-making 1.8s ease-in-out infinite alternate; }
 @keyframes cr-making { from { opacity: .55; } to { opacity: 1; } }
 
+/* The painting stage: as wide as the prompt box, over the row of latest work.
+   It opens and folds away; the walls of dots inside keep their size. */
+[data-cr-stage] { overflow: hidden; }
+[data-cr-stage][data-moves] { transition: height 320ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+[data-cr-stage] > section { --cr-wall: 10 11 13; --cr-wall-ink: #fff; --cr-wall-soft: rgb(255 255 255 / 0.82); opacity: 0; transition: opacity 240ms ease-out; }
+[data-cr-stage][data-open] > section { opacity: 1; }
+[data-cr-stage] > section[data-tone='light'] { --cr-wall: 246 245 242; --cr-wall-ink: #111114; --cr-wall-soft: rgb(11 11 13 / 0.82); }
+[data-cr-seat] { position: absolute; overflow: hidden; border-radius: 16px; background: rgb(var(--cr-wall)); }
+[data-cr-seat]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--cr-line); pointer-events: none; }
+/* No WebGL: the same colours under holes in the ground, drifting past. */
+[data-cr-dots-still] { position: absolute; inset: 0; background-size: 14px 14px, 220% 100%; animation: cr-drift 9s ease-in-out infinite alternate; }
+@keyframes cr-drift { to { background-position: 0 0, 100% 0; } }
+[data-cr-stage-result] { position: absolute; object-fit: cover; animation: cr-arrive 260ms ease-out backwards; }
+[data-cr-stage-scrim] { position: absolute; inset: auto 0 0; height: 132px; opacity: 0; background: linear-gradient(to top, rgb(var(--cr-wall) / 0.94) 24%, rgb(var(--cr-wall) / 0.72) 58%, rgb(var(--cr-wall) / 0)); transition: opacity 320ms ease-out; pointer-events: none; }
+[data-cr-stage-scrim][data-shown] { opacity: 1; }
+[data-cr-stage-open] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; }
+[data-cr-stage-note] { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; font-size: 13px; line-height: 1.4; color: var(--cr-wall-soft); background: rgb(var(--cr-wall) / 0.86); animation: cr-arrive 260ms ease-out backwards; }
+[data-cr-stage-note] strong { font-size: 14px; font-weight: 700; color: var(--cr-wall-ink); }
+[data-cr-stage-actions] { position: absolute; inset-inline-end: 4px; bottom: 4px; display: flex; animation: cr-arrive 260ms ease-out backwards; }
+[data-cr-stage-actions] > button, [data-cr-stage-close] { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; }
+[data-cr-stage-close] { position: absolute; inset-inline-end: 4px; top: 4px; visibility: hidden; opacity: 0; transition: opacity 200ms ease-out, visibility 200ms; }
+[data-cr-stage-close][data-shown] { visibility: inherit; opacity: 1; }
+[data-cr-stage-words] { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; gap: 8px; padding: 12px 4px 4px 12px; visibility: hidden; opacity: 0; transition: opacity 240ms ease-out, visibility 240ms; }
+[dir='rtl'] [data-cr-stage-words] { padding: 12px 12px 4px 4px; }
+[data-cr-stage-words][data-shown] { visibility: inherit; opacity: 1; }
+[data-cr-stage-words] > div { padding-bottom: 8px; }
+[data-cr-stage-prompt] { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--cr-wall-ink); overflow-wrap: anywhere; }
+[data-cr-stage-meta] { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--cr-wall-soft); }
+[data-cr-stage-words] > button { display: flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--cr-wall-ink); }
+
 /* The price on its way: as wide as the last one, so the button keeps its size. */
 [data-cr-price-wait] { border-radius: 4px; color: transparent; background: color-mix(in srgb, var(--cr-accent-ink) 20%, transparent); }
 /* The balance lands after the page is up. */
 [data-cr-balance] { animation: cr-arrive 200ms ease-out backwards; }
 @keyframes cr-arrive { from { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) { [data-cr-tile], [data-cr-more] > summary::after, [data-cr-picture] { transition: none; } [data-cr-making], [data-cr-balance] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { [data-cr-tile], [data-cr-more] > summary::after, [data-cr-picture], [data-cr-stage][data-moves], [data-cr-stage] *, [data-cr-stage] > section { transition: none; } [data-cr-making], [data-cr-balance], [data-cr-stage] * { animation: none; } }

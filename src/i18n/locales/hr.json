@@ -2486,11 +2486,7 @@
       "chattedBefore": "Dopisujete se",
       "mutual": "Uzajamno",
       "dmsOff": "DM-ovi isključeni",
-      "keepTyping": "Nastavite tipkati za pretragu svih",
-      "noOne": "Nitko nije pronađen",
-      "tryUsername": "Pokušajte s točnim @korisničkim imenom",
-      "sayHi": "Pozdravite nekoga",
-      "typeAny": "Upišite bilo koje ime ili @korisničko ime"
+      "noOne": "Nitko nije pronađen"
     },
     "reply": "Odgovori",
     "react": "Reagiraj",

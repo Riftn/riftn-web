@@ -2546,11 +2546,7 @@
       "chattedBefore": "Nag-uusap kayo",
       "mutual": "Mutual",
       "dmsOff": "Naka-off ang DM",
-      "keepTyping": "Ituloy ang pag-type para hanapin ang lahat",
-      "noOne": "Walang nahanap",
-      "tryUsername": "Subukan ang eksaktong @username nila",
-      "sayHi": "Mag-hi sa isang tao",
-      "typeAny": "Mag-type ng kahit anong pangalan o @username"
+      "noOne": "Walang nahanap"
     },
     "reply": "Tumugon",
     "react": "Mag-react",

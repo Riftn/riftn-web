@@ -2505,11 +2505,7 @@
       "chattedBefore": "Vorbiți",
       "mutual": "Reciproc",
       "dmsOff": "DM-uri dezactivate",
-      "keepTyping": "Continuă să scrii ca să cauți pe toată lumea",
-      "noOne": "Nu s-a găsit nimeni",
-      "tryUsername": "Încearcă exact @username-ul lor",
-      "sayHi": "Salută pe cineva",
-      "typeAny": "Scrie orice nume sau @username"
+      "noOne": "Nu s-a găsit nimeni"
     },
     "reply": "Răspunde",
     "react": "Reacționează",

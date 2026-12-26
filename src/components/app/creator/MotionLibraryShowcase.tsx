@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation } from 'react-i18next';
 import '@/i18n/registerMotionLibrary';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '@/lib/creator/motionLibrary';
 
@@ -52,6 +54,10 @@ function ClipPlayer({ clip }: { clip: MotionClip }) {
 export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', extra }: { onPick: (clip: MotionClip, workflow: 'swap' | 'motion') => void; onMaboroshi?: (clip: MotionClip) => void; variant?: 'rail' | 'grid' | 'showroom'; extra?: ReactNode }) {
   const { t } = useTranslation();
   const [clips, setClips] = useState<MotionClip[]>([]);
+  // The full library is a list of its own. Put in place of the page's looks, it
+  // emptied the page behind it and moved the chips about.
+  const [catalog, setCatalog] = useState<MotionClip[]>([]);
+  const [catalogFailed, setCatalogFailed] = useState(false);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -59,16 +65,28 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   const [preview, setPreview] = useState<MotionClip | null>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  const [shelf, setShelf] = useState('All');
   const [limit, setLimit] = useState(24);
   const rail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let cancelled = false; setError(false);
-    (library ? loadMotionCatalog() : loadFeaturedMotionClips()).then(data => { if (!cancelled) { setClips(data.clips); setTotal(data.total ?? data.clips.length); } }).catch(() => { if (!cancelled) setError(true); });
+    loadFeaturedMotionClips().then(data => { if (!cancelled) { setClips(data.clips); setTotal(data.total ?? data.clips.length); } }).catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [attempt, library]);
+  }, [attempt]);
+  useEffect(() => {
+    if (!library || catalog.length) return;
+    let cancelled = false; setCatalogFailed(false);
+    loadMotionCatalog().then(data => { if (!cancelled) setCatalog(data.clips); }).catch(() => { if (!cancelled) setCatalogFailed(true); });
+    return () => { cancelled = true; };
+  }, [attempt, library, catalog.length]);
+  // A clip opens at its top, and going back finds the list where it was left.
+  const panel = useRef<HTMLDivElement>(null);
+  const listTop = useRef(0);
+  useLayoutEffect(() => { if (panel.current) panel.current.scrollTop = preview ? 0 : listTop.current; }, [preview]);
   const featured = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, 12);
-  const results = searchMotionClips(clips, query, category);
+  const results = searchMotionClips(catalog, query, shelf);
   const categories = ['All', ...new Set(clips.map(clip => clip.category))];
+  const shelves = catalog.length ? ['All', ...new Set(catalog.map(clip => clip.category))] : categories;
   const choose = (clip: MotionClip, workflow: 'swap' | 'motion') => { setLibrary(false); setPreview(null); onPick(clip, workflow); };
   const actions = (clip: MotionClip) => <div className="mt-3 grid grid-cols-2 gap-2">
     <button type="button" onClick={() => choose(clip, 'swap')} className="min-h-11 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-black">{t('motionLibrary.recast')}</button>
@@ -76,7 +94,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     {onMaboroshi && <button type="button" onClick={() => { setLibrary(false); setPreview(null); onMaboroshi(clip); }} className="col-span-2 min-h-11 rounded-xl border border-white/20 px-3 py-2 text-sm font-semibold">{t('creator.toolMaboroshi')}</button>}
   </div>;
   const card = (clip: MotionClip) => <article key={clip.id} className="min-w-0">
-    <button type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })} className="group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+    <button type="button" onClick={() => { listTop.current = panel.current?.scrollTop ?? 0; setPreview(clip); }} aria-label={t('motionLibrary.preview', { name: clip.name })} className="group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
       <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />
       <span className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/70"><Play className="h-4 w-4" /></span>
     </button>
@@ -85,16 +103,19 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   </article>;
   const dialog = <>
     <Dialog open={library || !!preview} onOpenChange={open => { if (!open) { setLibrary(false); setPreview(null); } }}>
-      <DialogContent data-creator-library-panel className="max-h-[90dvh] sm:max-w-6xl overflow-y-auto border-white/15 bg-[#111214] p-4 text-white sm:p-6">
+      <DialogContent ref={panel} data-creator-library-panel className="max-h-[90dvh] sm:max-w-6xl overflow-y-auto border-white/15 bg-[#111214] p-4 text-white sm:p-6">
         <DialogTitle className="pr-10 text-xl font-bold">{preview?.name ?? t('motionLibrary.title')}</DialogTitle>
-        {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}{library ? <button type="button" onClick={() => setPreview(null)} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button> : null}</> : <>
+        {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}{library ? <button type="button" onClick={() => setPreview(null)} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button> : null}</> : null}
+        {library ? <div hidden={!!preview} className={preview ? undefined : 'contents'}>
           <input type="search" data-search-surface value={query} onChange={event => { setQuery(event.target.value); setLimit(24); }} placeholder={t('motionLibrary.search')} aria-label={t('motionLibrary.search')} className="min-h-12 rounded-xl px-4 text-white placeholder:text-white/55" />
-          <div className="flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => { setCategory(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
+          <div className="flex gap-2 overflow-x-auto pb-2">{shelves.map(item => <button key={item} type="button" aria-pressed={item === shelf} onClick={() => { setShelf(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === shelf ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
           <p role="status" className="sr-only">{t('motionLibrary.results', { count: results.length })}</p>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">{results.slice(0, limit).map(card)}</div>
-          {!results.length && <p className="py-8 text-white/65">{t('explorePage.noResults')}</p>}
+          {catalogFailed ? <LoadFailed onRetry={() => setAttempt(value => value + 1)} />
+            : !catalog.length ? <PageTilesLoading tiles={8} tile="aspect-[3/4] rounded-2xl" label={t('common.loading')} className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4" />
+            : !results.length ? <p className="py-8 text-white/65">{t('explorePage.noResults')}</p> : null}
           {results.length > limit && <button type="button" onClick={() => setLimit(value => value + 24)} className="min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.loadMore')}</button>}
-        </>}
+        </div> : null}
       </DialogContent>
     </Dialog>
   </>;
@@ -119,7 +140,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   </button>;
   if (variant === 'grid') return <section data-motion-library="grid" className="mx-auto w-full max-w-[1072px] px-3 pb-2 pt-8 text-white sm:px-4">
     <div className="flex items-center justify-between pb-2"><h2 data-cr-heading>{t('creator.startFromLook', { defaultValue: 'Start from a look' })}</h2>{countLink}</div>
-    {error ? <div role="status"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.retry')}</button></div> : <>
+    {error ? <LoadFailed onRetry={() => setAttempt(value => value + 1)} /> : <>
       {chips}
       <div className="columns-2 gap-2 sm:columns-3 lg:columns-5">
         {looks.length ? looks.slice(0, 15).map(tile) : [0, 1, 2, 3, 4, 5].map(n => <div key={n} aria-hidden className={`theme-skeleton mb-2 rounded-[10px] ${n % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`} />)}
@@ -159,7 +180,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   return <section data-motion-library className="mx-auto w-full max-w-[1100px] px-3 py-10 text-white sm:px-4 sm:py-14">
     <h2 className="max-w-3xl font-exo text-[34px] font-black leading-[1.06] tracking-tight sm:text-[52px]">{t('motionLibrary.title')}</h2>
     <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/65">{t('motionLibrary.intro')}</p>
-    {error ? <div role="status" className="mt-5"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-[10px] border border-white/20 px-5">{t('common.retry')}</button></div> : !clips.length ? <div role="status">
+    {error ? <LoadFailed onRetry={() => setAttempt(value => value + 1)} /> : !clips.length ? <div role="status">
       <span className="sr-only">{t('common.loading')}</span>
       <div aria-hidden="true">
         <div className="my-5 h-11 theme-skeleton rounded-xl" />

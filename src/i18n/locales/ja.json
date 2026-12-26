@@ -2508,11 +2508,7 @@
       "chattedBefore": "あなた",
       "mutual": "相互フォロー",
       "dmsOff": "DM不可",
-      "keepTyping": "入力して全員を検索",
-      "noOne": "見つかりませんでした",
-      "tryUsername": "正確な@ユーザー名で検索してみてください",
-      "sayHi": "誰かに挨拶する",
-      "typeAny": "名前または @ユーザー名を検索"
+      "noOne": "見つかりませんでした"
     },
     "reply": "返信",
     "react": "リアクション",

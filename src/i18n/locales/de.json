@@ -2527,11 +2527,7 @@
       "chattedBefore": "Bereits gechattet",
       "mutual": "Gegenseitig",
       "dmsOff": "DMs aus",
-      "keepTyping": "Weiter tippen, um alle zu durchsuchen",
-      "noOne": "Niemand gefunden",
-      "tryUsername": "Versuchen Sie den genauen @Benutzernamen",
-      "sayHi": "Sagen Sie jemandem Hallo",
-      "typeAny": "Beliebigen Namen oder @Benutzernamen eingeben"
+      "noOne": "Niemand gefunden"
     },
     "reply": "Antworten",
     "react": "Reagieren",

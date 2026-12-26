@@ -2488,11 +2488,7 @@
       "chattedBefore": "Beszélgettetek",
       "mutual": "Kölcsönös",
       "dmsOff": "DM kikapcsolva",
-      "keepTyping": "Gépelj tovább a mindenki közötti kereséshez",
-      "noOne": "Nincs találat",
-      "tryUsername": "Próbáld a pontos @felhasználónevét",
-      "sayHi": "Köszönj valakinek",
-      "typeAny": "Írj be bármilyen nevet vagy @felhasználónevet"
+      "noOne": "Nincs találat"
     },
     "reply": "Válasz",
     "react": "Reagálás",

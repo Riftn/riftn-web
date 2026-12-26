@@ -3681,11 +3681,7 @@
       "chattedBefore": "Hûn diaxivin",
       "mutual": "Hevbeş",
       "dmsOff": "DM girtî ne",
-      "keepTyping": "Binivîse da ku li her kesî bigerî",
-      "noOne": "Kes nehat dîtin",
-      "tryUsername": "@navêbikarhêner ê wan ê tam biceribîne",
-      "sayHi": "Ji kesekî re silav bike",
-      "typeAny": "Her nav an @navêbikarhêner binivîse"
+      "noOne": "Kes nehat dîtin"
     },
     "reply": "Bersiv bide",
     "react": "Bertek bide",
@@ -25824,7 +25820,6 @@
     "draftPlaceholder": "Ji xwediyê hesabê re nivîsek binivîse da ku pejirîne",
     "sendDraft": "Ji bo pejirandinê bişîne",
     "draftSent": "Ji bo pejirandinê hat şandin",
-    "noDrafts": "Nivîsên pêşnûmeyê yên li benda te tune.",
     "draftBy": "ji hêla @{{name}} ve",
     "approvePost": "Pejirîne û biweşîne",
     "draftPosted": "Hat weşandin",

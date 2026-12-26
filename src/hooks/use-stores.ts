@@ -6,7 +6,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * React Query hooks for stores, listings, and orders.
  */
 
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,6 +59,20 @@ export function useCreateStore() {
 }
 
 // ── Listings ──────────────────────────────────────────────
+/**
+ * The listings already on screen that also fit the new filter, while its own
+ * load. Books under "Merch", followed by "nothing here", is worse than waiting.
+ */
+export function listingsThatFit(category?: string, search?: string) {
+  return <T extends { title: string; category?: string | null }>(previous: InfiniteData<T[], number> | undefined) => {
+    if (!previous) return undefined;
+    const words = search?.trim().toLowerCase();
+    const pages = previous.pages.map((page) => page.filter((listing) =>
+      (!category || category === 'all' || listing.category === category) && (!words || listing.title.toLowerCase().includes(words))));
+    return pages.some((page) => page.length) ? { ...previous, pages } : undefined;
+  };
+}
+
 export function useBrowseListings(category?: string, sort?: string, search?: string) {
   const query = useInfiniteQuery({
     queryKey: ['store-listings-browse', 'paged', category, sort, search],
@@ -75,9 +89,7 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
       if (error) throw error;
       return data || [];
     },
-    // Category/sort/search changes keep the previous grid visible while the
-    // new results load instead of flashing skeletons.
-    placeholderData: keepPreviousData,
+    placeholderData: (previous) => listingsThatFit(category, search)(previous),
     getNextPageParam: (lastPage, pages) => lastPage.length === 50 ? pages.length * 50 : undefined,
   });
   return { ...query, data: query.data?.pages.flat() };

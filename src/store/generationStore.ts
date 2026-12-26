@@ -693,8 +693,13 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
     },
 
     cancel: (id) => {
-      controllers.get(id)?.abort();
+      const mine = controllers.get(id);
+      mine?.abort();
       controllers.delete(id);
+      // Watched by another tab: nothing here to abort, but it can leave this page.
+      if (!mine && get().jobs.some((j) => j.id === id && j.status === 'running')) {
+        settle(id, { status: 'cancelled', error: _translateCopy("copy.d353a99eb455", { defaultValue: "Cancelled" }) });
+      }
     },
 
     remove: (id) => {

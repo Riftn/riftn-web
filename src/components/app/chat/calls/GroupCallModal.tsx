@@ -277,7 +277,7 @@ function GroupTile({ participant, attach, onModerate }: {
       {participant.video ? <div ref={attach} className="group-call-tile__video" /> : <TileFace name={peer.name} avatarUrl={peer.avatarUrl} />}
       <span className="group-call-tile__name">
         {!participant.audio ? <MicOff className="h-3 w-3" /> : null}
-        <span>{participant.wallet ? peer.name : '…'}</span>
+        <span>{participant.wallet ? peer.name : ''}</span>
       </span>
       {onModerate && wallet ? (
         <CallModMenu className="group-call-tile__mod" name={peer.name} modMuted={!!participant.modMuted} onModerate={action => onModerate(wallet, action)} />

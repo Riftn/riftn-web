@@ -1316,7 +1316,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}
               {sheet === 'comments' && (
                 <StoryComments
-                  key={item.id}
+                  key={`story-comments:${item.id}`}
                   item={item}
                   signedIn={isAuthenticated}
                   onOpen={openProfile}
@@ -1327,7 +1327,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   }}
                 />
               )}
-              {sheet === 'year' && item.activity?.yearShare && <YearShareSheet key={item.id} {...item.activity.yearShare} onClose={dismissSheet} />}
+              {sheet === 'year' && item.activity?.yearShare && <YearShareSheet key={`year-share:${item.id}`} {...item.activity.yearShare} onClose={dismissSheet} />}
               {sheet === 'share' && shareable && (
                 <div className="flex flex-col">
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}

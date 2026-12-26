@@ -2507,11 +2507,7 @@
       "chattedBefore": "你哋傾過",
       "mutual": "互相追蹤",
       "dmsOff": "DM 已關",
-      "keepTyping": "繼續打字搜尋所有人",
-      "noOne": "搵唔到人",
-      "tryUsername": "試下佢哋準確嘅 @username",
-      "sayHi": "同人打個招呼",
-      "typeAny": "打任何名或者 @username"
+      "noOne": "搵唔到人"
     },
     "reply": "回覆",
     "react": "回應",

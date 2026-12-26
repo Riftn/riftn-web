@@ -2487,11 +2487,7 @@
       "chattedBefore": "اتكلمتوا قبل كده",
       "mutual": "متبادل",
       "dmsOff": "الرسايل مقفولة",
-      "keepTyping": "كمّل كتابة عشان تبحث في الكل",
-      "noOne": "مفيش حد",
-      "tryUsername": "جرّب الـ @username بالظبط",
-      "sayHi": "قول هاي لحد",
-      "typeAny": "اكتب أي اسم أو @username"
+      "noOne": "مفيش حد"
     },
     "reply": "رد",
     "react": "تفاعل",

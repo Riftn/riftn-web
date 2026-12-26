@@ -9,3 +9,8 @@ export function jobErrorText(error: string | null | undefined, tokensUnit: strin
   if (!text || TECHNICAL.test(text)) return null;
   return text.replace(SUPPLIER, '').replace(/\bDHB\b/g, tokensUnit);
 }
+
+/** "Rendering (41s)" without its count, for where a clock runs beside it. */
+export function stageWithoutTime(stage: string): string {
+  return stage.replace(/\s*\([^()\d]*\d+[^()\d]*\)\s*/, ' ').trim();
+}

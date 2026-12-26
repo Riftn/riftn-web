@@ -2486,11 +2486,7 @@
       "chattedBefore": "Olete vestelnud",
       "mutual": "Vastastikune",
       "dmsOff": "DM-id väljas",
-      "keepTyping": "Kirjuta edasi, et otsida kõigi seast",
-      "noOne": "Kedagi ei leitud",
-      "tryUsername": "Proovi tema täpset @kasutajanime",
-      "sayHi": "Ütle kellelegi tere",
-      "typeAny": "Kirjuta mis tahes nimi või @kasutajanimi"
+      "noOne": "Kedagi ei leitud"
     },
     "reply": "Vasta",
     "react": "Reageeri",

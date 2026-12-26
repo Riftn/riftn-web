@@ -2505,11 +2505,7 @@
       "chattedBefore": "Suhbatlashgansiz",
       "mutual": "O'zaro",
       "dmsOff": "DM o'chiq",
-      "keepTyping": "Hammadan qidirish uchun yozishda davom eting",
-      "noOne": "Hech kim topilmadi",
-      "tryUsername": "Ularning aniq @username'ini kiriting",
-      "sayHi": "Kimgadir salom yozing",
-      "typeAny": "Istalgan ism yoki @username kiriting"
+      "noOne": "Hech kim topilmadi"
     },
     "reply": "Javob berish",
     "react": "Reaksiya",

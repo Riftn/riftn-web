@@ -2393,11 +2393,7 @@
       "chattedBefore": "聊过天",
       "mutual": "互相关注",
       "dmsOff": "私信已关闭",
-      "keepTyping": "继续输入以搜索所有人",
-      "noOne": "呒没找到人",
-      "tryUsername": "试试伊准确的 @用户名",
-      "sayHi": "跟人打个招呼",
-      "typeAny": "输入任意名字或 @用户名"
+      "noOne": "呒没找到人"
     },
     "reply": "回复",
     "react": "表情回应",
