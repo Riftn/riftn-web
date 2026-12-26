@@ -8,6 +8,7 @@ import { isCanvasTheme } from '@/lib/canvas-themes';
 import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
+import type { RowFill } from './page-row';
 import { entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
@@ -22,8 +23,8 @@ export interface PageStart {
   reads: string[];
   /** The one row the page is about, from the database as well. `{id}` is the last part of the address. */
   row?: string;
-  /** The first of `data` is a list of posts, shown as cards or as the wall of photos. */
-  posts?: 'cards' | 'wall';
+  /** The first of `data` is a list of posts, shown as cards or as the wall of photos, or drawn here once the row is there. `{id}` as for the row. */
+  posts?: 'cards' | 'wall' | 'drawn';
   /** It opens over the whole screen for a member: on black, with more code and an answer only they get. */
   opens?: { look: string; files: string[]; fonts: string[]; mine: string };
   /** Headings that stand there as words from the start, per look. */
@@ -32,7 +33,11 @@ export interface PageStart {
 }
 
 /** The shape on screen, so the app's own placeholder carries on from it (PageBonesLoader, PageBones). */
-export type PageStartWindow = Window & { __pageShape?: { page: string; path: string; at: number; shape: HTMLElement; look: string; words: BonesWords } };
+export type PageStartWindow = Window & { __pageShape?: {
+  page: string; path: string; at: number; shape: HTMLElement; look: string; words: BonesWords;
+  /** It says what this very page is about (page-row.ts): grey bars in its place would be a step back. */
+  filled?: true;
+} };
 
 /**
  * The words are English, and stand where System and the themes with a picture
@@ -112,17 +117,32 @@ function askMine({ fonts, mine }: NonNullable<PageStart['opens']>): void {
   }).then((response) => (response.ok ? response.json() : null)).catch(() => null));
 }
 
-function askRow(url: string): void {
-  const id = location.pathname.split('/').filter(Boolean).pop()!;
-  holdPageRow(fetch(url.replace('{id}', () => id), { signal: AbortSignal.timeout?.(8000) })
-    .then((response) => (response.ok ? response.json() : null)).then((rows) => rows?.[0] ?? null).catch(() => null));
+const withId = (url: string) => url.replace('{id}', () => location.pathname.split('/').filter(Boolean).pop()!);
+
+function askRow(url: string): Promise<unknown> {
+  const answer = fetch(withId(url), { signal: AbortSignal.timeout?.(8000) })
+    .then((response) => (response.ok ? response.json() : null)).then((rows) => rows?.[0] ?? null).catch(() => null);
+  holdPageRow(answer);
+  return answer;
+}
+
+/** The row's own words, while the shape still stands. */
+function say(row: unknown, fill: RowFill, page: PageStart): void | Promise<void> {
+  const early = (window as PageStartWindow).__pageShape;
+  if (!row || !early?.shape.isConnected) return;
+  early.filled = true;
+  // It has faded in by now, or would fade the words in with it.
+  early.shape.style.animation = 'none';
+  return fill(row as never, early.shape, page);
 }
 
 /** The first posts are read here too, so their pictures don't wait for the app. The app takes the answer over. */
-function askPosts(url: string, look: 'cards' | 'wall'): void {
+function askPosts(asked: string, look: NonNullable<PageStart['posts']>): void {
+  const url = withId(asked);
   const answer = fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) })
     .then((response) => (response.ok ? response.json() : null)).catch(() => null);
   holdPagePosts(url, answer);
+  if (look === 'drawn') return;
   void answer.then((posts) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const rows: any[] = posts?.result ?? [];
@@ -145,10 +165,11 @@ function askPosts(url: string, look: 'cards' | 'wall'): void {
   });
 }
 
-export function startPage(page: PageStart): string[] {
+export function startPage(page: PageStart, fill?: RowFill): string[] {
   let files = page.files;
   try {
     const signedIn = !!localStorage.getItem('dehub_token');
+    let row: Promise<unknown> | undefined;
     // An address with a question in it (a tab, a search) opens on other answers.
     if (!location.search && localStorage.getItem('dhb_kids_mode') !== '1') {
       // A member's answers carry their token, so only a visitor's can be asked for ahead.
@@ -159,11 +180,15 @@ export function startPage(page: PageStart): string[] {
       if (signedIn && page.opens) askMine(page.opens);
       if (!Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))) {
         ask(page.reads);
-        if (page.row) askRow(page.row);
+        if (page.row) row = askRow(page.row);
       }
     }
-    if (document.getElementById('root')) draw(page, signedIn);
-    else document.addEventListener('DOMContentLoaded', () => draw(page, signedIn), { once: true });
+    const show = () => {
+      draw(page, signedIn);
+      if (fill && !signedIn) void row?.then((said) => say(said, fill, page)).catch(() => {});
+    };
+    if (document.getElementById('root')) show();
+    else document.addEventListener('DOMContentLoaded', show, { once: true });
     if (signedIn && page.opens) files = page.opens.files;
   } catch { /* The app draws the page either way. */ }
   return files;

@@ -84,6 +84,7 @@ interface BootWindow extends Window {
   __firstPostTap__?: { id: string; at: number };
   /** The drawn cards, which the app keeps up until the real ones are ready (FirstPostBones). */
   __firstPosts__?: Element[];
+  __drawPosts?: PostsDrawer;
 }
 
 function text(className: string, value: string, tag = 'div'): HTMLElement {
@@ -119,14 +120,18 @@ function picture(src: string, high: boolean, srcset?: string, waits = false): HT
     img.src = cdnImageSource(src);
   };
   const load = () => {
+    img.style.visibility = '';
     if (srcset) {
       img.sizes = FEED_IMAGE_SIZES;
       img.srcset = srcset;
     }
     img.src = src;
   };
-  if (waits) afterFirst.push(load);
-  else load();
+  // A picture without an address is an empty frame until then.
+  if (waits) {
+    img.style.visibility = 'hidden';
+    afterFirst.push(load);
+  } else load();
   return img;
 }
 
@@ -499,7 +504,26 @@ function takeOver(w: BootWindow): void {
   });
 }
 
+/** Draws the first posts of another page's feed into its grey cards (src/boot/page-row.ts). */
+export type PostsDrawer = (feed: Element, rows: FeedRow[]) => void;
+const drawPosts = (w: BootWindow): PostsDrawer => (feed, rows) => {
+  const slots = Array.from(feed.querySelectorAll('.bskel-feed-card:not(.bskel-im)'));
+  const cards: FirstPostCard[] = [];
+  for (const row of rows.slice(0, CARDS)) {
+    const card = row.postType === 'live' ? null : firstPostCard(row, false, w.__firstLinks);
+    if (!card) break;
+    // Only Home says who reposted it, above the card.
+    cards.push({ ...card, reposted: false });
+    if (card.openEnd) break;
+  }
+  const lead = cards.findIndex(card => card.media);
+  const drawnHere = cards.map((card, i): [Element, FirstPostCard] => [fill(slots[i], card, i === lead), card]);
+  measure(drawnHere);
+  if (cards.length) drawn(w, drawnHere.map(([el]) => el), NO_QUEUE);
+};
+
 export function startFirstPosts(w: BootWindow = window as BootWindow): void {
+  if (matchMedia('(max-width: 639px)').matches) w.__drawPosts = drawPosts(w);
   drawFirst(w);
   takeOver(w);
 }

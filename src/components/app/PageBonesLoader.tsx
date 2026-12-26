@@ -48,6 +48,11 @@ function useKit(): Kit | null | false {
 function Blank({ page, path }: { page?: string; path?: string }) {
   const early = (window as PageStartWindow).__pageShape;
   if (!early || (early.page !== page && early.path !== path)) return <div data-page-bones-wait aria-hidden="true" className="invisible min-h-[100dvh] w-full" />;
+  return <EarlyShape early={early} />;
+}
+
+/** The drawing from before the app was there, as it stands on the screen. */
+export function EarlyShape({ early }: { early: NonNullable<PageStartWindow['__pageShape']> }) {
   const takeOver = (host: HTMLElement | null) => {
     if (!host || early.shape.parentNode === host) return;
     // Moving it would play its fade again: it is on screen already.

@@ -161,7 +161,7 @@ export default function StageDeepLinkPage() {
   // left_at rather than deleting), so counting them is the only honest answer
   // to "how many were there". Signed-out guests never get a row by design, so
   // this counts people who held a seat.
-  const { data: attended = 0 } = useQuery({
+  const { data: attended = 0, isLoading: counting } = useQuery({
     queryKey: ['stage-attendance', stage?.id],
     enabled: !!stage && stage.status === 'ended',
     staleTime: 5 * 60_000,
@@ -525,7 +525,7 @@ export default function StageDeepLinkPage() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm text-zinc-400">
               <span className="flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-zinc-500" />
-                <span className="text-white font-medium">{formatCount(attended)}</span>{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
+                {counting ? <span aria-hidden className="h-3 w-5 rounded theme-skeleton" /> : <span className="text-white font-medium">{formatCount(attended)}</span>}{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
               <span className="flex items-center gap-1.5">
                 <Headphones className="w-4 h-4 text-zinc-500" />
                 <span className="text-white font-medium">{formatCount(stage.total_listens ?? 0)}</span>{_copy("copy.4ffa377bb7e7", { defaultValue: " listened" })}</span>

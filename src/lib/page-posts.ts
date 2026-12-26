@@ -10,6 +10,9 @@ export function holdPagePosts(url: string, answer: Posts): void {
   (window as PostsWindow).__pagePosts = { url, answer };
 }
 
+/** The same answer for whoever draws from it before the feed takes it. */
+export const pagePostsAhead = () => (window as PostsWindow).__pagePosts?.answer;
+
 /** The answer to exactly this address, once. Null inside it means: ask again. */
 export function takePagePosts(url: string): Posts | null {
   const held = (window as PostsWindow).__pagePosts;
@@ -46,6 +49,23 @@ export function takePageRow<T>(): Promise<T | null> | null {
   const held = heldRow();
   delete (window as RowWindow).__pageRow;
   return (held?.answer ?? null) as Promise<T | null> | null;
+}
+
+/** Public reads of the database the page's first look needs as well (src/boot/page-row.ts), kept for the app's own read of the same address. */
+type ReadsWindow = Window & { __pageReads?: Record<string, Promise<Response>> };
+export function holdPageRead<T>(url: string): Promise<T | null> {
+  const answer = fetch(url, { signal: AbortSignal.timeout?.(8000) });
+  ((window as ReadsWindow).__pageReads ??= {})[url] = answer;
+  return answer.then((response) => (response.ok ? response.clone().json() : null)).catch(() => null);
+}
+
+/** Once. Null inside it means: ask again. */
+export function takePageRead(url: string): Promise<Response | null> | null {
+  const held = typeof window === 'undefined' ? undefined : (window as ReadsWindow).__pageReads;
+  const answer = held?.[url];
+  if (!answer) return null;
+  delete held[url];
+  return answer.then((response) => (response.ok ? response : null)).catch(() => null);
 }
 
 /** The name a member's own answer is held under. Their token is in it, so it is never handed to another account. */

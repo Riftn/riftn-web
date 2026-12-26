@@ -1,4 +1,5 @@
-import { apiCall, getAuthToken } from './core';
+import { apiCall, DEHUB_API_REQUEST_BASE, getAuthToken } from './core';
+import { takePagePosts } from '@/lib/page-posts';
 import { noteSignInWall } from '@/lib/sign-in-wall';
 import { followCountsHidden } from '@/lib/follow-counts';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -58,10 +59,15 @@ export async function searchNFTs(params: SearchNFTsParams = {}): Promise<Paginat
     status: params.status || 'all',
   };
 
+  // The page a visitor opened by its own address asked for these already (src/build/page-list.ts).
+  const given = Object.entries(apiParams).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]);
+  const early = getAuthToken() ? null : await takePagePosts(`${DEHUB_API_REQUEST_BASE}/api/feed?${new URLSearchParams(given)}`);
+
   // requiresAuth when a token exists: it makes apiCall refresh a stale token
   // before the request — /api/feed answers a dead token with 200-anonymous
   // (no isLiked/isSaved), not a 401, so there is no retry after the fact.
-  const response = await apiCall<{ result: DeHubNFT[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } }>("/api/feed", {
+  type Feed = { result: DeHubNFT[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } };
+  const response = (early as Feed | null) ?? await apiCall<Feed>("/api/feed", {
     params: apiParams,
     requiresAuth: !!getAuthToken(),
   });

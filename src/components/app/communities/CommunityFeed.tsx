@@ -17,6 +17,7 @@ import type { FeedItem, TextPost, VideoItem, ImagePost, ShortVideo } from '@/typ
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
+import { DrawnHome } from '@/components/app/feeds/FirstPostBones';
 import { CashtagPriceCard } from '@/components/app/CashtagPriceCard';
 import { useDexScreenerSearchMulti, type DexPair } from '@/hooks/use-dexscreener';
 import { useCmcMarketCap } from '@/hooks/use-cmc-market-cap';
@@ -34,6 +35,7 @@ interface CommunityFeedProps {
   canModerate: boolean;
   communitySlug: string;
   memberAddresses: Set<string>;
+  membersLoading: boolean;
   isMember: boolean;
   tickerSymbol?: string | null;
   tickerContractAddress?: string | null;
@@ -51,7 +53,7 @@ function getCreatorId(post: FeedItem): string | undefined {
   }
 }
 
-export function CommunityFeed({ communityId, wallet, canModerate, communitySlug, memberAddresses, isMember, tickerSymbol, tickerContractAddress, tickerChainId, tickerPairAddress }: CommunityFeedProps) {
+export function CommunityFeed({ communityId, wallet, canModerate, communitySlug, memberAddresses, membersLoading, isMember, tickerSymbol, tickerContractAddress, tickerChainId, tickerPairAddress }: CommunityFeedProps) {
   const { t } = useTranslation();
   const qc = useQueryClient();
 
@@ -111,7 +113,8 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
   const shares = new Map((data?.pages ?? []).flatMap(page=>page.shares).map(row=>[String(row.token_id),row]));
   const more = hasNextPage && <button className="w-full rounded-xl border border-white/15 p-3 text-sm text-white" disabled={isFetchingNextPage} onClick={()=>void fetchNextPage()}>{t('communities.existingPost.more')}</button>;
 
-  if (loading) return <FeedCardSkeletonList count={3} columns={1} />;
+  // Whose posts belong here is not known before the members are.
+  if (loading || membersLoading) return <DrawnHome><FeedCardSkeletonList count={3} columns={1} /></DrawnHome>;
 
   if (isLoadingError) return <AppState kind="error" title={t('common.failedToLoad')} primaryAction={{label:t('common.retry'),onClick:()=>void refetch()}} />;
   if (memberPosts.length === 0) {

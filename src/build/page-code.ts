@@ -22,9 +22,16 @@ export interface PageStartFiles { hash: string; names: string[]; files: Array<{ 
 
 /** `filesOf` gives what a page needs beyond the app (and its frame, unless the page stands alone), or null when the build has no code for it. */
 export async function pageStartFiles(root: string, filesOf: (sources: string[], alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
-  const code = await bundleBoot(root, "import { startPage } from './src/boot/page-start'; export { startPage };", 'esm');
-  const start = `(()=>{${code.replace(/export\s*\{\s*([\w$]+) as startPage\s*\};?\s*$/, 'window.__pageFiles=$1(')}`;
-  if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
+  const starts = new Map<string, string>();
+  const startWith = async (fill = '') => {
+    if (!starts.has(fill)) {
+      const code = await bundleBoot(root, `import { startPage } from './src/boot/page-start';${fill && `import { ${fill} } from './src/boot/page-row';`} export const start = (page) => startPage(page${fill && `, ${fill}`});`, 'esm');
+      const start = `(()=>{${code.replace(/export\s*\{\s*([\w$]+) as start\s*\};?\s*$/, 'window.__pageFiles=$1(')}`;
+      if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
+      starts.set(fill, start);
+    }
+    return starts.get(fill)!;
+  };
   const shapes = new Map<string, Record<string, unknown>>();
   const shapesOf = (look: string) => {
     if (!shapes.has(look)) shapes.set(look, { ...JSON.parse(readFileSync(path.join(root, `src/data/page-bones/${look}.json`), 'utf8')), ...listShapes(look as BonesLook) });
@@ -36,6 +43,7 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
     const full = page.opens && filesOf([page.code, ...page.opens.code], ALONE.has(name));
     if (!files || (page.opens && !full)) throw new Error(`No code found for the page ${name} (${page.code})`);
     const bones = page.bones ?? name;
+    const start = await startWith(page.fill);
     const opens = page.opens && { look: page.opens.look, files: full, fonts: page.opens.fonts, mine: `https://api.dehub.io/api/${page.opens.mine}` };
     const data = (page.data ?? []).filter((url) => !url.startsWith('rest/')).map((url) => `https://api.dehub.io/api/${url}`);
     const reads = !database.url || !database.key ? [] : (page.data ?? []).filter((url) => url.startsWith('rest/'))

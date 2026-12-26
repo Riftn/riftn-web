@@ -260,6 +260,24 @@ describe('the page', () => {
   };
   const drawn = () => [...document.querySelectorAll('[data-first-post]')].map(el => el.getAttribute('data-first-post'));
 
+  it('draws the first posts of another page into its grey cards, up to a live', () => {
+    page();
+    delete document.documentElement.dataset.bootHome;
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width'), addEventListener() {}, removeEventListener() {} }));
+    const w = start([]);
+    const feed = document.querySelector('.bskel-feed')!;
+    const rows = [row({ totalReposts: 3 }), row({})];
+    w.__drawPosts(feed, rows);
+    expect(drawn()).toEqual(rows.map(({ tokenId }) => String(tokenId)));
+    // "Reposted by" stands above a card on Home only.
+    expect(feed.querySelector('.bfirst-reposted')).toBeNull();
+    expect(w.__firstPosts__).toHaveLength(2);
+    page();
+    w.__drawPosts(document.querySelector('.bskel-feed')!, [row({}), row({ postType: 'live' })]);
+    expect(drawn()).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+
   it('draws the first two posts and remembers a tap', async () => {
     page();
     const rows = [row({ name: 'One', description: 'Hello <b>you</b>' }), row({}), row({})];
