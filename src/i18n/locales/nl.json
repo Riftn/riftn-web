@@ -27480,6 +27480,10 @@
     "chain": "Chain"
   },
   "profileImage": {
+    "reposition": "Verplaatsen",
+    "cropFailed": "Deze afbeelding kon niet worden bewerkt.",
+    "moveHint": "Sleep de afbeelding of gebruik de pijltoetsen om deze te verplaatsen. Gebruik de schuifregelaar om in en uit te zoomen.",
+    "zoom": "Zoom",
     "view": "Foto bekijken",
     "viewMoment": "Story bekijken"
   },

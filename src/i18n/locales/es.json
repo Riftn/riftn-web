@@ -27232,6 +27232,10 @@
     "chain": "Cadena"
   },
   "profileImage": {
+    "reposition": "Reposicionar",
+    "cropFailed": "No se pudo editar esta imagen.",
+    "moveHint": "Arrastra la imagen o usa las teclas de flecha para moverla. Usa el control deslizante para ajustar el zoom.",
+    "zoom": "Zoom",
     "view": "Ver foto",
     "viewMoment": "Ver historia"
   },

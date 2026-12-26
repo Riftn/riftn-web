@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Slider } from '@/components/ui/slider';
 import { cdnImageSource } from '@/lib/media-url';
 import { PROFILE_IMAGE_MAX_BYTES } from '@/lib/profile-image-edit';
-
+import { avatarFormat } from './avatar-format';
 import { avatarCrop } from './avatar-crop';
 
 export function AvatarCropDialog({ url, onCancel, onSave }: {
@@ -33,11 +33,7 @@ export function AvatarCropDialog({ url, onCancel, onSave }: {
       const blob = await response.blob();
       // Avoid flattening an animated avatar, even behind a transformed URL.
       const header = new Uint8Array(await blob.slice(0, 65536).arrayBuffer());
-      const tags = new TextDecoder().decode(header);
-      const type = header[0] === 255 && header[1] === 216 && header[2] === 255 ? 'image/jpeg'
-        : header[0] === 137 && tags.slice(1, 4) === 'PNG' && !tags.includes('acTL') ? 'image/png'
-        : tags.startsWith('RIFF') && tags.includes('WEBP') && !tags.includes('ANIM') ? 'image/webp'
-        : null;
+      const type = avatarFormat(header);
       if (!type) throw new Error();
       bitmap = await createImageBitmap(blob);
       if (signal.aborted) return bitmap.close();

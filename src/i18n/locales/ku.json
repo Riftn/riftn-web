@@ -25668,6 +25668,10 @@
     "chain": "Zencîre"
   },
   "profileImage": {
+    "reposition": "Cihê wê biguherîne",
+    "cropFailed": "Ev wêne nehat sererastkirin.",
+    "moveHint": "Ji bo ku tu wêneyê biguhezînî, wê bikşîne an bişkokên tîran bi kar bîne. Ji bo mezin û biçûkkirinê şemitînerê bi kar bîne.",
+    "zoom": "Mezinahî",
     "view": "Wêneyê bibîne",
     "viewMoment": "Kêliyê bibîne"
   },

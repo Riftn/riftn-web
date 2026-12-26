@@ -27203,6 +27203,10 @@
     "chain": "Chain"
   },
   "profileImage": {
+    "reposition": "Reposition",
+    "cropFailed": "This picture could not be edited.",
+    "moveHint": "Drag the picture or use the arrow keys to move it. Use the slider to zoom.",
+    "zoom": "Zoom",
     "view": "View photo",
     "viewMoment": "View story"
   },

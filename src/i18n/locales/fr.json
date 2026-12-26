@@ -27236,6 +27236,10 @@
     "chain": "Chaîne"
   },
   "profileImage": {
+    "reposition": "Repositionner",
+    "cropFailed": "Impossible de modifier cette image.",
+    "moveHint": "Faites glisser l’image ou utilisez les touches fléchées pour la déplacer. Réglez le zoom avec le curseur.",
+    "zoom": "Zoom",
     "view": "Voir la photo",
     "viewMoment": "Voir la story"
   },

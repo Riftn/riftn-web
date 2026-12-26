@@ -1,7 +1,8 @@
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardPaste, Copy, Crop, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Copy, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
+import Crop from '@/components/ui/cut-icons/crop';
 import './profile-image-menu.css';
 import { AvatarCropDialog } from './AvatarCropDialog';
 import { BannerCropDialog } from './BannerCropDialog';
@@ -53,7 +54,7 @@ export function useProfileImageMenu({ kind, canEdit, owner, imageUrl, hasImage, 
   const hovered = useRef(false);
   const hold = useRef<{ timer: number; x: number; y: number; id: number; fired: boolean } | null>(null);
   const [editing, setEditing] = useState<{ owner: string; url: string } | null>(null);
-  const editableAvatar = canEdit && owner && kind === 'avatar' && hasImage && imageUrl && !/\.gif(?:[?#]|$)|^data:image\/gif/i.test(imageUrl);
+  const editableAvatar = canEdit && owner && kind === 'avatar' && hasImage && imageUrl && !/^data:image\/(?!jpeg|png|webp)|\.(gif|apng|svg|avif|heic)(?:[?#]|$)/i.test(imageUrl);
   useEffect(() => setEditing(null), [owner, imageUrl, canEdit, hasImage]);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);

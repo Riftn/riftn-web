@@ -385,8 +385,11 @@ export function ProfileHeader({
   const rooms = useGameLobbies();
   const lobby = !isBlocked && !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
   const { select, details } = useLobbyDetails(rooms);
+  const signedInAddress = auth?.user?.address || auth?.user?.wallet_address;
+  const sameOwner = signedInAddress === profile.walletAddress ||
+    (signedInAddress?.startsWith('0x') && signedInAddress.toLowerCase() === profile.walletAddress?.toLowerCase());
   const avatarMenu = useProfileImageMenu({
-    owner: profile.walletAddress,
+    owner: sameOwner ? signedInAddress : undefined,
     kind: 'avatar',
     canEdit: ownsImages,
     imageUrl: profile.avatarUrl,

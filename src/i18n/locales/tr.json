@@ -27239,6 +27239,10 @@
     "chain": "Zincir"
   },
   "profileImage": {
+    "reposition": "Yeniden konumlandır",
+    "cropFailed": "Bu resim düzenlenemedi.",
+    "moveHint": "Resmi taşımak için sürükleyin veya ok tuşlarını kullanın. Yakınlaştırmak için kaydırıcıyı kullanın.",
+    "zoom": "Yakınlaştır",
     "view": "Fotoğrafı gör",
     "viewMoment": "Hikayeyi görüntüle"
   },

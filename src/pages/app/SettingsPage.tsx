@@ -5,7 +5,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { useState, useRef, useEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
@@ -776,6 +776,17 @@ function ProfileSettings() {
   // (focus, staleTime expiry) must not re-seed — that would wipe whatever the
   // user is currently typing into the form.
   const seededForAddressRef = useRef<string | null>(null);
+  const avatarOwner = useRef<string>();
+  useLayoutEffect(() => {
+    avatarOwner.current = authUser?.address;
+    if (seededForAddressRef.current !== authUser?.address) {
+      seededForAddressRef.current = null;
+      setAvatarFile(undefined);
+      setAvatarPreview(undefined);
+      setRemoveAvatar(false);
+    }
+    return () => { avatarOwner.current = undefined; };
+  }, [authUser?.address]);
   useEffect(() => {
     if (!profileData) return;
     const seedKey = authUser?.address || '';
@@ -924,11 +935,14 @@ function ProfileSettings() {
         const latestCustoms = latest.customs as UpdateProfileData['customs'];
         data = { ...data, customs: { ...latestCustoms, ...data.customs } };
       }
+      if (data.avatarImg && (!avatarOwner.current || avatarOwner.current !== authUser?.address ||
+        data.avatarImg !== latestRef.current.avatarFile)) throw new Error(t('settings.failedUpdateProfile'));
       return updateProfile(data);
     },
     onSuccess: async (_result, variables) => {
       
       // Bump CDN cache-bust for this address so future renders force a fresh fetch
+      if (variables.avatarImg && avatarOwner.current !== authUser?.address) return;
       if ((variables.avatarImg || variables.coverImg) && authUser?.address) {
         bumpProfileImageVersion(authUser.address);
       }
