@@ -13,8 +13,9 @@
  * identical: the gateway treats `?apikey=` like the header, and without an
  * Authorization header it runs the read as the same anon role.
  *
- * Anything else is passed through untouched: writes, RPC calls, functions,
- * storage, a signed-in token, or any header that would still need a
+ * Database functions called with `{ get: true }` are reads too and go the same
+ * way. Anything else is passed through untouched: writes, functions, storage,
+ * a signed-in token, or any header that would still need a
  * preflight (Prefer for counts, Range, a non-public schema...).
  */
 
@@ -38,7 +39,7 @@ export function withSimpleAnonReads(next: FetchFn, anonKey: string): FetchFn {
     } catch {
       return next(input, init);
     }
-    if (!url.pathname.startsWith('/rest/v1/') || url.pathname.startsWith('/rest/v1/rpc/')) return next(input, init);
+    if (!url.pathname.startsWith('/rest/v1/')) return next(input, init);
 
     const headers = new Headers(init?.headers);
     if (headers.get('apikey') !== anonKey) return next(input, init);

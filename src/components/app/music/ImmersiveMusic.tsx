@@ -32,6 +32,7 @@ import { searchAudioUploads, searchMusicVideos } from '@/lib/music-search';
 import { profilePath } from '@/lib/profile-path';
 import type { VideoItem } from '@/types/feed.types';
 import { DiscArt, songCover } from './DiscArt';
+import { fitImage } from '@/lib/media-url';
 import { SongHeart } from './SongHeart';
 import './immersive-music.css';
 
@@ -132,7 +133,7 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
       <Tabs tabs={tabs} value={tab} onChange={onTab} />
 
       <div data-music-lead hidden={!onSongs}>
-        {song && <div data-music-glow aria-hidden key={song.id}><img src={songCover(song) || song.channelAvatar} alt="" /></div>}
+        {song && <div data-music-glow aria-hidden key={song.id}><img src={fitImage(songCover(song) || song.channelAvatar, 120)} alt="" /></div>}
         <div data-music-stage>
           <div data-audio-deck-box>
             {song ? (

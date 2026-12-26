@@ -21,9 +21,21 @@ export const PAGES_WITHOUT_HOME = [
   'work', 'affiliate', 'ads', 'arcade',
 ] as const;
 
+/**
+ * Pages outside the app's frame: no menus, no feed around them. They start with
+ * their own code alone; the frame and Home come once the page has settled.
+ */
+export const PAGES_ALONE = [
+  'premium', 'pricing', 'advertise', 'download', 'compare', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder',
+] as const;
+
+export function standsAlone(pathname: string): boolean {
+  return new RegExp(`^/(?:${PAGES_ALONE.join('|')})/?$`).test(pathname);
+}
+
 /** `/app/messages`, `/messages`, `/app/settings/privacy`; never `/wallet`, which is a member's handle. */
 export const PAGES_WITHOUT_HOME_PATTERN =
-  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build|advertise)(?:/|$)`;
+  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build)(?:/|$)|^/(?:${PAGES_ALONE.join('|')})/?$`;
 
 export function opensWithoutHome(pathname: string): boolean {
   return new RegExp(PAGES_WITHOUT_HOME_PATTERN).test(pathname);

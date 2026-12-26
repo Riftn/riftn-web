@@ -4,7 +4,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Opens a Uniswap swap drawer for Base tokens, or DPay for tokens.
  */
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { ShoppingCart, ArrowRightLeft } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
@@ -14,8 +14,14 @@ import {
   DrawerContent,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import { CrossChainDepositDrawer } from '@/components/app/command-centre/CrossChainDepositDrawer';
-import { SwapToTokenDrawer } from '@/components/app/SwapToTokenDrawer';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
+
+// These carry the wallet code (190 KB). Search and Explore only need it once
+// someone presses Buy, so it loads with that press.
+const CrossChainDepositDrawer = lazyWithRetry(() =>
+  import('@/components/app/command-centre/CrossChainDepositDrawer').then((module) => ({ default: module.CrossChainDepositDrawer })));
+const SwapToTokenDrawer = lazyWithRetry(() =>
+  import('@/components/app/SwapToTokenDrawer').then((module) => ({ default: module.SwapToTokenDrawer })));
 
 interface QuickBuyButtonProps {
   symbol: string;
@@ -35,6 +41,8 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
   const [open, setOpen] = useState(false);
   const [crossChainOpen, setCrossChainOpen] = useState(false);
   const [swapTokenOpen, setSwapTokenOpen] = useState(false);
+  // Stays true, so a drawer can slide away before it goes.
+  const [wanted, setWanted] = useState(false);
   const navigate = useNavigate();
 
   const isDHB = symbol.toUpperCase() === 'DHB';
@@ -48,7 +56,13 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
   // Nothing to choose from, nothing to press.
   if (!isDHB && !hasSwapSupport && !hasCrossChain) return null;
 
+  const loadDrawers = () => {
+    if (hasCrossChain) void CrossChainDepositDrawer.preload().catch(() => undefined);
+    if (hasSwapSupport) void SwapToTokenDrawer.preload().catch(() => undefined);
+  };
+
   const buy = () => {
+    if (!isDHB) setWanted(true);
     if (isDHB) navigate('/app/buy');
     else if (hasSwapSupport && hasCrossChain) setOpen(true);
     else if (hasSwapSupport) setSwapTokenOpen(true);
@@ -58,6 +72,7 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
   return (
     <>
       <button
+        onPointerDown={loadDrawers}
         onClick={(e) => { e.stopPropagation(); buy(); }}
         className="text-zinc-400 hover:text-white transition-colors p-1.5"
         title={_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: symbol })}
@@ -113,6 +128,7 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
         </DrawerContent>
       </Drawer>
 
+      {wanted && <Suspense fallback={null}>
       {/* Cross-chain deposit for non-DeHub tokens */}
       <CrossChainDepositDrawer
         open={crossChainOpen}
@@ -131,6 +147,7 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
           targetLogo={tokenLogo}
         />
       )}
+      </Suspense>}
     </>
   );
 }

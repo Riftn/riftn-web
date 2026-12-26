@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
@@ -7,7 +7,8 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
-import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { PAGES_ALONE, PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
 import { POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
 import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
@@ -395,12 +396,20 @@ function postLinkCodePlugin() {
     ['^/(?:docs|guides)(?:/|$)', ['pages/DocsSurface.tsx']],
     ['^/(?:guides|docs/blog)/[^/]+', ['pages/docs/BlogPost.tsx']],
   ];
+  let pages: PageStartFiles | undefined;
   return {
     name: 'post-link-code',
     apply: 'build' as const,
+    // What a page starts with is known once index.html is made, after the
+    // other files were named, so its files are written beside them here.
+    writeBundle(options: { dir?: string }) {
+      if (!pages || !options.dir) return;
+      for (const { fileName, source } of pages.files) writeFileSync(path.join(options.dir, fileName), source);
+      console.log(`[post-link-code] ${pages.names.length} pages start with their own shape, answers and code`);
+    },
     transformIndexHtml: {
       order: 'post' as const,
-      handler(html: string, ctx: { bundle?: Record<string, any> }) {
+      async handler(html: string, ctx: { bundle?: Record<string, any> }) {
         const bundle = ctx.bundle;
         if (!bundle) return html;
         if (!html.includes(MARKER)) {
@@ -477,12 +486,19 @@ function postLinkCodePlugin() {
         if (!feedCode.includes(cards)) {
           throw new Error('HomeFeed entered the initial welcome graph. Keep the cards behind the Home feed loader.');
         }
+        const carried = new Set([...linked, ...layoutCode]);
+        const database = loadEnv('production', __dirname, 'VITE_SUPABASE_');
+        const started = pages = await pageStartFiles(__dirname, (source, alone) => {
+          const page = chunkOf(source);
+          return page ? closure([page], alone ? linked : carried) : null;
+        }, { url: database.VITE_SUPABASE_URL, key: database.VITE_SUPABASE_PUBLISHABLE_KEY });
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__SIDEBAR_CODE__"', () => JSON.stringify(sidebarCode))
           .replace('"__COMPUTER_MENU_CODE__"', () => JSON.stringify(menuCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
+          .replace('"__PAGE_CODE__"', () => JSON.stringify({ h: started.hash, n: started.names, a: PAGES_ALONE }))
           .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
           .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
         console.log(`[post-link-code] layout ${layoutCode.length} files, Home ${homeCode.length} more, feed ${feedCode.length} more`);

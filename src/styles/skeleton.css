@@ -50,10 +50,12 @@ html:is([data-theme="war"], [data-theme="minimal"], [data-theme="light"]) .page-
   /* A page placeholder fades in only once a load has taken a moment (CopyGate SKELETON_APPEAR_MS). */
   [data-skeleton-appear] { animation: skeleton-in .12s ease-out both; animation-delay: var(--appear-delay, 120ms); }
   [data-skeleton-reveal="out"] { animation: skeleton-out .32s ease-out both; }
-  [data-skeleton-reveal="in"] { animation: skeleton-in .32s ease-out both; }
+  [data-skeleton-reveal="in"] { animation: page-in .32s ease-out both; }
 }
 @keyframes skeleton-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+/* Not from 0: a browser leaves what it first draws fully see-through out of its page timing for good. */
+@keyframes page-in { from { opacity: .01; } to { opacity: 1; } }
 
 /* Chat list placeholders (InboxRows): quiet, still blocks. A softer fill than
    other pages and no pulse, so a slow inbox doesn't flicker at you. */

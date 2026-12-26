@@ -29,7 +29,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageBusy, PageIsland } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
 import { ArcadeSubmissionForm } from '@/components/app/arcade/ArcadeSubmissionForm';
@@ -145,7 +145,7 @@ type CardGame = Pick<ArcadeGame, 'slug' | 'title' | 'description' | 'action' | '
   & Partial<Pick<ArcadeGame, 'artTitled' | 'artVideo' | 'brand' | 'manual' | 'onlineHref' | 'slowHref'>>;
 
 /** `now` is one live line under the title, for a place with people in it. */
-function GameCard({ game, href = `/arcade/${game.slug}`, now }: { game: CardGame; href?: string; now?: string }) {
+function GameCard({ game, href = `/arcade/${game.slug}`, now, first }: { game: CardGame; href?: string; now?: string; first?: boolean }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   // Reduced motion gets the clip's poster as a plain image, never the loop.
@@ -179,6 +179,7 @@ function GameCard({ game, href = `/arcade/${game.slug}`, now }: { game: CardGame
               width={1280}
               height={720}
               loading="eager"
+              fetchPriority={first ? 'high' : undefined}
               decoding="async"
               className={`h-full w-full ${game.brand ? 'object-contain' : 'object-cover'} transition-transform duration-500 group-hover:scale-[1.03]`}
             />
@@ -247,6 +248,7 @@ function SquareCard() {
   const hall = now?.halls[0];
   return (
     <GameCard
+      first
       href="/square"
       now={now?.people ? [
         t('square.here', { defaultValue: '{{people}} here', people: formatCount(now.people) }),
@@ -316,6 +318,8 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
 
   return (
     <div className="space-y-3">
+      {/* Which games are listed decides the rows: without the answer a row came in late and pushed the rest down. */}
+      {listings.isPending && <PageBusy />}
       {listings.isError && !listings.data && (
         <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>
       )}

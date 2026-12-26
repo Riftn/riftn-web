@@ -202,7 +202,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
   useQuery({ queryKey: ['trending-tickers', '1w' as TickerPeriod], queryFn: () => getTopTickers(10, '1w'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
   useQuery({ queryKey: ['trending-tickers', '1m' as TickerPeriod], queryFn: () => getTopTickers(10, '1m'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
   useQuery({ queryKey: ['trending-tickers', '1y' as TickerPeriod], queryFn: () => getTopTickers(10, '1y'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
-  const { data: topTickers = [] } = useQuery({
+  const { data: topTickers = [], isPending: tickersPending } = useQuery({
     queryKey: ['trending-tickers', tickerPeriod],
     queryFn: () => getTopTickers(10, tickerPeriod),
     staleTime: 120_000,
@@ -472,6 +472,11 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                       </span>
                     </button>
                   ))}
+                </div>
+              ) : tickersPending ? (
+                // Quiet rows while it loads, as in the topics list beside it.
+                <div className="flex flex-col gap-1" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, i) => <div key={i} className="h-9 rounded-xl bg-zinc-800/30" />)}
                 </div>
               ) : (
                 <EmptyState icon={Search} text={t('sidebar.noTickersYet')} />

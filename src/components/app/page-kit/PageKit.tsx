@@ -517,15 +517,20 @@ function DefaultTabs<T extends string>({
     el.addEventListener('scroll', check, { passive: true });
     return () => { ro.disconnect(); el.removeEventListener('scroll', check); };
   }, [inPill, tabs.length, onScroll]);
+  // Opens in place. A row that slides by itself on opening also ends the
+  // browser's own page timing, as if the reader had scrolled.
+  const placed = useRef(false);
   useEffect(() => {
     const row = scrollRef.current;
+    const opening = !placed.current;
+    placed.current = true;
     if (!followSelection || !inPill || !row || row.scrollWidth <= row.clientWidth + 1) return;
     const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (!tab) return;
     const rowBox = row.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
     const left = (tabBox.left + tabBox.right - rowBox.left - rowBox.right) / 2;
-    row.scrollBy({ left, behavior: reduceMotion ? 'instant' : 'smooth' });
+    row.scrollBy({ left, behavior: opening || reduceMotion ? 'instant' : 'smooth' });
   }, [followSelection, inPill, reduceMotion, value]);
   // A row first laid out while the page is still hidden (boot, fonts) measures
   // as nothing and no resize follows, so keep trying briefly until it lands.

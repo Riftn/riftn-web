@@ -142,6 +142,8 @@ import { MinimizedAIChats } from '@/components/app/MinimizedAIChats';
 import { DmDockMount } from '@/components/app/chat/DmDockMount';
 
 import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
+// Asked for beside this frame when the site opens on one of these pages (App.tsx).
+export { preloadCachedPage } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { immersiveShortsEntry } from '@/lib/immersive-shorts';

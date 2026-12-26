@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Plus from "@/components/ui/cut-icons/add";
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +8,7 @@ import type { CommunityEvent } from '@/hooks/use-events';
 import { EventPlanner } from '@/components/app/events/EventPlanner';
 import { EventCard } from '@/components/app/events/EventCard';
 import { CreateEventDrawer } from '@/components/app/events/CreateEventDrawer';
-import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { NextEventHero } from '@/components/app/events/NextEventHero';
 import { EventTimeline } from '@/components/app/events/EventTimeline';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
@@ -16,6 +16,10 @@ import { useLiveSpacesUnordered, useScheduledSpaces } from '@/contexts/StageCont
 import { buildTimeline, featuredEvent } from '@/lib/event-timeline';
 import { SEOHead } from '@/components/SEOHead';
 import { PageRowsLoading, IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+
+/** Holds the ticket payment and its wallet code, so it comes after the page. */
+const EventDetailDrawer = lazyWithRetry(() =>
+  import('@/components/app/events/EventDetailDrawer').then((module) => ({ default: module.EventDetailDrawer })));
 
 type Filter = 'upcoming' | 'past' | 'my';
 
@@ -42,6 +46,13 @@ export default function EventsPage() {
   const [filter, setFilter] = useState<Filter>('upcoming');
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
+  // Kept once opened, so the drawer can slide away before it goes.
+  const [everOpened, setEverOpened] = useState(false);
+  if (selectedEvent && !everOpened) setEverOpened(true);
+  useEffect(() => {
+    const soon = window.setTimeout(() => void EventDetailDrawer.preload().catch(() => undefined), 2500);
+    return () => window.clearTimeout(soon);
+  }, []);
 
   const onUpcoming = filter === 'upcoming';
   const { data: events = [], isLoading, isError, refetch } = useEvents(null, filter, true, onUpcoming ? REFRESH_MS : false);
@@ -119,11 +130,11 @@ export default function EventsPage() {
       </PageBody>
 
       <CreateEventDrawer open={createOpen} onOpenChange={setCreateOpen} />
-      <EventDetailDrawer
+      {everOpened && <Suspense fallback={null}><EventDetailDrawer
         event={selectedEvent}
         open={!!selectedEvent}
         onOpenChange={(open) => { if (!open) setSelectedEvent(null); }}
-      />
+      /></Suspense>}
     </div>
   );
 }

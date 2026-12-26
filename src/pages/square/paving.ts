@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { ground } from './ground';
 import { haze, type Lights } from './light';
+import { fading } from './fading';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
 import { planted } from './beds';
@@ -112,13 +113,14 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
             sum += c * tints[i] * fall * max(dot(n, to), 0.) * open * 1.5; glint += tints[i] * fall * pow(max(dot(n, normalize(to + v)), 0.), sheen * .6) * much * 1.4;
           }
           float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .62, graze, wet) * mix(.6, 1., open)${seasonal(' * (1. - .94 * white)')};
-          if (mirrored > .5${seasonal(' && white < .97')}) {
+          vec3 dull = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
+          if (mirrored > 0.${seasonal(' && white < .97')}) {
             vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(3.4, .4, pool) - log2(1. + away * .05);
             vec3 back = vec3(0.);
             // Wet stone pulls every light into a long streak that runs towards you.
             for (int i = 0; i < 4; i++) { float k = float(i); back += min(textureLod(seen, at + vec2(0., (k * k * .5 + k * .5) * mix(.03, .006, pool)), max(soft + k * .45, 0.)).rgb, vec3(9.)) * (.4 - .1 * k); }
-            sum = mix(sum, back, clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
-          } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
+            sum = mix(dull, mix(sum, back, clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85)), mirrored);
+          } else sum = dull;
           sum += glint + spoken.rgb * said_.x * sqrt(said_.x) * (.075 + c * 3.3 + wet * .24) * (1. + .5 * sin(rise) * thin_);
         }
         ${seasonal(`// Here and there a crystal throws a lamp straight back at you, another one with every step.
@@ -132,11 +134,13 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
   const mesh = new T.Mesh(geometry, material); mesh.frustumCulled = false; mesh.renderOrder = 4; // after all that stands on it
   const twin = new T.PerspectiveCamera(), size = new T.Vector2(); let turn = 0;
   twin.matrixAutoUpdate = false; twin.layers.set(MIRROR);
+  const mirrored = fading(uniforms.mirrored, target ? 1 : 0);
   return {
     mesh,
     /** Draws the square upside down, the way a puddle sees it. */
-    reflect(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
-      if (!target || !uniforms.mirrored.value) return;
+    reflect(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera, time: number) {
+      // On its way out the last picture stays where it lies.
+      if (!mirrored.step(time) || !target) return;
       renderer.getDrawingBufferSize(size); const w = Math.max(64, Math.round(size.x * mirror)), h = Math.max(64, Math.round(size.y * mirror));
       // The picture from a moment ago still lies in the right place on the ground.
       if (target.width !== w || target.height !== h) target.setSize(w, h); else if (rest && ++turn % 2) return;
@@ -146,7 +150,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
       uniforms.onto.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(twin.projectionMatrix).multiply(twin.matrixWorldInverse);
       const before = renderer.getRenderTarget(); mesh.visible = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(before); mesh.visible = true;
     },
-    shine(yes: boolean) { uniforms.mirrored.value = yes && target ? 1 : 0; },
+    shine: mirrored.set,
     dispose() { target?.dispose(); uniforms.ways.value.dispose(); carpet.dispose(); },
   };
 }

@@ -14,7 +14,7 @@ import React, { Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef,
 import { useLocation, useParams, UNSAFE_LocationContext, UNSAFE_RouteContext } from 'react-router-dom';
 import { BUY_PATHS } from '@/lib/buy-route';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
-import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { lazyWithRetry, type PreloadableLazy } from '@/lib/lazy-with-retry';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CopyGate, SkeletonAppear, placeholderSince } from './CopyGate';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -403,6 +403,12 @@ export function PersistentPageCache({
       )}
     </>
   );
+}
+
+/** The code of the page an address opens on, so it can be part of the app's first drawing. */
+export function preloadCachedPage(pathname: string): Promise<unknown> | undefined {
+  const component = CACHED_PAGES.find(p => matchesPath(p, pathname))?.component as Partial<PreloadableLazy<React.ComponentType>> | undefined;
+  return component?.preload?.();
 }
 
 /** Check if a pathname matches any cached page */

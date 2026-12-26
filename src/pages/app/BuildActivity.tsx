@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { fitImage } from '@/lib/media-url';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
 
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
-    ? <img className="h-8 w-8 rounded-full object-cover" loading="lazy" src={person.avatar} alt="" />
+    ? <img className="h-8 w-8 rounded-full object-cover" loading="lazy" src={fitImage(person.avatar, 32)} alt="" />
     : <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-700 text-xs">{person.name.slice(0, 2)}</span>;
 }
 
