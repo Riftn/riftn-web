@@ -98,7 +98,7 @@ import { socialAccount } from '@/hooks/use-social-avatar';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, deviceWidth, extractAvatarPath } from '@/lib/media-url';
 import { stageLiveSentence, stageReminderSentence, stageNotificationPath } from '@/lib/stage-notifications';
 import { ClearNotificationsControl } from '@/components/app/notifications/ClearNotificationsControl';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
 import { warmNotificationTarget } from '@/lib/notification-prefetch';
 import { SEOHead } from '@/components/SEOHead';
 import { DEHUB_CDN_BASE, getNFTInfo, getFollowRequests, approveFollowRequest, rejectFollowRequest, getInAppPref, type NotificationKey } from '@/lib/api/dehub';
@@ -111,7 +111,7 @@ import { Switch } from '@/components/ui/switch';
 import { BrowserNotificationsSetting } from '@/components/app/settings/BrowserNotificationsSetting';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
 import { SmsNotificationsSetting } from '@/components/app/settings/SmsNotificationsSetting';
-import { FollowersListDrawer } from '@/components/app/profile';
+import { FollowersListDrawer } from '@/components/app/profile/FollowersListDrawerLazy';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
@@ -1665,7 +1665,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
     const username = (actor?.username || n.actorUsername)?.replace('@', '');
     const address = actor?.address || n.actorAddress;
     if (username || address) {
-      seedProfileCache(queryClient, {
+      readyProfile(queryClient, {
         address: address || '',
         username,
         avatarUrl: enrichedAvatars.get(address?.toLowerCase() || '')?.avatarUrl || n.actorAvatar || actor?.avatarImageUrl,

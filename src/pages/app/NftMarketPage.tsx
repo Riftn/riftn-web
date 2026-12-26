@@ -526,8 +526,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     <PageEmpty
       icon="nfts"
       title={t('nftMarket.signInTitle', { defaultValue: 'Sign in to trade' })}
-      body={t('nftMarket.signInBody', { defaultValue: 'Connect your wallet to sell what you hold and track your listings and offers.' })}
-      action={<KitButton onClick={() => auth?.openLoginModal?.()}>{t('nftMarket.signInToTradeCta', { defaultValue: 'Sign in to trade' })}</KitButton>}
+      action={<KitButton onClick={() => auth?.openLoginModal?.()}>{t('accounts.signIn')}</KitButton>}
     />
   );
 

@@ -24,7 +24,8 @@ import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { BADGE_TAP_LINE } from '@/lib/name-badge-layout';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
+import { prefetchProfileOpen } from '@/hooks/use-dehub-profile';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -140,7 +141,7 @@ export function CardHeader({
     // Seed profile cache with data we already have from the feed card
     const cleanUsername = creatorUsername?.replace('@', '');
     if (cleanUsername || creatorId) {
-      seedProfileCache(queryClient, {
+      readyProfile(queryClient, {
         address: creatorId,
         username: cleanUsername,
         displayName: username,
@@ -170,16 +171,14 @@ export function CardHeader({
   // lands, so the click shows the page instead of waiting on a download.
   const warmProfilePage = () => preloadRoute('/app/profile');
   // Desktop mouse: a short rest on the name or avatar also starts the profile's
-  // own reads, so the page opens from cache. Phones and pens are unchanged.
+  // own reads, so the page opens from cache. A finger or pen starts them with its
+  // press: the click itself keeps a slow phone too busy to send anything.
   const warmTimer = useRef<number | undefined>(undefined);
   const warmProfileData = () => {
     const name = creatorUsername?.replace('@', '') || undefined;
     if (!name && !creatorId) return;
     if (viewerAddress && creatorId && creatorId.toLowerCase() === viewerAddress.toLowerCase()) return;
-    // Loaded on demand: the profile reads ride in with the profile page's code.
-    void import('@/hooks/use-dehub-profile')
-      .then((m) => m.prefetchProfileOpen(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined }))
-      .catch(() => {});
+    prefetchProfileOpen(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined, address: creatorId });
   };
   const onWarmEnter = (e: React.PointerEvent) => {
     // A finger "enters" as it lands, so the press below answers for it.
@@ -190,8 +189,8 @@ export function CardHeader({
     warmTimer.current = window.setTimeout(warmProfileData, PROFILE_HOVER_WARM_MS);
   };
   const onWarmDown = (e: React.PointerEvent) => {
-    whenPressed(e.pointerType, warmProfilePage);
-    if (e.pointerType === 'mouse' && isDesktopPointer()) { window.clearTimeout(warmTimer.current); warmProfileData(); }
+    window.clearTimeout(warmTimer.current);
+    whenPressed(e.pointerType, () => { warmProfilePage(); warmProfileData(); });
   };
   const onWarmLeave = () => window.clearTimeout(warmTimer.current);
   useEffect(() => () => window.clearTimeout(warmTimer.current), []);

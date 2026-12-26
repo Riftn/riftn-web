@@ -110,7 +110,10 @@ import { StitchAttribution } from './StitchAttribution';
 import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { toast } from 'sonner';
 import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
-import { CommentsSection } from './CommentsSection';
+import { isDesktopPointer } from '@/lib/desktop-pointer';
+import { CommentsLoading } from './CommentsLoading';
+import { lazySheet } from '@/lib/lazy-sheet';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
@@ -159,7 +162,6 @@ import { isAnyOverlayOpen, useAnyOverlayOpen, useBackCloses } from '@/lib/overla
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
 import { usePostLinkCopyCount, useLinkCopyFloor, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
-import { ShareToDmModal } from '@/components/app/modals/ShareToDmModal';
 import {
   DOUBLE_TAP_LIKE_EVENT,
   OPEN_REACTIONS_EVENT,
@@ -496,6 +498,17 @@ const PEEK_START_PX = 8;
  * hidden state are all either is allowed to add.
  */
 // Same lazy chunk the feed card uses: fetched on the tap that opens it.
+// The comments and the send-to-a-chat sheet are half of the Shorts code, and
+// the first video waited for both. They follow once it is up.
+const CommentsSection = lazyWithRetry(() => import('./CommentsSection').then((m) => ({ default: m.CommentsSection })));
+const ShareToDmModal = lazySheet(() => import('@/components/app/modals/ShareToDmModal').then((m) => ({ default: m.ShareToDmModal })));
+const COMMENTS_AFTER_MS = 1200;
+/** On phones the same wheel turns while the sheet slides in. */
+const CommentsArriving = () => (
+  <div className="flex h-full items-start justify-center pt-8">
+    <Loader2 className="w-5 h-5 animate-spin text-white/40" />
+  </div>
+);
 const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );
@@ -627,6 +640,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   // The Share button's own panel; the options drawer is the ⋯ menu.
   const [sharePanelOpen, setSharePanelOpen] = useState(false);
   const menuOpen = shareSheetOpen || !!filtersOpen || sharePanelOpen;
+  useEffect(() => {
+    const later = setTimeout(() => { void CommentsSection.preload().catch(() => {}); }, isDesktopPointer() ? 0 : COMMENTS_AFTER_MS);
+    return () => clearTimeout(later);
+  }, []);
+  useEffect(() => { if (menuOpen) void ShareToDmModal.preload().catch(() => {}); }, [menuOpen]);
   const closeOptions = () => {
     if (filtersOpen) onClose();
     setShareSheetOpen(false);
@@ -3232,14 +3250,16 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       className="flex-1 min-h-0 px-1 [&>div]:h-full [&>div]:min-h-0 [&>div]:max-h-none [&>div]:mt-0 [&>div]:p-0"
                       style={{ overscrollBehavior: 'contain' }}
                     >
-                      <CommentsSection
-                        key={currentShort.id}
-                        tokenId={currentShort.id}
-                        onClose={() => setShowComments(false)}
-                        initialTab={commentsInitialTab}
-                        placeholder={t('comments.shortsPlaceholder', 'Say something...')}
-                        embedded
-                      />
+                      <Suspense fallback={<CommentsLoading />}>
+                        <CommentsSection
+                          key={currentShort.id}
+                          tokenId={currentShort.id}
+                          onClose={() => setShowComments(false)}
+                          initialTab={commentsInitialTab}
+                          placeholder={t('comments.shortsPlaceholder', 'Say something...')}
+                          embedded
+                        />
+                      </Suspense>
                     </div>
                   </motion.div>
                 )}
@@ -3353,17 +3373,17 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   style={{ touchAction: 'pan-y', overscrollBehavior: 'contain' }}
                 >
                   {commentsLanded ? (
-                    <CommentsSection
-                      key={currentShort.id}
-                      tokenId={currentShort.id}
-                      onClose={() => setShowComments(false)}
-                      initialTab={commentsInitialTab}
+                    <Suspense fallback={<CommentsArriving />}>
+                      <CommentsSection
+                        key={currentShort.id}
+                        tokenId={currentShort.id}
+                        onClose={() => setShowComments(false)}
+                        initialTab={commentsInitialTab}
                         placeholder={t('comments.shortsPlaceholder', 'Say something...')}
-                    />
+                      />
+                    </Suspense>
                   ) : (
-                    <div className="flex h-full items-start justify-center pt-8">
-                      <Loader2 className="w-5 h-5 animate-spin text-white/40" />
-                    </div>
+                    <CommentsArriving />
                   )}
                 </div>
               </motion.div>
@@ -3393,9 +3413,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                         aria-label={_copy("copy.3530ee6dc03c", { defaultValue: "Close comments" })}><X /></button>
                     </header>
                     <div className="min-h-0 flex-1 [&>div]:h-full [&>div]:max-h-none">
-                      <CommentsSection key={currentShort.id} tokenId={currentShort.id}
-                        onClose={() => setShowComments(false)} initialTab={commentsInitialTab}
-                        placeholder={t('comments.shortsPlaceholder', 'Say something...')} embedded />
+                      <Suspense fallback={<CommentsLoading />}>
+                        <CommentsSection key={currentShort.id} tokenId={currentShort.id}
+                          onClose={() => setShowComments(false)} initialTab={commentsInitialTab}
+                          placeholder={t('comments.shortsPlaceholder', 'Say something...')} embedded />
+                      </Suspense>
                     </div>
                   </motion.section>
                 )}
@@ -3482,14 +3504,16 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     its target and every optimistic row from one short carried
                     into the next — and a reply could post there under the
                     previous short's parent. */}
-                <CommentsSection
-                  key={currentShort.id}
-                  tokenId={currentShort.id}
-                  onClose={() => {}}
-                  initialTab={commentsInitialTab}
-                        placeholder={t('comments.shortsPlaceholder', 'Say something...')}
-              embedded
-                />
+                <Suspense fallback={<CommentsLoading />}>
+                  <CommentsSection
+                    key={currentShort.id}
+                    tokenId={currentShort.id}
+                    onClose={() => {}}
+                    initialTab={commentsInitialTab}
+                    placeholder={t('comments.shortsPlaceholder', 'Say something...')}
+                    embedded
+                  />
+                </Suspense>
               </div>
             </div>
           </div>

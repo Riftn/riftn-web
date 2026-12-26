@@ -7,7 +7,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * paginated in pages of 30 rather than rendering an unbounded membership.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rosterCopy, rosterFilters } from '@/lib/community-rights-reason';
 import { useMemberRoster } from '@/lib/use-member-roster';
@@ -38,6 +38,7 @@ import {
   useUnbanMember,
 } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { useMemberNameSearch } from '@/hooks/use-member-name-search';
 import { BadgedName } from '@/components/app/BadgedName';
 import { MemberActionsDialog } from './MemberActionsDialog';
 import { AdminRightsDialog } from './AdminRightsDialog';
@@ -294,12 +295,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const [membersOpen, setMembersOpen] = useState(true);
   const [bannedOpen, setBannedOpen] = useState(false);
 
-  // Rows resolve their own profile; they hand the searchable text back up here
-  // so the filter can match a name the parent never fetched itself.
-  const [profileIndex, setProfileIndex] = useState<Record<string, string>>({});
-  const indexProfile = useCallback((address: string, text: string) => {
-    setProfileIndex(prev => (prev[address] === text ? prev : { ...prev, [address]: text }));
-  }, []);
+  const { index: indexProfile, matches, searching } = useMemberNameSearch(search);
 
   const [selected, setSelected] = useState<CommunityMember | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -323,13 +319,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
 
   const query = search.trim().toLowerCase();
   const narrowed = !!query || filter !== 'all';
-  const filtered = useMemo(() => {
-    if (!query) return roster;
-    return roster.filter(member => {
-      const address = member.wallet_address.toLowerCase();
-      return address.includes(query) || (profileIndex[member.wallet_address] ?? '').includes(query);
-    });
-  }, [roster, query, profileIndex]);
+  const filtered = useMemo(() => roster.filter(member => matches(member.wallet_address)), [roster, matches]);
 
   const shown = filtered.slice(0, visible);
 
@@ -386,7 +376,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                 </button>
               ))}
             </div>
-            {isLoading ? (
+            {isLoading || (searching && shown.length === 0) ? (
               <div className="space-y-1.5 p-1">
                 {[0, 1, 2].map(row => (
                   <div key={row} className="flex items-center gap-3 p-2.5">

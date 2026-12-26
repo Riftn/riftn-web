@@ -15,6 +15,7 @@ import { useLocation, useParams, UNSAFE_LocationContext, UNSAFE_RouteContext } f
 import { BUY_PATHS } from '@/lib/buy-route';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { lazyWithRetry, type PreloadableLazy } from '@/lib/lazy-with-retry';
+import { openingPage } from '@/lib/opening-page';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CopyGate, SkeletonAppear, placeholderSince } from './CopyGate';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -337,6 +338,14 @@ export function PersistentPageCache({
 }) {
   const location = useLocation();
   const pathname = location.pathname;
+
+  // Not for the page the app itself opens on.
+  const shownPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    openingPage();
+  }, [pathname]);
 
   // Track which pages have been visited (mount on first visit, keep forever)
   const [mountedPages, setMountedPages] = useState<Set<string>>(() => new Set());

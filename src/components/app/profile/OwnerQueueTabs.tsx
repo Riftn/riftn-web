@@ -21,16 +21,15 @@ import MicIcon from '@/components/ui/cut-icons/mic';
 import { AppState } from '@/components/app/AppState';
 import { EditPostModal } from '@/components/app/modals/EditPostModal';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAccountDraftKey } from '@/hooks/use-draft-state';
+import { useMyDrafts, useMyScheduledPosts } from '@/hooks/use-owner-queue';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { getNFTInfo } from '@/lib/api/dehub';
 import { deletePost } from '@/lib/api/dehub/content';
-import { getMyScheduledPosts, moveScheduledPost, type ScheduledPost } from '@/lib/api/dehub/scheduled';
+import { moveScheduledPost, type ScheduledPost } from '@/lib/api/dehub/scheduled';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { ScheduleSheet } from '@/features/post/components/ScheduleSheet';
 import type { Draft } from '@/features/post/components/DraftsSheet';
-import { DRAFTS_STORAGE_KEY, loadDraftsFromDb, loadDraftsLocal } from '@/features/post/lib/saved-drafts';
 import { requestOpenDraft } from '@/features/post/lib/open-draft';
 
 /** True only when the profile on screen is the signed-in account. */
@@ -66,40 +65,6 @@ function draftTitle(draft: Draft): string {
   const fromTitle = draft.articleTitle || draft.payload?.titleText || '';
   if (fromTitle.trim()) return fromTitle.trim();
   return draft.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/** Your saved drafts, for the Drafts tab and its count. Off for anyone else. */
-export function useMyDrafts(enabled: boolean) {
-  const { walletAddress } = useAuth();
-  const owner = enabled ? walletAddress?.toLowerCase() || null : null;
-  const draftsKey = useAccountDraftKey(DRAFTS_STORAGE_KEY);
-
-  return useQuery({
-    queryKey: ['my-post-drafts', owner, draftsKey],
-    enabled: !!owner,
-    staleTime: 0,
-    queryFn: async () => {
-      const local = loadDraftsLocal(draftsKey);
-      const remote = owner ? await loadDraftsFromDb(owner) : [];
-      // Same fold as the composer: the server's drafts plus anything only
-      // this browser has (saved signed out or offline), newest first.
-      const seen = new Set(remote.map((d) => d.id));
-      return [...remote, ...local.filter((d) => !seen.has(d.id))]
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 10);
-    },
-  });
-}
-
-/** Your posts still waiting to go out; the same query as the Planned page. */
-export function useMyScheduledPosts(enabled: boolean) {
-  const { walletAddress } = useAuth();
-  return useQuery({
-    queryKey: ['planned-posts', walletAddress],
-    queryFn: getMyScheduledPosts,
-    enabled: enabled && !!walletAddress,
-    staleTime: 15_000,
-  });
 }
 
 export function DraftsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: string; isOwnProfile: boolean }) {

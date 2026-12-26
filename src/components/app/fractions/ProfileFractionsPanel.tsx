@@ -31,7 +31,7 @@ import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { TradingCard, personName } from '@/components/app/cards-game/TradingCard';
 import { CardTradeDrawer } from '@/components/app/cards-game/CardTradeDrawer';
 import { CardTradesList } from '@/components/app/cards-game/CardTradesList';
-import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/cards';
+import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/card-data';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { CardActionsDrawer } from './CardActionsDrawer';

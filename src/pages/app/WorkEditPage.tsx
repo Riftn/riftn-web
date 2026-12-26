@@ -1,12 +1,12 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import { KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { useWorkJob, useUpdateJob, isJobEditable, isBudgetEditable } from '@/features/work/hooks/use-work';
 import type { WorkJob, WorkCurrency, WorkJobType, WorkPlatform } from '@/features/work/types';
@@ -14,7 +14,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { bountyPath, bountyUrl } from '@/features/work/seo';
 import { statusLabelKey } from '@/features/work/components/TxLink';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 const PLATFORMS: WorkPlatform[] = ['x', 'youtube', 'instagram', 'tiktok', 'facebook', 'reddit', 'other'];
 
@@ -22,12 +21,6 @@ const UNIT_KEYS: Record<WorkJobType, string> = {
   shill: 'work.unitComment',
   clipping: 'work.unitViews',
   contract: 'work.unitJob',
-};
-
-const TYPE_KEYS: Record<WorkJobType, string> = {
-  shill: 'work.typeShill',
-  clipping: 'work.typeClipping',
-  contract: 'work.typeContract',
 };
 
 /** Why the money fields are frozen, in the order the poster would hit them. */
@@ -76,36 +69,31 @@ export default function WorkEditPage() {
     setSeededId(job.id);
   }, [job, seededId, setDeadline, setDescription, setMaxUnits, setPricePerUnit, setTargetUrl, setTitle]);
 
+  const frame = (children: ReactNode) => (
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
+      <PageIsland back backFallback="/work" icon="bounties" title={t('work.editTitle')} />
+      <PageBody measure>{children}</PageBody>
+    </div>
+  );
   if (isLoading || authLoading) {
-    return <div className="max-w-2xl mx-auto px-4 py-10 text-white/60">{t('work.loading')}</div>;
+    return <PageBusy />;
   }
-  if (!job) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-white/60">
-        <ThemedIcon icon="bounties" alt="" className="w-16 h-16 object-contain mx-auto mb-3 opacity-75" />
-        {t('work.bountyNotFound')}
-      </div>
-    );
-  }
+  if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);
 
   const isPoster = !!walletAddress && walletAddress.toLowerCase() === job.poster_address.toLowerCase();
   if (!isPoster || !isJobEditable(job)) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <p className="text-white/60 mb-4">
-          {!walletAddress
-            ? t('work.signInToEdit')
-            : !isPoster
-              ? t('work.onlyPosterCanEdit')
-              : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
-        </p>
-        <div className="flex gap-2">
-          {!walletAddress && (
-            <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
-          )}
-          <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>
-        </div>
-      </div>
+    return frame(
+      <PageEmpty
+        icon="bounties"
+        title={!walletAddress
+          ? t('work.signInToEdit')
+          : !isPoster
+            ? t('work.onlyPosterCanEdit')
+            : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
+        action={!walletAddress
+          ? <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
+          : <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
+      />,
     );
   }
 
@@ -152,8 +140,6 @@ export default function WorkEditPage() {
       <PageIsland back icon="bounties" onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
       <PageBody measure>
       <PageSection as="div">
-        <p className="mb-4 text-sm text-white/60">{t('work.typeLockedNote', { type: t(TYPE_KEYS[job.job_type]) })}</p>
-
         <div className="space-y-4">
           <Field label={t('work.fieldTitle')}>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('work.titlePlaceholder')} className={inputCls} />
@@ -237,7 +223,7 @@ export default function WorkEditPage() {
 
 const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
       <div className="text-xs text-white/60 mb-1.5">{label}</div>

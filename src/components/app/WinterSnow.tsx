@@ -73,7 +73,6 @@ function WinterScene({ pathname }: { pathname: string }) {
   const blowRef = useRef<
     Array<{ x: number; y: number; vx: number; vy: number; r: number; o: number }>
   >([]);
-  const rafRef = useRef<number | null>(null);
   const isFirstNav = useRef(true);
   // On navigation: blow the built-up ground drift away in style. Falling flakes keep falling.
   useEffect(() => {
@@ -199,14 +198,25 @@ function WinterScene({ pathname }: { pathname: string }) {
 
     let lastNow = 0;
     let elapsed = 0;
+    // A screen offers 60 or 120 frames a second and the snow takes 30. Asking
+    // for the ones in between makes the page go through all its work for each,
+    // so the snow sleeps through them.
+    let rest = 0;
+    let frame = 0;
+    const nextFrame = () => {
+      rest = window.setTimeout(() => { frame = requestAnimationFrame(tick); }, 20);
+    };
+    const halt = () => {
+      window.clearTimeout(rest);
+      cancelAnimationFrame(frame);
+    };
     const tick = (now: number) => {
-      rafRef.current = null;
       if (document.hidden) return;
       const still = isFeedScrolling() || reduced.matches || isBackgroundPaused();
       // Ambient snow needs only 30 paints per second. Measure elapsed time
       // separately so 60, 90 and 120 Hz screens have the same weather.
       if (!still && lastNow && now - lastNow < 1000 / 30 - 1) {
-        rafRef.current = requestAnimationFrame(tick);
+        frame = requestAnimationFrame(tick);
         return;
       }
       const dt = !lastNow || still ? 0 : Math.min(100, Math.max(0, now - lastNow));
@@ -360,7 +370,7 @@ function WinterScene({ pathname }: { pathname: string }) {
       ctx.fillStyle = 'rgba(159,207,240,.24)';
       ctx.fill();
 
-      if (!still) rafRef.current = requestAnimationFrame(tick);
+      if (!still) nextFrame();
     };
 
     // Also repaint once on resize or a live change to Reduce Motion.
@@ -368,14 +378,13 @@ function WinterScene({ pathname }: { pathname: string }) {
     // loaded and gone idle, so the snow never competes with the first content.
     let started = false;
     const sync = () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      halt();
       lastNow = 0;
-      rafRef.current = document.hidden || isFeedScrolling() ? null : requestAnimationFrame(started ? tick : paintOnce);
+      if (!document.hidden && !isFeedScrolling()) frame = requestAnimationFrame(started ? tick : paintOnce);
     };
     const paintOnce = (now: number) => {
       tick(now);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+      halt();
     };
     let idleHandle = 0;
     const begin = () => {
@@ -418,8 +427,7 @@ function WinterScene({ pathname }: { pathname: string }) {
       window.removeEventListener('touchcancel', onPointerLeave);
       window.removeEventListener('pointercancel', onPointerLeave);
       window.removeEventListener('blur', onPointerLeave);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+      halt();
     };
   }, []);
 

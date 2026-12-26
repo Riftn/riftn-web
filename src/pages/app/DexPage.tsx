@@ -400,7 +400,7 @@ function DexPageMarket() {
   }
   const refresh = () => { primeDiscovery(); void loadPositions(); if (!busy) setBalanceRevision((n) => n + 1); };
   const submitLabel = busy ? (isSmartWalletSession() && smartStageText[stage] || stageText[stage])
-    : !walletAddress ? t('dex.connectWallet')
+    : !walletAddress ? t('accounts.signIn')
     : pending ? t(pending.txHash ? 'dex.resume' : 'dex.resumeMint')
     : review && walletLocked ? t('dex.unlockWallet')
     : review ? t(side === 'buy' ? 'dex.confirmBuy' : 'dex.confirmSell')

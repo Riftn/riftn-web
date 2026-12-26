@@ -64,6 +64,8 @@ html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(
 .careers-post-words { min-width: 0; }
 .careers-post-words h2 { font-size: 20px; font-weight: 700; line-height: 1.2; }
 .careers-post-words p { margin-top: 4px; font-size: 14px; line-height: 1.4; opacity: 0.85; }
+/* Over a picture backdrop the title sits on glass, as tall as the picture beside it on phones. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .careers-post-words { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 12px; border-radius: 12px; }
 .careers-post-apply, .careers-post-more { grid-column: 1 / -1; }
 .careers-post-more { display: grid; gap: 12px; min-width: 0; }
 @media (min-width: 1024px) {
@@ -75,5 +77,6 @@ html[data-theme]:not(#_):not(#_):not(#_) .careers-logo-letter { background: rgb(
   .careers-post-apply { justify-self: start; }
 }
 html[data-theme='minimal'] :is(.careers-post-picture, .careers-card) { border-radius: 0; }
+html[data-theme='war'] .careers-post-words { border-radius: 0; }
 /* The one button on the page is a solid key on dark System too, as it is on the large pictures. */
 html[data-theme='system']:not([data-system-tone='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .careers-post-apply { padding-inline: 18px; background: #fff !important; color: #111114 !important; }

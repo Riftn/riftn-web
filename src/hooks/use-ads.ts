@@ -86,7 +86,7 @@ export function useEnsureAdAccount() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (fields?: { company_name?: string; website?: string }) => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       // Insert-ignore first: merge-duplicates upsert would try to UPDATE
       // wallet_address, which clients hold no column grant for.
       const { error: insErr } = await withWalletHeader(
@@ -168,7 +168,7 @@ export function useCreateCampaign() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (draft: CampaignDraft): Promise<AdCampaign> => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         adsDb
           .from('ad_campaigns')
@@ -325,7 +325,7 @@ export function useCreateCreative() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (draft: CreativeDraft): Promise<AdCreative> => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         adsDb
           .from('ad_creatives')
@@ -536,7 +536,7 @@ export function useTopUpCredit() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (txHash: string) => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await supabase.functions.invoke('ads-topup', {
         body: { txHash },
         headers: { 'x-wallet-address': wallet },

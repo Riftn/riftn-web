@@ -97,7 +97,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
           <DrawerTitle className="text-base font-medium text-white text-center flex items-center justify-center gap-2">
             <PostLikeIcon aria-hidden="true" className="w-4 h-4" />
             {t('postInfo.likes')}
-            <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>
+            {totalCount > 0 && <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>}
           </DrawerTitle>
         </DrawerHeader>
 

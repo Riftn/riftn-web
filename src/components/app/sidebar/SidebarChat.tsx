@@ -43,7 +43,7 @@ import { dblClickReact } from '@/lib/dblclick-reply';
 import { supabase } from '@/integrations/supabase/client';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useQueryClient } from '@tanstack/react-query';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
 import { preloadRoute } from '@/lib/route-preload';
 import { expandChat, forgetChatOrigin } from '@/lib/chat-expand';
 import { AppState } from '@/components/app/AppState';
@@ -687,7 +687,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               const goToProfile = handle ? () => {
                 // Seed what the row already shows, so the profile opens with
                 // this person's photo and name instead of a blank placeholder.
-                seedProfileCache(queryClient, { address: msg.sender_address || undefined, username: handle, displayName: name, avatarUrl }, walletAddress || undefined);
+                readyProfile(queryClient, { address: msg.sender_address || undefined, username: handle, displayName: name, avatarUrl }, walletAddress || undefined);
                 navigate(profilePath(handle));
               } : undefined;
               return (

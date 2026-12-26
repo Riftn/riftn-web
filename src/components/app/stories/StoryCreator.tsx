@@ -25,7 +25,7 @@ import type { AttachedSound } from '@/features/post/hooks/usePostSound';
 import { bindSoundWindow, soundWindow } from '@/lib/sound-window';
 import { searchUsersForDM } from '@/lib/api/dehub/dm';
 import type { DeHubUser } from '@/lib/api/dehub';
-import { getCloseFriends, getStoryShelf, setCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime, type StorySong } from '@/lib/api/dehub/stories';
+import { getStoryShelf, STORY_LIFETIMES, type StoryAudience, type StoryLifetime, type StorySong } from '@/lib/api/dehub/stories';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +33,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import type { StoryRemixSource } from '@/store/storiesStore';
 import { backdropCss, composeOverlay, composePhoto, grabFrame, mentionBoxes, OUT_H, OUT_W, PHOTO_BACKDROPS, PHOTO_LOOKS, TEXT_COLORS, type PhotoBackdrop, type PhotoLook, type TextLayer } from './story-compose';
 import { CAPTION_FONTS, captionFonts, captionFontStyle, type CaptionFont } from "./caption-fonts";
+import { useCloseFriends } from './useCloseFriends';
 import { shareMoment } from './story-upload';
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from './post-moment';
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from './SharedMomentCard';
@@ -45,15 +46,6 @@ import { personName, personHandle } from '@/lib/person-name';
 
 const MAX_VIDEO_S = 60;
 const AUDIENCE_KEY = 'riftn.stories.audience';
-/** The saved Close friends list (people picked once, reused for "Only selected people"). */
-const CLOSE_FRIENDS_KEY = 'riftn.stories.closeFriends';
-function readCloseFriends(): DeHubUser[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(CLOSE_FRIENDS_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((u: DeHubUser) => u && typeof u.address === 'string').slice(0, 50) : [];
-  } catch { return []; }
-}
-
 /** `blob` is missing only for a video shared from a post: the server cuts it from the post's file. */
 type Media = { kind: 'photo' | 'video'; url: string; blob?: Blob; duration?: number; postTokenId?: number; details?: PostMomentDetails };
 type Tool = null | 'text' | 'draw' | 'mention' | 'trim' | 'timer' | 'lifetime' | 'audience' | 'sticker' | 'effects' | 'maker';
@@ -444,34 +436,11 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
     except: t('stories.hideFromPeople', { defaultValue: 'Hide from selected people' }),
     close_friends: t('stories.closeFriends', { defaultValue: 'Close friends' }),
   };
-  // Your Close Friends list, kept on your account. Loaded when the privacy
-  // panel opens; a list saved only in this browser before is moved up once.
-  const [closeFriends, setCloseFriendsList] = useState<DeHubUser[] | null>(null);
-  const closeFriendsSave = useRef<number | null>(null);
   const isCloseFriends = audience === 'close_friends';
-  useEffect(() => {
-    if (!customAudience || closeFriends !== null || (!page && tool !== 'audience' && !isCloseFriends)) return;
-    let alive = true;
-    getCloseFriends().then(async ({ friends }) => {
-      let list: DeHubUser[] = friends.map(f => ({ address: f.address, username: f.username ?? undefined, displayName: f.displayName ?? undefined } as DeHubUser));
-      const local = readCloseFriends();
-      if (!list.length && local.length) {
-        const saved = await setCloseFriends(local.map(u => u.address!)).catch(() => null);
-        list = saved ? saved.friends.map(f => ({ address: f.address, username: f.username ?? undefined, displayName: f.displayName ?? undefined } as DeHubUser)) : local;
-      }
-      if (alive) setCloseFriendsList(list);
-    }).catch(() => { if (alive) setCloseFriendsList([]); });
-    return () => { alive = false; };
-  }, [customAudience, closeFriends, tool, isCloseFriends, page]);
-  const changeCloseFriends = (next: DeHubUser[]) => {
-    setCloseFriendsList(next);
-    if (closeFriendsSave.current) window.clearTimeout(closeFriendsSave.current);
-    closeFriendsSave.current = window.setTimeout(() => {
-      setCloseFriends(next.map(u => u.address!).filter(Boolean)).catch(() => {
-        toast.error(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
-      });
-    }, 500);
-  };
+  const { closeFriends, changeCloseFriends, confirmCloseFriends } = useCloseFriends(
+    customAudience && (page || tool === 'audience' || isCloseFriends),
+    () => toast.error(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' })),
+  );
   const audienceBlocked = (restrictPeople && !audiencePeople.length) || (isCloseFriends && !closeFriends?.length);
   const [lifetime, setLifetime] = useState<StoryLifetime>(24);
   const lifetimeLabel = t('stories.lifetime', { defaultValue: 'Story duration' });
@@ -664,10 +633,12 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
         const img = imgRef.current!;
         if (!img.complete) await new Promise(r => { img.onload = r; });
         const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined, !!edit);
-        shareMoment({ kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
+        const verifyCloseFriends = isCloseFriends ? await confirmCloseFriends() : undefined;
+        shareMoment({ verifyCloseFriends, kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
       } else {
         const overlay = await composeOverlay(drawRef.current, drew, visible, filterPaint ? { paint: filterPaint } : undefined);
         shareMoment({
+          verifyCloseFriends: isCloseFriends ? await confirmCloseFriends() : undefined,
           kind: 'video',
           file: media.blob ?? null,
           overlay,
@@ -681,7 +652,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
       toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your story ready. Try again." }));
       setBusy(false);
     }
-  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
+  }, [busy, isCloseFriends, confirmCloseFriends, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
 
   const isVideo = media.kind === 'video';
   const duration = media.duration || MAX_VIDEO_S;
@@ -886,7 +857,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
                 ))}
               </div>
               {tool !== 'mention' && people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (
-                <button type="button" key={user.address} className="block py-2" disabled={(closeFriends?.length ?? 0) >= 500}
+                <button type="button" key={user.address} className="block py-2" disabled={closeFriends === null || closeFriends.length >= 500}
                   onClick={() => { changeCloseFriends([...(closeFriends ?? []), user]); setQuery(''); setPeople([]); }}>
                   {user.displayName} @{user.username}
                 </button>

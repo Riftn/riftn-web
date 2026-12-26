@@ -90,9 +90,6 @@ export async function getDPayPrice(): Promise<DPayPrice> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/price`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -140,9 +137,6 @@ export async function getDPayPriceByChain(chainId: number): Promise<DPayPrice> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/price/${chainId}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -175,9 +169,6 @@ export async function getAvailableTokens(): Promise<DPayToken[]> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/tokens`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -251,7 +242,7 @@ export async function getTokenAvailableSupply(tokenSymbol: string, chainId?: num
   try {
     const response = await fetch(
       `${DEHUB_API_BASE}/api/dpay/available/tokens?token=${encodeURIComponent(tokenSymbol)}`,
-      { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+      { method: 'GET' }
     );
 
     if (!response.ok) {
@@ -350,7 +341,6 @@ export async function getGatewayGasByChain(): Promise<Record<string, number>> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/gas`, {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
     });
     if (!response.ok) return {};
     const data = await response.json();
@@ -404,9 +394,6 @@ export async function getAvailableGasTokens(): Promise<DPayToken[]> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/gas`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -446,7 +433,6 @@ export async function getDPaySessionStatus(sessionId: string): Promise<DPaySessi
   const response = await fetch(`${DEHUB_API_BASE}/api/dpay/tnxs?sid=${encodeURIComponent(sessionId)}`, {
     method: 'GET',
     headers: {
-      'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
   });
@@ -498,7 +484,6 @@ export async function getDPayTransactions(): Promise<DPayTransaction[]> {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/tnxs?limit=100`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     });
@@ -551,7 +536,6 @@ export async function getAllDPayTransactions(params: { page?: number; limit?: nu
 
     const response = await fetch(url.toString(), {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
     });
 
     if (!response.ok) {
@@ -617,9 +601,6 @@ export async function getDPayTotal(): Promise<{ totalVolume: number; totalTransa
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/total`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {

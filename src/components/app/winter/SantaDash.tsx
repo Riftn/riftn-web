@@ -175,7 +175,7 @@ export default function SantaDash() {
                   </ol>
                 </div>
               )}
-              {finished && !native && !auth.isAuthenticated && <small>{t('copy.5869edb58b51')}</small>}
+              {finished && !native && !auth.isAuthenticated && <small>{t('games.santa.signInForBoard', { defaultValue: 'Sign in to join the leaderboard' })}</small>}
             </div>
           </section>
         )}

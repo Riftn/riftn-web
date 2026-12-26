@@ -36,10 +36,12 @@ function stillTheSamePill(pills: HTMLElement[], oldPills: HTMLElement[] | null, 
 
 function visiblePill(pills: HTMLElement[] = allPills()): HTMLElement | null {
   for (const el of pills) {
+    // Ask the styles first: a hidden pill is never measured. While a page
+    // loads there is often no pill at all, and measuring on each of those
+    // frames laid the half-built page out every time.
+    if (!shown(el)) continue;
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0 && r.bottom > 0 && el.checkVisibility?.({ visibilityProperty: true }) !== false) {
-      return el;
-    }
+    if (r.width > 0 && r.height > 0 && r.bottom > 0) return el;
   }
   return null;
 }

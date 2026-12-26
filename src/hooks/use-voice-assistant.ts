@@ -9,7 +9,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeAi, isPaymentRequired } from '@/lib/ai-invoke';
-import { payForVoiceSession, VOICE_EXCHANGE_DHB, VOICE_SESSION_EXCHANGES } from '@/lib/ai-payment';
+import { VOICE_EXCHANGE_DHB, VOICE_SESSION_EXCHANGES } from '@/lib/voice-price';
 import { toast } from 'sonner';
 import i18n from 'i18next';
 import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFilename } from '@/lib/voice-recording';
@@ -488,6 +488,7 @@ export function useVoiceAssistant(options: UseVoiceAssistantOptions): UseVoiceAs
 
     try {
       toast.loading(i18n.t('tokenPayments.paying', { amount: sessionDhb.toLocaleString() }), { id: 'voice-session' });
+      const { payForVoiceSession } = await import('@/lib/ai-payment');
       sessionTxRef.current = await payForVoiceSession();
       setExchangesLeft(VOICE_SESSION_EXCHANGES);
       toast.success(

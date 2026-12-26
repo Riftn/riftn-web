@@ -13,11 +13,13 @@ import { lazy, memo, Suspense, useEffect, useRef } from 'react';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation } from 'react-i18next';
 import Eye from '@/components/ui/cut-icons/visibility';
-import { LiveStreamCard } from './LiveStreamCard';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle } from '@/lib/live-overlay/vertical-crop';
 import type { LiveStream } from '@/types/feed.types';
 
+/** The room is a quarter of the Shorts code: it comes with the first live in the swipe. */
+const LiveStreamCard = lazyWithRetry(() => import('./LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })));
 const LivePostChat = lazy(() => import('./LivePostChat').then((m) => ({ default: m.LivePostChat })));
 
 interface Props {
@@ -61,26 +63,10 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
   const { data: overlay } = useStreamOverlay(stream.streamId, true);
   const crop = overlay?.verticalCrop?.enabled ? overlay.verticalCrop : null;
   const roomRef = useKeepChatGestures(isActive);
+  // Next door already: the swipe onto it opens at once.
+  useEffect(() => { void LiveStreamCard.preload().catch(() => {}); }, []);
 
-  if (isActive) {
-    return (
-      <div ref={roomRef} data-live-slide className="absolute inset-0 overflow-hidden bg-black">
-        <LiveStreamCard
-          stream={stream}
-          immersive
-          roomPreview={preview}
-          swipeFeed={{ onClose, verticalCrop: crop, onFilters }}
-          chatSlot={
-            <Suspense fallback={<ChatLinesLoading size="live" count={5} />}>
-              <LivePostChat tokenId={String(stream.tokenId ?? stream.id)} streamId={stream.streamId} overlay />
-            </Suspense>
-          }
-        />
-      </div>
-    );
-  }
-
-  return (
+  const cover = (
     <div data-live-slide-preview className="absolute inset-0 overflow-hidden bg-black">
       {stream.thumbnail && (
         crop ? (
@@ -113,4 +99,27 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
       </p>
     </div>
   );
+
+  if (isActive) {
+    return (
+      <div ref={roomRef} data-live-slide className="absolute inset-0 overflow-hidden bg-black">
+        {/* The cover stands until the room's code is there. */}
+        <Suspense fallback={cover}>
+          <LiveStreamCard
+            stream={stream}
+            immersive
+            roomPreview={preview}
+            swipeFeed={{ onClose, verticalCrop: crop, onFilters }}
+            chatSlot={
+              <Suspense fallback={<ChatLinesLoading size="live" count={5} />}>
+                <LivePostChat tokenId={String(stream.tokenId ?? stream.id)} streamId={stream.streamId} overlay />
+              </Suspense>
+            }
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
+  return cover;
 });

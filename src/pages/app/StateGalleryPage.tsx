@@ -53,7 +53,7 @@ import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { DropsTab } from '@/components/app/collect/DropsTab';
 import { AuctionBox } from '@/components/app/nft-market/AuctionBox';
 import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
-import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/cards';
+import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/card-data';
 import type { Auction, Drop, MarketStats, Unlockable } from '@/lib/api/dehub/collect';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';

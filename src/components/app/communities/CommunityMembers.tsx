@@ -1,4 +1,3 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 import { personMenu } from '@/lib/item-menu';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -9,7 +8,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * this tab just shows who is here and offers moderators a way in.
  */
 
-import { startTransition, useMemo, useState } from 'react';
+import { startTransition, useEffect, useMemo, useState } from 'react';
 import { Crown, Shield } from "lucide-react";
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import VolumeX from "@/components/ui/cut-icons/mute";
@@ -23,6 +22,7 @@ import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { usePendingCommunityMembers } from '@/hooks/use-communities';
 import { useCommunityAbilities, isAdminBadgeHidden } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { useMemberNameSearch } from '@/hooks/use-member-name-search';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
 import { LastSeenLine } from '@/components/app/chat/LastSeenLine';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -42,10 +42,13 @@ interface CommunityMembersProps {
 
 const PAGE_SIZE = 30;
 
-function MemberRow({ member, anonymous, showPresence }: { member: CommunityMember; anonymous: boolean; showPresence: boolean }) {
+function MemberRow({ member, anonymous, showPresence, onIndex }: { member: CommunityMember; anonymous: boolean; showPresence: boolean; onIndex: (address: string, text: string) => void }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
+  useEffect(() => {
+    if (profile) onIndex(member.wallet_address, `${profile.name ?? ''} ${profile.handle ?? ''}`.toLowerCase());
+  }, [profile, member.wallet_address, onIndex]);
 
   const roleIcon = member.role === 'owner'
     ? <Crown className="w-3.5 h-3.5 text-amber-400" />
@@ -105,7 +108,6 @@ function MemberRow({ member, anonymous, showPresence }: { member: CommunityMembe
 }
 
 export function CommunityMembers({ members, community, membership, onManage, showPresence = false }: CommunityMembersProps) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
   const [query, setQuery] = useSurfaceDraft("components/app/communities/CommunityMembers.tsx:query", '', draftIdentity(community));
@@ -123,13 +125,8 @@ export function CommunityMembers({ members, community, membership, onManage, sho
     [members],
   );
 
-  // Search matches the address here; name/handle live behind per-row profile
-  // lookups that this list deliberately does not block on.
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return sorted;
-    return sorted.filter(m => m.wallet_address.toLowerCase().includes(q));
-  }, [sorted, query]);
+  const { index, matches, searching } = useMemberNameSearch(query);
+  const filtered = useMemo(() => sorted.filter(m => matches(m.wallet_address)), [sorted, matches]);
 
   return (
     <div className="space-y-3">
@@ -170,22 +167,22 @@ export function CommunityMembers({ members, community, membership, onManage, sho
           type="search"
           value={query}
           onChange={e => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
-          placeholder={t('communities.searchMembers', { defaultValue: 'Search by wallet address...' })}
+          placeholder={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
+          aria-label={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
           className="rounded-xl bg-white/[0.06] border-white/[0.1] text-white placeholder:text-zinc-600"
         />
       )}
 
       <div className="space-y-1">
         {filtered.slice(0, visible).map(member => (
-          <MemberRow key={member.id} member={member} showPresence={showPresence} anonymous={isAdminBadgeHidden(member, abilities)} />
+          <MemberRow key={member.id} member={member} onIndex={index} showPresence={showPresence} anonymous={isAdminBadgeHidden(member, abilities)} />
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {filtered.length === 0 && !searching && (
         <AppState
           icon={query ? 'search' : 'subscriptions'}
           title={t('communities.noMembersFound', { defaultValue: 'No members found' })}
-          description={query ? _copy("copy.d9be081cbe4e", { defaultValue: "Try a different wallet address." }) : undefined}
           kind={query ? 'search-empty' : 'empty'}
           size="compact"
         />

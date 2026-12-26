@@ -70,7 +70,15 @@ export default function JobPage() {
         actions={job && <ShowAction label={t('careers.share', 'Share')} onClick={() => setShareOpen(true)}><Share2 /></ShowAction>}
       >
         {isLoading && (
-          <PageSection className="h-40 animate-pulse" aria-hidden><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>
+          <div className="careers-post" aria-hidden>
+            <div className="careers-post-picture theme-skeleton animate-pulse" />
+            <div data-scene-pane className="careers-post-words space-y-2">
+              <div className="theme-skeleton h-6 w-3/5 animate-pulse rounded" />
+              <div className="theme-skeleton h-4 w-2/5 animate-pulse rounded" />
+            </div>
+            <div className="theme-skeleton col-span-full h-[42px] w-full animate-pulse rounded-[10px] lg:col-span-1 lg:col-start-2 lg:w-32" />
+            <div className="careers-post-more"><PageSection className="h-40 animate-pulse" /></div>
+          </div>
         )}
         {error && !company && !missing && (
           <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
@@ -99,7 +107,7 @@ export default function JobPage() {
                   ? <img src={picture} alt="" onError={() => setBrokenPicture(job.imageUrl ?? '')} />
                   : <CompanyCover slug={slug} />}
               </div>
-              <div className="careers-post-words text-white">
+              <div data-scene-pane className="careers-post-words text-white">
                 <h2>{job.title}</h2>
                 <p>{jobFacts(t, job)}</p>
               </div>
