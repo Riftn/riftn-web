@@ -5,6 +5,8 @@ import { useCloseFriends } from './useCloseFriends';
 import { StoryCreator } from './StoryCreator';
 import { shareMoment } from './story-upload';
 
+const auth = vi.hoisted(() => ({ signedIn: true }));
+vi.mock('@/lib/api/dehub/core', () => ({ getAuthToken: () => auth.signedIn ? 'mock' : null }));
 vi.mock('@/contexts/AuthContext', async () => ({
   AuthContext: (await import('react')).createContext({ isAuthenticated: true, walletAddress: 'owner' }),
 }));
@@ -24,6 +26,7 @@ vi.mock('./story-upload', () => ({ shareMoment: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, options: { defaultValue: string }) => options.defaultValue }) }));
 
 beforeEach(() => {
+  auth.signedIn = true;
   localStorage.setItem('dehub_wallet', 'owner');
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: () => 'blob:photo' });
@@ -35,6 +38,7 @@ beforeEach(() => {
 afterEach(() => { localStorage.removeItem('dehub_wallet'); localStorage.removeItem('riftn.stories.closeFriends'); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it.each([['Only selected people', 'selected'], ['Hide from selected people', 'except']])('posts with %s from the web editor', async (label, mode) => {
+  closeFriends.get.mockRejectedValue(new Error('offline'));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
   fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })] } });
@@ -167,4 +171,73 @@ it('discards a membership read that completes after an account switch', async ()
   await waitFor(() => expect(error).toHaveBeenCalled());
   expect(result.current.closeFriends).toBeNull();
   expect(closeFriends.set).not.toHaveBeenCalled();
+});
+
+it('waits for an unmounted editor and invalidates its queued share after another edit', async () => {
+  const alice = { address, username: 'alice' };
+  const bob = { address: 'b', username: 'bob' };
+  closeFriends.get.mockResolvedValue({ friends: [alice, bob] });
+  const first = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(first.result.current.closeFriends).toHaveLength(2));
+  const verify = await first.result.current.confirmCloseFriends();
+  first.unmount();
+
+  const second = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(second.result.current.closeFriends).toHaveLength(2));
+  let finish!: () => void;
+  closeFriends.set.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ friends: [alice] });
+  }));
+  act(() => second.result.current.changeCloseFriends(second.result.current.closeFriends!.slice(0, 1)));
+  second.unmount();
+  const reopened = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(closeFriends.set).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  expect(closeFriends.get).toHaveBeenCalledTimes(2);
+  closeFriends.get.mockResolvedValueOnce({ friends: [alice] });
+  finish();
+  await waitFor(() => expect(reopened.result.current.closeFriends).toHaveLength(1));
+  // Even a stale read that matches the original draft must not revive it.
+  await expect(verify()).rejects.toThrow();
+});
+
+it('rejects a queued share and a delayed edit after logout with a cached profile', async () => {
+  closeFriends.get.mockResolvedValue({ friends: [{ address, username: 'alice' }] });
+  const { result } = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toHaveLength(1));
+  const verify = await result.current.confirmCloseFriends();
+  auth.signedIn = false;
+  await expect(verify()).rejects.toThrow();
+  act(() => result.current.changeCloseFriends(result.current.closeFriends!));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  expect(closeFriends.set).not.toHaveBeenCalled();
+});
+
+it('allows an explicit clear but never shares an empty or partially saved list', async () => {
+  closeFriends.get.mockResolvedValue({ friends: [{ address }, { address: 'b' }] });
+  closeFriends.set.mockResolvedValueOnce({ friends: [{ address }] }).mockResolvedValueOnce({ friends: [] });
+  const { result } = renderHook(() => useCloseFriends(true, vi.fn()));
+  await waitFor(() => expect(result.current.closeFriends).toHaveLength(2));
+  act(() => result.current.changeCloseFriends(result.current.closeFriends!));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  act(() => result.current.changeCloseFriends([]));
+  await expect(result.current.confirmCloseFriends()).rejects.toThrow();
+  await waitFor(() => expect(closeFriends.set).toHaveBeenLastCalledWith([]), { timeout: 2000 });
+});
+
+it.each(['Everyone', 'Followers'])('keeps %s independent of Close Friends availability', async label => {
+  closeFriends.get.mockRejectedValue(new Error('offline'));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const view = render(<QueryClientProvider client={client}><StoryCreator onClose={vi.fn()} /></QueryClientProvider>);
+  fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })] } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Everyone' }));
+  if (label === 'Followers') fireEvent.click(await screen.findByRole('button', { name: label }));
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+  await waitFor(() => expect(shareMoment).toHaveBeenCalledOnce());
+  const [draft] = vi.mocked(shareMoment).mock.calls[0];
+  expect(draft.fields.audience).toBe(label.toLowerCase());
+  expect(draft.verifyCloseFriends).toBeUndefined();
+  expect(closeFriends.set).not.toHaveBeenCalled();
+  view.unmount();
+  client.clear();
 });
