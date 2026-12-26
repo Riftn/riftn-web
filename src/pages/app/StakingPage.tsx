@@ -219,12 +219,13 @@ function StatTile({ label, value, sub }: { label: string; value: string; sub?: s
 /** What a stake gets you, one line each, the same on the in-app and the old page. */
 function WhyStake() {
   const { t } = useTranslation();
-  const perks = ['profitShareDesc', 'trendingBoosts', 'increasedLimitsDesc', 'earlyAccessDesc', 'enhancedExperienceDesc', 'airdropsDesc'] as const;
+  // Whole keys: the build puts their English next to this page's code.
+  const perks = ['staking.profitShareDesc', 'staking.trendingBoosts', 'staking.increasedLimitsDesc', 'staking.earlyAccessDesc', 'staking.enhancedExperienceDesc', 'staking.airdropsDesc'];
   return (
     <PageSection title={t('staking.unlockBenefits')}>
       <ul className="space-y-2.5 text-sm text-white/75">
         {perks.map((perk) => (
-          <li key={perk} className="flex gap-2.5"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />{t(`staking.${perk}`)}</li>
+          <li key={perk} className="flex gap-2.5"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />{t(perk)}</li>
         ))}
       </ul>
       <Link to="/app/superpowers" className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-white">

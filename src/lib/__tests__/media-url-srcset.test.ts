@@ -22,6 +22,11 @@ describe('cdnImage picks a ready-made copy', () => {
     expect(cdnImage(`${CDN}/avatars/0xa.jpg?v=3`, { width: 96 })).toBe(`${CDN}/avatars/0xa.jpg.w160.webp?v=3`);
   });
 
+  it('has a copy of older profile pictures that kept no picture ending', () => {
+    expect(cdnImage(`${CDN}/avatars/0xa.octet-stream?v=3`, { width: 96 })).toBe(`${CDN}/avatars/0xa.octet-stream.w160.webp?v=3`);
+    expect(cdnImage(`${CDN}/images/1.octet-stream`, { width: 96 })).toBe(`${CDN}/images/1.octet-stream`);
+  });
+
   it('never builds a paid resize for our pictures', () => {
     for (const width of [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920]) {
       expect(cdnImage(RAW, { width })).not.toContain('/cdn-cgi/');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, RotateCcw, User, Users } from 'lucide-react';
+import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, SwitchCamera, User, Users } from 'lucide-react';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Mic from '@/components/ui/cut-icons/mic';
 import Video from '@/components/ui/cut-icons/video';
@@ -245,7 +245,7 @@ const GroupCallModal: React.FC = () => {
                 active={isCameraOff}
                 dimmed={isCameraOff && groupCamerasFull}
               />
-              <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
+              <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
           <ScreenShareControl />

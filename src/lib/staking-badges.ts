@@ -14,8 +14,8 @@ import TigerSharkBadge from '@/assets/badges/Tiger Shark.webp';
 import GreatWhiteSharkBadge from '@/assets/badges/Great White Shark.webp';
 import KillerWhaleBadge from '@/assets/badges/Killer Whale.webp';
 import BlueWhaleBadge from '@/assets/badges/Blue Whale.webp';
-export { default as riftnGoldBadge } from '@/assets/badges/Megalodon-riftn.png';
-import riftnGold from '@/assets/badges/Megalodon-riftn.png';
+export { default as riftnGoldBadge } from '@/assets/badges/Megalodon-riftn.webp';
+import riftnGold from '@/assets/badges/Megalodon-riftn.webp';
 import MegalodonBadge from '@/assets/badges/Megalodon.webp';
 
 const BADGE_IMAGES: Record<string, string> = {

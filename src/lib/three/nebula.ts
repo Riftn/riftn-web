@@ -3,10 +3,10 @@ import { NEBULA_CONFIG } from '@/config/hero-config';
 import { resolveThemeColor, hslToRgb, sampleBrandGradient, THEME_COLOR } from '@/lib/theme-color';
 
 // Easter egg images
-import easterEgg1 from '@/assets/easter-eggs/easter-egg-1.png';
-import easterEgg2 from '@/assets/easter-eggs/easter-egg-2.png';
-import easterEgg3 from '@/assets/easter-eggs/easter-egg-3.png';
-import easterEgg4 from '@/assets/easter-eggs/easter-egg-4.png';
+import easterEgg1 from '@/assets/easter-eggs/easter-egg-1.webp';
+import easterEgg2 from '@/assets/easter-eggs/easter-egg-2.webp';
+import easterEgg3 from '@/assets/easter-eggs/easter-egg-3.webp';
+import easterEgg4 from '@/assets/easter-eggs/easter-egg-4.webp';
 
 // Special nebula easter egg
 import thirdEye from '@/assets/easter-eggs/third-eye.jpg';

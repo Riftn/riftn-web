@@ -249,13 +249,16 @@ it('uses the whole chat message and isolates conversational cache entries by vis
   await import('../../supabase/functions/translate-text/index');
   const standard = await (await hooks.handler!(request(text, { public: true, sourceLang: 'en' }))).json();
   expect(standard.translatedText).toBe(expected);
+  // Not only chats: a request translated into its opposite was built the wrong way round.
+  const plain = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('googleapis'))?.[1]?.body));
+  expect(plain.systemInstruction.parts[0].text).toContain('Never turn the meaning around');
 
   const publicChat = () => request(text, { public: true, sourceLang: 'es', purpose: 'chat' });
   expect(await (await hooks.handler!(publicChat())).json()).toMatchObject({ translatedText: expected });
   const modelCall = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('googleapis'))[1];
   const payload = JSON.parse(String(modelCall?.[1]?.body));
   expect(payload.contents[0].parts[0].text).toBe(text);
-  expect(payload.systemInstruction.parts[0].text).toContain('Keep questions, uncertainty and negation intact');
+  expect(payload.systemInstruction.parts[0].text).toContain('Keep questions and uncertainty intact');
   expect(await (await hooks.handler!(publicChat())).json()).toMatchObject({ translatedText: expected, cached: true });
 
   const privateChat = await (await hooks.handler!(request(text, { purpose: 'chat' }))).json();

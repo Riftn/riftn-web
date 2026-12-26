@@ -119,7 +119,8 @@ export function isImageTransformUrl(url: string): boolean {
 // (image-origin-fallback.ts), never to a paid resize.
 export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
 const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
-const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
+// Older profile pictures kept the ending `.octet-stream`; some are 6 and 14 MB.
+const COPY_SOURCE = /\.(?:jpe?g|png|webp)$|\/(?:avatars|covers)\/[^/]+\.octet-stream$/i;
 
 /** True for a ready-made copy on our CDN (or the bucket's direct address). */
 export function isImageCopyUrl(url: string): boolean {

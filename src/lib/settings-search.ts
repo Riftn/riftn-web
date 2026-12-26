@@ -211,7 +211,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'multipost', anchor: 'multipost', label: 'Multi-posting', labelKey: 'multiPost.title', keywords: 'cross post crosspost share x twitter youtube facebook instagram tiktok linkedin threads pinterest reddit schedule credits' },
 
   // Skills
-  { tab: 'skills', anchor: 'skills', label: 'Skills', labelKey: 'settings.skills', keywords: 'ai skills library' },
+  { tab: 'skills', anchor: 'skills', label: 'Skills', labelKey: 'skills.skills', keywords: 'ai skills library' },
 
   // Support
   { tab: 'support', anchor: 'report-bug', label: 'Report a Bug', labelKey: 'settings.reportBug', keywords: 'bug issue feedback support help' },

@@ -176,8 +176,7 @@ const WinterScene = memo(function WinterScene() {
           <path d="M22 0V38 M0 12H45" stroke="#ffd574" strokeWidth="5" />
         </g>)}
       </svg>
-      {!unavailable && <img alt="" draggable={false} referrerPolicy="no-referrer"
-        src="https://raw.githubusercontent.com/Riftn/riftn-web/0bd99139621613d53f57008dc5f952c6153a80bb/public/jackpot-winter.png"
+      {!unavailable && <img alt="" draggable={false} src="/jackpot/winter-v1.webp"
         onError={() => setUnavailable(true)} className="absolute inset-0 size-full" />}
     </div>
   );

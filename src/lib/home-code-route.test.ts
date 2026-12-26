@@ -10,7 +10,7 @@ describe('pages that open without the Home feed code', () => {
   });
 
   it('lets the standalone app pages start without it', () => {
-    for (const path of ['/app/messages', '/messages', '/app/messages/', '/app/settings/privacy', '/app/wallet', '/tv', '/app/tv', '/build', '/advertise', '/explore', '/app/notifications', '/arcade', '/events', '/app/communities', '/top-100']) {
+    for (const path of ['/app/messages', '/messages', '/app/messages/', '/app/settings/privacy', '/app/wallet', '/tv', '/app/tv', '/build', '/advertise', '/explore', '/app/notifications', '/arcade', '/events', '/app/communities', '/top-100', '/books', '/app/friends', '/christmasjackpot', '/packs', '/dex']) {
       expect(opensWithoutHome(path), path).toBe(true);
     }
   });
@@ -32,8 +32,12 @@ describe('pages that open without the Home feed code', () => {
       expect(served.has(path), path).toBe(true);
       expect(opensWithoutHome(path), path).toBe(true);
     }
-    // Every listed page must be one the cache serves as its own page, or Home would be skipped where it is needed.
-    for (const page of PAGES_WITHOUT_HOME) expect(served.has(`/app/${page}`), page).toBe(true);
+    // Every listed page must be one the cache serves as its own page, or have a route of its own that draws
+    // a page (not a redirect), or Home would be skipped where it is needed.
+    const routes = readFileSync('src/App.tsx', 'utf8');
+    const ownRoute = new Set([...routes.matchAll(/<Route path="\/?([a-z][a-z\d-]*)" element=\{<(?:HeldPage|Suspense)\b[^\n]*?><[A-Z]\w*Page \/>/g)].map((row) => row[1]));
+    expect(ownRoute.has('jackpot')).toBe(false);
+    for (const page of PAGES_WITHOUT_HOME) expect(served.has(`/app/${page}`) || ownRoute.has(page), page).toBe(true);
     expect(served.has('/wallet')).toBe(false);
     for (const home of ['/', '/app', '/videos', '/images', '/shorts']) expect(served.has(home)).toBe(false);
   });

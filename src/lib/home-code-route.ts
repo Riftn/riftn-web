@@ -18,7 +18,9 @@ export const PAGES_WITHOUT_HOME = [
   'command-centre', 'wallet', 'music', 'stages', 'tv', 'agents', 'governance', 'dao', 'jobs',
   'glossary', 'stats', 'live-studio', 'planned', 'feedback', 'stake',
   'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
-  'work', 'affiliate', 'ads', 'arcade',
+  'work', 'affiliate', 'ads', 'arcade', 'apps', 'books', 'christmasjackpot', 'cinema', 'converter',
+  'debates', 'dex', 'earnings', 'files', 'filters', 'friends', 'launchpad', 'moderation', 'nftmarket',
+  'packs', 'playcoins', 'podcasters', 'superpowers', 'tv-app', 'week',
 ] as const;
 
 /**
