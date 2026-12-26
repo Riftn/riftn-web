@@ -1084,7 +1084,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     sourceLang,
     textLang,
   };
-  const { isLoading: isTranslating, error: translationError, result: translationResult, translateImage, clearResult } = useImageTranslation();
+  const { isLoading: isTranslating, error: translationError, result: translationResult, pages: translationPages, translateImage, translateImages, clearResult } = useImageTranslation();
 
   // Get images array - use imageUrls if available, otherwise fall back to single image
   const images = useMemo(() => post.imageUrls && post.imageUrls.length > 0 
@@ -1187,13 +1187,11 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   };
   
   const handleTranslateImage = useCallback(async () => {
-    // Use the first image for translation (or could allow selecting which image)
-    const imageUrl = images[0];
-    if (!imageUrl) return;
-    
+    if (!images[0]) return;
     setShowTranslationSheet(true);
-    await translateImage(imageUrl);
-  }, [images, translateImage]);
+    if (images.length > 1) await translateImages(images);
+    else await translateImage(images[0]);
+  }, [images, translateImage, translateImages]);
   
   const handleCloseTranslation = useCallback(() => {
     setShowTranslationSheet(false);
@@ -1998,6 +1996,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         isLoading={isTranslating}
         error={translationError}
         result={translationResult}
+        pages={translationPages}
       />
 
       {/* Report Modal */}
