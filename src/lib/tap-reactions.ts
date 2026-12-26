@@ -102,7 +102,7 @@ const LOVE_SPARKS = [
   [19, 54, 13, 60],
 ] as const;
 
-const HEART_TILTS = [-45, -30, -15, 15, 30, 45];
+const HEART_TILTS = [-24, -16, -8, 8, 16, 24];
 let lastTilt = 0;
 /** How far the next tap's heart leans, in degrees. Never the same twice in a row. */
 export function nextHeartTilt(): number {
@@ -118,6 +118,7 @@ function ensureTapReactionStyles() {
   style.textContent = `
     .dehub-tap-reaction-burst{position:fixed;width:0;height:0;z-index:2147483647;pointer-events:none;overflow:visible}
     .dehub-tap-reaction-main{position:absolute;left:-54px;top:-54px;width:108px;height:108px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
+    .dehub-tap-reaction-main.dehub-tap-reaction-second{left:24px;top:-100px;width:66px;height:66px;animation-delay:70ms}
     .dehub-tap-reaction-burst--love .dehub-tap-reaction-main{color:#f43f5e;filter:drop-shadow(0 2px 5px rgba(190,18,60,.20))}
     .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:96px;height:96px;left:-48px;top:-48px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
     .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:84px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
@@ -135,7 +136,7 @@ function ensureTapReactionStyles() {
  * event with playback and vote state. This is deliberately DOM-native: video
  * frames and lazy route chunks cannot delay or swallow the acknowledgement.
  */
-function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTMLElement | null) {
+function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTMLElement | null, twoHearts?: boolean) {
   if (typeof document === 'undefined' || !document.body) return false;
   ensureTapReactionStyles();
 
@@ -156,7 +157,8 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
   burst.className = `dehub-tap-reaction-burst dehub-tap-reaction-burst--${reaction}`;
   burst.setAttribute('data-tap-reaction-burst', reaction);
   burst.setAttribute('aria-hidden', 'true');
-  if (reaction === 'love') burst.style.setProperty('--tilt', `${nextHeartTilt()}deg`);
+  const tilt = nextHeartTilt();
+  if (reaction === 'love') burst.style.setProperty('--tilt', `${tilt}deg`);
   if (layer) {
     const rect = layer.getBoundingClientRect();
     const width = layer.clientWidth;
@@ -173,6 +175,11 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
 
   if (reaction === 'love') {
     burst.innerHTML = heartSvg('dehub-tap-reaction-main');
+    if (twoHearts) {
+      // Two taps, two hearts: the second leans the other way.
+      burst.insertAdjacentHTML('beforeend', heartSvg('dehub-tap-reaction-main dehub-tap-reaction-second'));
+      (burst.lastElementChild as SVGElement).style.setProperty('--tilt', `${-tilt}deg`);
+    }
     LOVE_SPARKS.forEach(([dx, dy, size, delay]) => {
       const spark = document.createElement('span');
       spark.className = 'dehub-tap-reaction-spark';
@@ -236,6 +243,8 @@ export function emitTapReactionFeedback(
   reaction: TapReaction,
   point?: { x: number; y: number },
   layer?: HTMLElement | null,
+  /** Shorts: a heart for each of the two taps. */
+  twoHearts?: boolean,
 ) {
   if (!postId) return;
   const detail: DoubleTapLikeEventDetail = {
@@ -245,7 +254,7 @@ export function emitTapReactionFeedback(
     y: point?.y,
   };
 
-  detail.painted = paintTapReactionFeedback(detail, layer);
+  detail.painted = paintTapReactionFeedback(detail, layer, twoHearts);
 
   try {
     // The window is the one bridge shared by every lazy chunk. Dispatching only

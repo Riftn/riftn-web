@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, renderHook } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
+import { Fragment, createElement } from 'react';
 import { LINK_SIGN, firstPostCard, firstPostCards, type FeedRow } from '@/boot/first-post-card';
 import { peekLinkPreview, previewedLinkUrl } from '@/lib/api/link-preview';
 import { firstLinkOf } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { FIRST_POSTS_KEY, hasFreshRows, readFirstPosts } from '@/boot/first-posts-record';
 import { startFirstPosts } from '@/boot/first-posts';
+import { useDrawnPost } from '@/components/app/feeds/FirstPostBones';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { COMIC_FOILS } from '@/lib/comic-look';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
@@ -310,6 +313,57 @@ describe('the page', () => {
     delete w.__DEHUB_SLOTS__;
   });
 
+  describe('while our server is slow', () => {
+    const FEED = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
+    const ids = (rows: FeedRow[]) => rows.map(r => String(r.tokenId));
+    /** What the edge sent hours ago came with the page; `answer` is the server's own, when it comes. */
+    const wait = (last: Record<string, unknown>) => {
+      page();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      let answer!: (posts: unknown) => void;
+      w.__lastAnswers = last;
+      w.__DEHUB_FEED__ = new Promise(done => { answer = done; });
+      w.__DEHUB_FEED_VIEWER__ = null;
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ result: [] }) })));
+      startFirstPosts(w);
+      return answer;
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    afterEach(() => { delete (window as any).__lastAnswers; });
+
+    it('shows the posts from a while ago, and the new ones once they are there', async () => {
+      const [fresh, boosted, ...rows] = [row({}), row({}), row({}), row({}), row({})];
+      const answer = wait({
+        [FEED]: { result: rows }, ['nft_info/' + boosted.tokenId]: { result: boosted },
+        'superpowers/slots': { result: [{ tokenId: boosted.tokenId, endsAt: new Date(Date.now() + 60_000).toISOString() }] },
+      });
+      await new Promise(done => setTimeout(done, 300));
+      expect(drawn()).toEqual([]);
+      await vi.waitFor(() => expect(drawn()).toEqual(ids([boosted, rows[0]])));
+      answer({ result: [fresh, ...rows] });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids([fresh, rows[0]])));
+    });
+
+    it('takes them away when none of the new ones can be drawn', async () => {
+      const answer = wait({ [FEED]: { result: [row({}), row({})] } });
+      await vi.waitFor(() => expect(drawn()).toHaveLength(2));
+      answer({ result: [row({ postType: 'something-new' })] });
+      await vi.waitFor(() => expect(drawn()).toEqual([]));
+      expect(document.querySelectorAll('.bskel-feed > .bskel-feed-card')).toHaveLength(2);
+    });
+
+    it('shows them when no answer comes at all, and draws a quick answer only once', async () => {
+      const rows = [row({}), row({}), row({}), row({})];
+      wait({ [FEED]: { result: rows.slice(0, 2) } })(null);
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows.slice(0, 2))), { timeout: 400 });
+      wait({ [FEED]: { result: rows.slice(0, 2) } })({ result: rows.slice(2) });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows.slice(2))), { timeout: 400 });
+      await new Promise(done => setTimeout(done, 700));
+      expect(drawn()).toEqual(ids(rows.slice(2)));
+    });
+  });
+
   describe('for a member', () => {
     const ids = (rows: FeedRow[]) => rows.map(r => String(r.tokenId));
     /** `days` since the last visit, whose record says who is hidden. */
@@ -511,16 +565,74 @@ describe('the page', () => {
 
   describe('of a post link', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const open = (answer: any) => {
+    const open = (answer: any, last?: unknown, sent: Promise<unknown> = Promise.resolve(null)) => {
       page();
       document.querySelector('.bskel-feed')!.outerHTML = '<div class="bskel-post-loader"></div>';
       delete document.documentElement.dataset.bootHome;
       document.documentElement.dataset.bootPost = '';
       const w = window as any; // eslint-disable-line @typescript-eslint/no-explicit-any
       w.__postPrefetch = { p: Promise.resolve(answer) };
+      // The edge sends its older copy with the end of the page, once it knows that no answer comes.
+      w.__lastAnswers = undefined;
+      w.__postSent = last && sent.then(value => { w.__lastAnswers = { 'nft_info/7': last }; return value; });
       startFirstPosts(w);
       return new Promise(done => setTimeout(done, 20));
     };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    afterEach(() => { delete (window as any).__lastAnswers; delete (window as any).__postSent; });
+
+    const words = () => document.querySelector('.bfirst-post .bfirst-title')?.textContent;
+    it('shows it as it was a while ago once our server gave no answer, and as it is when that comes', async () => {
+      const post = row({ name: 'Before' });
+      let noAnswer!: (_: null) => void;
+      let answer!: (_: unknown) => void;
+      await open(new Promise(done => { answer = done; }), { result: post }, new Promise(done => { noAnswer = done; }));
+      expect(drawn()).toEqual([]);
+      noAnswer(null);
+      await vi.waitFor(() => expect(words()).toBe('Before'));
+      answer({ result: { ...post, name: 'After' } });
+      await vi.waitFor(() => expect(words()).toBe('After'));
+      expect(drawn()).toHaveLength(1);
+    });
+
+    it.each([
+      ['taken down', () => ({ gone: true })],
+      ['rated mature', (post: FeedRow) => ({ result: { ...post, contentRating: 'mature' } })],
+    ])('takes an older copy away when the post was %s since, and never shows it after that', async (_, answered) => {
+      const post = row({});
+      let answer!: (_: unknown) => void;
+      await open(new Promise(done => { answer = done; }), { result: post });
+      expect(drawn()).toEqual([String(post.tokenId)]);
+      answer(answered(post));
+      await vi.waitFor(() => expect(drawn()).toEqual([]));
+      expect(document.querySelector('.bskel-post-loader')).not.toBeNull();
+      let noAnswer!: (_: null) => void;
+      await open(answered(post), { result: post }, new Promise(done => { noAnswer = done; }));
+      noAnswer(null);
+      await new Promise(done => setTimeout(done, 20));
+      expect(drawn()).toEqual([]);
+    });
+
+    it('hands an older copy to the app when its own loading page is up by then', async () => {
+      const post = row({ name: 'Before' });
+      let noAnswer!: (_: null) => void;
+      await open(new Promise(() => {}), { result: post }, new Promise(done => { noAnswer = done; }));
+      document.getElementById('root')!.replaceChildren();
+      const { result } = renderHook(() => useDrawnPost());
+      expect(result.current).toBeNull();
+      await act(async () => { noAnswer(null); });
+      const { container } = render(createElement(Fragment, null, result.current));
+      expect(container.querySelector('.bfirst-title')!.textContent).toBe('Before');
+    });
+
+    it('covers the picture of an older copy when the post was locked since', async () => {
+      const post = photo({ name: 'Mine' });
+      let answer!: (_: unknown) => void;
+      await open(new Promise(done => { answer = done; }), { result: post });
+      expect(document.querySelector('.bfirst-post .bskel-media img')).not.toBeNull();
+      answer({ result: { ...post, streamInfo: { isPayPerView: true } } });
+      await vi.waitFor(() => expect(document.querySelector('.bfirst-post .bskel-media img')).toBeNull());
+    });
 
     it('draws that post with all of its words, links included', async () => {
       const post = row({ name: '', description: 'A **long** story :)\n\nwith a link <https://example.com>' });

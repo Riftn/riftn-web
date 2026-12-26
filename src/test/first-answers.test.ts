@@ -3,7 +3,7 @@
  * up, connect, ask. The edge now asks when the page is asked for and sends
  * the answer in the same document (CLOUDFLARE_WORKER_SEO.js).
  */
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker, { firstAnswers, withFirstAnswers } from '../../CLOUDFLARE_WORKER_SEO.js';
 
 const SHELL = '<!doctype html><html lang="en"><head><title>Riftn</title></head><body><div id="root"></div></body></html>';
@@ -19,17 +19,24 @@ const open = (path: string, headers = {}) => worker.fetch(new Request('https://r
 }), env as never, ctx as never) as Promise<Response>;
 
 /** Runs the scripts a page came with, as a browser would. */
-const read = (html: string, storage: Record<string, string> = {}, opened = 'navigate') => {
+const run = (html: string, storage: Record<string, string> = {}, opened = 'navigate') => {
   const page = {
     localStorage: { getItem: (key: string) => storage[key] ?? null },
     performance: { getEntriesByType: () => [{ type: opened }] },
   } as unknown as Record<string, (...args: unknown[]) => unknown>;
   const document = { addEventListener: () => {} };
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-    new Function('window', 'document', '__firstAnswers', code)(page, document, (...sent: unknown[]) => page.__firstAnswers(...sent));
+    new Function('window', 'document', '__firstAnswers', '__olderAnswers', code)(page, document,
+      (...sent: unknown[]) => page.__firstAnswers(...sent), (...sent: unknown[]) => page.__olderAnswers(...sent));
   }
+  return page;
+};
+const read = (...visit: Parameters<typeof run>) => {
+  const page = run(...visit);
   return (path: string, drawing?: boolean) => page.__firstAnswer(path, drawing) as Promise<unknown> | null;
 };
+
+const lastOf = (html: string, opened?: string) => run(html, {}, opened).__lastAnswers as unknown as Record<string, unknown> | undefined;
 
 beforeEach(() => {
   waits = [];
@@ -44,6 +51,7 @@ beforeEach(() => {
   const store = new Map<string, { body: string; at: string }>();
   vi.stubGlobal('caches', { default: {
     match: async (key: Request) => { const row = store.get(key.url); return row && new Response(row.body, { headers: { 'x-dh-read-at': row.at } }); },
+    delete: async (key: Request) => store.delete(key.url),
     put: async (key: Request, answer: Response) => { store.set(key.url, { body: await answer.text(), at: answer.headers.get('x-dh-read-at') || '' }); },
   } });
   vi.stubGlobal('fetch', vi.fn(async (input: string | Request) => {
@@ -112,6 +120,67 @@ it('sends what the first links lead to, once that is known, and signed in too', 
   vi.useRealTimers();
   expect(html).toContain('"links":{"https://example.com/a":{"title":"A","image":null}}');
   expect(asked.filter(path => path === 'fetch-link-preview')).toHaveLength(1);
+});
+
+describe('what it sent hours ago', () => {
+  const OLDER = '__olderAnswers({';
+  /** Opens `path` an hour later, when the server answers with `status`, or not at all. */
+  const anHourLater = async (path: string, status?: number) => {
+    await (await open(path)).text();
+    await Promise.all(waits);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 3600_000 });
+    vi.stubGlobal('fetch', async () => { if (status) return new Response('', { status }); throw new Error('timeout'); });
+    const html = await (await open(path)).text();
+    await Promise.all(waits);
+    const again = await (await open(path)).text();
+    vi.useRealTimers();
+    return [html, again];
+  };
+
+  it('comes with Home at the top when nothing newer is held, only to draw from', async () => {
+    answers[FEED] = { result: [1, 2, 3, 4, 5].map(tokenId => ({ tokenId })) };
+    expect(await (await open('/')).text()).not.toContain(OLDER);
+    await Promise.all(waits);
+    expect(await (await open('/')).text()).not.toContain(OLDER);
+    const [html] = await anHourLater('/');
+    expect(html.indexOf(OLDER)).toBeLessThan(html.indexOf('<title>'));
+    // Not an answer to anything: the page still asks itself.
+    expect(await read(html)(FEED)).toBeNull();
+    const last = lastOf(html)!;
+    expect(last[FEED]).toEqual({ result: [1, 2, 3, 4].map(tokenId => ({ tokenId })) });
+    expect(last['nft_info/9']).toEqual(answers['nft_info/9']);
+    expect(lastOf(html, 'back_forward')).toBeUndefined();
+  });
+
+  it('leaves out what is locked, mature, hidden or for some people only', async () => {
+    const rows = [
+      { streamInfo: { isLockContent: true } }, { streamInfo: { isPayPerView: true } }, { plansDetails: [{}] }, { contentRating: 'mature' },
+      { quotedPost: { contentRating: 'mature' } }, { spoilerText: 'x' }, { isHidden: true }, { visibility: 'followers' }, { stream: { privateLive: true } },
+      { streamInfo: { isLockContent: false }, plansDetails: [], visibility: 'public', contentRating: 'safe' },
+    ];
+    answers[FEED] = { result: rows };
+    answers['nft_info/9'] = { result: { tokenId: 9, streamInfo: { isLockContent: true } } };
+    const last = lastOf((await anHourLater('/'))[0])!;
+    expect(last[FEED]).toEqual({ result: rows.slice(-1) });
+    expect(last).not.toHaveProperty('nft_info/9');
+  });
+
+  it.each([['/post/42', 'nft_info/42'], ['/ann', 'account_info/ann']])('comes with %s at the end, and only when the server gave no answer', async (path, name) => {
+    for (const status of [undefined, 502]) {
+      const [html] = await anHourLater(path, status);
+      expect(html.indexOf(OLDER)).toBeGreaterThan(html.indexOf('</html>'));
+      expect(lastOf(html)).toEqual({ [name]: answers[name] });
+      expect(await read(html)(name)).toBeNull();
+    }
+  });
+
+  it('is thrown away as soon as the server says that the post is gone', async () => {
+    const [html, again] = await anHourLater('/post/42', 404);
+    expect(html).not.toContain(OLDER);
+    vi.stubGlobal('fetch', async () => { throw new Error('timeout'); });
+    expect(again).not.toContain(OLDER);
+    expect(await (await open('/post/42')).text()).not.toContain(OLDER);
+  });
 });
 
 it('says so when an answer does not come, so the page asks itself', async () => {

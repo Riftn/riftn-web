@@ -23,7 +23,7 @@ import { askProfileDetails, firstProfileSeed, startProfile, warmProfile, type Fi
 
 /** The request index.html makes for Home's first posts. */
 const FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
-/** How long the last visit's posts wait for the new ones, so a quick answer is drawn once. */
+/** How long older posts wait for the new ones, so a quick answer is drawn once. */
 const FRESH_WAIT_MS = 600;
 /** Phones show at most this many cards on the first screen. */
 const CARDS = 2;
@@ -53,6 +53,9 @@ interface BootWindow extends Window {
   __firstAnswer?: (path: string, drawing?: boolean) => Promise<any> | null;
   /** How long the edge itself waited for that, in ms. */
   __firstAnswerWait?: number;
+  /** What it sent some hours ago at most: for Home when it holds nothing newer, for the rest when the server gave no answer. Only to draw from. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  __lastAnswers?: Record<string, any> & { links?: FirstLinks };
   /** The running boosts, asked for together with the feed (index.html). */
   __DEHUB_SLOTS__?: Promise<{ result: BootBoost['slots'] }>;
   __DEHUB_BOOST__?: Promise<BootBoost | null> | null;
@@ -68,7 +71,7 @@ interface BootWindow extends Window {
   __firstLinks?: FirstLinks;
   /** The post a post link is about (index.html, src/lib/post-prefetch.ts). */
   __postPrefetch?: { p: Promise<unknown> };
-  /** The same post as the edge sent it along, for a member. */
+  /** The same post as the edge sent it along, for a member as well. */
   __postSent?: Promise<unknown> | null;
   /** The post someone tapped before the app was there to open it. */
   __firstPostTap__?: { id: string; at: number };
@@ -254,6 +257,8 @@ function leadPhoto(card: Element): HTMLImageElement | undefined {
   return photo && photo.getBoundingClientRect().top < innerHeight ? photo : undefined;
 }
 
+interface Home { rows: FeedRow[]; boosted: FeedRow | null }
+
 const runningBoost = (slots: BootBoost['slots']) => slots.find(boost => !(Date.parse(boost.endsAt) <= Date.now()));
 
 /**
@@ -262,12 +267,21 @@ const runningBoost = (slots: BootBoost['slots']) => slots.find(boost => !(Date.p
  * sign-in has to be renewed before the app can even ask. The newest posts are
  * the same for all.
  */
-async function sentHome(w: BootWindow): Promise<{ rows: FeedRow[]; boosted: FeedRow | null } | null> {
+async function sentHome(w: BootWindow): Promise<Home | null> {
   const [feed, boosts] = await Promise.all([w.__firstAnswer?.(FEED_PATH, true), w.__firstAnswer?.('superpowers/slots', true)]);
   if (!feed?.result?.length || !Array.isArray(boosts?.result)) return null;
   const top = runningBoost(boosts.result);
   const answer = top && await w.__firstAnswer?.('nft_info/' + top.tokenId, true);
   return top && !answer ? null : { rows: feed.result, boosted: answer ? answer.result || answer : null };
+}
+
+/** Home as somebody else got it a while ago, for when our server is slow or does not answer at all. */
+function lastHome({ __lastAnswers: last }: BootWindow): Home | null {
+  const rows: FeedRow[] | undefined = last?.[FEED_PATH]?.result;
+  if (!rows?.length) return null;
+  const top = runningBoost(last?.['superpowers/slots']?.result || []);
+  const boosted = top && last?.['nft_info/' + top.tokenId];
+  return { rows, boosted: boosted ? boosted.result || boosted : null };
 }
 
 /** The boosted post goes on top of the feed, so its answer belongs to the first posts too. */
@@ -423,14 +437,35 @@ function startPost(w: BootWindow, viewer: string | null): void {
   if (!slot || !answers.length) return;
   const queue = queueCode(w);
   const stylesNext = holdStyles(w);
-  const draw = (answer: unknown) => {
+  /** The card as it was a while ago, while the server gives no answer. */
+  let older: Element | undefined;
+  let gone = false;
+  const draw = (answer: unknown, late = false) => {
     const card = postCard(w, viewer, answer);
-    if (!card || !slot.isConnected) return;
-    drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
-    stylesNext();
+    const place = older || slot;
+    // By then the app's own loading page can be up: it takes the card in (useDrawnPost).
+    if (card && (late || place.isConnected)) {
+      const el = fill(place, card, true, ' bfirst-post');
+      older = undefined;
+      drawn(w, [el], queue);
+      stylesNext();
+      return el;
+    }
+    // An answer without a card: taken down, or not for everybody to see any more.
+    if (!card && answer) {
+      gone = true;
+      if (older) w.__firstPosts__ = [];
+      older?.replaceWith(slot);
+      older = undefined;
+    }
   };
+  // The edge had 2.5 seconds, or an error.
+  void w.__postSent?.then(answer => {
+    const last = Object.entries(w.__lastAnswers || {}).find(([path]) => path.startsWith('nft_info/'));
+    if (!answer && !gone && last) older = draw(last[1], true);
+  });
   // Whichever comes first. The rest waits for a card no longer than for both.
-  Promise.allSettled(answers.map(answer => answer.then(draw))).then(() => {
+  Promise.allSettled(answers.map(answer => answer.then(value => { draw(value); }))).then(() => {
     if (slot.isConnected) queue.release();
     stylesNext();
   });
@@ -486,9 +521,17 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   // see exactly these posts.
   const usual = known || (!viewer && !store.getItem('dehub:feedToggles') && !sessionStorage.getItem('feed-filter-states'));
 
+  const ofHome = (rows: FeedRow[]) => (videosOnly ? rows.filter(row => row.postType === 'video') : rows);
   let shown = '';
+  const grey = slots.slice();
   const draw = (cards: FirstPostCard[]) => {
     const key = cards.map(card => card.id).join();
+    // The edge's older posts stand there, and may be gone by now.
+    if (!key && shown && !saved && !touched && slots[0].isConnected) {
+      grey.forEach((card, i) => { slots[i].replaceWith(card); slots[i] = card; });
+      w.__firstPosts__ = [];
+      shown = '';
+    }
     // Once someone reads or scrolls, or the app is there, leave the cards alone.
     if (!key || key === shown || touched || !slots[0].isConnected) return;
     shown = key;
@@ -514,19 +557,20 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   // Someone who was here today has the code and these photos already: nothing to queue for.
   const queue = saved ? NO_QUEUE : queueCode(w);
   const stylesNext = holdStyles(w);
-  const showSaved = () => {
-    if (!shown && saved) draw(firstPostCards(saved.rows, hidden, null, CARDS, w.__firstLinks));
+  const older: Home | null = saved ? { rows: saved.rows, boosted: null } : usual ? lastHome(w) : null;
+  const showOlder = () => {
+    if (!shown && older) draw(firstPostCards(ofHome(older.rows), hidden, older.boosted, CARDS, w.__firstLinks || w.__lastAnswers?.links));
     if (shown) return;
     queue.release();
     stylesNext();
   };
-  if (!usual) return showSaved();
+  if (!usual) return showOlder();
   // With nothing to show, the answer is worth waiting for: letting all of the
   // code in here is what kept it, and the first photo, waiting on slow lines.
-  const wait = saved ? setTimeout(showSaved, FRESH_WAIT_MS) : undefined;
+  const wait = older ? setTimeout(showOlder, FRESH_WAIT_MS) : undefined;
   const show = (rows: FeedRow[], boosted: FeedRow | null) => {
     clearTimeout(wait);
-    draw(firstPostCards(videosOnly ? rows.filter(row => row.postType === 'video') : rows, hidden, boosted, CARDS, w.__firstLinks));
+    draw(firstPostCards(ofHome(rows), hidden, boosted, CARDS, w.__firstLinks));
     // The newest post is one that can't be drawn here: the code must not wait for it.
     if (!shown) {
       queue.release();
@@ -541,6 +585,6 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   if (own) w.__DEHUB_BOOST__ = askBoost(w, viewer);
   Promise.all(own ? [w.__DEHUB_FEED__, w.__DEHUB_BOOST__] : []).then(async ([feed, boost]) => {
     if (feed?.result?.length && !feed.signInRequired && boost) show(feed.result, boost.post);
-    else if (!await sent) showSaved();
-  }).catch(showSaved);
+    else if (!await sent) showOlder();
+  }).catch(showOlder);
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askProfileDetails, defaultCover, firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
+import { LATE_PROFILE, askProfileDetails, defaultCover, firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
 import { defaultCoverFiles } from '@/build/default-covers';
 import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
 import { DEFAULT_BANNER_COUNT } from '@/lib/default-banner';
@@ -92,6 +92,70 @@ it('draws a member what everybody sees, while the sign-in is renewed', async () 
   await settle();
   expect(name()).toBe('');
   w.__firstAnswer = undefined;
+});
+
+describe('when our server gives no answer', () => {
+  /** The edge sends its older copy with the end of the page. `answer` is the server's own, when it comes after all. */
+  const wait = () => {
+    let noAnswer!: () => void;
+    let answer!: (value: unknown) => void;
+    const sent = new Promise<unknown>(done => { noAnswer = () => { w.__lastAnswers = { 'account_info/Sandy': { result: person } }; done(null); }; });
+    w.__firstAnswer = () => sent;
+    const drawn = open(new Promise(done => { answer = done; }));
+    return { drawn, noAnswer, answer };
+  };
+  afterEach(() => { w.__firstAnswer = undefined; w.__lastAnswers = undefined; });
+
+  it('shows the profile as it was a while ago, and hands the app no answer from that', async () => {
+    const { drawn, noAnswer, answer } = wait();
+    await settle();
+    expect(name()).toBe('');
+    noAnswer();
+    await settle();
+    expect(name()).toBe('Sandy');
+    const taken = takeFirstProfile('Sandy', undefined, false);
+    expect(await Promise.race([taken, settle().then(() => 'still asking')])).toBe('still asking');
+    answer({ result: { ...person, displayName: 'Sandra' } });
+    await settle();
+    expect(name()).toBe('Sandra');
+    expect(await taken).toMatchObject({ result: { displayName: 'Sandra' } });
+    expect(drawn).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['blocked you', { ...person, blockedYou: true }], ['was banned', { ...person, isBanned: true }]])(
+    'takes it away again when the person %s since', async (_, user) => {
+      const { noAnswer, answer } = wait();
+      noAnswer();
+      await settle();
+      expect(name()).toBe('Sandy');
+      answer({ result: user });
+      await settle();
+      expect(name()).toBe('');
+      expect(firstProfileSeed()).toBeUndefined();
+    });
+
+  it('tells the app\'s own grey profile, which is up by then', async () => {
+    const { noAnswer, answer } = wait();
+    const seeds: unknown[] = [];
+    const look = () => seeds.push(firstProfileSeed()?.name);
+    window.addEventListener(LATE_PROFILE, look);
+    document.getElementById('root')!.replaceChildren();
+    noAnswer();
+    await settle();
+    answer({ result: { ...person, isBanned: true } });
+    await settle();
+    window.removeEventListener(LATE_PROFILE, look);
+    expect(seeds).toEqual(['Sandy', undefined]);
+  });
+
+  it('takes it away when there is no such profile any more', async () => {
+    const { noAnswer } = wait();
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 404 }));
+    noAnswer();
+    await settle();
+    expect(name()).toBe('');
+    expect(await takeFirstProfile('Sandy', undefined, false)).toBeNull();
+  });
 });
 
 it('gives a person without a cover the one the app has for them', async () => {
