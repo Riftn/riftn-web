@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
+import { fillsFrame, PRISM_BANNER } from '@/lib/article-top';
+import { firstPictureDecoding } from '@/lib/first-picture';
 import { mediaImage, mediaImageSrcSet } from '@/lib/media-url';
 
-// Every blog banner sits in the same 1200x630 frame as our share cards, so
-// cards, related posts and the post hero all line up. Banners close to that
-// shape fill the frame; very wide or very tall ones are shown whole over a
-// blurred copy of themselves so their text is never cropped off.
-const FRAME_RATIO = 40 / 21;
-const FILL_TOLERANCE = 0.2;
-const PRISM_BANNER = '/media/riftn-fansite-prism-banner.png';
 const FIT_CLASSES = {
   cover: 'object-cover',
   contain: 'object-contain',
@@ -46,8 +41,7 @@ export const BlogBanner: React.FC<BlogBannerProps> = ({
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth, naturalHeight } = e.currentTarget;
     if (!naturalWidth || !naturalHeight) return;
-    const off = Math.abs(naturalWidth / naturalHeight / FRAME_RATIO - 1);
-    setAutomaticFit(off > FILL_TOLERANCE ? 'contain' : 'cover');
+    setAutomaticFit(fillsFrame(naturalWidth, naturalHeight) ? 'cover' : 'contain');
   };
 
   return (
@@ -71,7 +65,7 @@ export const BlogBanner: React.FC<BlogBannerProps> = ({
         width={1200}
         height={630}
         loading={loading}
-        decoding="async"
+        decoding={loading === 'eager' ? firstPictureDecoding() : 'async'}
         fetchPriority={fetchPriority}
         onLoad={fit === 'prism' ? undefined : handleLoad}
         className={`absolute inset-0 h-full w-full ${FIT_CLASSES[fit]} ${imgClassName}`}

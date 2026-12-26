@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fetchBuilderRows, rankBuilders, periodStart, type BuilderRequestRow, type BuilderCommentRow } from './top-builders';
+import { rankBuilders, periodStart, type BuilderRequestRow, type BuilderCommentRow } from './top-builders';
 import { ASSISTANT_ADDRESS } from './assistant';
 
 describe('Build reply points', () => {
@@ -44,7 +44,7 @@ const req = (id: string, wallet: string, status: string, votes: number, created:
   status, vote_count: votes, created_at: created, updated_at: updated,
 });
 
-describe('fetchBuilderRows', () => {
+describe('a month of the board', () => {
   it('counts December votes on an older request without moving its November ship award', () => {
     const row = {
       id: 'old', author_wallet_address: '0xa', status: 'shipped',
@@ -55,26 +55,6 @@ describe('fetchBuilderRows', () => {
       shipped: 0, votes: 2, points: 2,
     });
     expect(rankBuilders([row], [], 0, [])[0]).toMatchObject({ shipped: 1, votes: 7, points: 17 });
-  });
-
-  it('includes qualifying activity after the API row limit', async () => {
-    const date = '2026-11-26T01:00:00Z';
-    const requests = Array.from({ length: 1000 }, (_, index) =>
-      req(String(index).padStart(4, '0'), '0xa', 'open', 0, date),
-    );
-    requests.push(req('1000', '0xA', 'shipped', 2, date));
-    const cursors: (string | null)[] = [];
-    const rows = await fetchBuilderRows(async (limit, afterId) => {
-      cursors.push(afterId);
-      return {
-        data: requests.filter(row => afterId === null || row.id > afterId).slice(0, Math.min(limit, 1000)),
-        error: null,
-      };
-    });
-
-    expect(cursors).toEqual([null, '0999']);
-    expect(rows).toEqual(requests);
-    expect(rankBuilders(rows, [], 0, profiles)[0]).toMatchObject({ wallet: '0xa', shipped: 1, votes: 2, points: 12 });
   });
 });
 

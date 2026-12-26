@@ -12,12 +12,14 @@ type Person = { wallet: string; username: string | null };
 
 /**
  * Build page "By person" chip: pick one poster and every tab shows only their
- * prompts. People come from the rows already loaded (Queued and Shipped hold
- * the whole board), most prompts first, with a search box.
+ * prompts. People come from the board's rows (Queued and Shipped hold nearly
+ * all of it), most prompts first, with a search box.
  */
-export function BuildPersonPicker({ person, onPick, rows }: {
+export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
   person: Person | null;
   onPick: (person: Person | null) => void;
+  /** The rows of the whole board are wanted now. */
+  onOpen?: () => void;
   rows: FeatureRequest[];
 }) {
   const { t } = useTranslation();
@@ -57,7 +59,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
   }
 
   return (
-    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(''); }}>
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) onOpen?.(); else setQuery(''); }}>
       <PopoverTrigger asChild>
         <button
           type="button"

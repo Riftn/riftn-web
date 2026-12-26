@@ -160,7 +160,7 @@ vi.mock('@/hooks/use-proposal-discussion', () => ({
 }));
 vi.mock('@/hooks/use-feature-requests', () => ({
   useFeatureRequests: () => ({ features: [], isLoading: false }),
-  useShippedFeatures: () => ({ data: [] }),
+  useShippedFeatures: () => ({ data: [], complete: true }),
   useSubmitFeatureRequest: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useVoteFeatureRequest: () => ({ mutate: vi.fn() }),
   useUserVotes: () => ({ data: {} }),
@@ -169,7 +169,7 @@ vi.mock('@/hooks/use-feature-requests', () => ({
   useEditFeatureRequest: () => ({ mutate: vi.fn(), isPending: false }),
   useSetFeatureStatus: () => ({ mutate: vi.fn(), isPending: false }),
   isFeatureStatusEditor: () => false,
-  useFeatureCounts: () => ({ data: { total: 0, open: 0 } }),
+  useFeatureCounts: () => ({ data: { total: 0, open: 0, shipped: 0 } }),
   CATEGORY_LABELS: {},
   STATUS_LABELS: {},
 }));

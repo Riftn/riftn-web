@@ -1,6 +1,7 @@
 import path from 'path';
 import { build } from 'esbuild';
 import { defaultCoverFiles, type BuiltFile } from './default-covers';
+import { rewrittenGuides } from './rewritten-guides';
 
 /** Where index.html wants the first posts code: right after #root. */
 const MARKER = '<!-- first-posts -->';
@@ -37,7 +38,7 @@ export function firstPostsPlugin(root: string) {
 }
 
 export const bundleFirstPosts = (root: string) =>
-  bundleBoot(root, "import { startFirstPosts } from './src/boot/first-posts'; startFirstPosts();", 'iife');
+  bundleBoot(root, `import { startFirstPosts } from './src/boot/first-posts'; import { startFirstArticle } from './src/boot/first-article'; 'bootDocs' in document.documentElement.dataset ? startFirstArticle(${JSON.stringify(rewrittenGuides(root))}) : startFirstPosts();`, 'iife');
 
 /** Bundles code that runs before any file of the app is there. */
 export async function bundleBoot(root: string, contents: string, format: 'iife' | 'esm'): Promise<string> {

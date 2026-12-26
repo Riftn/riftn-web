@@ -1,4 +1,10 @@
+import { useState } from 'react';
+import { drawnArticle } from '@/lib/first-picture';
+
 export function DocsContentSkeleton({ article = false }: { article?: boolean }) {
+  // The visit started on this guide and index.html drew its top: it stays up until the page is there.
+  const [drawn] = useState(() => (article ? drawnArticle() : undefined));
+  if (drawn) return <div aria-hidden="true" ref={slot => { if (slot && !slot.firstChild) slot.append(drawn); }} />;
   return (
     <div className="docs-loading-content" data-docs-loading-article={article ? '' : undefined} aria-hidden="true">
       <span className="docs-loading-crumb" />
