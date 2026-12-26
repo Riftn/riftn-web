@@ -12,6 +12,8 @@ it('gives a file the English it names, unless it brings its own or the core pack
   expect(find(`t('photo.label'); t("photo.of", { current: 1 }); t('nav.home'); t('photo.missing')`))
     .toEqual({ 'photo.label': 'Photo', 'photo.of': '{{current}} of {{total}}' });
   expect(find(`t('photo.plain', 'Plain'); t('photo.label', { size: 1, defaultValue: 'Photo' }); <Words name="photo.of" fallback={"of"} />`)).toEqual({});
+  // A list of keys: the next one is not the words of the one before.
+  expect(find(`const rows = ['photo.label', 'photo.plain']`)).toEqual({ 'photo.label': 'Photo', 'photo.plain': 'Plain' });
   expect(find(`t('likes.count', { count })`)).toEqual({ 'likes.count_one': '{{count}} like', 'likes.count_other': '{{count}} likes' });
 });
 

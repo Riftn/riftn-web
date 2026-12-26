@@ -36,7 +36,9 @@ export function wordFinder(english: Record<string, unknown>, groups: Record<stri
       if (!forms.has(match[2])) continue;
       // Copy that carries its own English never needs the word.
       const after = code.slice(match.index + match[0].length, match.index + match[0].length + 400);
-      if (/^\s*,\s*(?:['"`]|\{[^{}]*\bdefaultValue\b)|^\s+fallback=/.test(after)) continue;
+      // In a list of keys the next one is no English.
+      const inList = forms.has(/^\s*,\s*(['"`])([\w.-]+)\1/.exec(after)?.[2] ?? '');
+      if (!inList && /^\s*,\s*(?:['"`]|\{[^{}]*\bdefaultValue\b)|^\s+fallback=/.test(after)) continue;
       add(match[2]);
     }
     // `explore.${tab}` and 'explore.' + tab: every word that starts, and ends, like that.

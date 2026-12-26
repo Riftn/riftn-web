@@ -1,6 +1,6 @@
 import React from 'react';
 import { CallDuration } from './CallDuration';
-import { PhoneOff, RotateCcw } from 'lucide-react';
+import { PhoneOff, SwitchCamera } from 'lucide-react';
 import ChatIcon from '@/components/ui/cut-icons/chat';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Video from '@/components/ui/cut-icons/video';
@@ -153,7 +153,7 @@ const VideoCallModal: React.FC = () => {
                 onClick={toggleCamera}
                 active={isCameraOff}
               />
-              <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
+              <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
           {isCallActive ? <ScreenShareControl /> : null}

@@ -1,6 +1,5 @@
 import { useWheelSideways } from '@/hooks/use-wheel-sideways';
 import { notificationKeys } from '@/hooks/use-notifications';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
@@ -210,7 +209,7 @@ const TAB_KEYS: Record<string, string> = {
   content: 'settings.content',
   messages: 'settings.messages',
   assets: 'settings.assets',
-  skills: 'settings.skills',
+  skills: 'skills.skills',
   support: 'settings.support',
 };
 
@@ -292,7 +291,7 @@ const tabs = [
   { icon: TeamIcon, value: 'team', label: "teamAccess.title" },
   { icon: Wallet, value: 'assets', label: "settings.assets" },
   { icon: Share2, value: 'multipost', label: "multiPost.tab" },
-  { icon: Sparkles, value: 'skills', get label() { return _translateCopy("copy.626facc50d5a", { defaultValue: "settings.skills" }); } },
+  { icon: Sparkles, value: 'skills', label: "skills.skills" },
   { icon: LifeBuoy, value: 'support', label: "settings.support" },
 ];
 

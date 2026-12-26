@@ -24,6 +24,7 @@ import { AppState } from '@/components/app/AppState';
 import '@/components/app/audio/audio-studio.css';
 
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { fitImage } from '@/lib/media-url';
 
 export interface ChartDeskRow {
   id: string;
@@ -37,10 +38,10 @@ export interface ChartDeskRow {
   trailing?: ReactNode;
 }
 
-/** The first of a row's pictures that opens. An empty square stood there for a broken link. */
+/** The first of a row's pictures that opens: the small copy, the picture as uploaded, the face. An empty square stood there for a broken link. */
 function RowArt({ row }: { row: ChartDeskRow }) {
   const [failed, setFailed] = useState<string[]>([]);
-  const src = [row.thumb, row.face].find(url => url && !failed.includes(url));
+  const src = [fitImage(row.thumb, 64), row.thumb, row.face].find(url => url && !failed.includes(url));
   return src
     ? <img src={src} alt="" loading="lazy" onError={() => setFailed(list => [...list, src])} />
     : <Play className="h-4 w-4" />;

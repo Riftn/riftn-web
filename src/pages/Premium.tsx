@@ -20,19 +20,20 @@ import { planFromLink } from '@/lib/premium-plans';
 
 const PremiumInsights = lazy(() => import('@/components/premium/PremiumInsights'));
 
-/** Each deep-dive and question is one key stem: `…Title`/`…Body`, or `…Q`/`…A`. */
+// Whole keys: the build puts their English next to this page's code.
 const DEEP_DIVES = [
-  { icon: Shield, key: 'adFree' },
-  { icon: Eye, key: 'people' },
-  { icon: Sparkles, key: 'aiTokens' },
+  { icon: Shield, title: 'premium.diveAdFreeTitle', body: 'premium.diveAdFreeBody' },
+  { icon: Eye, title: 'premium.divePeopleTitle', body: 'premium.divePeopleBody' },
+  { icon: Sparkles, title: 'premium.diveAiTokensTitle', body: 'premium.diveAiTokensBody' },
 ];
 
-const FAQ_KEYS = ['whatIsAnAd', 'howToPay', 'changePlan', 'sharing', 'badgeHolder'];
-
-/** `adFree` → `premium.diveAdFreeTitle` — one helper so the stems stay short. */
-function stem(prefix: string, key: string, suffix: string) {
-  return `premium.${prefix}${key[0].toUpperCase()}${key.slice(1)}${suffix}`;
-}
+const QUESTIONS = [
+  ['premium.faqWhatIsAnAdQ', 'premium.faqWhatIsAnAdA'],
+  ['premium.faqHowToPayQ', 'premium.faqHowToPayA'],
+  ['premium.faqChangePlanQ', 'premium.faqChangePlanA'],
+  ['premium.faqSharingQ', 'premium.faqSharingA'],
+  ['premium.faqBadgeHolderQ', 'premium.faqBadgeHolderA'],
+];
 
 export default function Premium() {
   const { t } = useTranslation();
@@ -135,7 +136,7 @@ export default function Premium() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-12">
         {DEEP_DIVES.map((b, i) => (
           <div
-            key={b.key}
+            key={b.title}
             className={[
               'grid md:grid-cols-[80px_1fr] gap-5 items-start',
               i % 2 === 1 ? 'md:[direction:rtl]' : '',
@@ -145,8 +146,8 @@ export default function Premium() {
               <b.icon className="w-7 h-7 text-white" />
             </div>
             <div className="md:[direction:ltr]">
-              <h3 className="text-2xl font-semibold tracking-tight">{t(stem('dive', b.key, 'Title'))}</h3>
-              <p className="mt-2 text-zinc-400 leading-relaxed max-w-xl">{t(stem('dive', b.key, 'Body'))}</p>
+              <h3 className="text-2xl font-semibold tracking-tight">{t(b.title)}</h3>
+              <p className="mt-2 text-zinc-400 leading-relaxed max-w-xl">{t(b.body)}</p>
             </div>
           </div>
         ))}
@@ -177,17 +178,17 @@ export default function Premium() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <h3 className="text-2xl font-semibold tracking-tight text-center mb-8">{t('premium.questions')}</h3>
         <Accordion type="single" collapsible className="space-y-2">
-          {FAQ_KEYS.map((k, i) => (
+          {QUESTIONS.map(([question, answer], i) => (
             <AccordionItem
-              key={k}
+              key={question}
               value={`faq-${i}`}
               className="rounded-xl bg-white/[0.03] border border-white/10 px-4"
             >
               <AccordionTrigger className="text-left text-sm font-medium hover:no-underline">
-                {t(stem('faq', k, 'Q'))}
+                {t(question)}
               </AccordionTrigger>
               <AccordionContent className="text-sm text-zinc-400 leading-relaxed">
-                {t(stem('faq', k, 'A'))}
+                {t(answer)}
               </AccordionContent>
             </AccordionItem>
           ))}
