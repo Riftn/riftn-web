@@ -8,18 +8,19 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * then records the payment in event_gate_payments.
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { dhbText } from '@/lib/dhb-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { isUserRejection } from '@/lib/wallet-errors';
-import { getWalletAddress, switchChain } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
-import { sendTip } from '@/lib/contracts/stream-controller';
 import { useAuth } from '@/contexts/AuthContext';
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
+
+/** What pays. It brings the wallet along, which reading about an event has no use for. */
+const payingSteps = () => Promise.all([import('@/lib/contracts/aa-utils'), import('@/lib/contracts/stream-controller')]);
 
 /** Check if user already paid the gate fee */
 export function useHasPaidGate(eventId: string | undefined) {
@@ -62,6 +63,10 @@ export function useEventGatePayment({
   const chainId = BASE_CHAIN_ID;
   const inFlight = useRef(false);
 
+  // In hand before the button is pressed: some wallets only open straight from a tap.
+  const mayPay = amount > 0 && !!walletAddress;
+  useEffect(() => { if (mayPay) void payingSteps().catch(() => undefined); }, [mayPay]);
+
   const pay = useCallback(async () => {
     if (!walletAddress) {
       openLoginModal?.();
@@ -100,6 +105,7 @@ export function useEventGatePayment({
           if (!quote.reference || Number(quote.amount) !== amount || quote.recipient !== creatorAddress.toLowerCase()) {
             throw new Error('The entry fee changed. Reopen the event before paying.');
           }
+          const [{ getWalletAddress, switchChain }, { sendTip }] = await payingSteps();
           await switchChain(chainId);
           const signerAddress = await getWalletAddress();
           if (signerAddress.toLowerCase() !== walletAddress.toLowerCase()) throw new Error('Select your signed-in wallet.');

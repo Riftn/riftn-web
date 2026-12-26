@@ -26,7 +26,7 @@ import { useWholeSales, shortLeft } from '@/hooks/use-whole-sales';
 import type { WholeSale } from '@/lib/api/dehub/whole-sales';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { fetchAuctions, fetchCurrentDrop } from '@/lib/api/dehub/collect';
-import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market';
+import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market-data';
 import { useMarketListings, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { cn } from '@/lib/utils';

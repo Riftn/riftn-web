@@ -11,6 +11,7 @@ import { PAGES_ALONE, PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-rou
 import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
 import { applicationGroup, POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
 import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
+import { walletImportsPlugin, walletPartGroups } from "./src/build/wallet-imports-plugin";
 import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
@@ -997,6 +998,7 @@ export default defineConfig(({ mode, command }) => ({
     builtInWordsPlugin(__dirname),
     sharedTranslationPlugin(),
     iconImportsPlugin(),
+    walletImportsPlugin(),
     quietSheetsPlugin(),
     react(),
     blogManifestPlugin(),
@@ -1092,6 +1094,7 @@ export default defineConfig(({ mode, command }) => ({
           groups: [
             { name: startIconsName, debugName: 'start-icons', priority: 11 },
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
+            ...walletPartGroups.map((group, i) => ({ ...group, priority: 19 - i })),
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
             { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 9 },

@@ -8,7 +8,7 @@ import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { PageEmpty, PageRowsLoading } from '@/components/app/page-kit/PageKit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { boards, networks, orders, keyOf, changeText, display, dateText, useDiscovery, type Entry } from '@/lib/market/useDiscovery';
-import type { OpenSeaListing } from '@/lib/market/market';
+import type { OpenSeaListing } from '@/lib/market/market-data';
 
 function Tabs({ options, value, select }: { options: string[][]; value: string; select: (value: string) => void }) {
   return <GlowTabs tabs={options.map(([id, label]) => ({ id, label }))} value={value} onChange={select} />;

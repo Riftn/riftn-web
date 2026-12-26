@@ -25,7 +25,7 @@ import { NftCard } from '@/components/app/nft-market/NftCard';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchAuctions, fetchCreations } from '@/lib/api/dehub/collect';
-import { fetchOrders, listingPostTokenId } from '@/lib/market/market';
+import { fetchOrders, listingPostTokenId } from '@/lib/market/market-data';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';

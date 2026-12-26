@@ -9,7 +9,7 @@ import { useContext, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { CHAIN_LABEL } from '@/lib/market/market';
+import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { AuthContext } from '@/contexts/AuthContext';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { fractionImageFor } from '@/lib/fraction-thumb';

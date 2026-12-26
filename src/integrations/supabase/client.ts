@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 import { supabaseRelayFetch } from './relayFetch';
+import { sharedLock, readSessionQuickly } from './quickSession';
 import { withSimpleAnonReads } from './simpleReads';
 
 // These are Supabase *publishable* values (project URL + anon key). They ship in
@@ -18,14 +19,17 @@ const SUPABASE_PUBLISHABLE_KEY =
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
+const storage = brokeredPreviewStorage();
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: brokeredPreviewStorage(),
+    storage,
     persistSession: true,
     autoRefreshToken: true,
+    lock: sharedLock,
   },
   global: { fetch: withSimpleAnonReads(supabaseRelayFetch, SUPABASE_PUBLISHABLE_KEY) },
 });
+readSessionQuickly(supabase, storage);
 // Some browsers (privacy extensions, locked-down or embedded browsers) refuse to
 // open a WebSocket at all, and the realtime client turns that into a throw from
 // channel.subscribe(). Inside an effect that throw reached the root error

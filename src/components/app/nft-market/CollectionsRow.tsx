@@ -5,7 +5,7 @@ import { ppvTokenLabel } from '@/lib/token-label';
  */
 import { useTranslation } from 'react-i18next';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
-import { CHAIN_LABEL, type MarketCollection } from '@/lib/market/market';
+import { CHAIN_LABEL, type MarketCollection } from '@/lib/market/market-data';
 
 /** "1.24 ETH" style, short. */
 export function formatVolume(v: { amount: number; symbol: string }): string {

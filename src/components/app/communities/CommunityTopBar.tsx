@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { RollingCount } from '@/components/ui/rolling-count';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +18,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { NewConversationModal } from '@/components/app/chat/NewConversationModal';
-import { InviteFollowers } from './InviteFollowers';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { usePinnedCommunities, usePinCommunity, useUnpinCommunity } from '@/hooks/use-communities';
@@ -34,6 +33,12 @@ import { trackShare } from '@/lib/analytics';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
 import { memberCountLabel } from '@/lib/member-count';
 import dehubCoin from '@/assets/dehub-coin.png';
+
+// Writing to somebody brings the private chat and the wallet along: only once an invite is asked for.
+const NewConversationModal = lazyWithRetry(() =>
+  import('@/components/app/chat/NewConversationModal').then(({ NewConversationModal }) => ({ default: NewConversationModal })),
+);
+const InviteFollowers = lazyWithRetry(() => import('./InviteFollowers').then(({ InviteFollowers }) => ({ default: InviteFollowers })));
 
 /*
  * The community page's one slim top row: back, photo, name, a short line of
@@ -89,7 +94,12 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
   const { walletAddress } = useAuth();
   const { openPostModal } = useGlobalDropZone();
   const [inviteOpen, setInviteOpen] = useState(false);
+  // Stays once it has been open, so it can close the way it opened.
+  const [inviteAsked, setInviteAsked] = useState(false);
+  if (inviteOpen && !inviteAsked) setInviteAsked(true);
   const [followersOpen, setFollowersOpen] = useState(!!autoInvite);
+  const [followersAsked, setFollowersAsked] = useState(followersOpen);
+  if (followersOpen && !followersAsked) setFollowersAsked(true);
   const { data: pinned = [] } = usePinnedCommunities(walletAddress);
   const pinMutation = usePinCommunity();
   const unpinMutation = useUnpinCommunity();
@@ -299,18 +309,24 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
         </DropdownMenu>
       )}
 
-      <NewConversationModal
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title={t('communities.inviteToCommunity', { defaultValue: 'Invite to community' })}
-        initialMessage={dehubLinkFor.community(community.slug)}
-        onConversationCreated={() => {
-          setInviteOpen(false);
-          toast.success(t('communities.inviteSent', { defaultValue: 'Invite sent' }));
-        }}
-      />
-      {isMember && canInvite && walletAddress && (
-        <InviteFollowers open={followersOpen} onOpenChange={setFollowersOpen} communityId={community.id} slug={community.slug} wallet={walletAddress} />
+      {inviteAsked && (
+        <Suspense fallback={null}>
+          <NewConversationModal
+            open={inviteOpen}
+            onOpenChange={setInviteOpen}
+            title={t('communities.inviteToCommunity', { defaultValue: 'Invite to community' })}
+            initialMessage={dehubLinkFor.community(community.slug)}
+            onConversationCreated={() => {
+              setInviteOpen(false);
+              toast.success(t('communities.inviteSent', { defaultValue: 'Invite sent' }));
+            }}
+          />
+        </Suspense>
+      )}
+      {followersAsked && isMember && canInvite && walletAddress && (
+        <Suspense fallback={null}>
+          <InviteFollowers open={followersOpen} onOpenChange={setFollowersOpen} communityId={community.id} slug={community.slug} wallet={walletAddress} />
+        </Suspense>
       )}
     </div>
   );

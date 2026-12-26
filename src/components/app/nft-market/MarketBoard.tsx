@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Heart, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { formatUnits } from 'ethers';
-import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from '@/lib/market/market';
+import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from '@/lib/market/market-data';
 import { assetKey, quote, type MarketBook } from '@/lib/market/useMarketBook';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { NftArt, formatPrice } from './NftCard';

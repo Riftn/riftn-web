@@ -51,14 +51,17 @@ async function load(me: string) {
 }
 
 /** A member's year and what shows it are asked for with this page's code, before the app has drawn anything. */
-let early: { me: string; year: ReturnType<typeof load> } | null = null;
+let early: { me: string; year: ReturnType<typeof load>; here?: Awaited<ReturnType<typeof load>>; at?: number } | null = null;
+let viewerHere = false;
+/** The start waits a moment for this (preloadAppPage), so the year opens with the app's first drawing instead of after it. */
+export let yearHere: Promise<unknown> | undefined;
 if (getAuthToken()) {
-  void loadYearViewer();
+  const viewer = loadYearViewer().then(() => { viewerHere = true; });
   const me = localStorage.getItem('dehub_wallet')?.toLowerCase();
   if (me) {
-    early = { me, year: load(me) };
+    const mine: NonNullable<typeof early> = early = { me, year: load(me) };
     // Asked for again by the page, which has a way to say that it failed.
-    early.year.catch(() => { early = null; });
+    yearHere = Promise.all([viewer, mine.year.then(data => { mine.here = data; mine.at = Date.now(); }, () => { early = null; })]);
   }
 }
 
@@ -78,8 +81,11 @@ export default function YourYearPage() {
     queryKey: ['your-year', YEAR, me],
     enabled: !!me && (named || coded),
     staleTime: 10 * 60_000,
+    // Here before the page is: it opens with its first drawing, not three later.
+    initialData: () => (early?.me === me ? early.here : undefined),
+    initialDataUpdatedAt: () => early?.at,
     queryFn: () => {
-      const held = early?.me === me ? early!.year : null;
+      const held = early?.me === me && !early!.here ? early!.year : null;
       early = null;
       return held ?? load(me!);
     },
@@ -115,7 +121,7 @@ export default function YourYearPage() {
   const creator = useStoriesStore(s => s.creator);
   const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(viewerHere);
   useEffect(() => { if (me) void loadYearViewer().then(() => setLoaded(true)); }, [me]);
   /** The page they were on when a picture went to the composer or the story maker, to come back to. */
   const [sending, setSending] = useState<{ page: number; files: FileList | null } | null>(null);

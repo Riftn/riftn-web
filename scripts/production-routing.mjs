@@ -28,16 +28,31 @@ export function checkWorkerConfig(source) {
   }
 }
 
-async function json(url, init = {}, request = fetch) {
-  const response = await request(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(15_000) });
+/** A request that got no answer at all is asked again: one lost connection used
+ *  to stop a whole release. A real answer, good or bad, always counts at once. */
+export function patient(request = fetch, { tries = 4, pause = 15_000, limit = 15_000 } = {}) {
+  return async (url, init = {}) => {
+    for (let left = tries - 1; ; left--) {
+      try {
+        return await request(url, { ...init, signal: AbortSignal.timeout(limit) });
+      } catch (error) {
+        if (left <= 0) throw new Error(`${new URL(url).hostname}: no answer (${error.message})`);
+        await new Promise(resolve => setTimeout(resolve, pause));
+      }
+    }
+  };
+}
+
+async function json(url, init = {}, request = patient()) {
+  const response = await request(url, { ...init, redirect: 'error' });
   if (!response.ok) throw new Error(`${new URL(url).hostname}: HTTP ${response.status}`);
   return response.json();
 }
 
-export async function readProductionVersion(request = fetch) {
+export async function readProductionVersion(request = patient()) {
   const legacy = `https://${contract.hostname}/version.json`;
   const current = `https://${contract.canonicalHostname}/version.json`;
-  const response = await request(legacy, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+  const response = await request(legacy, { redirect: 'manual' });
   if (response.ok) return response.json();
   if ([301, 308].includes(response.status) && response.headers.get('location') === current) {
     return json(current, {}, request);

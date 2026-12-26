@@ -37,7 +37,7 @@ const picturePrompt = (words: string) => `Square artwork for a collectible NFT, 
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { formatCount } from '@/lib/format-count';
-import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market';
+import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market-data';
 import { cn } from '@/lib/utils';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
