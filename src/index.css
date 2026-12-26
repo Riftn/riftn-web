@@ -7651,7 +7651,13 @@ html[data-system-tone="light"] [data-non-follower-confirm] {
 }
 
 /* Audio deck placeholder sizes its card the way the loaded deck does. */
-html[data-theme] [data-audio-frame]:has([data-audio-studio-placeholder]):not([data-video-fullscreen]):not(#_):not(#_) { height: auto !important; min-height: 0; max-height: none !important; aspect-ratio: auto !important; width: 100% !important; }
+/* On a first visit its height comes from its width, as the deck's does: the
+   record, the wave and the name grow with it, the rest is fixed
+   (audio-studio.css). index.html draws the same box (.bfirst-song). */
+[data-audio-studio-placeholder]:not([style]) { container-type: inline-size; }
+[data-audio-studio-placeholder]:not([style])::before { content: ''; display: block; height: calc(clamp(118px, 39cqw - 8px, 244px) + clamp(20px, 6cqw - 1px, 32px) + 1.4 * clamp(14px, 3.8cqw - 1px, 21px) + 199px); }
+@media (min-width: 481px) { [data-audio-studio-placeholder]:not([style])::before { height: calc(clamp(118px, 39cqw - 11px, 244px) + clamp(20px, 6cqw - 2px, 32px) + 1.4 * clamp(14px, 3.8cqw - 1px, 21px) + 220px); } }
+html[data-theme] [data-audio-frame]:has([data-audio-studio-placeholder]):not([data-video-fullscreen]):not(#_):not(#_) { height: auto !important; min-height: 0; max-height: none !important; aspect-ratio: auto !important; width: 100% !important; margin-inline: 0 !important; }
 html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(#_):not(#_) { border: 0; border-radius: 28px; }
 /* :has() sits on the stage itself, last in the selector. Written as
    `[data-audio-backdrop]:has(…) > .absolute` it made the browser restyle every

@@ -178,7 +178,16 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
     // On a computer whole films, and photos that aren't wide, run to the card's edges.
     const edge = card.kind === 'video' ? !card.media || card.media.glow : card.media && !card.media.several && !card.comic && (card.media.photo ?? 1) < WIDE_FROM;
     if (edge) media.classList.add('bfirst-edge');
-    if (card.media) {
+    if (card.song) {
+      media.className = 'bskel-media bfirst-song';
+      const name = document.createElement('div');
+      name.className = 'bfirst-song-name';
+      if (card.song.cover) name.append(picture(card.song.cover, false));
+      const lines = document.createElement('div');
+      lines.append(wordsOf('', card.title || '\u00a0'), text('', card.song.by));
+      name.append(lines);
+      media.append(name, text('bfirst-stage', ''));
+    } else if (card.media) {
       const { src, srcset, ratio, photo: shape, glow } = card.media;
       media.style.setProperty('--ratio', String(ratio));
       media.style.setProperty('--photo', String(shape));
@@ -445,5 +454,10 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     if (!feed?.result?.length || feed.signInRequired || !boost) return showSaved();
     clearTimeout(wait);
     draw(firstPostCards(feed.result, hidden, boost.post, CARDS, w.__firstLinks));
+    // The newest post is one that can't be drawn here: the code must not wait for it.
+    if (!shown) {
+      queue.release();
+      stylesNext();
+    }
   }).catch(showSaved);
 }

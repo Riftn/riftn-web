@@ -2823,7 +2823,6 @@
     "signUp": "Registreer",
     "notFound": "Profiel nie gevind nie",
     "unableToLoad": "Kan nie profiel laai nie. Probeer later weer.",
-    "doesNotExist": "Hierdie gebruiker bestaan nie of jy moet aanmeld om jou profiel te sien.",
     "makeOffer": "Maak aanbod vir {{handle}}",
     "enterOfferAmount": "Voer die bedrag in dollar in wat jy vir hierdie gebruikersnaam wil bie.",
     "submitOffer": "Dien Aanbod in",

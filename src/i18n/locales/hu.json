@@ -2802,7 +2802,6 @@
     "signUp": "Regisztráció",
     "notFound": "Profil nem található",
     "unableToLoad": "Profil betöltése sikertelen. Próbálja később.",
-    "doesNotExist": "Ez a felhasználó nem létezik vagy bejelentkezés szükséges.",
     "makeOffer": "Ajánlat: {{handle}}",
     "enterOfferAmount": "Add meg a dollárösszeget, amit ezért a felhasználónévért ajánlanál.",
     "submitOffer": "Ajánlat beküldése",

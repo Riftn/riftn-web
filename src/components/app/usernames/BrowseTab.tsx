@@ -186,7 +186,7 @@ export function BrowseTab() {
         </Popover>
 
         {data && (
-          <span className="text-xs text-zinc-500 ml-auto">
+          <span data-on-scene className="text-xs text-zinc-500 ml-auto">
             {t('usernames.forSaleCount', { count: data.total })}
           </span>
         )}
@@ -225,7 +225,7 @@ export function BrowseTab() {
 
       {!isAuthenticated && listings.length > 0 && (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-xs text-zinc-500">{_copy("copy.1c0489b85632", { defaultValue: "Sign in to buy a handle." })}</p>
+          <p data-on-scene className="text-xs text-zinc-500">{_copy("copy.1c0489b85632", { defaultValue: "Sign in to buy a handle." })}</p>
           <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{_copy('games.signIn', { defaultValue: 'Sign in' })}</Button>
         </div>
       )}

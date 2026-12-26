@@ -2835,7 +2835,6 @@
     "signUp": "Registrati",
     "notFound": "Profilo non trovato",
     "unableToLoad": "Impossibile caricare il profilo. Riprova più tardi.",
-    "doesNotExist": "Questo utente non esiste o devi accedere per vedere il profilo.",
     "makeOffer": "Fai un'offerta per {{handle}}",
     "enterOfferAmount": "Inserisci l’importo in dollari che vuoi offrire per questo nome utente.",
     "submitOffer": "Invia offerta",

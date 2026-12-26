@@ -387,7 +387,7 @@ export default function PlayCoinsPage() {
 
             {/* With the page, not before it: under the spinner it sat mid-screen and
                 was pushed a screen down when the lists arrived. */}
-            {isLoading ? null : <p className="px-1 text-center text-[12px] leading-relaxed text-zinc-400">
+            {isLoading ? null : <p data-on-scene className="px-1 text-center text-[12px] leading-relaxed text-zinc-400">
               {t('games.playcoins.disclaimer', { defaultValue: 'PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
             </p>}
           </div>

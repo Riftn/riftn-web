@@ -8,9 +8,9 @@ export function audioStudioShapeKey(): string {
 /**
  * Height the audio studio deck had last time on this kind of screen, so the
  * placeholder shown while its code loads is the same size and the card does
- * not grow when it arrives. A first visit on a phone assumes the usual deck.
+ * not grow when it arrives. Null on a first visit: the styles work it out from
+ * the width then (index.css). 0 where the look has no such deck.
  */
-export function audioStudioPlaceholderHeight(): number | undefined {
-  const key = audioStudioShapeKey();
-  return readShape(key) ?? (key === 'audio-studio:phone' ? 394 : undefined);
+export function audioStudioPlaceholderHeight(): number | null {
+  return readShape(audioStudioShapeKey());
 }

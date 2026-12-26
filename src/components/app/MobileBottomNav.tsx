@@ -55,7 +55,7 @@ import MessageEnvelope from "@/components/ui/cut-icons/message-envelope";
 import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
-import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
+import { useNavBarColour, useNavCentre, useNavFives, useNavShrink } from "@/lib/nav-bar-style";
 import riftnMark from '@/assets/dehub-mark-tight.png';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useChristmasDecor } from '@/lib/christmas-decor';
@@ -467,6 +467,8 @@ export function MobileBottomNav() {
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
   const activePath = menuPath(location.pathname);
+  // Off while an icon is dragged to a new place: the bar scrolls under the finger.
+  const fives = useNavFives() && !media && !barDraggingId;
   const foldHome = useNavShrink() && !media && onHome && !hasStageChip && !barDraggingId;
   const compact = foldHome && !navVisible;
   useEffect(() => {
@@ -536,7 +538,7 @@ export function MobileBottomNav() {
             className={cn("flex min-w-0 flex-1 items-center h-12 md:h-14 overflow-x-auto scrollbar-hide scroll-smooth [--bar-viewport:calc(72cqw_-_2px)] md:[--bar-viewport:calc(28rem_-_2px)] motion-safe:transition-opacity duration-150", compact && "opacity-0 pointer-events-none")}
             aria-hidden={compact || undefined}
             style={{
-              scrollSnapType: media ? 'x mandatory' : 'x proximity',
+              scrollSnapType: media || fives ? 'x mandatory' : 'x proximity',
               // Keep the scroll viewport and reordered slots at full width as the pill clips them.
               width: foldHome ? 'var(--bar-viewport)' : undefined,
             }}
@@ -649,7 +651,7 @@ export function MobileBottomNav() {
                     "before:pointer-events-none before:absolute before:inset-x-1.5 before:inset-y-1 before:rounded-[14px] before:bg-transparent before:transition-[background-color,box-shadow] before:duration-[250ms] before:ease-[cubic-bezier(0.22,1,0.36,1)] before:content-['']",
                     barDraggingId === id && 'before:bg-white/15 before:shadow-[0_6px_16px_rgba(0,0,0,0.35)]'
                   )}
-                  style={{ ...drag.style, width: '20%', scrollSnapAlign: media && index % 5 === 0 ? 'start' : undefined }}
+                  style={{ ...drag.style, width: '20%', scrollSnapAlign: (media || fives) && index % 5 === 0 ? 'start' : undefined, scrollSnapStop: fives ? 'always' : undefined }}
                 >
                   <div data-nav-glyph data-own-avatar={media && isAuthenticated && id === PROFILE_ID ? 'profile-tab' : undefined} className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (

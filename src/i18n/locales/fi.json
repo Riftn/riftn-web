@@ -2800,7 +2800,6 @@
     "signUp": "Rekisteröidy",
     "notFound": "Profiilia ei löytynyt",
     "unableToLoad": "Profiilia ei voitu ladata. Yritä myöhemmin uudelleen.",
-    "doesNotExist": "Tätä käyttäjää ei ole tai sinun täytyy kirjautua sisään nähdäksesi profiilisi.",
     "makeOffer": "Tee tarjous {{handle}}:sta",
     "enterOfferAmount": "Anna dollarimäärä, jonka haluat tarjota tästä käyttäjänimestä.",
     "submitOffer": "Lähetä tarjous",

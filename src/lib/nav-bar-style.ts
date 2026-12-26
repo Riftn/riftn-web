@@ -14,6 +14,7 @@ export type NavCentre = 'plus' | 'camera' | 'riftn';
 
 const COLOUR_KEY = 'riftn.nav.barColour';
 const SHRINK_KEY = 'riftn.nav.shrink';
+const FIVES_KEY = 'riftn.nav.fives';
 const CENTRE_KEY = 'riftn.nav.centre';
 
 export const isNavBarColour = (v: unknown): v is NavBarColour => v === 'theme' || v === 'gold' || v === 'badge';
@@ -36,6 +37,7 @@ function readCentre(): NavCentre | null {
 let colour = readColour();
 let centre = readCentre();
 let shrink = readKey(SHRINK_KEY) === 'true';
+let fives = readKey(FIVES_KEY) === 'true';
 const listeners = new Set<() => void>();
 
 function mirror() {
@@ -87,13 +89,26 @@ export function useNavShrink(): boolean {
   return useSyncExternalStore(subscribe, () => shrink, () => false);
 }
 
+/** A swipe on the bar moves on to the next five buttons instead of stopping anywhere. */
+export function setNavFives(next: boolean) {
+  if (next === fives) return;
+  fives = next;
+  save(FIVES_KEY, String(next), 'false');
+  emit();
+}
+
+export function useNavFives(): boolean {
+  return useSyncExternalStore(subscribe, () => fives, () => false);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== SHRINK_KEY && e.key !== null) return;
+    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== SHRINK_KEY && e.key !== FIVES_KEY && e.key !== null) return;
     colour = readColour();
     centre = readCentre();
     shrink = readKey(SHRINK_KEY) === 'true';
+    fives = readKey(FIVES_KEY) === 'true';
     mirror();
     listener();
   };

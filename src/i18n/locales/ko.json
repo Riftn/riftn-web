@@ -2822,7 +2822,6 @@
     "signUp": "가입",
     "notFound": "프로필 없음",
     "unableToLoad": "로드할 수 없습니다. 나중에 다시 시도하세요.",
-    "doesNotExist": "이 사용자는 존재하지 않거나 로그인이 필요합니다.",
     "makeOffer": "{{handle}}에 제안하기",
     "enterOfferAmount": "이 사용자 이름에 제안하고 싶은 금액을 미국 달러로 입력하세요.",
     "submitOffer": "제안 제출",

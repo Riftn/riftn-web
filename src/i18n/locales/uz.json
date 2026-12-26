@@ -2819,7 +2819,6 @@
     "signUp": "Roʻyxatdan oʻtish",
     "notFound": "Profil topilmadi",
     "unableToLoad": "Profilni yuklash imkoni boʻlmadi. Iltimos keyinroq qayta urinib koʻring.",
-    "doesNotExist": "Bu foydalanuvchi mavjud emas yoki profilni koʻrish uchun kirishingiz kerak.",
     "makeOffer": "{{handle}} uchun taklif",
     "enterOfferAmount": "Ushbu foydalanuvchi nomi uchun taklif qilmoqchi bo‘lgan dollar miqdorini kirit.",
     "submitOffer": "Taklifni yuborish",

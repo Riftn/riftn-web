@@ -2695,7 +2695,6 @@
     "signUp": "Registrar-se",
     "notFound": "Perfil no trobat",
     "unableToLoad": "No s'ha pogut carregar el perfil. Si us plau, torna-ho a provar més tard.",
-    "doesNotExist": "Aquest usuari no existeix o has d'iniciar sessió per veure el teu perfil.",
     "makeOffer": "Fer oferta per {{handle}}",
     "enterOfferAmount": "Introdueix la quantitat en dòlars que vols oferir per aquest nom d’usuari.",
     "submitOffer": "Enviar oferta",

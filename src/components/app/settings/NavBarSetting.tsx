@@ -8,12 +8,12 @@ import { useTranslation } from 'react-i18next';
 import Camera from '@/components/ui/cut-icons/camera';
 import Plus from '@/components/ui/cut-icons/add';
 import { Switch } from '@/components/ui/switch';
-import { House, Palette } from 'lucide-react';
+import { ArrowLeftRight, House, Palette } from 'lucide-react';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
 import {
-  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink,
+  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink, setNavFives, useNavFives,
 } from '@/lib/nav-bar-style';
 import riftnMark from '@/assets/dehub-mark-tight.png';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -53,6 +53,23 @@ export function NavShrinkSetting() {
       anchor="bottom-bar-shrink"
       title={title}
       action={<Switch aria-label={title} checked={checked} onCheckedChange={setNavShrink} />}
+    />
+  );
+}
+
+/** Scroller and Immersive always move by five, so there it shows on and locked. */
+export function NavFivesSetting() {
+  const { t } = useTranslation();
+  const { theme } = useAppTheme();
+  const always = theme === 'scroller' || theme === 'immersive';
+  const checked = useNavFives() || always;
+  const title = t('settings.navFives', 'Bottom bar moves five buttons per swipe');
+  return (
+    <SettingsRow
+      icon={<ArrowLeftRight />}
+      anchor="bottom-bar-fives"
+      title={title}
+      action={<Switch aria-label={title} checked={checked} disabled={always} onCheckedChange={setNavFives} />}
     />
   );
 }

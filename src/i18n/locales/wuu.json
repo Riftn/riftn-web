@@ -2704,7 +2704,6 @@
     "signUp": "注册",
     "notFound": "搜弗到个人档案",
     "unableToLoad": "弗好加载个人档案。请晚眼再试。",
-    "doesNotExist": "搿个用户弗存在，或者侬需要登录才好看个人档案。",
     "makeOffer": "向 {{handle}} 出价",
     "enterOfferAmount": "请输入侬想为该个用户名出个美元金额。",
     "submitOffer": "提交报价",

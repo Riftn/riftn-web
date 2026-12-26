@@ -2838,7 +2838,6 @@
     "signUp": "Daftar",
     "notFound": "Profil Tidak Ditemukan",
     "unableToLoad": "Tidak dapat memuat profil. Silakan coba lagi nanti.",
-    "doesNotExist": "Pengguna ini tidak ada atau Anda perlu masuk untuk melihat profil Anda.",
     "makeOffer": "Buat Penawaran untuk {{handle}}",
     "enterOfferAmount": "Masukkan jumlah dalam dolar AS yang ingin kamu tawarkan untuk nama pengguna ini.",
     "submitOffer": "Kirim Penawaran",

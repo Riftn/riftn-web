@@ -2795,7 +2795,6 @@
     "signUp": "Registruotis",
     "notFound": "Profilis nerastas",
     "unableToLoad": "Nepavyko įkelti profilio. Bandykite vėliau.",
-    "doesNotExist": "Šis naudotojas neegzistuoja arba turite prisijungti, kad matytumėte savo profilį.",
     "makeOffer": "Pateikti pasiūlymą dėl {{handle}}",
     "enterOfferAmount": "Įvesk sumą doleriais, kurią nori pasiūlyti už šį naudotojo vardą.",
     "submitOffer": "Pateikti pasiūlymą",

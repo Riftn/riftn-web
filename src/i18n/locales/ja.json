@@ -2822,7 +2822,6 @@
     "signUp": "登録",
     "notFound": "プロフィールが見つかりません",
     "unableToLoad": "読み込めませんでした。後でもう一度お試しください。",
-    "doesNotExist": "このユーザーは存在しないか、ログインが必要です。",
     "makeOffer": "{{handle}}にオファーする",
     "enterOfferAmount": "このユーザー名に対して提示したい金額を米ドルで入力してください。",
     "submitOffer": "オファーを送信",

@@ -38,12 +38,16 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 [data-card-frost] > i::before {
   content: '';
   position: absolute;
-  top: 0;
+  /* Covers the screen from its middle, in the painting's own shape (160 by 304). */
+  top: 50lvh;
   left: 50%;
-  width: 100vw;
-  height: 100lvh;
-  margin-left: -50vw;
-  background: center / cover no-repeat;
+  width: max(100vw, 100lvh * 160 / 304);
+  height: max(100lvh, 100vw * 304 / 160);
+  translate: -50% -50%;
+  /* A border image, not a background: browsers take a background this size for
+     the page's main picture, and it comes on seconds after the first post. */
+  border: 0 solid;
+  border-image-slice: 0 fill;
 }
 /* The card's tint, sheen and rim, as the live glass wears them. */
 [data-card-frost]::after {

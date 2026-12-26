@@ -2801,7 +2801,6 @@
     "signUp": "Qeydiyyat",
     "notFound": "Profil Tapılmadı",
     "unableToLoad": "Profili yükləmək mümkün olmadı. Zəhmət olmasa sonra yenidən cəhd edin.",
-    "doesNotExist": "Bu istifadəçi mövcud deyil və ya profilinizə baxmaq üçün daxil olmalısınız.",
     "makeOffer": "{{handle}} üçün Təklif Ver",
     "enterOfferAmount": "Bu istifadəçi adı üçün təklif etmək istədiyin dollar məbləğini yaz.",
     "submitOffer": "Təklifi Göndər",

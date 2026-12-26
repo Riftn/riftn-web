@@ -400,7 +400,8 @@ export default function DownloadPage() {
           ))}
         </div>
 
-        <h1 className="mt-[clamp(0.75rem,3vh,1.75rem)] max-w-[15ch] text-[clamp(2.25rem,min(9vw,8vh),4.5rem)] font-black italic leading-[0.95] tracking-tight">
+        <div data-scene-pane="roomy" className="mt-[clamp(0.75rem,3vh,1.75rem)] flex max-w-full flex-col items-center">
+        <h1 className="max-w-[15ch] text-[clamp(2.25rem,min(9vw,8vh),4.5rem)] font-black italic leading-[0.95] tracking-tight">
           {installedHere ? t("download.installed.title") : view.title}
         </h1>
 
@@ -470,6 +471,7 @@ export default function DownloadPage() {
           >
             {t("apk.useInBrowser")}
           </Link>
+        </div>
         </div>
       </main>
 

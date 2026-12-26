@@ -2822,7 +2822,6 @@
     "signUp": "Zarejestruj się",
     "notFound": "Profil nie znaleziony",
     "unableToLoad": "Nie można załadować profilu. Spróbuj ponownie później.",
-    "doesNotExist": "Ten użytkownik nie istnieje lub musisz się zalogować, aby zobaczyć swój profil.",
     "makeOffer": "Złóż ofertę na {{handle}}",
     "enterOfferAmount": "Podaj kwotę w dolarach, którą chcesz zaoferować za tę nazwę użytkownika.",
     "submitOffer": "Złóż ofertę",

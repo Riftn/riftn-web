@@ -760,7 +760,7 @@ return () => rail.removeEventListener('wheel', onWheel);
     
     const notFoundContent = (
       <div className="relative min-h-screen flex flex-col items-center justify-center gap-6 p-4 text-center">
-        <PageHeader overlay plainBack />
+        <PageHeader overlay plainBack onMedia={false} />
         {/* Any unknown top-level path lands here (/:username is the catch-all),
             so this is the SPA's real 404: without its own head it kept the
             home title, index,follow and a self canonical. */}
@@ -777,14 +777,11 @@ return () => rail.removeEventListener('wheel', onWheel);
           offerReserve={showReserve}
           onTaken={() => data.refetchProfile?.()}
           plain={(
-          <>
+          <div data-scene-pane="roomy" className="flex w-full max-w-[400px] flex-col items-center gap-6">
             <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
-            <h2 className="text-xl font-bold text-white">{t('profile.notFound')}</h2>
-            <p className="text-zinc-400 max-w-md">
-              {data.isProfileError && !data.isProfileNotFound
-                ? t('profile.unableToLoad')
-                : t('profile.doesNotExist')}
-            </p>
+            <h2 className="text-xl font-bold text-white">
+              {data.isProfileError && !data.isProfileNotFound ? t('profile.unableToLoad') : t('profile.notFound')}
+            </h2>
             {/* A load error (e.g. a transient API hiccup while flicking tabs)
                 used to stick until a full page refresh — offer an in-place
                 retry that refetches the profile instead. */}
@@ -798,7 +795,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                 {data.isFetchingProfile ? t('common.loading') : t('common.tryAgain')}
               </Button>
             )}
-          </>
+          </div>
           )}
         />
       </div>
@@ -1086,7 +1083,7 @@ return () => rail.removeEventListener('wheel', onWheel);
         {postBgPostHold.ringEl}
         <div ref={articleTileHold.hostRef} className="relative" {...articleTileHold.handlers}>
         {articleTileHold.ringEl}
-        <div data-feed-root>
+        <div data-feed-root data-empty-panes>
             <ProfileTabContent
               activeTab={activeTab}
               profileAddress={data.apiProfile?.walletAddress || ''}
@@ -1288,10 +1285,10 @@ function MissingProfileBody({ username, offerReserve, onTaken, plain }: {
   if (username && check.isLoading) return null;
   if (username && check.data?.status && check.data.available === false) {
     return (
-      <>
+      <div data-scene-pane="roomy" className="flex w-full max-w-[400px] flex-col items-center gap-6">
         <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
         <h2 className="text-xl font-bold text-white">{t('profile.unavailable', 'Profile not available')}</h2>
-      </>
+      </div>
     );
   }
   if (offerReserve && check.data?.available !== false) return <UsernameReserve username={username} onTaken={onTaken} />;

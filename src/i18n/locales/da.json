@@ -2800,7 +2800,6 @@
     "signUp": "Tilmeld",
     "notFound": "Profil ikke fundet",
     "unableToLoad": "Kunne ikke indlæse profil. Prøv senere.",
-    "doesNotExist": "Denne bruger eksisterer ikke eller login er påkrævet.",
     "makeOffer": "Byd på {{handle}}",
     "enterOfferAmount": "Indtast det beløb i dollar, du vil byde for dette brugernavn.",
     "submitOffer": "Indsend bud",

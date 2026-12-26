@@ -2800,7 +2800,6 @@
     "signUp": "Regjistrohu",
     "notFound": "Profili Nuk u Gjet",
     "unableToLoad": "Nuk mund të ngarkohet profili. Ju lutem provoni përsëri më vonë.",
-    "doesNotExist": "Ky përdorues nuk ekziston ose duhet të hyni për të parë profilin tuaj.",
     "makeOffer": "Bëj Ofertë për {{handle}}",
     "enterOfferAmount": "Shkruaj shumën në dollarë që dëshiron të ofrosh për këtë emër përdoruesi.",
     "submitOffer": "Dërgo Ofertën",

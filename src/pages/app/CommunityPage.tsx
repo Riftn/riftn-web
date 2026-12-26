@@ -321,6 +321,7 @@ export default function CommunityPage() {
 
         <div
           data-community-body
+          data-empty-panes
           className={cn('min-h-0 flex-1', chatTab ? 'flex flex-col' : 'overflow-y-auto px-3 py-4 lg:px-4')}
         >
           {community.is_private && !isMember && membershipLoading ? null : locked ? (
