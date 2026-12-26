@@ -125,7 +125,7 @@ function drape(low: number, high: number, lift: number, from: (up: number) => nu
   return cloth;
 }
 
-/** The chair Legal never leaves: tall, black leather, with a bar for the feet. */
+/** The chair Alan never leaves: tall, black leather, with a bar for the feet. */
 function chair() {
   const root = new T.Group(), leather = matte('#15161a', 0.42, 0.1), steel = matte('#c4cad3', 0.18, 1);
   put(root, block(0.48, 0.09, 0.44, 0.04), leather, 0, 0.57, 0.03);

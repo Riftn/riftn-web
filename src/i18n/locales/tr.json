@@ -2087,6 +2087,7 @@
     "stillCounting": "Hâlâ artıyor: Hediyelerin onaylanması bir dakika sürebilir."
   },
   "accountConnect": {
+    "ads": "Reklam oluşturma ve Token’larınla ödeme, günde en fazla 500K",
     "agents": "Sahip olduğun ajanlar olarak paylaş, yanıtla, tepki ver, yeniden paylaş, takip et ve profil düzenle",
     "title": "Riftn hesabınızı bağlayın",
     "body": "Sohbetten profilinizi yönetmek, paylaşım yapmak ve içerik üretmek için hesabınızı bağlayın. Bağlantılar 24 saat içinde sona erer. İstediğiniz zaman bağlantıyı kesebilirsiniz.",
@@ -25549,6 +25550,7 @@
     "shortSocial": "Paylaşma ve yanıtlama",
     "shortGenerate": "Medya oluşturma",
     "shortAgents": "Ajanların",
+    "shortAds": "Reklamlar",
     "settingsBody": "Riftn’i ve ajanlarını ChatGPT, Claude veya herhangi bir MCP uygulamasından kullan ya da kişisel anahtar oluştur."
   },
   "chatSearch": {

@@ -53,7 +53,7 @@ const UNSENT = 'riftn.hqUnsent';
 const unsent = () => { try { return localStorage.getItem(UNSENT) ?? ''; } catch { return ''; } };
 /** Marks a request among the work on the wall. */
 const ASKED = 'ask:';
-const emergency = spoken.slice(0, LEGAL).flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
+const emergency = spoken.flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
   moments[moment].map((_, i) => '/sounds/hq/voices/' + desks[who].name.toLowerCase() + '/' + moment + '-' + i + '.mp3')));
 
 export default function Office({lists,errors,close,draft,request,embedded}: Props) {

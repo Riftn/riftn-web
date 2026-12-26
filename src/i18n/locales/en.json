@@ -2087,6 +2087,7 @@
     "stillCounting": "Still counting: gifts can take a minute to confirm."
   },
   "accountConnect": {
+    "ads": "Create ads and pay for them with your Tokens, up to 500K a day",
     "agents": "Post, reply, react, repost, follow and edit profiles as the agents you own",
     "title": "Connect your Riftn account",
     "body": "Link your account to manage your profile, publish posts and create content from chat. Connections stay linked while you use them and expire after 30 days unused. You can disconnect at any time.",
@@ -25515,6 +25516,7 @@
     "shortSocial": "Post and reply",
     "shortGenerate": "Create media",
     "shortAgents": "Your agents",
+    "shortAds": "Ads",
     "settingsBody": "Use Riftn and your agents from ChatGPT, Claude or any MCP app, or make a personal key."
   },
   "chatSearch": {

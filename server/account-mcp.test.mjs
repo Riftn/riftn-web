@@ -105,7 +105,7 @@ test('expanded post controls declare the right access and reject untrusted input
   assert.equal(wrongScope.isError, true);
 });
 test('the feature guide covers the tool catalogue and uses Riftn links for app workflows', async () => {
-  const { structuredContent: guide } = await callAccountTool('dehub_features', {}, {});
+  const { structuredContent: guide } = await callAccountTool('dehub_features', {}, { scopes: SCOPES });
   const listed = guide.features.flatMap(feature => feature.tools);
   const registered = accountTools.map(tool => tool.name).filter(name => name !== 'dehub_features');
   assert.deepEqual(listed.sort(), registered.sort());
@@ -575,4 +575,124 @@ test('repost checks the current state and never toggles by accident', async () =
   const undo = await (await rpc(f, 'dehub_repost', { token_id: '42', action: 'undo' }, c.access_token)).json();
   assert.equal(undo.result.structuredContent.reposted, false);
   assert.equal(posts, 1);
+});
+
+// Ads: a stand-in for the ads tables, the Token balance and the top-up.
+function adsFixture({ balance = 0, tokens = '100000', topup, post } = {}) {
+  const seen = [], state = { status: null, topups: [] };
+  const f = fixture(async (url, init) => {
+    const { pathname, search } = new URL(url), method = init.method || 'GET', headers = new Headers(init.headers);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
+    if (pathname.endsWith('/wallet-session')) return Response.json({ wallet: headers.get('x-wallet-address'), token: 'signed' });
+    if (pathname.endsWith('/app-tokens/me')) return Response.json({ balance: tokens });
+    if (pathname.endsWith('/nft_info/42')) return Response.json({ result: post });
+    if (pathname.endsWith('/app-tokens/ads/topup')) { state.topups.push(body); return topup ? topup(state.topups.length) : Response.json({ ok: true, state: 'paid' }); }
+    assert.equal(headers.get('x-wallet-session'), 'signed', url);
+    assert.equal(headers.get('x-dehub-token'), null, 'the account session never goes to the tables');
+    if (pathname.includes('/storage/')) { seen.push(['UPLOAD', pathname]); return Response.json({ Key: 'x' }); }
+    const table = pathname.split('/').at(-1);
+    if (method !== 'GET') seen.push([method, table, body]);
+    if (table === 'ad_accounts') return method === 'GET' ? Response.json([{ balance_usd: balance, status: 'active' }]) : new Response(null, { status: 201 });
+    if (table === 'ad_creatives') return new Response(null, { status: 201 });
+    if (table === 'ad_daily_stats') return Response.json([{ campaign_id: jobId, impressions: 5, clicks: 1 }, { campaign_id: jobId, impressions: 7, clicks: 0 }]);
+    if (method === 'POST') { state.status = 'draft'; return Response.json([{ id: jobId, ...body }], { status: 201 }); }
+    if (method === 'DELETE') { state.status = null; return new Response(null, { status: 204 }); }
+    if (method === 'PATCH') { state.status = body.status; return search.includes('status=eq.') ? Response.json([{ id: jobId }]) : new Response(null, { status: 204 }); }
+    return Response.json(state.status ? [{ id: jobId, name: 'Coffee', status: state.status, total_budget_usd: '70', spent_usd: '1.5', daily_budget_usd: '10' }] : []);
+  });
+  const call = async (name, args, grant) => (await (await rpc(f, name, args, grant.access_token)).json()).result;
+  return { f, seen, state, call };
+}
+const claude = { redirect: 'https://claude.ai/api/mcp/auth_callback' };
+const ad = { request_id: jobId, daily_budget_usd: 10, days: 7, max_tokens: 70000, image_data_url: 'data:image/png;base64,iVBORw0KGgo=', link: 'https://example.com' };
+
+test('ads need their own permission, and ChatGPT connections never get it', async () => {
+  const { f, call } = adsFixture();
+  const list = async token => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, token ? { Authorization: `Bearer ${token}` } : {}))).json()).result.tools.map(t => t.name);
+  const chatgpt = await connect(f);
+  assert.equal(chatgpt.scope.includes('dehub:ads'), false);
+  assert.equal((await list(chatgpt.access_token)).includes('dehub_create_ad'), false);
+  assert.equal((await list()).includes('dehub_create_ad'), false);
+  assert.equal((await call('dehub_create_ad', ad, chatgpt)).isError, true);
+  const other = await connect(f, claude);
+  assert.ok(other.scope.includes('dehub:ads'));
+  assert.ok((await list(other.access_token)).includes('dehub_create_ad'));
+});
+test('an ad is saved, paid once with Tokens and sent for review', async () => {
+  const { f, call, seen, state } = adsFixture();
+  const grant = await connect(f, claude);
+  const quote = await call('dehub_quote_ad', { daily_budget_usd: 10, days: 7 }, grant);
+  assert.equal(quote.structuredContent.tokens_to_pay_now, 70000);
+  assert.equal(quote.structuredContent.up_to_views, 7000);
+  assert.equal(seen.length, 0);
+  await Promise.all([call('dehub_create_ad', ad, grant), call('dehub_create_ad', ad, grant)]);
+  const again = await call('dehub_create_ad', ad, grant);
+  assert.equal(again.structuredContent.status, 'in review', JSON.stringify(again));
+  assert.deepEqual(state.topups, [{ usd: 70, key: `mcp-ad-${jobId}` }]);
+  assert.equal(state.status, 'pending_review');
+  assert.deepEqual(seen.map(([method, table]) => [method, table]), [
+    ['UPLOAD', `/storage/v1/object/store-media/${A}/ads/${jobId}.png`],
+    ['POST', 'ad_accounts'], ['POST', 'ad_campaigns'], ['POST', 'ad_creatives'], ['PATCH', 'ad_campaigns'],
+  ]);
+  assert.equal(seen[2][2].wallet_address, A);
+  assert.equal(seen[2][2].total_budget_usd, 70);
+});
+test('a lost payment answer is asked again with the same key', async () => {
+  const { f, call, state } = adsFixture({ topup: n => { if (n === 1) throw new Error('connection lost'); return Response.json({ ok: true, state: 'paid', already: true }); } });
+  const done = await call('dehub_create_ad', ad, await connect(f, claude));
+  assert.equal(done.structuredContent.status, 'in review');
+  assert.equal(state.topups.length, 2);
+  assert.equal(new Set(state.topups.map(row => row.key)).size, 1);
+});
+test('an ad that cannot be paid leaves nothing behind', async () => {
+  const over = adsFixture();
+  assert.match((await over.call('dehub_create_ad', { ...ad, max_tokens: 50000 }, await connect(over.f, claude))).structuredContent.error, /more than the agreed/);
+  const poor = adsFixture({ tokens: '1,000.5' });
+  assert.match((await poor.call('dehub_create_ad', ad, await connect(poor.f, claude))).structuredContent.error, /You need 70,000 Tokens and have 1,000/);
+  for (const { seen, state } of [over, poor]) { assert.equal(seen.length, 0); assert.equal(state.topups.length, 0); }
+  const late = adsFixture({ topup: () => Response.json({ message: 'You need more', code: 'INSUFFICIENT' }, { status: 402 }) });
+  assert.equal((await late.call('dehub_create_ad', ad, await connect(late.f, claude))).isError, true);
+  assert.equal(late.state.topups.length, 1);
+  assert.equal(late.state.status, null, 'the unpaid draft is removed');
+});
+test('the ads balance is used first, and the daily Token limit holds', async () => {
+  const funded = adsFixture({ balance: 70 });
+  const done = await funded.call('dehub_create_ad', { ...ad, max_tokens: 0 }, await connect(funded.f, claude));
+  assert.equal(done.structuredContent.tokens_paid, 0);
+  assert.equal(funded.state.topups.length, 0);
+  const rich = adsFixture({ tokens: '9000000' }), grant = await connect(rich.f, claude);
+  const add = (n, tokens) => rich.call('dehub_add_ads_balance', { request_id: jobId.slice(0, -1) + n, tokens }, grant);
+  assert.equal((await add(2, 400000)).structuredContent.status, 'added');
+  assert.match((await add(3, 200000)).structuredContent.error, /Nothing was charged/);
+  assert.equal((await add(4, 100000)).structuredContent.status, 'added');
+  assert.equal((await add(5, 5500)).isError, true, 'whole dollars only');
+  assert.equal(rich.state.topups.length, 2);
+});
+test('only your own public post can become an ad', async () => {
+  const mine = { minter: A, postType: 'feed-images', imageUrls: ['feed-images/cup.jpg'], description: 'Fresh coffee' };
+  const input = { request_id: jobId, daily_budget_usd: 5, days: 3, max_tokens: 15000, post_id: '42' };
+  const good = adsFixture({ post: mine });
+  assert.equal((await good.call('dehub_create_ad', input, await connect(good.f, claude))).structuredContent.status, 'in review');
+  const creative = good.seen.find(row => row[1] === 'ad_creatives')[2];
+  assert.equal(creative.media_url, 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/cup.jpg');
+  assert.equal(creative.cta_url, `${ORIGIN}/app/post/42`);
+  for (const post of [{ ...mine, minter: B }, { ...mine, isHidden: true }, { ...mine, visibility: 'followers' }, { ...mine, streamInfo: { isPayPerView: true } }, { ...mine, imageUrls: [] }]) {
+    const bad = adsFixture({ post });
+    assert.equal((await bad.call('dehub_create_ad', input, await connect(bad.f, claude))).isError, true);
+    assert.equal(bad.seen.length + bad.state.topups.length, 0);
+  }
+});
+test('ads can be read, paused and resumed, but not resumed without money', async () => {
+  const { f, call, state } = adsFixture({ balance: 100 }), grant = await connect(f, claude);
+  state.status = 'active';
+  const mine = (await call('dehub_ads', {}, grant)).structuredContent;
+  assert.deepEqual([mine.ads[0].views, mine.ads[0].clicks, mine.ads[0].spent_usd, mine.ads_balance_usd], [12, 1, 1.5, 100]);
+  const set = action => call('dehub_set_ad_status', { ad_id: jobId, action }, grant);
+  assert.equal((await set('pause')).structuredContent.status, 'paused');
+  assert.equal((await set('pause')).structuredContent.changed, false);
+  assert.equal((await set('resume')).structuredContent.status, 'active');
+  assert.equal((await set('submit')).isError, true);
+  const dry = adsFixture({ balance: 0 }), other = await connect(dry.f, claude);
+  dry.state.status = 'paused';
+  assert.match((await dry.call('dehub_set_ad_status', { ad_id: jobId, action: 'resume' }, other)).structuredContent.error, /Add 69,000 Tokens/);
 });

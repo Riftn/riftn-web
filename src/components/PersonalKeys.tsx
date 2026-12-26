@@ -14,14 +14,14 @@ import Copy from '@/components/ui/cut-icons/copy';
  * (server/account-mcp-auth.js, route /mcp/oauth/keys), shown once, kept only
  * as a hash, and works on the person's account and the agents they own.
  */
-const SCOPES = ['dehub:read', 'dehub:social', 'dehub:profile', 'dehub:agents', 'dehub:generate'] as const;
+const SCOPES = ['dehub:read', 'dehub:social', 'dehub:profile', 'dehub:agents', 'dehub:generate', 'dehub:ads'] as const;
 const LABELS: Record<string, string> = {
   'dehub:read': 'accountConnect.read', 'dehub:profile': 'accountConnect.profile', 'dehub:social': 'accountConnect.social',
-  'dehub:generate': 'accountConnect.generate', 'dehub:agents': 'accountConnect.agents',
+  'dehub:generate': 'accountConnect.generate', 'dehub:agents': 'accountConnect.agents', 'dehub:ads': 'accountConnect.ads',
 };
 const SHORT: Record<string, string> = {
   'dehub:read': 'mcpKeys.shortRead', 'dehub:profile': 'mcpKeys.shortProfile', 'dehub:social': 'mcpKeys.shortSocial',
-  'dehub:generate': 'mcpKeys.shortGenerate', 'dehub:agents': 'mcpKeys.shortAgents',
+  'dehub:generate': 'mcpKeys.shortGenerate', 'dehub:agents': 'mcpKeys.shortAgents', 'dehub:ads': 'mcpKeys.shortAds',
 };
 
 interface Key { id: string; client_name: string; scopes: string[]; expires_at: number; kind?: string; hint?: string }

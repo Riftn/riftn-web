@@ -62,7 +62,7 @@ export function belongings(room: T.Object3D) {
       const board = spot(-0.72, 0.42, 0.15); put(board, block(0.2, 0.15, 0.01, 0.003), black, 0, 0.076, 0, -0.25); put(board, cut(new T.PlaneGeometry(0.19, 0.14), 'clapper'), material, 0, 0.0775, 0.0058, -0.25);
       // Two player.
       const pad = spot(0.12, 0.47, 0.3), shell = matte(0x20242f, 0.45); put(pad, block(0.1, 0.022, 0.055, 0.01), shell, 0, 0.018); for (const e of [-1, 1]) { put(pad, ball(0.024), shell, e * 0.046, 0.016, 0.018).scale.set(0.8, 0.7, 1.3); put(pad, tube(0.0095, 0.012, undefined, 14), silver, e * 0.022, 0.032, 0.012); } [0x5dffa0, 0xff5560, 0x6f8bff, 0xffd24a].forEach((c, i) => put(pad, tube(0.0044, 0.006, undefined, 10), matte(c, 0.3), 0.038 + Math.cos(i * 1.57) * 0.009, 0.031, -0.008 + Math.sin(i * 1.57) * 0.009));
-    } else if (name === 'Legal') {
+    } else if (name === 'Alan') {
       frame('team', 0.02, 0.38, 0.22, black, s * -0.06);
       const brass = matte(0xc79a4b, 0.26, 1), paper = matte(0xe9e6dc, 0.85);
       // The scales, dead level. He checks them every morning.

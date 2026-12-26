@@ -2087,6 +2087,7 @@
     "stillCounting": "Nog steeds aan het tellen: het kan even duren voordat geschenken zijn bevestigd."
   },
   "accountConnect": {
+    "ads": "Advertenties maken en betalen met je Tokens, tot 500K per dag",
     "agents": "Posten, reageren, reacties geven, delen, volgen en profielen bewerken als je eigen agents",
     "title": "Koppel je Riftn-account",
     "body": "Koppel je account om je profiel te beheren, berichten te plaatsen en inhoud te maken vanuit de chat. Verbindingen verlopen binnen 24 uur. Je kunt ze altijd verbreken.",
@@ -25790,6 +25791,7 @@
     "shortSocial": "Posten en reageren",
     "shortGenerate": "Media maken",
     "shortAgents": "Je agents",
+    "shortAds": "Advertenties",
     "settingsBody": "Gebruik Riftn en je agents vanuit ChatGPT, Claude of elke MCP-app, of maak een persoonlijke sleutel."
   },
   "chatSearch": {

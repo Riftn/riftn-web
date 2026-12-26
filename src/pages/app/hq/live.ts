@@ -20,7 +20,7 @@ export type Channel = 'site' | 'phones';
 export type Live = { asOf: string; releases?: Partial<Record<Channel, Release>>; apps: Record<App, { open: number; done: number }>; items: Work[] };
 export type Step = 'building' | 'review' | 'testing' | 'passed' | 'fixing' | 'merged' | 'live';
 
-/** The apps each desk looks after; Echo, Atlas and Legal see everything. */
+/** The apps each desk looks after; Echo, Atlas and Alan see everything. */
 export const beats: readonly (readonly App[])[] = [apps, ['web'], ['mobile'], ['tv', 'xbox'], apps, apps];
 export const tint: Record<Step, string> = {
   building: '#ffd27a', review: '#c3a6ff', testing: '#7ac8ff', passed: '#8df0c0', fixing: '#ff9d8a', merged: '#8fb4ff', live: '#5dffa8',

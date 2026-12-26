@@ -77,7 +77,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean, snowy=fals
     put(fittings,block(2.74,.087,1.09,.028),top,x,.86,z);
     put(fittings,block(2.78,.026,1.13,.013),trim,x,.856,z);
     part(x,.81,z,2.68,.016,1.04,accent,true);
-    // Legal sits, so there is room for his knees.
+    // Alan sits, so there is room for his knees.
     const sits=desks.indexOf(d)===LEGAL;
     part(x,.415,sits?z+.33:z,1.76,.76,sits?.17:.83,iron);
     part(x,.15,sits?z+.3:z,2.48,.14,sits?.35:.95,0x101426);

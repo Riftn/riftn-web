@@ -208,7 +208,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const together=roll()<.34;
     people.forEach((actor,i)=>{
       actor.routine=[0,1,2].map(turn=>deck[(turn*5+(together?0:i))%deck.length]);actor.began=clock;actor.moment=undefined;actor.until=clock+11+i*.4;
-      // Legal joins in from his chair.
+      // Alan joins in from his chair.
       if(i===LEGAL){if(focus!==i)actor.answer={move:roll()<.5?'clap':'fists',left:12};return;}
       if(focus===i||actor.state!=='desk' && actor.state!=='home')return;
       if(actor.state==='desk')actor.leg=0;
