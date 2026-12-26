@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { liftFullscreenElement } from '@/hooks/use-video-fullscreen';
 import { installScrollFreezeWatchdog } from '@/lib/scroll-freeze-watchdog';
@@ -34,5 +35,40 @@ it('preserves a real fullscreen lock but still recovers an orphaned lock after e
     stop();
     if (player.parentNode !== parent) restore();
     parent.remove();
+  }
+});
+
+it('holds the inline height once before, during and after the desktop hold mounts', () => {
+  const style = document.createElement('style');
+  style.textContent = readFileSync('src/styles/media-controls.css', 'utf8');
+  document.head.append(style);
+  const parent = document.createElement('section');
+  const frame = document.createElement('div');
+  const video = document.createElement('video');
+  video.muted = true;
+  frame.append(video);
+  vi.spyOn(frame, 'getBoundingClientRect').mockReturnValue({ width: 320, height: 180 } as DOMRect);
+  parent.append(frame);
+  document.body.append(parent);
+  const restore = liftFullscreenElement(frame);
+  try {
+    const placeholder = parent.firstElementChild!;
+    expect(getComputedStyle(placeholder).height).toBe('180px');
+    expect(getComputedStyle(placeholder).display).not.toBe('none');
+    const hold = document.createElement('div');
+    hold.setAttribute('data-video-inline-hold', '');
+    hold.style.height = '180px';
+    parent.append(hold);
+    expect(getComputedStyle(placeholder).display).toBe('none');
+    expect(getComputedStyle(hold).display).not.toBe('none');
+    hold.remove();
+    expect(getComputedStyle(placeholder).display).not.toBe('none');
+    restore();
+    expect(parent.firstElementChild).toBe(frame);
+    expect(frame.querySelector('video')).toBe(video);
+  } finally {
+    restore();
+    parent.remove();
+    style.remove();
   }
 });

@@ -20,6 +20,7 @@ export function liftFullscreenElement(element: HTMLElement): () => void {
   const placeholder = document.createElement('div');
   const releaseScroll = lockDocumentScroll('video-fullscreen');
   const previousFullscreen = element.getAttribute('data-media-fullscreen');
+  placeholder.setAttribute('data-fullscreen-placeholder', '');
   placeholder.style.height = `${element.getBoundingClientRect().height}px`;
   placeholder.setAttribute('aria-hidden', 'true');
   parent.insertBefore(placeholder, element);
