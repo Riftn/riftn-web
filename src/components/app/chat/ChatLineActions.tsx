@@ -5,6 +5,7 @@ import { MoreHorizontal } from 'lucide-react';
 import Reply from '@/components/ui/cut-icons/reply';
 import Languages from '@/components/ui/cut-icons/language';
 import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
+import { chatLineGem, usePostGift } from '@/lib/post-gift';
 import { formatCount } from '@/lib/format-count';
 
 /**
@@ -12,7 +13,9 @@ import { formatCount } from '@/lib/format-count';
  * A button only shows when its action applies, and a tipped line keeps its
  * total beside the gem (on your own lines too, where there is no Tip).
  */
-export function ChatLineActions({ onReply, onTip, tips = 0, onTranslate, translated, onMore }: {
+export function ChatLineActions({ messageId, onReply, onTip, tips = 0, onTranslate, translated, onMore }: {
+  /** The line, so a gift sent to it knows which diamond to land in. */
+  messageId?: string;
   onReply?: () => void;
   onTip?: () => void;
   /** Tokens the line has received. */
@@ -30,14 +33,17 @@ export function ChatLineActions({ onReply, onTip, tips = 0, onTranslate, transla
     last.current = tips;
   }, [tips]);
 
+  const gemId = messageId ? chatLineGem(messageId) : undefined;
+  const gift = usePostGift(gemId);
   const tipLabel = t('comments.tip', { defaultValue: 'Tip' });
-  const gem = <TipGemIcon tipped={tips > 0} burstKey={burst} quiet counted className="h-[15px] w-[15px]" plainClassName="" />;
+  const gem = <TipGemIcon tipped={tips > 0} burstKey={burst} gift={gift} quiet counted className="h-[15px] w-[15px]" plainClassName="" />;
   const total = tips > 0 && <span data-line-tips className="text-[11px] tabular-nums leading-none">{formatCount(tips)}</span>;
 
   const button = (key: string, label: string, icon: ReactNode, run: (button: HTMLElement) => void) => (
     <button
       type="button"
       data-line-action={key}
+      data-tip-post={key === 'tip' ? gemId : undefined}
       aria-label={label}
       aria-haspopup={key === 'more' ? 'menu' : undefined}
       title={label}

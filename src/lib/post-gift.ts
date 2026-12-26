@@ -47,6 +47,9 @@ export function wearPostGift(postId: string, key: GiftTierKey): void {
 
 const subscribe = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
 
+/** A Public Chat line has a diamond too. Its place is kept apart from the posts'. */
+export const chatLineGem = (messageId: string): string => `chat:${messageId}`;
+
 /** The last gift this person sent to a post from this device. */
 export function usePostGift(postId?: string | number | null): GiftTierKey | undefined {
   const id = postId == null ? '' : String(postId);
