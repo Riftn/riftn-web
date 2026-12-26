@@ -1,0 +1,58 @@
+/* Community missions: the bar glides to its value, one light sweep follows it,
+   and each countdown digit rolls when it changes. */
+[data-mission-fill] {
+  position: relative;
+  overflow: hidden;
+  transition: width 1.5s cubic-bezier(0.22, 0.8, 0.25, 1) var(--mission-delay, 0ms);
+}
+
+[data-mission-sweep] {
+  position: absolute;
+  inset-block: 0;
+  left: -90px;
+  width: 90px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent);
+  animation: mission-sweep 0.9s cubic-bezier(0.45, 0, 0.1, 1) calc(var(--mission-delay, 0ms) + 1.25s) both;
+}
+
+@keyframes mission-sweep {
+  from { left: -90px; }
+  to { left: 100%; }
+}
+
+[data-mission-digit] {
+  position: relative;
+  display: inline-block;
+  height: 16px;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+[data-mission-digit] > span {
+  display: block;
+}
+
+[data-mission-digit] > [data-digit-in] {
+  animation: mission-digit-in 0.26s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+[data-mission-digit] > [data-digit-out] {
+  position: absolute;
+  inset: 0;
+  animation: mission-digit-out 0.26s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+@keyframes mission-digit-in {
+  from { transform: translateY(100%); opacity: 0; }
+}
+
+@keyframes mission-digit-out {
+  to { transform: translateY(-100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mission-fill] { transition: none; }
+  [data-mission-sweep],
+  [data-mission-digit] > [data-digit-out] { display: none; }
+  [data-mission-digit] > [data-digit-in] { animation: none; }
+}
