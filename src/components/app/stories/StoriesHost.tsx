@@ -19,6 +19,7 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
+import { StoryOpening } from './StoryLoading';
 
 export const loadStoryViewer = () => import('./StoryViewer');
 const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryViewer })));
@@ -63,7 +64,7 @@ export default function StoriesHost() {
   return (
     <>
       {viewer && (
-        <Suspense fallback={null}>
+        <Suspense fallback={covered ? null : <StoryOpening entry={viewer.entries[viewer.author]} item={viewer.item} onClose={closeViewer} />}>
           <StoryViewer
             key={`${viewer.entries[viewer.author]?.author.address}-${viewer.item}-${viewer.entries[viewer.author]?.items[viewer.item]?.id ?? ''}-${viewer.openComments}`}
             entries={viewer.entries}

@@ -27,7 +27,7 @@ export function shelfTv(answer: Partial<ShelfTv> | null | undefined): ShelfTv {
 }
 
 export function useShelfTv(enabled: boolean): ShelfTv | null {
-  const { data, isError } = useQuery({
+  const { data } = useQuery({
     queryKey: ['shelf-tv'],
     enabled,
     retry: false,
@@ -35,5 +35,6 @@ export function useShelfTv(enabled: boolean): ShelfTv | null {
     queryFn: () => apiCall<ShelfTv>('/api/tv/top'),
     refetchInterval: 30_000,
   });
-  return enabled && (data || isError) ? shelfTv(data) : null;
+  // The channel is always on air, so the row never waits for the number.
+  return enabled ? shelfTv(data) : null;
 }

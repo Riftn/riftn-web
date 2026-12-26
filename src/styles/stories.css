@@ -287,17 +287,41 @@ html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [da
 [data-story-tile][data-st-loading] [data-st-text] { gap: 6px; }
 [data-story-tile][data-st-loading] [data-st-text] > span { display: block; height: 8px; border-radius: 4px; background: rgb(127 127 135 / 0.2); width: 64px; }
 [data-story-tile][data-st-loading] [data-st-text] > span:nth-child(n+2) { width: 44px; }
-/* Drawing the row in, once per visit: a brush goes round each ring, the face
-   comes up inside it, the word tag lands last. --st-i is the tile's place; the moving values are
-   registered in index.css. */
-[data-story-tile][data-paint] {
-  --st-at: calc(var(--st-i, 0) * 60ms);
+/* Where a tile's face is, for the rings drawn round it. */
+[data-story-tile] {
   --st-face-x: 25px;
   --st-ringed: calc(var(--st-avatar-size) + 2 * var(--st-ring-spread));
 }
-html [data-story-shelf][data-avatars-only] > [data-story-tile][data-paint] { --st-face-x: 50%; }
+html[dir='rtl'] [data-story-tile] { --st-face-x: calc(100% - 25px); }
+html [data-story-shelf][data-avatars-only] > [data-story-tile] { --st-face-x: 50%; }
+/* On its way: a ring goes round every seat, one after the other, so an empty
+   row never looks like nothing. The same ring is then drawn in for real. */
+[data-story-tile]:is([data-st-loading], [data-story-shelf][data-faces-loading] > [data-activity]:not([data-kind='create']))::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--st-face-x) - var(--st-ringed) / 2);
+  top: calc(50% - var(--st-ringed) / 2);
+  width: var(--st-ringed);
+  height: var(--st-ringed);
+  border-radius: 50%;
+  background: conic-gradient(color-mix(in srgb, var(--st-pill-ink) 10%, transparent) 90deg, color-mix(in srgb, var(--st-pill-ink) 85%, transparent) 355deg, transparent);
+  mask: radial-gradient(closest-side, #0000 calc(100% - var(--st-ring-width) - 0.5px), #000 calc(100% - var(--st-ring-width)));
+  pointer-events: none;
+  animation: st-wait 1.2s linear calc(var(--st-clock, 0ms) + var(--st-i, 0) * 90ms - 2.4s) infinite;
+}
+@keyframes st-wait { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-story-tile]::before, [data-sv-loading]::before { animation: none; }
+}
+/* Drawing the row in, once per visit: a brush goes round each ring, the face
+   comes up inside it, the word tag lands last. --st-i is the tile's place; the moving values are
+   registered in index.css. */
+[data-story-tile][data-paint] { --st-at: calc(var(--st-i, 0) * 60ms); }
 html [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) {
-  background-image: radial-gradient(circle at var(--st-face-x) 50%, var(--st-seat) calc(var(--st-avatar-size) / 2 - 0.5px), transparent calc(var(--st-avatar-size) / 2));
+  /* The empty seat and its ring's track, until this tile's turn comes. */
+  background-image: radial-gradient(circle at var(--st-face-x) 50%,
+    var(--st-seat) calc(var(--st-avatar-size) / 2 - 0.5px), transparent calc(var(--st-avatar-size) / 2) calc(var(--st-ringed) / 2 - var(--st-ring-width) - 0.5px),
+    var(--st-seat) calc(var(--st-ringed) / 2 - var(--st-ring-width)) calc(var(--st-ringed) / 2 - 0.5px), transparent calc(var(--st-ringed) / 2));
   animation: st-seat-out 290ms linear calc(var(--st-at) + 170ms) both, st-notch 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both;
 }
 [data-story-tile][data-paint]::before {
@@ -1594,6 +1618,12 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 /* A Story of its own: the picture stays in sight behind its words. */
 [data-sv-melt][data-soft] { mask-image: linear-gradient(transparent 50%, rgb(0 0 0 / 0.72) 72%, #000 90%); }
 :is([data-sv-around], [data-sv-face]) { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; max-width: none; object-fit: cover; filter: blur(36px) brightness(0.6); pointer-events: none; }
+/* Still loading: whose it is, with the row's ring going round. A picture that
+   is there at once never flashes it. */
+[data-sv-loading] { position: absolute; left: calc(50% - 40px); top: calc(50% - 40px); z-index: 1; width: 80px; height: 80px; pointer-events: none; animation: sv-loading-in 200ms ease-out 120ms both; }
+[data-sv-loading] img { position: absolute; inset: 7px; width: 66px; height: 66px; border-radius: 50%; object-fit: cover; }
+[data-sv-loading]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgb(255 255 255 / 0.12) 90deg, #fff 355deg, transparent); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px)); animation: st-wait 1.2s linear infinite; }
+@keyframes sv-loading-in { from { opacity: 0; } }
 /* A picture shown whole fades into that blur instead of ending in a line. */
 [data-sv-around] ~ :is([data-sv-media], [data-sm-card][data-fill]) { mask-image: linear-gradient(transparent var(--sv-edge), #000 calc(var(--sv-edge) + 40px), #000 calc(100% - var(--sv-edge) - 40px), transparent calc(100% - var(--sv-edge))); }
 [data-sv-melt] img { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; object-fit: cover; }

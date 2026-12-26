@@ -35,6 +35,15 @@ it('holds the row from last time until the new one is whole', () => {
   expect(view.result.current).toEqual(['one', 'two']);
 });
 
+it('never opens a row with only live TV in it while the rest is on its way', () => {
+  const tv = { id: 'tv', name: 'TV', streamUrl: 'x', watching: null };
+  const view = start({ now: { ...row(), tv }, ready: false });
+  act(() => vi.advanceTimersByTime(LATE_MS + 10));
+  expect(view.result.current).toBeNull();
+  view.rerender({ now: { ...row('one'), tv }, ready: true });
+  expect(view.result.current).toEqual(['one']);
+});
+
 it('does not let one slow list hold the row back, and adds the late ones together', () => {
   const view = start({ now: row('one'), ready: false });
   act(() => vi.advanceTimersByTime(LATE_MS + 10));
