@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "從任何地方將貼文、影片、連結和引言分享到 Riftn，並查看你的通知。"
+  },
+  "riftIt": {
+    "message": "發到 Riftn"
+  },
+  "shareToRiftn": {
+    "message": "分享到 Riftn"
+  },
+  "riftThisPage": {
+    "message": "分享此頁面"
+  },
+  "openRiftn": {
+    "message": "開啟 Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ 則未讀通知",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "在 riftn.com 登入以查看通知。"
+  }
+}

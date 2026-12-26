@@ -1,0 +1,40 @@
+/* Sticky page tops are solid on phones in Legacy dark and Legacy light.
+   A page's title, tabs and filters stay put while the page scrolls under
+   them. In light the top was a 78% tint, and in dark Build's top had no fill
+   at all, so the words passing below read through the words on top. The
+   wrapper takes the page colour and the pill on it is opaque. Colourful and
+   Scroller keep their own tops. */
+@media (max-width: 1023px) {
+  html[data-theme='system']:not([data-colourful]) {
+    --page-top: #000;
+    --page-top-standalone: #09090b;
+  }
+  html[data-theme='system'][data-system-tone='light']:not([data-colourful]) {
+    --page-top: #fff;
+    --page-top-standalone: #fff;
+    --page-top-pill: #f4f4f7;
+  }
+  html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+    :is([data-feed-nav-outer]:not([data-profile-tabs], [data-notifications-drawer] *), [data-profile-tabs][data-joined='true']) {
+    background: var(--page-top) !important;
+    backdrop-filter: none !important;
+  }
+  /* Premium, DePIN and prize draws: their bar takes those pages' own shade. */
+  html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+    header[data-clear-top-bar].sticky {
+    background: var(--page-top-standalone) !important;
+  }
+  /* Pinned profile tabs sit 4px down, plus the notch: fill that strip too. */
+  html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+    [data-profile-tabs][data-joined='true']::before {
+    top: calc(-4px - env(safe-area-inset-top, 0px)) !important;
+    bottom: 0 !important;
+    height: auto !important;
+    background: var(--page-top) !important;
+  }
+  html[data-theme='system'][data-system-tone='light']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+    :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] > [data-page-bento], [data-feed-new-posts-chip]) {
+    background: var(--page-top-pill) !important;
+    backdrop-filter: none !important;
+  }
+}

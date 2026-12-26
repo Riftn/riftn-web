@@ -1,0 +1,49 @@
+/* Two lives on one screen (components/app/live/duo). */
+body[data-live-duo-open] :is([data-feed-nav], [data-feed-nav-outer], [data-mobile-header], [data-home-tabs], [data-bottom-nav]) { visibility: hidden; }
+
+.live-duo-tile {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b0b0d;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
+}
+.live-duo[data-upright] .live-duo-tile { border-radius: 0; }
+.live-duo-tile[data-solo] { border-radius: 0; z-index: 2; background: #000; }
+.live-duo-tile[data-glide] {
+  transition:
+    left 0.28s cubic-bezier(0.45, 0, 0.1, 1), top 0.28s cubic-bezier(0.45, 0, 0.1, 1),
+    width 0.28s cubic-bezier(0.45, 0, 0.1, 1), height 0.28s cubic-bezier(0.45, 0, 0.1, 1),
+    transform 0.28s cubic-bezier(0.45, 0, 0.1, 1), border-radius 0.28s, opacity 0.2s ease;
+}
+.live-duo-tile[data-hidden], .live-duo-part[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+/* A narrow picture keeps the name, not the face. */
+.live-duo-tile { container-type: size; }
+@container (max-width: 200px) { .live-duo-face { display: none; } }
+.live-duo-part { position: absolute; transition: opacity 0.2s ease; }
+.live-duo-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.2s ease;
+}
+.live-duo-poster[data-gone] { opacity: 0; pointer-events: none; }
+.live-duo-chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 72px), linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent 56px);
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
+}
+.live-duo-chrome[data-quiet] { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .live-duo-tile, .live-duo-tile[data-glide], .live-duo-part, .live-duo-poster, .live-duo-chrome { transition: none; }
+}
