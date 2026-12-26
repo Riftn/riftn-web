@@ -4,11 +4,11 @@ import { QueryClient } from '@tanstack/react-query';
 import { LINK_SIGN, firstPostCard, firstPostCards, type FeedRow } from '@/boot/first-post-card';
 import { peekLinkPreview, previewedLinkUrl } from '@/lib/api/link-preview';
 import { firstLinkOf } from '../../CLOUDFLARE_WORKER_SEO.js';
-import { FIRST_POSTS_KEY, readFirstPosts } from '@/boot/first-posts-record';
+import { FIRST_POSTS_KEY, hasFreshRows, readFirstPosts } from '@/boot/first-posts-record';
 import { startFirstPosts } from '@/boot/first-posts';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { COMIC_FOILS } from '@/lib/comic-look';
-import { cdnImage } from '@/lib/media-url';
+import { cdnImage, deviceWidth } from '@/lib/media-url';
 import { forgetFirstPosts, saveFirstPosts } from '@/lib/save-first-posts';
 
 let next = 100;
@@ -49,6 +49,18 @@ describe('a drawn card says what the real card says', () => {
     expect(card).toMatchObject({ id: real.id, name: real.channel, avatar: real.channelAvatar, title: real.title, body: real.description });
   });
 
+  it('for a live, on air or over: the frame it saved, in the shape it was sent', () => {
+    const live = { startedAt: '2026-12-25T21:11:26.643Z', thumbnail: 'live/thumbnails/a-2.jpg', frameSize: { w: 1280, h: 2276 } };
+    for (const stream of [{ ...live, status: 'LIVE', isActive: true }, { ...live, status: 'ENDED', endedAt: '2026-12-25T23:21:07.050Z', recording: { size: { w: 1280, h: 720 } } }]) {
+      const item = video({ postType: 'live', imageUrl: 'live/thumbnails/a-1.jpg', stream });
+      const card = firstPostCard(item)!;
+      const real = mapToVideoItem(item as UnifiedFeedItem, 0);
+      expect(card.media!.src).toBe(cdnImage(real.thumbnail!, { width: deviceWidth(360) }));
+      expect(card.media!.ratio).toBeCloseTo(real.storedAspect!);
+      expect(card.openEnd).toBe(false);
+    }
+  });
+
   it('for a video from before posts had a kind', () => {
     const old = video({ postType: undefined, videoUrl: 'streams/video/1', videoExt: 'mp4' });
     const { id, ...card } = firstPostCard({ ...old, postType: 'video' })!;
@@ -87,6 +99,7 @@ describe('what a drawn card leaves to the app', () => {
     ['paid', { streamInfo: { isPayPerView: true } }],
     ['behind a warning', { spoilerText: 'Spoilers' }],
     ['for followers', { visibility: 'followers' }],
+    ['a private live', { postType: 'live', stream: { startedAt: 'x', thumbnail: 'live/thumbnails/a.jpg', frameSize: { w: 16, h: 9 }, privateLive: { status: 'none' } } }],
   ])('the picture and words of a post that is %s', (_, extra) => {
     const card = firstPostCard(video(extra))!;
     expect(card.media).toBeUndefined();
@@ -190,13 +203,16 @@ describe('the posts kept for the next visit', () => {
     client.setQueryData(['mute-list'], []);
   };
 
-  it('come back only for the same person, for a day', () => {
+  it('come back only for the same person, for a day, and who they hide for a month', () => {
     forgetFirstPosts();
     const rows = [row({}), row({})];
     saveFirstPosts(new QueryClient(), null, rows);
     expect(readFirstPosts(null)?.rows.map(r => r.tokenId)).toEqual(rows.map(r => r.tokenId));
     expect(readFirstPosts('0xabc')).toBeNull();
+    expect(hasFreshRows(readFirstPosts(null)!)).toBe(true);
     vi.useFakeTimers({ now: Date.now() + 25 * 60 * 60 * 1000 });
+    expect(hasFreshRows(readFirstPosts(null)!)).toBe(false);
+    vi.useFakeTimers({ now: Date.now() + 30 * 24 * 60 * 60 * 1000 });
     expect(readFirstPosts(null)).toBeNull();
   });
 
@@ -204,10 +220,10 @@ describe('the posts kept for the next visit', () => {
     forgetFirstPosts();
     const client = new QueryClient();
     const rows = [row({}), row({})];
-    saveFirstPosts(client, '0xme', rows);
+    expect(saveFirstPosts(client, '0xme', rows)).toBe(false);
     expect(localStorage.getItem(FIRST_POSTS_KEY)).toBeNull();
     people(client, [rows[0].minter.toUpperCase().replace('0X', '0x')]);
-    saveFirstPosts(client, '0xme', rows);
+    expect(saveFirstPosts(client, '0xme', rows)).toBe(true);
     expect(readFirstPosts('0xme')?.rows.map(r => r.tokenId)).toEqual([rows[1].tokenId]);
     forgetFirstPosts();
     expect(readFirstPosts('0xme')).toBeNull();
@@ -283,6 +299,66 @@ describe('the page', () => {
     expect(asked).not.toHaveBeenCalled();
     delete w.__firstAnswer;
     delete w.__DEHUB_SLOTS__;
+  });
+
+  describe('for a member', () => {
+    const ids = (rows: FeedRow[]) => rows.map(r => String(r.tokenId));
+    /** `days` since the last visit, whose record says who is hidden. */
+    const visit = ({ sent, own, days = 2, hidden = [], record = true }: { sent?: FeedRow[]; own?: Promise<unknown>; days?: number; hidden?: string[]; record?: boolean }) => {
+      page();
+      localStorage.setItem('dehub_wallet', '0xMe');
+      if (record) localStorage.setItem(FIRST_POSTS_KEY, JSON.stringify({ at: Date.now() - days * 864e5, viewer: '0xme', hidden, rows: [row({ name: 'Old' })] }));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      const answers: Record<string, unknown> = sent ? { 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all': { result: sent }, 'superpowers/slots': { result: [] } } : {};
+      w.__firstAnswer = (path: string, drawing?: boolean) => (drawing && answers[path] ? Promise.resolve(answers[path]) : null);
+      w.__DEHUB_FEED__ = own ?? Promise.resolve({ result: [] });
+      // The sign-in has run out: index.html asked as nobody.
+      w.__DEHUB_FEED_VIEWER__ = own ? '0xme' : null;
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ result: [] }) })));
+      startFirstPosts(w);
+      return w;
+    };
+    afterEach(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (window as any).__firstAnswer;
+    });
+    const later = () => new Promise(done => setTimeout(done, 30));
+
+    it('draws what came with the page, while the sign-in is renewed', async () => {
+      const rows = [row({}), row({})];
+      visit({ sent: rows });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows)));
+    });
+
+    it('never shows somebody they hide, also days after they were here', async () => {
+      const rows = [row({}), row({}), row({})];
+      visit({ sent: rows, days: 6, hidden: [rows[0].minter.toLowerCase()] });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows.slice(1))));
+    });
+
+    it('waits for the app when nothing says who they hide', async () => {
+      visit({ sent: [row({}), row({})], record: false });
+      await later();
+      expect(drawn()).toEqual([]);
+    });
+
+    it('puts their own answer in its place when that is another one', async () => {
+      const rows = [row({}), row({}), row({})];
+      let answer = (_: unknown) => {};
+      visit({ sent: rows.slice(1), own: new Promise(done => { answer = done; }) });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows.slice(1))));
+      answer({ result: rows });
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(rows.slice(0, 2))));
+    });
+
+    it('lets the code through when nothing came along', async () => {
+      const w = visit({});
+      const styles = vi.fn();
+      void w.__firstCards.then(styles);
+      await vi.waitFor(() => expect(styles).toHaveBeenCalled(), { timeout: 900 });
+      expect(drawn()).toEqual([]);
+    });
   });
 
   it.each([

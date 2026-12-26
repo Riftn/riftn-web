@@ -157,15 +157,15 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     & [data-kit-button='primary']:hover { opacity: 0.75; }
   }
 
-  /* A pop-up is one task: its buttons are soft keys, never bare words that
+  /* A pop-up, or a page that asks one question, is one task: its buttons are soft keys, never bare words that
      read like text and never a white slab. */
   & [data-tip-chips] { gap: 22px; }
-  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button] {
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet], [data-one-task]) [data-kit-button] {
     padding-inline: 16px;
     background: rgb(255 255 255 / 0.08) !important;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
   }
-  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button='primary'] { background: rgb(255 255 255 / 0.2) !important; }
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet], [data-one-task]) [data-kit-button='primary'] { background: rgb(255 255 255 / 0.2) !important; }
   /* Making and paying for an ad: the same soft key. */
   & .ads-form > [data-kit-button='primary'] {
     background: rgb(255 255 255 / 0.14) !important;

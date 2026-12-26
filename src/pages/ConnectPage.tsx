@@ -5,13 +5,15 @@ import Check from "@/components/ui/cut-icons/check";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from "@/components/SEOHead";
 import { toast } from "sonner";
 import PersonalKeys from "@/components/PersonalKeys";
-import { MCP_URL } from "@/lib/mcp-url";
+import AccountConnection from "@/components/AccountConnection";
+import { ADD_TO_CLAUDE, ADD_TO_CURSOR, ADD_TO_VSCODE, MCP_URL } from "@/lib/mcp-url";
 import ConnectChatGPTLink, { ChatGPTManualSteps } from "@/components/ConnectChatGPTLink";
 import AgentsIcon from "@/components/ui/cut-icons/agents";
 
@@ -43,11 +45,15 @@ export default function ConnectPage() {
   const { t } = useTranslation();
   const g = (key: string) => t(`connectGuide.${key}`);
   const copyProps = { label: g('copy'), done: g('copied'), toastText: g('copiedToast'), failText: g('copyFailed') };
-  const steps = (keys: string[]) => (
-    <ol className="space-y-3 text-white/80 list-decimal list-inside">
-      {keys.map((key) => <li key={key}>{g(key)}</li>)}
-    </ol>
-  );
+  const addTo = (app: string) => t('connectGuide.addTo', { defaultValue: 'Add to {{app}}', app });
+  const prompts = [
+    t('connectGuide.try1', { defaultValue: 'Catch me up. What do I need to answer on Riftn?' }),
+    t('connectGuide.try2', { defaultValue: 'Write a post about my week. Show me two versions and publish the one I pick.' }),
+    t('connectGuide.try3', { defaultValue: 'How did my posts do this month, and what should I post next?' }),
+    t('connectGuide.try4', { defaultValue: 'Tip @friend 500 Tokens for their last video.' }),
+    t('connectGuide.try5', { defaultValue: 'Find an event this weekend and save me a place.' }),
+    t('connectGuide.try6', { defaultValue: 'Turn my best post into an ad for up to 5K Tokens.' }),
+  ];
 
   return (
     <div data-glass-page className="min-h-screen bg-black text-white">
@@ -92,9 +98,17 @@ export default function ConnectPage() {
             </div>
             <div>
               <h3 className="text-base font-semibold mb-2">{g('accountTitle')}</h3>
-              <p className="text-white/70 text-sm">{g('accountBody2')}</p>
+              <p className="text-white/70 text-sm">{t('connectGuide.accountBody3', { defaultValue: 'Post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission.' })}</p>
             </div>
           </div>
+        </PageSection>
+
+        <PageSection className="mb-3">
+          <h2 className="mb-3 text-xl font-semibold">{t('copy.7887eb17f548', { defaultValue: 'Prompts to try' })}</h2>
+          <ul className="list-disc space-y-2 ps-5 text-sm text-white/80">
+            {/* By position: words still loading are all blank. */}
+            {prompts.map((prompt, index) => <li key={index}>{prompt}</li>)}
+          </ul>
         </PageSection>
 
         {/* Your agents: the same tools, acting as an agent you own */}
@@ -107,11 +121,15 @@ export default function ConnectPage() {
 
         {/* Claude */}
         <PageSection className="mb-3">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="text-xl font-semibold">Claude</h2>
-            <a href="https://claude.ai/customize/connectors?modal=add-custom-connector" target="_blank" rel="noreferrer" className="text-sm text-white underline hover:opacity-80">{g('openSettings')}</a>
-          </div>
-          {steps(['claude1', 'claude2', 'claude3', 'claude4'])}
+          <h2 className="mb-3 text-xl font-semibold">Claude</h2>
+          <Button asChild className="mb-4 min-h-11 gap-2 rounded-xl px-4 font-semibold">
+            <a href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">{addTo('Claude')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          </Button>
+          <ol className="space-y-3 text-white/80 list-decimal list-inside">
+            <li>{t('connectGuide.claudeAdd', { defaultValue: 'The button opens Claude with everything filled in. Press Add.' })}</li>
+            <li>{g('claude3')}</li>
+            <li>{g('claude4')}</li>
+          </ol>
           <Link to="/connect/claude" className="inline-block mt-4 text-sm text-white underline hover:opacity-80">{t("copy.f38c9d6a0e24")}</Link>
         </PageSection>
 
@@ -119,6 +137,10 @@ export default function ConnectPage() {
         <PageSection className="mb-3">
           <h2 className="text-xl font-semibold mb-2">{g('devTitle')}</h2>
           <p className="text-white/70 text-sm mb-4">{g('devBody')}</p>
+          <div className="mb-3 flex flex-wrap gap-3">
+            <Button asChild variant="outline" className="min-h-11"><a href={ADD_TO_CURSOR}>{addTo('Cursor')}</a></Button>
+            <Button asChild variant="outline" className="min-h-11"><a href={ADD_TO_VSCODE}>{addTo('VS Code')}</a></Button>
+          </div>
           {[CLAUDE_CODE, MCP_JSON].map((snippet) => (
             <div key={snippet} className="bg-black/60 border border-white/10 rounded-2xl p-4 mb-3 flex items-start gap-3">
               <pre className="flex-1 text-xs md:text-sm font-mono text-white whitespace-pre-wrap break-all">{snippet}</pre>
@@ -131,11 +153,7 @@ export default function ConnectPage() {
         <PersonalKeys />
 
         {/* Linked apps */}
-        <PageSection className="mb-3">
-          <h2 className="text-xl font-semibold mb-2">{g('manageTitle')}</h2>
-          <p className="text-white/70 text-sm mb-4">{g('manageBody')}</p>
-          <Link to="/connect/chatgpt" className="inline-flex items-center gap-1.5 text-sm text-white underline hover:opacity-80">{g('manageLink')}</Link>
-        </PageSection>
+        <AccountConnection />
 
         {/* Troubleshooting */}
         <PageSection className="mb-3">

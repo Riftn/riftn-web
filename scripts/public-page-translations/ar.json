@@ -283,5 +283,19 @@
   "Likes per view doesn't count against an account. A high number there just means strong engagement.": "لا تُحسب الإعجابات مقابل المشاهدات ضد الحساب. الرقم المرتفع هناك يعني تفاعلًا قويًا فقط.",
   "This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.": "يوضح هذا كيف تقارن الأرقام، لا سبب ذلك. يخفي X من أعجب بالمنشور، وقد تحصل الحسابات التي لها منتقدون كثيرون على نتيجة عالية أيضًا.",
   "Check an account": "تحقق من حساب",
-  "Engagement checker for X accounts": "فاحص التفاعل لحسابات X"
+  "Engagement checker for X accounts": "فاحص التفاعل لحسابات X",
+  "Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.": "سجّل الدخول مرة واحدة ليتمكن مساعدك من النشر والرد ومراسلة الآخرين وإدارة المجتمعات والفعاليات والكتب ومتجرك، والاطلاع على أرقامك، وإنشاء الصور والفيديو، والدفع بالـ Tokens الخاصة بك ضمن حد يومي تختاره. أنت من يختار كل إذن، ويمكن إزالة أي اتصال في أي وقت.",
+  "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.": "أضف Riftn إلى Claude بنقرة واحدة. اقرأ المنشورات والملفات الشخصية، أو سجّل الدخول للنشر والمراسلة ورؤية أرقامك والدفع بالـ Tokens من محادثتك.",
+  "Add Riftn to Claude": "أضف Riftn إلى Claude",
+  "The button opens Claude with everything filled in. Press Add.": "يفتح الزر Claude مع تعبئة كل شيء. اضغط على إضافة.",
+  "Connect your account": "اربط حسابك",
+  "Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.": "اضغط على الاتصال. يفتح Riftn: سجّل الدخول واختر ما يمكن لـ Claude فعله واضغط على السماح بالاتصال.",
+  "Ask away": "اسأل ما تشاء",
+  "In a chat, open the + menu, turn Riftn on under Connectors and ask.": "في محادثة، افتح قائمة + وفعّل Riftn ضمن الموصلات ثم اسأل.",
+  "Is the Riftn Claude connector free?": "هل معالج Riftn Claude مجانيًا؟",
+  "Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.": "نعم. إضافة Riftn مجانية وتعمل على كل خطط Claude. تسمح الخطة المجانية بموصل مخصص واحد.",
+  "What can Claude do with Riftn?": "ماذا يمكن أن يفعل كلود مع Riftn ؟",
+  "Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.": "من دون حساب يقرأ المنشورات والملفات الشخصية العامة. مع حسابك يمكنه النشر والرد والمراسلة وإدارة المجتمعات والفعاليات وعرض أرقامك والدفع بالـ Tokens الخاصة بك ضمن حد يومي تختاره. أنت من يختار كل إذن ويمكنك إنهاؤه في أي وقت.",
+  "Do I need a Riftn account to use it?": "هل أحتاج لحساب Riftn لاستخدامه؟",
+  "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.": "لا. قراءة المحتوى العام تعمل بدون حساب. أنت تحتاج فقط إلى حساب Riftn للنشر أو الإكرامية أو الاحتفاظ برموز Riftn."
 }

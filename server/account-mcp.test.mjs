@@ -1,81 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AccountMcpAuth, validRedirect } from './account-mcp-auth.js';
+import { redirectAllowed, validRedirect } from './account-mcp-auth.js';
 import { accountTools, callAccountTool, handleAccountMcp, pkce, RESOURCE, ORIGIN, SCOPES } from './account-mcp.js';
-
-const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40);
-const jobId = '9dbdd100-45bc-4a9c-a8c2-9ea19a933001';
-class Storage {
-  data = new Map(); queue = Promise.resolve();
-  async get(key) { return structuredClone(this.data.get(key)); }
-  async put(key, value) { this.data.set(key, structuredClone(value)); }
-  async delete(keys) { for (const key of Array.isArray(keys) ? keys : [keys]) this.data.delete(key); }
-  async getAlarm() { return this.alarm; }
-  async setAlarm(value) { this.alarm = value; }
-  async list({ prefix = '', startAfter = '', limit = 1000 } = {}) { return new Map([...this.data].sort().filter(([key]) => key.startsWith(prefix) && key > startAfter).slice(0, limit)); }
-  transaction(callback) { const next = this.queue.then(() => callback(this)); this.queue = next.catch(() => {}); return next; }
-}
-function fixture(extra) {
-  const calls = [], store = new Storage();
-  const sessions = [];
-  const fetcher = async (url, init = {}) => {
-    // The connector's own Riftn session is plumbing, kept out of `calls`.
-    if (String(url).endsWith('/auth/connector-session')) {
-      const token = new Headers(init.headers).get('Authorization')?.slice(7);
-      sessions.push({ kind: 'issue', token });
-      return Response.json({ status: true, token, refreshToken: `session-${token}-0` });
-    }
-    if (String(url).endsWith('/auth/refresh')) {
-      const { refreshToken } = JSON.parse(init.body);
-      sessions.push({ kind: 'refresh', refreshToken });
-      const [, token, n] = /^session-(\w+)-(\d+)$/.exec(refreshToken);
-      return Response.json({ status: true, accessToken: token, refreshToken: `session-${token}-${Number(n) + 1}` });
-    }
-    calls.push({ url: String(url), init });
-    if (String(url).endsWith('/auth/verify')) {
-      const token = new Headers(init.headers).get('Authorization');
-      return token === 'Bearer one' ? Response.json({ address: A }) : token === 'Bearer two' ? Response.json({ address: B }) : Response.json({ error: 'Invalid token' }, { status: 401 });
-    }
-    if (String(url).endsWith('/ai-quote')) return Response.json({ priceDhb: 100, priceUsd: 0.1 });
-    if (extra) return extra(String(url), init);
-    throw new Error(`Unexpected upstream request: ${url}`);
-  };
-  return { service: new AccountMcpAuth({ storage: store }, {}, fetcher), store, calls, sessions, fetcher };
-}
-const req = (path, method = 'GET', body, headers = {}) => new Request(ORIGIN + path, {
-  method, headers: { ...(body && typeof body !== 'string' ? { 'Content-Type': 'application/json' } : {}), ...headers },
-  ...(body !== undefined ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}),
-});
-async function pending(f, { scope = SCOPES.join(' '), redirect = 'https://chatgpt.com/callback' } = {}) {
-  const registration = await f.service.fetch(req('/mcp/oauth/register', 'POST', { client_name: 'Test chat', redirect_uris: [redirect], token_endpoint_auth_method: 'none' }));
-  assert.equal(registration.status, 201);
-  const { client_id } = await registration.json();
-  const verifier = 'a'.repeat(64);
-  const params = new URLSearchParams({ client_id, redirect_uri: redirect, resource: RESOURCE, response_type: 'code', code_challenge_method: 'S256', code_challenge: await pkce(verifier), scope, state: 'state with punctuation !' });
-  const authorize = await f.service.fetch(req('/mcp/oauth/authorize?' + params));
-  assert.equal(authorize.status, 302);
-  const request_id = new URL(authorize.headers.get('Location')).searchParams.get('authorization');
-  return { client_id, redirect, verifier, request_id, params };
-}
-async function approve(f, flow, token = 'one', approve = true) {
-  return f.service.fetch(req('/mcp/oauth/approve', 'POST', { request_id: flow.request_id, approve }, { Origin: ORIGIN, 'x-dehub-token': token }));
-}
-async function exchange(f, flow, code, overrides = {}) {
-  const body = new URLSearchParams({ grant_type: 'authorization_code', code, client_id: flow.client_id, redirect_uri: flow.redirect, code_verifier: flow.verifier, resource: RESOURCE, ...overrides });
-  return f.service.fetch(req('/mcp/oauth/token', 'POST', body.toString()));
-}
-async function connect(f, options = {}, token = 'one') {
-  const flow = await pending(f, options);
-  const consent = await approve(f, flow, token);
-  assert.equal(consent.status, 200);
-  const redirect = new URL((await consent.json()).redirect);
-  assert.equal(redirect.searchParams.get('state'), 'state with punctuation !');
-  const code = redirect.searchParams.get('code');
-  const exchanged = await exchange(f, flow, code);
-  assert.equal(exchanged.status, 200);
-  return { ...flow, code, ...await exchanged.json() };
-}
-const rpc = (f, name, args, token) => f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, token ? { Authorization: `Bearer ${token}` } : {}));
+import { A, B, approve, connect, exchange, fixture, jobId, pending, req, rpc } from './account-mcp-fixture.mjs';
+import './account-mcp-areas.test.mjs';
 
 test('OAuth metadata and tool descriptors are explicit about account scopes and writes', async () => {
   const metadata = await handleAccountMcp(req('/.well-known/oauth-protected-resource/mcp'), {});
@@ -196,6 +124,7 @@ test('notifications and follow requests use the existing Riftn routes and requir
     ['DELETE', '/api/followed-tags/m%C3%BAsica'],
     ['GET', '/api/notification?page=1&limit=20&unreadOnly=true&category=social&filtered=true'],
     ['GET', '/api/notification/unread-count'],
+    ['GET', '/api/notification/unread-count'],
     ['POST', '/api/notification/mark-all-read?category=social'],
   ]);
 });
@@ -262,7 +191,16 @@ test('signed-in feed, comments and co-authors go through Riftn access checks', a
   ]);
 });
 test('post drafts stay private to the connected account and can be edited or deleted', async () => {
-  const f = fixture();
+  const table = new Map();
+  const f = fixture(async (url, init) => {
+    const { pathname, searchParams } = new URL(url), mine = new Headers(init.headers).get('x-wallet-address'), is = key => searchParams.get(key)?.slice(3);
+    if (pathname.endsWith('/wallet-session')) return Response.json({ wallet: mine, token: 'signed' });
+    assert.equal(pathname, '/rest/v1/post_drafts');
+    const rows = [...table.values()].filter(row => row.wallet_address === mine && (!is('id') || row.id === is('id'))), body = init.body && JSON.parse(init.body);
+    if (init.method === 'POST') { assert.equal(body.wallet_address, mine); table.set(body.id, body); return Response.json([body], { status: 201 }); }
+    for (const row of rows) if (init.method === 'PATCH') Object.assign(row, body); else if (init.method === 'DELETE') table.delete(row.id);
+    return Response.json(rows);
+  });
   const one = await connect(f, { scope: 'dehub:read dehub:social' });
   const two = await connect(f, { scope: 'dehub:read dehub:social' }, 'two');
   const draft_id = '9dbdd100-45bc-4a9c-a8c2-9ea19a933002';
@@ -320,8 +258,16 @@ test('opening /mcp in a browser lands on the connect guide; chat apps still get 
 });
 test('anonymous private access returns a linking challenge without calling backend', async () => {
   const f = fixture();
+  // Apps show their Connect button for a 401, and only then.
   const response = await rpc(f, 'dehub_account', {});
-  const { result } = await response.json();
+  assert.equal(response.status, 401);
+  const header = response.headers.get('WWW-Authenticate');
+  for (const part of [/^Bearer error="invalid_token"/, /resource_metadata="https:\/\/riftn\.com\/\.well-known\/oauth-protected-resource"/, /scope="dehub:read /]) assert.match(header, part);
+  assert.match(response.headers.get('Access-Control-Expose-Headers'), /WWW-Authenticate/);
+  // ChatGPT reads the same challenge from the result.
+  const chat = await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'dehub_account', arguments: {} } }, { 'User-Agent': 'openai-mcp/1.0.0' }));
+  assert.equal(chat.status, 200);
+  const { result } = await chat.json();
   assert.equal(result.isError, true);
   assert.match(result._meta['mcp/www_authenticate'][0], /resource_metadata/);
   assert.equal(f.calls.length, 0);
@@ -364,7 +310,6 @@ test('refresh tokens rotate, keep resource binding and cannot outlive grant revo
   const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: c.refresh_token, client_id: c.client_id, resource: RESOURCE });
   const refreshed = await f.service.fetch(req('/mcp/oauth/token', 'POST', body.toString()));
   assert.equal(refreshed.status, 200);
-  assert.equal((await f.service.fetch(req('/mcp/oauth/token', 'POST', body.toString()))).status, 400);
   const list = await f.service.fetch(req('/mcp/oauth/connections', 'POST', {}, { Origin: ORIGIN, 'x-dehub-token': 'one' }));
   const connection = (await list.json()).connections[0];
   assert.equal(typeof connection.id, 'string'); assert.equal(connection.token, undefined);
@@ -464,6 +409,36 @@ test('a connection keeps working past the 15 minute Riftn token by rotating its 
     f.service.bearer(new Request(ORIGIN + '/mcp', { headers: { Authorization: `Bearer ${c.access_token}` } }))]);
   assert.equal(a.session, 'session-one-1'); assert.equal(b.session, 'session-one-1');
   assert.equal(f.sessions.filter(s => s.kind === 'refresh').length, 1);
+});
+
+test('ending or changing a connection holds while its Riftn session is being renewed', async () => {
+  const f = fixture(), c = await connect(f, { scope: 'dehub:read dehub:spend', redirect: 'https://claude.ai/callback' });
+  const manage = async (route, body) => (await f.service.fetch(req(`/mcp/oauth/${route}`, 'POST', body, { Origin: ORIGIN, 'x-dehub-token': 'one' }))).json();
+  const [{ id }] = (await manage('connections', {})).connections;
+  const bearer = () => f.service.bearer(new Request(ORIGIN + '/mcp', { headers: { Authorization: `Bearer ${c.access_token}` } }));
+  // Holds the renewal open until `during` has run.
+  const renew = async during => {
+    let open, started;
+    const gate = new Promise(resolve => { open = resolve; }), waiting = new Promise(resolve => { started = resolve; });
+    f.object.fetcher = async (url, init) => { if (String(url).endsWith('/auth/refresh')) { started(); await gate; } return f.fetcher(url, init); };
+    f.store.data.get(`grant:${id}`).value.at = 0;
+    const call = bearer();
+    call.catch(() => {});
+    await waiting; await during(); open();
+    return call;
+  };
+  await renew(() => manage('limit', { id, daily_tokens: 1000 }));
+  assert.equal((await manage('connections', {})).connections[0].daily_tokens, 1000);
+  await assert.rejects(renew(() => manage('disconnect', { id })), { status: 401 });
+  await assert.rejects(bearer(), { status: 401 });
+  assert.equal((await manage('connections', {})).connections.length, 0);
+  // Both the old session and the one that arrived late are signed out.
+  assert.deepEqual(f.calls.filter(call => call.url.endsWith('/auth/logout')).map(call => JSON.parse(call.init.body).refreshToken), ['session-one-1', 'session-one-2']);
+});
+test('the connect page says when its sign-in ran out, instead of blaming the service', async () => {
+  const f = fixture(), post = (body, token) => f.service.fetch(req('/mcp/oauth/connections', 'POST', body, { Origin: ORIGIN, 'x-dehub-token': token }));
+  assert.equal((await post({}, 'old')).status, 401);
+  assert.equal((await post('not json', 'one')).status, 400);
 });
 
 const C = '0x' + 'c'.repeat(40);
@@ -603,7 +578,7 @@ function adsFixture({ balance = 0, tokens = '100000', topup, post } = {}) {
   const call = async (name, args, grant) => (await (await rpc(f, name, args, grant.access_token)).json()).result;
   return { f, seen, state, call };
 }
-const claude = { redirect: 'https://claude.ai/api/mcp/auth_callback' };
+const claude = { redirect: 'https://claude.ai/api/mcp/auth_callback', daily_tokens: 500000 };
 const ad = { request_id: jobId, daily_budget_usd: 10, days: 7, max_tokens: 70000, image_data_url: 'data:image/png;base64,iVBORw0KGgo=', link: 'https://example.com' };
 
 test('ads need their own permission, and ChatGPT connections never get it', async () => {
@@ -612,7 +587,8 @@ test('ads need their own permission, and ChatGPT connections never get it', asyn
   const chatgpt = await connect(f);
   assert.equal(chatgpt.scope.includes('dehub:ads'), false);
   assert.equal((await list(chatgpt.access_token)).includes('dehub_create_ad'), false);
-  assert.equal((await list()).includes('dehub_create_ad'), false);
+  const signedOut = await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'User-Agent': 'openai-mcp/1.0.0' }));
+  assert.equal((await signedOut.text()).includes('dehub_create_ad'), false);
   assert.equal((await call('dehub_create_ad', ad, chatgpt)).isError, true);
   const other = await connect(f, claude);
   assert.ok(other.scope.includes('dehub:ads'));
@@ -628,7 +604,9 @@ test('an ad is saved, paid once with Tokens and sent for review', async () => {
   await Promise.all([call('dehub_create_ad', ad, grant), call('dehub_create_ad', ad, grant)]);
   const again = await call('dehub_create_ad', ad, grant);
   assert.equal(again.structuredContent.status, 'in review', JSON.stringify(again));
-  assert.deepEqual(state.topups, [{ usd: 70, key: `mcp-ad-${jobId}` }]);
+  assert.equal(state.topups.length, 1);
+  assert.equal(state.topups[0].usd, 70);
+  assert.match(state.topups[0].key, /^mcp-[0-9a-f-]{36}$/);
   assert.equal(state.status, 'pending_review');
   assert.deepEqual(seen.map(([method, table]) => [method, table]), [
     ['UPLOAD', `/storage/v1/object/store-media/${A}/ads/${jobId}.png`],
@@ -663,7 +641,9 @@ test('the ads balance is used first, and the daily Token limit holds', async () 
   const rich = adsFixture({ tokens: '9000000' }), grant = await connect(rich.f, claude);
   const add = (n, tokens) => rich.call('dehub_add_ads_balance', { request_id: jobId.slice(0, -1) + n, tokens }, grant);
   assert.equal((await add(2, 400000)).structuredContent.status, 'added');
-  assert.match((await add(3, 200000)).structuredContent.error, /Nothing was charged/);
+  const over = await add(3, 200000);
+  assert.match(over.structuredContent.error, /Nothing was paid/);
+  assert.match(over.structuredContent.approve_url, /^https:\/\/riftn\.com\/connect\/chatgpt\?payment=/);
   assert.equal((await add(4, 100000)).structuredContent.status, 'added');
   assert.equal((await add(5, 5500)).isError, true, 'whole dollars only');
   assert.equal(rich.state.topups.length, 2);

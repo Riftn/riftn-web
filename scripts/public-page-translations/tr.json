@@ -283,5 +283,19 @@
   "Likes per view doesn't count against an account. A high number there just means strong engagement.": "Görüntüleme başına beğeni hesabın aleyhine sayılmaz. Yüksek olması sadece güçlü etkileşim demektir.",
   "This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.": "Bu, sayıların nasıl karşılaştırıldığını gösterir, nedenini değil. X kimin beğendiğini gizler ve çok eleştirilen hesaplar da yüksek puan alabilir.",
   "Check an account": "Bir hesap kontrol et",
-  "Engagement checker for X accounts": "X hesapları için etkileşim kontrolü"
+  "Engagement checker for X accounts": "X hesapları için etkileşim kontrolü",
+  "Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.": "Bir kez giriş yap; asistanın paylaşabilir, yanıtlayabilir, insanlara yazabilir, topluluk, etkinlik, kitap ve mağaza yönetebilir, sayılarını görebilir, resim ve video oluşturabilir ve seçtiğin günlük sınır içinde Token’larınla ödeyebilir. Her izni sen seçersin ve her bağlantıyı istediğin zaman kaldırabilirsin.",
+  "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.": "Riftn’ı tek tıkla Claude’a ekle. Gönderileri ve profilleri oku ya da giriş yapıp sohbetinden paylaş, mesaj at, sayılarını gör ve Token ile öde.",
+  "Add Riftn to Claude": "Riftn’ı Claude’a ekle",
+  "The button opens Claude with everything filled in. Press Add.": "Düğme Claude’u her şey doldurulmuş olarak açar. Ekle’ye bas.",
+  "Connect your account": "Hesabını bağla",
+  "Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.": "Bağlan’a bas. Riftn açılır: giriş yap, Claude’un neler yapabileceğini seç ve Bağlantıya izin ver’e bas.",
+  "Ask away": "İstediğini sor",
+  "In a chat, open the + menu, turn Riftn on under Connectors and ask.": "Bir sohbette + menüsünü aç, Bağlayıcılar altında Riftn’ı etkinleştir ve sor.",
+  "Is the Riftn Claude connector free?": "Riftn Claude bağlantısı ücretsiz midir?",
+  "Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.": "Evet. Riftn’ı eklemek ücretsizdir ve her Claude planında çalışır. Ücretsiz planda Claude bir özel bağlayıcıya izin verir.",
+  "What can Claude do with Riftn?": "Claude, Riftn ile ne yapabilir?",
+  "Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.": "Hesap olmadan herkese açık gönderileri ve profilleri okur. Hesabınla paylaşabilir, yanıtlayabilir, mesaj atabilir, topluluk ve etkinlik yönetebilir, sayılarını gösterebilir ve seçtiğin günlük sınır içinde Token’larınla ödeyebilir. Her izni sen seçersin ve istediğin zaman sonlandırabilirsin.",
+  "Do I need a Riftn account to use it?": "Riftn hesabı var mı gerekiyor?",
+  "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.": "Hayır. Herkese açık içeriği okumak hesap olmadan çalışır. Yalnızca gönderi yapmak, bahşiş vermek veya Riftn jetonu tutmak için bir Riftn hesabına ihtiyacınız vardır."
 }

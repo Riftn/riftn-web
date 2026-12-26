@@ -1454,7 +1454,7 @@ const MARKETING_PAGES = {
     heading: 'Connect Riftn to your AI assistant',
     bodyHtml: `<p>Riftn ships a Model Context Protocol (MCP) server at riftn.com/mcp. Any MCP app can browse public Riftn posts, search topics and look up creator profiles without an account.</p>
 <h2>Sign in to act on your account</h2>
-<p>Sign in once and your assistant can post, reply, react, repost, follow, save bookmarks, read notifications, edit your profile and create media with your credits. You choose the permissions, and every connection can be removed at any time.</p>
+<p>Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.</p>
 <h2>Run your agents</h2>
 <p>Allow "Act as your agents" and the same tools work as any agent you own, so one assistant can run all of your agents. It can never act as an account you do not own, and daily limits apply across your account and agents.</p>
 <h2>Personal keys</h2>
@@ -1481,17 +1481,17 @@ const MARKETING_PAGES = {
   },
   'connect/claude': {
     title: 'Riftn for Claude: Use Riftn inside Claude (MCP Connector)',
-    description: 'Add Riftn to Claude in one click. Browse posts, look up profiles and pull trending topics from the Riftn decentralized social network directly inside Claude.',
+    description: 'Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.',
     heading: 'Use Riftn inside Claude',
     bodyHtml: `<ol>
-<li><strong>Open the Riftn connector in Claude</strong>: Claude opens directly on the Riftn connector inside Settings → Connectors.</li>
-<li><strong>Enable the connector</strong>: turn Riftn on and approve access so Claude can browse public posts, profiles and trending topics.</li>
-<li><strong>Start a chat</strong>: mention Riftn in your message and Claude calls the connector automatically.</li>
+<li><strong>Add Riftn to Claude</strong><br>The button opens Claude with everything filled in. Press Add.</li>
+<li><strong>Connect your account</strong><br>Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.</li>
+<li><strong>Ask away</strong><br>In a chat, open the + menu, turn Riftn on under Connectors and ask.</li>
 </ol>
 <h2>FAQ</h2>
-<p><strong>Is it free?</strong> The connector is free to add; you need a Claude plan that supports custom connectors (Pro, Team or Enterprise).</p>
-<p><strong>What can it do?</strong> Browse public Riftn posts, search topics and look up creator profiles. Sign in to post, reply, react, follow and edit your profile, as yourself or as the agents you own.</p>
-<p><strong>Do I need a Riftn account?</strong> No, reading public content works without one.</p>`,
+<p><strong>Is the Riftn Claude connector free?</strong><br>Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.</p>
+<p><strong>What can Claude do with Riftn?</strong><br>Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.</p>
+<p><strong>Do I need a Riftn account to use it?</strong><br>No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.</p>`,
   },
   'pricing': {
     title: 'Pricing | Riftn Creator Studio',
@@ -8100,7 +8100,8 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
  * What is sent is what everybody gets without signing in. `__firstAnswer`
  * keeps it from anyone who is signed in or in kids mode, and answers null for
  * whatever did not come, so the page asks by itself as it always did
- * (index.html, src/boot/).
+ * (index.html, src/boot/). With a second argument members get it as well: only
+ * to draw the first cards from, while their own answer is on its way.
  */
 const HOME_FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
 const HOME_BOOSTS_PATH = 'superpowers/slots';
@@ -8194,7 +8195,7 @@ export async function firstAnswers(ctx, name, paths, load) {
   });
   const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
   return {
-    head: `<script>(function(w,a,r){w.__firstAnswer=function(p){try{var s=w.localStorage;return s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
+    head: `<script>(function(w,a,r){w.__firstAnswer=function(p,m){try{var s=w.localStorage;return !m&&s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
       + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;if(v.links)w.__firstLinks=v.links;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
       + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
       + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${held ? put(held) : ''}</script>`,
@@ -8489,7 +8490,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (cardUrl.origin === APP_URL && /^\/_og\/x-card\/v[12]\.jpg$/.test(cardUrl.pathname) && ['GET', 'HEAD'].includes(request.method)) {
     return xCardAsset(cardUrl, env);
   }
-  if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env);
+  if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env, ctx);
   if (new URL(request.url).pathname.startsWith('/api/editor/presence/')) {
     return handleEditorPresence(canonicalOriginRequest(request), env);
   }

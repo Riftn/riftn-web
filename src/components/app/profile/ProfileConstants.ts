@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { defaultBannerNumber } from '@/lib/default-banner';
 import defaultBanner1 from '@/assets/banners/default-banner-1.webp';
 import defaultBanner2 from '@/assets/banners/default-banner-2.webp';
 import defaultBanner3 from '@/assets/banners/default-banner-3.webp';
@@ -26,16 +27,9 @@ const DEFAULT_BANNERS = [
   defaultBanner9,
 ];
 
-/**
- * Get a deterministic default banner based on wallet address
- * Uses simple hash to consistently assign same banner to same user
- */
+/** The cover of a profile without one of its own. index.html draws the same one early (src/boot/first-profile.ts). */
 export function getDefaultBanner(walletAddress?: string): string {
-  if (!walletAddress) return DEFAULT_BANNERS[0];
-  
-  // Simple hash: sum char codes and mod by banner count
-  const hash = walletAddress.toLowerCase().split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return DEFAULT_BANNERS[hash % DEFAULT_BANNERS.length];
+  return DEFAULT_BANNERS[defaultBannerNumber(walletAddress) - 1];
 }
 
 export type TabValue = 'home' | 'posts' | 'images' | 'videos' | 'subscribers' | 'songs' | 'live' | 'fractions' | 'pinned' | 'playlists' | 'likes' | 'dislikes' | 'articles' | 'collected' | 'drafts' | 'scheduled';

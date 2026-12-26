@@ -1,29 +1,72 @@
-import { AD_TOKENS_PER_DAY, ADS_SCOPE, mayBuyAds } from './account-mcp-ads.js';
-import { API, DAILY_LIMITS, MCP_ORIGINS, ORIGIN, SCOPES, accountTools, callAccountTool, challenge, edge, hash, json, originOf, pkce, random, readJson, resourceOf, toolsFor, verifySession } from './account-mcp.js';
+import { API, DAILY_LIMITS, DEFAULT_TOKEN_LIMIT, INTERNAL, MCP_ORIGINS, ORIGIN, SCOPE, SCOPES, SENSITIVE_SCOPES, SPENDING_SCOPES, TOKEN_LIMITS, areasOf, clientIp, hash, isChatGpt, json, originOf, pkce, random, readJson, readText, resourceOf, verifySession } from './account-mcp-kit.js';
+import { runPayment } from './account-mcp-pay.js';
 
-const HOUR = 3600000, DAY = 24 * HOUR;
+const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 // A grant stays linked while it is used: each refresh pushes the deadline out.
 const GRANT_TTL = 30 * DAY;
+const CLIENT_TTL = 90 * DAY;
+// Long enough to make a Riftn account on the way.
+const PENDING_TTL = 30 * MINUTE;
 // Riftn access tokens last 15 minutes, so rotate the connector's own session early.
-const SESSION_REFRESH_AFTER = 12 * 60000;
+const SESSION_REFRESH_AFTER = 12 * MINUTE;
+// A session that was just checked is not checked again on every call.
+const VERIFY_REUSE = MINUTE;
+// An app that lost our answer may ask once more with the refresh token it still has.
+const REFRESH_GRACE = 2 * MINUTE;
 // Personal keys: at most this many per person, shown once, stored hashed.
 const MAX_KEYS = 10;
 // Agent sessions from the server last 10 minutes; reuse them for 8.
-const AGENT_SESSION_REUSE = 8 * 60000;
+const AGENT_SESSION_REUSE = 8 * MINUTE;
+const ACTIVITY_KEPT = 200;
 const oauthError = (message, code = 'invalid_request', status = 400) => json({ error: code, error_description: message }, status);
-const result = payload => ({ content: [{ type: 'text', text: JSON.stringify(payload) }], structuredContent: payload });
-const fail = message => ({ ...result({ error: message }), isError: true });
-const publicOutput = data => Object.fromEntries(['imageUrl','videoUrl','audioUrl','modelUrl','previewImageUrl','transcript','text','status','error','libraryId','paymentRestored','savePending'].filter(key => data?.[key] !== undefined).map(key => [key, data[key]]));
+
+const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
+// Desktop apps that open their own address instead of a web page.
+const APP_SCHEMES = ['cursor:', 'vscode:', 'vscode-insiders:', 'windsurf:', 'raycast:', 'zed:', 'warp:', 'goose:', 'claude:'];
+const isLoopback = url => url.protocol === 'http:' && LOOPBACK.includes(url.hostname);
 export function validRedirect(value) {
-  try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password && !u.hash && !u.port && value.length <= 2048; } catch { return false; }
+  try {
+    const u = new URL(value);
+    if (typeof value !== 'string' || value.length > 2048 || u.username || u.password || u.hash) return false;
+    return (u.protocol === 'https:' && !u.port) || isLoopback(u) || APP_SCHEMES.includes(u.protocol);
+  } catch { return false; }
 }
+/** Exact match, except that an app on the person's own computer picks a new port each time. */
+export function redirectAllowed(registered, value) {
+  if (!validRedirect(value)) return false;
+  if (registered.includes(value)) return true;
+  const asked = new URL(value);
+  return isLoopback(asked) && registered.some(entry => {
+    const known = new URL(entry);
+    return isLoopback(known) && known.hostname === asked.hostname && known.pathname === asked.pathname && known.search === asked.search;
+  });
+}
+/** A client ID that is the web address of the app's own description. */
+export function isClientDocument(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && value.length <= 512 && u.pathname.length > 1 && !u.username && !u.password && !u.port && !u.hash && !/[?]/.test(value)
+      && /^(?!\d+(\.\d+){3}$)([a-z0-9-]+\.)+[a-z]{2,}$/.test(u.hostname) && !/(^|\.)(local|internal|localhost|riftn\.com|dehub\.io)$/.test(u.hostname);
+  } catch { return false; }
+}
+// Only these end a connection. A slow or busy server never does.
+const signIn = message => Object.assign(new Error(message), { status: 401 });
+const ENDED = 'Expired or revoked connection. Link your Riftn account again.';
 const live = row => row && row.expires > Date.now() ? row.value : null;
 const record = (value, ttl) => ({ value, expires: Date.now() + ttl });
-// Clients may omit the RFC 8707 resource or add a trailing slash; anything else is refused.
-const resourceOk = (value, resource) => value === null || value.replace(/\/$/, '') === resource;
-// dehub.io reaches the Worker through the direct gateway, so CF-Connecting-IP is the
-// gateway for every visitor. The gateway sets X-Real-IP; only used for rate limits.
-const clientIp = request => (request.headers.get('X-DeHub-Public-Host') === 'dehub.io' && request.headers.get('X-Real-IP')) || request.headers.get('CF-Connecting-IP') || 'unknown';
+// Clients may leave the RFC 8707 resource out, add a trailing slash or connect to a
+// smaller tool list (/mcp/only/books,live). Anything else is refused.
+const resourceOk = (value, origin) => {
+  if (!value) return true;
+  const plain = value.replace(/\/$/, '');
+  return plain === `${origin}/mcp` || (plain.startsWith(`${origin}/mcp/only/`) && !!areasOf(new URL(plain).pathname));
+};
+// Apps whose web address we know. Every other app is shown with a warning.
+const TRUSTED_HOSTS = ['claude.ai', 'claude.com', 'chatgpt.com', 'openai.com', 'vscode.dev', 'cursor.com', 'cursor.sh', 'mistral.ai', 'perplexity.ai', 'riftn.com', 'dehub.io'];
+const isTrusted = value => { const u = new URL(value); return u.protocol === 'https:' && TRUSTED_HOSTS.some(host => u.hostname === host || u.hostname.endsWith(`.${host}`)); };
+/** Switched on when the connect screen opens. Messages and paying stay off unless an app we know, or one on the person's computer, asked for something specific. */
+const suggested = ({ scopes, trusted, redirect }) => (trusted || !redirect.startsWith('https:')) && scopes.length < SCOPES.length - SPENDING_SCOPES.length ? scopes : scopes.filter(s => !SENSITIVE_SCOPES.includes(s));
+const tokenLimit = value => TOKEN_LIMITS.includes(Number(value)) ? Number(value) : DEFAULT_TOKEN_LIMIT;
 const scopeList = value => [...new Set(String(value || '').split(' ').filter(Boolean))];
 
 // Only this Durable Object can read connection credentials. Nothing uses a caller-
@@ -35,24 +78,15 @@ export class AccountMcpAuth {
     await this.store.put(key, record(value, ttl));
     if (!await this.store.getAlarm()) await this.store.setAlarm(Date.now() + HOUR);
   }
+  /** Drafts from before they moved into the composer. They are only read and cleared here now. */
   async drafts(wallet, action, input = {}) {
     const key = `drafts:${wallet}`;
     return this.store.transaction(async tx => {
       const drafts = live(await tx.get(key)) || [];
       if (action === 'list') return drafts;
-      if (action === 'delete') {
-        const next = drafts.filter(draft => draft.id !== input.id);
-        await tx.put(key, record(next, 180 * DAY));
-        return { deleted: next.length !== drafts.length };
-      }
-      const now = new Date().toISOString();
-      const index = drafts.findIndex(draft => draft.id === input.id);
-      if (index < 0 && drafts.length >= 20) throw new Error('Draft limit reached. Delete a draft before saving another.');
-      const prior = index >= 0 ? drafts[index] : null;
-      const draft = { id: input.id, title: input.title ?? prior?.title ?? '', content: input.content, category: input.category ?? prior?.category ?? 'General', updated_at: now };
-      if (index >= 0) drafts[index] = draft; else drafts.push(draft);
-      await tx.put(key, record(drafts, 180 * DAY));
-      return draft;
+      const next = drafts.filter(draft => draft.id !== input.id);
+      if (next.length !== drafts.length) await tx.put(key, record(next, 180 * DAY));
+      return { deleted: next.length !== drafts.length };
     });
   }
   async alarm() {
@@ -86,15 +120,12 @@ export class AccountMcpAuth {
       return true;
     });
   }
-  // Counts Tokens moved into ads today. A negative amount gives back what was not charged.
-  async adTokens(wallet, tokens) {
+  /** Gives a slot back when nothing happened. */
+  async unspend(wallet, kind, requestId) {
     return this.store.transaction(async tx => {
-      const key = `rate:day:ad-tokens:${wallet}`;
-      const current = await tx.get(key);
-      const total = Math.max(0, (live(current) || 0) + tokens);
-      if (tokens > 0 && total > AD_TOKENS_PER_DAY) return false;
-      await tx.put(key, { value: total, expires: current?.expires > Date.now() ? current.expires : Date.now() + DAY });
-      return true;
+      const key = `rate:day:${kind}:${wallet}`, current = await tx.get(key);
+      if (live(current)) await tx.put(key, { ...current, value: Math.max(0, current.value - 1) });
+      if (requestId) await tx.delete(`charged:${wallet}:${kind}:${requestId}`);
     });
   }
   async consume(key, validate) {
@@ -105,19 +136,25 @@ export class AccountMcpAuth {
       return value;
     });
   }
-  async bearer(request) {
-    const raw = request.headers.get('Authorization') || '';
+  async bearer(authorization) {
+    const raw = authorization || '';
     if (!raw) return null;
     const match = /^Bearer (dh[mk]_[a-f0-9]{64})$/i.exec(raw);
-    if (!match) throw new Error('Invalid connection token.');
+    if (!match) throw signIn('Invalid connection token.');
     const personal = match[1].toLowerCase().startsWith('dhk_');
     const access = await this.get(`${personal ? 'key' : 'access'}:${await hash(match[1])}`);
     let grant = access && await this.get(`grant:${access.grant}`);
-    if (!grant) throw new Error('Expired or revoked connection. Link your Riftn account again.');
-    // A personal key stays alive while it is used: slide it at most once a day.
-    if (personal && grant.deadline - Date.now() < GRANT_TTL - DAY) grant = await this.slideKey(access.grant, grant);
+    if (!grant) throw signIn(ENDED);
+    // A connection stays alive while it is used: slide it at most once a day.
+    if (grant.deadline - Date.now() < GRANT_TTL - DAY) grant = await this.slide(access.grant);
     const current = await this.fresh(access.grant, grant);
-    if (await verifySession(current.token, this.fetcher) !== current.wallet) throw new Error('Riftn session changed. Link your account again.');
+    this.verified ??= new Map();
+    const checked = this.verified.get(access.grant);
+    if (checked?.token !== current.token || Date.now() - checked.at > VERIFY_REUSE) {
+      if (await verifySession(current.token, this.fetcher) !== current.wallet) throw signIn('Riftn session changed. Link your account again.');
+      if (this.verified.size > 2000) this.verified.clear();
+      this.verified.set(access.grant, { token: current.token, at: Date.now() });
+    }
     return { ...current, id: access.grant };
   }
   // The connector gets its own Riftn session (listed in Active sessions) so it
@@ -147,24 +184,48 @@ export class AccountMcpAuth {
             body: JSON.stringify({ refreshToken: current.session }), signal: AbortSignal.timeout(12000) });
           const data = await response.json().catch(() => null);
           if (!response.ok || typeof data?.accessToken !== 'string' || typeof data?.refreshToken !== 'string') return current;
-          const next = { ...current, token: data.accessToken, session: data.refreshToken, at: Date.now() };
-          await this.put(`grant:${grantId}`, next, Math.max(1, next.deadline - Date.now()));
+          const rotated = { token: data.accessToken, session: data.refreshToken, at: Date.now() }, next = await this.change(grantId, rotated);
+          // Ended while the server was answering: the new session goes too.
+          if (!next) await this.endSession(rotated);
           return next;
         } catch { return current; }
       })().finally(() => this.rotations.delete(grantId));
       this.rotations.set(grantId, rotation);
     }
-    return rotation;
+    const current = await rotation;
+    if (!current) throw signIn(ENDED);
+    return current;
   }
-  async slideKey(grantId, grant) {
-    const next = { ...grant, deadline: Date.now() + GRANT_TTL };
-    await this.put(`grant:${grantId}`, next, GRANT_TTL);
-    await this.put(`key:${grant.keyHash}`, { grant: grantId }, GRANT_TTL);
+  /** Updates a connection as it is now. Null when it was ended meanwhile, so nothing brings it back. */
+  async change(grantId, values) {
+    return this.store.transaction(async tx => {
+      const key = `grant:${grantId}`, current = live(await tx.get(key));
+      if (!current) return null;
+      const next = { ...current, ...values };
+      await tx.put(key, record(next, Math.max(1, next.deadline - Date.now())));
+      return next;
+    });
+  }
+  async slide(grantId) {
+    const grant = await this.change(grantId, { deadline: Date.now() + GRANT_TTL, used: Date.now() });
+    if (!grant) throw signIn(ENDED);
+    if (grant.keyHash) await this.put(`key:${grant.keyHash}`, { grant: grantId }, GRANT_TTL);
     await this.put(`owner:${grant.wallet}:${grantId}`, grantId, GRANT_TTL);
-    return next;
+    return grant;
   }
+  /** Ends the connection here and the Riftn session it was using. */
   async revoke(grantId, grant) {
+    this.verified?.delete(grantId);
     await this.store.delete([`grant:${grantId}`, `owner:${grant.wallet}:${grantId}`, ...(grant.keyHash ? [`key:${grant.keyHash}`] : [])]);
+    for (const key of this.agents?.keys() ?? []) if (key.startsWith(`${grant.wallet}:`)) this.agents.delete(key);
+    await this.endSession(grant);
+  }
+  async endSession(grant) {
+    if (!grant.session) return;
+    try {
+      await this.fetcher(`${API}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${grant.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: grant.session }), signal: AbortSignal.timeout(8000) });
+    } catch { /* The connection is gone here either way; the session runs out by itself. */ }
   }
   // A short server session for one of this person's agents. The server checks
   // ownership on every new session; nothing here trusts the agent name.
@@ -188,228 +249,218 @@ export class AccountMcpAuth {
     await this.put(`refresh:${await hash(refresh)}`, { grant: grantId, client: grant.client }, Math.max(1, grant.deadline - Date.now()));
     return { access_token: access, token_type: 'Bearer', expires_in: 3600, refresh_token: refresh, scope: grant.scopes.join(' ') };
   }
-  async once(wallet, kind, id, args, operation) {
-    const key = `operation:${wallet}:${kind}:${id}`, fingerprint = await hash(JSON.stringify(args));
-    const claimed = await this.store.transaction(async tx => {
+  /** Marks a request as started. Returns what is known when it was sent before. */
+  async claim(wallet, kind, id, fingerprint) {
+    const key = `operation:${wallet}:${kind}:${id}`;
+    return this.store.transaction(async tx => {
       const previous = live(await tx.get(key));
       if (previous) return previous;
       await tx.put(key, record({ fingerprint, pending: true }, DAY));
       return null;
     });
-    if (claimed) {
-      if (claimed.fingerprint !== fingerprint) return fail('That request_id is already assigned to different content.');
-      return claimed.result || result({ request_id: id, status: 'pending', message: 'Already submitted. Check its status or your library; do not submit it again.' });
-    }
-    let response;
-    try { response = await operation(); }
-    catch (error) { response = { ...fail(error.message || 'Request outcome is unknown. Check Riftn before retrying.'), ...(error.details ? { structuredContent: { error: error.message, ...error.details } } : {}), ...([401,403].includes(error.status) ? { _meta: { 'mcp/www_authenticate': [challenge()] } } : {}) }; }
-    await this.put(key, { fingerprint, result: response }, DAY);
-    return response;
   }
-  async generate(args, ctx) {
-    return this.once(ctx.wallet, 'generation', args.request_id, args, async () => {
-      const endpoint = { image: 'generate-image', video: 'generate-video', model3d: 'generate-3d', audio: 'fal-ai-tools' }[args.kind];
-      if (args.payment !== 'free') {
-        const quote = await edge(ctx, 'ai-quote', { kind: args.kind === 'audio' ? 'tool' : args.kind, modelId: args.model_id, durationSeconds: args.duration_seconds, quality: args.quality });
-        if (!Number.isFinite(quote.priceDhb) || quote.priceDhb > args.max_price_dhb) return fail('The current price exceeds the agreed maximum. Get a new quote and agreement before submitting a new request.');
-      }
-      const body = { clientJobId: args.request_id, model: args.model_id, prompt: args.prompt,
-        ...(args.kind === 'audio' ? { tool: args.model_id } : {}),
-        ...(args.source_image ? { sourceImage: args.source_image } : {}),
-        ...(args.aspect_ratio ? { aspectRatio: args.aspect_ratio } : {}),
-        ...(args.resolution ? { resolution: args.resolution } : {}),
-        ...(args.quality ? { textureQuality: args.quality } : {}),
-        ...(args.duration_seconds ? { duration: args.kind === 'video' ? `${args.duration_seconds}s` : args.duration_seconds } : {}),
-        ...(args.payment === 'credits' ? { paySource: 'credits', txHash: 'credits' } : args.payment === 'free' ? { useFree: true } : { txHash: args.tx_hash }),
-      };
-      const key = `job:${ctx.wallet}:${args.request_id}`;
-      await this.put(key, { endpoint, status: 'submitting' }, DAY);
-      try {
-        const data = await edge(ctx, endpoint, body);
-        // Free images have no paid-job journal. Save them through the same
-        // private library protocol as both apps, so chat creations survive.
-        if (args.payment === 'free' && data.imageUrl) {
-          try { await this.saveImage(args, data, ctx); }
-          catch { data.savePending = true; }
-        }
-        await this.put(key, { endpoint, data, status: data.predictionId || data.requestId ? 'processing' : 'succeeded' }, DAY);
-        const output = publicOutput(data);
-        if (output.imageUrl?.startsWith('data:')) { delete output.imageUrl; output.savePending = true; }
-        return result({ job_id: args.request_id, status: data.predictionId || data.requestId ? 'processing' : 'succeeded', ...output, creator_url: `${ORIGIN}/creator` });
-      } catch (error) {
-        // A dropped response can follow a successful provider submission. Never
-        // start a second paid job to discover what happened to the first one.
-        await this.put(key, { endpoint, status: 'unknown', error: error.message }, DAY);
-        throw error;
-      }
+  async activity(wallet, entry) {
+    return this.store.transaction(async tx => {
+      const key = `activity:${wallet}`, rows = live(await tx.get(key)) || [];
+      if (!entry) return rows;
+      await tx.put(key, record([entry, ...rows].slice(0, ACTIVITY_KEPT), GRANT_TTL));
     });
   }
-  async saveImage(args, data, ctx) {
-    const prepared = await edge(ctx, 'creator-library', { action: 'prepare', id: args.request_id,
-      metadata: { kind: 'image', prompt: args.prompt, model: args.model_id, modelName: args.model_id, createdAt: Date.now() } });
-    if (!prepared.saved) {
-      let bytes, contentType;
-      if (data.imageUrl.startsWith('data:')) {
-        const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(data.imageUrl);
-        if (!match || match[2].length > 20 * 1024 * 1024) throw new Error('Invalid generated image');
-        contentType = match[1]; bytes = Uint8Array.from(atob(match[2]), c => c.charCodeAt(0));
-      } else {
-        // This URL is returned by our generation endpoint, never a tool input.
-        const url = new URL(data.imageUrl);
-        if (url.protocol !== 'https:') throw new Error('Invalid generated image');
-        const response = await ctx.fetch(url.href, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
-        contentType = response.headers.get('Content-Type') || '';
-        if (!response.ok || !contentType.startsWith('image/') || Number(response.headers.get('Content-Length')) > 15 * 1024 * 1024) throw new Error('Could not save generated image');
-        const reader = response.body.getReader(), chunks = [];
-        let size = 0;
-        try { for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > 15 * 1024 * 1024) throw new Error('Image too large'); chunks.push(value); } }
-        finally { await reader.cancel().catch(() => {}); }
-        bytes = new Blob(chunks, { type: contentType });
-      }
-      if (prepared.path !== `${ctx.wallet}/${args.request_id}/original` || typeof prepared.token !== 'string') throw new Error('Invalid library upload');
-      const upload = await ctx.fetch(`https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/upload/sign/creator-assets/${prepared.path}?token=${encodeURIComponent(prepared.token)}`, {
-        method: 'PUT', headers: { 'Content-Type': contentType, 'x-upsert': 'true' }, body: bytes,
-      });
-      if (!upload.ok) throw new Error('Library upload failed');
-      await edge(ctx, 'creator-library', { action: 'complete', id: args.request_id });
-    }
-    const library = await edge(ctx, 'creator-library', { action: 'list', offset: 0 });
-    const asset = library.jobs?.find(job => job.id === args.request_id);
-    if (!asset?.url) throw new Error('Saved image is not available yet');
-    data.imageUrl = asset.url; data.libraryId = args.request_id;
+
+  // Payments: prepared, then paid once. Only this object decides whether one may run.
+  async preparePayment(grantId, wallet, payment) {
+    const grant = await this.get(`grant:${grantId}`);
+    if (grant?.wallet !== wallet) throw new Error('Connect Riftn again.');
+    const spent = live(await this.store.get(`rate:day:tokens:${grantId}`)) || 0, limit = tokenLimit(grant.dailyTokens), id = crypto.randomUUID();
+    const status = payment.free || spent + payment.tokens <= limit ? 'ready' : 'needs_approval';
+    const row = { key: `mcp-${id}`, ...payment, id, wallet, grant: grantId, app: grant.clientName, status, at: Date.now() };
+    await this.put(`pay:${wallet}:${id}`, row, status === 'ready' ? 15 * MINUTE : DAY);
+    return { ...row, spent_today: spent, daily_limit: limit };
   }
-  async generationStatus(id, ctx) {
-    const key = `job:${ctx.wallet}:${id}`, job = await this.get(key);
-    if (!job) return fail('No job with this ID belongs to this account connection.');
-    if (job.status !== 'processing') {
-      const output = publicOutput(job.data);
-      if (output.imageUrl?.startsWith('data:')) { delete output.imageUrl; output.savePending = true; }
-      return result({ job_id: id, status: job.status, ...output, ...(job.error ? { error: job.error } : {}), creator_url: `${ORIGIN}/creator` });
+  /** `approved`: the person said yes on riftn.com, so the daily limit does not apply. */
+  async startPayment(wallet, grantId, id, tokens, approved = false) {
+    return this.store.transaction(async tx => {
+      const key = `pay:${wallet}:${id}`, row = live(await tx.get(key));
+      if (!row || row.grant !== grantId) return { problem: 'No payment waiting with this ID. It may have run out. Prepare it again.' };
+      if (row.status === 'done') return { done: row.result };
+      if (row.status === 'failed') return { problem: `${row.error} Prepare it again if you still want it.` };
+      if (row.status === 'paying' && Date.now() - row.started < 3 * MINUTE) return { problem: 'This payment is on its way. Confirm it again in a minute to see the result. It is never paid twice.' };
+      if (row.tokens !== tokens) return { problem: `This payment is ${row.tokens.toLocaleString('en-US')} Tokens. Agree that amount first.` };
+      const grant = live(await tx.get(`grant:${grantId}`));
+      if (!grant) return { problem: 'This app is no longer connected. Nothing was paid.' };
+      const next = { ...row, status: 'paying', started: Date.now() };
+      // An earlier try without an answer runs again with the same key and is not counted twice.
+      if (!['paying', 'unknown'].includes(row.status) && !row.free) {
+        const usedKey = `rate:day:tokens:${grantId}`, used = await tx.get(usedKey), spent = live(used) || 0;
+        if (!approved && (row.status === 'needs_approval' || spent + tokens > tokenLimit(grant.dailyTokens))) {
+          await tx.put(key, record({ ...row, status: 'needs_approval' }, DAY));
+          return { approve: true };
+        }
+        if (!approved) {
+          await tx.put(usedKey, { value: spent + tokens, expires: used?.expires > Date.now() ? used.expires : Date.now() + DAY });
+          next.counted = true;
+        }
+      }
+      await tx.put(key, record(next, DAY));
+      return { row: next };
+    });
+  }
+  async finishPayment(wallet, id, outcome) {
+    return this.store.transaction(async tx => {
+      const key = `pay:${wallet}:${id}`, row = live(await tx.get(key));
+      if (row?.status !== 'paying') return;
+      const next = outcome.result ? { ...row, status: 'done', result: outcome.result } : { ...row, status: outcome.refused ? 'failed' : 'unknown', error: outcome.error };
+      await tx.put(key, record(next, 7 * DAY));
+      if (!outcome.refused || !row.counted) return;
+      const usedKey = `rate:day:tokens:${row.grant}`, used = await tx.get(usedKey);
+      if (live(used)) await tx.put(usedKey, { ...used, value: Math.max(0, used.value - row.tokens) });
+    });
+  }
+  /** What this connection spent today and what still waits for the person. */
+  async payments(wallet, grantId) {
+    const grant = await this.get(`grant:${grantId}`);
+    const waiting = [...await this.store.list({ prefix: `pay:${wallet}:`, limit: 200 })].map(([, row]) => live(row)).filter(row => row?.status === 'needs_approval');
+    return { daily_limit: tokenLimit(grant?.dailyTokens), spent_today: live(await this.store.get(`rate:day:tokens:${grantId}`)) || 0, waiting: waiting.map(row => ({ payment_id: row.id, what: row.what, tokens: row.tokens })) };
+  }
+
+  /** Everything the Worker may ask of this object. The Worker runs the tools; this keeps the books. */
+  async op(name, a = {}) {
+    switch (name) {
+      case 'begin': {
+        const grant = await this.bearer(a.authorization);
+        const limited = !!a.call && !await this.budget(`tools:${grant?.wallet || await hash(a.ip)}`, 120);
+        return { limited, grant: grant && { id: grant.id, token: grant.token, wallet: grant.wallet, scopes: grant.scopes, clientName: grant.clientName, key: !!grant.keyHash, chatgpt: grant.chatgpt, dailyTokens: tokenLimit(grant.dailyTokens) } };
+      }
+      case 'claim': return this.claim(a.wallet, a.kind, a.id, a.fingerprint);
+      case 'settle': return this.put(`operation:${a.wallet}:${a.kind}:${a.id}`, { fingerprint: a.fingerprint, result: a.result }, DAY);
+      case 'release': return this.store.delete(`operation:${a.wallet}:${a.kind}:${a.id}`);
+      case 'spend': return this.spend(a.wallet, a.kind, a.requestId);
+      case 'unspend': return this.unspend(a.wallet, a.kind, a.requestId);
+      case 'drafts': return this.drafts(a.wallet, a.action, a.input);
+      case 'agent': return this.agentSession(await this.fresh(a.grant, await this.get(`grant:${a.grant}`)), a.name);
+      case 'job': return this.get(`job:${a.wallet}:${a.id}`);
+      case 'putJob': return this.put(`job:${a.wallet}:${a.id}`, a.job, 7 * DAY);
+      case 'activity': return this.activity(a.wallet, a.entry);
+      case 'preparePayment': return this.preparePayment(a.grant, a.wallet, a.payment);
+      case 'startPayment': return this.startPayment(a.wallet, a.grant, a.id, a.tokens);
+      case 'finishPayment': return this.finishPayment(a.wallet, a.id, a.outcome);
+      case 'payment': return this.get(`pay:${a.wallet}:${a.id}`);
+      case 'payments': return this.payments(a.wallet, a.grant);
+      case 'putAsk': return this.put(`ask:${a.id}`, { wallet: a.wallet, fingerprint: a.fingerprint }, 15 * MINUTE);
+      case 'takeAsk': return this.consume(`ask:${a.id}`, ask => ask.wallet === a.wallet && ask.fingerprint === a.fingerprint);
+      case 'putUpload': return this.put(`upload:${a.id}`, { wallet: a.wallet, grant: a.grant }, HOUR);
+      case 'takeUpload': {
+        const upload = await this.consume(`upload:${a.id}`, () => true);
+        const grant = upload && await this.get(`grant:${upload.grant}`);
+        return grant ? { ...upload, token: (await this.fresh(upload.grant, grant)).token } : null;
+      }
+      default: throw new Error('Unknown request.');
     }
-    const data = job.data;
-    const ticket = job.endpoint === 'fal-ai-tools'
-      ? { requestId: data.requestId, appId: data.appId, statusUrl: data.statusUrl, responseUrl: data.responseUrl }
-      : { predictionId: data.predictionId, provider: data.provider, falAppId: data.falAppId };
-    const response = await edge(ctx, job.endpoint, ticket);
-    const status = response.status || 'processing';
-    if (['succeeded','failed','canceled','cancelled'].includes(status)) await this.put(key, { ...job, status, data: response }, DAY);
-    return result({ job_id: id, ...publicOutput(response), creator_url: `${ORIGIN}/creator` });
+  }
+  /** A registered app, or one that describes itself at its own web address. */
+  async client(id) {
+    if (!isClientDocument(id)) {
+      const client = /^[a-f0-9]{64}$/.test(id || '') && await this.get(`client:${id}`);
+      return client ? { ...client, trusted: client.redirects.every(isTrusted) } : null;
+    }
+    const key = `document:${await hash(id)}`, known = await this.get(key);
+    if (known) return known;
+    try {
+      const response = await this.fetcher(id, { headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(5000) });
+      const data = response.ok && JSON.parse(await readText(response, 20480));
+      const redirects = Array.isArray(data?.redirect_uris) ? data.redirect_uris : [];
+      if (data?.client_id !== id || !redirects.length || redirects.length > 20 || !redirects.every(validRedirect)) return null;
+      const host = new URL(id).hostname;
+      const client = { redirects, name: String(data.client_name || host).slice(0, 100), host, trusted: isTrusted(id) };
+      await this.put(key, client, HOUR);
+      return client;
+    } catch { return null; }
+  }
+  /** Spends a refresh token. The same one again shortly after is a lost answer; later it is a stolen copy. */
+  async useRefresh(token, client) {
+    const key = `refresh:${await hash(token)}`;
+    const row = await this.store.transaction(async tx => {
+      const value = live(await tx.get(key));
+      if (!value || value.client !== client) return null;
+      if (!value.used) await tx.put(key, record({ ...value, used: Date.now() }, 7 * DAY));
+      return value;
+    });
+    const grant = row && await this.get(`grant:${row.grant}`);
+    if (!grant) return null;
+    if (row.used && Date.now() - row.used > REFRESH_GRACE) { await this.revoke(row.grant, grant); return null; }
+    return { id: row.grant, grant: await this.fresh(row.grant, grant) };
   }
   async oauth(request, url) {
-    const route = url.pathname.slice('/mcp/oauth/'.length);
-    if (route === 'register' && request.method === 'POST') {
-      const ip = clientIp(request);
-      // Chat apps register from shared server addresses, so allow a few per minute.
-      if (!await this.budget(`register:${await hash(ip)}`, 60, HOUR)) return oauthError('Registration rate limit reached.', 'temporarily_unavailable', 429);
-      const input = await request.json();
-      if (!Array.isArray(input.redirect_uris) || !input.redirect_uris.length || input.redirect_uris.length > 5 || !input.redirect_uris.every(validRedirect)) return oauthError('Register 1-5 exact HTTPS callback URLs.');
-      const client_id = random(), client_name = String(input.client_name || 'Riftn connection').slice(0, 100);
-      await this.put(`client:${client_id}`, { redirects: input.redirect_uris, name: client_name }, 90 * DAY);
+    const route = url.pathname.slice('/mcp/oauth/'.length), ip = await hash(clientIp(request)), post = request.method === 'POST';
+    if (route === 'register' && post) {
+      // Chat apps register every new connection from a few shared addresses.
+      if (!await this.budget(`register:${ip}`, 300, HOUR)) return oauthError('Registration rate limit reached.', 'temporarily_unavailable', 429);
+      const input = JSON.parse(await readText(request, 20480));
+      if (!Array.isArray(input.redirect_uris) || !input.redirect_uris.length || input.redirect_uris.length > 5 || !input.redirect_uris.every(validRedirect)) return oauthError('Register 1-5 exact callback addresses: HTTPS, or an app on this computer.', 'invalid_redirect_uri');
+      const client_name = String(input.client_name || 'Riftn connection').replace(/\s+/g, ' ').trim().slice(0, 100);
+      // The same app gets the same ID, so registering again never piles up.
+      const client_id = await hash(JSON.stringify([client_name, input.redirect_uris]));
+      await this.put(`client:${client_id}`, { redirects: input.redirect_uris, name: client_name }, CLIENT_TTL);
       return json({ client_id, client_name, redirect_uris: input.redirect_uris, token_endpoint_auth_method: 'none', grant_types: ['authorization_code','refresh_token'], response_types: ['code'], scope: SCOPES.join(' ') }, 201);
     }
     if (route === 'authorize' && request.method === 'GET') {
-      const client = await this.get(`client:${url.searchParams.get('client_id')}`);
-      const redirect = url.searchParams.get('redirect_uri');
-      // Never redirect an OAuth error until the client's exact callback is known.
-      if (!client || !client.redirects.includes(redirect)) return oauthError('Unknown client or callback URL.');
+      const clientId = url.searchParams.get('client_id'), redirect = url.searchParams.get('redirect_uri');
+      if (!await this.budget(`authorize:${ip}`, 60)) return oauthError('Please wait before connecting again.', 'temporarily_unavailable', 429);
+      const client = await this.client(clientId);
+      // Never send anyone to an address the app did not register, not even with an error.
+      if (!client || !redirectAllowed(client.redirects, redirect)) return oauthError('Unknown client or callback URL.');
       if (url.searchParams.get('response_type') !== 'code' || url.searchParams.get('code_challenge_method') !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(url.searchParams.get('code_challenge') || '')) return oauthError('Authorization code with S256 PKCE is required.');
-      const resource = resourceOf(url);
-      if (!resourceOk(url.searchParams.get('resource'), resource)) return oauthError(`The resource must be ${resource}.`, 'invalid_target');
-      const scopes = scopeList(url.searchParams.get('scope') || SCOPES.join(' '));
-      if (!scopes.length || scopes.some(s => !SCOPES.includes(s))) return oauthError('Unsupported permission requested.', 'invalid_scope');
-      const allowed = mayBuyAds(redirect) ? scopes : scopes.filter(s => s !== ADS_SCOPE);
-      if (!allowed.length) return oauthError('This app cannot ask for that permission.', 'invalid_scope');
-      const ip = await hash(clientIp(request));
-      if (!await this.budget(`authorize:${ip}`, 30)) return oauthError('Please wait before connecting again.', 'temporarily_unavailable', 429);
+      const asked = url.searchParams.get('resource'), origin = originOf(url);
+      if (!resourceOk(asked, origin)) return oauthError(`The resource must be ${resourceOf(url)}.`, 'invalid_target');
+      const wanted = scopeList(url.searchParams.get('scope') || SCOPES.join(' ')).filter(s => s !== 'offline_access');
+      if (!wanted.length || wanted.some(s => !SCOPES.includes(s))) return oauthError('Unsupported permission requested.', 'invalid_scope');
+      const chatgpt = isChatGpt(redirect), scopes = chatgpt ? wanted.filter(s => !SPENDING_SCOPES.includes(s)) : wanted;
+      if (!scopes.length) return oauthError('This app cannot ask for that permission.', 'invalid_scope');
+      if (this.registered(clientId)) await this.put(`client:${clientId}`, { redirects: client.redirects, name: client.name }, CLIENT_TTL);
       const pending = random();
-      await this.put(`pending:${pending}`, { client: url.searchParams.get('client_id'), clientName: client.name, redirect, scopes: allowed,
-        challenge: url.searchParams.get('code_challenge'), state: (url.searchParams.get('state') || '').slice(0, 2048), resource }, 10 * 60000);
+      await this.put(`pending:${pending}`, { client: clientId, clientName: client.name, clientHost: client.host, trusted: client.trusted, chatgpt, redirect, scopes, origin,
+        challenge: url.searchParams.get('code_challenge'), state: (url.searchParams.get('state') || '').slice(0, 2048), resource: asked?.replace(/\/$/, '') || resourceOf(url) }, PENDING_TTL);
       return new Response(null, { status: 302, headers: { Location: `${ORIGIN}/connect/chatgpt?authorization=${pending}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }
     if (route === 'request' && request.method === 'GET') {
       const pending = await this.get(`pending:${url.searchParams.get('id')}`);
-      return pending ? json({ client_name: pending.clientName, callback_origin: new URL(pending.redirect).origin, scopes: pending.scopes }) : oauthError('Connection request expired. Start again from your chat app.');
+      if (!pending) return oauthError('Connection request expired. Start again from your chat app.');
+      const callback = new URL(pending.redirect);
+      return json({ client_name: pending.clientName, callback_origin: callback.host ? `${callback.protocol}//${callback.host}` : callback.protocol, scopes: pending.scopes, trusted: !!pending.trusted, on_device: callback.protocol !== 'https:',
+        ...(pending.clientHost ? { client_host: pending.clientHost } : {}), suggested: suggested(pending), token_limits: TOKEN_LIMITS, token_limit: DEFAULT_TOKEN_LIMIT });
     }
-    if (['approve','connections','disconnect','keys'].includes(route)) {
-      if (request.method !== 'POST' || !MCP_ORIGINS.includes(request.headers.get('Origin'))) return oauthError('Open this connection on riftn.com.', 'access_denied', 403);
-      const token = request.headers.get('x-dehub-token') || '';
-      if (!token || token.length > 8192) return oauthError('Sign in to Riftn first.', 'access_denied', 401);
-      const wallet = await verifySession(token, this.fetcher);
-      if (request.headers.get('x-wallet-address')?.toLowerCase() && request.headers.get('x-wallet-address').toLowerCase() !== wallet) return oauthError('The selected account changed. Reload and try again.', 'access_denied', 403);
-      if (!await this.budget(`manage:${wallet}`, 30)) return oauthError('Please wait before changing connections.', 'temporarily_unavailable', 429);
-      const input = await request.json();
-      if (route === 'connections') {
-        const rows = await this.store.list({ prefix: `owner:${wallet}:`, limit: 100 });
-        const connections = [];
-        for (const [key, row] of rows) {
-          const grant = live(row) && await this.get(`grant:${row.value}`);
-          if (grant) connections.push({ id: row.value, client_name: grant.clientName, scopes: grant.scopes, expires_at: grant.deadline, kind: grant.keyHash ? 'key' : 'app', ...(grant.keyHint ? { hint: grant.keyHint } : {}) });
-          else await this.store.delete(key);
-        }
-        return json({ connections });
-      }
-      if (route === 'disconnect') {
-        const grant = await this.get(`grant:${input.id}`);
-        if (grant?.wallet === wallet) await this.revoke(input.id, grant);
-        return json({ disconnected: true });
-      }
-      if (route === 'keys') {
-        const name = String(input.name || '').trim().slice(0, 60) || 'Personal key';
-        const scopes = scopeList(Array.isArray(input.scopes) ? input.scopes.join(' ') : input.scopes);
-        if (!scopes.length || scopes.some(s => !SCOPES.includes(s))) return oauthError('Choose what this key may do.', 'invalid_scope');
-        const owned = await this.store.list({ prefix: `owner:${wallet}:`, limit: 100 });
-        let keys = 0;
-        for (const [, row] of owned) if ((live(row) && (await this.get(`grant:${row.value}`))?.keyHash)) keys++;
-        if (keys >= MAX_KEYS) return oauthError(`You can have ${MAX_KEYS} keys. Delete one first.`, 'access_denied', 409);
-        const key = `dhk_${random()}`, keyHash = await hash(key), grantId = random();
-        const session = await this.connectorSession(token, name);
-        const grant = { client: 'personal-key', clientName: name, wallet, ...session, scopes, deadline: Date.now() + GRANT_TTL, keyHash, keyHint: key.slice(-4) };
-        await this.put(`grant:${grantId}`, grant, GRANT_TTL);
-        await this.put(`key:${keyHash}`, { grant: grantId }, GRANT_TTL);
-        await this.put(`owner:${wallet}:${grantId}`, grantId, GRANT_TTL);
-        return json({ id: grantId, key, name, scopes, expires_at: grant.deadline }, 201);
-      }
-      const pending = await this.consume(`pending:${input.request_id}`, () => true);
-      if (!pending) return oauthError('Connection request expired or already used.');
-      const target = new URL(pending.redirect);
-      if (pending.state) target.searchParams.set('state', pending.state);
-      if (input.approve !== true) { target.searchParams.set('error', 'access_denied'); return json({ redirect: target.href }); }
-      const code = random();
-      await this.put(`code:${await hash(code)}`, { ...pending, wallet, token }, 60000);
-      target.searchParams.set('code', code);
-      return json({ redirect: target.href });
-    }
-    if (route === 'token' && request.method === 'POST') {
-      const body = new URLSearchParams(await request.text()), resource = resourceOf(url);
-      if (!resourceOk(body.get('resource'), resource)) return oauthError('Wrong resource.', 'invalid_target');
-      if (!/^[a-f0-9]{64}$/.test(body.get('client_id') || '')) return oauthError('Unknown client.', 'invalid_client');
+    if (['approve','connections','disconnect','keys','limit','activity','payment'].includes(route)) return this.manage(route, request);
+    if (route === 'token' && post) {
+      if (!await this.budget(`token:${ip}`, 600)) return oauthError('Please wait before trying again.', 'temporarily_unavailable', 429);
+      const body = new URLSearchParams(await readText(request, 20480)), clientId = body.get('client_id') || '';
+      if (!resourceOk(body.get('resource'), originOf(url))) return oauthError('Wrong resource.', 'invalid_target');
+      if (!this.registered(clientId) && !isClientDocument(clientId)) return oauthError('Unknown client.', 'invalid_client', 401);
       if (body.get('grant_type') === 'authorization_code') {
         const verifier = body.get('code_verifier') || '';
         if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) return oauthError('Invalid PKCE verifier.', 'invalid_grant');
-        const digest = await pkce(verifier);
-        const code = await this.consume(`code:${await hash(body.get('code') || '')}`, row => row.client === body.get('client_id') && row.redirect === body.get('redirect_uri') && row.challenge === digest && row.resource === resource);
+        const digest = await pkce(verifier), origin = originOf(url);
+        const code = await this.consume(`code:${await hash(body.get('code') || '')}`, row => row.client === clientId && row.redirect === body.get('redirect_uri') && row.challenge === digest && row.origin === origin && (!body.get('resource') || row.resource === body.get('resource').replace(/\/$/, '')));
         if (!code) return oauthError('Invalid or used authorization code.', 'invalid_grant');
-        const session = await this.connectorSession(code.token, code.clientName);
-        const grantId = random(), grant = { client: code.client, clientName: code.clientName, wallet: code.wallet, ...session, scopes: code.scopes, deadline: Date.now() + GRANT_TTL };
-        await this.put(`grant:${grantId}`, grant, GRANT_TTL);
-        await this.put(`owner:${grant.wallet}:${grantId}`, grantId, GRANT_TTL);
-        return json(await this.issue(grantId, grant));
+        const { id, grant } = await this.link(code.token, { client: code.client, clientName: code.clientName, host: code.clientHost || new URL(code.redirect).host || undefined, chatgpt: code.chatgpt || undefined, wallet: code.wallet, scopes: code.scopes, dailyTokens: code.dailyTokens });
+        return json(await this.issue(id, grant));
       }
       if (body.get('grant_type') === 'refresh_token') {
-        const refresh = await this.consume(`refresh:${await hash(body.get('refresh_token') || '')}`, row => row.client === body.get('client_id'));
-        const stored = refresh && await this.get(`grant:${refresh.grant}`);
-        if (!stored) return oauthError('Connection expired or revoked.', 'invalid_grant');
-        const grant = { ...await this.fresh(refresh.grant, stored), deadline: Date.now() + GRANT_TTL };
-        if (body.has('scope') && body.get('scope') !== grant.scopes.join(' ')) return oauthError('Reconnect to change permissions.', 'invalid_scope');
-        if (await verifySession(grant.token, this.fetcher) !== grant.wallet) return oauthError('Sign in again.', 'invalid_grant');
-        await this.put(`grant:${refresh.grant}`, grant, GRANT_TTL);
-        await this.put(`owner:${grant.wallet}:${refresh.grant}`, refresh.grant, GRANT_TTL);
-        return json(await this.issue(refresh.grant, grant));
+        const used = await this.useRefresh(body.get('refresh_token') || '', clientId);
+        if (!used) return oauthError('Connection expired or revoked.', 'invalid_grant');
+        if (scopeList(body.get('scope')).some(s => s !== 'offline_access' && !used.grant.scopes.includes(s))) return oauthError('Reconnect to change permissions.', 'invalid_scope');
+        try {
+          if (await verifySession(used.grant.token, this.fetcher) !== used.grant.wallet) return oauthError('Sign in again.', 'invalid_grant');
+          return json(await this.issue(used.id, await this.slide(used.id)));
+        } catch (error) {
+          if ([401, 403].includes(error.status)) return oauthError('Sign in again.', 'invalid_grant');
+          throw error;
+        }
       }
       return oauthError('Unsupported grant type.', 'unsupported_grant_type');
     }
-    if (route === 'revoke' && request.method === 'POST') {
-      const body = new URLSearchParams(await request.text()), token = body.get('token') || '';
+    if (route === 'revoke' && post) {
+      if (!await this.budget(`token:${ip}`, 600)) return oauthError('Please wait before trying again.', 'temporarily_unavailable', 429);
+      const body = new URLSearchParams(await readText(request, 20480)), token = body.get('token') || '';
       const row = await this.get(`${token.startsWith('dhr_') ? 'refresh' : 'access'}:${await hash(token)}`);
       const grant = row && await this.get(`grant:${row.grant}`);
       if (grant && (!body.get('client_id') || grant.client === body.get('client_id'))) await this.revoke(row.grant, grant);
@@ -417,45 +468,109 @@ export class AccountMcpAuth {
     }
     return oauthError('Unknown connection route.', 'invalid_request', 404);
   }
+  registered(id) { return /^[a-f0-9]{64}$/.test(id || ''); }
+  /** Saves a new connection with its own Riftn session. */
+  async link(token, details) {
+    const id = random(), grant = { ...details, ...await this.connectorSession(token, details.clientName), created: Date.now(), used: Date.now(), deadline: Date.now() + GRANT_TTL };
+    await this.put(`grant:${id}`, grant, GRANT_TTL);
+    if (grant.keyHash) await this.put(`key:${grant.keyHash}`, { grant: id }, GRANT_TTL);
+    await this.put(`owner:${grant.wallet}:${id}`, id, GRANT_TTL);
+    return { id, grant };
+  }
+  async owned(wallet) {
+    const found = [];
+    for (const [key, row] of await this.store.list({ prefix: `owner:${wallet}:`, limit: 200 })) {
+      const grant = live(row) && await this.get(`grant:${row.value}`);
+      if (grant) found.push([row.value, grant]); else await this.store.delete(key);
+    }
+    return found;
+  }
+  /** What a signed-in person does on riftn.com: allow an app, see and end connections, make keys, approve payments. */
+  async manage(route, request) {
+    if (request.method !== 'POST' || !MCP_ORIGINS.includes(request.headers.get('Origin'))) return oauthError('Open this connection on riftn.com.', 'access_denied', 403);
+    const token = request.headers.get('x-dehub-token') || '';
+    if (!token || token.length > 8192) return oauthError('Sign in to Riftn first.', 'access_denied', 401);
+    const wallet = await verifySession(token, this.fetcher), shown = request.headers.get('x-wallet-address')?.toLowerCase();
+    if (shown && shown !== wallet) return oauthError('The selected account changed. Reload and try again.', 'access_denied', 403);
+    if (!await this.budget(`manage:${wallet}`, 60)) return oauthError('Please wait before changing connections.', 'temporarily_unavailable', 429);
+    const input = JSON.parse(await readText(request, 20480));
+    if (route === 'connections') {
+      const connections = [];
+      for (const [id, grant] of await this.owned(wallet)) {
+        connections.push({ id, client_name: grant.clientName, scopes: grant.scopes, expires_at: grant.deadline, kind: grant.keyHash ? 'key' : 'app', ...(grant.keyHint ? { hint: grant.keyHint } : {}), ...(grant.host ? { host: grant.host } : {}),
+          ...(grant.created ? { created_at: grant.created } : {}), ...(grant.used ? { used_at: grant.used } : {}),
+          ...(grant.scopes.some(s => SPENDING_SCOPES.includes(s)) ? { daily_tokens: tokenLimit(grant.dailyTokens), spent_today: live(await this.store.get(`rate:day:tokens:${id}`)) || 0 } : {}) });
+      }
+      return json({ connections, token_limits: TOKEN_LIMITS });
+    }
+    if (route === 'activity') return json({ activity: await this.activity(wallet) });
+    if (route === 'limit' || route === 'disconnect') {
+      const grant = await this.get(`grant:${input.id}`), mine = grant?.wallet === wallet;
+      if (route === 'disconnect') { if (mine) await this.revoke(input.id, grant); return json({ disconnected: true }); }
+      if (!mine || !TOKEN_LIMITS.includes(input.daily_tokens)) return oauthError('Pick one of the limits for a connection of yours.');
+      await this.change(input.id, { dailyTokens: input.daily_tokens });
+      return json({ daily_tokens: input.daily_tokens });
+    }
+    if (route === 'payment') return this.decidePayment(wallet, input);
+    if (route === 'keys') {
+      const name = String(input.name || '').trim().slice(0, 60) || 'Personal key';
+      const scopes = scopeList(Array.isArray(input.scopes) ? input.scopes.join(' ') : input.scopes);
+      if (!scopes.length || scopes.some(s => !SCOPES.includes(s))) return oauthError('Choose what this key may do.', 'invalid_scope');
+      if ((await this.owned(wallet)).filter(([, grant]) => grant.keyHash).length >= MAX_KEYS) return oauthError(`You can have ${MAX_KEYS} keys. Delete one first.`, 'access_denied', 409);
+      const key = `dhk_${random()}`;
+      const { id, grant } = await this.link(token, { client: 'personal-key', clientName: name, wallet, scopes, dailyTokens: tokenLimit(input.daily_tokens), keyHash: await hash(key), keyHint: key.slice(-4) });
+      return json({ id, key, name, scopes, expires_at: grant.deadline }, 201);
+    }
+    const pending = await this.consume(`pending:${input.request_id}`, () => true);
+    if (!pending) return oauthError('Connection request expired or already used.');
+    const target = new URL(pending.redirect);
+    if (pending.state) target.searchParams.set('state', pending.state);
+    target.searchParams.set('iss', pending.origin);
+    if (input.approve !== true) { target.searchParams.set('error', 'access_denied'); return json({ redirect: target.href }); }
+    // Only what was asked for and left switched on. A page that names nothing gets the everyday set.
+    const scopes = Array.isArray(input.scopes) ? pending.scopes.filter(s => input.scopes.includes(s)) : suggested(pending);
+    if (!scopes.length) return oauthError('Leave at least one permission on, or cancel.', 'invalid_scope');
+    const code = random();
+    await this.put(`code:${await hash(code)}`, { ...pending, scopes, dailyTokens: tokenLimit(input.daily_tokens), wallet, token }, MINUTE);
+    target.searchParams.set('code', code);
+    return json({ redirect: target.href });
+  }
+  /** Shows, approves or turns down a payment that went past its connection's daily limit. */
+  async decidePayment(wallet, input) {
+    const row = /^[0-9a-f-]{36}$/.test(input.id || '') && await this.get(`pay:${wallet}:${input.id}`);
+    if (!row) return oauthError('This payment has run out or is not yours. Ask for it again.', 'invalid_request', 404);
+    const view = (status, error) => json({ id: row.id, app: row.app, what: row.what, to: row.to, tokens: row.tokens, status, ...(error ? { error } : {}) });
+    // Asking again about a payment without an answer sends the same one again. It is never paid twice.
+    if (input.approve === undefined || !['needs_approval', 'paying', 'unknown'].includes(row.status)) return view(row.status, row.error);
+    const grant = await this.get(`grant:${row.grant}`);
+    if (!grant) return oauthError('That app is no longer connected.', 'access_denied', 403);
+    if (input.approve !== true) {
+      if (row.status !== 'needs_approval') return view(row.status, row.error);
+      await this.put(`pay:${wallet}:${row.id}`, { ...row, status: 'failed', error: 'You turned this payment down.' }, DAY);
+      return view('failed');
+    }
+    const started = await this.startPayment(wallet, row.grant, row.id, row.tokens, true);
+    if (!started.row) return view((await this.get(`pay:${wallet}:${row.id}`))?.status);
+    const session = await this.fresh(row.grant, grant);
+    const outcome = await runPayment({ fetch: this.fetcher, token: session.token, wallet, scopes: grant.scopes }, started.row);
+    await this.finishPayment(wallet, row.id, outcome);
+    await this.activity(wallet, { at: Date.now(), app: grant.clientName, tool: 'dehub_confirm_payment', title: row.what, tokens: outcome.result ? row.tokens : 0, ok: !!outcome.result });
+    return view(outcome.result ? 'done' : outcome.refused ? 'failed' : 'unknown', outcome.error);
+  }
   async fetch(request) {
     try {
-      if (Number(request.headers.get('Content-Length')) > 65536) return json({ error: 'Request is too large.' }, 413);
       const url = new URL(request.url);
+      if (request.url === `${INTERNAL}op` && request.method === 'POST') {
+        const { name, args } = await request.json();
+        try { return json({ value: await this.op(name, args) }); }
+        catch (error) { return json({ error: error.message, status: error.status }); }
+      }
       if (url.pathname.startsWith('/mcp/oauth/')) return await this.oauth(request, url);
-      if (url.pathname === '/mcp/health' && request.method === 'GET') return json({ status: 'ok', version: '3.0.0', tools: accountTools.length });
-      if (url.pathname !== '/mcp') return json({ error: 'Unknown route.' }, 404);
-      if (request.method === 'GET' && (request.headers.get('Accept') || '').includes('text/html')) return new Response(null, { status: 302, headers: { Location: `${ORIGIN}/connect`, 'Cache-Control': 'no-store' } });
-      if (request.method !== 'POST') return json({ error: 'Use Streamable HTTP POST.' }, 405, { Allow: 'POST, OPTIONS' });
-      let grant;
-      const origin = originOf(url);
-      try { grant = await this.bearer(request); } catch { return json({ error: 'Link your Riftn account again.' }, 401, { 'WWW-Authenticate': challenge('dehub:read', origin) }); }
-      const declaredLength = Number(request.headers.get('Content-Length'));
-      if (Number.isFinite(declaredLength) && declaredLength > (grant ? 5_700_000 : 65536)) return json({ error: 'Request is too large.' }, 413);
-      const raw = await request.text();
-      if (raw.length > (grant ? 5_700_000 : 65536)) return json({ error: 'Request is too large.' }, 413);
-      let rpc;
-      try { rpc = JSON.parse(raw); } catch { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON' } }, 400); }
-      if (raw.length > 65536 && !(grant && rpc?.method === 'tools/call' && ['dehub_create_post','dehub_create_ad'].includes(rpc.params?.name) && typeof rpc.params?.arguments?.image_data_url === 'string')) return json({ error: 'Large requests are only accepted for inline post and ad images.' }, 413);
-      if (!rpc || Array.isArray(rpc) || rpc.jsonrpc !== '2.0' || typeof rpc.method !== 'string') return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request' } }, 400);
-      if (rpc.method.startsWith('notifications/') && rpc.id === undefined) return new Response(null, { status: 202 });
-      const reply = value => json({ jsonrpc: '2.0', id: rpc.id ?? null, result: value });
-      if (rpc.method === 'initialize') return reply({ protocolVersion: ['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(rpc.params?.protocolVersion) ? rpc.params.protocolVersion : '2025-06-18', capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'dehub-mcp', title: 'Riftn', version: '3.0.0' },
-        instructions: 'Browse Riftn publicly. Link an account to manage its profile, posts, replies, reactions, reposts, relationships, bookmarks, notifications and Creator library. With the agents permission, list your agents with dehub_my_agents and pass as_agent to do the same things as one of them; you can never act as an account you do not own. Confirm the acting identity before writes. Writes have daily limits across your account and agents (see dehub_features). Discover models and quote before generating; obtain agreement to costs. With the ads permission, quote an ad and get a clear yes to the Tokens before creating it. Never publish a generated asset without a request to publish. Reuse request_id for retries. Read generation status only when needed; never poll repeatedly. Connections and personal keys renew while used, expire after 30 days unused, and can be removed on riftn.com/connect.' });
-      if (rpc.method === 'ping') return reply({});
-      if (rpc.method === 'tools/list') return reply({ tools: toolsFor(grant?.scopes).map(t => t.descriptor) });
-      if (['resources/list','resources/templates/list','prompts/list'].includes(rpc.method)) return reply({ [rpc.method === 'resources/templates/list' ? 'resourceTemplates' : rpc.method.split('/')[0]]: [] });
-      if (rpc.method !== 'tools/call') return json({ jsonrpc: '2.0', id: rpc.id ?? null, error: { code: -32601, message: 'Method not found' } });
-      if (!await this.budget(`tools:${grant?.wallet || await hash(clientIp(request))}`, grant ? 120 : 60)) return reply(fail('Rate limit reached. Please wait a minute.'));
-      const ctx = { fetch: this.fetcher, token: grant?.token || '', wallet: grant?.wallet, scopes: grant?.scopes || [], origin,
-        once: (kind, id, args, operation) => this.once(grant.wallet, kind, id, args, operation),
-        spend: (kind, requestId) => this.spend(grant.wallet, kind, requestId),
-        adTokens: tokens => this.adTokens(grant.wallet, tokens),
-        agent: name => this.agentSession(grant, name),
-        drafts: (action, input) => this.drafts(grant.wallet, action, input),
-        generate: args => this.generate(args, ctx), generationStatus: id => this.generationStatus(id, ctx) };
-      return reply(await callAccountTool(rpc.params?.name, rpc.params?.arguments ?? {}, ctx));
+      return json({ error: 'Unknown route.' }, 404);
     } catch (error) {
-      return oauthError('The connection service could not complete this request. Sign in again if your session expired.', 'temporarily_unavailable', 503);
+      if (error instanceof SyntaxError) return oauthError('Send valid JSON.');
+      if (error.status === 401) return oauthError('Sign in to Riftn first.', 'access_denied', 401);
+      return oauthError('The connection service could not complete this request. Try again in a minute.', 'temporarily_unavailable', 503);
     }
   }
 }

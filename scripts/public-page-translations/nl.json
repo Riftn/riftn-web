@@ -283,5 +283,19 @@
   "Likes per view doesn't count against an account. A high number there just means strong engagement.": "Likes per weergave tellen niet tegen een account. Een hoog getal betekent gewoon veel betrokkenheid.",
   "This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.": "Dit laat zien hoe de cijfers zich verhouden, niet waarom. X verbergt wie een post likete, en accounts met veel critici kunnen ook hoog scoren.",
   "Check an account": "Check een account",
-  "Engagement checker for X accounts": "Engagementchecker voor X-accounts"
+  "Engagement checker for X accounts": "Engagementchecker voor X-accounts",
+  "Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.": "Meld je één keer aan en je assistent kan posten, reageren, berichten sturen, community's, evenementen, boeken en een winkel beheren, je cijfers bekijken, afbeeldingen en video maken en betalen met je Tokens binnen een daglimiet die jij kiest. Jij kiest elke toestemming en kunt elke verbinding altijd verwijderen.",
+  "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.": "Voeg Riftn met één klik toe aan Claude. Lees berichten en profielen, of meld je aan om te posten, berichten te sturen, je cijfers te zien en met Tokens te betalen vanuit je chat.",
+  "Add Riftn to Claude": "Voeg Riftn toe aan Claude",
+  "The button opens Claude with everything filled in. Press Add.": "De knop opent Claude met alles al ingevuld. Druk op Toevoegen.",
+  "Connect your account": "Verbind je account",
+  "Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.": "Druk op Verbinden. Riftn opent: meld je aan, kies wat Claude mag doen en druk op Verbinding toestaan.",
+  "Ask away": "Vraag maar raak",
+  "In a chat, open the + menu, turn Riftn on under Connectors and ask.": "Open in een chat het menu +, zet Riftn aan bij Connectors en stel je vraag.",
+  "Is the Riftn Claude connector free?": "Is de Riftn Claude connector gratis?",
+  "Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.": "Ja. Riftn toevoegen is gratis en werkt met elk Claude-abonnement. Met het gratis abonnement staat Claude één eigen connector toe.",
+  "What can Claude do with Riftn?": "Wat kan Claude doen met Riftn?",
+  "Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.": "Zonder account leest het openbare berichten en profielen. Met je account kan het posten, reageren, berichten sturen, community's en evenementen beheren, je cijfers tonen en betalen met je Tokens binnen een daglimiet die jij kiest. Jij kiest elke toestemming en kunt altijd stoppen.",
+  "Do I need a Riftn account to use it?": "Ben ik een Riftn-account nodig om het te gebruiken?",
+  "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.": "Nee. Het lezen van openbare inhoud werkt zonder account. Je hebt alleen een Riftn-account nodig om Riftn-tokens te posten, tippen of vasthouden."
 }

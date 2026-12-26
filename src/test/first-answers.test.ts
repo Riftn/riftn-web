@@ -25,7 +25,7 @@ const read = (html: string, storage: Record<string, string> = {}) => {
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
     new Function('window', 'document', '__firstAnswers', code)(page, document, (...sent: unknown[]) => page.__firstAnswers(...sent));
   }
-  return (path: string) => page.__firstAnswer(path) as Promise<unknown> | null;
+  return (path: string, drawing?: boolean) => page.__firstAnswer(path, drawing) as Promise<unknown> | null;
 };
 
 beforeEach(() => {
@@ -74,6 +74,9 @@ it('leaves signed-in people and kids mode to their own requests', async () => {
   const html = await (await open('/')).text();
   expect(read(html, { dehub_token: 'x' })(FEED)).toBeNull();
   expect(read(html, { dhb_kids_mode: '1' })(FEED)).toBeNull();
+  // A member's first cards are drawn from it all the same.
+  expect(await read(html, { dehub_token: 'x' })(FEED, true)).toEqual(answers[FEED]);
+  expect(read(html, { dehub_token: 'x', dhb_kids_mode: '1' })(FEED, true)).toBeNull();
 });
 
 it('sends a post and a profile with their page, asking for the profile once', async () => {

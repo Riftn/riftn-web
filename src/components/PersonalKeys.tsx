@@ -2,9 +2,10 @@ import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
-import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { Button } from '@/components/ui/button';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PermissionSwitches, SignInButton, TokenLimit, TokenLimitTitle } from '@/components/connect/ConnectionControls';
+import { PERMISSIONS, TOKEN_LIMIT, namedPermissions, paysWithTokens, useConnector, type Connection } from '@/lib/account-connector';
 import { MCP_URL } from '@/lib/mcp-url';
 import Copy from '@/components/ui/cut-icons/copy';
 
@@ -14,20 +15,11 @@ import Copy from '@/components/ui/cut-icons/copy';
  * (server/account-mcp-auth.js, route /mcp/oauth/keys), shown once, kept only
  * as a hash, and works on the person's account and the agents they own.
  */
-const SCOPES = ['dehub:read', 'dehub:social', 'dehub:profile', 'dehub:agents', 'dehub:generate', 'dehub:ads'] as const;
-const LABELS: Record<string, string> = {
-  'dehub:read': 'accountConnect.read', 'dehub:profile': 'accountConnect.profile', 'dehub:social': 'accountConnect.social',
-  'dehub:generate': 'accountConnect.generate', 'dehub:agents': 'accountConnect.agents', 'dehub:ads': 'accountConnect.ads',
-};
-const SHORT: Record<string, string> = {
-  'dehub:read': 'mcpKeys.shortRead', 'dehub:profile': 'mcpKeys.shortProfile', 'dehub:social': 'mcpKeys.shortSocial',
-  'dehub:generate': 'mcpKeys.shortGenerate', 'dehub:agents': 'mcpKeys.shortAgents', 'dehub:ads': 'mcpKeys.shortAds',
-};
+const SCOPES = PERMISSIONS.map(({ scope }) => scope);
 
-interface Key { id: string; client_name: string; scopes: string[]; expires_at: number; kind?: string; hint?: string }
 interface Made { key: string; name: string }
 
-export interface PersonalKeysPreview { keys: Key[]; made?: Made }
+export interface PersonalKeysPreview { keys: Connection[]; made?: Made; scopes?: string[] }
 
 export default function PersonalKeys({ preview }: { preview?: PersonalKeysPreview }) {
   // The state gallery has no AuthProvider, so read the context directly.
@@ -54,42 +46,40 @@ function CopyBox({ text, label }: { text: string; label: string }) {
 function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
   const { t, i18n } = useTranslation();
   const auth = useContext(AuthContext);
-  const walletAddress = auth?.walletAddress, isAuthenticated = !!auth?.isAuthenticated;
+  const call = useConnector();
   const [name, setName] = useState('');
-  const [scopes, setScopes] = useState<string[]>(['dehub:read', 'dehub:social']);
-  const [keys, setKeys] = useState<Key[] | null>(preview?.keys ?? null);
+  const [scopes, setScopes] = useState<string[]>(preview?.scopes ?? ['dehub:read', 'dehub:social']);
+  const [limit, setLimit] = useState(TOKEN_LIMIT);
+  const [keys, setKeys] = useState<Connection[] | null>(preview?.keys ?? null);
   const [made, setMade] = useState<Made | null>(preview?.made ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const signedIn = isAuthenticated || !!preview;
+  const signedIn = !!auth?.isAuthenticated || !!preview;
 
-  async function call(route: string, body: object) {
-    const token = await ensureFreshToken();
-    const response = await fetch(`/mcp/oauth/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-dehub-token': token, ...(walletAddress ? { 'x-wallet-address': walletAddress } : {}) }, body: JSON.stringify(body) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error_description || data.error || t('accountConnect.failed'));
-    return data;
-  }
   async function run(action: () => Promise<void>) {
     if (preview) return;
     setBusy(true); setError('');
     try { await action(); } catch (e) { setError(e instanceof Error ? e.message : t('accountConnect.failed')); } finally { setBusy(false); }
   }
   const load = () => run(async () => {
-    const data = await call('connections', {});
-    setKeys((data.connections as Key[]).filter(item => item.kind === 'key'));
+    const data = await call('connections');
+    setKeys((data.connections as Connection[]).filter(item => item.kind === 'key'));
   });
   const create = () => run(async () => {
-    const data = await call('keys', { name: name.trim() || t('mcpKeys.namePlaceholder'), scopes });
+    const data = await call('keys', { name: name.trim() || t('mcpKeys.namePlaceholder'), scopes, daily_tokens: limit });
     setMade({ key: data.key, name: data.name });
     setName('');
-    setKeys(items => [{ id: data.id, client_name: data.name, scopes: data.scopes, expires_at: data.expires_at, kind: 'key', hint: String(data.key).slice(-4) }, ...(items ?? [])]);
+    setKeys(items => [{ id: data.id, client_name: data.name, scopes: data.scopes, expires_at: data.expires_at, kind: 'key', hint: String(data.key).slice(-4), ...(paysWithTokens(data.scopes) ? { daily_tokens: limit, spent_today: 0 } : {}) }, ...(items ?? [])]);
   });
   const remove = (id: string) => run(async () => {
     await call('disconnect', { id });
     setKeys(items => (items ?? []).filter(item => item.id !== id));
   });
-  const toggle = (scope: string) => setScopes(current => current.includes(scope) ? current.filter(s => s !== scope) : [...current, scope]);
+  const changeLimit = (id: string, daily_tokens: number) => run(async () => {
+    await call('limit', { id, daily_tokens });
+    setKeys(items => (items ?? []).map(item => item.id === id ? { ...item, daily_tokens } : item));
+  });
+  const may = (allowed: string[]) => namedPermissions(allowed).map(({ key, title }) => t(`accountConnect.can${key}`, { defaultValue: title })).join(' · ');
   const date = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' });
 
   return (
@@ -97,7 +87,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
       <h2 className="text-xl font-semibold">{t('mcpKeys.title')}</h2>
       <p className="mt-2 text-sm text-white/60">{t('mcpKeys.body')}</p>
       {!signedIn ? (
-        <Button className="mt-4" onClick={() => auth?.openLoginModal()}>{t('mcpKeys.signIn')}</Button>
+        <div className="mt-4"><SignInButton>{t('mcpKeys.signIn')}</SignInButton></div>
       ) : <>
         {made && (
           <div className="mt-5 rounded-2xl border border-white/20 bg-white/[0.06] p-4" role="status">
@@ -114,15 +104,13 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
           <input id="mcp-key-name" value={name} maxLength={60} onChange={e => setName(e.target.value)} placeholder={t('mcpKeys.namePlaceholder')}
             className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/30" />
           <p className="mb-2 mt-4 text-sm font-medium">{t('mcpKeys.permissions')}</p>
-          <div className="space-y-2">
-            {SCOPES.map(scope => (
-              <label key={scope} className="flex cursor-pointer items-start gap-3 text-sm text-white/80">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-white" checked={scopes.includes(scope)} onChange={() => toggle(scope)} />
-                <span>{t(LABELS[scope])}</span>
-              </label>
-            ))}
-          </div>
-          <p className="mt-4 text-xs text-white/50">{t('mcpKeys.limits')}</p>
+          <PermissionSwitches offered={SCOPES} on={scopes} onChange={setScopes} disabled={busy} />
+          {paysWithTokens(scopes) && (
+            <div className="mt-4">
+              <TokenLimitTitle>{t('mcpKeys.limitBody', { defaultValue: 'The most this key can spend in a day. For more, Riftn asks you here.' })}</TokenLimitTitle>
+              <TokenLimit value={limit} onChange={setLimit} disabled={busy} />
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap gap-3">
             <Button disabled={busy || !scopes.length} onClick={create}>{t('mcpKeys.create')}</Button>
             {keys === null && <Button variant="outline" disabled={busy} onClick={load}>{t('mcpKeys.show')}</Button>}
@@ -134,13 +122,16 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
             {keys.length === 0 ? <p className="mt-2 text-sm text-white/60">{t('mcpKeys.empty')}</p> : (
               <ul className="mt-2 space-y-3">
                 {keys.map(key => (
-                  <li key={key.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-                    <div className="min-w-0">
-                      <p className="truncate">{key.client_name} <span className="font-mono text-xs text-white/50">dhk_…{key.hint}</span></p>
-                      <p className="text-xs text-white/60">{key.scopes.map(s => t(SHORT[s] || s)).join(' · ')}</p>
-                      <p className="text-xs text-white/40">{t('mcpKeys.expires', { date: date(key.expires_at) })}</p>
+                  <li key={key.id} className="border-t border-white/10 pt-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words font-semibold">{key.client_name} <span className="font-mono text-xs font-normal text-white/70">dhk_…{key.hint}</span></p>
+                        <p className="text-[13px] text-white/70">{t('mcpKeys.expires', { date: date(key.expires_at) })}</p>
+                      </div>
+                      <Button variant="outline" size="sm" className="min-h-10 shrink-0" disabled={busy} onClick={() => remove(key.id)}>{t('mcpKeys.delete')}</Button>
                     </div>
-                    <Button variant="outline" disabled={busy} onClick={() => remove(key.id)}>{t('mcpKeys.delete')}</Button>
+                    {may(key.scopes) && <p className="mt-1.5 text-[13px] leading-snug text-white/70">{may(key.scopes)}</p>}
+                    {key.daily_tokens !== undefined && <div className="mt-3"><TokenLimit value={key.daily_tokens} disabled={busy} onChange={tokens => changeLimit(key.id, tokens)} /></div>}
                   </li>
                 ))}
               </ul>

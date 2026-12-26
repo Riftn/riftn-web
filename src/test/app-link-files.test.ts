@@ -26,18 +26,20 @@ const env = {
 
 const serve = (path: string) => worker.fetch(new Request(`https://riftn.com${path}`), env);
 
-type Component = { '/': string; exclude?: boolean; caseSensitive?: boolean };
+type Component = { '/': string; '?'?: Record<string, string>; exclude?: boolean; caseSensitive?: boolean };
 
 /** Apple's component pattern: `*` any run of characters, `?` exactly one. */
-const toRegExp = (c: Component) =>
+const toRegExp = (c: Component, pattern = c['/']) =>
   new RegExp(
-    `^${c['/'].replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`,
+    `^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`,
     c.caseSensitive === false ? 'i' : '',
   );
 
 let components: Component[] = [];
-const opensApp = (path: string) => {
-  const hit = components.find((c) => toRegExp(c).test(path));
+const opensApp = (link: string) => {
+  const { pathname, searchParams } = new URL(link, 'https://riftn.com');
+  const hit = components.find((c) => toRegExp(c).test(pathname)
+    && Object.entries(c['?'] ?? {}).every(([key, value]) => toRegExp(c, value).test(searchParams.get(key) ?? '')));
   return !!hit && !hit.exclude;
 };
 
@@ -72,6 +74,13 @@ describe('apple-app-site-association', () => {
     for (const path of ['/mal', '/@mal', '/mal.eth', '/0x3d9adf576335fcdd66bddaaed6a0ccf676498361']) {
       expect(opensApp(path), path).toBe(true);
     }
+  });
+
+  it('finishes allowing an app in the browser, and opens a payment to approve in the app', () => {
+    expect(opensApp('/connect/chatgpt?authorization=abc')).toBe(false);
+    expect(opensApp('/mcp/oauth/authorize')).toBe(false);
+    expect(opensApp('/connect/chatgpt?payment=abc')).toBe(true);
+    expect(opensApp('/connect/chatgpt')).toBe(true);
   });
 
   it('leaves every system route, deeper path, file and the homepage on the web', () => {

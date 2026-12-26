@@ -7,7 +7,9 @@
 import type { FeedRow } from './first-post-card';
 
 export const FIRST_POSTS_KEY = 'dehub.firstPosts';
-const MAX_AGE = 24 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+/** Who this person hides counts for a week: they can hide people on another device too. */
+const MAX_AGE = 7 * DAY;
 
 export interface FirstPostsRecord {
   at: number;
@@ -17,6 +19,9 @@ export interface FirstPostsRecord {
   hidden: string[];
   rows: FeedRow[];
 }
+
+/** The posts themselves are only good for a day. */
+export const hasFreshRows = (record: FirstPostsRecord) => Date.now() - record.at < DAY;
 
 export function readFirstPosts(viewer: string | null): FirstPostsRecord | null {
   try {
