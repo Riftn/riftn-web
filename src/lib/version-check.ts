@@ -6,7 +6,7 @@
  * week-old code until a dead chunk forces the issue.
  *
  * Each build writes dist/version.json (see vite.config's build-version plugin)
- * and compiles its own id in as `__BUILD_ID__`. A mismatch between the two means
+ * and puts its own id in index.html as `__BUILD_ID__`. A mismatch between the two means
  * a newer build is live. The manifest also carries that build's one-line summary
  * and its GitHub link, which is why the toast can say what changed — those
  * fields describe the NEW build, so they have to come off the wire.
@@ -33,7 +33,7 @@ export type BuildVersion = {
 
 /**
  * `typeof` rather than a bare read: vitest.config doesn't load the plugin that
- * defines this, so under test the identifier does not exist at all.
+ * puts it in the page, so under test the identifier does not exist at all.
  */
 const RUNNING_ID = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : '';
 

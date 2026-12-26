@@ -30,6 +30,24 @@ describe('fresh editor shell after a deployment', () => {
     expect(result.headers.get('Cache-Control')).toBe('no-store');
     expect(await result.text()).not.toContain('current-shell.js');
   });
+  it('gives an older browser a code file by its short name', async () => {
+    const js = { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'public, max-age=31536000, immutable' } };
+    const fetch = vi.fn(async (input: Request | URL) => {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      if (path === '/assets/names-thelist0.json') return Response.json({ 'Home.js': 'Home-x7k2abcd.js' });
+      return /^\/assets\/(Home-x7k2abcd|react-reactt00)\.js$/.test(path) ? new Response(path, js) : new Response(shell, { headers: { 'Content-Type': 'text/html' } });
+    });
+    const ask = (path: string) => worker.fetch(new Request(`https://riftn.com/assets/by-name/${path}`, { headers: { 'User-Agent': browser } }), { ASSETS: { fetch } }, {}) as Promise<Response>;
+    const home = await ask('thelist0/Home.js');
+    expect(await home.text()).toBe('/assets/Home-x7k2abcd.js');
+    expect(home.headers.get('Cache-Control')).toContain('immutable');
+    expect(await (await ask('thelist0/react-reactt00.js')).text()).toBe('/assets/react-reactt00.js');
+    for (const gone of ['thelist0/Removed.js', 'oldlist0/Home.js']) {
+      const missing = await ask(gone);
+      expect(missing.status).toBe(404);
+      expect(missing.headers.get('Cache-Control')).toBe('no-store');
+    }
+  });
   it('retains the separate cached editor information page for crawlers', async () => {
     const fetch = vi.fn(async () => new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
     const result = await worker.fetch(new Request('https://riftn.com/editor', { headers: { 'User-Agent': 'Googlebot/2.1' } }), { ASSETS: { fetch } }, {}) as Response;

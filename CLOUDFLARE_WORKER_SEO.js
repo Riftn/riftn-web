@@ -8211,6 +8211,23 @@ const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id
   return post && { ...answers, ...await firstLinks(ctx, [post.result || post]) };
 });
 
+const CODE_BY_NAME = /^\/assets\/by-name\/([\w-]{8})\/([\w~.-]+)$/;
+
+/**
+ * A code file for a browser without import maps (before 2023). Files name each
+ * other without the part that changes, and everyone else's browser fills that
+ * in from a list in the page (src/boot/code-names.ts). Here the same list, by
+ * its id, does it: an address stands for one build and can be kept for good.
+ */
+async function codeByName(env, request, id, name) {
+  const at = (file) => new URL(`/assets/${file}`, request.url);
+  const list = await env.ASSETS.fetch(at(`names-${id}.json`));
+  // A list from a build that is gone comes back as the page itself.
+  const names = await list.json().catch(() => null);
+  if (!names) return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  return env.ASSETS.fetch(new Request(at(Object.hasOwn(names, name) ? names[name] : name), request));
+}
+
 /** `shell`, with its first answers in it. */
 export async function withFirstAnswers(ctx, shell, first) {
   if (!first || !shell.ok || !shell.body) return shell;
@@ -9527,7 +9544,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   // for. Nothing under /assets/ is ever an HTML document, so content-type is a
   // safe tell that the SPA fallback answered instead of a real file.
   if (pathname.startsWith('/assets/')) {
-    const resp = await guardNext();
+    const named = CODE_BY_NAME.exec(pathname);
+    const resp = await (named ? codeByName(env, request, named[1], named[2]) : guardNext());
     const contentType = (resp.headers.get('Content-Type') || '').toLowerCase();
     if (contentType.startsWith('text/html')) {
       return new Response('Not Found', {
