@@ -266,22 +266,17 @@
       (function () {
         try {
           var d = document.documentElement;
-          // No saved theme means the default: Winter Drops, or System where it was
-          // turned off (mirrors startingTheme in src/lib/default-theme.ts).
-          var t = localStorage.getItem('dehub.theme');
-          var defTheme = localStorage.getItem('dehub.defaultTheme');
-          if (t === 'system' && defTheme === null) {
-            var acct = null;
-            try { acct = JSON.parse(localStorage.getItem('dehub.prefs::' + localStorage.getItem('dehub.prefs.lastWallet')) || 'null'); } catch (e) {}
-            if (!acct || acct.theme !== 'system') t = null;
+          // Mirror startingTheme even when storage is disabled.
+          function readLook(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
           }
-          t = t || (defTheme === 'system' ? 'system' : 'winter');
+          var t = readLook('dehub.theme') || 'system';
           if (t === 'christmas') t = 'winter'; // legacy name migration
           // Halloween 2026: Horror until local midnight unless this device opted
           // out by picking a theme (mirrors src/lib/halloween-override.ts).
           var now = new Date();
           if (now.getFullYear() === 2026 && now.getMonth() === 9 && now.getDate() === 31 &&
-              localStorage.getItem('dehub.halloween2026.optOut') !== '1') t = 'horror';
+              readLook('dehub.halloween2026.optOut') !== '1') t = 'horror';
           // System Light runs as System with a light tone (ThemeContext SYSTEM_LIGHT).
           // Scroller Light runs as Scroller with the same light tone (SCROLLER_LIGHT).
           var tone = t === 'system-light' || t === 'scroller-light' || t === 'immersive-light' ? 'light' : 'dark';
@@ -293,11 +288,11 @@
           d.dataset.theme = t;
           d.dataset.systemTone = tone;
           // Post separator: thin lines instead of cards (src/lib/feed-separator.ts).
-          if (localStorage.getItem('dehub.feedSeparator') === 'line') d.dataset.feedSep = 'line';
+          if (readLook('dehub.feedSeparator') === 'line') d.dataset.feedSep = 'line';
           // Own-line bubbles in General Chat (src/lib/chat-own-bubble.ts).
-          if (localStorage.getItem('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
-          d.dataset.shortsEnabled = localStorage.getItem('shorts-enabled') === 'false' ? 'false' : 'true';
-          d.dataset.sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true' ? 'true' : 'false';
+          if (readLook('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
+          d.dataset.shortsEnabled = readLook('shorts-enabled') === 'false' ? 'false' : 'true';
+          d.dataset.sidebarCollapsed = readLook('sidebar-collapsed') === 'true' ? 'true' : 'false';
           // The feed in Wide/Grid has no right rail, on every tab (src/lib/feed-view-mode.ts).
           try {
             var fvModes = JSON.parse(localStorage.getItem('feed-view-mode') || 'null');
@@ -347,8 +342,8 @@
             d.style.colorScheme = 'normal';
           }
 
-          d.dataset.dimLights = localStorage.getItem('dehub.dimLights') === '1' ? 'true' : 'false';
-          var s = Number(localStorage.getItem('dehub.dimStrength'));
+          d.dataset.dimLights = readLook('dehub.dimLights') === '1' ? 'true' : 'false';
+          var s = Number(readLook('dehub.dimStrength'));
           if (!(s > 0)) s = 50;
           s = Math.min(100, s);
           d.style.setProperty('--dim-lights-opacity', (0.12 + 0.6 * (s / 100)).toFixed(3));
