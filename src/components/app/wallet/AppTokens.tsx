@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
+import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from '@/lib/api/dehub/subscriptions';
 import {
   findAppTokenRecipient, getMyRiftTipCredits, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
@@ -95,6 +96,27 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const walletAddress = auth?.walletAddress;
   const banned = !!auth?.user?.isBanned;
   const [open, setOpen] = useState(false);
+  const [savingRenewal, setSavingRenewal] = useState(false);
+  const [renewalFailed, setRenewalFailed] = useState(false);
+  const renewals = useQuery({
+    queryKey: ['subscription-renewals', walletAddress],
+    queryFn: getMySubscriptions,
+    enabled: open && !!walletAddress,
+    retry: false,
+  });
+  const changeRenewal = async (sub: Subscription) => {
+    setSavingRenewal(true);
+    setRenewalFailed(false);
+    try {
+      const saved = await setSubscriptionRenewal(sub, !sub.autoRenew);
+      if (saved.autoRenew !== !sub.autoRenew) setRenewalFailed(true);
+    } catch {
+      setRenewalFailed(true);
+    } finally {
+      await renewals.refetch();
+      setSavingRenewal(false);
+    }
+  };
   const [topupOpen, setTopupOpen] = useState(false);
   const canTopUp = useBankTopupPacks(open && !banned).data?.enabled === true && !banned;
   const canBuyWithCrypto = useCryptoTopupEnabled() && !banned;
@@ -167,6 +189,18 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
               </Button>
             </div>
             <div>
+              {renewals.data?.filter(s => s.isActive && s.renewalTokens && s.renewalMonths).map(sub => (
+                <label key={sub.id} className="flex items-center justify-between gap-3 py-3 text-white text-sm">
+                  <span>{sub.plan?.name} · {new Date(sub.endDate).toLocaleDateString()}
+                    <span className="block text-zinc-400">{t('subscriptions.renewEvery', {
+                      amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
+                    })}</span>
+                  </span>
+                  <input type="checkbox" checked={!!sub.autoRenew} disabled={savingRenewal}
+                    onChange={() => void changeRenewal(sub)} />
+                </label>
+              ))}
+              {(renewalFailed || renewals.isError) && <p role="alert" className="text-sm text-white">{t('subscriptions.renewError')}</p>}
               <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">

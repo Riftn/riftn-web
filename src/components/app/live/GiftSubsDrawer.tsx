@@ -106,7 +106,9 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
   const [recipient, setRecipient] = useState('');
   const [stage, setStage] = useState<Stage>('idle');
 
-  const unit = plan ? planPrice(plan) ?? 0 : 0;
+  const usdPrice = (p: SubscriptionPlan) => (planPrice(p) ?? 0) *
+    (p.currency?.toUpperCase() === 'DHB' ? DHB_PRELISTING_USD : 1);
+  const unit = plan ? usdPrice(plan) : 0;
   const n = mode === 'random' ? count : 1;
   const navigate = useNavigate();
   const cost = dhbForUsd(unit * n, DHB_PRELISTING_USD);
@@ -121,10 +123,14 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
   const gift = useMutation({
     mutationFn: async (): Promise<GiftResult> => {
       if (!plan) throw new Error(t('liveHype.gift.noPlan'));
+      if (tokenPay.unavailable) throw new Error(t('liveHype.gift.notReady'));
       setStage('preparing');
       const quote = await quoteSubscriptionGift(
         String(plan.id || plan._id),
-        mode === 'random' ? { count, streamId: streamId || '' } : { recipient: recipient.trim() },
+        {
+          ...(mode === 'random' ? { count, streamId: streamId || '' } : { recipient: recipient.trim() }),
+          ...(tokenPay.on ? { paymentMethod: 'app_tokens', expectedUnitMicros: Math.round(unit * 1e6), expectedDuration: plan.duration } : {}),
+        },
       );
       if (!quote.giftId || (!tokenPay.on && (!quote.dhbToken || !quote.treasuryAddress))) throw new Error(t('liveHype.gift.notReady'));
       if (quote.mode === 'random' && quote.count < quote.requested) {
@@ -225,7 +231,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
                         )}
                       >
                         <span className="truncate font-medium">{p.name}</span>
-                        <span className="shrink-0 tabular-nums">${(planPrice(p) ?? 0).toFixed(2)}</span>
+                        <span className="shrink-0 tabular-nums">${usdPrice(p).toFixed(2)}</span>
                       </button>
                     );
                   })}
@@ -306,7 +312,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
 
               <Button
                 onClick={() => (tokenPay.short ? buyTokens() : gift.mutate())}
-                disabled={tokenPay.short ? busy : !canSend}
+                disabled={tokenPay.unavailable || (tokenPay.short ? busy : !canSend)}
                 className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
               >
                 {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : !tokenPay.short && <Gift className="w-4 h-4 mr-2" />}

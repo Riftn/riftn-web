@@ -10489,6 +10489,10 @@
     "momentOpenFailed": "Couldn't open that Story"
   },
   "subscriptions": {
+    "renewEvery": "Auto-renew for {{amount}} RIFT every {{days}} days",
+    "renewHelp": "Turn off in Wallet under Tokens before the next charge. Renewal stops if the price or term changes or your balance is too low.",
+    "renewSetting": "Automatic renewal",
+    "renewError": "Couldn’t load or update renewals. Reopen Tokens and check again.",
     "creatorPaidTokensNote": "The creator gets their share right away. Riftn keeps a small platform fee.",
     "priceChanged": "The price of this plan just changed. Open it again to see the new price.",
     "subscribersOnly": "Subscribers only",
