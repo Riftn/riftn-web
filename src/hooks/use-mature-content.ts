@@ -36,8 +36,9 @@ export function useMatureContent() {
   const showMatureContent = profile?.showMatureContent === true;
 
   const mutation = useMutation({
-    mutationFn: (enabled: boolean) => updateProfile({ showMatureContent: enabled }),
-    onSuccess: (_result, enabled) => {
+    mutationFn: ({ enabled, birthDate }: { enabled: boolean; birthDate?: string }) =>
+      updateProfile({ showMatureContent: enabled, birthDate }),
+    onSuccess: (_result, { enabled }) => {
       // Known from here on, also while the profile is read again.
       queryClient.setQueryData<ProfileData>(['dehub-profile', walletAddress, undefined], (old) => old && { ...old, showMatureContent: enabled });
       // The feeds are filtered server-side on this value, so they have to be
@@ -51,14 +52,18 @@ export function useMatureContent() {
     onError: () => toast.error(_copy("copy.e0a91d4247fc", { defaultValue: "Could not save that. Try again." })),
   });
 
-  const setShowMatureContent = useCallback(
-    (enabled: boolean) => mutation.mutate(enabled),
+  /** Turning it on needs a date of birth: open MatureAgeSheet instead. */
+  const turnOffMatureContent = useCallback(() => mutation.mutate({ enabled: false }), [mutation]);
+  /** Resolves once saved. MatureAgeSheet calls this with the date it asked for. */
+  const turnOnMatureContent = useCallback(
+    (birthDate: string) => mutation.mutateAsync({ enabled: true, birthDate }),
     [mutation],
   );
 
   return {
     showMatureContent,
-    setShowMatureContent,
+    turnOffMatureContent,
+    turnOnMatureContent,
     isLoading,
     isSaving: mutation.isPending,
   };
