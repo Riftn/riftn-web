@@ -4,7 +4,9 @@
  * turns to light and comes back as its next stage in a ring of confetti in its
  * own colours. Shared by the live corner and the OBS page.
  */
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { PetEvolution } from './PetEvolution';
 import { useTranslation } from 'react-i18next';
 import { PET_STAGES, petPalette, type PetStage, type StreamPet } from '@/lib/api/dehub/stream-pet';
 import { cn } from '@/lib/utils';
@@ -105,8 +107,11 @@ interface Props {
 export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props) {
   const { t } = useTranslation();
   const moment = queue[0] ?? null;
+  const reduced = useReducedMotion();
   const shown = petOnAir(pet, queue);
   const grew = moment?.kind === 'grew' ? moment : null;
+  const [sceneId, setSceneId] = useState<number | null>(null);
+  const inScene = !reduced && grew && sceneId === grew.id;
   const palette = petPalette(pet);
   const stage = PET_STAGES.indexOf(shown.stage);
   const size = petLiveSize(stage, scale);
@@ -143,7 +148,7 @@ export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props)
               'stream-pet-fed pointer-events-none absolute bottom-full right-0 z-[2] max-w-[min(70vw,20rem)] truncate rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md',
               grew ? 'mb-5' : 'mb-1',
             )}
-            style={{ animationDuration: `${moment.ms}ms` }}
+            style={{ animationDuration: `${moment.ms}ms`, ...(grew && !reduced ? { marginBottom: size * 0.56 } : {}) }}
           >
             {line}
           </span>
@@ -152,19 +157,24 @@ export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props)
           <span key={`fx-${moment.id}`} aria-hidden className="stream-pet-fx">
             {moment.kind === 'meal' && <Meal />}
             {moment.kind === 'treat' && <Treat />}
-            {grew && <Confetti colors={[palette.body, palette.belly, '#ffe08a', '#ffffff']} reach={size * 0.7} />}
+            {grew && !reduced && !inScene && <Confetti colors={[palette.body, palette.belly, '#ffe08a', '#ffffff']} reach={size * 0.7} />}
           </span>
         )}
         {!petFloats(pet.look, stage) && <span ref={shadow} aria-hidden className="stream-pet-shadow" />}
-        <div ref={body} className="stream-pet-walker">
-          {grew ? (
+        <div ref={body} className="stream-pet-walker" style={{ visibility: inScene ? 'hidden' : 'visible' }}>
+          {grew && !reduced ? (
             <Growing key={grew.id} pet={pet} from={grew.from} to={grew.to} scale={scale} />
           ) : (
             <span className={moment?.kind === 'meal' ? 'block stream-pet-feast' : 'block'}>
-              <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment ? moment.id : 0} fit alive lookLeft />
+              <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft />
             </span>
           )}
         </div>
+        {grew && !reduced && (
+          <div className="pointer-events-none absolute bottom-0 right-0 z-[1]" style={{ width: size * 1.8, height: size * 1.45 }}>
+            <PetEvolution key={grew.id} pet={pet} stage={grew.to} live onVisible={visible => setSceneId(visible ? grew.id : null)} />
+          </div>
+        )}
       </div>
     </div>
   );
