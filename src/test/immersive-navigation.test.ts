@@ -18,6 +18,17 @@ it('keeps the loading width and mounted guide on the same saved or responsive mo
 });
 
 describe('Immersive desktop paths', () => {
+  it('keeps the docs drawer and return label mounted through both transitions', () => {
+    const css = source('styles/immersive-shell.css');
+    const docs = source('components/DocsLayout.tsx');
+    expect(docs).toContain('node.inert = imDocs && !sidebarOpen');
+    expect(docs).toContain('(imDocs || sidebarOpen) && <div data-im-scrim');
+    expect(css).toContain('visibility: hidden; pointer-events: none');
+    expect(css).not.toMatch(/\[data-docs-sidebar\]:not\(\[data-im-open\]\)\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\[data-im-standalone\][^{]*\{\s*transition: translate/);
+    expect(css).toContain('max-width var(--im-guide-motion), margin-inline-start var(--im-guide-motion)');
+  });
+
   it.each(['/', '/app', '/app/', '/auth/confirm', '/overlay/key', '/app/state-gallery', '/r/code/video/42'])(
     'keeps the existing surface at %s', path => expect(immersiveDestination(path)).toBeNull(),
   );
