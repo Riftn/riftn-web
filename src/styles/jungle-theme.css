@@ -260,14 +260,6 @@ html[data-theme='jungle'] [data-filter-chip][data-active='true'] {
     inset 0 0 0 1px rgb(var(--jungle-leaf-c) / 0.36) !important;
 }
 
-/* The trough the tabs sit in. Carved, so the tabs read as sitting inside a
-   routed channel rather than floating on the panel. */
-html[data-theme='jungle'] [data-side-panel-tabs] {
-  border-radius: var(--jungle-r-chip) !important;
-  background: rgb(var(--jungle-loam) / 0.55) !important;
-  box-shadow: var(--jungle-edge-carved) !important;
-}
-
 /* ==========================================================================
    4. MOBILE HEADER + BOTTOM NAV
    ==========================================================================

@@ -47,7 +47,7 @@ html[data-theme='osaka'] [data-msg-cards] { --mc-accent: #ff6fb5; }
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  color: rgb(161 161 170);
+  color: var(--scene-muted, rgb(161 161 170));
   transition: background-color 150ms ease, color 150ms ease;
 }
 [data-msg-cards] [data-msg-cards-tab] svg { width: 14px; height: 14px; }
@@ -176,7 +176,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
     border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: rgb(161 161 170);
+    color: var(--scene-muted, rgb(161 161 170));
     transition: background-color 150ms ease, color 150ms ease;
   }
   [data-msg-cards] [data-msg-cards-action] svg { width: 16px; height: 16px; }
