@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Profile from '@/components/ui/cut-icons/profile';
 import X from '@/components/ui/cut-icons/close';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatCount } from '@/lib/format-count';
 import type { FeatureRequest } from '@/hooks/use-feature-requests';
@@ -15,12 +16,14 @@ type Person = { wallet: string; username: string | null };
  * prompts. People come from the board's rows (Queued and Shipped hold nearly
  * all of it), most prompts first, with a search box.
  */
-export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
+export function BuildPersonPicker({ person, onPick, onOpen, rows, loading = false }: {
   person: Person | null;
   onPick: (person: Person | null) => void;
   /** The rows of the whole board are wanted now. */
   onOpen?: () => void;
   rows: FeatureRequest[];
+  /** Part of the board is still on its way: the counts and their order would change. */
+  loading?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -80,7 +83,13 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
           className="mb-2 h-9 rounded-lg text-foreground"
         />
         <ul className="max-h-72 overflow-y-auto">
-          {shown.map(p => (
+          {loading && ['w-28', 'w-20', 'w-32', 'w-24', 'w-28', 'w-16'].map((width, index) => (
+            <li key={index} className="flex h-9 items-center justify-between px-2" aria-hidden="true">
+              <Skeleton className={`h-3.5 ${width}`} />
+              <Skeleton className="h-3 w-6" />
+            </li>
+          ))}
+          {!loading && shown.map(p => (
             <li key={p.wallet}>
               <button
                 type="button"
@@ -92,7 +101,7 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
               </button>
             </li>
           ))}
-          {shown.length === 0 && (
+          {!loading && shown.length === 0 && (
             <li className="px-2 py-3 text-sm text-muted-foreground">{t('features.noPeople', 'Nobody found')}</li>
           )}
         </ul>

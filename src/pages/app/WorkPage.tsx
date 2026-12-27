@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokensWord } from '@/lib/token-label';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +92,7 @@ export default function WorkPage() {
             className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
           >
             <option value="all">{t('work.allCurrencies')}</option>
-            <option value="DHB">{tokenLabel()}</option>
+            <option value="DHB">{tokensWord()}</option>
             <option value="USDC">USDC</option>
           </select>
           <select

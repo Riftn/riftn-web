@@ -75,18 +75,25 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-scroll] [data-chat-list-row]:is([data-selected], [data-bulk-checked='true']) {
     background: var(--pb-line) !important;
   }
-  /* On a scene the whole list lies on one glass pane, like the rows of any other
-     page: words are never straight on the picture, and no row is a box. */
-  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] [data-chat-list-body] {
-    margin-inline: 8px;
-    padding-block: 4px;
-    overflow: clip;
+  /* On a scene the search box, the tabs and the list lie on one glass pane
+     under the page's bar: words are never straight on the picture, and no row
+     is a box. The pane stays put, the rows scroll in it. */
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] { isolation: isolate; }
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b]::before {
+    content: '';
+    position: absolute;
+    inset: 48px 8px -20px;
+    z-index: -1;
     border-radius: 16px;
     background: var(--scene-glass);
     box-shadow: var(--glass-edge-flat);
     backdrop-filter: var(--tint-glass-blur);
+    pointer-events: none;
   }
-  html[data-theme='war'] [data-msg-phone-b] [data-chat-list-body] { border-radius: 2px; }
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] [data-chat-list-body] { margin-inline: 8px; overflow: clip; }
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] [data-phone-chat-tabs] { margin-inline: 8px; }
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] div:has(> [data-phone-chat-search]) { margin: 8px 16px 0; }
+  html:is([data-theme='war'], [data-theme='hacker']) [data-msg-phone-b]::before { border-radius: 2px; }
   /* The line between chats starts where the text does (16 + 52 + 12). */
   [data-msg-phone-b] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button)::after {
     content: '';
