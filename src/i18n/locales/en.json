@@ -6782,7 +6782,7 @@
     "allGames": "All games",
     "makeGame": "Make a game",
     "walkTouch": "Swipe up to walk. Tap a building to go to it.",
-    "walkMouse": "Scroll to walk. Click a building to go to it.",
+    "walkMouse": "Walk with WASD or the arrow keys, drag to look around. Go in through a door to play.",
     "startWalking": "Start walking",
     "walkStreet": "Walk the street",
     "previousGame": "Previous game",

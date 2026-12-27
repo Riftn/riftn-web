@@ -6782,7 +6782,7 @@
     "allGames": "Tüm oyunlar",
     "makeGame": "Oyun yap",
     "walkTouch": "Yürümek için yukarı kaydır. Gitmek için bir binaya dokun.",
-    "walkMouse": "Yürümek için kaydır. Gitmek için bir binaya tıkla.",
+    "walkMouse": "WASD veya ok tuşlarıyla yürü, etrafa bakmak için sürükle. Oynamak için bir kapıdan gir.",
     "startWalking": "Yürümeye başla",
     "walkStreet": "Sokakta yürü",
     "previousGame": "Önceki oyun",

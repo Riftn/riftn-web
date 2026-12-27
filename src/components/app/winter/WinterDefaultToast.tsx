@@ -28,7 +28,7 @@ export function WinterDefaultToast() {
     const timer = window.setInterval(() => {
       if (!due()) { window.clearInterval(timer); return; }
       // Wait out the December intro, the Arcade street, sign-in sheets and other dialogs.
-      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"], .riftn-xmas-intro, [data-arcade-street]')) return;
+      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"], .riftn-xmas-intro, [data-arcade-street], [data-arcade-night]')) return;
       window.clearInterval(timer);
       markWinterNoticeSeen();
       if (themeChoice !== 'winter') {

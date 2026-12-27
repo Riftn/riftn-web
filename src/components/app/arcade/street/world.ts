@@ -15,7 +15,7 @@ export interface StreetPlace {
 }
 
 export interface StreetEvents {
-  /** The building being stood at: -1 at the mouth of the street, null between two. */
+  /** The building being stood at: -1 at none of them, null between two. */
   at: (index: number | null) => void;
   enter: (index: number) => void;
   maker: (index: number) => void;
@@ -23,7 +23,14 @@ export interface StreetEvents {
   failed: () => void;
 }
 
+/** The ways the keys can move somebody. */
+export type Way = 'on' | 'back' | 'left' | 'right' | 'turnLeft' | 'turnRight' | 'run';
+
 export interface Street {
+  /** A key goes down or comes up. */
+  hold: (way: Way, down: boolean) => void;
+  /** Every key is up, and nothing holds the view any more. */
+  free: () => void;
   walkTo: (index: number) => void;
   step: (by: number) => void;
   enter: (index: number) => void;
@@ -64,6 +71,8 @@ interface Building {
   stand: THREE.Vector3;
   look: THREE.Vector3;
   door: THREE.Vector3;
+  /** Where the door is along the wall, in the building's own metres. */
+  hole: number;
 }
 
 export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents): Street {
@@ -182,7 +191,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
     const size = group.scale.x, off = (narrow ? 17.5 : 11.6) * size;
     return {
-      group, light: carpet,
+      group, light: carpet, hole: hole.x,
       stand: group.localToWorld(new THREE.Vector3(0, 0, off / size)).setY(narrow ? 2.7 : 2.7 * Math.sqrt(size)),
       look: group.localToWorld(new THREE.Vector3(0, narrow ? 4.2 : 4.6, 0)),
       door: group.localToWorld(new THREE.Vector3(hole.x, 1.5, 0)),
@@ -253,7 +262,85 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   const last = buildings.length - 1;
   let here = start, goal = start, speed = 0, long = 0, told: number | null | undefined;
-  let into: { index: number; since: number } | null = null;
+  let into: { index: number; since: number; gone?: boolean } | null = null, left = start;
+  // With a mouse and keys you walk by yourself. A finger, or a click on a building, moves you along the street instead.
+  let own = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const me = { at: new THREE.Vector3(), turn: 0, tilt: 0, ahead: 0, aside: 0, push: 0 };
+  const held = new Set<Way>();
+  let glide: { from: THREE.Vector3; facing: THREE.Quaternion; since: number; ms: number } | null = null;
+  const standAt = (index: number) => {
+    const { stand, look } = spot(index), x = look.x - stand.x, z = look.z - stand.z;
+    me.at.copy(stand);
+    me.turn = Math.atan2(-x, -z);
+    me.tilt = Math.atan2(look.y - stand.y, Math.hypot(x, z));
+    me.ahead = me.aside = me.push = 0;
+  };
+  standAt(start);
+  /** On your own feet from wherever the view is now. */
+  const loose = () => {
+    if (own || into) return;
+    const facing = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+    own = true; glide = null; long = speed = 0;
+    lean.x = lean.y = lean.toX = lean.toY = 0;
+    me.at.copy(camera.position); me.turn = facing.y; me.tilt = facing.x;
+    me.ahead = me.aside = me.push = 0;
+    dirty = true;
+  };
+  /** The street takes over, from where you stand. */
+  const guided = (index: number) => {
+    if (!own) return;
+    own = false; here = goal = index; speed = long = 0;
+    const far = camera.position.distanceTo(spot(index).stand);
+    glide = still ? null : { from: camera.position.clone(), facing: camera.quaternion.clone(), since: performance.now(), ms: Math.min(2200, 500 + far * 45) };
+    dirty = true;
+  };
+  const probe = new THREE.Vector3(), NOSE = 3;
+  /** Walls stop you far enough away to read them, an open door does not. */
+  const walls = () => {
+    me.at.x = Math.max(-side - 1, Math.min(side + 1, me.at.x));
+    me.at.z = Math.min(mouth.stand.z + 3, me.at.z);
+    for (let index = 0; index < buildings.length; index++) {
+      const { group, hole } = buildings[index], edge = WALL / 2 + 0.6;
+      probe.copy(me.at); group.worldToLocal(probe);
+      if (Math.abs(probe.x) >= edge || probe.z >= NOSE || probe.z <= -7.6) continue;
+      if (Math.abs(probe.x - hole) < DOOR.width / 2 - 0.2 + Math.max(0, probe.z) * 0.5 && probe.z > -1.5) {
+        if (probe.z < -0.2) { into = { index, since: performance.now() }; return; }
+        continue;
+      }
+      if (NOSE - probe.z < edge - Math.abs(probe.x)) probe.z = NOSE; else probe.x = Math.sign(probe.x) * edge;
+      const { y } = me.at;
+      me.at.copy(group.localToWorld(probe)).setY(y);
+    }
+  };
+  /** One moment of walking. Says whether anything moved. */
+  const walk = (dt: number) => {
+    const on = (way: Way) => held.has(way) ? 1 : 0, pace = held.has('run') ? 11 : 5.6, ease = 1 - Math.exp(-11 * dt);
+    const ahead = on('on') - on('back'), aside = on('right') - on('left'), both = ahead && aside ? Math.SQRT1_2 : 1;
+    me.ahead += (ahead * both * pace - me.ahead) * ease;
+    me.aside += (aside * both * pace - me.aside) * ease;
+    me.push *= Math.exp(-4.5 * dt);
+    const turning = on('turnLeft') - on('turnRight');
+    me.turn += turning * 1.9 * dt;
+    const forth = me.ahead + me.push;
+    if (Math.abs(forth) < 0.02 && Math.abs(me.aside) < 0.02) { me.ahead = me.aside = me.push = 0; return turning !== 0; }
+    me.at.x += (-Math.sin(me.turn) * forth + Math.cos(me.turn) * me.aside) * dt;
+    me.at.z += (-Math.cos(me.turn) * forth - Math.sin(me.turn) * me.aside) * dt;
+    me.at.y += (2.2 - me.at.y) * Math.min(1, dt * 3);
+    walls();
+    return true;
+  };
+  /** The building somebody walking by is in front of and looking at. */
+  const facing = () => {
+    let best = -1, most = 0;
+    buildings.forEach(({ group, look }, index) => {
+      group.worldToLocal(probe.copy(me.at));
+      if (Math.abs(probe.x) > 7 || probe.z < -1 || probe.z > 14) return;
+      const x = look.x - me.at.x, z = look.z - me.at.z, toward = (-Math.sin(me.turn) * x - Math.cos(me.turn) * z) / (Math.hypot(x, z) || 1);
+      const score = toward - probe.z / 60;
+      if (toward > 0.76 && score > most) { most = score; best = index; }
+    });
+    return best;
+  };
   const lean = { x: 0, y: 0, toX: 0, toY: 0 };
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), down = new THREE.Vector3();
 
@@ -271,6 +358,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       eye.lerp(down.set(0, 2.8, eye.z + 2), long);
       aim.lerp(down.set(0, 3.6, eye.z - 26), long);
     }
+    if (own) {
+      eye.copy(me.at);
+      const level = Math.cos(me.tilt);
+      aim.set(me.at.x - Math.sin(me.turn) * level * 10, me.at.y + Math.sin(me.tilt) * 10, me.at.z - Math.cos(me.turn) * level * 10);
+    }
     if (into) {
       const t = smooth(0, 1, (now - into.since) / 620), door = buildings[into.index].door;
       eye.lerp(door, t * 0.96);
@@ -280,6 +372,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     camera.lookAt(aim);
     camera.rotateY(-lean.x * 0.05);
     camera.rotateX(-lean.y * 0.03);
+    if (glide) {
+      const t = smooth(0, 1, (now - glide.since) / glide.ms);
+      camera.position.lerpVectors(glide.from, camera.position, t);
+      camera.quaternion.slerpQuaternions(glide.facing, camera.quaternion.clone(), t);
+      if (t >= 1) glide = null;
+    }
   };
 
   let ratio = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.75);
@@ -303,8 +401,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     loop = requestAnimationFrame(draw);
     const gone = now - before, dt = Math.min(gone / 1000, 0.05);
     before = now;
-    const moving = Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002;
-    if (moving) {
+    if (into?.gone) return;
+    const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
+    const moving = walking || along || glide !== null;
+    if (along) {
       if (still) { here = goal; speed = 0; }
       else {
         const pull = 5.2, change = here - goal, turn = (speed + pull * change) * dt, fade = Math.exp(-pull * dt);
@@ -313,19 +413,20 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       }
       if (Math.abs(goal - here) <= 0.0008 && Math.abs(speed) <= 0.002) { here = goal; speed = 0; }
     }
-    const far = still ? 0 : smooth(1.3, 3, Math.abs(goal - here));
+    const far = still || own ? 0 : smooth(1.3, 3, Math.abs(goal - here));
     long += (far - long) * Math.min(1, dt * 5);
     if (long < 0.001) long = 0;
     lean.x += (lean.toX - lean.x) * Math.min(1, dt * 6);
     lean.y += (lean.toY - lean.y) * Math.min(1, dt * 6);
     const leaning = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) > 0.002;
-    const near = Math.round(here), at = Math.abs(here - near) < 0.3 && long < 0.3 ? near : null;
+    const near = Math.round(here), at = into ? into.index : own ? facing() : Math.abs(here - near) < 0.3 && long < 0.3 && !glide ? near : null;
     if (at !== told) { told = at; tell.at(at); }
     if (!moving && !leaning && !long && !into && !dirty) { frames = slow = 0; return; }
     dirty = false;
     place_(now);
     renderer.render(scene, camera);
-    if (into && now - into.since > 640) { const { index } = into; into = null; tell.enter(index); return; }
+    // Once through the door you stay there until the street hears you are outside again.
+    if (into && (still || now - into.since > 640)) { into.gone = true; left = into.index; tell.enter(left); return; }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;
@@ -340,31 +441,28 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
 
   const clamp = (value: number) => Math.min(last, Math.max(-1, value));
-  const walkTo = (index: number) => { if (!into) goal = clamp(index); };
+  const walkTo = (index: number) => { if (into) return; if (own) guided(clamp(index)); else goal = clamp(index); };
   const enter = (index: number) => {
     if (into || !buildings[index]) return;
-    if (still || Math.abs(here - index) > 0.6) { if (still) tell.enter(index); else goal = index; return; }
-    goal = index;
+    if (still) { left = index; tell.enter(index); return; }
+    if (own ? index !== told : Math.abs(here - index) > 0.6) { walkTo(index); return; }
+    if (!own) goal = index;
     into = { index, since: performance.now() };
   };
-  const step = (by: number) => walkTo(Math.round(goal) + by);
-
-  // Wheel and finger both move the street itself, which then settles in front of the nearest building.
-  let settle = 0, way = 0;
-  const rest = () => {
-    const base = Math.round(goal), off = goal - base;
-    goal = clamp(Math.abs(off) > 0.12 && Math.sign(off) === way ? base + way : base);
+  const step = (by: number) => {
+    if (own && (told ?? -1) >= 0) here = goal = told!;
+    walkTo(Math.round(goal) + by);
   };
+
+  // The wheel walks the way you look, and lets go where it stops.
   const wheel = (event: WheelEvent) => {
     if (event.ctrlKey) return;
     event.preventDefault();
     if (into) return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX, delta = raw * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
     if (!delta) return;
-    way = Math.sign(delta);
-    goal = clamp(Math.min(here + 1.6, Math.max(here - 1.6, goal + Math.max(-120, Math.min(120, delta)) / 420)));
-    clearTimeout(settle);
-    settle = window.setTimeout(rest, 140);
+    loose();
+    me.push = Math.max(-11, Math.min(11, me.push + Math.max(-120, Math.min(120, delta)) / 17));
   };
 
   const ray = new THREE.Raycaster(), point = new THREE.Vector2();
@@ -380,10 +478,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
     return null;
   };
-  let finger: { id: number; x: number; y: number; goal: number; moved: boolean; last: number; when: number; rush: number } | null = null;
+  let finger: { id: number; x: number; y: number; goal: number; moved: boolean; last: number; when: number; rush: number; look: boolean } | null = null;
   const press = (event: PointerEvent) => {
     if (into || finger || event.button) return;
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, goal: Math.round(goal), moved: false, last: 0, when: event.timeStamp, rush: 0 };
+    const look = event.pointerType === 'mouse';
+    if (!look) guided(Math.max(-1, told ?? Math.round(here)));
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, goal: Math.round(goal), moved: false, last: 0, when: event.timeStamp, rush: 0, look };
     canvas.setPointerCapture(event.pointerId);
   };
   let lit = -1;
@@ -397,10 +497,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (!finger) {
       if (event.pointerType !== 'mouse') return;
       const box = canvas.getBoundingClientRect();
-      if (!still) { lean.toX = (event.clientX - box.left) / box.width * 2 - 1; lean.toY = (event.clientY - box.top) / box.height * 2 - 1; }
+      if (!still && !own) { lean.toX = (event.clientX - box.left) / box.width * 2 - 1; lean.toY = (event.clientY - box.top) / box.height * 2 - 1; }
       const hit = under(event);
       canvas.style.cursor = hit ? 'pointer' : 'grab';
-      brighten(hit && (hit.part === 'door' || hit.part === 'wall') && hit.index === Math.round(here) ? hit.index : -1);
+      brighten(hit && (hit.part === 'door' || hit.part === 'wall') && hit.index === told ? hit.index : -1);
       return;
     }
     if (event.pointerId !== finger.id) return;
@@ -408,6 +508,16 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (!finger.moved && Math.hypot(x, y) < 9) return;
     finger.moved = true;
     canvas.style.cursor = 'grabbing';
+    // A mouse turns your head: the street follows the hand.
+    if (finger.look) {
+      loose();
+      const span = camera.fov / 180 * Math.PI / host.clientHeight * 1.5;
+      me.turn -= x * span;
+      me.tilt = Math.max(-0.7, Math.min(0.9, me.tilt - y * span));
+      finger.x = event.clientX; finger.y = event.clientY;
+      dirty = true;
+      return;
+    }
     const gone = Math.abs(y) >= Math.abs(x) ? y / (host.clientHeight * 0.36) : x / (host.clientWidth * 0.6);
     const took = Math.max(1, event.timeStamp - finger.when);
     finger.rush = finger.rush * 0.4 + (gone - finger.last) / took * 0.6;
@@ -416,9 +526,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   const lift = (event: PointerEvent) => {
     if (!finger || event.pointerId !== finger.id) return;
-    const { moved, last: gone, rush, goal: base } = finger;
+    const { moved, last: gone, rush, goal: base, look } = finger;
     finger = null;
     canvas.style.cursor = 'grab';
+    if (look && (moved || event.type === 'pointercancel')) return;
     if (event.type === 'pointercancel') { goal = clamp(base); return; }
     if (moved) {
       const flung = gone + rush * 160;
@@ -427,7 +538,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
     const hit = under(event);
     if (!hit) return;
-    if (hit.index !== Math.round(here) || Math.abs(here - hit.index) > 0.3) walkTo(hit.index);
+    if (own ? hit.part !== 'door' || hit.index !== told : hit.index !== Math.round(here) || Math.abs(here - hit.index) > 0.3) walkTo(hit.index);
     else if (hit.part === 'maker') tell.maker(hit.index);
     else enter(hit.index);
   };
@@ -451,7 +562,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   return {
     walkTo, step, enter,
-    outside: () => { into = null; dirty = true; },
+    hold: (way, down) => {
+      if (!down) { held.delete(way); return; }
+      held.add(way);
+      if (way !== 'run') loose();
+    },
+    free: () => { held.clear(); loose(); },
+    outside: () => { if (own && (into || left !== start)) standAt(left); into = null; held.clear(); dirty = true; },
     repaint: (next) => {
       next.forEach((one, index) => {
         if (JSON.stringify([one.title, one.maker]) !== JSON.stringify([places[index]?.title, places[index]?.maker])) buildings[index]?.paint(one);
@@ -461,7 +578,6 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     close: () => {
       closed = true;
       cancelAnimationFrame(loop);
-      clearTimeout(settle);
       watch.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
       kept.forEach((one) => one.dispose());
