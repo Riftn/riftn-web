@@ -23,6 +23,7 @@ import Link2 from "@/components/ui/cut-icons/link";
 import { resolveArticleSlug, resolveNewPost } from '@/lib/api/dehub';
 import type { DehubLinkMatch } from '@/lib/dehub-links';
 import { MAX_EMBEDS_PER_MESSAGE } from '@/lib/dehub-links';
+import { LinkCardRoom } from './LinkCardRoom';
 import { CommunityLinkEmbed } from '@/components/app/communities/CommunityLinkEmbed';
 import { CommunityInviteEmbed } from '@/components/app/communities/CommunityInviteEmbed';
 import { StoreLinkEmbed } from '@/components/app/stores/StoreLinkEmbed';
@@ -195,7 +196,7 @@ export function DehubLinkEmbed({ link, compact = false, className }: DehubLinkEm
 
   switch (link.kind) {
     case 'skill':
-      return <Suspense fallback={null}><SkillLinkEmbed slug={link.skillSlug!} path={link.path} fallback={fallback} /></Suspense>;
+      return <Suspense fallback={<LinkCardRoom link={link} />}><SkillLinkEmbed slug={link.skillSlug!} path={link.path} fallback={fallback} /></Suspense>;
     case 'post':
       // The off-chain slug form carries no tokenId, and everything downstream
       // keys on one — resolve it first, then render the same card.
@@ -248,9 +249,9 @@ export function DehubLinkEmbed({ link, compact = false, className }: DehubLinkEm
     case 'stage':
       return <StageLinkEmbed stageId={link.stageId} stageShortId={link.stageShortId} fallback={fallback} />;
     case 'bounty':
-      // fallback={null}, not the chip — see the film case above for why.
+      // Not the chip: that is what a card that failed to load becomes.
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LinkCardRoom link={link} />}>
           <BountyLinkEmbed jobKey={link.bountyJobKey!} path={link.path} fallback={fallback} />
         </Suspense>
       );
@@ -269,7 +270,7 @@ export function DehubLinkEmbed({ link, compact = false, className }: DehubLinkEm
       return <ProposalLinkEmbed proposalId={link.proposalId!} path={link.path} fallback={fallback} />;
     case 'featureRequest':
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LinkCardRoom link={link} />}>
           <FeatureRequestLinkEmbed featureRequestId={link.featureRequestId!} path={link.path} fallback={fallback} />
         </Suspense>
       );

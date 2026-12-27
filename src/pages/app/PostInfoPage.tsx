@@ -75,6 +75,7 @@ import { PostEditHistoryLine } from '@/components/app/post-info/PostEditHistory'
 import { SEOHead } from '@/components/SEOHead';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import type { StatsPart, StatsRange } from '@/components/app/post-stats/PostStatsPanel';
+import { PostStatsLoading } from '@/components/app/post-stats/PostStatsLoading';
 import { rangeForDays } from '@/components/app/post-stats/range';
 
 // The server stores one flag (isHidden) and a hidden post is owner-only,
@@ -532,7 +533,7 @@ export default function PostInfoPage() {
             </div>
           ) : null}
           {showStatsPanel && infoTab !== 'ownership' ? (
-            <Suspense fallback={null}>
+            <Suspense fallback={<PostStatsLoading />}>
               <PostStatsPanel tokenId={postId} views={views} post={{ title: nftInfo.name || nftInfo.title, imageUrl: fractionImageFor(nftInfo, 200) }} part={infoTab} range={shownRange} />
             </Suspense>
           ) : null}
