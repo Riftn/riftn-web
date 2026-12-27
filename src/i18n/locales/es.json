@@ -10491,6 +10491,10 @@
     "momentOpenFailed": "No se pudo abrir esa historia"
   },
   "subscriptions": {
+    "renewEvery": "Renovar automáticamente por {{amount}} RIFT cada {{days}} días",
+    "renewHelp": "Desactívalo en Tokens de tu cartera antes del próximo cobro. La renovación se detiene si cambia el precio o el plazo o si falta saldo.",
+    "renewSetting": "Renovación automática",
+    "renewError": "No se pudieron consultar o actualizar las renovaciones. Vuelve a abrir Tokens.",
     "creatorPaidTokensNote": "El creador recibe su parte al momento. Riftn se queda con una pequeña comisión de plataforma.",
     "priceChanged": "El precio de este plan acaba de cambiar. Ábrelo de nuevo para ver el nuevo precio.",
     "subscribersOnly": "Solo suscriptores",
