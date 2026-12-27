@@ -11,7 +11,7 @@ import { useStageSpeakers } from './useStageSpeakers';
 import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { personName } from '@/lib/person-name';
 import { getLiveChatMessagePage, streamChatRoomId } from '@/lib/api/dehub/livechat';
-import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarCdnFallbackUrl, buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { useEventRsvps } from '@/hooks/use-events';
 import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
@@ -331,7 +331,7 @@ function MintSlide({ postId, chain, play, cover, onReady }: { postId: string; ch
   return (
     <>
       {cover && <img data-sv-activity-blur src={cover} alt="" aria-hidden draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }} />}
-      <WholePicture place="middle" onReady={onReady}><NftArt src={cover} postTokenId={postId} alt={play.title ?? ''} className="h-full w-full object-cover" /></WholePicture>
+      <WholePicture place="middle" onReady={onReady}><NftArt width={deviceWidth(390)} src={cover} postTokenId={postId} alt={play.title ?? ''} className="h-full w-full object-cover" /></WholePicture>
       <CardMelt src={cover} />
       <CardWords kind={play.kind} title={play.title} size="medium" line={chain ?? play.detail} />
     </>

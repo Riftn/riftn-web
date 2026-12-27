@@ -10,6 +10,7 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 import { Skeleton } from '@/components/ui/skeleton';
 import { boards, networks, orders, keyOf, changeText, display, dateText, useDiscovery, type Entry } from '@/lib/market/useDiscovery';
 import type { OpenSeaListing } from '@/lib/market/market-data';
+import { deviceWidth, isMdUp } from '@/lib/media-url';
 
 function Tabs({ options, value, select }: { options: string[][]; value: string; select: (value: string) => void }) {
   return <GlowTabs tabs={options.map(([id, label]) => ({ id, label }))} value={value} onChange={select} />;
@@ -52,7 +53,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
   return <section ref={start} data-page-bento className="flex min-w-0 scroll-mt-28 flex-col gap-3 rounded-2xl p-3 sm:p-5">
     {(item || collection) && <button type="button" className="flex min-h-10 items-center gap-1 self-start text-sm font-semibold" onClick={d.back}><ChevronLeft size={18} />{item && collection ? collection.name : t('market.rankings', { defaultValue: 'Rankings' })}</button>}
     {item ? <div className="grid gap-5 sm:grid-cols-2">
-      <NftArt src={item.image} alt={item.name} className="aspect-square w-full rounded-2xl" />
+      <NftArt width={deviceWidth(isMdUp() ? 480 : 390)} src={item.image} alt={item.name} className="aspect-square w-full rounded-2xl" />
       <div className="flex min-w-0 flex-col items-start gap-3">
         <h2 className="break-words text-xl font-bold">{item.name}</h2>
         <p className="break-all text-xs opacity-80">{item.chain} · {item.contract} · #{item.tokenId}</p>
@@ -71,7 +72,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
           </label>
         <Tabs options={localize(boards)} value={mode} select={d.select} />
       </> : meta && <div className={line}>
-        <NftArt src={meta.image} alt="" className="h-14 w-14 rounded-xl" />
+        <NftArt width={deviceWidth(56)} src={meta.image} alt="" className="h-14 w-14 rounded-xl" />
         <div className="min-w-0 flex-1"><h2 className="truncate text-xl font-bold">{meta.name}</h2><p className="text-xs capitalize">{meta.chain} · OpenSea</p></div>
         {star(meta)}
       </div>}
@@ -108,7 +109,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
         </button> : <div key={keyOf(r)} className={line}>
           <button type="button" className={line + ' flex-1 py-3 text-left'} onClick={() => go(r)}>
             {mode !== 'activity' && <span className="w-4 sm:w-6 text-xs tabular-nums opacity-75">{i + 1}</span>}
-            <NftArt src={r.image} postTokenId={r.mints ? r.tokenId : undefined} alt="" className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl" />
+            <NftArt width={deviceWidth(40)} src={r.image} postTokenId={r.mints ? r.tokenId : undefined} alt="" className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-1"><span className="min-w-0 truncate text-sm font-bold">{r.name}</span>{r.verified && <BadgeCheck size={15} className="shrink-0 text-blue-500" />}</div>
               <div className="truncate text-xs capitalize opacity-80">{r.type ? r.type + ' · ' + dateText(r.at) : r.mints ? '' : r.chain || r.slug}</div></div>
             {r.mints ? <span className={metric}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</span> : r.type ? <span className={metric}>{display(r.price, r.unit)}</span> : showMetrics && <>

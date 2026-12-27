@@ -17,6 +17,7 @@ import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { EarnNftRow, earnHowLine } from './EarnNft';
 import { cn } from '@/lib/utils';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { deviceWidth, fitImage } from '@/lib/media-url';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const RESALE_CHOICES = [0, 250, 500, 1000];
@@ -168,7 +169,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
             className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-white/5 text-left"
             aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}
           >
-            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? (
+            {art ? <NftArt width={deviceWidth(390)} src={art} alt="" className="h-full w-full" /> : text ? (
               <span data-keep-dark data-nft-text-art className="absolute inset-0 flex items-center px-[9%]" style={TEXT_ART_STYLE}>
                 <span className="line-clamp-[9] whitespace-pre-wrap break-words text-[clamp(18px,4.2vw,34px)] font-bold leading-[1.25]">{text}</span>
               </span>
@@ -245,7 +246,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                         className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors', on ? 'bg-white/10' : '[@media(hover:hover)]:hover:bg-white/5')}
                       >
                         <span className="h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-white/10">
-                          {g.image ? <img src={g.image} alt="" className="h-full w-full object-cover" /> : null}
+                          {g.image ? <img src={fitImage(g.image, 56)} alt="" className="h-full w-full object-cover" /> : null}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-white">{g.name}</span>
                         <span className="flex w-5 shrink-0 justify-center">{on ? <Check className="h-4 w-4 text-white" /> : null}</span>

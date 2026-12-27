@@ -23,6 +23,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SYSTEM_LIGHT, useAppTheme } from '@/contexts/ThemeContext';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
+import { smallArt } from '@/components/app/arcade/arcade-view';
+import { fitImage } from '@/lib/media-url';
 
 /** The wall: every app is one 16:9 cover with its name under it. */
 const WALL = 'grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3';
@@ -61,7 +63,7 @@ function Cover({ app, boxed }: { app: AppTileItem; boxed: boolean }) {
           <Blocks className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-zinc-500" />
         ) : app.wide ? (
           <img
-            src={app.art}
+            src={smallArt(app.art) ?? app.art}
             alt=""
             loading="lazy"
             decoding="async"
@@ -69,8 +71,8 @@ function Cover({ app, boxed }: { app: AppTileItem; boxed: boolean }) {
           />
         ) : (
           <>
-            <img src={app.art} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-50" />
-            <img src={app.art} alt="" loading="lazy" decoding="async" className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-2xl object-cover" />
+            <img src={fitImage(app.art, 60)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-50" />
+            <img src={fitImage(app.art, 64)} alt="" loading="lazy" decoding="async" className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-2xl object-cover" />
           </>
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/[0.14]" />

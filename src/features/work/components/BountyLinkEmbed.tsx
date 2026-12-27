@@ -17,6 +17,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useWorkJob } from '@/features/work/hooks/use-work';
 import { statusLabelKey } from '@/features/work/components/TxLink';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { fitImage, isMdUp } from '@/lib/media-url';
 
 interface BountyLinkEmbedProps {
   jobKey: string;
@@ -48,7 +49,7 @@ export function BountyLinkEmbed({ jobKey, path, fallback = null }: BountyLinkEmb
       className="w-full mt-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-colors text-left overflow-hidden"
     >
       {job.cover_image_url ? (
-        <img src={job.cover_image_url} alt="" loading="lazy" className="w-full aspect-video object-contain bg-black/20" />
+        <img src={fitImage(job.cover_image_url, isMdUp() ? 560 : 390)} alt="" loading="lazy" className="w-full aspect-video object-contain bg-black/20" />
       ) : (
         <div className="aspect-video w-full">
           <EntityCover

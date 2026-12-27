@@ -14,6 +14,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { CHAIN_LABEL, buyOpenSea, walletAddress, type OpenSeaListing } from '@/lib/market/market';
 import { NftArt, formatPrice } from './NftCard';
 import { errorText } from './NftSheet';
+import { deviceWidth } from '@/lib/media-url';
 
 const OPENSEA_CHAIN_SLUG: Record<number, string> = { 1: 'ethereum', 8453: 'base' };
 
@@ -53,7 +54,7 @@ export function OpenSeaSheet({ item, onClose }: { item: OpenSeaListing | null; o
               <DrawerTitle className="truncate text-[18px] font-bold text-white">{name}</DrawerTitle>
             </DrawerHeader>
             <div className="aspect-square w-full overflow-hidden rounded-xl">
-              <NftArt src={item.nftImage} alt={name} className="h-full w-full" />
+              <NftArt width={deviceWidth(416)} src={item.nftImage} alt={name} className="h-full w-full" />
             </div>
             <div className="flex items-end justify-between gap-3">
               <div>

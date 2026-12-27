@@ -26,6 +26,7 @@ import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from '@/lib
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { fitImage } from '@/lib/media-url';
 
 interface PlannedItem {
   key: string;
@@ -233,7 +234,7 @@ export default function PlannedPage() {
                     <li key={item.key} data-planned-row className="flex gap-3 px-4 py-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white/[0.06]">
                         {item.image ? (
-                          <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          <img src={fitImage(item.image, 48)} alt="" loading="lazy" className="h-full w-full object-cover" />
                         ) : (
                           <Icon className="h-5 w-5 text-white/60" />
                         )}

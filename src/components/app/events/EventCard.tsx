@@ -14,6 +14,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { GeneratedEventCover } from './GeneratedEventCover';
+import { fitImage } from '@/lib/media-url';
 
 interface EventCardProps {
   event: CommunityEvent;
@@ -42,7 +43,7 @@ export const EventCard = walledRow(function EventCard({ event, onClick }: EventC
       <div className="relative h-32 shrink-0">
         {event.cover_image_url ? (
           <img
-            src={event.cover_image_url}
+            src={fitImage(event.cover_image_url, 390)}
             alt={event.title}
             className="w-full h-full object-cover"
             loading="lazy"

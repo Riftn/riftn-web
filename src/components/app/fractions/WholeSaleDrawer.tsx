@@ -32,6 +32,7 @@ import {
 import { shortLeft, timeLeft, useInvalidateWholeSales, useWholeSale } from '@/hooks/use-whole-sales';
 import type { PostSnapshot } from '@/hooks/use-fraction-checkout';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
+import { fitImage } from '@/lib/media-url';
 
 const BTN = 'w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40';
 const INPUT =
@@ -170,7 +171,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
           {/* Post */}
           <div className="flex gap-3 items-center">
             {sale.post?.imageUrl ? (
-              <img src={sale.post.imageUrl} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0 bg-white/5" />
+              <img src={fitImage(sale.post.imageUrl, 64)} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0 bg-white/5" />
             ) : (
               <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />
             )}

@@ -31,6 +31,7 @@ import { getMyPosts } from '@/lib/api/dehub/feed';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { PersonName } from '@/components/app/person/PersonName';
+import { sizedImage } from '@/lib/media-url';
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
@@ -73,7 +74,7 @@ function DropCard({ item }: { item: DropItem }) {
   return (
     <Link to={`/app/post/${item.tokenId}`} className="group flex min-w-0 flex-col overflow-hidden rounded-xl bg-white/5" data-drop-item>
       <div className="relative aspect-square w-full overflow-hidden bg-black/40">
-        {item.image ? <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" /> : null}
+        {item.image ? <img src={sizedImage(item.image, 400)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" /> : null}
         {item.auctionId ? (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
             <Gavel className="h-3 w-3" />

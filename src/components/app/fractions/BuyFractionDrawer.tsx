@@ -42,6 +42,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
+import { fitImage } from '@/lib/media-url';
 
 interface BuyFractionDrawerProps {
   listing: FractionListing | null;
@@ -142,7 +143,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           >
             {listing.post_image_url ? (
               <img
-                src={listing.post_image_url}
+                src={fitImage(listing.post_image_url, 56)}
                 alt=""
                 loading="lazy"
                 className="h-14 w-14 flex-shrink-0 rounded-xl object-cover"

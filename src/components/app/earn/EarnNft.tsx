@@ -19,6 +19,7 @@ import {
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { pollLoaded } from '@/lib/poll-loaded';
+import { fitImage } from '@/lib/media-url';
 
 type T = ReturnType<typeof useTranslation>['t'];
 
@@ -145,7 +146,7 @@ export function EarnNftRow({ item, here = false, eligible = null, owner = false,
   return (
     <div data-earn-nft={item.id} className="flex min-h-[80px] items-center gap-3 border-b border-white/[0.08] px-3 py-3 last:border-b-0">
       <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white/[0.06]">
-        {item.image ? <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
+        {item.image ? <img src={fitImage(item.image, 56)} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold text-white">{item.name}</span>

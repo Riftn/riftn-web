@@ -22,6 +22,7 @@ import { formatCount } from '@/lib/format-count';
 import { personHandle, someone } from '@/lib/person-name';
 import { useEventTranslation } from './EventTranslation';
 import { GeneratedEventCover } from './GeneratedEventCover';
+import { fitImage } from '@/lib/media-url';
 
 type Item = TimelineItem<CommunityEvent, AudioSpace, LiveStream>;
 
@@ -141,7 +142,7 @@ const End = ({ children }: { children: ReactNode }) => (
 function Picture({ src, icon }: { src?: string | null; icon: ReactNode }) {
   return (
     <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[8px]" style={{ boxShadow: `inset 0 0 0 1px ${HAIRLINE}` }}>
-      {src ? <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" /> : icon}
+      {src ? <img src={fitImage(src, 80)} alt="" loading="lazy" className="h-full w-full object-cover" /> : icon}
     </span>
   );
 }

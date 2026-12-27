@@ -49,6 +49,7 @@ import { useEdition } from '@/hooks/use-edition';
 import type { Auction } from '@/lib/api/dehub/collect';
 import { PersonName } from '@/components/app/person/PersonName';
 import { formatCount } from '@/lib/format-count';
+import { deviceWidth, fitImage } from '@/lib/media-url';
 
 export interface NftSheetTarget {
   chainId: number;
@@ -366,14 +367,14 @@ export function NftSheet({
           {/* The art leads, big, with its own colours glowing behind it. Forms put it away so the fields fit. */}
           {mode === 'view' ? <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
             {!isBundle && image ? (
-              <img src={image} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+              <img src={fitImage(image, 60)} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
             ) : null}
             {isBundle ? (
               <div className="relative mx-auto grid aspect-square w-full max-w-[22rem] grid-cols-2 gap-0.5 overflow-hidden">
                 {bundle!.slice(0, 4).map((b) => <NftArt key={`${b.contract}:${b.tokenId}`} src={b.image ?? null} alt={b.name ?? ''} className="h-full w-full" />)}
               </div>
             ) : (
-              <NftArt key={`${target?.contract}:${target?.tokenId}`} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
+              <NftArt key={`${target?.contract}:${target?.tokenId}`} width={deviceWidth(352)} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
             )}
           </div> : null}
           <div className={cn('flex min-w-0 flex-col gap-1', mode === 'view' ? 'mt-3' : 'mt-12')}>

@@ -34,9 +34,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: var(--profile-cover, none) center / cover no-repeat;
     opacity: 0;
     transform-origin: 50% 100%;
     will-change: transform, opacity;

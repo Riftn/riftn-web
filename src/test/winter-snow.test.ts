@@ -90,8 +90,8 @@ describe('Winter', () => {
     const wide = /@media \(min-aspect-ratio: 1\/1\) \{\s*html\[data-theme="winter"\] \[data-winter-sky\] \{ background-image: url\(([^)]+)\)/;
     expect(source('index.css').match(wide)?.[1]).toBe(file('landscape-first'));
     expect(readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')).toContain("sky.href = '" + file('landscape-first') + "'");
-    expect(source('components/app/WinterSnow.tsx')).toContain("winter-${landscape ? 'landscape' : 'portrait'}.webp");
-    for (const [name, most] of [['landscape-first', 40_000], ['landscape', 300_000], ['portrait', 300_000]] as const) {
+    expect(source('components/app/WinterSnow.tsx')).toContain("winter-${landscape ? 'wide' : 'upright'}.webp");
+    for (const [name, most] of [['landscape-first', 40_000], ['wide', 150_000], ['upright', 150_000]] as const) {
       const art = readFileSync(resolve(process.cwd(), 'public' + file(name)));
       expect(art.toString('latin1', 8, 12)).toBe('WEBP');
       expect(art.length).toBeLessThan(most);

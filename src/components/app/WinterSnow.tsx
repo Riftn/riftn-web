@@ -20,7 +20,7 @@ function paintSky(sky: HTMLElement): () => void {
     };
     sky.style.removeProperty('background-image');
     const full = new Image();
-    full.src = `/brand-kit/bg/winter-${landscape ? 'landscape' : 'portrait'}.webp`;
+    full.src = `/brand-kit/bg/winter-${landscape ? 'wide' : 'upright'}.webp`;
     const ready = full.decode();
     ready.catch(() => {});
     if (!landscape && !full.complete) show((await import('@/assets/winter/preview.json')).default.uri);

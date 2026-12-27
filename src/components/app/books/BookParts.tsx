@@ -9,7 +9,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { cn } from '@/lib/utils';
-import { buildAvatarCdnFallbackUrl, buildAvatarUrl, deviceWidth } from '@/lib/media-url';
+import { buildAvatarCdnFallbackUrl, buildAvatarUrl, deviceWidth, fitImage } from '@/lib/media-url';
 import { BOOKS_COPY, type BooksCopyKey } from '@/lib/books-copy';
 import type { Book, BookPerson } from '@/lib/api/dehub/books';
 
@@ -84,7 +84,7 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
       style={{ width, height, borderRadius: rounded, background: `linear-gradient(180deg, ${p.top}, ${p.bottom})`, ...style }}
     >
       {book.coverUrl ? (
-        <img src={book.coverUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={fitImage(book.coverUrl, width)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <>
           <span className="absolute inset-y-0 left-0" style={{ width: Math.max(3, width * 0.06), background: 'linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0))' }} />

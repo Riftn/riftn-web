@@ -39,7 +39,7 @@ import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useBrowseAccounts } from '@/hooks/use-account-market';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
-import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
+import { buildAvatarUrl, deviceWidth, sizedImage } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useBrowseListings } from '@/hooks/use-stores';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -500,7 +500,7 @@ function StoresRow() {
                 key={l.id}
                 onClick={() => { setDrawerWanted(true); setSelected(l); }}
                 art={image ? (
-                  <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={sizedImage(image, 400)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center pb-10 text-zinc-500 [&>svg]:h-8 [&>svg]:w-8"><Store /></span>
                 )}

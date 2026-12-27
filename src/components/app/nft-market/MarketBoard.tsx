@@ -13,6 +13,7 @@ import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { deviceWidth, isMdUp } from '@/lib/media-url';
 
 const nameOf = (o: MarketOrder) => o.nftName || (o.isCollection ? o.collectionName : null) || '#' + o.tokenId;
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + ' ' + ppvTokenLabel(o.currencySymbol) : '—';
@@ -102,7 +103,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
   return (
     <div className="flex min-w-0 flex-col gap-3 text-white">
       <div className={'relative isolate overflow-hidden rounded-2xl bg-zinc-900 ' + (pro ? 'min-h-24' : 'min-h-40 sm:min-h-52')}>
-        {cover && <NftArt src={cover} postTokenId={coverPost} fallback={image} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
+        {cover && <NftArt width={deviceWidth(isMdUp() ? 900 : 390)} src={cover} postTokenId={coverPost} fallback={image} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/95 via-black/50 to-black/5" />
         <div className="flex min-h-[inherit] flex-col items-start justify-center gap-2 p-4 sm:p-6" style={{ color: '#fff' }}>
           <h2 className="line-clamp-2 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
@@ -125,7 +126,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
         onChange={id => onCollection(id === 'all' ? null : collections.find(c => c.chainId + ':' + c.contract === id) ?? null)}
         tabs={[{ id: 'all', label: t('nftMarket.showAll', { defaultValue: 'Show all' }) }, ...collections.map(c => ({
           id: c.chainId + ':' + c.contract,
-          label: <><NftArt src={c.image} alt="" className="h-5 w-5 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span></>,
+          label: <><NftArt width={deviceWidth(20)} src={c.image} alt="" className="h-5 w-5 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span></>,
         }))]} />
       <div className="flex flex-wrap items-center gap-2">
         <label data-search-surface className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2">
@@ -166,7 +167,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                 <div key={o.orderHash} className={'flex items-center gap-2 px-1 py-3 ' + (selected ? 'bg-white/[0.06]' : '')}>
                   {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
-                    <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
+                    <NftArt width={deviceWidth(36)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
                     <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span>{section === 'sales' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : <span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span>}</span>
                   </button>
                   <span className="w-[22%] text-right text-xs font-semibold tabular-nums">{section === 'sales' && o.endPrice && o.endPrice !== o.price ? '—' : price(o)}</span>
