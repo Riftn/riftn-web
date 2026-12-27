@@ -44,6 +44,11 @@ ChatGPT connections never get `dehub:spend` or `dehub:ads`, and cannot put a pri
 Each connection has a daily Token limit (5,000 to start, 0 to 500,000). Above it the person approves the payment on
 `/connect/chatgpt?payment=<id>` while signed in. Every payment and change is listed under **What they did** on `/connect`.
 
+## Changing what an app may do
+
+The switches on `/connect` post to `/mcp/oauth/permissions` with the connection's ID and its full new list. It counts from the next call,
+needs at least one permission, and never adds a paying one to ChatGPT. An app may still renew by naming what it was first given.
+
 ## Connecting
 
 - OAuth 2.1 with PKCE. Discovery: `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`.

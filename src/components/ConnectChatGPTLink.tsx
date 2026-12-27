@@ -1,10 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { MCP_URL } from '@/lib/mcp-url';
-
-// The existing Riftn listing. ChatGPT owns installation and starts OAuth.
-const CHATGPT_APP_URL =
-  'https://chatgpt.com/apps#settings/Connectors?connector=asdk_app_6a4962fb2cdc8191afcda7ca74b6082c';
+import { CHATGPT_APP_URL, MCP_URL } from '@/lib/mcp-url';
 
 export default function ConnectChatGPTLink({ className }: { className?: string }) {
   const { t } = useTranslation();

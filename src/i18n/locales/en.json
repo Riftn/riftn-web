@@ -24469,7 +24469,7 @@
     "try3": "How did my posts do this month, and what should I post next?",
     "try4": "Tip @friend 500 Tokens for their last video.",
     "try5": "Find an event this weekend and save me a place.",
-    "try6": "Turn my best post into an ad for up to 5K Tokens."
+    "try6": "Turn my best post into an ad for up to 15K Tokens."
   },
   "avatarPrompt": {
     "title": "Add a profile photo",
@@ -28634,5 +28634,26 @@
     "bnbPlan": "What happens if the BNB is not returned?",
     "lcs": "What is the latest on Last Chad Standing?",
     "adult": "What is the latest on Fansite?"
+  },
+  "plugIn": {
+    "title": "Plug Riftn into your AI",
+    "may": "What {{app}} may do",
+    "connect": "Connect",
+    "connectApp": "Connect {{app}}",
+    "disconnectApp": "Disconnect {{app}}",
+    "disconnectAsk": "Disconnect {{app}}?",
+    "account": "See your account and numbers",
+    "post": "Post and manage your profile",
+    "spentOf": "{{spent}} of {{limit}} today",
+    "notInChatgpt": "Not in ChatGPT",
+    "onComputer": "On a computer",
+    "copyLink": "Copy the link for your computer",
+    "already": "Already connected?",
+    "ask": "Things to ask",
+    "keys": "Personal keys for bots",
+    "other": "Use another app",
+    "help": "Something not working?",
+    "address": "Address to paste in the app",
+    "nothingYet": "Nothing yet."
   }
 }

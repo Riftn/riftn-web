@@ -429,7 +429,7 @@ export class AccountMcpAuth {
       return json({ client_name: pending.clientName, callback_origin: callback.host ? `${callback.protocol}//${callback.host}` : callback.protocol, scopes: pending.scopes, trusted: !!pending.trusted, on_device: callback.protocol !== 'https:',
         ...(pending.clientHost ? { client_host: pending.clientHost } : {}), suggested: suggested(pending), token_limits: TOKEN_LIMITS, token_limit: DEFAULT_TOKEN_LIMIT });
     }
-    if (['approve','connections','disconnect','keys','limit','activity','payment'].includes(route)) return this.manage(route, request);
+    if (['approve','connections','disconnect','keys','limit','permissions','activity','payment'].includes(route)) return this.manage(route, request);
     if (route === 'token' && post) {
       if (!await this.budget(`token:${ip}`, 600)) return oauthError('Please wait before trying again.', 'temporarily_unavailable', 429);
       const body = new URLSearchParams(await readText(request, 20480)), clientId = body.get('client_id') || '';
@@ -447,7 +447,7 @@ export class AccountMcpAuth {
       if (body.get('grant_type') === 'refresh_token') {
         const used = await this.useRefresh(body.get('refresh_token') || '', clientId);
         if (!used) return oauthError('Connection expired or revoked.', 'invalid_grant');
-        if (scopeList(body.get('scope')).some(s => s !== 'offline_access' && !used.grant.scopes.includes(s))) return oauthError('Reconnect to change permissions.', 'invalid_scope');
+        if (scopeList(body.get('scope')).some(s => s !== 'offline_access' && !(used.grant.linked || used.grant.scopes).includes(s))) return oauthError('Reconnect to change permissions.', 'invalid_scope');
         try {
           if (await verifySession(used.grant.token, this.fetcher) !== used.grant.wallet) return oauthError('Sign in again.', 'invalid_grant');
           return json(await this.issue(used.id, await this.slide(used.id)));
@@ -497,7 +497,7 @@ export class AccountMcpAuth {
     if (route === 'connections') {
       const connections = [];
       for (const [id, grant] of await this.owned(wallet)) {
-        connections.push({ id, client_name: grant.clientName, scopes: grant.scopes, expires_at: grant.deadline, kind: grant.keyHash ? 'key' : 'app', ...(grant.keyHint ? { hint: grant.keyHint } : {}), ...(grant.host ? { host: grant.host } : {}),
+        connections.push({ id, client_name: grant.clientName, scopes: grant.scopes, expires_at: grant.deadline, kind: grant.keyHash ? 'key' : 'app', ...(grant.keyHint ? { hint: grant.keyHint } : {}), ...(grant.host ? { host: grant.host } : {}), ...(grant.chatgpt ? { chatgpt: true } : {}),
           ...(grant.created ? { created_at: grant.created } : {}), ...(grant.used ? { used_at: grant.used } : {}),
           ...(grant.scopes.some(s => SPENDING_SCOPES.includes(s)) ? { daily_tokens: tokenLimit(grant.dailyTokens), spent_today: live(await this.store.get(`rate:day:tokens:${id}`)) || 0 } : {}) });
       }
@@ -510,6 +510,17 @@ export class AccountMcpAuth {
       if (!mine || !TOKEN_LIMITS.includes(input.daily_tokens)) return oauthError('Pick one of the limits for a connection of yours.');
       await this.change(input.id, { dailyTokens: input.daily_tokens });
       return json({ daily_tokens: input.daily_tokens });
+    }
+    if (route === 'permissions') {
+      const grant = await this.get(`grant:${input.id}`);
+      if (grant?.wallet !== wallet) return oauthError('That app is no longer connected.', 'invalid_request', 404);
+      if (!Array.isArray(input.scopes) || !input.scopes.length || input.scopes.some(s => !SCOPES.includes(s))) return oauthError('Leave at least one permission on, or disconnect the app.', 'invalid_scope');
+      if (grant.chatgpt && input.scopes.some(s => SPENDING_SCOPES.includes(s))) return oauthError('ChatGPT can\'t pay with Tokens.', 'invalid_scope');
+      const scopes = SCOPES.filter(s => input.scopes.includes(s));
+      // An app may still name everything it was first given when it renews. That keeps working and gives nothing back.
+      const linked = SCOPES.filter(s => (grant.linked || grant.scopes).includes(s) || scopes.includes(s));
+      if (!await this.change(input.id, { scopes, linked })) return oauthError('That app is no longer connected.', 'invalid_request', 404);
+      return json({ scopes });
     }
     if (route === 'payment') return this.decidePayment(wallet, input);
     if (route === 'keys') {
