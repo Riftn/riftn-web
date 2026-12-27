@@ -6988,6 +6988,8 @@
     "priceFree": "Gratis",
     "priceTokens": "{{amount}} tokens",
     "priceAfterFree": "{{free}} gratis per dag, daarna {{tokens}}",
+    "motionOff": "Animaties stoppen",
+    "motionOn": "Animaties afspelen",
     "walkMouse": "Loop met WASD of de pijltjestoetsen, sleep om rond te kijken. Ga een deur door om te spelen.",
     "startWalking": "Begin met lopen",
     "walkStreet": "Loop door de straat",

@@ -6827,6 +6827,8 @@
     "priceFree": "مجاني",
     "priceTokens": "{{amount}} توكن",
     "priceAfterFree": "{{free}} مجانًا يوميًا، ثم {{tokens}}",
+    "motionOff": "إيقاف الحركات",
+    "motionOn": "تشغيل الحركات",
     "walkMouse": "امشِ بمفاتيح WASD أو الأسهم، واسحب لتنظر حولك. ادخل من أحد الأبواب لتلعب.",
     "startWalking": "ابدأ المشي",
     "walkStreet": "تمشَّ في الشارع",

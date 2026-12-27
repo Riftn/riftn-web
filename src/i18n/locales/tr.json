@@ -6799,6 +6799,8 @@
     "priceFree": "Ücretsiz",
     "priceTokens": "{{amount}} token",
     "priceAfterFree": "Günde {{free}} ücretsiz, sonra {{tokens}}",
+    "motionOff": "Animasyonları durdur",
+    "motionOn": "Animasyonları oynat",
     "walkMouse": "WASD veya ok tuşlarıyla yürü, etrafa bakmak için sürükle. Oynamak için bir kapıdan gir.",
     "startWalking": "Yürümeye başla",
     "walkStreet": "Sokakta yürü",
