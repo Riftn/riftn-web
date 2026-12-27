@@ -59,6 +59,7 @@ import { SubscriptionTokensRow } from '@/components/app/wallet/SubscriptionToken
 import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
 import { CHAIN_OPTIONS, TOKEN_ICONS } from '@/components/app/wallet/coin-icons';
 import { isSmartWalletSession } from '@/lib/connection-source';
+import { StorageBillRow } from '@/components/app/wallet/StorageBillRow';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { BankTopupReturn } from '@/components/app/wallet/BankTopup';
 import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
@@ -461,6 +462,7 @@ export default function FullWalletPage() {
           <PageRowsLoading rows={5} className="px-3 py-2" />
         ) : (
           <>
+            {showAppTokens && <StorageBillRow />}
             {showAppTokens && <AppTokensRow onSend={() => setAppSendOpen(true)} />}
             {withBalance.map(grouped => (
               <GroupedTokenRow key={grouped.symbol} grouped={grouped} onClick={() => handleGroupedTokenClick(grouped)} price={prices[grouped.symbol]} />

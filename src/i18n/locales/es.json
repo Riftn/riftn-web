@@ -5876,6 +5876,13 @@
     "anonymousLikes_other": "{{count}} me gusta de titulares de insignias anónimos"
   },
   "mintStorage": {
+    "ends": "El almacenamiento termina el {{date}}",
+    "paused": "No puedes publicar hasta que renueves tu almacenamiento",
+    "renew": "Renovar por {{amount}} tokens",
+    "renewed": "Almacenamiento renovado por 1 año",
+    "getPremium": "Hazte Premium para renovar",
+    "short": "Necesitas {{amount}} tokens para renovar.",
+    "failed": "No se pudo renovar. Inténtalo de nuevo.",
     "terms": "Después de 1 año, necesitas Premium y una cuota anual de almacenamiento para seguir publicando.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens por 1 año",

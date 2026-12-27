@@ -503,6 +503,22 @@ export async function getMintStorage(postType: string): Promise<MintStorageQuote
   }
 }
 
+export interface StorageBill {
+  /** Whole tokens due for another year, 0 when nothing is. */
+  tokens: number;
+  posts: number;
+  dueAt: string | null;
+  /** New posts are paused until this is paid. */
+  paused: boolean;
+  premium: boolean;
+  enough: boolean;
+}
+
+export const getStorageBill = (): Promise<StorageBill> => apiCall('/api/mint_storage/bill', { requiresAuth: true });
+
+export const payStorageBill = (tokens: number): Promise<StorageBill> =>
+  apiCall('/api/mint_storage/pay', { method: 'POST', body: { tokens }, requiresAuth: true });
+
 export interface NewPostResolution {
   tokenId: number;
   newPostId: number;
