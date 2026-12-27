@@ -49,6 +49,8 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
 import { THEME_SWATCHES } from '@/components/app/settings/ThemePreviewCard';
 import { INTEREST_TOPICS, FEED_INTERESTS_PREF, setFeedInterests, topicCover } from '@/lib/feed-interests';
+import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthFromDraft, birthToIso, EMPTY_BIRTH, type BirthDraft } from '@/lib/birth-date';
+import { BirthDateFields } from '@/components/app/BirthDateFields';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -74,15 +76,8 @@ type WelcomeStep = 'about' | 'name' | 'username' | 'photo' | 'interests' | 'peop
 const STEPS: WelcomeStep[] = ['about', 'name', 'username', 'photo', 'interests', 'people', 'done'];
 /** Store rules: nobody under 13 holds an account. Under 18 starts with mature content off. */
 const MIN_AGE = 13;
-const ADULT_AGE = 18;
 const THEME_CHOICES = Object.keys(THEME_SWATCHES).filter(isSetupTheme);
 
-/** Whole years between a birth date and today. */
-export function ageOn(birth: { y: number; m: number; d: number }, today = new Date()): number {
-  let age = today.getFullYear() - birth.y;
-  if (today.getMonth() + 1 < birth.m || (today.getMonth() + 1 === birth.m && today.getDate() < birth.d)) age -= 1;
-  return age;
-}
 const MIN_INTERESTS = 3;
 
 /** Cap the people step: enough to fill a phone screen, few enough to scan. */
@@ -109,10 +104,9 @@ export function LoginProfileStep() {
   }, []);
   const { themeChoice, setTheme } = useAppTheme();
 
-  const [birth, setBirth] = useState<{ y: string; m: string; d: string }>({ y: '', m: '', d: '' });
-  const birthDate = birth.y && birth.m && birth.d ? { y: Number(birth.y), m: Number(birth.m), d: Number(birth.d) } : null;
-  const birthValid = !!birthDate && new Date(birthDate.y, birthDate.m - 1, birthDate.d).getDate() === birthDate.d;
-  const age = birthValid && birthDate ? ageOn(birthDate) : null;
+  const [birth, setBirth] = useState<BirthDraft>(EMPTY_BIRTH);
+  const birthDate = birthFromDraft(birth);
+  const age = birthDate ? ageOn(birthDate) : null;
   // Set once the profile is written (after the photo step). From then on there
   // is an account behind the flow, so Log out goes away and Back stops at the
   // interests step: the name and @ are saved and edited in Settings.
@@ -317,8 +311,7 @@ export function LoginProfileStep() {
       // Kept private to the account (wallet-scoped preferences), never on the
       // public profile. Read for age-based defaults.
       if (birthDate) {
-        const iso = `${birthDate.y}-${String(birthDate.m).padStart(2, '0')}-${String(birthDate.d).padStart(2, '0')}`;
-        try { await prefs?.flushPref('birthDate', iso); } catch { /* retried with the next preference write */ }
+        try { await prefs?.flushPref(BIRTH_DATE_PREF, birthToIso(birthDate)); } catch { /* retried with the next preference write */ }
       }
 
       // Write the language choice to the account for good, now that there is an
@@ -405,7 +398,7 @@ export function LoginProfileStep() {
   const next = async () => {
     setError(null);
     if (step === 'about') {
-      if (!birthValid || age === null || age < 0) {
+      if (age === null) {
         setError(_copy('welcome.about.invalid', { defaultValue: 'Enter your full date of birth.' }));
         return;
       }
@@ -467,7 +460,7 @@ export function LoginProfileStep() {
   const { pending: isLoggingOut, run: runLogout } = usePendingAction(handleLogout);
 
   const canContinue =
-    step === 'about' ? birthValid
+    step === 'about' ? !!birthDate
     : step === 'username' ? usernameAvailable === true && !isCheckingUsername && !!trimmedUsername
     : step === 'interests' ? interests.length >= MIN_INTERESTS
     : !isSubmitting;
@@ -505,30 +498,13 @@ export function LoginProfileStep() {
     ? _copy('welcome.pickMore', { defaultValue: 'Pick {{count}} more', count: MIN_INTERESTS - interests.length })
     : t('loginModal.continue');
 
-  const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(i18n.language || undefined, { month: 'long' }));
-  const thisYear = new Date().getFullYear();
-  const selectClass = 'h-14 w-full appearance-none rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-[17px] font-semibold text-white outline-none';
-
   const body = (
     <>
       {step === 'about' && (
         <div className="space-y-6">
           <div>
             <p className="mb-2 text-[13px] font-medium text-white/60">{_copy('welcome.about.birthday', { defaultValue: 'Date of birth' })}</p>
-            <div className="grid grid-cols-[1.4fr_0.8fr_1fr] gap-2">
-              <select id="welcome-birth-month" aria-label={_copy('welcome.about.month', { defaultValue: 'Month' })} value={birth.m} onChange={(e) => setBirth((b) => ({ ...b, m: e.target.value }))} className={selectClass}>
-                <option value="" disabled>{_copy('welcome.about.month', { defaultValue: 'Month' })}</option>
-                {months.map((label, i) => <option key={label} value={String(i + 1)}>{label}</option>)}
-              </select>
-              <select id="welcome-birth-day" aria-label={_copy('welcome.about.day', { defaultValue: 'Day' })} value={birth.d} onChange={(e) => setBirth((b) => ({ ...b, d: e.target.value }))} className={selectClass}>
-                <option value="" disabled>{_copy('welcome.about.day', { defaultValue: 'Day' })}</option>
-                {Array.from({ length: 31 }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
-              </select>
-              <select id="welcome-birth-year" aria-label={_copy('welcome.about.year', { defaultValue: 'Year' })} value={birth.y} onChange={(e) => setBirth((b) => ({ ...b, y: e.target.value }))} className={selectClass}>
-                <option value="" disabled>{_copy('welcome.about.year', { defaultValue: 'Year' })}</option>
-                {Array.from({ length: 110 }, (_, i) => thisYear - i).map((y) => <option key={y} value={String(y)}>{y}</option>)}
-              </select>
-            </div>
+            <BirthDateFields idPrefix="welcome-birth" value={birth} onChange={setBirth} />
           </div>
           <div>
             <p className="mb-2 text-[13px] font-medium text-white/60">{_copy('welcome.about.theme', { defaultValue: 'Your look' })}</p>

@@ -145,6 +145,8 @@ export interface UpdateProfileData {
    * blob and silently drops the rest.
    */
   showMatureContent?: boolean;
+  /** YYYY-MM-DD, sent when turning mature content on. Checked by the server, not kept. */
+  birthDate?: string;
   defaultProfileView?: DeHubUser['defaultProfileView'];
   profileViewOthers?: DeHubUser['profileViewOthers'];
   layoutViewer?: string;
@@ -208,6 +210,7 @@ export async function updateProfile(data: UpdateProfileData): Promise<{ result: 
   if (data.isPrivate !== undefined) formData.append("isPrivate", String(data.isPrivate));
   if (data.hideBadgeAndBalance !== undefined) formData.append("hideBadgeAndBalance", String(data.hideBadgeAndBalance));
   if (data.showMatureContent !== undefined) formData.append("showMatureContent", String(data.showMatureContent));
+  if (data.birthDate !== undefined) formData.append("birthDate", data.birthDate);
   if (data.defaultProfileView !== undefined) formData.append("defaultProfileView", data.defaultProfileView);
   if (data.profileViewOthers !== undefined) formData.append("profileViewOthers", data.profileViewOthers);
   if (data.layoutViewer !== undefined) formData.append("layoutViewer", data.layoutViewer);
