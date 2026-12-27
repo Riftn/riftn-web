@@ -742,7 +742,7 @@ export function usePostForm(
     return true;
   }, [postFile, liveMode, articleMode, isQuoting, t]);
 
-  const processVideoFile = useCallback(async (file: File, replace = false) => {
+  const processVideoFile = useCallback(async (file: File, replace = false, append = hasVideo) => {
     if (refusedForFile()) return;
     // Can't add video if there are already images
     if (hasImage && !replace) {
@@ -751,7 +751,7 @@ export function usePostForm(
     }
 
     // A second, third or fourth video rides along as a carousel slide.
-    if (hasVideo && !replace) {
+    if (append && !replace) {
       if (liveMode || isQuoting || extraVideosRef.current.length >= MAX_VIDEO_SET_EXTRAS) {
         toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: MAX_VIDEO_SET_EXTRAS + 1 }));
         return;
@@ -881,12 +881,24 @@ export function usePostForm(
     void processVideoFile(first.file);
   }, [hasVideo, extraVideos, processVideoFile]);
 
+  const processVideoFiles = useCallback(async (files: File[]) => {
+    const limit = liveMode || isQuoting ? 1 : MAX_VIDEO_SET_EXTRAS + 1;
+    const room = limit - (hasVideo ? 1 : 0) - extraVideosRef.current.length;
+    if (files.length > room) {
+      toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: limit }));
+      return;
+    }
+    const oversized = files.find(file => file.size > mediaUploadLimit);
+    if (oversized) return processVideoFile(oversized);
+    // The primary state won't re-render between files in a single selection.
+    await Promise.all(files.map((file, i) => processVideoFile(file, false, hasVideo || i > 0)));
+  }, [hasVideo, liveMode, isQuoting, mediaUploadLimit, processVideoFile]);
+
   const handleVideoSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    await processVideoFile(files[0]);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-  }, [processVideoFile]);
+    if (files.length) await processVideoFiles(files);
+  }, [processVideoFiles]);
 
   const removeMedia = useCallback((index: number) => {
     setMedia(prev => {
@@ -956,7 +968,7 @@ export function usePostForm(
     
     // Process based on what was dropped
     if (videoFiles.length > 0) {
-      processVideoFile(videoFiles[0]);
+      void processVideoFiles(videoFiles);
     } else if (imageFiles.length > 0) {
       processImageFiles(imageFiles);
     }
@@ -968,7 +980,7 @@ export function usePostForm(
     } else if (audioFiles.length > 0 && !hasVideo && !videoFiles.length) {
       processAudioFile(audioFiles[0]);
     }
-  }, [processVideoFile, processImageFiles, processAudioFile, hasImage, hasVideo]);
+  }, [processVideoFiles, processImageFiles, processAudioFile, hasImage, hasVideo]);
 
   const addAudioToMedia = useCallback((index: number, audio: AudioFile) => {
     setMedia(prev => prev.map((m, i) => 
@@ -2001,6 +2013,14 @@ export function usePostForm(
       if (baseCategories.length === 0) baseCategories.push('General');
       const hashtagCategories = Array.from(extractedTags).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       const mergedCategories = normalizeCategoryList([...baseCategories, ...hashtagCategories]);
+
+      // Music can be selected after the initial preview was generated.
+      if (hasVideo && thumbnailSource?.isAutoThumbnail &&
+          (thumbnailSource.isMusicVideo || mergedCategories.some(tag => tag.toLowerCase() === 'music'))) {
+        const first = await readClip(thumbnailSource.preview, true).catch(() => null);
+        if (first?.thumbnailBlob) thumbnail = first.thumbnailBlob;
+        if (first?.thumbnail) URL.revokeObjectURL(first.thumbnail);
+      }
 
       /**
        * Can this account actually pay for the mint?
