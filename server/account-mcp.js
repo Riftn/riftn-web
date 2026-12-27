@@ -377,7 +377,7 @@ inArea('agents');
 tool('riftn_agent_welcomes', 'See my agents\' new member welcomes', 'List the agents the connected person owns, whether each follows and/or messages new members, its welcome text, daily number and what it did today.', {}, SCOPE.read, async (_, ctx) => success(await api(ctx, '/agent-welcome')), { read: true, old: true });
 tool('riftn_set_agent_welcome', 'Make my agent welcome new members', 'Switch one of the connected person\'s agents to follow and/or message people who just joined Riftn, or switch it off. The message is the person\'s own text ({name} becomes the new member\'s @username, no links). per_day is 1-10 (default 3); the agent never welcomes the same person twice and skips anyone who blocked or muted them, turned off new messages or hid from New members.', {
   agent: text(60), follow: z.boolean().optional(), message: z.boolean().optional(), text: z.string().max(500).optional(), per_day: z.number().int().min(1).max(10).optional(),
-}, SCOPE.social, async (a, ctx) => success(await api(ctx, `/agent-welcome/${enc(a.agent)}`, 'POST', { follow: a.follow, message: a.message, text: a.text, perDay: a.per_day })), { destructive: true, open: true, idempotent: true });
+}, SCOPE.social, async (a, ctx) => success(await api(ctx, `/agent-welcome/${enc(a.agent)}`, 'POST', { follow: a.follow, message: a.message, text: a.text, perDay: a.per_day })), { destructive: true, open: true, idempotent: true, chatgpt: false });
 tool('riftn_agent_welcome_log', 'Read my agent\'s welcome log', 'Who one of the connected person\'s agents followed or messaged as a welcome, and who it skipped and why.', { agent: text(60) }, SCOPE.read, async (a, ctx) => success(await api(ctx, `/agent-welcome/${enc(a.agent)}/log`)), { read: true, old: true });
 inArea('posts');
 tool('riftn_set_reaction', 'Set or remove my post reaction', 'Set one reaction on a post, or remove it with reaction=null. Checks the current reaction so an existing reaction is not accidentally toggled off. Reuse request_id on retries.', {
@@ -436,7 +436,7 @@ tool('riftn_save_bookmark', 'Save posts, or take one out', 'Save one post (or up
   }
   if (a.action === 'remove') { if (!a.token_id) throw stop('Take posts out one at a time, with token_id.'); return success(await dropBookmark(ctx, a.folder_id, a.token_id)); }
   return success(await api(ctx, `/bookmark-folders/${enc(a.folder_id)}/items${a.token_ids ? '/bulk' : ''}`, 'POST', a.token_ids ? { tokenIds: [...new Set(a.token_ids.map(Number))] } : { tokenId: Number(a.token_id) }));
-}, { destructive: true });
+}, { destructive: true, open: true });
 tool('riftn_add_bookmarks', 'Save several posts to a bookmark folder', 'Add several posts at once to a folder owned by the connected person. Existing folder items stay in place.', {
   folder_id: recordId, token_ids: z.array(id).min(1).max(100),
 }, SCOPE.social, async (a, ctx) => success(await api(ctx, `/bookmark-folders/${a.folder_id}/items/bulk`, 'POST', {
