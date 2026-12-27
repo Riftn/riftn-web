@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import '@/styles/chat-tabs.css';
 
 export interface GlowTab<T extends string = string> {
@@ -25,7 +26,7 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, className, l
   before?: ReactNode;
 }) {
   return (
-    <div
+    <FadeRow
       role="tablist"
       aria-label={label}
       data-chat-tabs
@@ -48,6 +49,6 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, className, l
           {tab.label}
         </button>
       ))}
-    </div>
+    </FadeRow>
   );
 }

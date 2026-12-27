@@ -26,6 +26,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { AppState } from '@/components/app/AppState';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import '@/styles/chat-hold.css';
 
 import { formatCount } from '@/lib/format-count';
@@ -173,7 +174,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
   return (
     <div className={cn('flex min-h-0 flex-col', className)} data-chat-reactors-list>
       {canView && filters.length > 1 && (
-        <div data-chat-reactors-filters className={cn('shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]', compact ? 'px-2 pb-2' : 'px-4 pb-3')}>
+        <FadeRow data-chat-reactors-filters className={cn('shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]', compact ? 'px-2 pb-2' : 'px-4 pb-3')}>
           <button type="button" onClick={() => setEmoji(null)} aria-pressed={emoji === null} data-chat-reactors-chip={emoji === null ? 'on' : ''}
             className={cn('shrink-0 inline-flex items-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2.5' : 'h-8 px-3')}>
             {t('filters.all')}
@@ -186,7 +187,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
               <span className="tabular-nums opacity-60">{n}</span>
             </button>
           ))}
-        </div>
+        </FadeRow>
       )}
 
       <div className={cn('flex-1 min-h-0 overflow-y-auto overscroll-contain', compact ? 'px-1 pb-1' : 'px-4 pb-6')}>

@@ -12,6 +12,7 @@ import type { MarketActivityEvent } from '@/hooks/use-market-activity';
 import { PersonName } from '@/components/app/person/PersonName';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { deviceWidth } from '@/lib/media-url';
+import { FadeRow } from '@/components/ui/fade-row';
 
 function ago(iso: string, t: TFunction): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -63,13 +64,13 @@ export function LiveTape({ compact, active = true }: { compact?: boolean; active
         <span className="nft-pro-live-dot" aria-hidden />
         <h2 className="text-[13px] font-extrabold">{t('nftPro.liveTitle', { defaultValue: 'Live on Riftn' })}</h2>
       </div>
-      <div className="flex gap-1.5 overflow-x-auto px-3 pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <FadeRow className="flex gap-1.5 overflow-x-auto px-3 pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {kinds.map(([id, name]) => (
           <button key={id} type="button" data-kit-chip data-size="sm" data-active={kind === id ? 'true' : undefined} onClick={() => setKind(id)}>
             {name}
           </button>
         ))}
-      </div>
+      </FadeRow>
       <ol className={compact ? 'nft-pro-tape min-h-0 flex-1 overflow-y-auto' : 'nft-pro-tape'}>
         {rows.map(({ e, k }) => (
           <li key={e.id}>

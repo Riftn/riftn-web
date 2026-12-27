@@ -8,6 +8,7 @@ import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '@/lib/creator/motionLibrary';
+import { FadeRow } from '@/components/ui/fade-row';
 
 function ClipPlayer({ clip }: { clip: MotionClip }) {
   const { t } = useTranslation();
@@ -108,7 +109,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
         {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}{library ? <button type="button" onClick={() => setPreview(null)} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button> : null}</> : null}
         {library ? <div hidden={!!preview} className={preview ? undefined : 'contents'}>
           <input type="search" data-search-surface value={query} onChange={event => { setQuery(event.target.value); setLimit(24); }} placeholder={t('motionLibrary.search')} aria-label={t('motionLibrary.search')} className="min-h-12 rounded-xl px-4 text-white placeholder:text-white/55" />
-          <div className="flex gap-2 overflow-x-auto pb-2">{shelves.map(item => <button key={item} type="button" aria-pressed={item === shelf} onClick={() => { setShelf(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === shelf ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
+          <FadeRow className="flex gap-2 overflow-x-auto pb-2">{shelves.map(item => <button key={item} type="button" aria-pressed={item === shelf} onClick={() => { setShelf(item); setLimit(24); }} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === shelf ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</FadeRow>
           <p role="status" className="sr-only">{t('motionLibrary.results', { count: results.length })}</p>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">{results.slice(0, limit).map(card)}</div>
           {catalogFailed ? <LoadFailed onRetry={() => setAttempt(value => value + 1)} />
@@ -124,11 +125,11 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   const countLink = <button type="button" onClick={() => setLibrary(true)} className="min-h-11 text-[13px] font-semibold text-white/70 [@media(hover:hover)]:hover:text-white">
     {clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : ''}
   </button>;
-  const chips = <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]">
+  const chips = <FadeRow className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]">
     {extra}
     {categories.slice(0, 10).map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)}
       className={`h-8 shrink-0 rounded-lg px-3 text-[13px] font-semibold ${item === category ? 'bg-white text-black' : 'border border-white/10 bg-white/[0.06] text-white'}`}>{t(`motionLibrary.category${item}`)}</button>)}
-  </div>;
+  </FadeRow>;
   const tile = (clip: MotionClip, index: number) => <button key={clip.id} type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })}
     data-on-media data-keep-dark className={`group relative mb-2 block w-full break-inside-avoid overflow-hidden rounded-[10px] bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index > 7 ? 'max-sm:hidden' : ''} ${index % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`}>
     <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]" />
@@ -202,7 +203,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
           onClick={() => { const node = rail.current; if (node) node.scrollBy({ left: direction * (getComputedStyle(node).direction === 'rtl' ? -1 : 1) * node.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20">
           {direction < 0 ? <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" />}</button>)}</div>
       </div>
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</div>
+      <FadeRow className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 rounded-[10px] border border-white/20 px-4 text-sm ${item === category ? 'bg-white text-black' : ''}`}>{t(`motionLibrary.category${item}`)}</button>)}</FadeRow>
       {featured[0] && <div className="mb-6"><ClipPlayer key={featured[0].id} clip={featured[0]} /><div className="mt-3 max-w-md">{actions(featured[0])}</div></div>}
       <div ref={rail} role="region" aria-roledescription="carousel" aria-label={t('motionLibrary.title')} tabIndex={0} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-4">
         {featured.map(clip => <div key={clip.id} className="w-[76%] max-w-[310px] shrink-0 snap-start sm:w-[31%]">{card(clip)}</div>)}

@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { booksApi, BOOK_COVER_URL, type Book, type BooksHome, type FeedChapter, type ShelfItem } from '@/lib/api/dehub/books';
 import {
   BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
@@ -175,7 +176,7 @@ export default function BooksPage() {
         <p className="min-w-0 truncate text-[13px] font-semibold text-zinc-400">{title}</p>
         {more ? <button type="button" onClick={more} className="shrink-0 text-[13px] font-semibold text-white">{tx('seeAll')}</button> : null}
       </div>
-      <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
+      <FadeRow className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (
           <button
             key={b.id}
@@ -189,7 +190,7 @@ export default function BooksPage() {
             <p className="truncate text-[11px] text-zinc-400">{priceText(tx, b)}</p>
           </button>
         ))}
-      </div>
+      </FadeRow>
     </section>
   ) : null;
 

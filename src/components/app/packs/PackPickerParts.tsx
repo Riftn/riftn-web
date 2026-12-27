@@ -13,6 +13,7 @@ import { Bookmark } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePickerPacks, type CreatorPack, type PackItem, type PackKind } from '@/lib/creator-packs/api';
 
@@ -45,7 +46,7 @@ export function PackStrip({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-1 overflow-x-auto px-2 py-1.5 border-b border-white/10 [scrollbar-width:none]">
+    <FadeRow className="flex items-center gap-1 overflow-x-auto px-2 py-1.5 border-b border-white/10 [scrollbar-width:none]">
       {saved && (
         <button
           type="button"
@@ -98,7 +99,7 @@ export function PackStrip({
       >
         <Plus className="w-4 h-4" />
       </Link>
-    </div>
+    </FadeRow>
   );
 }
 

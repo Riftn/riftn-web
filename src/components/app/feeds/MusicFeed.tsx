@@ -35,6 +35,7 @@ import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 // Direct, not through the radio barrel: that barrel also re-exports the
 // fullscreen visualizer, so importing one component through it pulled the whole
@@ -673,7 +674,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
                   onPointerCancel={handleMusicSubDragEnd}
                 />
               )}
-              <div className="relative z-20 flex gap-1.5 overflow-x-auto scrollbar-hide pl-1 py-1" onScroll={onMusicSubTabScroll}>
+              <FadeRow className="relative z-20 flex gap-1.5 overflow-x-auto scrollbar-hide pl-1 py-1" onScroll={onMusicSubTabScroll}>
                 {MUSIC_SUB_TABS.map((tab) => {
                   const isActive = activeSubTab === tab.value;
                   return (
@@ -700,7 +701,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
                     </button>
                   );
                 })}
-              </div>
+              </FadeRow>
             </div>
             <div className="hidden md:block pt-3 px-1"><FeedViewFilterRow tab="music" /></div>
           </motion.div>

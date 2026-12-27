@@ -24,6 +24,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import {
   clearFinishedUploads, dismissUpload, driveApi, formatBytes, onUploadSaved, queueUploads, retryUpload, subscribeUploads,
   type DriveCopy, type DriveFile, type DriveFileInfo, type DriveFolder, type DriveListing, type DriveSummary, type SharedWithMe, type UploadJob,
@@ -637,7 +638,7 @@ export default function MyFilesPage() {
   );
 
   const chips = (
-    <div data-files-filters className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+    <FadeRow data-files-filters className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
       {filters.map((f) => (
         <button
           key={f.id}
@@ -653,7 +654,7 @@ export default function MyFilesPage() {
           {f.icon}{f.label}
         </button>
       ))}
-    </div>
+    </FadeRow>
   );
 
   if (phone) {

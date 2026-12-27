@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CHAIN_DOT } from '@/lib/market/chain-dot';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 
 /** One filter chip on the Market page: white when picked, a quiet key when not. */
 export function MarketChip({ on, dot, count: total, onClick, label, children }: {
@@ -38,9 +39,9 @@ export function MarketChip({ on, dot, count: total, onClick, label, children }: 
 /** Chips on one line that scrolls sideways when it runs out of room. */
 export function ChipRow({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div role="group" aria-label={label} className="scrollbar-hide flex min-w-0 gap-2 overflow-x-auto">
+    <FadeRow role="group" aria-label={label} className="scrollbar-hide flex min-w-0 gap-2 overflow-x-auto">
       {children}
-    </div>
+    </FadeRow>
   );
 }
 

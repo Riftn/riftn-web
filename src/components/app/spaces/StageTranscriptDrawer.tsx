@@ -54,6 +54,7 @@ import Share2 from "@/components/ui/cut-icons/feedshare";
 import { supabase } from '@/integrations/supabase/client';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { toast } from 'sonner';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatTimestamp, formatTxt, formatSrt, downloadFile } from '@/lib/transcript-format';
@@ -711,7 +712,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                     </p>
                   )}
                   {chapters.length > 0 && (
-                    <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+                    <FadeRow className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
                       {chapters.map((c, i) => (
                         <button
                           key={i}
@@ -722,7 +723,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                           {c.title}
                         </button>
                       ))}
-                    </div>
+                    </FadeRow>
                   )}
                 </div>
               )}

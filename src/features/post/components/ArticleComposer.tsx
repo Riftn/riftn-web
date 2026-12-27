@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import Images from '@/components/ui/cut-icons/images';
 import { PageSlot, useComposerPage } from '../page/slots';
 import { MainButton, Section } from '../page/PageParts';
+import { FadeRow } from '@/components/ui/fade-row';
 
 interface ArticleComposerProps {
   quotedContent?: React.ReactNode;
@@ -438,11 +439,11 @@ export function ArticleComposer(props: ArticleComposerProps) {
               aria-label={t('articles.titleLabel', 'Article title')}
               className="article-input article-title mt-5 overflow-hidden text-3xl"
             />
-            <div className="sticky top-0 z-10 -mx-4 mt-2 flex items-center gap-0.5 overflow-x-auto bg-transparent px-3 py-1" role="toolbar" aria-label={t('articles.formatting', 'Formatting')}>
+            <FadeRow className="sticky top-0 z-10 -mx-4 mt-2 flex items-center gap-0.5 overflow-x-auto bg-transparent px-3 py-1" role="toolbar" aria-label={t('articles.formatting', 'Formatting')}>
               <div className="article-pill flex items-center gap-0.5 px-1.5 py-1">
                 {formatTools}
               </div>
-            </div>
+            </FadeRow>
             <textarea
               ref={bodyRef}
               id="article-body"

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { formatCount } from '@/lib/format-count';
 import {
   PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
@@ -58,7 +59,7 @@ export function MarketPulse() {
 
   return (
     <section className="space-y-2.5" data-market-pulse>
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+      <FadeRow className="flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
         {PULSE_PERIODS.map((p) => (
           <button
             key={p}
@@ -74,7 +75,7 @@ export function MarketPulse() {
             {t(`fractions.pulse.period_${p}`)}
           </button>
         ))}
-      </div>
+      </FadeRow>
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 sm:grid-cols-3">
         {stats.map((s) => (

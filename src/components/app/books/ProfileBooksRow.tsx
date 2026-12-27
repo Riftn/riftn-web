@@ -9,6 +9,7 @@ import { useLateArrival } from '@/hooks/use-late-arrival';
 import { formatCount } from '@/lib/format-count';
 import { booksApi, type Book } from '@/lib/api/dehub/books';
 import { BookCover, useBooksCopy } from '@/components/app/books/BookParts';
+import { FadeRow } from '@/components/ui/fade-row';
 
 export default function ProfileBooksRow({ address }: { address: string }) {
   const tx = useBooksCopy();
@@ -32,7 +33,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
   return (
     <section ref={rowRef} data-profile-books className="px-3 pb-2 pt-3">
       <p className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('profileBooks')}</p>
-      <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
+      <FadeRow className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (
           <button key={b.id} type="button" data-item-menu={`/app/book/${b.slug}`} onClick={() => navigate(`/app/book/${b.slug}`)} className="flex w-[clamp(168px,55%,224px)] shrink-0 items-center gap-2 break-words text-start">
             <BookCover book={b} width={44} rounded={5} />
@@ -42,7 +43,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
             </span>
           </button>
         ))}
-      </div>
+      </FadeRow>
     </section>
   );
 }

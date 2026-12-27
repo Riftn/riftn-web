@@ -21,6 +21,7 @@ import {
   type Lot, type ProPeriod,
 } from '@/lib/market/proMarket';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { FadeRow } from '@/components/ui/fade-row';
 
 type Status = 'buy' | 'all';
 type Sort = 'price_asc' | 'price_desc' | 'rarity';
@@ -298,14 +299,14 @@ function Filters({
   ];
   if (compact) {
     return (
-      <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <FadeRow className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {statuses.map(([id, label]) => (
           <button key={id} type="button" data-kit-chip data-size="sm" data-active={status === id ? 'true' : undefined} onClick={() => setStatus(id)}>{label}</button>
         ))}
         {sorts.map(([id, label]) => (
           <button key={id} type="button" data-kit-chip data-size="sm" data-active={sort === id ? 'true' : undefined} onClick={() => setSort(id)}>{label}</button>
         ))}
-      </div>
+      </FadeRow>
     );
   }
   return (

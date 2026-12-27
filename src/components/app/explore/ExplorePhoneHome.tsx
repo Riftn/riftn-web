@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { topicLabel } from '@/lib/topic-label';
 import { isAutoLiveTitle } from '@/lib/live-title';
 import { PageBusy } from '@/components/app/page-kit/PageKit';
@@ -73,7 +74,7 @@ export function ExploreCategoryWords({
   const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...shown.map((c) => ({ id: c.id as string | null, name: topicLabel(c.name, _copy) }))];
   return (
     <div data-explore-category-words data-fade-edges className="border-b border-zinc-800/60">
-      <div className="flex gap-5 overflow-x-auto px-1 scrollbar-hide" role="tablist">
+      <FadeRow className="flex gap-5 overflow-x-auto px-1 scrollbar-hide" role="tablist">
         {items.map((c) => {
           const active = value === c.id;
           return (
@@ -107,7 +108,7 @@ export function ExploreCategoryWords({
             {_copy('common.loadMore', { defaultValue: 'Load more' })}
           </button>
         )}
-      </div>
+      </FadeRow>
     </div>
   );
 }

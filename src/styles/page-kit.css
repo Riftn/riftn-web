@@ -336,12 +336,15 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-tv-below] > * + * { margin-top: 8px; }
 /* A row of underlined tabs between a page's cards is a bar of its own, as on Stats. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-kit-body]:has([data-kit-section], [data-page-bento]) [data-glow-tabs]:not(:is([data-kit-section], [data-page-bento], [data-scene-pane], [role='dialog']) *) {
-  background: var(--theme-control-raised, color-mix(in srgb, var(--tint-accent, #fff) 14%, rgb(12 12 16 / 0.62)));
-  backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
+  background: var(--scene-glass);
+  backdrop-filter: var(--tint-glass-blur);
+  box-shadow: var(--glass-edge-flat);
   border-bottom: 0;
   border-radius: 12px;
   padding-inline: 12px;
+  margin-inline: 0;
 }
+html:is([data-theme='war'], [data-theme='hacker']) [data-kit-body]:has([data-kit-section], [data-page-bento]) [data-glow-tabs]:not(:is([data-kit-section], [data-page-bento], [data-scene-pane], [role='dialog']) *) { border-radius: 2px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-stats-sections] { margin-bottom: 8px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-body > .show-line { border-bottom: 0; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-chat-list-row]:first-child:not([data-msg-phone-b] *) { border-top: 0; margin: 8px 12px; width: calc(100% - 24px); }

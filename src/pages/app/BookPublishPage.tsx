@@ -18,6 +18,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type ImportResult, type SplitChapter } from '@/lib/api/dehub/books';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from '@/lib/book-genres';
@@ -445,13 +446,13 @@ export default function BookPublishPage() {
             </button>
           )}
         </div>
-        {!draft.coverUrl && <div className="mt-1 flex gap-2 overflow-x-auto pb-1">
+        {!draft.coverUrl && <FadeRow className="mt-1 flex gap-2 overflow-x-auto pb-1">
           {COVER_PALETTES.map((_, i) => (
             <button key={i} type="button" onClick={() => set('coverStyle', i)} aria-label={tx('coverStyle', { n: i + 1 })} className="shrink-0 rounded-lg p-0.5" style={{ boxShadow: draft.coverStyle === i ? '0 0 0 2px #fff' : undefined }}>
               <BookCover book={{ ...coverPreview, coverStyle: i }} width={54} rounded={6} />
             </button>
           ))}
-        </div>}
+        </FadeRow>}
         <p className="mt-4 text-[13px] font-semibold text-zinc-400">{tx('checks')}</p>
         {row(tx('aiTick'), toggle(draft.aiWritten, (v) => set('aiWritten', v), tx('aiTick')))}
         {row(tx('ageRating'), (

@@ -12,6 +12,7 @@ import {
 } from '@/lib/market/proMarket';
 import { LiveTape } from './LiveTape';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { FadeRow } from '@/components/ui/fade-row';
 
 const CHAIN_NAME: Record<string, string> = { ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', solana: 'Solana', ronin: 'Ronin', bnb: 'BNB Chain', multiple: 'Multi-chain' };
 
@@ -69,14 +70,14 @@ export function RankingsDesk({
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section data-page-bento className="nft-pro-pane min-w-0 rounded-2xl bg-zinc-900">
         <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-          <div className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <FadeRow className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {boards.map(([id, name]) => (
               <button key={id} type="button" data-kit-chip data-size="sm" data-active={board === id ? 'true' : undefined} onClick={() => setBoard(id)}>
                 {id === 'saved' ? <Star className="h-3.5 w-3.5" /> : null}
                 {name}
               </button>
             ))}
-          </div>
+          </FadeRow>
           <div className="flex gap-1.5 md:ml-auto">
             {periods.map((p) => (
               <button key={p} type="button" data-kit-chip data-size="sm" data-active={period === p ? 'true' : undefined} onClick={() => setPeriod(p)} className="!min-w-[2.75rem] justify-center">

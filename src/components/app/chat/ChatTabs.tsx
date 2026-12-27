@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Palette, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import * as Ctx from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
@@ -99,7 +100,7 @@ export function ChatTabBar(p: ChatTabBarProps) {
   return (
     <Ctx.ContextMenu>
     <Ctx.ContextMenuTrigger asChild>
-    <div
+    <FadeRow
       ref={scroller}
       role="tablist"
       data-chat-tabs
@@ -197,7 +198,7 @@ export function ChatTabBar(p: ChatTabBarProps) {
       <div aria-hidden className="h-8 min-w-6 flex-1" />
       </>)}
       {p.trailing}
-    </div>
+    </FadeRow>
     </Ctx.ContextMenuTrigger>
     <Ctx.ContextMenuContent data-chat-tabs-menu className={CHAT_MENU_CONTENT}>
       <Ctx.ContextMenuItem className={ROW} onSelect={p.onNew}>

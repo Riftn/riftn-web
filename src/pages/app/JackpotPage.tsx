@@ -30,6 +30,7 @@ import {
 import { JackpotInvite } from '@/components/app/jackpot/JackpotInvite';
 import { Confetti, Countdown, DrawReel, JackpotTree, PersonAvatar, Snowfall, useCountdown } from '@/components/app/jackpot/JackpotParts';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { FadeRow } from '@/components/ui/fade-row';
 
 const PAGE_URL = 'https://riftn.com/christmasjackpot';
 const OG_IMAGE = 'https://riftn.com/og/jackpot.jpg';
@@ -402,14 +403,14 @@ export default function JackpotPage() {
 
         {data?.recent?.length ? (
           <PageSection title={tx('recentTitle')} className="mt-3">
-            <div className="flex gap-3 overflow-x-auto pb-1" data-jackpot-recent>
+            <FadeRow className="flex gap-3 overflow-x-auto pb-1" data-jackpot-recent>
               {data.recent.map((p) => (
                 <button key={p.address} type="button" onClick={() => locate(p)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
                   <PersonAvatar person={p} size={44} ring={me === p.address ? GOLD : undefined} />
                   <span className="w-full truncate text-center text-[11px] font-semibold">{personName(p)}</span>
                 </button>
               ))}
-            </div>
+            </FadeRow>
           </PageSection>
         ) : null}
 
