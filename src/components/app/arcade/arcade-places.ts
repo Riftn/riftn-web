@@ -56,11 +56,6 @@ const LINK_GAMES = [
     titleKey: 'games.spend.title', title: 'SPEND!',
     blurbKey: 'games.spend.cardBlurb', blurb: 'Roll the die and dream up a purchase. Play by correspondence, at a live table, or against the computer.',
   },
-  {
-    href: 'https://frostline-tatry.onrender.com/', listingSlug: 'frostline', creator: { username: 'mimiking' }, art: '/arcade/frostline.jpg',
-    titleKey: 'games.frostline.title', title: 'Frostline',
-    blurbKey: 'games.frostline.cardBlurb', blurb: 'Outrun an avalanche on a snowboard, solo or with a friend. Opens in a new tab.',
-  },
 ] as const;
 
 /** The town hall square: a page of its own, at the far end of the street. */
@@ -103,7 +98,6 @@ export interface ArcadePlace {
   line: string;
   action: string;
   href: string;
-  external?: boolean;
   art: string;
   focus?: readonly [number, number];
   end?: boolean;
@@ -175,12 +169,10 @@ export function useArcadePlaces(wallet: string | null) {
             action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, price: priceOf(SQUARE.slug),
           });
         } else if ('listingSlug' in game) {
-          const external = game.href.startsWith('https://');
-          if (external && kids) continue;
           const editable = Boolean(listings.data?.editable.includes(game.listingSlug)), hidden = Boolean(listings.data?.hidden.includes(game.listingSlug));
           if (listings.data && (!hidden || editable)) made.push({
             id: game.listingSlug, title: t(game.titleKey, { defaultValue: game.title }), line: t(game.blurbKey, { defaultValue: game.blurb }),
-            action: t('arcade.play', 'Play'), href: game.href, external, art: game.art, maker, by, price: priceOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
+            action: t('arcade.play', 'Play'), href: game.href, art: game.art, maker, by, price: priceOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
           });
         } else if ('tagline' in game) {
           made.push({

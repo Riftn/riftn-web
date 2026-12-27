@@ -733,8 +733,8 @@ function indexClassAttributeSelectorsPlugin() {
  * (PSI's test machine also draws nothing for ~2.4 s on any page with a
  * blocking external stylesheet, ours or anyone's, and paints at once without.)
  *
- * Only for the looks the inlined rules were picked for: Legacy or explicit Winter
- * Drops, dark tone, default settings. On a phone every other look does the same
+ * Only for the looks the inlined rules were picked for: a new visitor, Winter
+ * Drops (the default) or System, dark tone, default settings. On a phone every other look does the same
  * with the full sheet: src/build/first-frame-looks.ts adds what its first frame
  * needs. On a wide screen anything else (a saved theme, dimmed lights, line
  * separators), and an OBS overlay everywhere, keeps the blocking stylesheet,

@@ -9,7 +9,6 @@ export interface StreetPlace {
   id: string;
   title: string;
   art: string;
-  external?: boolean;
   /** What to keep in view where the picture is cropped, 0 to 1 each way. */
   focus?: readonly [number, number];
   /** Stands across the far end of the street instead of along it. */
@@ -497,10 +496,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const walkTo = (index: number) => { if (into) return; if (own) guided(clamp(index)); else goal = clamp(index); };
   const enter = (index: number) => {
     if (into || glide || !buildings[index]) return;
-    if (!still && (own ? index !== told : Math.abs(here - index) > 0.6)) { walkTo(index); return; }
-    // Open a new tab during the user gesture and keep the street active on return.
-    if (places[index].external) { tell.enter(index); return; }
     if (still) { left = index; tell.enter(index); return; }
+    if (own ? index !== told : Math.abs(here - index) > 0.6) { walkTo(index); return; }
     if (!own) goal = index;
     into = { index, since: performance.now() };
     host.dataset.going = '';

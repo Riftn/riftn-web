@@ -1,7 +1,7 @@
 import { isReservedUsername } from './reserved-usernames';
 
-/** Check before startup can clear a signed-out override.
- * Old rollout markers also identify returning visitors. */
+/** Check before startup can write the default or clear a signed-out override.
+ * An existing Winter default might be deliberate. Leave it alone as well. */
 export function freshThemeVisit(read: (key: string) => string | null): boolean {
   try {
     return ['dehub.theme', 'dehub.defaultTheme', 'dehub.prefs.lastWallet', 'dehub.winterNotice']

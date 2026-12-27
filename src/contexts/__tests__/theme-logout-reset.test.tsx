@@ -109,7 +109,7 @@ describe('appearance reset on sign-out', () => {
         </ThemeProvider>
       </UserPreferencesProvider>,
     );
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
     expect(screen.getByTestId('dim').textContent).toBe('off');
     expect(screen.getByTestId('hue').textContent).toBe('-1');
     expect(localStorage.getItem('dehub.theme')).toBeNull();
@@ -134,41 +134,14 @@ describe('appearance reset on sign-out', () => {
   it('resets an appearance context that mounts while signed out', async () => {
     localStorage.setItem('dehub.theme', 'war');
     renderApp();
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
-    expect(localStorage.getItem('dehub.theme')).toBeNull();
-  });
-
-  it('ignores the old implicit Winter default while signed out', async () => {
-    localStorage.setItem('dehub.defaultTheme', 'winter');
-    renderApp();
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
-  });
-
-  it.each([null, {}, { theme: null }])('resets a stale pick for an account with %j', async prefs => {
-    localStorage.setItem('dehub.theme', 'winter');
-    serverPrefs = prefs;
-    signIn();
-    renderApp();
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
-    expect(localStorage.getItem('dehub.theme')).toBeNull();
-  });
-
-  it.each(['winter', 'christmas'])('restores explicit account choice %s', async theme => {
-    serverPrefs = { theme };
-    signIn();
-    renderApp();
     await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
-    expect(localStorage.getItem('dehub.theme')).toBe('winter');
+    expect(localStorage.getItem('dehub.theme')).toBeNull();
   });
 
-  it('renders Legacy with storage blocked', () => {
-    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
-    try {
-      renderApp();
-      expect(screen.getByTestId('theme').textContent).toBe('system');
-    } finally {
-      blocked.mockRestore();
-    }
+  it('keeps System for a signed-out visitor who turned Winter off', async () => {
+    localStorage.setItem('dehub.defaultTheme', 'system');
+    renderApp();
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
   });
 
   it('leaves the look alone while auth is still resolving', async () => {
@@ -182,7 +155,7 @@ describe('appearance reset on sign-out', () => {
   it('does not reset non-appearance preferences such as language', async () => {
     localStorage.setItem('user-preferred-language', 'es');
     renderApp();
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
     expect(localStorage.getItem('user-preferred-language')).toBe('es');
   });
 
