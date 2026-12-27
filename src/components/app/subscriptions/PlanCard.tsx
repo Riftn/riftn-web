@@ -121,13 +121,19 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
   const total = isUsdPriced ? numericPrice : numericPrice * DHB_PRELISTING_USD;
   const totalDhbEstimate = dhbEstimate;
   const tokenPay = useTokenCheckout(dhbEstimate, confirmOpen);
+  const [confirmedMethod, setConfirmedMethod] = useState<boolean | null>(null);
+  const [autoRenew, setAutoRenew] = useState(true);
+  const term = normaliseDuration(plan.duration) ?? 0;
+  const checkoutBlocked = tokenPay.unavailable || confirmedMethod !== tokenPay.on;
   const dollars = total.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
 
   const handleSubscribe = async () => {
+    if (checkoutBlocked) return;
     await buyPlanMutation.mutateAsync({
       plan,
       chainId,
       withTokens: tokenPay.on,
+      autoRenew: tokenPay.on && term > 0 && autoRenew,
       fundFrom: !tokenPay.on && payWith && walletAddress && chainId === BASE_CHAIN_ID ? { source: payWith, walletAddress, t } : null,
     });
   };
@@ -317,13 +323,14 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
         <AlertDialog
           open={confirmOpen}
           onOpenChange={(open) => {
+            setConfirmedMethod(open ? tokenPay.on : null);
             setConfirmOpen(open);
             onConfirmOpenChange?.(open);
           }}
         >
           <AlertDialogTrigger asChild>
             <Button
-              disabled={busy || !published || !isBuyable}
+              disabled={busy || !published || !isBuyable || tokenPay.unavailable}
               className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold disabled:opacity-40"
             >
               {busy ? (
@@ -363,6 +370,15 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
                     <span>{t('ppvTopUp.yourBalance')}</span>
                     <TokenAmount value={tokenPay.balance} className="text-white" />
                   </div>
+                )}
+                {term > 0 && (
+                  <label className="flex items-start gap-2 text-sm text-white">
+                    <input type="checkbox" className="mt-1" checked={autoRenew} disabled={busy}
+                      onChange={(event) => setAutoRenew(event.target.checked)} />
+                    <span>{t('subscriptions.renewEvery', { amount: Number(dhbEstimate).toLocaleString(undefined, { maximumFractionDigits: 3 }), days: term === 12 ? 365 : term * 30 })}
+                      <span className="block text-xs text-zinc-400">{t('subscriptions.renewHelp')}</span>
+                    </span>
+                  </label>
                 )}
                 <p className="pt-2 border-t border-white/10 text-xs leading-relaxed text-zinc-400">
                   {tokenPay.short ? t('appTokens.errorInsufficient') : t('subscriptions.creatorPaidTokensNote')}
@@ -414,7 +430,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={tokenPay.short ? buyTokens : handleSubscribe}
-                disabled={busy}
+                disabled={busy || checkoutBlocked}
                 className="bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold"
               >
                 {busy ? (
