@@ -1,5 +1,5 @@
 {
-  "version": "ce069e73b26b9ea3",
+  "version": "748c10869646e559",
   "routes": {
     "/": [
       "ar",
@@ -107,6 +107,13 @@
       "tr"
     ],
     "/arcade/gratitude": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/home-for-christmas": [
       "ar",
       "es",
       "fr",

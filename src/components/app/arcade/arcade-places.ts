@@ -65,7 +65,7 @@ const GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
 
 /** The order the buildings stand in. A game that is not named here comes after these. */
-const ORDER = ['tide-crown', 'street-slayer', 'faultline', 'claude-of-duty', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
+const ORDER = ['tide-crown', 'street-slayer', 'faultline', 'claude-of-duty', 'home-for-christmas', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
 const rank = (id: string) => id === SQUARE.slug ? Infinity : ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id);
 
 /** A picture without words on it, for the games whose card art carries their name. */
@@ -73,6 +73,7 @@ const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp',
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.7, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
+  'home-for-christmas': [0.55, 0.6],
 };
 
 /** The games whose maker can ask tokens for a start. */

@@ -67,6 +67,18 @@ const SIGNS = {
     s.lit(name, { top: '#fff4dc', foot: '#ffa64a', deep: 14 });
     return s;
   },
+  /** Snow on the letters, a lit tree, and the mother's red and white scarf along the foot. */
+  'home-for-christmas'() {
+    const s = new Sign(), low = mid(word('mountains-of-christmas', 'Christmas', 128, { track: 7 }), 70), b = box(low), high = move(mid(word('mountains-of-christmas', 'Home for', 76, { track: 6 }), 70), 0, -158);
+    const x = b.l - 92, tree = join([[[x, -246], [x + 46, -170], [x + 22, -170], [x + 64, -104], [x + 30, -104], [x + 78, -30], [x - 78, -30], [x - 30, -104], [x - 64, -104], [x - 22, -170], [x - 46, -170]]]), trunk = rect(x - 11, -32, 22, 34);
+    const scarf = rect(b.l - 6, 20, b.w + 12, 18, 8), stripes = Array.from({ length: Math.ceil(b.w / 44) }, (_, i) => [[b.l + i * 44, 14], [b.l + i * 44 + 22, 14], [b.l + i * 44 + 14, 44], [b.l + i * 44 - 8, 44]]);
+    s.metal(join(grow(low, 14), grow(high, 13), grow(tree, 9), grow(trunk, 7), grow(scarf, 7), rect(x, -6, b.l - x + 20, 26), rect(-20, -166, 180, 40)), { top: '#1b2f57', foot: '#0a1430' });
+    s.lit(tree, { top: '#5dffa0', foot: '#0f9a55', deep: 11 }).lit(trunk, { top: '#c98a4a', lamp: 0.6 }).lit(star(x, -252, 25, 11), { z: 16, deep: 12, top: '#fff6c8', foot: '#ffc23d', stir: 3 });
+    s.lamps([[x - 6, -186], [x + 14, -146], [x - 24, -122], [x + 4, -100], [x + 36, -62], [x - 14, -66], [x - 48, -46], [x + 8, -44]], { z: 21, size: 6, colour: '#ffd34a' });
+    s.lit(scarf, { top: '#ffffff', foot: '#dfe9ff', deep: 12 }).lit(meet(scarf, stripes), { z: 14, deep: 12, top: '#ff4256', foot: '#d0101f' });
+    s.lit(high, { top: '#fff3cd', foot: '#ffbe4a', deep: 13 }).lit(low, { top: '#ffffff', foot: '#8fd0ff', deep: 15 });
+    return s;
+  },
   /** Leaves, and a path that winds through the word. */
   'jungle-trail'() {
     const s = new Sign(), one = mid(word('luckiest-guy', 'JUNGLE', 112, { track: 4 }), -246), two = mid(word('luckiest-guy', 'TRAIL', 112, { track: 4 }), 284);

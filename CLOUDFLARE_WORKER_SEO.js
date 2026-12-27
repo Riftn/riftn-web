@@ -218,7 +218,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'compare', 'link',
   'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -1547,6 +1547,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/square">Town Hall Square</a>, a live 3D square where anyone can host a town hall as a giant hologram.</li>
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
+<li><a href="${APP_URL}/arcade/home-for-christmas">Home for Christmas</a>, a run through the snow as a squirrel mum with three babies on her back.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">Crownfall</a>, 3D chess beneath an eclipse, based on King's Gambit by Alex Nguyen.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
@@ -1724,6 +1725,14 @@ const MARKETING_PAGES = {
     ...arcadeGameLd('/arcade/tide-crown-2.jpg'),
     bodyHtml: `<p>Start with one city and one knight. Claim gold, iron, wheat and fish, grow your cities, build walls and ships, and settle the outer isles. Play a random map or draw your own.</p>
 <p>Capture every rival city, or lead on points after 60 rounds. New here? The game has a guided preview and a full manual. Made by @arnoud, a member of the Riftn community.</p>`,
+  },
+  'arcade/home-for-christmas': {
+    title: 'Home for Christmas, a Squirrel Run | Riftn Arcade',
+    heading: 'Home for Christmas',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum, and get your three babies to the Christmas tree. A free 3D browser game on Riftn.',
+    ...arcadeGameLd('/arcade/home-for-christmas.webp'),
+    bodyHtml: `<p>A squirrel mum has three babies on her back and one night to get them home. Run through the storm, dodge the owl, cross thin ice, outrun an avalanche and glide over the rooftops to the tree. Catch your babies when they slip.</p>
+<p>It never ends, and every night is harder. Steer with the arrow keys, press Space to jump and hold it to glide. On a phone, drag to steer and swipe up to jump. Nothing to install.</p>`,
   },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',

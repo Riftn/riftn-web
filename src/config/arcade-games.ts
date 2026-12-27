@@ -372,6 +372,26 @@ export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 
 export const ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'home-for-christmas',
+    creator: 'riftn',
+    title: 'Home for Christmas',
+    tagline: 'Get three baby squirrels home through the snow.',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
+    action: 'Play',
+    art: '/arcade/home-for-christmas.webp',
+    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    credit: { name: 'Home for Christmas', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
+    // It draws its own loading bar and shows the controls on its title screen.
+    bootTauMs: 6000,
+    hasOwnBootScreen: true,
+    buildUrl: () => '/home-for-christmas-game/index.html',
+    exitSource: 'home-for-christmas-game',
+    // The best distance: the frame has no storage of its own.
+    saves: true,
+    allow: 'fullscreen; autoplay; gamepad',
+    checkCapability: () => requireHardwareWebgl('Home for Christmas', true),
+  },
+  {
     slug: 'faultline',
     // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
     creator: COCHRANIZ3R,
