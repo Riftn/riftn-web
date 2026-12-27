@@ -1120,7 +1120,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       });
       setReplyTo.complete(replyTo, null);
       startSlowModeCountdown();
-      toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent!" }), { id: toastId });
+      toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent" }), { id: toastId });
     } catch (err: any) {
       console.error('[CommunityChat] Voice upload failed:', err);
       toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Couldn't send voice note" }), { id: toastId });

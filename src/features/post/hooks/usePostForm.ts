@@ -1184,7 +1184,7 @@ export function usePostForm(
         if (editorRef.current) {
           restoreFormattedEditor(editorRef.current, data.enhancedText);
         }
-        toast.success(mode === 'spellcheck' ? _copy("copy.7d61d28cb660", { defaultValue: "Spell checked!" }) : _copy("copy.e116b32c9c80", { defaultValue: "Style applied!" }));
+        toast.success(mode === 'spellcheck' ? _copy("copy.7d61d28cb660", { defaultValue: "Spell checked" }) : _copy("copy.e116b32c9c80", { defaultValue: "Style applied" }));
       } else if (data?.error) {
         toast.error(data.error);
       }

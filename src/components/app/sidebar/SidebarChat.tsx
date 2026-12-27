@@ -380,7 +380,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     try {
       const { url, duration } = await uploadLiveChatVoice(blob);
       await send('', 'audio', undefined, replyTo?.id, url, duration);
-      toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent!" }), { id: toastId });
+      toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent" }), { id: toastId });
     } catch (err: any) {
       console.error('[SidebarChat] Voice upload failed:', err);
       if (wasShownToUser(err)) toast.dismiss(toastId);

@@ -194,7 +194,7 @@ export function SoundboardPanel({
       return;
     }
 
-    toast.success(_copy("copy.776713aa2680", { defaultValue: "Sound uploaded!" }));
+    toast.success(_copy("copy.776713aa2680", { defaultValue: "Sound uploaded" }));
     await loadCustomSounds();
   };
 

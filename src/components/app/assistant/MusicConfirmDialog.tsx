@@ -106,7 +106,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
 
       if (data?.lyrics) {
         setLyrics(data.lyrics);
-        toast.success(_copy("copy.ae55fa4ea56b", { defaultValue: "Lyrics generated!" }));
+        toast.success(_copy("copy.ae55fa4ea56b", { defaultValue: "Lyrics generated" }));
       }
     } catch (err: any) {
       console.error('Lyrics generation error:', err);

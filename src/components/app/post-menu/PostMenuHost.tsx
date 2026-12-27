@@ -208,7 +208,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     if (undo) unmarkReposted(target.id); else markReposted(target.id);
     try {
       await repostPost(tokenId);
-      toast.success(undo ? t('copy.6a629ab80468', 'Repost removed') : t('copy.5f39b8b65253', 'Reposted!'));
+      toast.success(undo ? t('copy.6a629ab80468', 'Repost removed') : t('copy.5f39b8b65253', 'Reposted'));
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch {

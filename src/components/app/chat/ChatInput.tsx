@@ -862,7 +862,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
 
       if (data?.enhancedText) {
         setMessage(data.enhancedText);
-        toast.success(_copy("copy.361c5b420ff8", { defaultValue: "Text enhanced!" }));
+        toast.success(_copy("copy.361c5b420ff8", { defaultValue: "Text enhanced" }));
       } else if (data?.error) {
         toast.error(data.error);
       }

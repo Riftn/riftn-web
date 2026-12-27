@@ -62,7 +62,7 @@ export function useSaveAddress() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['saved-addresses'] });
-      toast.success(_copy("copy.68ffe6d28a25", { defaultValue: "Address saved!" }));
+      toast.success(_copy("copy.68ffe6d28a25", { defaultValue: "Address saved" }));
     },
     onError: (e: any) => toast.error(e.message),
   });

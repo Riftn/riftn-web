@@ -785,7 +785,7 @@ export function useSubmitFeatureRequest() {
         toast.success(_copy('features.private.posted', { defaultValue: 'Posted privately. Only you and the team can see it.' }));
         return;
       }
-      toast.success(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted!" }));
+      toast.success(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted" }));
     },
     onError: (error) => {
       console.error('Submit feature request failed:', error);
@@ -945,7 +945,7 @@ export function useEditFeatureRequest() {
     },
     onSuccess: () => {
       invalidateFeatureRows(queryClient);
-      toast.success(_copy("copy.b8af57e311aa", { defaultValue: "Feature request updated!" }));
+      toast.success(_copy("copy.b8af57e311aa", { defaultValue: "Feature request updated" }));
     },
     onError: () => {
       toast.error(_copy("copy.db455cae992e", { defaultValue: "Couldn't update feature request" }));

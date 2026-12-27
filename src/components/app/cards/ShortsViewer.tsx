@@ -2201,7 +2201,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     setShareDelta(prev => prev + (undo ? -1 : 1));
     toast.success(undo
       ? _copy("copy.6a629ab80468", { defaultValue: "Repost removed" })
-      : _copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
+      : _copy("copy.5f39b8b65253", { defaultValue: "Reposted" }));
     setShareSheetOpen(false);
     try {
       const { repostPost } = await import('@/lib/api/dehub');

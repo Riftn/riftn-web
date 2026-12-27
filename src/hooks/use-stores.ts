@@ -52,7 +52,7 @@ export function useCreateStore() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['my-stores'] });
-      toast.success(_copy("copy.b48875b564b2", { defaultValue: "Store created!" }));
+      toast.success(_copy("copy.b48875b564b2", { defaultValue: "Store created" }));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -242,7 +242,7 @@ export function useCreateListing() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['my-store-listings'] });
       qc.invalidateQueries({ queryKey: ['store-listings-browse'] });
-      toast.success(_copy("copy.c2e1e173fbc9", { defaultValue: "Listing created!" }));
+      toast.success(_copy("copy.c2e1e173fbc9", { defaultValue: "Listing created" }));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -323,7 +323,7 @@ export function useUpdateStore() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['my-stores'] });
       qc.invalidateQueries({ queryKey: ['store'] });
-      toast.success(_copy("copy.494f351679ab", { defaultValue: "Store updated!" }));
+      toast.success(_copy("copy.494f351679ab", { defaultValue: "Store updated" }));
     },
     onError: (e: any) => toast.error(e.message),
   });

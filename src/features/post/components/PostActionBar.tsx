@@ -471,7 +471,7 @@ export function PostActionBar({
                     ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." })
                     : (uploadProgress ?? 0) < 100
                       ? _copy("copy.5f51143bee08", { defaultValue: "Publishing..." })
-                      : _copy("copy.b4e19ee2ae63", { defaultValue: "Done!" })}
+                      : _copy("copy.b4e19ee2ae63", { defaultValue: "Done" })}
               </span>
               <span className="text-xs text-white/60 tabular-nums">{uploadProgress ?? 0}%</span>
             </div>

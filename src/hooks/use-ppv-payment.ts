@@ -122,7 +122,7 @@ export function usePPVPayment({
         queryClient.setQueryData(balanceKey, (old: any) => (old ? { ...old, balance: res.balance } : old));
         queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
         markTokenUnlocked(tokenId);
-        toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked!" }), { id: 'ppv-payment' });
+        toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked" }), { id: 'ppv-payment' });
         queryClient.invalidateQueries({ queryKey: ['bookmarks', 'ppv'] });
         queryClient.invalidateQueries({ queryKey: ['feed'] });
         onSuccess?.();
@@ -160,7 +160,7 @@ export function usePPVPayment({
         await sendSolanaPayment({ tokenId, kind: 'ppv', chainId: postChainId });
 
         markTokenUnlocked(tokenId);
-        toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked!" }), { id: 'ppv-payment' });
+        toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked" }), { id: 'ppv-payment' });
         queryClient.invalidateQueries({ queryKey: ['bookmarks', 'ppv'] });
         queryClient.invalidateQueries({ queryKey: ['feed'] });
         onSuccess?.();
@@ -273,7 +273,7 @@ export function usePPVPayment({
       }
 
       markTokenUnlocked(tokenId);
-      toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked!" }), { id: 'ppv-payment' });
+      toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked" }), { id: 'ppv-payment' });
       console.log('[PPV] Payment confirmed:', txHash);
 
       queryClient.invalidateQueries({ queryKey: ['bookmarks', 'ppv'] });

@@ -54,7 +54,7 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
         <p className="mb-4 mt-1 text-sm text-zinc-400">{_copy("copy.3e5561300c75", { defaultValue: "Send us a playable link. We review every game before adding it to the arcade." })}</p>
         {submitted ? (
           <div className="space-y-4 text-sm text-zinc-300">
-            <p>{_copy("copy.267b2e7d0261", { defaultValue: "Thanks! Your game is in the review queue. We’ll contact you at the email you provided if we need anything else." })}</p>
+            <p>{_copy("copy.267b2e7d0261", { defaultValue: "Thanks. Your game is in the review queue. We’ll contact you at the email you provided if we need anything else." })}</p>
             <KitButton onClick={onClose} className="w-full">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</KitButton>
           </div>
         ) : (
