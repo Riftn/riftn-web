@@ -440,6 +440,7 @@ const DocsLayoutContent = () => {
             it is the hamburger drawer and opens above the top bar. */}
         <motion.aside
           id="docs-navigation"
+          ref={node => { if (node) node.inert = imDocs && !sidebarOpen; }}
           data-docs-sidebar
           aria-hidden={(!isDesktop || imDocs) && !sidebarOpen} data-im-open={imDocs && sidebarOpen || undefined}
           variants={asideVariants}
@@ -520,7 +521,8 @@ const DocsLayoutContent = () => {
         </motion.aside>
 
         {/* Overlay for mobile */}
-        {sidebarOpen && <div data-im-scrim className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
+        {(imDocs || sidebarOpen) && <div data-im-scrim data-im-open={sidebarOpen || undefined}
+          aria-hidden="true" className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
 
         {/* Main content — soft fade-up as the docs surface arrives. */}
         <main className="flex-1 min-w-0">
