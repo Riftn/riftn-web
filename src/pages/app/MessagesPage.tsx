@@ -28,6 +28,7 @@ import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import Fullscreen from "@/components/ui/cut-icons/fullscreen";
 import MessagesIcon from '@/components/ui/cut-icons/messages';
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
+import { ImmersiveChatList } from '@/components/app/chat/ImmersiveChatList';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { PhoneChatListTop } from '@/components/app/chat/PhoneChatListTop';
 import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
@@ -2171,7 +2172,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     return (
       <div data-im-inbox data-fullscreen-chat id={standalone ? 'app-root' : undefined}>
         {chatSeo}
-        <div data-fsc-list>{listColumn}</div>
+        <ImmersiveChatList>{listColumn}</ImmersiveChatList>
         <section data-fsc-chat data-fsc-chat-open={inThread ? '' : undefined}>
           {inThread ? <div data-im-thread>{thread}</div> : (
             <div data-chat-wallpaper data-im-chat-empty>

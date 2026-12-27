@@ -95,7 +95,13 @@ describe('Immersive desktop paths', () => {
     expect(source('components/app/navigation/ImmersiveHeader.tsx')).not.toContain('to="/app/messages"');
     expect(source('components/app/AppSidebar.tsx')).toContain("const independent = !!useImmersiveDesktop();");
     expect(source('pages/app/SettingsPage.tsx')).toContain('<select data-im-categories');
-    expect(source('pages/app/MessagesPage.tsx')).toContain('<div data-fsc-list>{listColumn}</div>');
+    expect(source('pages/app/MessagesPage.tsx')).toContain('<ImmersiveChatList>{listColumn}</ImmersiveChatList>');
+    const list = source('components/app/chat/ImmersiveChatList.tsx');
+    expect(list).toContain('role="separator"');
+    expect(list).toContain('setPointerCapture(event.pointerId)');
+    expect(list).toContain('onDoubleClick={() => setWidth(null)}');
+    expect(list).toContain("event.key === 'ArrowLeft'");
+    expect(source('styles/immersive-shell.css')).toContain('var(--chat-list-width, clamp(320px, 28vw, 400px))');
   });
 });
 
