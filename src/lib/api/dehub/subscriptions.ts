@@ -68,6 +68,8 @@ export interface Subscription {
   isLifetime?: boolean;
   chainId?: number;
   autoRenew?: boolean;
+  renewalTokens?: number;
+  renewalMonths?: number;
   transactionHash?: string;
   createdAt?: string;
 }
@@ -84,7 +86,7 @@ export interface SubscriptionIntent {
   price: number;
   currency: string;
   decimals?: number;
-  settlementMode?: 'onchain_usdt' | 'dhb_custody';
+  settlementMode?: 'onchain_usdt' | 'dhb_custody' | 'app_tokens';
   dhbToken?: string;
   treasuryAddress?: string;
   dhbAmount?: number;
@@ -314,18 +316,26 @@ export async function updatePlan(
 export async function buyPlan(
   planId: string,
   chainId?: number,
+  withTokens = false,
 ): Promise<SubscriptionIntent | undefined> {
   const response = await apiCall<Envelope<SubscriptionIntent>>('/api/plan/buy', {
     method: 'POST',
-    body: { planId, ...(chainId ? { chainId } : {}) },
+    body: { planId, ...(chainId ? { chainId } : {}), ...(withTokens ? { paymentMethod: 'app_tokens' } : {}) },
     requiresAuth: true,
   });
   return unwrap<SubscriptionIntent>(response, 'data', 'subscription');
 }
 
 /** Pay for the checkout `buyPlan` opened from the token balance. A retry never charges twice. */
-export function payPlanWithTokens(subId: string): Promise<{ ok: true; active: boolean; balance: string }> {
-  return apiCall('/api/plan/buy/tokens', { method: 'POST', body: { subId }, requiresAuth: true });
+export function payPlanWithTokens(subId: string, autoRenew = false): Promise<{ ok: true; active: boolean; balance: string }> {
+  return apiCall('/api/plan/buy/tokens', { method: 'POST', body: { subId, autoRenew }, requiresAuth: true });
+}
+
+export function setSubscriptionRenewal(sub: Subscription, enabled: boolean) {
+  return apiCall<{ autoRenew: boolean }>('/api/subscription/renewal', {
+    method: 'POST', requiresAuth: true,
+    body: { subId: sub.id, enabled, tokens: sub.renewalTokens, months: sub.renewalMonths },
+  });
 }
 
 /** Tell the API a plan is now listed on chain, so it can verify and publish it. */

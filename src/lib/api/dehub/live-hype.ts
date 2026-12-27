@@ -41,7 +41,8 @@ export interface GiftResult {
   recipients: StreamJoinUser[];
 }
 
-export type GiftTarget = { recipient: string } | { count: number; streamId: string };
+export type GiftTarget = ({ recipient: string } | { count: number; streamId: string }) &
+  { paymentMethod?: string; expectedUnitMicros?: number; expectedDuration?: number };
 
 export async function quoteSubscriptionGift(planId: string, target: GiftTarget, chainId?: number): Promise<GiftQuote> {
   const res: any = unwrap(
