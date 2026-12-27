@@ -90,6 +90,24 @@ class DubLineTests(unittest.TestCase):
             self.assertIsNone(hook('module', 'args'))
         step_aside.assert_called_once()
 
+    def test_the_model_goes_only_when_no_dub_is_waiting(self):
+        for waiting, calls in ((1, 0), (0, 1)):
+            server.slots.acquire()
+            server.hold(1 + waiting)
+            with patch.object(server, 'handler', side_effect=RuntimeError), patch.object(server.dubs, 'let_go') as let_go:
+                with self.assertRaises(RuntimeError):
+                    server.run({})
+            server.hold(-waiting)
+            self.assertEqual(let_go.call_count, calls)
+        self.assertEqual(server.held, 0)
+
+    def test_letting_go_drops_the_model(self):
+        with patch.object(server.dubs, '_tts', MagicMock()):
+            server.dubs._voices['a.wav'] = 'learned'
+            server.dubs.let_go()
+            self.assertIsNone(server.dubs._tts)
+            self.assertEqual(server.dubs._voices, {})
+
     def test_health_names_the_files_it_runs(self):
         self.assertRegex(TestClient(server.app).get('/').json()['build'], r'^[0-9a-f]{12}$')
 
