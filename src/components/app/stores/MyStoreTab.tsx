@@ -41,6 +41,7 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AppState } from '@/components/app/AppState';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { fitImage, isMdUp } from '@/lib/media-url';
 
 type StoreSubTab = 'listings' | 'orders' | 'purchases';
 
@@ -135,7 +136,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
         {/* Full banner background */}
         <div className="absolute inset-0">
           {activeStore?.banner_url ? (
-            <img src={activeStore.banner_url} className="w-full h-full object-cover" alt="" />
+            <img src={fitImage(activeStore.banner_url, isMdUp() ? 640 : 390)} className="w-full h-full object-cover" alt="" />
           ) : (
             <EntityCover kind="store" source={{ id: activeStore?.id, title: activeStore?.name }} variant="scene" />
           )}
@@ -145,7 +146,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
         {/* Content on top */}
         <div className="relative z-10 p-4 flex items-center gap-3">
           {activeStore?.avatar_url ? (
-            <img src={activeStore.avatar_url} className="w-14 h-14 rounded-lg object-cover border-2 border-white/10 shrink-0" alt="" />
+            <img src={fitImage(activeStore.avatar_url, 56)} className="w-14 h-14 rounded-lg object-cover border-2 border-white/10 shrink-0" alt="" />
           ) : (
             <div className="w-14 h-14 rounded-lg bg-black/40 border-2 border-white/10 flex items-center justify-center text-lg font-bold text-white shrink-0">
               {(activeStore?.name || 'S')[0].toUpperCase()}

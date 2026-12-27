@@ -19,6 +19,7 @@ import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { GeneratedEventCover } from './GeneratedEventCover';
 import { RsvpButtons } from './RsvpButtons';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { fitImage, isMdUp } from '@/lib/media-url';
 
 export function NextEventHero({ event, onOpen, onStarted }: {
   event: CommunityEvent;
@@ -53,7 +54,7 @@ export function NextEventHero({ event, onOpen, onStarted }: {
     <PageSection flush className="overflow-hidden">
       <button ref={ref} type="button" data-next-event={event.id} onClick={onOpen} className="relative block h-56 w-full overflow-hidden text-start lg:h-72" data-on-media data-keep-dark>
         {event.cover_image_url
-          ? <img src={event.cover_image_url} alt="" className="h-full w-full object-cover" />
+          ? <img src={fitImage(event.cover_image_url, isMdUp() ? 900 : 390)} alt="" className="h-full w-full object-cover" />
           : <GeneratedEventCover event={event} variant="art" className="h-full w-full" />}
         <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
         <span className="absolute inset-x-4 bottom-4 block">

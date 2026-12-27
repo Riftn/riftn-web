@@ -19,6 +19,7 @@ import { formatCount } from '@/lib/format-count';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import Music from '@/components/ui/cut-icons/music';
 import { cn } from '@/lib/utils';
+import { fitImage } from '@/lib/media-url';
 
 const MAX_ROWS = 6;
 
@@ -67,7 +68,7 @@ export function ExploreRadioShows({ boxed = false }: { boxed?: boolean }) {
             <LiveRipple live={row.live} size="sm" className="rounded-avatar">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-avatar bg-zinc-800">
                 {s.cover_image_url || s.host_avatar ? (
-                  <img src={s.cover_image_url || s.host_avatar || ''} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={fitImage(s.cover_image_url || s.host_avatar || '', 40)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <Music className="h-4 w-4 text-zinc-300" />
                 )}

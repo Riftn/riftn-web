@@ -19,6 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useEventRsvps, type CommunityEvent } from '@/hooks/use-events';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { GeneratedEventCover } from './GeneratedEventCover';
+import { fitImage, isMdUp } from '@/lib/media-url';
 
 interface EventLinkEmbedProps {
   eventNumber: string;
@@ -69,7 +70,7 @@ export function EventLinkEmbed({ eventNumber, fallback = null }: EventLinkEmbedP
       <div className="relative h-28 bg-gradient-to-br from-white/5 to-white/10">
         {event.cover_image_url ? (
           <img
-            src={event.cover_image_url}
+            src={fitImage(event.cover_image_url, isMdUp() ? 560 : 390)}
             alt={event.title}
             className="w-full h-full object-cover"
             loading="lazy"

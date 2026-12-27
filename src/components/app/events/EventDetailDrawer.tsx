@@ -43,7 +43,7 @@ import { toast } from 'sonner';
 import { EventChat } from './EventChat';
 import { EventAttendeesDrawer } from './EventAttendeesDrawer';
 import { NameBadge } from '@/components/app/NameBadge';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { buildAvatarUrl, fitImage, isMdUp } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { GeneratedEventCover } from './GeneratedEventCover';
@@ -245,7 +245,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
             <div className="h-48 lg:h-56 bg-gradient-to-br from-white/5 to-white/10 relative">
               {event.cover_image_url ? (
                 <img
-                  src={event.cover_image_url}
+                  src={fitImage(event.cover_image_url, isMdUp() ? 640 : 390)}
                   alt={event.title}
                   className="w-full h-48 lg:h-56 object-cover cursor-pointer"
                   onClick={() => setShowFullImage(true)}

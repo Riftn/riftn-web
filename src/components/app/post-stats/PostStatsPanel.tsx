@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
 import { getBestTimes, type PostStats, type PostWatchSummary } from '@/lib/api/dehub/post-stats';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { buildAvatarUrl, fitImage } from '@/lib/media-url';
 import { usePostStats } from './PostStatsSheet';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { BadgeBreakdown } from './BadgeBreakdown';
@@ -215,7 +215,7 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
     <StatsSection title={t('postStats.atAGlance', 'At a glance')}>
       <div className="flex items-center gap-3 mb-3 min-w-0">
         {post?.imageUrl ? (
-          <img src={post.imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+          <img src={fitImage(post.imageUrl, 56)} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
         ) : null}
         <div className="min-w-0">
           {post?.title ? <p className="text-sm font-semibold text-white line-clamp-2 leading-snug">{post.title}</p> : null}

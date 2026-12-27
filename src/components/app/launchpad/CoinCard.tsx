@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
 import { BondingCurveProgress } from './BondingCurveProgress';
 import type { LaunchpadToken } from '@/hooks/use-launchpad-tokens';
+import { fitImage } from '@/lib/media-url';
 
 /** Status is a database slug; the card wants the reader's language. */
 const STATUS_KEYS: Record<string, string> = {
@@ -34,7 +35,7 @@ export const CoinCard = walledRow(function CoinCard({ token }: { token: Launchpa
       <div className="flex items-start gap-3">
         <div className="relative h-14 w-14 rounded-xl overflow-hidden border border-white/10 bg-white/5 shrink-0">
           {token.image_url
-            ? <img src={token.image_url} alt={token.symbol} className="h-full w-full object-cover" loading="lazy" />
+            ? <img src={fitImage(token.image_url, 56)} alt={token.symbol} className="h-full w-full object-cover" loading="lazy" />
             : <div className="h-full w-full flex items-center justify-center text-white/60 text-lg font-bold">{token.symbol.slice(0,2)}</div>}
         </div>
         <div className="min-w-0 flex-1">

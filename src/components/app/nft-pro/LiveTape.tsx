@@ -11,6 +11,7 @@ import { priceText, tapeKindOf, unitText, useTape, type TapeKind } from '@/lib/m
 import type { MarketActivityEvent } from '@/hooks/use-market-activity';
 import { PersonName } from '@/components/app/person/PersonName';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { deviceWidth } from '@/lib/media-url';
 
 function ago(iso: string, t: TFunction): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -73,7 +74,7 @@ export function LiveTape({ compact, active = true }: { compact?: boolean; active
         {rows.map(({ e, k }) => (
           <li key={e.id}>
             <button type="button" onClick={() => open(e)} className="nft-pro-row flex h-[52px] w-full items-center gap-2.5 px-3 text-left">
-              <NftArt src={e.item.image} alt="" className="h-8 w-8 shrink-0 overflow-hidden rounded-[20%]" />
+              <NftArt width={deviceWidth(32)} src={e.item.image} alt="" className="h-8 w-8 shrink-0 overflow-hidden rounded-[20%]" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-bold">{e.item.name?.trim() || (e.item.postId ? t('fractions.postNumber', { id: e.item.postId }) : `#${e.item.tokenId ?? ''}`)}</span>
                 <span className="nft-pro-muted2 block truncate text-[11px] font-semibold">
