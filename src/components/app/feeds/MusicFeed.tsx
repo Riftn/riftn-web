@@ -121,19 +121,15 @@ function EmptyState({ type }: { type: string }) {
   );
 }
 
-function SectionHeader({ icon: Icon, title, count }: {
+function SectionHeader({ icon: Icon, title }: {
   icon: typeof Music;
   title: string;
-  count?: number;
 }) {
   return (
     <div className="flex items-center justify-between mb-3">
       <h3 className="font-bold text-white flex items-center gap-2 text-lg">
         <Icon className="w-5 h-5" />
         {title}
-        {count !== undefined && count > 0 && (
-          <span className="text-zinc-500 font-normal text-sm">({count})</span>
-        )}
       </h3>
     </div>
   );
@@ -155,7 +151,7 @@ function videoRows(items: VideoItem[], withViews: boolean): ChartDeskRow[] {
   }));
 }
 
-function AudioChart({ items, total, isLoading, onRetry, sort, onSort }: { items: VideoItem[]; total?: number; isLoading: boolean; onRetry?: () => unknown; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
+function AudioChart({ items, isLoading, onRetry, sort, onSort }: { items: VideoItem[]; isLoading: boolean; onRetry?: () => unknown; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
   const { t: _copy } = _useCopy();
   const scroller = useAppTheme().theme === 'scroller';
   const [search, setSearch] = useState('');
@@ -166,7 +162,7 @@ function AudioChart({ items, total, isLoading, onRetry, sort, onSort }: { items:
       compact
       minimise
       searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })}
-      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })} count={Math.max(total ?? 0, items.length)} />}
+      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })} />}
       sorts={[
         { value: 'trending', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },
         { value: 'popular', label: _copy('music.mostLiked', { defaultValue: 'Most liked' }) },
@@ -516,7 +512,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   const { data: audioUploadsData, isLoading: isLoadingAudio, isError: audioFailed, refetch: refetchAudio } = useQuery({
     queryKey: ['music-audio-uploads', walletAddress, chartSort, songPage],
     queryFn: async () => {
-      const none: { data: DeHubNFT[]; total?: number } = { data: [] };
+      const none: { data: DeHubNFT[] } = { data: [] };
       const reads = await Promise.allSettled([
         searchNFTs({ postType: 'audio', unit: songPage, sortMode: chartSort }),
         searchNFTs({ postType: 'feed-audio', unit: songPage, sortMode: chartSort }),
@@ -527,8 +523,6 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       // Merge and dedupe by tokenId. Blocked creators are filtered on render.
       const seen = new Set<string | number>();
       const merged: DeHubNFT[] = [];
-      // The chart shows one page; the heading counts every upload of both types.
-      const total = (audioRes.total || 0) + (feedAudioRes.total || 0);
       for (const nft of [...(audioRes.data || []), ...(feedAudioRes.data || [])]) {
         const tid = nft.tokenId || nft.id || nft.token_id;
         if (seen.has(tid)) continue;
@@ -539,7 +533,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         ? resolveViewCount(b) - resolveViewCount(a)
         : chartSort === 'popular' ? resolveLikeCount(b) - resolveLikeCount(a)
         : Date.parse(b.createdAt || b.created_at || '') - Date.parse(a.createdAt || a.created_at || ''));
-      return { items, total };
+      return { items };
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -606,7 +600,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         return (
           <AllSection
             radioStations={radioStations}
-            audioChart={<AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />}
+            audioChart={<AudioChart items={audioUploads} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />}
             videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} onRetry={videoChartFailed ? refetchVideoChart : undefined} sort={videoChartSort} onSort={setVideoChartSort} />}
             onOpenStages={() => openStageModal('browse')}
             wide={viewMode !== 'posts'}
@@ -626,7 +620,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       default:
         return (
           <div className="pb-32">
-            <AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />
+            <AudioChart items={audioUploads} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />
           </div>
         );
     }

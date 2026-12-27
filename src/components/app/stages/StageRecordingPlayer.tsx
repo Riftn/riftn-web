@@ -170,7 +170,7 @@ export function StageRecordingPlayer({
       <div
         className={cn(
           'flex items-center gap-2 flex-1 min-w-0 h-9 transition-opacity duration-300',
-          isLoaded ? 'opacity-100' : 'opacity-40',
+          isLoaded ? 'opacity-100' : 'opacity-70',
         )}
       >
         <StaticWaveform

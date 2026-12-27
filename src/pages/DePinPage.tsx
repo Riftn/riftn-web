@@ -2,12 +2,9 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowRight, Boxes, CircleDollarSign, Cpu, Gauge, HardDrive, Network, Server, WifiOff } from "lucide-react";
+import { ArrowDown, ArrowRight, Cpu, HardDrive } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
-import Check from "@/components/ui/cut-icons/check";
-import LockKeyhole from "@/components/ui/cut-icons/privacy";
 import Radio from "@/components/ui/cut-icons/live";
-import ShieldCheck from "@/components/ui/cut-icons/security";
 
 import { Link } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
@@ -16,7 +13,6 @@ import { useDepinNode } from '@/lib/depin-node';
 import { getDepinStats, getDepinMe, type DepinStatsResponse, type DepinMeResponse } from '@/lib/api/dehub/depin';
 import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 import edgeNetworkImage from '@/assets/depin-edge-network.webp';
-import transcodeImage from '@/assets/depin-transcode-workstation.webp';
 
 /** Token amounts are money: exact, never shortened. Tiny daily rewards keep their decimals. */
 function formatTokens(tokens: number): string {
@@ -228,8 +224,8 @@ function BecomeANodePanel() {
   );
 }
 
-function Block({ children, className, pane }: { children: ReactNode; className?: string; pane?: boolean }) {
-  return <div data-scene-pane={pane ? 'roomy' : undefined} className={className}>{children}</div>;
+function Block({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
 
 function SectionHeading({
@@ -237,19 +233,27 @@ function SectionHeading({
   body,
 }: {
   title: string;
-  body: string;
+  body?: string;
 }) {
   return (
     <div className="max-w-3xl">
       <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
         {title}
       </h2>
-      <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
-        {body}
-      </p>
+      {body && (
+        <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
+          {body}
+        </p>
+      )}
     </div>
   );
 }
+
+const JOBS = [
+  [HardDrive, 'host'],
+  [Radio, 'deliver'],
+  [Cpu, 'transcode'],
+] as const;
 
 const FAQ_KEYS = ['offline', 'canOperatorSee', 'howMuch', 'softwareAvailable', 'installNeeded'];
 
@@ -264,40 +268,31 @@ const pageDescription =
 
 const faqSchema = [
   {
-    question: 'What happens when a hosting node goes offline?',
+    question: 'What happens when a node goes offline?',
     answer:
-      'The coordinator removes it from active routing. Another replica serves the segment, or playback falls back to Riftn origin storage while replacement copies are scheduled.',
+      'Another node or Riftn itself serves the file, and a new copy is made.',
   },
   {
-    question: 'Can a node operator see the content they host?',
+    question: 'Can I see the files my node holds?',
     answer:
-      'Protected content is stored as encrypted segments and the host does not receive playback keys. Public content remains publicly viewable through Riftn by design.',
+      'Protected files are encrypted and the host never gets the keys. Public posts stay public, as they are on Riftn.',
   },
   {
-    question: 'How much will a node operator receive?',
+    question: 'How much will I receive?',
     answer:
       'There is no fixed rate or forecast. Verified contribution may receive a share of a revenue-funded reward pool after an epoch closes. Rewards are not guaranteed, and electricity, bandwidth and hardware costs may exceed any reward.',
   },
   {
-    question: 'Is the node software available now?',
+    question: 'Can I run a node now?',
     answer:
-      'A lightweight, browser-based tier is available today: sign in and opt in on this page, and your open tab becomes a node while it stays open. A heavier, always-on desktop node is a stated future direction. It does not exist yet.',
+      'Yes, in the browser: sign in and opt in on this page, and the open tab is your node. There is no desktop version yet.',
   },
   {
-    question: 'Do I need to install anything for the browser node?',
+    question: 'Do I need to install anything?',
     answer:
-      'No. It runs entirely in the tab using your browser\'s local storage. Closing the tab stops your node; there is no background service and no install.',
+      'No. It runs in the tab and stops when you close it.',
   },
 ];
-
-const VERIFICATION_ITEMS = [
-  [Radio, 'deliveryReceipts'],
-  [Gauge, 'availability'],
-  [Cpu, 'validOutput'],
-  [CircleDollarSign, 'revenuePool'],
-] as const;
-
-const ROADMAP_KEYS = ['delivery', 'adaptiveVideo', 'desktopNodes', 'baseSettlement'];
 
 export default function DePinPage() {
   const { t } = useTranslation();
@@ -352,9 +347,6 @@ export default function DePinPage() {
               <a href="#how-it-works" className="transition-colors hover:text-white focus-visible:text-white">
                 {t('depin.navHowItWorks')}
               </a>
-              <a href="#privacy" className="transition-colors hover:text-white focus-visible:text-white">
-                {t('depin.navPrivacy')}
-              </a>
               <a href="#faq" className="transition-colors hover:text-white focus-visible:text-white">
                 {t('depin.navFaq')}
               </a>
@@ -385,10 +377,10 @@ export default function DePinPage() {
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <a
-                    href="#how-it-works"
+                    href="#node"
                     data-kit-button="primary" className="gap-2"
                   >
-                    {t('depin.seeHowItWorks')}
+                    {t('depin.becomeANode')}
                     <ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                   </a>
                   <Link
@@ -413,15 +405,11 @@ export default function DePinPage() {
                   height={960}
                   fetchPriority="high"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
-                <figcaption data-on-media className="absolute bottom-0 left-0 max-w-sm p-5 text-sm leading-6 text-zinc-300 sm:p-7">
-                  {t('depin.heroCaption')}
-                </figcaption>
               </figure>
             </div>
           </section>
 
-          <section data-scene-band className="border-t border-white/10 py-12 sm:py-20">
+          <section id="node" data-scene-band className="scroll-mt-24 border-t border-white/10 py-12 sm:py-20">
             <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <Block className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
                 <div>
@@ -429,7 +417,7 @@ export default function DePinPage() {
                     title={t('depin.runFromTabTitle')}
                     body={t('depin.runFromTabBody')}
                   />
-                  <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">{t('depin.earlyAccessBody')}</p>
+                  <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400">{t('depin.runningCosts')}</p>
                   <div className="mt-8">
                     <DepinStatsStrip />
                   </div>
@@ -444,188 +432,15 @@ export default function DePinPage() {
               <Block>
                 <SectionHeading
                   title={t('depin.threeJobsTitle')}
-                  body={t('depin.threeJobsBody')}
                 />
               </Block>
 
-              <div className="mt-14 grid gap-5 lg:grid-cols-12">
-                <Block className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 lg:col-span-7 lg:row-span-2">
-                  <div data-keep-dark className="relative min-h-[430px]">
-                    <img
-                      src={transcodeImage}
-                      alt={t('depin.transcodeImageAlt')}
-                      className="absolute inset-0 h-full w-full object-cover"
-                      width={1200}
-                      height={800}
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(to top, hsl(240 10% 4%), hsl(240 10% 4% / 0.4), transparent)' }} />
-                    <div data-on-media className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                      <Cpu aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
-                      <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em]">{t('depin.transcode')}</h3>
-                      <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-300 sm:text-base">
-                        {t('depin.transcodeBody')}
-                      </p>
-                    </div>
-                  </div>
-                </Block>
-
-                <Block className="border-t border-white/10 pt-6 lg:col-span-5 lg:ps-5">
-                  <HardDrive aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
-                  <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{t('depin.host')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
-                    {t('depin.hostBody')}
-                  </p>
-                </Block>
-
-                <Block className="border-t border-white/10 pt-6 lg:col-span-5 lg:ps-5">
-                  <div className="relative">
-                    <Radio aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
-                    <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{t('depin.deliver')}</h3>
-                    <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
-                      {t('depin.deliverBody')}
-                    </p>
-                  </div>
-                </Block>
-              </div>
-            </div>
-          </section>
-
-          <section data-scene-band className="border-t border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Block>
-                <SectionHeading
-                  title={t('depin.nodesLeaveTitle')}
-                  body={t('depin.nodesLeaveBody')}
-                />
-              </Block>
-
-              <Block className="mt-14">
-                <figure aria-label={t('depin.fallbackFigureAria')} className="grid gap-4 lg:grid-cols-[1fr_auto_1.35fr_auto_1fr] lg:items-center">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                    <Server aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
-                    <p className="mt-5 font-semibold">{t('depin.origin')}</p>
-                    <p className="mt-2 text-sm leading-6 text-zinc-400">{t('depin.originBody')}</p>
-                  </div>
-
-                  <ArrowRight aria-hidden="true" className="mx-auto hidden h-5 w-5 text-zinc-600 lg:block" strokeWidth={1.6} />
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-5">
-                      <div className="flex items-center justify-between gap-4">
-                        <Boxes aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-300">
-                          <Check aria-hidden="true" className="h-3.5 w-3.5" /> {t('depin.online')}
-                        </span>
-                      </div>
-                      <p className="mt-5 font-semibold">{t('depin.availableReplicas')}</p>
-                      <p className="mt-2 text-sm leading-6 text-zinc-400">{t('depin.availableReplicasBody')}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5 text-zinc-500">
-                      <WifiOff aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
-                      <p className="mt-5 font-semibold text-zinc-300">{t('depin.offlineNode')}</p>
-                      <p className="mt-2 text-sm leading-6">{t('depin.offlineNodeBody')}</p>
-                    </div>
-                  </div>
-
-                  <ArrowRight aria-hidden="true" className="mx-auto hidden h-5 w-5 text-zinc-600 lg:block" strokeWidth={1.6} />
-
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                    <Network aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
-                    <p className="mt-5 font-semibold">{t('depin.viewer')}</p>
-                    <p className="mt-2 text-sm leading-6 text-zinc-400">{t('depin.viewerBody')}</p>
-                  </div>
-                </figure>
-              </Block>
-            </div>
-          </section>
-
-          <section id="privacy" data-scene-band className="scroll-mt-24 border-t border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:px-8">
-              <Block className="lg:sticky lg:top-28">
-                <LockKeyhole aria-hidden="true" className="h-8 w-8" strokeWidth={1.5} />
-                <h2 className="mt-8 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                  {t('depin.privacyTitle')}
-                </h2>
-                <p className="mt-5 max-w-lg text-base leading-7 text-zinc-400 sm:text-lg">
-                  {t('depin.privacyBody')}
-                </p>
-              </Block>
-
-              <div className="grid gap-10">
-                <Block className="border-t border-white/10 pt-6">
-                  <ShieldCheck aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
-                  <h3 className="mt-7 text-xl font-semibold">{t('depin.protectedContent')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
-                    {t('depin.protectedContentBody')}
-                  </p>
-                </Block>
-
-                <Block className="border-t border-white/10 pt-6">
-                  <Radio aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
-                  <h3 className="mt-7 text-xl font-semibold">{t('depin.publicContent')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
-                    {t('depin.publicContentBody')}
-                  </p>
-                </Block>
-
-                <Block className="border-t border-white/10 pt-6">
-                  <HardDrive aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
-                  <h3 className="mt-7 text-xl font-semibold">{t('depin.operatorControls')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
-                    {t('depin.operatorControlsBody')}
-                  </p>
-                </Block>
-              </div>
-            </div>
-          </section>
-
-          <section data-scene-band className="border-t border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Block>
-                <SectionHeading
-                  title={t('depin.verifiedWorkTitle')}
-                  body={t('depin.verifiedWorkBody')}
-                />
-              </Block>
-
-              <div className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-                {VERIFICATION_ITEMS.map(([ItemIcon, key]) => (
-                  <Block key={key} className="grid grid-cols-[auto_1fr] gap-4 border-t border-white/10 pt-6">
-                    <ItemIcon aria-hidden="true" className="mt-1 h-6 w-6" strokeWidth={1.6} />
-                    <div>
-                      <h3 className="font-semibold text-white">{t(`depin.${key}`)}</h3>
-                      <p className="mt-2 text-sm leading-6 text-zinc-400">{t(`depin.${key}Body`)}</p>
-                    </div>
-                  </Block>
-                ))}
-              </div>
-
-              <Block className="mt-12 border-t border-white/10 pt-6">
-                <p className="max-w-4xl text-base leading-7 text-zinc-300">
-                  {t('depin.noFixedRate')}
-                </p>
-                <p className="mt-4 max-w-4xl text-sm leading-6 text-zinc-500">
-                  {t('depin.runningCosts')}
-                </p>
-              </Block>
-            </div>
-          </section>
-
-          <section data-scene-band className="border-t border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Block>
-                <SectionHeading
-                  title={t('depin.safestWorkloadTitle')}
-                  body={t('depin.safestWorkloadBody')}
-                />
-              </Block>
-
-              <div className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
-                {ROADMAP_KEYS.map((key) => (
+              <div className="mt-10 grid gap-x-10 gap-y-8 lg:grid-cols-3">
+                {JOBS.map(([JobIcon, key]) => (
                   <Block key={key} className="border-t border-white/10 pt-6">
-                    <h3 className="text-lg font-semibold">{t(`depin.${key}`)}</h3>
-                    <p className="mt-4 text-sm leading-6 text-zinc-400">{t(`depin.${key}Body`)}</p>
+                    <JobIcon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
+                    <h3 className="mt-5 text-xl font-semibold tracking-[-0.03em]">{t(`depin.${key}`)}</h3>
+                    <p className="mt-2 text-sm leading-6 text-zinc-400 sm:text-base">{t(`depin.${key}Body`)}</p>
                   </Block>
                 ))}
               </div>
@@ -633,7 +448,7 @@ export default function DePinPage() {
           </section>
 
           <section id="faq" data-scene-band className="scroll-mt-24 border-t border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <Block>
                 <h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-5xl">{t('depin.faqHeading')}</h2>
               </Block>
@@ -658,40 +473,15 @@ export default function DePinPage() {
               </div>
             </div>
           </section>
-
-          <section data-scene-band className="border-t border-white/10 py-16 sm:py-24">
-            <Block pane className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-              <h2 className="text-4xl font-semibold tracking-[-0.05em] sm:text-5xl lg:text-6xl">
-                {t('depin.ctaTitle')}
-              </h2>
-              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
-                {t('depin.ctaBody')}
-              </p>
-              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link
-                  to="/"
-                  data-kit-button="primary" className="gap-2"
-                >
-                  {t('depin.openDehub')}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-                </Link>
-                <Link
-                  to="/docs/dapps#depin"
-                  data-kit-button="quiet" className="gap-2"
-                >
-                  {t('depin.readTheDocs')}
-                </Link>
-              </div>
-            </Block>
-          </section>
         </main>
 
         <footer data-scene-band className="border-t border-white/10">
           <div data-scene-pane className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 text-sm text-zinc-500 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
             <img src={riftnWordmark} alt="Riftn" className="h-6 w-auto self-start opacity-80" loading="lazy" />
-            <p className="max-w-2xl md:text-right">
-              {t('depin.footerNote')}
-            </p>
+            <div className="max-w-3xl space-y-2">
+              <p>{t('depin.noFixedRate')}</p>
+              <p>{t('depin.footerNote')}</p>
+            </div>
           </div>
         </footer>
       </div>

@@ -48,7 +48,7 @@ export function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: boolean })
   return (
     <>
       <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-        <CardContent className="p-3 md:p-4">
+        <CardContent data-card-body className="p-4">
           <button
             type="button"
             onClick={() => play('card')}
@@ -64,9 +64,6 @@ export function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: boolean })
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-white">
                 {t('affiliateGuide.title', { defaultValue: 'New here? Watch the 2-minute guide' })}
-              </span>
-              <span className="mt-0.5 block text-xs leading-snug text-white/60">
-                {t('affiliateGuide.body', { defaultValue: 'Where your invite link is, how to copy and share it, and what you earn.' })}
               </span>
             </span>
             <span className="hidden shrink-0 rounded-[10px] border border-white/10 bg-white/[0.06] px-3.5 py-2 text-sm font-semibold text-white sm:inline-flex">

@@ -147,6 +147,7 @@ export function StaticWaveform({
   return (
     <svg
       ref={svgRef}
+      data-waveform
       viewBox={`0 0 ${svgWidth} ${svgHeight}`}
       preserveAspectRatio="none"
       className={`${className} ${onSeek ? 'cursor-pointer' : ''} w-full min-w-0 block`}
@@ -170,7 +171,7 @@ export function StaticWaveform({
           lit = Math.min(1, Math.max(0, filled - i));
         }
 
-        const dimOpacity = 0.08 + h * 0.12;
+        const dimOpacity = 0.24 + h * 0.12;
         const brightOpacity = 0.82 + h * 0.18;
         const opacity = dimOpacity + (brightOpacity - dimOpacity) * lit;
         const fillColor = color || "white";

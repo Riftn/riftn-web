@@ -216,7 +216,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
       data-network-row
       data-new={isNew ? 'true' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-xl px-3 py-2 transition-colors [@media(hover:hover)]:hover:bg-white/[0.05]',
+        'flex items-center gap-3 rounded-xl px-2 py-2 transition-colors [@media(hover:hover)]:hover:bg-white/[0.05]',
         isNew && 'bg-white/[0.07]',
         selected && 'bg-white/[0.07]',
       )}
@@ -1228,17 +1228,17 @@ export function FollowersListDrawer({
           {t('network.createList', 'Create')}
         </Button>
       </div>
-      <p className="px-1 text-[12px] leading-4 text-zinc-400">{t('network.listsHint', 'Only you can see your lists. Each one is also a filter on your Following feed.')}</p>
+      <p className="text-[12px] leading-4 text-zinc-400">{t('network.listsHint', 'Only you can see your lists. Each one is also a filter on your Following feed.')}</p>
       {groups.length === 0 ? (
         <AppState icon="accounts" kind="empty" size="drawer" title={t('network.noLists', 'No lists yet')} description={t('network.noListsDesc', 'Make a list like Close friends or Artists, then add people from the menu next to their name.')} />
       ) : (
         <div role="list" className="flex flex-col">
           {groups.map(group => (
-            <div key={group.id} role="listitem" data-network-list={group.id} className="flex items-center gap-2 rounded-xl px-1 [@media(hover:hover)]:hover:bg-white/[0.05]">
+            <div key={group.id} role="listitem" data-network-list={group.id} className="-mx-2 flex items-center gap-2 rounded-xl px-2 [@media(hover:hover)]:hover:bg-white/[0.05]">
               <button
                 type="button"
                 onClick={() => { setActiveListId(group.id); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
-                className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 px-2 text-left"
+                className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.07] text-white">
                   {group.id === FAVORITES_GROUP_ID ? <LikeIcon className="h-[18px] w-[18px]" /> : <SaveIcon className="h-[18px] w-[18px]" />}
@@ -1272,7 +1272,7 @@ export function FollowersListDrawer({
       return (
         <div className="flex flex-col">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 px-3 py-2">
+            <div key={i} className="flex items-center gap-3 px-2 py-2">
               <Skeleton className="h-10 w-10 rounded-[20%]" />
               <div className="flex-1 space-y-1.5">
                 <Skeleton className="h-3.5 w-32" />
@@ -1341,7 +1341,7 @@ export function FollowersListDrawer({
   };
   const content = (
     <>
-        <div className="px-3 pb-2" data-scroller-tabs={scrollerNetwork || undefined}>
+        <div className="px-2 pb-2" data-scroller-tabs={scrollerNetwork || undefined}>
           {immersiveNetwork ? <PageTabs<DisplayTab>
             tabs={tabs.map(id => ({ id, label: tabLabel[id], count: tabCount(id) ?? undefined }))}
             value={tab === 'following' && filter === 'notBack' ? 'notBack' : tab}
@@ -1356,7 +1356,7 @@ export function FollowersListDrawer({
         </div>
 
         {inListView && activeList && (
-          <div data-list-hub className="px-3 pb-2">
+          <div data-list-hub className="px-4 pb-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1569,7 +1569,7 @@ export function FollowersListDrawer({
     return (
       <PanelOnPage.Provider value>
         {/* On a phone the list runs on under the bottom bar instead of being cut off above it. */}
-        <div data-network-panel className="relative isolate flex h-[calc(100dvh-4rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
+        <div data-network-panel data-kit-flat-skip className="relative isolate flex h-[calc(100dvh-4rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
           {content}
         </div>
       </PanelOnPage.Provider>

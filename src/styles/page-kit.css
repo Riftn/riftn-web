@@ -207,6 +207,13 @@ html[data-theme] [data-post-shot-actions] > [data-kit-button='primary']:not(#_):
     padding-top: 1.125rem;
     padding-bottom: 1.125rem;
   }
+  /* A card's own inner padding would start its words 16px further in than every other section. */
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-kit-section]:not(#_) > [data-card-body]:not(#_) { padding: 0; }
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-kit-body] [data-stage-card='past']:not(#_) { border-color: transparent !important; background: none !important; box-shadow: none !important; }
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-kit-body] [data-stage-card='past'] [data-recording-details]:not(#_) { padding-inline: 0; }
+  /* Music: titles, tabs and rows start where every other page starts. */
+  html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']) [data-music-sections] { padding-inline: 8px; }
+  html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']) [data-music-sections] [data-listening-desk-scroll] > button { padding-inline: 0; border-radius: 0; }
   html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-system-tone="light"]) [data-kit-section]:not(#_):not(#_) {
     background: transparent !important;
     box-shadow: none !important;

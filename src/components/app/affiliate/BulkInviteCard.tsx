@@ -97,7 +97,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
 
   return (
     <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-      <CardContent className="p-5 md:p-6 space-y-4">
+      <CardContent data-card-body className="space-y-4 p-4">
         <div>
           <h2 className="text-lg font-semibold text-white">{t("affiliateInvite.title")}</h2>
           <p className="text-sm text-white/60">{t("affiliateInvite.subtitle", { max: AFFILIATE_INVITE_MAX })}</p>

@@ -33,7 +33,7 @@ export function SubscriptionTokensRow() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/[0.04] transition-colors text-left"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
       >
         <div className="relative shrink-0">
           <img src={dehubCoin} alt="" className="w-9 h-9 rounded-full" />

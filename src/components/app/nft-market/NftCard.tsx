@@ -111,7 +111,8 @@ export function NftCard({
   ask?: { amount: string; decimals: number; symbol: string } | null;
   onClick: () => void;
 }) {
-  const label = name.trim() || '—';
+  // A minted post without words goes by its number.
+  const label = name.trim() || (postTokenId ? `#${postTokenId}` : '');
   return (
     <button
       type="button"
@@ -152,7 +153,7 @@ export function NftCard({
             className={`pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 pb-1.5 ps-2 pt-6 ${menuRoom ? 'pe-9' : 'pe-2'}`}
             style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0))', color: '#fff' }}
           >
-            <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>
+            {label ? <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span> : null}
             {price ? (
               <span className="truncate text-[11px] font-bold tabular-nums leading-tight" style={{ color: '#fff' }}>
                 <TokenAmount amount={formatPrice(price.amount, price.decimals)} currency={price.symbol} />
@@ -165,7 +166,7 @@ export function NftCard({
       </div>
       {compact ? null : <div className={`flex min-w-0 flex-col gap-0.5 p-2.5${menuRoom ? ' pr-9' : ''}`}>
         {collection ? <p className="truncate text-[11px] text-zinc-500">{collection}</p> : null}
-        <p className="truncate text-[13.5px] font-semibold text-white">{label}</p>
+        <p className="truncate text-[13.5px] font-semibold text-white">{label || '\u00A0'}</p>
         {price ? (
           <p className="mt-0.5 text-[13px] tabular-nums text-white">
             {priceLabel ? <span className="mr-1 text-[11px] text-zinc-500">{priceLabel}</span> : null}

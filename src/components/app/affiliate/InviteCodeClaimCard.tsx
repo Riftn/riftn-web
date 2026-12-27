@@ -84,7 +84,7 @@ export function InviteCodeClaimCard({ className = '' }: { className?: string }) 
 
   return (
     <Card data-kit-section data-invite-claim className={`border-white/10 bg-white/[0.03] backdrop-blur ${className}`}>
-      <CardContent className="space-y-3 p-4">
+      <CardContent data-card-body className="space-y-3 p-4">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-white">{t('inviteClaim.title', { defaultValue: 'Got an invite code?' })}</h2>

@@ -42,7 +42,7 @@ export function StorageBillRow({ bill: preview }: { bill?: StorageBill }) {
   }
 
   return (
-    <div role="status" className="flex items-center justify-between gap-3 p-3">
+    <div role="status" className="flex items-center justify-between gap-3 px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-medium text-white">
         {bill.paused
           ? t('mintStorage.paused', { defaultValue: 'Posting is paused until you renew your storage' })
