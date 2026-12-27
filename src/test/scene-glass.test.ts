@@ -46,6 +46,12 @@ describe('scene glass', () => {
     expect([...clear.matchAll(/blur\((\d+)px\)/g)].map(([, px]) => Number(px)).sort((a, b) => a - b)).toEqual([5, 10]);
   });
 
+  it('reaches the older boxes that carry a milky blur in their own classes', () => {
+    expect(css).toContain("[class~='bg-white/[0.03]']");
+    expect(css).toMatch(/\[class~='backdrop-blur-\[24px\]'\][^{]*\{[^}]*backdrop-filter: var\(--tint-glass-blur\)/);
+    expect(readFileSync(resolve(process.cwd(), 'src/components/app/profile/ProfileHeader.tsx'), 'utf8')).toMatch(/data-profile-header[^>]*bg-white\/\[0\.03\] backdrop-blur-\[24px\]/);
+  });
+
   it('draws phone cards with the same light blur in the ready-made Winter picture', () => {
     const { uri } = JSON.parse(readFileSync(resolve(process.cwd(), 'src/assets/winter/portrait-frost.json'), 'utf8')) as { uri: string };
     // A picture blurred until the mountains are gone packs into 3 KB.

@@ -47,6 +47,7 @@ html[data-theme='winter']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
    on its lightest part as on Winter's, without a fill or more blur. */
 html[data-theme='glass']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .75; }
 html[data-theme='lavalamp']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .53; }
+html[data-theme='hazy']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .85; }
 html[data-theme='osaka']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .75; }
 html[data-theme='jungle']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .6; }
 html[data-theme='island']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .56; }
@@ -58,6 +59,15 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   backdrop-filter: var(--tint-glass-blur) !important;
 }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-side-panel]:has(> [data-sidebar-glass-backdrop]) { background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+/* Boxes older than the shared pane, each with a milky blur written into it: a
+   profile's top card, filter panels, the music desks, radio cards. Same glass,
+   and as their own top edge may be a photo their rim is a border. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([class~='bg-white/[0.03]'], [class~='bg-white/5'])[class~='backdrop-blur-[24px]']:not([data-profile-art]) {
+  background: var(--scene-glass) !important;
+  border-color: color-mix(in srgb, var(--bento-rim) 24%, transparent) !important;
+  backdrop-filter: var(--tint-glass-blur) !important;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-listening-desk], [data-story-tile], input[data-search-surface]) { backdrop-filter: var(--tint-glass-blur) !important; }
 /* Jungle's boxes used to be planks: wood grain and a carved edge on every box and
    on every row inside it. Same glass now, with a leaf green rim. */
 html[data-theme='jungle']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
