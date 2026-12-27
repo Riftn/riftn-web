@@ -53,10 +53,10 @@ export function usePersonName(address: string | null | undefined, known?: Person
 
 /** "@username" for an address, resolved the same way; a short address only for a wallet with no account. */
 export function usePersonHandle(address: string | null | undefined, known?: PersonLike | null): string {
-  const looked = usePersonLookup(address, known && personHandle(known) ? known : null);
   const own = personHandle(known);
+  const { data, isLoading } = useQuery(personQuery(address, own ? known : null));
   if (own) return own;
-  if (looked) return personHandle(looked);
-  if (looked === null && address) return shortWallet(address);
-  return '';
+  if (isLoading) return '';
+  // An account can have no username: a short address beats an empty row.
+  return personHandle(data) || personName(data, shortWallet(address));
 }

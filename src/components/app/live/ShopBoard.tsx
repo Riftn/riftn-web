@@ -184,7 +184,7 @@ export function ShopBoard({
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
         className={cn(
-          'flex items-center gap-1.5 px-3 h-9 rounded-full',
+          'flex items-center gap-1.5 px-3 h-9 rounded-lg',
           'bg-black/50 backdrop-blur-2xl border border-white/15 text-white text-sm font-medium',
           'hover:bg-black/70 transition-colors',
           overlay ? 'absolute z-20 left-3 bottom-3' : 'mt-2',

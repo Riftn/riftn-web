@@ -325,9 +325,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     <div className="flex items-center gap-2">
                       <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />
                       <span className="text-sm font-medium text-white">
-                        {tokenPay.on
-                          ? `${t('tokenEntry.fee')} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}`
-                          : t('events.entryFeeCoins', { count: event.gate_fee })}
+                        {t('tokenEntry.fee')} · {event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}
                       </span>
                     </div>
                     {isCreator ? (
@@ -370,12 +368,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Lock className="w-4 h-4 text-zinc-400" />
-                      <div>
-                        <span className="text-sm font-medium text-white">{t('events.privateEvent')}</span>
-                        <p className="text-xs text-zinc-500">
-                          {t(isApproved ? 'events.youreApproved' : isPending ? 'events.requestPending' : isDenied ? 'events.requestDenied' : 'events.requestAccessToAttend')}
-                        </p>
-                      </div>
+                      <span className="text-sm font-medium text-white">{t('events.privateEvent')}</span>
                     </div>
                     {isApproved ? (
                       <span className="text-xs text-green-400 flex items-center gap-1">
@@ -410,9 +403,9 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Creator: Pending Requests */}
               {isCreator && isPrivate && pendingList.length > 0 && (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3">
-                  <h3 className="text-sm font-medium text-white mb-2 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-amber-400" />{_copy("copy.513ee42263bc", { defaultValue: "Pending requests (" })}{pendingList.length})
+                <div className="border-t border-white/10 pt-4">
+                  <h3 className="text-sm font-medium text-white mb-2">
+                    {_copy("copy.513ee42263bc", { defaultValue: "Pending requests (" })}{pendingList.length})
                   </h3>
                   <div className="divide-y divide-white/[0.06]">
                     {pendingList.map((rsvp) => (
@@ -428,15 +421,14 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               )}
 
               {/* RSVP Buttons */}
-              <RsvpButtons
+              {canInteract && <RsvpButtons
                 mine={myRsvp?.status === 'going' || holdsPrivatePlace ? 'going' : myRsvp?.status === 'interested' ? 'interested' : null}
                 labels={{
                   going: t('events.going'),
                   interested: t('events.interested'),
                 }}
                 onAnswer={handleRsvp}
-                disabled={!canInteract}
-              />
+              />}
 
               {/* Description */}
               {event.description && (
@@ -474,24 +466,10 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Inline Chat — hidden behind gate or private block */}
               {showChat && canInteract && (
-                <div className="border border-white/[0.08] rounded-xl overflow-hidden">
+                <div className="-mx-4 border-t border-white/[0.08]">
                   <EventChat eventId={event.id} restricted={isPrivate || hasGateFee} />
                 </div>
               )}
-
-              {(isGated || isPrivateBlocked) && (
-                <div className="text-center py-6 text-zinc-500 text-sm">
-                  <Lock className="w-5 h-5 mx-auto mb-2 text-zinc-600" />
-                  {isGated
-                    ? t('events.payFeeForChat')
-                    : isPending
-                    ? t('events.requestPendingReview')
-                    : isDenied
-                    ? t('events.requestWasDenied')
-                    : t('events.requestAccessForChat')
-                  }
-                </div>
-      )}
 
               {/* Creator info + delete */}
               <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">

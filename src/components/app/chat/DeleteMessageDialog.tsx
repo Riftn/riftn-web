@@ -85,21 +85,14 @@ export function DeleteMessageDialog({
     : many
     ? t('msgDelete.titleMany', { defaultValue: 'Delete {{count}} messages?', count })
     : t('msgDelete.title', { defaultValue: 'Delete message?' });
-  const body = wholeChat
-    ? (canDeleteForEveryone
-      ? t('msgDelete.chatBodyBothUndo', { defaultValue: 'Delete it from your chats only, or every message for both of you. You have 5 seconds to undo.' })
-      : t('msgDelete.chatBodyMe', { defaultValue: 'It will be removed from your chats only. Others will still see it.' }))
-    : canDeleteForEveryone
-    ? (oneToOne
-      ? (many
-        ? t('msgDelete.bodyOwnBothMany', { defaultValue: 'Remove them from your chat only, or for both of you.' })
-        : t('msgDelete.bodyOwnBoth', { defaultValue: 'Remove it from your chat only, or for both of you.' }))
-      : (many
-        ? t('msgDelete.bodyOwnMany', { defaultValue: 'Remove them from your chat only, or for everyone.' })
-        : t('msgDelete.bodyOwn', { defaultValue: 'Remove it from your chat only, or for everyone.' })))
-    : (many
-      ? t('msgDelete.bodyOthersMany', { defaultValue: 'They will be removed from your chat only. Others in the chat will still see them.' })
-      : t('msgDelete.bodyOthers', { defaultValue: 'It will be removed from your chat only. The other person will still see it.' }));
+  // The two buttons say what each one does. Only a one-sided delete needs a word.
+  const body = canDeleteForEveryone
+    ? ''
+    : wholeChat
+      ? t('msgDelete.chatBodyMe', { defaultValue: 'It will be removed from your chats only. Others will still see it.' })
+      : many
+        ? t('msgDelete.bodyOthersMany', { defaultValue: 'They will be removed from your chat only. Others in the chat will still see them.' })
+        : t('msgDelete.bodyOthers', { defaultValue: 'It will be removed from your chat only. The other person will still see it.' });
   const everyoneLabel = oneToOne
     ? (peerName
       ? t('msgDelete.forMeAndName', { defaultValue: 'Delete for me and {{name}}', name: peerName })
@@ -126,7 +119,7 @@ export function DeleteMessageDialog({
       >
         <AlertDialogHeader className="space-y-1 px-3 pb-3 pt-3 text-left">
           <AlertDialogTitle className="text-[16px] font-semibold leading-snug" style={{ color: 'var(--stage-ink, #f4f4f5)' }}>{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-[13px] leading-snug" style={{ color: 'var(--stage-muted, #9a9aa2)' }}>{body}</AlertDialogDescription>
+          <AlertDialogDescription className={body ? 'text-[13px] leading-snug' : 'sr-only'} style={{ color: 'var(--stage-muted, #9a9aa2)' }}>{body || title}</AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col">
           {canDeleteForEveryone && (

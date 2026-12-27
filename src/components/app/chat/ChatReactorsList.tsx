@@ -175,13 +175,13 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
       {canView && filters.length > 1 && (
         <div data-chat-reactors-filters className={cn('shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]', compact ? 'px-2 pb-2' : 'px-4 pb-3')}>
           <button type="button" onClick={() => setEmoji(null)} aria-pressed={emoji === null} data-chat-reactors-chip={emoji === null ? 'on' : ''}
-            className={cn('shrink-0 inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2.5' : 'h-8 px-3')}>
+            className={cn('shrink-0 inline-flex items-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2.5' : 'h-8 px-3')}>
             {t('filters.all')}
             <span className="tabular-nums opacity-60">{formatCount(peopleCount)}</span>
           </button>
           {filters.map(([key, n]) => (
             <button key={key} type="button" onClick={() => setEmoji(key)} aria-pressed={emoji === key} data-chat-reactors-chip={emoji === key ? 'on' : ''}
-              className={cn('shrink-0 inline-flex items-center gap-1 rounded-full text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2' : 'h-8 px-3')}>
+              className={cn('shrink-0 inline-flex items-center gap-1 rounded-lg text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2' : 'h-8 px-3')}>
               <span className="inline-flex items-center"><InlineEmoji value={key} className="h-4 m-0" /></span>
               <span className="tabular-nums opacity-60">{n}</span>
             </button>

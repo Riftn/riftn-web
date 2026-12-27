@@ -1,4 +1,5 @@
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { useReachedRows } from '@/hooks/use-reached-rows';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
@@ -394,6 +395,7 @@ function CategoryFilterSection({
     }
     return list;
   }, [categories, search, selectedCategory, selectedObj]);
+  const { shown, end } = useReachedRows(filtered);
 
   if (isLoading) {
     return (
@@ -440,7 +442,7 @@ function CategoryFilterSection({
           >
             {t('filters.all')}
           </button>
-          {filtered.map((cat) => (
+          {shown.map((cat) => (
             <button
               key={cat.id}
               data-feed-filter-button
@@ -454,6 +456,7 @@ function CategoryFilterSection({
               {topicLabel(cat.name, t)}
             </button>
           ))}
+          {end}
           {filtered.length === 0 && search.trim() && (
             <span className="text-xs text-zinc-500 py-1.5">{t('filters.noMatches')}</span>
           )}

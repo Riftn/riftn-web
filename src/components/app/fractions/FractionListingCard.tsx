@@ -101,7 +101,7 @@ export const FractionListingCard = memo(function FractionListingCard({
         </p>
         <p className="text-[11px] text-zinc-500">
           {totalDhb.toLocaleString(undefined, { maximumFractionDigits: 2 })} <DhbCoin /> {t('fractions.forShareOfPost', { pct: sharePct.toFixed(1) })}
-          {dhbUsd > 0 && ` · $${(totalDhb * dhbUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
+          {dhbUsd > 0 && ` · $${(totalDhb * dhbUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
         </p>
           </>
         )}

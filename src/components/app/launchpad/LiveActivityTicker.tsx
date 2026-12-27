@@ -3,6 +3,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PersonName } from '@/components/app/person/PersonName';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 export function LiveActivityTicker() {
   const { t } = useTranslation();
@@ -10,10 +11,7 @@ export function LiveActivityTicker() {
   // Nothing traded yet: the page already says there are no coins.
   if (!trades.length) return null;
   return (
-    <div className="overflow-hidden lg:w-80 lg:shrink-0">
-      <div className="px-4 py-2.5 border-b border-white/10 flex items-center gap-2">
-        <span className="text-white/80 text-xs font-semibold">{t('launchpad.liveActivity')}</span>
-      </div>
+    <PageSection title={t('launchpad.liveActivity')} flush className="lg:w-80 lg:shrink-0">
       <div className="max-h-[420px] overflow-y-auto divide-y divide-white/5">
         {/* Named `trade`, not `t` — the row translates its own verb now, and
             `t` here is the translator. */}
@@ -28,6 +26,6 @@ export function LiveActivityTicker() {
           </div>
         ))}
       </div>
-    </div>
+    </PageSection>
   );
 }

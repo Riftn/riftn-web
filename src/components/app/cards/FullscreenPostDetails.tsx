@@ -110,8 +110,8 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
             data-fullscreen-follow={isFollowing ? 'following' : 'follow'}
             className={
               isFollowing
-                ? 'h-[30px] shrink-0 rounded-full border border-white/30 bg-white/10 px-3.5 text-sm font-semibold text-white'
-                : 'h-[30px] shrink-0 rounded-full bg-white px-3.5 text-sm font-semibold text-black'
+                ? 'h-[30px] shrink-0 rounded-lg border border-white/30 bg-white/10 px-3.5 text-sm font-semibold text-white'
+                : 'h-[30px] shrink-0 rounded-lg bg-white px-3.5 text-sm font-semibold text-black'
             }
           >
             {isFollowing ? t('follow.following') : t('follow.follow')}

@@ -479,7 +479,7 @@ function StoresRow() {
   const [selected, setSelected] = useState<StoreRowListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = ((data ?? []) as StoreRowListing[]).slice(0, ROW_MAX);
-  const usd = (n: number | string) => `$${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  const usd = (n: number | string) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
   return (
     <>
       {drawerWanted ? (

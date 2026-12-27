@@ -95,7 +95,7 @@ export function AgentPanel() {
       if (!stored) throw new Error('media unavailable');
       return processVisualFrames(stored.blob, clip, windows, abort, sampled);
     }, analyseVisualHighlights, signal, progress),
-    create: (original, plan, signal, library) => createAssemblyEdit(original, plan, `${original.title} — ${t('editor.video.video')}`, signal, library),
+    create: (original, plan, signal, library) => createAssemblyEdit(original, plan, `${original.title} · ${t('editor.video.video')}`, signal, library),
   });
   const assemblyChanged = useEditorStore(s => assemblyState.sourceId !== null && !assembly.matchesSource(s.toSnapshot()));
   const assemblyMedia = useEditorStore(s => s.media);

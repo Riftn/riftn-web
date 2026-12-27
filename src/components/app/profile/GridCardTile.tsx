@@ -415,7 +415,7 @@ function ListingFace({ listingId, chip, fallback }: FaceProps & { listingId: str
       kind="shop"
       chip={chip}
       title={listing.title}
-      sub={price > 0 ? `$${price.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : (listing as { stores?: { name?: string } }).stores?.name}
+      sub={price > 0 ? `$${price.toLocaleString(undefined, { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}` : (listing as { stores?: { name?: string } }).stores?.name}
       cover={image ? <img src={thumb(image)} alt="" loading="lazy" decoding="async" /> : null}
     />
   );

@@ -161,7 +161,7 @@ export default function FractionEarningsPage() {
           title={t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}
         />
         <PageBody>
-          <div className="flex flex-col gap-3">
+          <div data-kit-flat-skip className="flex flex-col gap-3">
             {!signedIn ? (
               <PageSection>
                 <PageEmpty

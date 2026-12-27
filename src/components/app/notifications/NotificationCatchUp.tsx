@@ -97,7 +97,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
             {t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
           </DrawerTitle>
           <DrawerDescription className="mt-2 max-w-[55ch] pr-9 text-sm leading-6 notification-drawer-secondary sm:pr-12">
-            {t('notifications.catchUp.scope', { defaultValue: 'Ask about your 30 most recent unread notifications. Your question and notification previews are used to generate the answer.' })}
+            {t('notifications.catchUp.scope', { defaultValue: 'Reads your last 30 unread notifications to answer.' })}
           </DrawerDescription>
         </header>
         <div data-drawer-scroll className="min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y]">
