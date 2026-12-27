@@ -775,7 +775,7 @@
     "community": "Cộng đồng là trên hết. Luôn luôn như vậy."
   },
   "viralTemplates": {
-    "title": "Tìm khoảnh khắc lan truyền tiếp theo của bạn.",
+    "title": "Hiệu ứng",
     "intro": "Xem ví dụ. Chọn một hiệu ứng hoặc ký tự. Thêm ảnh của bạn và biến nó thành của bạn.",
     "browse": "Duyệt tất cả {{count}} mẫu",
     "featured": "Quay lại tính năng nổi bật",
@@ -2948,7 +2948,7 @@
         "category": "Danh mục (tùy chọn)",
         "authorPlaceholder": "@tên_tài_khoản hoặc ví",
         "categoryPlaceholder": "Tên danh mục chính xác",
-        "filterHelp": "Để các bộ lọc trống để lấy tất cả bài viết. Khi cả hai bộ lọc được thiết lập, cả hai điều kiện phải thỏa mãn. Các phản ứng hiện có được giữ nguyên; chọn phản ứng ngược lại sẽ thay đổi nó.",
+        "filterHelp": "Để các bộ lọc trống để lấy tất cả bài viết.",
         "mode": "Loại tác vụ",
         "write": "Viết hướng dẫn",
         "title": "Tất cả bài viết trong một khoảng thời gian",
@@ -2988,7 +2988,7 @@
     "creating": "Đang tạo...",
     "cancel": "Huỷ",
     "createNew": "Tạo nhà môi giới mới",
-    "noAgents": "Chưa có nhân viên chăm sóc khách hàng nào. Hãy tạo nhân viên chăm sóc khách hàng đầu tiên",
+    "noAgents": "Chưa có nhân viên chăm sóc khách hàng nào",
     "active": "Đang hoạt động",
     "inactive": "Không hoạt động",
     "apiKey": "Khoá API",
@@ -3044,7 +3044,7 @@
       "participantHint": "Ví của người tham gia (0x…)",
       "timeout": "Thời gian cấm chat (giây)",
       "submitTimeout": "Áp dụng cấm chat tạm thời",
-      "handled": "Đã xử lý yêu cầu. Xem nhật ký kiểm toán.",
+      "handled": "Đã xử lý yêu cầu.",
       "webhook": "Webhook cảnh báo Discord (tùy chọn)",
       "webhookHelp": "Yêu cầu phê duyệt và hành động không thành công sẽ gửi một cảnh báo chung, tối đa một lần mỗi giờ. Không gửi văn bản nháp hay thông tin chi tiết về ví. Để trống để tắt; kết quả gửi sẽ hiển thị trong nhật ký kiểm toán.",
       "reversalHelp": "Thao tác đảo ngược sẽ ẩn bài đăng, xóa vĩnh viễn bình luận, khôi phục phản ứng và nội dung hồ sơ, hoặc hủy các lượt theo dõi mới. Không thể xóa lượt xem, thông báo đã gửi, giao dịch đã mint, ảnh hồ sơ và lệnh cấm chat tạm thời đã hết hạn. Bài đăng bị ẩn vẫn có thể khôi phục từ phần cài đặt hiển thị.",
@@ -3130,14 +3130,14 @@
   "creators": {
     "title": "Đơn đăng ký nhà sáng tạo",
     "subtitle": "Tham gia mạng lưới người sáng tạo Riftn",
-    "xUsername": "Tên người dùng X (Twitter)",
+    "xUsername": "X",
     "youtubeUsername": "Tên người dùng YouTube",
     "twitchUsername": "Tên người dùng Twitch",
     "instagramUsername": "Tên người dùng Instagram",
     "tiktokUsername": "Tên người dùng TikTok",
     "otherSocials": "Tên người dùng / mạng xã hội khác",
     "totalFollowerReach": "Tổng lượng người theo dõi",
-    "followerReachPlaceholder": "ví dụ: 500k trên tất cả các nền tảng",
+    "followerReachPlaceholder": "500K",
     "emailOrTelegram": "Email hoặc ID Telegram để liên hệ",
     "emailPlaceholder": "ban@vidu.com hoặc @tenmuoi",
     "expectedCompensation": "Mức thù lao mong muốn",
@@ -3200,7 +3200,7 @@
     "walletInfoDesktop": "Kết nối ví của bạn để đăng nhập an toàn",
     "walletInfoMobile": "MetaMask, Trust & Phantom sẽ mở ứng dụng của họ trực tiếp. Rabby sẽ sử dụng WalletConnect.",
     "continuePasskey": "Tiếp tục với dấu vân tay",
-    "passkeyIntro": "Dấu vân tay hoặc khuôn mặt của bạn là tài khoản của bạn. Không cần ghi nhớ, không cần gõ.",
+    "passkeyIntro": "Dấu vân tay hoặc khuôn mặt của bạn là tài khoản của bạn.",
     "passkeySignIn": "Đăng nhập bằng vân tay",
     "passkeyCreate": "Tạo tài khoản mới",
     "passkeyUnsupported": "Thiết bị này không thể đăng nhập bằng vân tay hoặc khuôn mặt. Vui lòng sử dụng tùy chọn khác.",
@@ -3465,7 +3465,7 @@
     "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
     "reportCommentAlready": "Bạn đã báo cáo nhận xét này.",
     "reportReasonPlaceholder": "Thêm bất kỳ thông tin nào giúp chúng tôi xem xét (không bắt buộc)",
-    "showAll": "Hiển thị tất cả <x id=\"1\"/> bình luận",
+    "showAll": "Hiển thị tất cả  bình luận",
     "discardTitle": "Bỏ bình luận của bạn?",
     "discardBody": "Đã lưu thành bản nháp, nên nó vẫn ở đây khi bạn quay lại.",
     "keepWriting": "Viết tiếp",
@@ -5821,7 +5821,7 @@
       }
     },
     "campaignPlanTitle": "Biến thể và tập của chiến dịch",
-    "campaignPlanIntro": "Lưu tối đa 12 biến thể hoặc tập. Mỗi mục mở studio để xem lại và báo giá riêng. Ghi chú chung định hướng tính liên tục; hình dáng sản phẩm, nhân vật và giọng nói có thể khác nhau giữa các lần tạo.",
+    "campaignPlanIntro": "Lưu tối đa 12 biến thể hoặc tập.",
     "campaignTitle": "Tên chiến dịch hoặc loạt",
     "campaignContinuity": "Ghi chú chung về nhân vật, giọng nói và phong cách",
     "campaignVariantTitle": "Tên biến thể hoặc tập",
@@ -7476,7 +7476,7 @@
     "destinations": {
       "title": "Điểm đến phát đa nền tảng",
       "add": "Thêm điểm đến",
-      "empty": "Chưa có điểm đến. Thêm Twitch, YouTube, Kick hoặc bất kỳ máy chủ RTMP nào.",
+      "empty": "Thêm Twitch, YouTube, Kick hoặc bất kỳ máy chủ RTMP nào.",
       "platform": "Nền tảng",
       "label": "Tên (không bắt buộc)",
       "server": "URL máy chủ",
@@ -7526,7 +7526,7 @@
     "points": {
       "title": "Người xem trung thành",
       "intro": "Người xem sẽ được một điểm cho mỗi phút họ xem bạn và một điểm cho mỗi 100 token họ tặng. Chat và phản ứng không được tính, vì vậy điểm không thể được \"nông\" (làm giả).",
-      "empty": "Chưa có điểm nào. Chúng tích lũy khi người xem và tặng quà."
+      "empty": "Chưa có điểm nào"
     },
     "controls": {
       "title": "Điều khiển nhanh",
@@ -7578,7 +7578,7 @@
     "stageLabel": "Luồng của bạn",
     "widgets": "Tiện ích",
     "addWidget": "Thêm tiện ích",
-    "empty": "Chưa có tiện ích nào. Thêm thông báo mẹo hoặc mục tiêu để bắt đầu.",
+    "empty": "Chưa có tiện ích nào",
     "visible": "Hiển thị trên phát trực tuyến",
     "remove": "Xóa tiện ích",
     "settings": "Cài đặt",
@@ -7692,7 +7692,7 @@
       "title": "Quy tắc",
       "add": "Thêm quy tắc",
       "limit": "Bạn đã đạt đến giới hạn {{count}} quy tắc.",
-      "empty": "Chưa có quy tắc nào. Thêm một quy tắc để phản ứng với tips, theo dõi hoặc lệnh chat.",
+      "empty": "Chưa có quy tắc nào",
       "saved": "Quy tắc đã được lưu. Chúng sẽ hoạt động với tip, theo dõi hoặc tin nhắn tiếp theo của bạn.",
       "saveFailed": "Quy tắc của bạn không thể được lưu.",
       "testFailed": "Kiểm tra này không thành công. Hãy thử lại sau một lúc.",
@@ -7800,7 +7800,7 @@
       "followersOnly": "Chỉ người theo dõi",
       "subscribersOnly": "Chỉ người đăng ký",
       "bannedWords": "Từ khóa bị cấm",
-      "bannedWordsHint": "Nhập bằng dấu phẩy. Gõ từ theo từng chữ cái không tránh được.",
+      "bannedWordsHint": "Nhập bằng dấu phẩy",
       "wordAction": "Khi ai đó sử dụng một từ đó",
       "wordBlock": "Dừng tin nhắn",
       "wordTimeout": "Dừng và time out họ trong 1 phút",
@@ -8775,7 +8775,7 @@
     "newMessage": "{{name}} đã gửi tin nhắn cho bạn"
   },
   "audioPost": {
-    "popOut": "Bật ra — tiếp tục lắng nghe trong khi duyệt",
+    "popOut": "Bật ra",
     "closeCornerPlayer": "Đóng người chơi ở góc",
     "cornerPlayer": "Phát lại bài đăng âm thanh",
     "stopAndClose": "Dừng và đóng trình phát",
@@ -10097,7 +10097,7 @@
       "spacing": "Giãn cách đều",
       "spaceHorizontal": "Giãn đều theo chiều ngang",
       "spaceVertical": "Giãn đều theo chiều dọc",
-      "hint": "Kéo bất kỳ lớp nào để di chuyển tất cả cùng lúc. Shift-click hoặc kéo khung trên vùng trống để thay đổi vùng chọn."
+      "hint": "Kéo bất kỳ lớp nào để di chuyển tất cả cùng lúc."
     },
     "brand": {
       "heading": "Bộ thương hiệu",
@@ -10564,7 +10564,7 @@
       "searchTypes": "Loại biểu đồ tìm kiếm",
       "seriesPatterns": "Các hình dạng và hoa văn khác nhau theo chuỗi",
       "seriesStructure": "Quản lý chuỗi dữ liệu",
-      "seriesStructureHint": "Giá trị và màu sắc theo sau mỗi chuỗi. Chuỗi mới bắt đầu từ 0. Đổi tên chuỗi trong hàng đầu tiên của lưới dữ liệu.",
+      "seriesStructureHint": "Đổi tên chuỗi trong hàng đầu tiên của lưới dữ liệu.",
       "seriesTotal": "Tổng hợp tất cả các mùa",
       "showAxisValues": "Hiển thị nhãn tỷ lệ",
       "showGrid": "Hiển thị các đường lưới",
@@ -11670,7 +11670,7 @@
     "ownershipBarDesc": "Thanh tiến trình trên trang Thông tin bài viết cho biết người sáng tạo còn giữ bao nhiêu trong số 1.000 phân số và bao nhiêu đã được phân phối hoặc bán.",
     "tokenIdDesc": "Một mã định danh on-chain duy nhất mà bài viết nhận được khi được đúc thành NFT trên blockchain. Việc đúc là tùy chọn, nên bài viết chưa được đúc sẽ chưa có Token ID.",
     "tokenIdInfoDesc": "Mã định danh on-chain duy nhất mà bài viết nhận được khi đã được đúc thành NFT. Hiển thị ở đầu trang Thông tin bài viết đối với các bài viết đã đúc.",
-    "tipDesc": "Gửi token Riftn trực tiếp cho người sáng tạo nội dung như một phần thưởng cho nội dung của họ. Tiền boa được ghi lại trên chuỗi.",
+    "tipDesc": "Gửi token Riftn trực tiếp cho người sáng tạo nội dung như một phần thưởng cho nội dung của họ.",
     "ppvDesc": "Nội dung cao cấp yêu cầu thanh toán bằng token Riftn để mở khóa. Người sáng tạo đặt giá và kiếm doanh thu từ mỗi lượt xem.",
     "totalTipsDesc": "Hiển thị tổng số tiền boa mà bài đăng đã kiếm được từ người xem, hiển thị trên trang Thông tin bài đăng.",
     "listFractionsDesc": "Nếu bạn sở hữu một phần của bài đăng, bạn có thể niêm yết chúng để bán với giá bạn đặt (tính bằng token cho mỗi phần). Sau đó, những người dùng khác có thể mua các phần được niêm yết của bạn.",
@@ -12072,7 +12072,7 @@
       "dark": "Tông da tối"
     },
     "addCustom": "Thêm biểu tượng cảm xúc tùy chỉnh",
-    "customEmpty": "Chưa có biểu tượng cảm xúc tùy chỉnh nào. Thêm một từ tệp, liên kết, Discord, Slack, 7TV hoặc máy chủ Mastodon.",
+    "customEmpty": "Chưa có biểu tượng cảm xúc tùy chỉnh nào.",
     "back": "Quay lại",
     "modeSingle": "Một biểu tượng cảm xúc",
     "modePack": "Nhập gói",
@@ -12604,7 +12604,7 @@
           "2": "Viết văn bản của bạn, đính kèm phương tiện (hình ảnh, video, âm thanh) và thêm danh mục.",
           "3": "Để trống tùy chọn 'Đúc bài đăng' để xuất bản ngoài chuỗi, hoặc bật nó lên để đúc khi bạn xuất bản.",
           "4": "Xuất bản không bao giờ chờ đợi trên chuỗi: bài đăng xuất hiện trong nguồn cấp dữ liệu theo bất kỳ cách nào.",
-          "5": "Để đúc tiền sau này, hãy mở trang thông tin '& # 8217; của bài đăng và sử dụng hành động Mint ở đó.",
+          "5": "Để đúc tiền sau này, hãy mở trang thông tin '’ của bài đăng và sử dụng hành động Mint ở đó.",
           "6": "Sau khi đúc, bài đăng sẽ nhận được ID Token và hàm băm giao dịch mà bạn có thể xác minh trên chuỗi và bạn nắm giữ tất cả 1.000 phần của nó."
         },
         "tips": {
@@ -12829,8 +12829,8 @@
       "close": "Đóng ứng dụng",
       "backToStore": "Quay lại Ứng dụng",
       "notFound": "Ứng dụng này không có trong Riftn App Store, hoặc đã bị gỡ bỏ.",
-      "badUrl": "Địa chỉ này không thể mở được dưới dạng mini ứng dụng. Nó phải bắt đầu bằng `https://`, hoặc là địa chỉ localhost trong chế độ phát triển.",
-      "readyTimeout": "Ứng dụng này chưa gọi `dehub.ready()`, vì vậy màn hình loading đã bị ẩn sau 8 giây."
+      "badUrl": "Địa chỉ này không thể mở được dưới dạng mini ứng dụng. Nó phải bắt đầu bằng https://, hoặc là địa chỉ localhost trong chế độ phát triển.",
+      "readyTimeout": "Ứng dụng này chưa gọi dehub.ready(), vì vậy màn hình loading đã bị ẩn sau 8 giây."
     },
     "signIn": {
       "title": "Đăng nhập vào {{name}}?",
@@ -12862,7 +12862,7 @@
       "checkTitle": "Kiểm tra và khởi động",
       "check": "Kiểm tra",
       "launch": "Khởi động",
-      "badUrl": "Nhập địa chỉ `https://` hoặc `http://localhost` để thử nghiệm cục bộ.",
+      "badUrl": "Nhập địa chỉ https:// hoặc http://localhost để thử nghiệm cục bộ.",
       "localNote": "Địa chỉ cục bộ không thể kiểm tra từ máy chủ của chúng tôi, nhưng bạn có thể khởi động chúng ở đây để thử nghiệm.",
       "checkFailed": "Quá trình kiểm tra không thể chạy được. Hãy thử lại.",
       "passed": "Biểu hiện có vẻ tốt",
