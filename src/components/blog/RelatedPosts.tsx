@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
-import { guideCompanions } from './guide-companions';
+import { guideCompanions, guidesInTopic } from './guide-companions';
 import { Link } from 'react-router-dom';
 import { BlogPost } from '@/types/blog';
 import { BlogBanner } from '@/components/blog/BlogBanner';
@@ -45,7 +45,11 @@ const RelatedPostCard: React.FC<{ post: BlogPost }> = ({ post }) => {
 };
 
 export const RelatedPosts: React.FC<RelatedPostsProps> = ({ currentPost, allPosts }) => {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, i18n } = _useCopy();
+  const topicPosts = React.useMemo(
+    () => guidesInTopic(currentPost.slug, new Map(allPosts.map(post => [post.slug, post] as const))),
+    [allPosts, currentPost.slug],
+  );
   const relatedPosts = React.useMemo(() => {
     const posts = allPosts.filter(post => post.status === 'published')
       .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug));
@@ -68,6 +72,23 @@ export const RelatedPosts: React.FC<RelatedPostsProps> = ({ currentPost, allPost
       <div className="grid gap-6 md:grid-cols-3">
         {relatedPosts.map((post) => <RelatedPostCard key={post.id} post={post} />)}
       </div>
+      {topicPosts.length > 0 && (
+        <nav className="mt-10" aria-label={_copy("copy.82f406b4beb2", { defaultValue: "More on this topic" })}>
+          <h3 className="text-2xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.82f406b4beb2", { defaultValue: "More on this topic" })}</h3>
+          <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+            {topicPosts.map((post) => {
+              const url = new URL(localizedPageUrl(`/guides/${post.slug}`, i18n.language || 'en'));
+              return (
+                <li key={post.id}>
+                  <Link to={url.pathname + url.search} className="text-royal-blue underline underline-offset-4 decoration-royal-blue/30 hover:decoration-royal-blue">
+                    {post.title}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </section>
   );
 };

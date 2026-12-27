@@ -110,7 +110,7 @@ We tracked the requests that keep coming back on Reddit, on YouTube's own forums
 
 **What YouTube did:** it removes features users love and ships ones nobody asked for, on a roadmap you cannot see.
 
-**What Riftn does:** anyone can post a request on the [features page](https://riftn.com/features), and the team builds it in public. If a feature suits everyone, it ships as a default. If it suits only you, it lives in your settings. Open the [Builder](https://riftn.com/builder), describe a mini app in plain words, and the Riftn assistant builds and hosts it for you. The web and mobile apps are open source on [GitHub](https://github.com/Riftn).
+**What Riftn does:** anyone can post a request on the [features page](https://riftn.com/build), and the team builds it in public. If a feature suits everyone, it ships as a default. If it suits only you, it lives in your settings. Open the [Builder](https://riftn.com/builder), describe a mini app in plain words, and the Riftn assistant builds and hosts it for you. The web and mobile apps are open source on [GitHub](https://github.com/Riftn).
 
 **A small bonus:** set 1.5x speed on a slow talker and Riftn remembers it for that creator only. Everyone else plays at normal speed. YouTube viewers install extensions to get that.
 
@@ -125,7 +125,7 @@ Riftn removes that conflict. Riftn is a social media protocol its users own. Sta
 1. **Join free** on [riftn.com](https://riftn.com), Android or iPhone. Sign in with Google, Apple, email or a wallet.
 2. **Bring your videos** with the [YouTube migration tool](https://riftn.com/migrate-youtube), or upload them yourself.
 3. **Tell your audience** where to find you. Your handle works across the fediverse too.
-4. **Ask for what is still missing** on the [features page](https://riftn.com/features).
+4. **Ask for what is still missing** on the [features page](https://riftn.com/build).
 
 Want the full move plan? Read [the creator's guide to leaving YouTube](/guides/creators-guide-leaving-youtube), then see how Riftn ranks against Bluesky, Mastodon and the rest in [the top 10 alternative social media apps of 2026](/guides/top-10-alternative-social-media-apps-2026).
 
