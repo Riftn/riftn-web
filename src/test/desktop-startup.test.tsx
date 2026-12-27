@@ -43,6 +43,23 @@ it('allows input between startup media changes and reconciles a later theme swit
   expect(cssRules.every(rule => rule.media.mediaText === '(min-width:0)')).toBe(true);
 });
 
+it('yields between short route sheets and reuses the initial scan', async () => {
+  const first = { get cssRules() { return []; } };
+  const read = vi.spyOn(first, 'cssRules', 'get');
+  const sheets = [first];
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue(sheets as unknown as StyleSheetList);
+  await prepareThemeGatedStyles();
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  let time = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => time += 6);
+  sheets.push({ cssRules: [] }, { cssRules: [] });
+  const late = prepareThemeGatedStyles();
+  expect(vi.getTimerCount()).toBeGreaterThan(0);
+  await vi.runAllTimersAsync();
+  await late;
+  expect(read).toHaveBeenCalledTimes(1);
+});
+
 it('yields during a large theme scan and applies the latest theme in one pass', async () => {
   class Media {
     media = { mediaText: '(min-width:0)' };
