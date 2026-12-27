@@ -125,8 +125,8 @@ export function PostUtilityButtons({
           data-on-media={isChip || undefined}
           className={cn(
             isChip
-              ? cn(CHIP_BASE, isPinned && 'text-blue-400', 'disabled:opacity-40')
-              : cn('transition-colors disabled:opacity-40', isPinned ? 'text-blue-400' : 'text-white hover:text-zinc-400'),
+              ? cn(CHIP_BASE, 'disabled:opacity-40')
+              : 'text-white transition-colors hover:text-zinc-400 disabled:opacity-40',
           )}
         >
           <Pin className={cn(FEED_ICON_CLASS.pin, isPinned && 'fill-current')} />

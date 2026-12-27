@@ -40,6 +40,7 @@ import { registerOffDocumentMedia } from '@/lib/pause-media-in';
 
 import { formatCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { SoundBar } from '@/components/ui/sound-bar';
 interface Conversation {
   id: string;
   title: string | null;
@@ -696,7 +697,7 @@ export function ConversationHistoryDrawer({
         <DialogContent aria-describedby={undefined} className="gap-0 p-4 pt-10 sm:max-w-lg">
           <DialogTitle className="sr-only">{selectedMedia?.title || (selectedMedia?.type === 'audio' ? _copy("copy.95956a639e7a", { defaultValue: "Audio" }) : _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }))}</DialogTitle>
           {selectedMedia?.type === 'audio' ? (
-            <audio src={selectedMedia.url} controls autoPlay className="w-full" />
+            <SoundBar src={selectedMedia.url} autoPlay />
           ) : (
             <video src={selectedMedia?.url} controls autoPlay playsInline className="max-h-[70vh] w-full rounded-xl" />
           )}

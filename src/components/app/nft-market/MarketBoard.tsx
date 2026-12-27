@@ -165,7 +165,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
               const label = o.isCollection ? t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' }) : nameOf(o);
               if (table) return (
                 <div key={o.orderHash} className={'flex items-center gap-2 px-1 py-3 ' + (selected ? 'bg-white/[0.06]' : '')}>
-                  {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
+                  {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
                     <NftArt width={deviceWidth(36)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
                     <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span>{section === 'sales' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : <span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span>}</span>

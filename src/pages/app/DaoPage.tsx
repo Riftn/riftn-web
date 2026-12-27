@@ -87,7 +87,7 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
           {isSelf && <span className="text-xs text-zinc-400">{t('dao.you')}</span>}
         </div>
         <div className="text-xs text-zinc-500 truncate">
-          {profile.handle} · {t('dao.transferCount', { count: row.txCount })}
+          {[profile.handle, t('dao.transferCount', { count: row.txCount })].filter(Boolean).join(' · ')}
         </div>
         <div className="mt-1.5 h-1 rounded-full bg-white/10 overflow-hidden">
           <div className="h-full bg-white/70 rounded-full" style={{ width: `${Math.max(1, row.share * 100)}%` }} />

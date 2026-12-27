@@ -65,7 +65,7 @@ function statusClass(proposal: DaoProposal): string {
   const status = effectiveDaoProposalStatus(proposal);
   if (status === 'accepted' || status === 'completed') return 'text-emerald-300 bg-emerald-400/10';
   if (status === 'rejected' || status === 'expired' || status === 'cancelled') return 'text-rose-300 bg-rose-400/10';
-  if (status === 'payment_submitted') return 'text-sky-300 bg-sky-400/10';
+  if (status === 'payment_submitted') return 'text-white bg-white/10';
   return 'text-amber-200 bg-amber-400/10';
 }
 
@@ -198,9 +198,9 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
       )}
 
       {proposal.payment_tx_hash && (
-        <div className="mt-4 rounded-xl bg-sky-400/[0.07] p-3 text-xs text-sky-100">
+        <div className="mt-4 rounded-xl bg-white/[0.06] p-3 text-xs text-white/85">
           <div className="flex items-center gap-2 font-medium"><Check className="w-4 h-4" />{_copy("copy.4c6c7de71386", { defaultValue: " Payment proof submitted for manual DAO verification" })}</div>
-          {explorer && <a href={explorer} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sky-300 hover:underline">{_copy("copy.5e377bdb4e78", { defaultValue: "View transaction" })}</a>}
+          {explorer && <a href={explorer} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-white underline">{_copy("copy.5e377bdb4e78", { defaultValue: "View transaction" })}</a>}
         </div>
       )}
     </article>

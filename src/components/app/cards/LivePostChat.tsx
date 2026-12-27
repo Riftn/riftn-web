@@ -426,7 +426,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
               <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
               <CreatorBadges badges={msg.sender_creator_badges} />
             </span>
-            {pinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}
+            {pinned && <Pin className="w-2.5 h-2.5 text-zinc-300 fill-current shrink-0" />}
           </div>
           {editing ? (
             <InPlaceEditField
@@ -1892,7 +1892,7 @@ function StreamReactionChips({ messageId, reactions, viewer, onChip, overVideo }
             className={cn(
               'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] leading-none text-white',
               // bg-black/20: light tone keeps the count dark (bg-black/30 up is read as a photo overlay there and forced white).
-              mine ? 'bg-sky-400/25 ring-1 ring-sky-400/60' : 'bg-black/20 ring-1 ring-white/10',
+              mine ? 'bg-white/20 ring-1 ring-white/50' : 'bg-black/20 ring-1 ring-white/10',
             )}
           >
             <ReactionGlyph messageId={messageId} emoji={emoji} addresses={addrs} me={viewer} className="h-3.5 m-0" />

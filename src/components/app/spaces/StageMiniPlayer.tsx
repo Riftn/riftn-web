@@ -115,7 +115,7 @@ export function StageMiniPlayer() {
             <span className={cn(
               "ml-auto text-[11px] font-medium",
               myRole === 'host' ? "text-yellow-400" :
-              myRole === 'speaker' ? "text-blue-400" :
+              myRole === 'speaker' ? "text-white" :
               "text-white/50"
             )}>
               {myRole === 'host'

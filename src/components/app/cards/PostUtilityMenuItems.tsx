@@ -171,7 +171,7 @@ export function PostUtilityMenuItems({
             togglePinMutation.mutate(tokenId);
           }}
           disabled={!tokenId || togglePinMutation.isPending}
-          className={cn(ROW, 'disabled:opacity-40', isPinned ? 'text-blue-400' : 'text-white')}
+          className={cn(ROW, 'text-white disabled:opacity-40')}
         >
           <Pin className={cn('w-5 h-5', isPinned && 'fill-current')} />
           {isPinned ? t('postOptions.unpinPost', 'Unpin from your profile') : t('postOptions.pinPost', 'Pin to your profile')}

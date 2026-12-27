@@ -82,19 +82,6 @@ import {
 import { formatCount } from '@/lib/format-count';
 type Stage = 'loading' | 'idle' | 'fetching' | 'listing' | 'quoting' | 'paying' | 'processing' | 'done';
 
-/** Two attempts at a theme-token color (`border-primary`, then
- * `border-foreground`) both went invisible on some Riftn theme — this app
- * remaps named colors per theme, so any semantic token can end up close to
- * its own background. Bracket syntax below is a literal, unthemed color:
- * black border, white fill, on every theme, full stop.
- *
- * No top margin on the ownership row: the box is 20px and `text-sm` sets a
- * 20px line-height, so under `items-start` it already centres on the label's
- * first line and stays centred when the label wraps. The `mt-0.5` that used to
- * be applied there pushed it 2px low, which read as the text sitting high. */
-const CHECKBOX_CLASS =
-  'h-5 w-5 shrink-0 rounded border-[2.5px] border-[#000] bg-[#fff] shadow-[0_0_0_1px_rgba(255,255,255,0.6)] data-[state=checked]:bg-[#000] data-[state=checked]:text-[#fff]';
-
 /** The last channel that listed successfully. Purely so a batch resumed after
  * a reload can re-fetch titles for its results grid — the OAuth connection
  * used to be what remembered which channel a creator was migrating, and
@@ -567,9 +554,7 @@ export default function YoutubeMigratePage() {
               <Checkbox
                 checked={ownershipConfirmed}
                 disabled={stage === 'fetching'}
-                className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
-                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
-                data-keep-dark
+                className="pointer-events-none mt-px"
               />
               <span>
                 {t('migrate.ownership')}
@@ -653,8 +638,7 @@ export default function YoutubeMigratePage() {
                       <Checkbox
                         checked={checked}
                         disabled={v.alreadyImported}
-                        className={cn(CHECKBOX_CLASS, 'pointer-events-none absolute top-2 left-2 shadow-lg')}
-        data-keep-dark
+                        className="pointer-events-none absolute left-2 top-2 bg-[#000]/50 text-[#fff]"
                       />
 
                       {duration && (

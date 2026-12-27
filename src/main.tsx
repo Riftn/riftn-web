@@ -42,6 +42,7 @@ import { installThemeGatedStyles, prepareThemeGatedStyles } from "./lib/theme-ga
 import "./i18n";
 import "./index.css";
 import "./styles/app-route-motion.css";
+import "./styles/native-controls.css";
 import "./styles/theme-controls.css";
 import "./styles/focus-keys.css";
 import "./styles/media-controls.css";

@@ -992,7 +992,7 @@ export function PostMediaPreview({
                                   onClick={(e) => { e.stopPropagation(); triggerAudioUpload(index); }}
                                   className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                     bg-black/60 backdrop-blur-xl border border-white/20
-                                    hover:bg-blue-500/40 hover:border-blue-400/40"
+                                    hover:bg-white/20"
                                 >
                                   <Upload className="w-3 h-3" />
                                 </button>

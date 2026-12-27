@@ -22,6 +22,7 @@ import MessageSquare from '@/components/ui/cut-icons/messages';
 import Send from '@/components/ui/cut-icons/send';
 import OpenIcon from '@/components/ui/cut-icons/open-externally';
 import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
+import { SoundBar } from '@/components/ui/sound-bar';
 import { postComment, reactToComment } from '@/lib/api/dehub';
 import type { DeHubNotification, NotificationComment } from '@/lib/api/dehub/notifications';
 import { useAuth } from '@/contexts/AuthContext';
@@ -149,7 +150,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
         />
       )}
       {audio && (
-        <audio src={audio} controls preload="none" onClick={stop} className="mt-2 block h-9 w-full max-w-[320px]" />
+        <SoundBar src={audio} preload="none" onClick={stop} className="mt-2 max-w-[320px]" />
       )}
 
       {actionable && (

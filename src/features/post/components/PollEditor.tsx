@@ -141,17 +141,14 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
 
       {/* Multiple choice */}
       <div className="px-3 pb-2">
-        <button
-          type="button"
-          onClick={() => onChange({ ...poll, isMultipleChoice: !poll.isMultipleChoice })}
-          className="flex items-center gap-2 text-xs text-white/50 hover:text-white/70 transition-colors"
-        >
-          <span className={cn(
-            'w-4 h-4 rounded flex items-center justify-center border transition-colors',
-            poll.isMultipleChoice ? 'bg-blue-500 border-blue-500' : 'border-white/30'
-          )}>
-            {poll.isMultipleChoice && <Check className="w-2.5 h-2.5 text-white" />}
-          </span>{_copy("copy.2f68e65b4ded", { defaultValue: "Allow multiple answers" })}</button>
+        <label className="flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/80">
+          <input
+            type="checkbox"
+            checked={poll.isMultipleChoice}
+            onChange={() => onChange({ ...poll, isMultipleChoice: !poll.isMultipleChoice })}
+          />
+          {_copy("copy.2f68e65b4ded", { defaultValue: "Allow multiple answers" })}
+        </label>
       </div>
 
       {/* Duration: 1, 3 or 7 days, or Custom (days + hours, 1 hour to 30 days) */}

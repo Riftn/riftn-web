@@ -10,6 +10,7 @@ import { useCreatorFlowStore } from '@/store/creatorFlowStore';
 import type { FlowNode, NodeData } from '@/lib/creator/flow/types';
 import { useFlowActions } from '../FlowActionsContext';
 import { AboveLabel, CornerResizer, IoHandle, NodeCard, useHandleConnected } from '../NodeChrome';
+import { SoundBar } from '@/components/ui/sound-bar';
 
 const TASK_KEYS = { speech: 'creator.audioTaskSpeechLabel', sfx: 'creator.audioTaskSfxLabel', transcribe: 'creator.audioTaskTranscribeLabel', isolate: 'creator.audioTaskIsolateLabel' };
 function AudioResult({ data }: { data: NodeData }) {
@@ -26,7 +27,7 @@ function AudioResult({ data }: { data: NodeData }) {
   }, [walletAddress, data.audioAssetId]);
   const url = resolved?.wallet === walletAddress && resolved?.asset === data.audioAssetId ? resolved.url : undefined;
   return data.audioTask === 'transcribe' ? <p className="whitespace-pre-wrap p-3 text-xs">{data.outputText}</p>
-    : url ? <audio controls preload="none" src={url} className="nodrag nowheel w-full" /> : null;
+    : url ? <SoundBar preload="none" src={url} className="nodrag nowheel" /> : null;
 }
 
 export function AudioInputNode({ id, data }: NodeProps<FlowNode>) {

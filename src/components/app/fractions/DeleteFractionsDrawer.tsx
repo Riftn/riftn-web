@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { DeleteTick } from './DeleteTick';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { invalidateFractionQueries } from '@/hooks/use-fraction-marketplace';
 import type { PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -61,7 +61,7 @@ export function DeleteFractionsDrawer({ wallet, position, onClose }: {
         </DrawerHeader>
         <div className="space-y-3 px-4 pb-6">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-white">
-            <DeleteTick checked={sure} disabled={busy} onCheckedChange={(v) => setSure(v === true)} />
+            <Checkbox checked={sure} disabled={busy} onCheckedChange={(v) => setSure(v === true)} />
             <span>{t('fractions.delSure', { defaultValue: 'I understand this can’t be undone' })}</span>
           </label>
           <div className="flex gap-3">

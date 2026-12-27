@@ -42,6 +42,7 @@ import type { Message } from './ChatMessage';
 import { VoiceRecorder } from './VoiceRecorder';
 import { NoteRecordButton } from './NoteRecordButton';
 import GiftIcon from '@/components/ui/cut-icons/gifts';
+import { SoundBar } from '@/components/ui/sound-bar';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { SmartReplyRail } from './SmartReplyRail';
 import { useSmartReplies, type SmartReplyTurn } from '@/hooks/use-smart-replies';
@@ -1129,7 +1130,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       )}
       {imagePreviewUrl && (
         <div data-attach-preview="audio" className="mb-2 relative flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg max-w-[320px]">
-          <audio src={imagePreviewUrl} controls preload="metadata" className="h-8 max-w-[200px]" />
+          <SoundBar src={imagePreviewUrl} preload="metadata" className="w-[200px] shrink-0" />
           <span className="min-w-0 text-xs text-zinc-400 truncate" title={imageFile?.name}>{imageFile?.name}</span>
           <button
             onClick={clearImage}

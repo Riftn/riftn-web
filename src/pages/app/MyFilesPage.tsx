@@ -30,6 +30,7 @@ import {
 } from '@/lib/api/dehub/drive';
 import { FileBadge, FilesSheet, ShareSheet, errorText, relativeChecked, shortCount, useFilesCopy, useWhen } from '@/components/app/files/MyFilesParts';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { SoundBar } from '@/components/ui/sound-bar';
 
 const PAGE_URL = 'https://riftn.com/app/files';
 const OG_IMAGE = 'https://riftn.com/og/files.jpg';
@@ -923,7 +924,7 @@ function FileDetails({ file, info, onShare, onDownload, onStar, onRename, onTras
       <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl" style={CHIP}>
         {preview && file.kind === 'image' ? <img src={preview} alt="" className="h-full w-full object-contain" />
           : preview && file.kind === 'video' ? <video src={preview} controls playsInline className="h-full w-full object-contain" />
-          : preview && file.kind === 'audio' ? <audio src={preview} controls className="w-[90%]" />
+          : preview && file.kind === 'audio' ? <SoundBar src={preview} className="w-[90%]" />
           : preview && file.kind === 'pdf' ? <iframe title={file.name} src={preview} className="h-full w-full bg-white" />
           : (
             <div className="flex flex-col items-center gap-3 px-6 text-center">

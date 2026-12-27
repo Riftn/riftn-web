@@ -58,7 +58,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
   const roleIcon = member.role === 'owner'
     ? <Crown className="w-3.5 h-3.5 text-amber-400" />
     : member.role === 'admin' && !anonymous
-    ? <Shield className="w-3.5 h-3.5 text-blue-400" />
+    ? <Shield className="w-3.5 h-3.5 text-zinc-400" />
     : null;
 
   const displayName = personName(profile, shortWallet(member.wallet_address));

@@ -167,7 +167,7 @@ function MemberRow({
     member.role === 'owner' ? (
       <Crown className="w-3.5 h-3.5 text-amber-400" aria-label={t('communities.manage.roleOwner', { defaultValue: 'Owner' })} />
     ) : member.role === 'admin' ? (
-      <Shield className="w-3.5 h-3.5 text-blue-400" aria-label={t('communities.manage.roleAdmin', { defaultValue: 'Admin' })} />
+      <Shield className="w-3.5 h-3.5 text-zinc-400" aria-label={t('communities.manage.roleAdmin', { defaultValue: 'Admin' })} />
     ) : null;
 
   return (
