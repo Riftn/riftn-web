@@ -147,7 +147,6 @@ export function ShippingAddressForm({ onChange }: Props) {
   };
 
   const inputClass = "bg-white/5 border-white/10 text-foreground placeholder:text-foreground/50";
-  const checkboxClass = "border-white/30 data-[state=checked]:bg-white data-[state=checked]:text-black focus-visible:ring-0 focus-visible:ring-offset-0";
 
   return (
     <div className="space-y-3">
@@ -228,7 +227,7 @@ export function ShippingAddressForm({ onChange }: Props) {
       {selectedId === 'new' && (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Checkbox id="save-addr" className={checkboxClass} checked={wantSave} onCheckedChange={v => setWantSave(!!v)} />
+            <Checkbox id="save-addr" checked={wantSave} onCheckedChange={v => setWantSave(!!v)} />
             <label htmlFor="save-addr" className="text-sm text-foreground cursor-pointer">{t('stores.saveAddressForNextTime')}</label>
           </div>
           {wantSave && (
@@ -241,7 +240,7 @@ export function ShippingAddressForm({ onChange }: Props) {
                   className={`${inputClass} flex-1 h-8 text-sm`}
                 />
                 <div className="flex items-center gap-1.5">
-                  <Checkbox id="set-default" className={checkboxClass} checked={isDefault} onCheckedChange={v => setIsDefault(!!v)} />
+                  <Checkbox id="set-default" checked={isDefault} onCheckedChange={v => setIsDefault(!!v)} />
                   <label htmlFor="set-default" className="text-xs text-foreground whitespace-nowrap cursor-pointer">{t('stores.defaultLabel')}</label>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { CalendarClock, Clock, GitFork, Star } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import X from "@/components/ui/cut-icons/close";
+import { SoundBar } from "@/components/ui/sound-bar";
 
 import type { RichPreview, RichDetails } from '@/lib/rich-links';
 import { pauseMediaIn } from '@/lib/pause-media-in';
@@ -71,7 +72,7 @@ function ShareAudio({ url, title }: { url: string; title: string }) {
     return () => { audio?.pause(); document.removeEventListener('visibilitychange', pause); };
   }, []);
   return <div className="px-3 pb-3" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
-    <audio ref={ref} src={url} aria-label={title} controls preload="none" className="h-9 w-full" onError={() => setFailed(true)} onPlay={e => {
+    <SoundBar ref={ref} src={url} aria-label={title} preload="none" onError={() => setFailed(true)} onPlay={e => {
       const current = e.currentTarget;
       // The existing sweep also stops off-document audio posts.
       pauseMediaIn(document.body, current);

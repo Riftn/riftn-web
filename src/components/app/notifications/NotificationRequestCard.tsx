@@ -19,6 +19,7 @@ import ThumbsUp from '@/components/ui/cut-icons/like';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import Send from '@/components/ui/cut-icons/send';
 import OpenIcon from '@/components/ui/cut-icons/open-externally';
+import { SoundBar } from '@/components/ui/sound-bar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReactToComment, useSubmitComment } from '@/hooks/use-feature-request-comments';
 import { useUserVotes, useVoteFeatureRequest } from '@/hooks/use-feature-requests';
@@ -201,7 +202,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
         />
       )}
       {mediaUrl && (mediaType === 'audio' || mediaType === 'voice') && (
-        <audio src={mediaUrl} controls preload="none" onClick={stop} className="mt-2 block h-9 w-full max-w-[320px]" />
+        <SoundBar src={mediaUrl} preload="none" onClick={stop} className="mt-2 max-w-[320px]" />
       )}
 
       {!!viewer && (

@@ -8,6 +8,8 @@ const pause = vi.fn();
 beforeEach(() => { pause.mockClear(); vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause); vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {}); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+
 describe("stock media preview", () => {
   it("plays the selected video with phone playback controls and its actual source", () => {
     const view = render(<FreeAssetPreview asset={source} onClose={() => {}} />);

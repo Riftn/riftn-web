@@ -7,7 +7,7 @@ const STATUS_STYLES: Record<string, string> = {
   paused: 'bg-zinc-500/15 text-muted-foreground',
   draft: 'bg-foreground/10 text-muted-foreground',
   rejected: 'bg-red-500/15 text-red-500',
-  completed: 'bg-blue-500/15 text-blue-400',
+  completed: 'bg-foreground/10 text-foreground',
   archived: 'bg-foreground/5 text-muted-foreground',
 };
 

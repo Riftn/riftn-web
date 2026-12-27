@@ -110,7 +110,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
             <span className="h-3.5 w-40 rounded theme-skeleton animate-pulse" />
           )}
           {!notification.read && (
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
+            <div className="w-1.5 h-1.5 rounded-full bg-white flex-shrink-0" />
           )}
         </div>
         {preview && (

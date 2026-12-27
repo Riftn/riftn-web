@@ -154,7 +154,7 @@ export function MemberActionsDialog({
   const roleIcon = targetIsOwner ? (
     <Crown className="w-3.5 h-3.5 text-amber-400" />
   ) : targetIsAdmin ? (
-    <Shield className="w-3.5 h-3.5 text-blue-400" />
+    <Shield className="w-3.5 h-3.5 text-zinc-400" />
   ) : null;
 
   const roleLabel = targetIsOwner

@@ -18,6 +18,7 @@ import { driveErrorCode, formatBytes, resolveShare, driveApi, type DriveFile, ty
 import { saveWithCare } from '@/lib/file-safety';
 import { useSafetyCopy } from '@/lib/safety-copy';
 import { FileBadge, useFilesCopy } from '@/components/app/files/MyFilesParts';
+import { SoundBar } from '@/components/ui/sound-bar';
 
 const SafetyReportSheet = lazy(() => import('@/components/app/safety/SafetyReportSheet'));
 const OG_IMAGE = 'https://riftn.com/og/files.jpg';
@@ -147,7 +148,7 @@ export default function FileSharePage() {
                 <div className={cn('mt-2 flex w-full items-center justify-center overflow-hidden rounded-xl', mediaPreview ? 'max-h-[70dvh]' : 'aspect-[4/3]')} style={mediaPreview ? undefined : CHIP}>
                   {data.preview && data.file.kind === 'image' ? <img src={data.preview} alt={data.file.name} className="max-h-[70dvh] w-auto max-w-full rounded-xl object-contain" />
                     : data.preview && data.file.kind === 'video' ? <video src={data.preview} controls playsInline className="max-h-[70dvh] w-auto max-w-full rounded-xl object-contain" />
-                    : data.preview && data.file.kind === 'audio' ? <audio src={data.preview} controls className="w-[90%]" />
+                    : data.preview && data.file.kind === 'audio' ? <SoundBar src={data.preview} className="w-[90%]" />
                     : data.preview && data.file.kind === 'pdf' ? <iframe title={data.file.name} src={data.preview} className="h-full w-full bg-white" />
                     : <FileBadge file={data.file} size={72} />}
                 </div>

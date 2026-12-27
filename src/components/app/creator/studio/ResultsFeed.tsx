@@ -22,6 +22,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 
 import Download from "@/components/ui/cut-icons/download";
 import X from "@/components/ui/cut-icons/close";
+import { SoundBar } from "@/components/ui/sound-bar";
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -478,7 +479,7 @@ function ResultViewer({
           ) : job.kind === 'audio' ? (
             <div className="w-full max-w-md px-4 py-10 text-center">
               <Music2 className="mx-auto h-7 w-7 text-white/40" />
-              <audio src={job.url} controls className="mt-4 w-full" />
+              <SoundBar src={job.url} className="mt-4" />
             </div>
           ) : job.kind === 'model3d' ? (
             job.url && isViewableMesh(job) ? (

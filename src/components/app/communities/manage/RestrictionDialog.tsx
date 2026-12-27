@@ -182,7 +182,6 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
                     id="restriction-purge"
                     checked={alsoPurge}
                     onCheckedChange={value => setAlsoPurge(value === true)}
-                    className="border-white/20 data-[state=checked]:bg-white data-[state=checked]:text-black"
                   />
                   <span className="text-zinc-400 text-sm">
                     {t('communities.manage.alsoDeleteMessages', {

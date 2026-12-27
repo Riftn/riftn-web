@@ -118,7 +118,7 @@ function AdminRow({
           >
             {displayName}
           </BadgedName>
-          <Shield className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+          <Shield className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
           <span className="text-zinc-500 text-xs truncate">{badge}</span>
         </div>
         <span className="text-zinc-500 text-xs">

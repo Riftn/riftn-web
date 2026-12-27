@@ -6,6 +6,7 @@ import Music2 from "@/components/ui/cut-icons/music";
 import Play from "@/components/ui/cut-icons/play";
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { SoundBar } from '@/components/ui/sound-bar';
 import examples from '@/lib/creator/examples.json';
 import type { PresetKind } from '@/lib/creator/presets';
 
@@ -41,7 +42,7 @@ export function GenerationExample({ kind, model }: { kind: PresetKind; model?: s
           <DialogTitle>{label}</DialogTitle>
           {kind === 'image' && <img src={example.url} alt={label} className="max-h-[70dvh] w-full rounded-lg object-contain" />}
           {kind === 'video' && <video src={example.url} controls playsInline preload="metadata" className="max-h-[70dvh] w-full rounded-lg" />}
-          {kind === 'audio' && <audio src={example.url} controls preload="metadata" className="w-full" />}
+          {kind === 'audio' && <SoundBar src={example.url} preload="metadata" />}
           {kind === '3d' && <div className="h-[min(60dvh,480px)]"><Suspense fallback={<Loader2 className="m-auto h-6 w-6 animate-spin" />}><Model3dViewer url={example.url} className="h-full" /></Suspense></div>}
         </DialogContent>
       </Dialog>

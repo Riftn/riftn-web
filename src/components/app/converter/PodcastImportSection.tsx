@@ -25,9 +25,6 @@ import {
   type PodcastEpisode,
 } from '@/lib/api/dehub/podcast-import';
 
-const CHECKBOX_CLASS =
-  'h-5 w-5 shrink-0 rounded border-[2.5px] border-[#000] bg-[#fff] shadow-[0_0_0_1px_rgba(255,255,255,0.6)] data-[state=checked]:bg-[#000] data-[state=checked]:text-[#fff]';
-
 const MAX_PER_CALL = 20;
 
 function formatDuration(sec: number | null): string {
@@ -202,9 +199,7 @@ export function PodcastImportSection() {
                 }}
                 className="flex items-start gap-2 text-sm text-zinc-400 cursor-pointer select-none"
               >
-                <Checkbox checked={ownershipConfirmed} className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
-                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
-                data-keep-dark />
+                <Checkbox checked={ownershipConfirmed} className="pointer-events-none mt-px" />
                 <span>{t('converter.ownership')}</span>
               </div>
 
@@ -271,8 +266,7 @@ function EpisodeRow({
       <Checkbox
         checked={checked || episode.alreadyImported}
         disabled={episode.alreadyImported}
-        className={cn(CHECKBOX_CLASS, 'pointer-events-none mt-0.5')}
-        data-keep-dark
+        className="pointer-events-none mt-0.5"
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-white">{episode.title}</p>

@@ -13,7 +13,7 @@ import type { PortfolioPosition } from '@/hooks/use-fraction-portfolio';
 import { deleteFractions } from '@/lib/delete-fractions';
 import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
-import { DeleteTick } from './DeleteTick';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FractionThumb } from './FractionThumb';
 import { deleteFractionsMessage } from './delete-fractions-message';
 
@@ -79,7 +79,7 @@ export function BulkDeleteDrawer({ wallet, open, onOpenChange, positions, onDone
             ))}
           </ul>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-white">
-            <DeleteTick checked={sure} disabled={busy} onCheckedChange={(v) => setSure(v === true)} />
+            <Checkbox checked={sure} disabled={busy} onCheckedChange={(v) => setSure(v === true)} />
             <span>{t('fractions.delSure', { defaultValue: 'I understand this can’t be undone' })}</span>
           </label>
           <div className="flex gap-3">

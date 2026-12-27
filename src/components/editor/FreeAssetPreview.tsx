@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useEffect, useRef, useState } from "react";
 import X from "@/components/ui/cut-icons/close";
+import { SoundBar } from "@/components/ui/sound-bar";
 
 import type { FreeAsset } from "@/lib/editor/freeAssets";
 
@@ -24,7 +25,7 @@ export function FreeAssetPreview({ asset, onClose }: { asset: FreeAsset; onClose
     </div>
     {failed ? <p className="px-3 pb-3 text-xs text-white/60">{_copy("copy.0bd17a03df5d", { defaultValue: "This preview could not load. Try another result." })}</p>
       : asset.mimeType.startsWith("video/") ? <video ref={element => { media.current = element; }} src={asset.downloadUrl} controls autoPlay playsInline preload="metadata" onError={() => setFailed(true)} className="max-h-64 w-full" />
-      : asset.mimeType.startsWith("audio/") ? <audio ref={element => { media.current = element; }} src={asset.previewUrl || asset.downloadUrl} controls autoPlay preload="metadata" onError={() => setFailed(true)} className="w-full px-3 pb-3" />
+      : asset.mimeType.startsWith("audio/") ? <SoundBar ref={element => { media.current = element; }} src={asset.previewUrl || asset.downloadUrl} autoPlay preload="metadata" onError={() => setFailed(true)} className="mb-3 px-3" />
       : <img src={asset.downloadUrl} alt={asset.title} onError={() => setFailed(true)} className="max-h-64 w-full object-contain" />}
   </section>;
 }
