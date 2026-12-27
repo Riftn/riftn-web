@@ -110,6 +110,39 @@ describe('holding the reader\'s place in a list of posts', () => {
     expect(seen).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.anything());
   });
 
+  it('brings the next posts up when one that filled the screen is taken out', () => {
+    at(0).h = innerHeight + 100;
+    laidOut();
+    const slid: [Element, string, string][] = [];
+    for (const row of column.children) (row as HTMLElement).animate = ((frames: Keyframe[]) => {
+      slid.push([row, String(frames[0].transform), String(frames[1].transform)]);
+      return { cancel() {} };
+    }) as unknown as HTMLElement['animate'];
+    const next = column.children[1];
+    column.firstElementChild!.remove();
+    laidOut();
+    expect(slid[0]).toEqual([next, `translateY(${innerHeight}px)`, 'translateY(0px)']);
+  });
+
+  it('carries on from where a post is seen when the new one leaves again halfway', () => {
+    const joined = post(1000);
+    column.prepend(joined);
+    const row = at(1);
+    const slid: string[] = [];
+    const own = row.getBoundingClientRect;
+    (row as HTMLElement).animate = ((frames: Keyframe[]) => {
+      slid.push(String(frames[0].transform));
+      // Moved on screen by as much, as a real one is.
+      const by = parseFloat(String(frames[0].transform).slice(11));
+      row.getBoundingClientRect = () => { const box = own(); return { top: box.top + by, bottom: box.bottom + by } as DOMRect; };
+      return { cancel() {}, effect: { getComputedTiming: () => ({ progress: 0 }) } };
+    }) as unknown as HTMLElement['animate'];
+    laidOut();
+    joined.remove();
+    laidOut();
+    expect(slid).toEqual(['translateY(-1000px)', 'translateY(0px)']);
+  });
+
   it('deals with a post that joins before the browser reports its size', async () => {
     moveTo(900);
     const reading = at(2);

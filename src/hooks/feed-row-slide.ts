@@ -98,15 +98,21 @@ export function feedRowSlide() {
     const shows = (top: number, bottom: number) => line + bottom > 0 && line + top < screen;
     const moved = after.flatMap(row => {
       const was = known.get(row.element);
-      const by = was ? row.top - was.top : 0;
-      return Math.abs(by) >= 1 && (shows(row.top - by, row.bottom - by) || shows(row.top, row.bottom)) ? [{ row, by }] : [];
+      if (!was) return [];
+      const by = row.top - was.top;
+      // Where it was seen, which is not its own place while it is still on its way.
+      const off = offsetOf(row.element);
+      const seen = shows(was.top + off, was.bottom + off);
+      return Math.abs(by) >= 1 && (seen || shows(row.top, row.bottom)) ? [{ row, by, off, seen }] : [];
     });
-    // Nothing on screen stayed: this is another list, not a new post.
-    if (!moved.some(({ row, by }) => shows(row.top - by, row.bottom - by)) || still()) return;
-    for (const { row, by } of moved) {
-      // Pushed far below the screen, it only travels to the edge.
+    // Nothing on screen stayed: this is another list, not a new post. Unless a post
+    // that filled the screen was only taken out, and the ones under it come up.
+    if (!moved.some(({ seen }) => seen) && joined.some(row => shows(row.top, row.bottom))) return;
+    if (still()) return;
+    for (const { row, by, off } of moved) {
+      // Pushed far below the screen, it only travels to the edge; from far below, it comes from there.
       if (!('animate' in row.element)) continue;
-      const stop = run(row.element as HTMLElement, offsetOf(row.element) - by, Math.min(0, screen - (line + row.top)),
+      const stop = run(row.element as HTMLElement, Math.min(off - by, screen), Math.min(0, screen - (line + row.top)),
         { duration: SLIDE_MS, easing: EASE }, () => running.delete(stop));
       running.add(stop);
     }
