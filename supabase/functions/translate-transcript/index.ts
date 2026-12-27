@@ -67,17 +67,22 @@ async function waitForTranslation(db: ReturnType<typeof admin>, transcriptId: st
 
 interface Chapter { title?: string; start?: number; end?: number }
 
+/** The quote shows when a line sits on the wrong number. A line sent alone has
+ *  nothing to be mixed up with, and the quote only invites a translation of
+ *  those four words and no more. */
+const quoted = (count: number) => count > 1;
+
 /** The lines go in numbered and come back with the number in a field of its
  *  own, which is how a merged or skipped line is noticed. Asked for the number
  *  inside the text, the model left it in captions and dubbed lines. */
-const subtitleRules = (langName: string) =>
+const subtitleRules = (langName: string, count: number) =>
   `You are a subtitle translator. Translate each numbered line to ${langName}. ` +
-  `Answer every line with its own number in "line", the first four words of the original line copied as they are in "from", and the translated text alone in "text", never the number inside the text. ` +
+  `Answer every line with its own number in "line"${quoted(count) ? ', the first four words of the original line copied as they are in "from",' : ''} and the translation of the whole line alone in "text", never the number inside the text. ` +
   `Keep the same count and order. Do not merge, split, skip or add lines, even when a sentence runs across several of them. `;
 
 const subtitleSystemPrompt = (langName: string, count: number) =>
-  subtitleRules(langName) +
-  `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, "from": "...", "text": "..."}, one per input line, in order. ` +
+  subtitleRules(langName, count) +
+  `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, ${quoted(count) ? '"from": "...", ' : ''}"text": "..."}, one per input line, in order. ` +
   `No markdown fences, no commentary, no refusals — a line with nothing to translate is returned as given.`;
 
 /** Haiku on fal, behind Flash-Lite. Kept as a second vendor: when the gateway
@@ -119,7 +124,7 @@ async function chunkViaGateway(numbered: string, langName: string, count: number
       messages: [
         {
           role: 'system',
-          content: subtitleRules(langName) +
+          content: subtitleRules(langName, count) +
             `Return exactly ${count} entries, one per input line, in order.`,
         },
         { role: 'user', content: numbered },
@@ -136,8 +141,12 @@ async function chunkViaGateway(numbered: string, langName: string, count: number
                 type: 'array',
                 items: {
                   type: 'object',
-                  properties: { line: { type: 'integer' }, from: { type: 'string' }, text: { type: 'string' } },
-                  required: ['line', 'from', 'text'],
+                  properties: {
+                    line: { type: 'integer' },
+                    ...(quoted(count) ? { from: { type: 'string' } } : {}),
+                    text: { type: 'string' },
+                  },
+                  required: quoted(count) ? ['line', 'from', 'text'] : ['line', 'text'],
                   additionalProperties: false,
                 },
               },
