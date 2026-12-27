@@ -16,16 +16,16 @@ const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147
 const FACE = 'Manrope, sans-serif';
 
 /** The name of a game that has no sign of its own yet, in lit letters. */
-export function title(canvas: HTMLCanvasElement, words: string, tint: Tint) {
+export function title(canvas: HTMLCanvasElement, words: string, tint: Tint, civic = false) {
   const x = pen(canvas, 1024, 128);
   let size = 84;
-  do x.font = `700 ${size}px ${FACE}`; while (x.measureText(words).width > 960 && (size -= 4) > 28);
+  do x.font = `700 ${size}px ${civic ? 'Georgia, serif' : FACE}`; while (x.measureText(words).width > 960 && (size -= 4) > 28);
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   const pale = tint.map((one) => Math.round(one + (255 - one) * 0.82)) as unknown as Tint;
   x.shadowColor = see(tint, 1);
-  x.shadowBlur = 23;
-  x.fillStyle = see(pale, 1);
+  x.shadowBlur = civic ? 13 : 23;
+  x.fillStyle = civic ? '#ffdf86' : see(pale, 1);
   x.fillText(words, 512, 67);
   x.fillText(words, 512, 67);
 }

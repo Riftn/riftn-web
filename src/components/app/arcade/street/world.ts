@@ -165,9 +165,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const trim = place.end ? null : addCabinet(group, shown.map!, place.id);
     if (place.end) {
       townHall(group, keep);
-      title(name, place.title.toUpperCase(), [255, 171, 45]);
-      maker.scale.setScalar(.28);
-      maker.position.set(-3, .98, .08);
+      title(name, place.title.toUpperCase(), [255, 171, 45], true);
+      maker.scale.setScalar(.21);
+      maker.position.set(-3.39, .96, .08);
+      step.position.set(0, -.98, 6.72);
+      pool.position.set(0, -.97, 6.6);
     } else {
       const bezel = board(WALL - .48, wide + .78, frame, 0, sill + wide / 2, -.294);
       screen.rotation.x = bezel.rotation.x = -.108;
@@ -196,6 +198,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (place.end) {
       group.position.set(0, 0, -(rows - 1) * GAP - 34);
       group.scale.setScalar(narrow ? 1.18 : 1.95);
+      group.position.y = group.scale.y;
     } else {
       const way_ = index % 2 ? 1 : -1;
       group.position.set(way_ * side, 0, -Math.floor(index / 2) * GAP);
@@ -208,11 +211,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const off = place.end ? 20.5 : Math.min(14.55, (2 * side - 2) / Math.sin(TURN));
     return {
       group, light: carpet, portal, poster, map: shown.map!, hole: hole.x,
-      stand: group.localToWorld(new THREE.Vector3(0, place.end ? 3.1 : 5.45, off)),
+      stand: group.localToWorld(new THREE.Vector3(0, place.end ? 2.45 : 5.45, off)),
       look: group.localToWorld(new THREE.Vector3(0, place.end ? 7.3 : 6.23, 0)),
       door: group.localToWorld(new THREE.Vector3(hole.x, 1.5, 0)),
       paint: (next) => {
-        if (place.end) title(name, next.title.toUpperCase(), [255, 171, 45]);
+        if (place.end) title(name, next.title.toUpperCase(), [255, 171, 45], true);
         else if (plain) title(name, next.title, tint);
         lit.map!.needsUpdate = true;
         void Promise.all([picture(next.maker.avatar), picture(next.maker.badge)]).then(([avatar, badge]) => {
