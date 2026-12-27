@@ -77,10 +77,10 @@ export const CommunityCard = walledRow(function CommunityCard({ community, isMem
           <span className="text-white text-xs">{memberCountLabel(t, community.member_count)}</span>
           {isMember && (
             isOwner ? (
-              <span className={`flex items-center gap-1 text-xs ${isLight ? 'text-amber-800' : 'text-amber-400/80'}`}>
+              <span className={`flex items-center gap-1 text-xs ${isLight ? 'text-zinc-600' : 'text-zinc-300'}`}>
                 <Crown className="w-3 h-3" />{_copy("copy.4b1b8aa3608a", { defaultValue: "Owner" })}</span>
             ) : (
-              <span data-community-joined className={`text-xs ${isLight ? 'text-emerald-800' : 'text-emerald-500/80'}`}>{t('communities.joined')}</span>
+              <span data-community-joined className={`text-xs ${isLight ? 'text-zinc-600' : 'text-zinc-300'}`}>{t('communities.joined')}</span>
             )
           )}
         </div>

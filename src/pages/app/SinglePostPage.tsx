@@ -94,6 +94,7 @@ import { PostCard } from '@/components/app/cards/PostCard';
 import { articleReaderReady } from '@/components/app/article/article-reader';
 import { PostBgLayer, ProfilePostBgArtContext, postBgHostProps, useAuthorPostBg } from '@/components/app/profile/PostBackground';
 import { CommentsWrapper } from '@/components/app/cards/CommentsWrapper';
+import { PostCommentsPeek } from '@/components/app/post-stage/PostCommentsPeek';
 import { PostAIChatLazy } from '@/components/app/cards/PostAIChatLazy';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { PostUtilityMenuItems } from '@/components/app/cards/PostUtilityMenuItems';
@@ -127,7 +128,7 @@ import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/Vid
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
-import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
+import type { PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { toStoryboard } from '@/lib/storyboard';
@@ -1126,6 +1127,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const desktopView = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   const askedForComments = useRef(new URLSearchParams(location.search).get('comments') === '1');
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
+  // Phones: the same links open the comments drawer (PostCommentsPeek).
+  const [cameForComments, setCameForComments] = useState(() => !!focusCommentId || askedForComments.current);
   const [playback, setPlayback] = useState<PostPlayback | null>(null);
   const [watchClosed, setWatchClosed] = useState(false);
   // Comment always opens the discussion and puts the cursor in the box. It
@@ -1140,6 +1143,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   useEffect(() => {
     setShowPageComments(!desktopView() || !!focusCommentId || askedForComments.current);
+    setCameForComments(!!focusCommentId || askedForComments.current);
     setWatchClosed(false);
     setComposerAsked(0);
     askedForComments.current = false;
@@ -1719,47 +1723,21 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   };
 
   /*
-   * Phone "Stage". Comments are always open there, the bar's comments tile
-   * scrolls to them and puts the cursor in the docked composer, and the repost
-   * sheet's "View quotes / View reposts" rows switch the same section to the
-   * existing quotes and reposters lists.
+   * Phone "Stage". The comments, and the repost sheet's "View quotes / View
+   * reposts" lists, open in one drawer over the post (PostCommentsSplit).
    */
   const useStage = isStagePhone && !!post && post.status !== 'pending' && contentType !== 'live' && !feedLookPhone;
 
-  const revealStageComments = useCallback((focusComposer: boolean) => {
-    // The composer is put away until asked for. Raised inside the tap so the
-    // focus it takes still opens the keyboard.
-    if (focusComposer) window.dispatchEvent(new Event(POST_STAGE_COMPOSE_EVENT));
-    // After the section has re-rendered with its new tab.
-    requestAnimationFrame(() => {
-      document.querySelector('[data-stage-comments]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }, []);
   const stageValue = useMemo<PostStageValue>(() => ({
     onBack: goBack,
     registerOptions: registerPostOptions,
     openOptions: postOptions ?? undefined,
-    openComments: () => {
-      if (splitComments) return openPageComments('replies');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('replies');
-      revealStageComments(true);
-    },
-    openQuotes: () => {
-      if (splitComments) return openPageComments('quotes');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('quotes');
-      revealStageComments(false);
-    },
-    openReposts: () => {
-      if (splitComments) return openPageComments('reposts');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('reposts');
-      revealStageComments(false);
-    },
+    openComments: () => openPageComments('replies'),
+    openQuotes: () => openPageComments('quotes'),
+    openReposts: () => openPageComments('reposts'),
     quoteCount: Number(post?.quotes ?? 0) || 0,
     repostCount: Number(post?.totalReposts || post?.reposts || 0) || 0,
-  }), [goBack, registerPostOptions, postOptions, revealStageComments, splitComments, openPageComments, post?.quotes, post?.totalReposts, post?.reposts]);
+  }), [goBack, registerPostOptions, postOptions, openPageComments, post?.quotes, post?.totalReposts, post?.reposts]);
 
   // The post goes up on its own first. The comments (list, composer, emoji and
   // GIF pickers) were built in the same commit and roughly doubled the time to
@@ -1775,9 +1753,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const earnStrip = post && id && commentsReady && /^\d+$/.test(String(id)) ? (
       <Suspense fallback={null}><LazyEarnNftStrip action="like_post" targetId={String(id)} refreshKey={(post as { isLiked?: boolean }).isLiked} /></Suspense>
   ) : null;
-  const pageComments = post && id && commentsReady ? (
+  const knownComments = Number((post as { commentCount?: number } | undefined)?.commentCount ?? (post as { comment_count?: number } | undefined)?.comment_count) || 0;
+  const comments = post && id && commentsReady ? (
     <VideoMoments.Provider value={postPlayback}>
-    {!watchPost && !sideComments && earnStrip}
     <CommentsWrapper
       open={watchPost || sideComments || showPageComments}
       onOpenChange={watchPost || sideComments ? open => setWatchClosed(!open) : setShowPageComments}
@@ -1790,17 +1768,36 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       forKids={!!(post as { forKids?: boolean }).forKids}
       postAuthorAddress={isTextPost ? post.minter : undefined}
       forceInline
-      knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
+      knownCount={knownComments}
     />
     </VideoMoments.Provider>
   ) : null;
+  // Phones never lay the list on the page: one row opens it in a drawer.
+  const pageComments = comments && (
+    <>
+      {!watchPost && !sideComments && earnStrip}
+      {splitComments ? (
+        <div data-scene-pane data-comments-peek-pane>
+          <PostCommentsPeek
+            key={String(id)}
+            tokenId={String(id)}
+            knownCount={knownComments}
+            authorAddress={isTextPost ? post?.minter : undefined}
+            openNow={cameForComments}
+            disabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
+            onOpen={openPageComments}
+          />
+        </div>
+      ) : comments}
+    </>
+  );
   const sidePanel = sideComments ? (
     <aside data-scroller-comments aria-label={t('postInfo.comments')}><div>{pageComments}</div></aside>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>
-      {commentsSplit && pageComments && (
-        <PostCommentsSplit key="comments-split" onClose={closeCommentsSplitSheet}>{pageComments}</PostCommentsSplit>
+      {commentsSplit && comments && (
+        <PostCommentsSplit key="comments-split" onClose={closeCommentsSplitSheet}>{comments}</PostCommentsSplit>
       )}
     </AnimatePresence>
   );
@@ -1835,7 +1832,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       subtitle = [tp.author.name, postAge(tp.createdAt)].filter(Boolean).join(' · ');
       thumbnail = tp.author.avatarSeed;
     }
-    const commentCount = Number(post.commentCount ?? post.comment_count ?? 0) || 0;
     return (
       <div data-glass-page ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
         <PostStagePhone
@@ -1846,22 +1842,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           thumbnail={thumbnail}
           padded={isText}
           related={showRelated ? <StageRelated kind={kind} postId={id} /> : null}
-          comments={commentsSplit ? null : (
-            <CommentsWrapper
-              open
-              onOpenChange={() => {}}
-              tokenId={String(id)}
-              initialTab={pageCommentsInitialTab}
-              commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
-              replyPolicy={(post as { replyPolicy?: import('@/lib/api/dehub/types').ReplyPolicy }).replyPolicy}
-              forKids={!!(post as { forKids?: boolean }).forKids}
-              postAuthorAddress={isText ? post.minter : undefined}
-              forceInline
-              stage
-              stageCount={commentCount}
-              onStageTabChange={setPageCommentsInitialTab}
-            />
-          )}
+          comments={pageComments}
         >
           <div data-read-body>{renderContent()}</div>
           {contentType === 'image' && parseInt(id, 10) > 0 && <div className="px-3"><PollCard tokenId={parseInt(id, 10)} /></div>}
@@ -2241,7 +2222,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
             <LiveShelf current={liveData.streamId} pairs={canPairLive(liveData) && post?.minter?.toLowerCase() !== walletAddress?.toLowerCase()} />
           )}
-          {isMobileView && !isLivePost && !commentsSplit && pageComments}
+          {isMobileView && !isLivePost && (splitComments || !commentsSplit) && pageComments}
           {!isLivePost && commentsSplitSheet}
           {/* The host manages the shop. Viewers see the product rail. */}
           {isLivePost && id && post && (

@@ -133,17 +133,10 @@ describe('Winter', () => {
     sky.remove();
   });
 
-  it('puts Winter posts in the original clear desktop side panel rules', () => {
-    const desktop = source('styles/desktop-kit.css');
-    expect(desktop).toContain("[data-theme='winter'] { --g-pane: transparent; }");
-    const selector = "[data-theme='winter'] :is([data-feed-item], [data-feed-list-item])";
-    const rules = desktop.split('}').filter(rule => rule.includes(selector));
-    expect(rules).toHaveLength(2);
-    for (const rule of rules) expect(rule).toContain('[data-side-panel]');
-    expect(rules[0]).toContain('background: var(--g-pane) !important');
-    expect(rules[0]).toContain('box-shadow: var(--g-pane-edge) !important');
-    expect(rules[1]).toContain('backdrop-filter: var(--g-blur) !important');
-    expect(desktop).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
+  it('gives Winter posts the same glass as the side panels', () => {
+    // Winter has no glass rules of its own: it wears the scene glass (scene-glass.test.ts).
+    expect(source('styles/desktop-kit.css')).not.toContain("[data-theme='winter'] { --g-pane");
+    expect(source('styles/desktop-kit.css')).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
     for (const file of ['index.css', 'styles/glass-surfaces.css', 'styles/desktop-kit.css']) {
       expect(source(file)).not.toContain('--winter-pane');
       expect(source(file)).not.toContain('#0c2035');
@@ -155,9 +148,6 @@ describe('Winter', () => {
   });
 
   it('backs the Winter navigation and phone menu independently of the cards', () => {
-    const nav = source('index.css').split('html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface])')[1].split('}')[0];
-    expect(nav).toContain('--feed-nav-fill: #16344d');
-    expect(nav).toContain('--nav-glass-base: var(--feed-nav-fill)');
     expect(['hazy', 'winter', 'glass'].map(frostKind)).toEqual(['hazy', null, 'plain']);
     const menu = source('styles/menu-frost.css');
     expect(menu).toContain("html[data-theme='winter'] [data-menu-glass]");

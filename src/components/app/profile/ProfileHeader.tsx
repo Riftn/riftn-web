@@ -565,7 +565,7 @@ export function ProfileHeader({
   );
 
   // Only ever on your own profile: nobody else can open your year.
-  const wrapName = apiProfile?.handle && apiProfile.handle !== '@unknown' ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
+  const wrapName = apiProfile?.handle ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
   const wrapUp = isViewingOwnProfile && wrapName && wrapUpInSeason() ? wrapUpPath(wrapName) : null;
 
   return (

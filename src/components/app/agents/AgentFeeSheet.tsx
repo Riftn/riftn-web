@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronDown, Loader2 } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
@@ -143,7 +145,7 @@ export default function AgentFeeSheet({
           </button>
 
           {ladderOpen && (
-            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 rounded-[12px] border border-white/10 bg-white/[0.04] p-2.5">
+            <div className="-mx-1.5 mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5">
               {overview.ladder.map((row) => {
                 const mine = row.tier === price.tier;
                 return (
@@ -165,7 +167,7 @@ export default function AgentFeeSheet({
             ))}
           </ul>
 
-          <label className="mt-3 flex items-center justify-between gap-3 rounded-[12px] border border-white/10 bg-white/[0.04] px-3 py-2.5">
+          <label className="mt-3 flex min-h-11 items-center justify-between gap-3">
             <span className="text-[13px] font-semibold text-white">
               {t('agents.fee.autoRenew', { defaultValue: 'Renew each month automatically' })}
             </span>
@@ -178,30 +180,18 @@ export default function AgentFeeSheet({
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={() => (tokensOk ? pay('tokens') : setCoinOpen(true))}
-            disabled={!!busy}
-            className="mt-3 flex h-[48px] items-center justify-center gap-2 rounded-[12px] bg-white text-[15px] font-extrabold text-black transition-[opacity,transform] active:scale-[0.97] disabled:opacity-50"
-          >
-            {busy === 'tokens' && <Loader2 className="h-4 w-4 animate-spin" />}
+          <KitButton onClick={() => (tokensOk ? pay('tokens') : setCoinOpen(true))} disabled={!!busy} className="mt-3 w-full">
+            {busy === 'tokens' && <ButtonLoader />}
             {tokensOk
               ? t('agents.fee.payTokens', { defaultValue: 'Pay {{amount}} tokens', amount: feeTokens(price.tokens) })
               : t('agents.fee.otherCurrencies', { defaultValue: 'Pay with other currencies' })}
-          </button>
-
+          </KitButton>
           {studioOk && (
-            <button
-              type="button"
-              onClick={() => pay('studio')}
-              disabled={!!busy}
-              className="mt-2 flex h-[44px] items-center justify-center gap-2 rounded-[12px] border border-white/10 bg-white/[0.06] text-[14px] font-bold text-white transition-[opacity,transform] active:scale-[0.97] disabled:opacity-50 [@media(hover:hover)]:hover:bg-white/[0.1]"
-            >
-              {busy === 'studio' && <Loader2 className="h-4 w-4 animate-spin" />}
+            <KitButton variant="quiet" onClick={() => pay('studio')} disabled={!!busy} className="mt-2 w-full">
+              {busy === 'studio' && <ButtonLoader />}
               {t('agents.fee.payStudio', { defaultValue: 'Pay ${{usd}} from Studio balance', usd: feeUsd(price.usdCents) })}
-            </button>
+            </KitButton>
           )}
-
           {tokensOk ? (
             <button
               type="button"

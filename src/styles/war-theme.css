@@ -143,86 +143,6 @@ html[data-theme='war']
   border-radius: 0 !important;
 }
 
-/* --------------------------------------------------------------------------
-   Corner brackets. All four corners in ONE pseudo (8 background layers), so
-   ::before stays free for the ruler / chamfer on the same element. Drawn as
-   background-image rather than borders so `filter: drop-shadow` follows the
-   drawn ticks instead of the element box.
-   -------------------------------------------------------------------------- */
-html[data-theme='war'] :is([data-side-panel], [data-page-bento])::after,
-html[data-theme='war'] [data-profile-hover-card]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0),
-    linear-gradient(rgb(var(--war-hud) / 0.6) 0 0);
-  background-size:
-    10px 1px, 1px 10px,
-    10px 1px, 1px 10px,
-    10px 1px, 1px 10px,
-    10px 1px, 1px 10px;
-  background-position:
-    top left, top left,
-    top right, top right,
-    bottom left, bottom left,
-    bottom right, bottom right;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 3px rgb(var(--war-hud) / 0.25));
-  transition: background-size 140ms linear;
-}
-
-/* Lock-on: the brackets snap outward when an interactive bento is hovered. */
-html[data-theme='war'] [data-page-bento].cursor-pointer:hover::after {
-  background-size:
-    14px 1px, 1px 14px,
-    14px 1px, 1px 14px,
-    14px 1px, 1px 14px,
-    14px 1px, 1px 14px;
-}
-
-/* Nested bentos would stack 8+ ticks in a stat grid - the reference sheet uses
-   brackets on outer frames only. Written as a reset rather than a complex
-   :not() so it never depends on Selectors-4 :not() support. */
-html[data-theme='war'] :is([data-side-panel], [data-page-bento]) [data-page-bento]::after {
-  display: none;
-}
-
-/* Tick ruler. Instrument bezel on the side panel's inner edge ONLY - a ruler
-   on every card is a picket fence. Zero DOM, two stacked gradients. */
-html[data-theme='war'] [data-side-panel]:not([data-search-bento])::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 6px;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      rgb(var(--war-hud) / 0.4) 0 1px,
-      transparent 1px 8px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      rgb(var(--war-hud) / 0.62) 0 1px,
-      transparent 1px 40px
-    );
-  background-size: 3px 100%, 6px 100%;
-  background-position: left top, left top;
-  background-repeat: repeat-y;
-}
-
 /* ==========================================================================
    2. FEED NAV - the one chamfered surface, cut on the BOTTOM corners only.
    ==========================================================================
@@ -711,7 +631,6 @@ html[data-theme='war'] [data-notification-row][data-unread] {
     linear-gradient(90deg, rgb(var(--war-hud) / 0.1), transparent 60%),
     rgb(var(--war-gunmetal) / 0.66) !important;
   box-shadow:
-    inset 3px 0 0 rgb(var(--war-hud) / 0.8),
     inset 0 -1px 0 rgb(var(--war-hud) / 0.12);
 }
 html[data-theme='war'] [data-notification-row][data-unread]:hover {
@@ -955,8 +874,11 @@ html[data-theme='war'] [data-search-bento] input {
 /* Assistant / AI chat input. */
 html[data-theme='war'] [data-assistant-input] {
   border-radius: 0 !important;
-  background-color: rgb(var(--war-gunmetal) / 0.7) !important;
-  box-shadow: var(--war-edge) !important;
+}
+/* The box is the well: no second fill or ring inside it. */
+html[data-theme='war'] [data-assistant-input] textarea:not(#_) {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 html[data-theme='war'] [data-assistant-input] textarea::placeholder {
   color: rgb(var(--war-sand) / 0.72) !important;
@@ -1519,7 +1441,6 @@ html[data-theme='war'] .docs-root :is(button, a):focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme='war'] :is([data-side-panel], [data-page-bento])::after,
   html[data-theme='war'] [data-tab-btn]::before {
     transition: none !important;
   }

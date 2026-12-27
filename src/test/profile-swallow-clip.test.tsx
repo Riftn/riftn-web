@@ -5,11 +5,11 @@ import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 afterEach(() => { cleanup(); document.body.innerHTML = ''; delete document.documentElement.dataset.theme; vi.unstubAllGlobals(); });
 
 it.each([
-  ['hazy', undefined, false, false],
+  ['hazy', undefined, false, true],
   ['system', undefined, false, false],
   ['immersive', undefined, false, false],
   ['system', 'bottom', false, true],
-  ['hazy', 'top', false, false],
+  ['hazy', 'top', false, true],
   ['hazy', undefined, true, false],
 ] as const)('keeps the correct feed boundary for %s edge=%s nested=%s', (theme, edge, nested, bottom) => {
   let frame: FrameRequestCallback | undefined;

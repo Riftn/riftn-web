@@ -28,7 +28,9 @@ describe('dedicated post continuation', () => {
   });
 
   it('drops the pinned reply bar backing inside the phone comments sheet, where it covered the list', () => {
-    expect(readSource('styles/post-stage.css')).toMatch(/\[data-comments-split\] \[data-comment-composer\]:not\(#_\)::before \{\s*content: none !important;/);
+    // Only the wide page's composer is pinned, so the backing never reaches the sheet.
+    const section = readSource('components/app/cards/CommentsSection.tsx');
+    expect(section).toContain('data-comment-composer-pin={page || undefined}');
   });
 
   it('lays the page comments on the page itself: no box, no scroll of their own', () => {

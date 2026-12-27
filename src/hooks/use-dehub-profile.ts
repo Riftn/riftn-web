@@ -24,6 +24,7 @@ import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { verifiedGithubLogin } from '@/lib/github-link';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { shortWallet } from '@/lib/person-name';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
@@ -159,8 +160,8 @@ export function mapUserToProfile(user: DeHubUser): ProfileData {
 
   return {
     id: user._id || user.id || '',
-    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown user" }),
-    handle: user.username ? `@${user.username.replace('@', '')}` : '@unknown',
+    name: user.displayName || user.display_name || user.username || shortWallet(address),
+    handle: user.username ? `@${user.username.replace('@', '')}` : '',
     ensName: user.ensName || undefined,
     verified: user.isVerified || user.is_verified || false,
     bio: user.bio || user.aboutMe || '',

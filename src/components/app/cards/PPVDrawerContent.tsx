@@ -1,5 +1,4 @@
-import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
-import { ppvTokenLabel } from '@/lib/token-label';
+import { TokenText, tokenSlot } from '@/components/app/DhbAmount';
 /**
  * PPV Drawer Content Component
  * ============================
@@ -12,13 +11,12 @@ import { ppvTokenLabel } from '@/lib/token-label';
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Ticket, Loader2, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import X from "@/components/ui/cut-icons/close";
 
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { usePPVPayment } from '@/hooks/use-ppv-payment';
 import { PPVTopUpStep } from './PPVTopUpStep';
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -84,16 +82,12 @@ export function PPVDrawerContent({
       className="max-h-[85dvh] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
     >
       {!done && (
-      <DrawerHeader className="pb-3 relative">
-        <DrawerTitle className="text-white text-lg flex items-center gap-2">
-          <Ticket className="w-5 h-5 text-white" />
+      <DrawerHeader className="px-0 pb-3 pr-10 text-left">
+        <DrawerTitle className="text-white text-lg">
           {shortfall
             ? t('drawers.ppvTopUpTitle', 'Top up to unlock')
             : t('drawers.ppvTitle')}
         </DrawerTitle>
-        <button onClick={onClose} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-          <X className="w-4 h-4 text-zinc-400" />
-        </button>
       </DrawerHeader>
       )}
       {done ? (
@@ -116,7 +110,7 @@ export function PPVDrawerContent({
         />
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
+          <div className="flex items-center justify-between">
             <span className="text-white text-sm">{t('drawers.unlockPrice')}</span>
             <span className="text-white text-lg font-bold">
               <DhbAmount
@@ -127,23 +121,22 @@ export function PPVDrawerContent({
             </span>
           </div>
           <div className="flex gap-3 mt-2">
-            <Button
-              variant="glass"
+            <KitButton
+              variant="quiet"
               className="flex-1"
               onClick={onClose}
               disabled={isPaying}
             >
               {t('common.close', 'Close')}
-            </Button>
-            <Button
-              variant="glass"
+            </KitButton>
+            <KitButton
               className="flex-1"
               onClick={pay}
               disabled={isPaying}
             >
               {isPaying ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <ButtonLoader />
                   {t('drawers.paying', 'Paying...')}
                 </>
               ) : (
@@ -152,7 +145,7 @@ export function PPVDrawerContent({
                   currency: tokenSlot(currency),
                 })} />
               )}
-            </Button>
+            </KitButton>
           </div>
         </div>
       )}

@@ -9,7 +9,7 @@ import { useEvents } from '@/hooks/use-events';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 import { formatCount } from '@/lib/format-count';
 
 /*
@@ -46,7 +46,7 @@ function PersonRow({ member }: { member: CommunityMember }) {
         <OnlineDot address={member.wallet_address} className="!absolute -bottom-0.5 -right-0.5" />
       </span>
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
-        {isPending ? <span className="my-[3px] block h-3.5 w-28 rounded theme-skeleton" /> : personName(profile)}
+        {isPending ? <span className="my-[3px] block h-3.5 w-28 rounded theme-skeleton" /> : personName(profile, shortWallet(member.wallet_address))}
       </span>
       {title && (
         <span className="flex shrink-0 items-center gap-1 text-xs text-zinc-400">

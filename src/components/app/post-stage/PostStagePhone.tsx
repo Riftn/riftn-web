@@ -4,9 +4,8 @@
  *   media, full width, laid out the same as the home feed card
  *   creator row (followers + Follow), caption clamped with "more", meta row
  *   one five-tile bar: like · comments · repost & share · tip · save
- *   comments straight under it ("Comments N" + sort), composer docked to the
- *   bottom of the screen as liquid glass; the logo bar, feed pill and bottom
- *   nav are hidden here for every media kind
+ *   one row for the comments, which open in a drawer; the logo bar, feed pill
+ *   and bottom nav are hidden here for every media kind
  *   a mini player pinned to the top once the media scrolls away
  *
  * The cards are the same ones the feed uses. They read `PostStageContext` and
@@ -22,7 +21,7 @@ interface PostStagePhoneProps {
   value: PostStageValue;
   /** The post card (media, creator, caption, meta, bar). */
   children: ReactNode;
-  /** Comments, already in stage mode. */
+  /** The row that opens the comments. */
   comments?: ReactNode;
   /** Related posts under the comments. */
   related?: ReactNode;
@@ -62,9 +61,7 @@ export function PostStagePhone({ value, children, comments, related, kind, title
           </div>
         )}
         {related}
-        {/* Room for the docked composer, so the last comment and the related
-            posts can scroll clear of it. */}
-        <div aria-hidden="true" className="h-[calc(5.5rem+env(safe-area-inset-bottom))] shrink-0" />
+        <div aria-hidden="true" className="h-[calc(1rem+env(safe-area-inset-bottom))] shrink-0" />
       </div>
       <StageMiniPlayer rootRef={rootRef} kind={kind} title={title} subtitle={subtitle} thumbnail={thumbnail} onBack={value.onBack} />
     </>

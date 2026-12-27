@@ -87,7 +87,6 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
 
   const onPost = useMemo(() => new Set([...state.users, ...(state.pending || [])].map(u => u.address)), [state]);
   const seatsLeft = MAX - onPost.size;
-  const isCoAuthor = state.users.some(u => u.address === me);
 
   const run = async (key: string, work: () => Promise<unknown>, done?: string): Promise<boolean> => {
     if (busy) return false;
@@ -225,7 +224,7 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
           </div>
         )}
 
-        {loaded && !isCreator && !state.invited && !isCoAuthor && (
+        {loaded && !isCreator && !state.invited && !state.users.length && (
           <p className="text-zinc-500 text-sm pt-2">{t('coAuthors.nothing', 'Nothing to do here.')}</p>
         )}
       </DrawerContent>

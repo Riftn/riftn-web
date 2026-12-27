@@ -14,7 +14,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Loader2 } from 'lucide-react';
+import { CalendarIcon } from 'lucide-react';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { GLASS_STYLES } from '@/constants/app.constants';
@@ -114,8 +116,8 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[90dvh]')}>
-        <DrawerHeader>
+      <DrawerContent column glass className="max-h-[90dvh]">
+        <DrawerHeader className="pr-12 text-left">
           <DrawerTitle className="text-white">{t('events.editEvent')}</DrawerTitle>
         </DrawerHeader>
 
@@ -206,7 +208,8 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
               <Label className="text-zinc-400 text-xs">{t('events.endTime')}</Label>
               <Input
                 type="time"
-                value={endTime}
+                value={endDate ? endTime : ''}
+                disabled={!endDate}
                 onChange={(e) => setEndTime(e.target.value)}
                 className="mt-1 bg-white/5 border-white/10 text-white"
               />
@@ -238,21 +241,17 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
           </div>
 
           <div className="flex gap-3">
-            <Button
-              variant="outline"
-              className="flex-1 rounded-xl border-white/10 text-zinc-300"
-              onClick={() => onOpenChange(false)}
-            >
+            <KitButton variant="quiet" className="flex-1" onClick={() => onOpenChange(false)}>
               {t('events.cancel')}
-            </Button>
-            <Button
+            </KitButton>
+            <KitButton
+              className="flex-1"
               onClick={handleSubmit}
               disabled={!title.trim() || updateEvent.isPending || uploading}
-              className="flex-1 rounded-xl"
             >
-              {(updateEvent.isPending || uploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {(updateEvent.isPending || uploading) && <ButtonLoader />}
               {t('events.saveChanges')}
-            </Button>
+            </KitButton>
           </div>
         </div>
       </DrawerContent>

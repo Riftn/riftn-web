@@ -45,7 +45,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { RestrictionDialog } from './RestrictionDialog';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 
 export interface MemberActionsDialogProps {
   community: Community;
@@ -113,7 +113,7 @@ export function MemberActionsDialog({
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
   const abilities = useCommunityAbilities(community, membership);
-  const { data: profile } = useDeHubProfile({ userId: target?.wallet_address });
+  const { data: profile, isLoading: profileLoading } = useDeHubProfile({ userId: target?.wallet_address });
 
   const unmuteMutation = useUnmuteMember();
   const unbanMutation = useUnbanMember();
@@ -126,8 +126,7 @@ export function MemberActionsDialog({
   const [kickConfirmOpen, setKickConfirmOpen] = useState(false);
 
   const wallet = target?.wallet_address ?? '';
-  const displayName =
-    personName(profile);
+  const displayName = nameOrWait(profile, wallet, profileLoading);
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl;
 

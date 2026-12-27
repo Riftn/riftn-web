@@ -30,7 +30,7 @@ import '@/styles/chat-hold.css';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 50;
 /** A DM line can't realistically carry more, and the lookup is one request per hundred. */
@@ -199,10 +199,10 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
         ) : rows.length === 0 ? (
           <AppState icon="pinned" title={t('reactionInfo.empty')} size="drawer" />
         ) : (
-          <div className={compact ? 'space-y-0.5' : 'space-y-2'}>
+          <div className={compact ? 'space-y-0.5' : 'divide-y divide-white/10'}>
             {rows.map((person) => {
               const displayName =
-                personName(person);
+                personName(person, shortWallet(person.address));
               const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
               return (
                 <button
@@ -212,7 +212,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
                   data-chat-reactor-row={compact ? 'compact' : ''}
                   className={cn(
                     'w-full flex items-center text-left transition-colors',
-                    compact ? 'gap-2.5 rounded-xl px-2 py-1.5' : 'gap-3 rounded-xl p-3',
+                    compact ? 'gap-2.5 rounded-xl px-2 py-1.5' : 'min-h-14 gap-3 py-2',
                   )}
                 >
                   <Avatar className={cn(compact ? 'w-8 h-8' : 'w-10 h-10')}>

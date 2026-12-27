@@ -57,7 +57,7 @@ html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data
   box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12);
 }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .page-bones > i.m { background: var(--skeleton-surface); }
-html[data-theme='glass'] .page-bones > i.p { background: var(--glass-pane); box-shadow: var(--glass-edge-flat); }
+html[data-theme='glass'] .page-bones > i.p { background: var(--scene-glass); box-shadow: var(--glass-edge-flat); }
 /* These two have square corners everywhere. */
 html:is([data-theme="war"], [data-theme="minimal"], [data-theme="light"]) .page-bones > i { border-radius: 0 !important; }
 @media (prefers-reduced-motion: no-preference) {

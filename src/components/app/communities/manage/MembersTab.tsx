@@ -44,7 +44,7 @@ import { MemberActionsDialog } from './MemberActionsDialog';
 import { AdminRightsDialog } from './AdminRightsDialog';
 
 import { formatCount } from '@/lib/format-count';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 30;
 
@@ -80,15 +80,15 @@ function SectionHeader({ title, count, open }: { title: string; count: number; o
 
 /** Reports the member's searchable text up to the tab so the filter can see it. */
 function useIndexedProfile(member: CommunityMember, onIndex: (address: string, text: string) => void) {
-  const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
   const address = member.wallet_address;
+  const { data: profile, isLoading } = useDeHubProfile({ userId: address });
 
   useEffect(() => {
     if (!profile) return;
     onIndex(address, `${profile.name ?? ''} ${profile.handle ?? ''}`.toLowerCase());
   }, [profile, address, onIndex]);
 
-  return profile;
+  return { profile, displayName: nameOrWait(profile, address, isLoading) };
 }
 
 function PendingRow({
@@ -101,11 +101,10 @@ function PendingRow({
   onIndex: (address: string, text: string) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
   const approveMutation = useApproveMember();
   const rejectMutation = useRejectMember();
 
-  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const busy = approveMutation.isPending || rejectMutation.isPending;
 
@@ -160,9 +159,8 @@ function MemberRow({
   onSelect: (member: CommunityMember) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
 
-  const displayName = personName(profile);
   const isMuted = !!member.muted_until && new Date(member.muted_until).getTime() > Date.now();
 
   const roleIcon =
@@ -221,10 +219,9 @@ function BannedRow({
   onIndex: (address: string, text: string) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
   const unbanMutation = useUnbanMember();
 
-  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const until = formatDate(member.banned_until);
 

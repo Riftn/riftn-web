@@ -11,24 +11,11 @@ html[data-theme='glass'][data-theme] {
   --glass-thin: .52;
   --glass-regular: .62;
   --glass-raised: .72;
-  --glass-blur: blur(1.5px) saturate(135%);
-  --tint-glass-blur: var(--glass-blur);
   --float-glass-blur: var(--glass-blur);
-  --nav-glass-blur: var(--glass-blur);
-  --glass-highlight: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / .012) 34%, rgb(255 255 255 / 0));
-  --glass-edge-flat: inset 0 0 0 1px rgb(225 255 255 / .16), inset 0 1px 1px rgb(255 255 255 / .5), inset 0 -1px 1px rgb(180 255 255 / .1);
-  /* Pane fill: thin and dark, so the pool light reads through. */
-  --glass-pane: color-mix(in srgb, color-mix(in srgb, var(--tint-accent) 6%, #01191e) 42%, transparent);
-  --glass-edge: var(--glass-edge-flat), 0 14px 32px -22px rgb(0 0 0 / .55);
   --glass-edge-panel: var(--glass-edge);
   --tint-mix: color-mix(in srgb, var(--tint-accent) 32%, #04181c);
-  --tint-card: .38;
-  --tint-bento: .46;
-  --tint-bento-raised: .62;
   --theme-control-fill: color-mix(in srgb, var(--tint-mix) 38%, transparent);
   --theme-control-raised: color-mix(in srgb, var(--tint-mix) 58%, transparent);
-  --nav-glass-base: rgb(4 24 28 / .48);
-  --nav-glass: color-mix(in srgb, var(--tint-accent) 16%, transparent);
   --float-glass: color-mix(in srgb, var(--tint-accent) 16%, rgb(4 24 28 / .92));
   --stage-ink: #f2ffff;
   --stage-muted: #b8d5d8;
@@ -150,20 +137,6 @@ html[data-theme='glass'] [data-glass-bare-action]:focus-visible {
   outline: 2px solid #d7ffff; outline-offset: 4px; border-radius: 8px;
 }
 
-html[data-theme='glass'][data-theme] :is([data-feed-item], [data-page-bento], [data-side-panel]):not([data-bento-flat]):not(:has([data-page-bento])):not([data-keep-dark]):not(#_):not(#_) {
-  border-radius: var(--glass-r-bento);
-  background-image: none !important;
-  box-shadow: var(--glass-edge) !important;
-}
-@supports (backdrop-filter: blur(1px)) {
-  html[data-theme='glass'][data-theme] :is([data-feed-item], [data-page-bento], [data-side-panel], [data-story-tile]:not([data-avatars-only] > *)):not([data-bento-flat]):not(:has([data-page-bento])):not([data-keep-dark]):not(#_):not(#_):not(#_) {
-    background-color: var(--glass-pane) !important;
-  }
-  html[data-theme='glass'][data-theme] [data-sidebar-glass-surface] > [data-sidebar-glass-backdrop]:not(#_):not(#_) { background: var(--glass-pane); }
-}
-html[data-theme='glass'][data-theme] :is([data-feed-nav], [data-kit-island], [data-feed-new-posts-chip]) > [data-nav-glass-backdrop]::after {
-  box-shadow: var(--glass-edge-flat);
-}
 html[data-theme='glass'] :is([data-theme-button], [data-theme-control-surface]):not([data-on-media]):not([data-button-variant='ghost']):not([data-button-variant='destructive']) {
   box-shadow: var(--glass-edge-flat);
 }
@@ -222,18 +195,9 @@ html[data-theme='glass'] .docs-root :is(
 @media (prefers-reduced-motion: reduce) {
   [data-glass-pool-light] { transition: none; }
 }
-@media (max-width: 767px) {
-  html[data-theme='glass'][data-theme] { --tint-card: .46; --tint-bento: .5; }
-}
 @media (prefers-reduced-transparency: reduce) {
   html[data-theme='glass'][data-theme] {
-    --glass-blur: none;
     --float-glass-blur: none;
-    --nav-glass-blur: none;
-    --tint-card: 1;
-    --tint-bento: 1;
-    --tint-bento-raised: 1;
-    --nav-glass-base: #04181c;
     --float-glass: var(--stage-solid);
   }
 }
@@ -290,8 +254,8 @@ html[data-theme='glass'] [data-comments-inline] { background:rgb(220 255 255 / .
 html[data-theme='glass'] [data-comment-tabs-pin]:not(#_) { backdrop-filter: blur(18px) saturate(140%); }
 html[data-theme='glass'] [data-comments-wrapper] [data-comment-tabs]:not([data-comment-tabs-pin]) { background:transparent !important; box-shadow:none; backdrop-filter:none; border-radius:0; }
 html[data-theme='glass'] [data-comments-section] { background:transparent !important; }
-html[data-theme='glass'] [data-comment-composer-pin]:not([data-stage-composer]),
-html[data-theme='glass'] [data-comments-section] [data-comment-composer]:not([data-comment-composer-pin]):not([data-stage-composer]) { background:transparent !important; box-shadow:none; backdrop-filter:none; border-radius:0; }
+html[data-theme='glass'] [data-comment-composer-pin],
+html[data-theme='glass'] [data-comments-section] [data-comment-composer]:not([data-comment-composer-pin]) { background:transparent !important; box-shadow:none; backdrop-filter:none; border-radius:0; }
 html[data-theme='glass'] [data-comment-field] { background:var(--glass-highlight),var(--theme-control-raised); box-shadow:var(--glass-edge-flat); border-color:transparent; backdrop-filter:var(--glass-blur); }
 html[data-theme='glass'] #app-root [data-comment-field] textarea { background: transparent !important; }
 html[data-theme='glass'] [data-glass-mini-audio] svg rect { fill: #d7ffff; opacity: .65; }
@@ -401,13 +365,13 @@ html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--glass-pane);
+  background: var(--scene-glass);
   box-shadow: var(--glass-edge-flat);
   backdrop-filter: var(--tint-glass-blur);
 }
 html[data-theme='glass'] [data-music-sections] [data-listening-desk] {
   /* The same thin fill as every other Glass card, never darker. */
-  background: var(--glass-pane);
+  background: var(--scene-glass);
   border-radius: var(--glass-r-bento);
   box-shadow: var(--glass-edge-flat);
 }
