@@ -139,16 +139,16 @@ it('keeps full pills up to twelve on desktop', () => {
   }
 });
 
-it('keeps full pills up to 25 on Immersive desktop, and still six on phones', () => {
+it('switches to avatars at 23 items on Immersive desktop and seven on phones', () => {
   const tree = (key: string) => <ImmersiveDesktopContext.Provider key={key} value={{ mode: 'list', select: vi.fn(), post: false }}><StoryShelf /></ImmersiveDesktopContext.Provider>;
   const busy = () => view.container.querySelector('[data-story-shelf]')?.hasAttribute('data-avatars-only');
   desktop = true;
-  prefs.extra = 23;
-  const view = render(tree('25'));
+  prefs.extra = 20;
+  const view = render(tree('22'));
   try {
     expect(busy()).toBe(false);
-    prefs.extra = 24;
-    view.rerender(tree('26'));
+    prefs.extra = 21;
+    view.rerender(tree('23'));
     expect(busy()).toBe(true);
     desktop = false;
     prefs.extra = 5;

@@ -395,11 +395,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
 
   // Faces only draws no names, badges or times, so nothing is built, looked up
   // or downloaded for them.
-  // Desktop has room for twice the pills, so the row stays full pills up to 12
-  // there and only turns into single avatars past that (6 on phones).
-  // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
-  // The row's menu can fix either look, whatever the count.
-  const avatarsOnly = view === 'faces' || (view === 'auto' && steadyFaces(upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6)));
+  const pillLimit = isDesktop ? (immersiveDesktop ? 22 : 12) : 6;
+  const avatarsOnly = view === 'faces' || (view === 'auto' && steadyFaces(upCount > pillLimit));
   look.current = { faces: avatarsOnly, count: upCount, create: storiesEnabled && isAuthenticated && !showCreateBar };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
