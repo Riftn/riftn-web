@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { searchCopy } from '../../server/search-copy.js';
 
 const ROOT = resolve(__dirname, '../..');
 const WORKER = readFileSync(resolve(ROOT, 'CLOUDFLARE_WORKER_SEO.js'), 'utf8');
@@ -460,6 +461,15 @@ describe('homepage description', () => {
   it('is the sentence index.html carries, so the bot and browser variants agree', () => {
     const browser = INDEX_HTML.match(/<meta name="description" content="([^"]*)">/)![1];
     expect(HOME_DESCRIPTION).toBe(browser);
+  });
+
+  it('is one line everywhere: app text, share card and search result, uncut', () => {
+    const english = JSON.parse(readFileSync(resolve(ROOT, 'src/i18n/locales/en.json'), 'utf8')).home.seoDescription;
+    expect(english).toBe(HOME_DESCRIPTION);
+    for (const tag of ['property="og:description"', 'name="twitter:description"']) {
+      expect(INDEX_HTML).toContain(`<meta ${tag} content="${HOME_DESCRIPTION}">`);
+    }
+    expect(searchCopy('/', 'en', 'Riftn', HOME_DESCRIPTION).description).toBe(HOME_DESCRIPTION);
   });
 });
 

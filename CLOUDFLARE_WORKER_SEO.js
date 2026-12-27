@@ -360,7 +360,7 @@ const ORG_JSONLD = {
   alternateName: FORMER_NAMES,
   url: APP_URL,
   logo: ORG_LOGO,
-  description: 'Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.',
+  description: 'Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship, monetize without permission, build unstoppable communities and set your creativity free. Open source and building publicly since 2021.',
   sameAs: ORG_SAME_AS,
 };
 // Browser SPA <title> in index.html — bot HTML must carry the same string so
@@ -371,7 +371,7 @@ const HOME_TITLE_PREVIOUS = 'Riftn | Open Source, User Owned Social Media';
 // What the deployed fn still writes: old name, long dash, either escaping.
 const FN_HOME_TITLE = /(?:DeHub|Riftn) (?:—|&mdash;) Open Source, User Owned (?:&amp;|&) Censorship Resistant Media/g;
 // Browser SPA <meta name="description"> in index.html, for the same reason.
-const HOME_DESCRIPTION = 'Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.';
+const HOME_DESCRIPTION = 'Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship and monetize without permission.';
 
 // Signed-out introduction on "/". MIRRORS src/components/app/HomeIntro.tsx —
 // keep the prose identical in both, or the bot and browser variants diverge and
@@ -5695,7 +5695,7 @@ function buildFallbackHtml(pathname, canonicalUrl) {
   const title = postId
     ? 'Post on Riftn'
     : 'Riftn | Open Source, User Owned & Censorship Resistant Media';
-  const description = 'Open source, user owned and censorship resistant media.';
+  const description = HOME_DESCRIPTION;
   const image = shareImage('fallback');
   // Canonical must never echo mirror hostnames or query strings.
   const url = `${APP_URL}${canonicalizePath(pathname)}`;

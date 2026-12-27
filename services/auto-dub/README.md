@@ -27,8 +27,9 @@ two-hour upload URL asks the function for a new one before uploading.
   `ResembleAI/chatterbox-turbo` (about 1 GB, downloaded on the first render).
   A loaded worker holds about 2 GB of its own memory; the rest it shows is the
   model files, which the system can take back.
-- `down_proj` stays at full precision while a line is being read in. Packing it
-  there garbles the speech.
+- The text is taken in at full precision and only the speech is written with the
+  packed weights. Packing both makes the voice slur and slow down.
+- oneDNN is off on CPU: its cache grew with every new line length.
 - A line that babbles on or stops too early is read again, up to three times.
 - Accepted jobs are kept in `$XDG_CACHE_HOME/dub-jobs` until they are reported,
   so a restart picks them up again. The shared secret is never written there.

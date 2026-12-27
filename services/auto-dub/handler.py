@@ -46,7 +46,7 @@ import torch
 SR = 24_000
 MODEL = "chatterbox-multilingual-v3"
 # Named in kept lines, so one read by another build is never joined to these.
-BUILD = "light-1"
+BUILD = "light-2"
 REF_TARGET_S = 20.0
 # Three seconds of the speaker is a rougher copy than twenty, but it is still
 # their pitch and tone. Below that the stock voice reads the lines.
@@ -127,6 +127,9 @@ def load_engine(device: str):
     t3.load_state_dict(load_file(part(weights)), assign=True)
     t3.to(device).eval()
     if device == "cpu":
+        # Its cache keeps some 40 MB for every new line length and never gives
+        # it back: over a gigabyte by the end of a long stage.
+        torch.backends.mkldnn.set_flags(False)
         shrink(t3.tfmr)
         give_back()
 
@@ -147,19 +150,21 @@ def load_engine(device: str):
 
 
 def shrink(model) -> None:
-    """Store the speech model's weights in a quarter of the space. Most of its
-    time goes on fetching them from memory, so it also reads over twice as fast.
+    """Write the speech with weights stored in a quarter of the space. Most of
+    its time goes on fetching them from memory, so it is over twice as fast.
 
-    `down_proj` needs care. Its inputs hold a few huge values while the text is
-    taken in, and rounding those makes the voice babble. It takes the text in
-    at full precision and is small only for the speech that follows."""
+    The text is still taken in at full precision. All its letters go through
+    at once and would share one rounding step, set by the largest of them:
+    that blurs the rest, and the voice slurs and slows down. Speech is written
+    one piece at a time, where rounding costs next to nothing. The full weights
+    stay in the model's file, read when needed, not in the worker's memory."""
     from torch.ao.quantization import per_channel_dynamic_qconfig, quantize_dynamic
 
     if "fbgemm" not in torch.backends.quantized.supported_engines:
         return
     torch.backends.quantized.engine = "fbgemm"
 
-    class DownProj(torch.nn.Module):
+    class Linear(torch.nn.Module):
         def __init__(self, full):
             super().__init__()
             self.full = full
@@ -168,12 +173,9 @@ def shrink(model) -> None:
         def forward(self, x):
             return self.full(x) if x.shape[1] > 1 else self.small(x)
 
-    linear = [name for name, module in model.named_modules() if isinstance(module, torch.nn.Linear)]
-    quantize_dynamic(model, {n: per_channel_dynamic_qconfig for n in linear if not n.endswith("down_proj")}, inplace=True)
-    for name in linear:
-        if name.endswith("down_proj"):
-            parent = model.get_submodule(name.rpartition(".")[0])
-            parent.down_proj = DownProj(parent.down_proj)
+    for name in [name for name, module in model.named_modules() if isinstance(module, torch.nn.Linear)]:
+        parent, _, leaf = name.rpartition(".")
+        setattr(model.get_submodule(parent), leaf, Linear(model.get_submodule(name)))
 
 
 # Fewest and most speech tokens the line being read can sensibly take.
