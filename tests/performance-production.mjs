@@ -195,7 +195,9 @@ try {
           }
         }
       }
-      if (await page.evaluate(() => localStorage.getItem('dehub.theme') !== 'system')) {
+      // Guest hydration clears the account override. The device default must survive.
+      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'system' ||
+          (localStorage.getItem('dehub.theme') ?? 'system') !== 'system')) {
         throw new Error('Public profile preview changed the guest preference');
       }
     } finally {
