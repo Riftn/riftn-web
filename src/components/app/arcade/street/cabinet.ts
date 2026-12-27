@@ -92,7 +92,7 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   for (let i = 0; i < otherUV.count; i++) otherUV.setX(i, 1 - otherUV.getX(i));
   return (group: THREE.Group, poster: THREE.Texture, id: string) => {
     const accent = keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
-    const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xb5b3cc, side: THREE.DoubleSide }));
+    const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xdcd9f1, side: THREE.DoubleSide }));
     group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent), controlDeck());
     for (const side of [-1, 1]) {
       const art = new THREE.Mesh(side < 0 ? sideArt : otherSide, print);
@@ -103,6 +103,7 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
       if (id === 'tide-crown') accent.color.setHex(0xffb03d);
       else if (id === 'street-slayer') accent.color.setHex(0xff369e);
       else accent.color.copy(colour);
+      accent.color.multiplyScalar(1.58);
     };
   };
 }

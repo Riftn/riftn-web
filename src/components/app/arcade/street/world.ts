@@ -94,7 +94,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   host.append(canvas);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#070912');
+  scene.background = new THREE.Color('#030511');
   scene.fog = new THREE.Fog('#0a0c18', 22, 78);
   const camera = new THREE.PerspectiveCamera(narrow ? 66 : 54, 1, 0.1, 200);
   const street = new THREE.Group();
@@ -188,8 +188,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const colour = () => {
       const [r, g, b] = place.id === 'tide-crown' ? [26, 255, 227] : place.id === 'street-slayer' ? [184, 71, 255] : tint;
       const base = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
-      light.color.copy(base).multiplyScalar(0.5);
-      carpet.color.copy(base).multiplyScalar(1.12);
+      light.color.copy(base).multiplyScalar(0.68);
+      carpet.color.copy(base).multiplyScalar(1.48);
       portal.tint(r, g, b);
       trim?.(lamp ? new THREE.Color().setRGB(lamp[0] / 255, lamp[1] / 255, lamp[2] / 255, THREE.SRGBColorSpace) : base);
     };
@@ -271,43 +271,129 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   floor.position.set(0, 0.01, 40 - length / 2);
   floor.renderOrder = 1;
   scene.add(floor);
+  // Stretch the warm lantern and portal highlights towards the eye on wet tiles.
+  // Only shade the small strips of floor that can receive a reflection.
+  const sources: THREE.Vector3[] = [], tints: THREE.Color[] = [];
+  buildings.forEach((building,i) => {
+    if (i === square) {
+      for (const x of [-4.47,-3.48,-2.08,0,2.08,3.48,4.47]) {
+        sources.push(building.group.localToWorld(new THREE.Vector3(x,-1,4.3)));
+        tints.push(new THREE.Color(0xff9d42));
+      }
+    } else {
+      sources.push(building.door);
+      tints.push(building.light.color);
+    }
+  });
+  const shimmer = keep(new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`
+      varying vec2 paving, strip;
+      varying vec3 hue;
+      void main(){
+        vec2 source = instanceMatrix[3].xz;
+        vec2 ray = cameraPosition.xz-source;
+        float distanceToEye = max(length(ray),.01);
+        vec2 forward = ray/distanceToEye;
+        vec2 across = vec2(-forward.y,forward.x);
+        strip = vec2(position.x*2.,uv.y);
+        paving = source + forward*strip.y*min(48.,distanceToEye*.93) + across*strip.x*1.35;
+        hue = instanceColor;
+        gl_Position = projectionMatrix*viewMatrix*vec4(paving.x,.026,paving.y,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 paving, strip;
+      varying vec3 hue;
+      float hash(vec2 p){
+        vec3 q = fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+        q += dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      void main(){
+        vec2 tile = vec2(paving.x*.8,paving.y*1.25);
+        tile.x += .5*mod(floor(tile.y),2.);
+        float patchLight = hash(floor(tile));
+        float ripple = hash(floor(paving*vec2(4.,22.)));
+        float grain = hash(floor(paving*vec2(24.,62.)));
+        float x = abs(strip.x+.24*(ripple-.5)+.22*(patchLight-.5));
+        float beam = exp(-x*6.)+.28*exp(-x*2.9);
+        float grout = smoothstep(.01,.05,fract(tile.y))*smoothstep(.01,.04,fract(tile.x));
+        float light = beam*grout*(.08+patchLight)*(ripple*.9+grain*.55);
+        light *= smoothstep(0.,.1,strip.y)*(1.-smoothstep(.52,1.,strip.y));
+        gl_FragColor = vec4(hue*1.25,light);
+        #include <colorspace_fragment>
+      }`,
+    side:THREE.DoubleSide, forceSinglePass:true
+  }));
+  const streaks = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1,1)),shimmer,sources.length));
+  sources.forEach((p,i) => {
+    streaks.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,0,p.z));
+    streaks.setColorAt(i,tints[i]);
+  });
+  streaks.frustumCulled = false;
+  streaks.renderOrder = 2;
+  if (sources.length) scene.add(streaks);
+
+  const stars = keep(new THREE.BufferGeometry());
+  const skyPoints: number[] = [];
+  for (let i=0;i<1150;i++) {
+    const angle = i*2.399963, elevation = .06 + .86*((i*.754877666)%1);
+    skyPoints.push(112*Math.sin(angle),112*elevation,112*Math.cos(angle));
+  }
+  stars.setAttribute('position',new THREE.Float32BufferAttribute(skyPoints,3));
+  const sky = new THREE.Points(stars,keep(new THREE.PointsMaterial({
+    size:1.24,sizeAttenuation:false,color:0x9dbfff,transparent:true,opacity:.67,depthWrite:false,fog:false
+  })));
+  scene.add(sky);
   street.traverse((one) => { one.renderOrder = 2; });
 
-  // Hang the entrance garland directly from the two cabinet rails.
-  if (places.length >= 2 && !places[0].end && !places[1].end) {
+  // A pair shares one strand. Never string a cable to the square or an empty slot.
+  const pairs: number[] = [];
+  for (let i = 0; i + 1 < places.length; i += 2) {
+    if (!places[i].end && !places[i + 1].end) pairs.push(i);
+  }
+  if (pairs.length) {
     const corner = (index: number) => buildings[index].group.localToWorld(
-      new THREE.Vector3((index ? 1 : -1) * (WALL / 2 - .14), cabinetSill + wide + 2.69, .43)
+      new THREE.Vector3((index % 2 ? 1 : -1) * (WALL / 2 - .14), cabinetSill + wide + 2.69, .43)
     );
-    const left = corner(0), right = corner(1);
-    const middle = left.clone().lerp(right, .5);
-    middle.y -= 2.62;
-    const cable = new THREE.QuadraticBezierCurve3(left, middle, right);
-    const bronze = keep(new THREE.MeshBasicMaterial({ color: 0x99552b }));
-    scene.add(new THREE.Mesh(keep(new THREE.TubeGeometry(cable, 64, .019, 6, false)), bronze));
-    const mounts = keep(new THREE.TorusGeometry(.117, .037, 8, 20));
-    for (const point of [left, right]) {
-      const mount = new THREE.Mesh(mounts, bronze);
-      mount.position.copy(point);
-      scene.add(mount);
-    }
-    const count = 23;
+    const perRow = 23, count = perRow * pairs.length;
+    const bronze = keep(new THREE.MeshBasicMaterial({ color: 0x99552b, fog: false }));
+    const mount = keep(new THREE.InstancedMesh(keep(new THREE.TorusGeometry(.117,.037,8,20)), bronze, pairs.length * 2));
     const sockets = keep(new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(.036,.073,.18,12)), bronze, count));
-    const bulbs = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(.098,16,12)),
-      keep(new THREE.MeshBasicMaterial({color:0xfff3c4})), count));
-    const warm = flat(glow('#ffd880','rgba(255,111,12,.44)'), {
-      transparent:true, blending:THREE.AdditiveBlending, depthWrite:false
+    const bulbs = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(.102,16,12)),
+      keep(new THREE.MeshBasicMaterial({ color: 0xfff8db, fog: false })), count));
+    const warm = flat(glow('#ffd27d','rgba(255,102,7,.55)'), {
+      transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false
     });
-    const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1.13,1.13)), warm, count));
+    const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(.96,.96)), warm, count));
     const matrix = new THREE.Matrix4();
-    for(let i=0;i<count;i++){
-      const point = cable.getPointAt((i+1)/(count+1));
-      sockets.setMatrixAt(i, matrix.makeTranslation(point.x,point.y-.09,point.z));
-      matrix.makeTranslation(point.x,point.y-.25,point.z);
-      bulbs.setMatrixAt(i,matrix);
-      halos.setMatrixAt(i,matrix);
-    }
+    const wires: number[] = [];
+    pairs.forEach((index,row) => {
+      const left = corner(index), right = corner(index + 1);
+      const middle = left.clone().lerp(right,.5);
+      middle.y -= row === 0 ? 2.14 : row === 1 ? 1.94 : 1.32;
+      const cable = new THREE.QuadraticBezierCurve3(left,middle,right);
+      mount.setMatrixAt(row*2,matrix.makeTranslation(left.x,left.y,left.z));
+      mount.setMatrixAt(row*2+1,matrix.makeTranslation(right.x,right.y,right.z));
+      const tube = new THREE.TubeGeometry(cable,48,.022,5,false);
+      const vertices = tube.getAttribute('position');
+      for (let j = 0; j < tube.index!.count; j++) {
+        const k = tube.index!.getX(j);
+        wires.push(vertices.getX(k),vertices.getY(k),vertices.getZ(k));
+      }
+      tube.dispose();
+      for (let i=0;i<perRow;i++) {
+        const point = cable.getPointAt((i+1)/(perRow+1)), id = row*perRow+i;
+        sockets.setMatrixAt(id, matrix.makeTranslation(point.x,point.y-.09,point.z));
+        matrix.makeTranslation(point.x,point.y-.25,point.z);
+        bulbs.setMatrixAt(id,matrix);
+        halos.setMatrixAt(id,matrix);
+      }
+    });
+    const wire = keep(new THREE.BufferGeometry());
+    wire.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));
     halos.renderOrder = 3;
-    scene.add(sockets,bulbs,halos);
+    scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
   }
 
   const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
@@ -527,6 +613,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (!awake) { frames = slow = 0; if (tired || !alive || now - drawn < 30) return; }
     dirty = false;
     place_(now);
+    sky.position.copy(camera.position);
     camera.updateMatrixWorld();
     alive = stir(now, Math.min((now - drawn) / 1000, 0.1));
     drawn = now;
