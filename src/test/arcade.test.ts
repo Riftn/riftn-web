@@ -30,6 +30,7 @@ const repo = (...parts: string[]) => resolve(__dirname, '../..', ...parts);
 const GAME_DIRS: Record<string, string> = {
   faultline: 'faultline-game',
   'tide-crown': 'tide-crown-game',
+  'home-for-christmas': 'home-for-christmas-game',
   'gods-eye': 'gods-eye-game',
   'kings-gambit': 'chess-game',
   'claude-of-duty': 'war-game',
@@ -271,6 +272,7 @@ describe('arcade exit bridge', () => {
   const GAME_ENTRY: Record<string, string> = {
     faultline: 'faultline-game/game.js',
     'tide-crown': 'tide-crown-game/index.html',
+    'home-for-christmas': 'home-for-christmas-game/js',
     'gods-eye': 'gods-eye-game/assets',
     'kings-gambit': 'chess-game/assets',
     'claude-of-duty': 'war-game/assets',

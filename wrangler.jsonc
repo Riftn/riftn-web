@@ -78,7 +78,8 @@
       "!/trenchstar-game/*",
       "!/love-lock-bridge-game/*",
       "!/faultline-game/*",
-      "!/tide-crown-game/*"
+      "!/tide-crown-game/*",
+      "!/home-for-christmas-game/*"
     ]
   }
 }
