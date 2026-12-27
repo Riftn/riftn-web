@@ -88,7 +88,8 @@ import "./lib/chat-people-colours";
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
 const homeEntry = /^\/(?:app\/?)?$/.test(location.pathname);
-const stagedHome = homeEntry && (isPhoneWelcome() || window.matchMedia('(min-width: 1024px)').matches);
+const phoneWelcome = homeEntry && isPhoneWelcome();
+const stagedHome = homeEntry && (phoneWelcome || window.matchMedia('(min-width: 1024px)').matches);
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
@@ -98,7 +99,9 @@ const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
     // Keep the final theme recheck out of the last stylesheet scan task.
     await yieldToBrowser();
   })
-  .then(installThemeGatedStyles, installThemeGatedStyles);
+  .then(() => {
+    if (!phoneWelcome) installThemeGatedStyles();
+  }, installThemeGatedStyles);
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
 installImageOriginFallback();
@@ -292,6 +295,14 @@ const renderReadyApp = () => {
 // A failed route import must not skip theme setup on the fallback screen.
 void Promise.allSettled(bootDependencies)
   .then(() => themeGatesReady)
+  .then(async () => {
+    if (!phoneWelcome) return;
+    // Route imports add stylesheets. Scan those in short tasks instead of
+    // walking their rules synchronously inside the module load callbacks.
+    await yieldToBrowser();
+    await prepareThemeGatedStyles().catch(() => undefined);
+    installThemeGatedStyles();
+  })
   .then(renderReadyApp);
 
 // Register the offline-shell / asset-cache service worker (production only,
