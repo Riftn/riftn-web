@@ -24,6 +24,9 @@ export const GL_LIGHT = /* glsl */`
 #ifndef VN
 #define VN .26
 #endif
+#ifndef VU
+#define VU -.75
+#endif
 uniform vec3 uCam,uMoonD,uMoonC,uAmbU,uAmbH,uAmbD,uFogC,uFogM,uFogW,uFogWD,uKeyD,uKeyC,uRimD,uRimC,uRim2D,uRim2C;
 uniform float uTime,uFogD,uShT,uShOn; uniform vec4 uHer; uniform vec3 uMist; float gV=1.; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform highp sampler2DShadow uSh; uniform mat4 uShM; uniform vec4 uCut; uniform mat4 uLoc;
 // every place keeps its own grain of snow and bark wherever on the map it stands, and ends where the next begins
@@ -41,7 +44,7 @@ vec3 lamps(vec3 w,vec3 n,float wrap){vec3 s=vec3(0.);for(int i=0;i<${NL};i++){ve
 #ifndef KEEP
 void veil(vec3 w){
   if(uHer.w<.01)return; vec3 d=w-uCam,a=uHer.xyz-uCam; float L2=dot(a,a),l=length(d),t=dot(d,a)/L2;
-  float k=smoothstep(1.6,3.6,l),up=smoothstep(-.75,-.30,w.z-uHer.z);
+  float k=smoothstep(1.6,3.6,l),up=smoothstep(VU,VU+.45,w.z-uHer.z);
   if(t<1.05){float R=mix(.85,1.6,clamp(t,0.,1.));k=min(k,max(smoothstep(R*.62,R,length(d-a*t)),smoothstep(.76,.98,t)));}
   k=mix(1.,k,up*uHer.w); if(k<.995){vec2 q=gl_FragCoord.xy;gV=k+(fract(52.9829189*fract(dot(q+5.588238*floor(mod(uTime*60.,64.)),vec2(.06711056,.00583715))))-.5)*VN;if(gV<.03)discard;gV=clamp(gV,0.,1.);}
 }
