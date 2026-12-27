@@ -27,6 +27,7 @@ import {
 } from '../_shared/transcripts.ts';
 import { languageNameFor } from '../_shared/language-names.ts';
 import { aiChat } from '../_shared/ai-chat.ts';
+import { meteredCompletionFetch } from '../_shared/ai-usage.ts';
 import { rateLimitByIp } from '../_shared/auth.ts';
 import {
   CHUNK_MAX_CHARS,
@@ -42,6 +43,12 @@ import {
 const FAL_KEY = Deno.env.get('FAL_KEY');
 
 const MODEL = 'google/gemini-2.5-flash-lite';
+/** First choice, then the one that steps in when it does not answer. The first
+ *  costs about a tenth of the second and only takes the default temperature. */
+const FAL_MODEL = 'anthropic/claude-haiku-5.5';
+const FAL_BACKUP_MODEL = 'anthropic/claude-haiku-4.5';
+/** A stuck first choice must leave time for the ones behind it. */
+const FAL_TIMEOUT_MS = 60 * 1000;
 /** A translation row nobody finished. Long enough not to race a live run. */
 const STALE_TRANSLATION_MS = 10 * 60 * 1000;
 /** How long a failed language waits before it is tried again. */
@@ -85,23 +92,23 @@ const subtitleSystemPrompt = (langName: string, count: number) =>
   `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, ${quoted(count) ? '"from": "...", ' : ''}"text": "..."}, one per input line, in order. ` +
   `No markdown fences, no commentary, no refusals — a line with nothing to translate is returned as given.`;
 
-/** Haiku on fal, behind Flash-Lite. Kept as a second vendor: when the gateway
- *  last ran out of credits every chunk threw and the untranslated lines were
- *  persisted as the translation. */
-async function chunkViaFal(numbered: string, langName: string, count: number): Promise<unknown[] | null> {
+/** Our own fal account, so running out of gateway credits cannot stop it. Null
+ *  when it gave nothing usable, and the next choice takes the lines. */
+async function chunkViaFal(model: string, numbered: string, langName: string, count: number): Promise<unknown[] | null> {
   if (!FAL_KEY) return null;
   try {
-    const res = await fetch('https://fal.run/openrouter/router', {
+    const res = await meteredCompletionFetch('https://fal.run/openrouter/router', {
       method: 'POST',
       headers: { Authorization: `Key ${FAL_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4.5',
+        model,
         system_prompt: subtitleSystemPrompt(langName, count),
         prompt: numbered,
-        temperature: 0.1,
+        ...(model === FAL_BACKUP_MODEL ? { temperature: 0.1 } : {}),
         max_tokens: 8000,
       }),
-    });
+      signal: AbortSignal.timeout(FAL_TIMEOUT_MS),
+    }, { feature: 'translate-transcript', model, provider: 'fal' });
     if (!res.ok) {
       console.error(`fal ${res.status}: ${await res.text()}`);
       return null;
@@ -165,16 +172,18 @@ async function chunkViaGateway(numbered: string, langName: string, count: number
   return Array.isArray(parsed?.translations) ? parsed.translations : [];
 }
 
-/** Cheapest first: Flash-Lite via aiChat, then Haiku on fal. The metered
- *  gateway only when neither gave an answer at all. */
+/** The paid ones first: a few dollars a month for every caption and dub. The
+ *  small free ones made words up and put lines out of step, so they only step
+ *  in when neither answers. The metered gateway only when nobody did. */
 function translateChunk(items: Array<{ text: string }>, langName: string, budget: SplitBudget): Promise<string[]> {
   return translateBatch(items, {
     usual: [
+      (numbered, count) => chunkViaFal(FAL_MODEL, numbered, langName, count),
+      (numbered, count) => chunkViaFal(FAL_BACKUP_MODEL, numbered, langName, count),
       (numbered, count) => chunkViaGateway(numbered, langName, count).catch((e) => {
         console.error('ai chunk failed', e);
         return null;
       }),
-      (numbered, count) => chunkViaFal(numbered, langName, count),
     ],
     lastResort: (numbered, count) => chunkViaGateway(numbered, langName, count, false).catch(() => null),
   }, budget);

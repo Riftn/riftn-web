@@ -14,7 +14,7 @@
     --pb-tile: rgb(255 255 255 / 0.08);
     --pb-tile-ink: #fff;
     --pb-field-line: rgb(255 255 255 / 0.14);
-    --pb-muted: rgb(161 161 170);
+    --pb-muted: var(--scene-muted, rgb(161 161 170));
     --pb-line: rgb(255 255 255 / 0.08);
     --pb-me: color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 72%, black);
     --pb-me-ink: #fff;
