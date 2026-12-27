@@ -1,26 +1,9 @@
-// Passkey-only sign-in — the passkey IS the account.
-//
-// Every other way into Riftn starts from an identity somebody else vouches
-// for: Google, Apple, an email inbox, a phone number, a Telegram id. This one
-// starts from nothing but the authenticator in the user's hand. Signing up is
-// one fingerprint; signing in is one fingerprint; there is no address, no
-// code, no password anywhere in the flow.
-//
-// WebAuthn gives the server a public key at registration and a signed
-// challenge at every sign-in. Verifying that signature is the whole job here,
-// and it has to be server-side: the browser-only passkey code in
-// src/lib/wallet-core/passkey.ts never checks a challenge, because there it is
-// a key-wrapping device and not a login. Here a forged assertion would be a
-// forged login.
-//
-// Once the assertion checks out the session is minted the way telegram-auth
-// and verify-phone-otp do it: a fresh one-shot password on the user under
-// the service role, spent immediately through an anon-key client, which
-// returns a genuine access/refresh pair. The password never reaches the
-// client. Users are created with a synthetic mailbox so Supabase has an
-// email to key on; nothing is ever sent to it.
-//
+// Passkey sign-in for new accounts and existing phone accounts. The server
+// verifies WebAuthn before minting a session via a single-use link token.
+// Linking requires a fresh phone verification and the same user at both
+// registration steps, and does not replace the current session.
 // Actions (POST, JSON body with `action`):
+//   phone-link-options → start registration against a verified phone account
 //   register-options  → PublicKeyCredentialCreationOptions to pass to create()
 //   register-verify   → verify the attestation; create the user (or attach to
 //                       the signed-in one when a Supabase JWT is presented);
@@ -248,8 +231,7 @@ function challengeFromResponse(response: unknown): string | null {
 }
 
 /**
- * Mint a real session for `userId`. See the file header for why this goes
- * through a one-shot password rather than an admin "sign in as" call.
+ * Mint a session for the verified user without sending an email.
  */
 async function mintSession(admin: Admin, userId: string) {
   const { data: got, error: getError } = await admin.auth.admin.getUserById(userId);
@@ -258,24 +240,16 @@ async function mintSession(admin: Admin, userId: string) {
     console.error("passkey-auth: getUserById failed", getError);
     return null;
   }
-  // Plain randomUUID() is lowercase hex only, which a password policy asking
-  // for mixed case or a symbol rejects — silently, as a generic admin-API
-  // error. The prefix satisfies any policy this project could have.
-  const oneShotPassword = "Aa1!" + crypto.randomUUID();
-  const { error: updateError } = await admin.auth.admin.updateUserById(userId, { password: oneShotPassword });
-  if (updateError) {
-    console.error("passkey-auth: updateUserById failed", updateError);
-    return null;
-  }
+  // Signing in with a linked credential must never rotate a user's password.
+  const { data: link, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  const token = link?.properties?.hashed_token;
+  if (error || !token || link?.user?.id !== userId) return null;
   const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     auth: { persistSession: false },
   });
-  const { data, error } = await anon.auth.signInWithPassword({ email, password: oneShotPassword });
-  if (error || !data?.session) {
-    console.error("passkey-auth: signInWithPassword failed", error);
-    return null;
-  }
-  return data.session;
+  const result = await anon.auth.verifyOtp({ type: "magiclink", token_hash: token });
+  const session = result.data?.session;
+  return !result.error && session?.user?.id === userId ? session : null;
 }
 
 serve(async (req) => {
@@ -303,12 +277,20 @@ serve(async (req) => {
   try {
     switch (action) {
       // ── Sign up (or add a passkey to the signed-in account) ─────────────
+      case "phone-link-options":
       case "register-options": {
-        // Attaching to the signed-in account is opt-in. supabase-js sends the
-        // live session's JWT on every invoke, and the login sheet is reachable
-        // while signed in ("Add a profile") — a sign-up there must create a
-        // new account, not bolt a passkey onto the current one.
-        const attachTo = body.attach === true ? await callerUserId(req) : null;
+        const linking = action === "phone-link-options";
+        if (!linking && body.attach === true) return errorResponse("Verify your phone first.", "NOT_SIGNED_IN");
+        const attachTo = linking ? await callerUserId(req) : null;
+        if (linking) {
+          if (!attachTo || body.userId !== attachTo || typeof body.ticket !== "string") {
+            return errorResponse("Verify your phone first.", "NOT_SIGNED_IN");
+          }
+          const { data: allowed, error } = await admin.rpc("take_phone_passkey_ticket", {
+            p_ticket: body.ticket, p_user: attachTo,
+          });
+          if (error || allowed !== true) return errorResponse("Verify your phone again.", "CHALLENGE_EXPIRED");
+        }
         // A random handle: WebAuthn wants a stable per-account id here and
         // says it must not be personal data. It is stored with the credential
         // and never shown.
@@ -397,6 +379,7 @@ serve(async (req) => {
         // attach a stranger's passkey to somebody's account.
         let userId = ticket.userId;
         let isNew = false;
+        if (body.linkOnly === true && !userId) return errorResponse("Account changed.", "NOT_SIGNED_IN");
         if (userId) {
           const caller = await callerUserId(req);
           if (caller !== userId) return errorResponse("Sign in again, then add this passkey.", "NOT_SIGNED_IN");
@@ -437,6 +420,7 @@ serve(async (req) => {
           return errorResponse("Sign-up failed. Please try again.");
         }
 
+        if (!isNew) return jsonResponse({ userId, isNew: false, credentialId }, 200);
         const session = await mintSession(admin, userId);
         if (!session) return errorResponse("Sign-up failed. Please try again.");
 
