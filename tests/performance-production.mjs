@@ -144,11 +144,7 @@ try {
   for (const theme of ['scroller', 'immersive']) {
     const context = await browser.newContext({
       viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale: 'en-GB',
-      // Start with an explicit System preference. A new guest defaults to Winter.
-      storageState: { cookies: [], origins: [{ origin: 'https://riftn.com', localStorage: [
-        { name: 'dehub.theme', value: 'system' },
-        { name: 'dehub.defaultTheme', value: 'system' },
-      ] }] },
+      // Preview links apply only to an untouched guest browser.
     });
     try {
       const page = await context.newPage();
@@ -195,9 +191,8 @@ try {
           }
         }
       }
-      // Guest hydration clears the account override. The device default must survive.
-      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'system' ||
-          (localStorage.getItem('dehub.theme') ?? 'system') !== 'system')) {
+      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'winter' ||
+          localStorage.getItem('dehub.theme') !== null)) {
         throw new Error('Public profile preview changed the guest preference');
       }
     } finally {
@@ -229,9 +224,7 @@ async function measureImmersive(profilePath) {
       .flatMap(m => m[1].match(/'[^']+'/g)).length || routes.length < 196) throw Error('Incomplete route inventory');
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 }, locale: 'en-GB', reducedMotion: 'no-preference',
-    storageState: { cookies: [], origins: [{ origin, localStorage: [
-      { name: 'dehub.defaultTheme', value: 'immersive' }, { name: 'dehub.theme', value: 'immersive' },
-    ] }] },
+    // No saved device or account preference.
   });
   const page = await context.newPage();
   const version = async () => (await (await context.request.get(origin + '/version.json')).json()).id;
@@ -264,8 +257,28 @@ async function measureImmersive(profilePath) {
     return null;
   };
   try {
-    await page.goto(origin + '/app', { waitUntil: 'domcontentloaded' });
+    // A prior choice must win even when the link explicitly asks for a preview.
+    for (const saved of ['system', 'winter']) {
+      const returning = await browser.newContext({
+        storageState: { cookies: [], origins: [{ origin, localStorage: [
+          { name: 'dehub.defaultTheme', value: saved }, { name: 'dehub.theme', value: saved },
+        ] }] },
+      });
+      try {
+        const tab = await returning.newPage();
+        await tab.goto(origin + '/app?previewTheme=immersive', { waitUntil: 'domcontentloaded' });
+        await tab.locator('[data-desktop-left-rail]').first().waitFor({ timeout: 15000 });
+        await tab.waitForFunction(() => localStorage.getItem('dehub.theme') === null, null, { timeout: 10000 });
+        await tab.waitForTimeout(350);
+        if (!await tab.evaluate(value => document.documentElement.dataset.theme === value &&
+            localStorage.getItem('dehub.defaultTheme') === value, saved)) throw Error('A preview replaced ' + saved);
+      } finally {
+        await returning.close();
+      }
+    }
+    await page.goto(origin + '/app?previewTheme=immersive', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-im-guide]').waitFor({ timeout: 15000 });
+    const modal = 'dialog[open], [role="dialog"][aria-modal="true"]';
     for (const route of routes.sort((a,b) => Number(dynamic(a)) - Number(dynamic(b)))) {
       const { pattern, layout, standalone } = route;
       const row = { pattern, layout };
@@ -277,21 +290,25 @@ async function measureImmersive(profilePath) {
       try {
         // Use the same history listener as Back/Forward. Never click a
         // content action, submit a form or follow an off-site navigation.
+        if (await page.locator(modal).first().isVisible()) await page.keyboard.press('Escape');
         await page.evaluate(({ path, origin }) => {
           if (location.origin !== origin || !path.startsWith('/') || path.startsWith('//')) throw Error('Invalid origin');
           const state = { idx: (history.state?.idx ?? 0) + 1, key: crypto.randomUUID(), usr: null };
-          history.pushState(state, '', path);
+          history.pushState(state, '', path + '?previewTheme=immersive');
           dispatchEvent(new PopStateEvent('popstate', { state }));
         }, { path, origin });
-        await page.waitForFunction(({ standalone, layout }) => {
+        await page.waitForFunction(({ standalone, layout, path }) => {
+          if (location.pathname !== path || document.querySelector('[data-auth-gate]:not([aria-busy])')?.offsetWidth) return true;
           const root = document.documentElement;
           const shell = document.querySelector('[data-immersive-desktop]');
           if (root.dataset.theme !== 'immersive') return false;
           if (standalone) return root.dataset.imStandalone === layout;
           return shell && (layout === 'home' || shell.dataset.imLayout === layout);
-        }, { standalone, layout }, { timeout: 2200 });
+        }, { standalone, layout, path }, { timeout: 1800 });
         await page.waitForTimeout(140);
         if (normalize(new URL(page.url()).pathname) !== normalize(path)) { row.status = 'redirect'; continue; }
+        if (await page.locator('[data-auth-gate]:visible').count()) { row.status = 'sign-in'; continue; }
+        if (!(await page.locator('html[data-theme="immersive"]').count())) { row.status = 'preview-unavailable'; continue; }
         const found = await page.evaluate(() => Array.from(document.links)
           .filter(a => a.origin === location.origin && a.getClientRects().length)
           .map(a => a.pathname).slice(0, 250));
@@ -302,7 +319,9 @@ async function measureImmersive(profilePath) {
           docs: '[data-docs-header] button[aria-controls="docs-navigation"]:visible',
           return: '[data-im-return]:visible',
         }[kind]).first();
-        if (!await control.isVisible()) { row.status = 'no-visible-control'; continue; }
+        if (!await control.waitFor({ state: 'visible', timeout: 850 }).then(() => true, () => false)) {
+          row.status = 'no-visible-control'; continue;
+        }
         row.kind = kind;
         const eligible = await page.evaluate(() => {
           if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return 'modal';
@@ -357,6 +376,9 @@ async function measureImmersive(profilePath) {
       }
     }
     if (revision !== await version()) throw Error('Production changed during motion audit');
+    if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'winter' ||
+        localStorage.getItem('dehub.theme') !== null)) throw Error('Preview changed guest preferences');
+    if (!rows.some(r => r.samples?.length === 2)) throw Error('No Immersive transitions captured');
   } finally {
     await fs.writeFile('performance-results/immersive.json', JSON.stringify({ revision, rows }, null, 2));
     for (const row of rows) console.log('IM-MOTION', JSON.stringify(row));
