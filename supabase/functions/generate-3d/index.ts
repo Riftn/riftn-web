@@ -17,7 +17,9 @@ import { corsHeaders, rateLimitByIp } from '../_shared/auth.ts';
 import { recordGeneration, settleGeneration } from '../_shared/generation-jobs.ts';
 import { authorizeGenerationPoll } from '../_shared/generation-poll-auth.ts';
 import { chargeForJob } from '../_shared/ai-payment-guard.ts';
-import { falQueueUrls } from '../_shared/fal-queue.ts';
+import { falQueueUrls, readFalQueue } from '../_shared/fal-queue.ts';
+import { buildModel3dInput, type Model3dInputRequest } from '../_shared/model3d-input.ts';
+import { currentModelId } from '../_shared/retired-models.ts';
 
 type Mode = 'text-to-3d' | 'image-to-3d';
 
@@ -31,11 +33,11 @@ interface Model3dConfig {
 }
 
 const MODEL3D_MODELS: Record<string, Model3dConfig> = {
-  'tripo-2.5': {
-    name: 'Tripo 2.5',
+  'tripo-3.1': {
+    name: 'Tripo 3.1',
     supports: ['text-to-3d', 'image-to-3d'],
-    falTextModel: 'tripo3d/tripo/v2.5/text-to-3d',
-    falImageModel: 'tripo3d/tripo/v2.5/image-to-3d',
+    falTextModel: 'tripo3d/h3.1/text-to-3d',
+    falImageModel: 'tripo3d/h3.1/image-to-3d',
   },
   'hunyuan3d-v2': {
     name: 'Hunyuan3D 2.0',
@@ -56,21 +58,10 @@ const MODEL3D_MODELS: Record<string, Model3dConfig> = {
   },
 };
 
-interface Generate3dRequest {
-  prompt?: string;
+interface Generate3dRequest extends Model3dInputRequest {
   model: string;
   /** Public https URL of the reference image. Data URLs are staged client-side. */
   sourceImage?: string;
-  /** Extra views of the same subject, for models that read more than one. */
-  referenceImageUrls?: string[];
-  negativePrompt?: string;
-  textureQuality?: 'none' | 'standard' | 'HD';
-  pbr?: boolean;
-  faceLimit?: number;
-  quad?: boolean;
-  seed?: number;
-  /** Rodin only. Everything else always returns GLB. */
-  exportFormat?: 'glb' | 'usdz' | 'fbx' | 'obj' | 'stl';
 }
 
 interface Generate3dResponse {
@@ -85,6 +76,9 @@ interface Generate3dResponse {
   responseUrl?: string;
   status: 'starting' | 'processing' | 'succeeded' | 'failed';
   error?: string;
+  /** Why it was refused: the site's own word for it, and fal's, kept with the job. */
+  reason?: string;
+  providerError?: { type: string; message: string };
 }
 
 // ─── fal.ai queue helpers (same shape as generate-video) ───
@@ -104,49 +98,6 @@ async function falSubmit(
     throw new Error(`fal.ai submit error (${res.status}): ${text}`);
   }
   return res.json();
-}
-
-async function falStatus(
-  falKey: string,
-  statusUrl: string,
-): Promise<{ status: string }> {
-  const res = await fetch(statusUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai status error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-async function falResult(
-  falKey: string,
-  responseUrl: string,
-): Promise<Record<string, unknown>> {
-  const res = await fetch(responseUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai result error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-function mapFalStatus(s: string): Generate3dResponse['status'] {
-  switch (s) {
-    case 'COMPLETED':
-      return 'succeeded';
-    case 'FAILED':
-      return 'failed';
-    case 'IN_QUEUE':
-      return 'starting';
-    case 'IN_PROGRESS':
-      return 'processing';
-    default:
-      return 'processing';
-  }
 }
 
 /**
@@ -187,86 +138,6 @@ function extractPreviewUrl(result: Record<string, unknown>): string | undefined 
   return undefined;
 }
 
-// ─── Per-family input builders ───
-
-/** Tripo's texture channel is a tri-state enum, not a boolean. */
-function tripoTexture(q: Generate3dRequest['textureQuality']): 'no' | 'standard' | 'HD' {
-  if (q === 'none') return 'no';
-  if (q === 'HD') return 'HD';
-  return 'standard';
-}
-
-function buildFalInput(
-  modelKey: string,
-  appId: string,
-  req: Generate3dRequest,
-  imageUrl: string | undefined,
-): Record<string, unknown> {
-  const textured = req.textureQuality !== 'none';
-
-  switch (modelKey) {
-    case 'tripo-2.5': {
-      const shared: Record<string, unknown> = {
-        texture: tripoTexture(req.textureQuality),
-        // fal rejects pbr:true alongside texture:'no'; texture is the gate.
-        pbr: textured ? req.pbr !== false : false,
-        ...(req.faceLimit ? { face_limit: req.faceLimit } : {}),
-        ...(req.quad ? { quad: true } : {}),
-        ...(req.seed !== undefined ? { seed: req.seed } : {}),
-      };
-      if (appId.endsWith('/image-to-3d')) {
-        return {
-          ...shared,
-          image_url: imageUrl,
-          texture_alignment: 'original_image',
-          orientation: 'align_image',
-        };
-      }
-      return {
-        ...shared,
-        prompt: req.prompt,
-        ...(req.negativePrompt ? { negative_prompt: req.negativePrompt } : {}),
-      };
-    }
-
-    case 'hunyuan3d-v2':
-      return {
-        input_image_url: imageUrl,
-        textured_mesh: textured,
-        ...(req.seed !== undefined ? { seed: req.seed } : {}),
-      };
-
-    case 'trellis':
-      return {
-        image_url: imageUrl,
-        // 512 / 1024 / 2048 — step down when the creator asked for no texture so
-        // the mesh comes back faster and smaller.
-        texture_size: req.textureQuality === 'HD' ? 2048 : textured ? 1024 : 512,
-        ...(req.seed !== undefined ? { seed: req.seed } : {}),
-      };
-
-    case 'rodin-hyper3d': {
-      // Rodin takes a list, and reads prompt and images together when both are
-      // present, so this endpoint covers both modes without branching on one.
-      const images = [
-        ...(imageUrl ? [imageUrl] : []),
-        ...(req.referenceImageUrls ?? []),
-      ].slice(0, 5);
-      return {
-        ...(req.prompt ? { prompt: req.prompt } : {}),
-        ...(images.length ? { input_image_urls: images } : {}),
-        geometry_file_format: req.exportFormat ?? 'glb',
-        material: textured && req.pbr !== false ? 'PBR' : 'Shaded',
-        quality: req.textureQuality === 'HD' ? 'high' : 'medium',
-        tier: 'Regular',
-      };
-    }
-
-    default:
-      throw new Error(`No input builder for model ${modelKey}`);
-  }
-}
-
 // ─── Handler ───
 
 Deno.serve(async (req) => {
@@ -300,7 +171,10 @@ Deno.serve(async (req) => {
 
     // ─── New generation ───
     const request = body as Generate3dRequest;
-    const { prompt, model, sourceImage } = request;
+    const { prompt, sourceImage } = request;
+    // Apps from before December still ask for Tripo 2.5, which its maker switched
+    // off. 3.1 costs the same, so they get it.
+    const model = currentModelId(request.model);
 
     if (!model || !MODEL3D_MODELS[model]) {
       throw new Error(`Invalid model. Available: ${Object.keys(MODEL3D_MODELS).join(', ')}`);
@@ -339,7 +213,7 @@ Deno.serve(async (req) => {
     });
     if (!charged.ok) return charged.response;
 
-    const input = buildFalInput(model, appId, request, sourceImage);
+    const input = buildModel3dInput(model, appId, request, sourceImage);
     console.log(`[3d] Submitting to ${appId}`, JSON.stringify(input).substring(0, 400));
 
     let submitted;
@@ -386,25 +260,15 @@ async function handleStatusCheck(
   if (!falAppId) throw new Error('falAppId is required to check a 3D render');
 
   const urls = falQueueUrls(falAppId, requestId, stored);
-  const statusData = await falStatus(FAL_KEY, urls.statusUrl);
-  const mapped = mapFalStatus(statusData.status);
-
-  let modelUrl: string | undefined;
-  let previewImageUrl: string | undefined;
-  if (mapped === 'succeeded') {
-    const result = await falResult(FAL_KEY, urls.responseUrl);
-    modelUrl = extractMeshUrl(result);
-    previewImageUrl = extractPreviewUrl(result);
-  }
+  const reading = await readFalQueue(FAL_KEY, urls);
 
   const response: Generate3dResponse = {
-    status: mapped,
-    modelUrl,
-    previewImageUrl,
+    status: reading.status,
     predictionId: requestId,
     provider: 'fal',
     falAppId,
-    ...(mapped === 'failed' && { error: '3D generation failed on fal.ai' }),
+    ...(reading.status === 'succeeded' && { modelUrl: extractMeshUrl(reading.result), previewImageUrl: extractPreviewUrl(reading.result) }),
+    ...(reading.status === 'failed' && { error: reading.error, reason: reading.reason, providerError: reading.providerError }),
   };
 
   return new Response(JSON.stringify(response), {

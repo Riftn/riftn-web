@@ -12,6 +12,7 @@ import { aiChat } from '../_shared/ai-chat.ts';
 import { openAiKey } from '../_shared/openai-chat.ts';
 import { geminiImage, resilientImage, ImageProviderError, IMAGE_UNAVAILABLE } from '../_shared/image-provider-fallback.ts';
 import { CREATOR_FAL_IMAGE_MODELS } from '../_shared/creator-fal-catalog.ts';
+import { retiredModelMessage } from '../_shared/retired-models.ts';
 import { buildCreatorFalImageRequest, creatorFalImageResult } from '../_shared/creator-fal-input.ts';
 // The shared list — the only one that names x-wallet-address and x-dehub-token,
 // which chargeForJob requires and the browser will not send unless the preflight
@@ -829,6 +830,10 @@ serve(async (req) => {
   // readable by the handler, so nothing below this point had to change.
   const peek = await req.clone().json().catch(() => ({})) as Partial<GenerateImageRequest>;
   let providerPriceDhb: number | undefined;
+  const retired = retiredModelMessage(peek.model);
+  if (retired) {
+    return new Response(JSON.stringify({ error: retired, code: 'MODEL_RETIRED' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  }
   if (peek.model && isVeniceImage(peek.model)) {
     // Venice models are web only: the store apps must not be able to make adult images.
     if (isStoreAppRequest(req)) {
