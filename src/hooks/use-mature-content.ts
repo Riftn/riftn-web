@@ -21,7 +21,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { updateProfile } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
-import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { useDeHubProfile, type ProfileData } from '@/hooks/use-dehub-profile';
 
 export function useMatureContent() {
   const { t: _copy } = _useCopy();
@@ -38,6 +38,8 @@ export function useMatureContent() {
   const mutation = useMutation({
     mutationFn: (enabled: boolean) => updateProfile({ showMatureContent: enabled }),
     onSuccess: (_result, enabled) => {
+      // Known from here on, also while the profile is read again.
+      queryClient.setQueryData<ProfileData>(['dehub-profile', walletAddress, undefined], (old) => old && { ...old, showMatureContent: enabled });
       // The feeds are filtered server-side on this value, so they have to be
       // refetched rather than patched — turning it on adds posts that were
       // never in the cached pages to begin with.
