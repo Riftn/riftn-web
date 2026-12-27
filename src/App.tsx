@@ -63,7 +63,7 @@ import { CopyGate, SkeletonAppear, placeholderSince } from "@/components/app/Cop
 import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
-import { isReservedUsername } from "@/lib/reserved-usernames";
+import { guestThemePreview } from "@/lib/guest-theme-preview";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
@@ -1480,15 +1480,11 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 
-// A public profile can be previewed in either media layout without changing
-// the visitor's preferences. Account themes always win after sign-in.
+// Guest previews belong to the URL. Account themes always win after sign-in.
 function RouteTheme({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
-  const handle = /^\/([\w.-]+)\/?$/.exec(pathname)?.[1];
-  const choice = !isAuthenticated && !isLoading && handle && search.includes('previewTheme=') && !isReservedUsername(handle)
-    ? new URLSearchParams(search).get('previewTheme') : null;
-  const preview = choice === 'scroller' || choice === 'immersive' ? choice : undefined;
+  const preview = guestThemePreview(pathname, search, isAuthenticated, isLoading);
   return <ThemeProvider preview={preview}>{children}</ThemeProvider>;
 }
 
