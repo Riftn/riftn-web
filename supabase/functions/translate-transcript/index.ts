@@ -33,6 +33,7 @@ import {
   looksUntranslated,
   MAX_SPLITS,
   packItems,
+  packTranscript,
   type SplitBudget,
   translateBatch,
   UNCHANGED_NOTE,
@@ -71,12 +72,12 @@ interface Chapter { title?: string; start?: number; end?: number }
  *  inside the text, the model left it in captions and dubbed lines. */
 const subtitleRules = (langName: string) =>
   `You are a subtitle translator. Translate each numbered line to ${langName}. ` +
-  `Answer every line with its own number in "line" and the translated text alone in "text", never the number inside the text. ` +
+  `Answer every line with its own number in "line", the first four words of the original line copied as they are in "from", and the translated text alone in "text", never the number inside the text. ` +
   `Keep the same count and order. Do not merge, split, skip or add lines, even when a sentence runs across several of them. `;
 
 const subtitleSystemPrompt = (langName: string, count: number) =>
   subtitleRules(langName) +
-  `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, "text": "..."}, one per input line, in order. ` +
+  `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, "from": "...", "text": "..."}, one per input line, in order. ` +
   `No markdown fences, no commentary, no refusals — a line with nothing to translate is returned as given.`;
 
 /** Haiku on fal, behind Flash-Lite. Kept as a second vendor: when the gateway
@@ -135,8 +136,8 @@ async function chunkViaGateway(numbered: string, langName: string, count: number
                 type: 'array',
                 items: {
                   type: 'object',
-                  properties: { line: { type: 'integer' }, text: { type: 'string' } },
-                  required: ['line', 'text'],
+                  properties: { line: { type: 'integer' }, from: { type: 'string' }, text: { type: 'string' } },
+                  required: ['line', 'from', 'text'],
                   additionalProperties: false,
                 },
               },
@@ -196,23 +197,23 @@ async function translateAll(
   langName: string,
 ): Promise<{ segments: Segment[]; summary: string | null; chapters: Chapter[] }> {
   const summaryLines = summary ? summary.split('\n') : [];
-  const items = [
-    ...segments.map((s) => ({ text: s.text ?? '' })),
+  const spoken = segments.map((s) => ({ text: s.text ?? '' }));
+  const writeUp = [
     ...summaryLines.map((text) => ({ text })),
     ...chapters.map((c) => ({ text: c.title ?? '' })),
   ];
+  const items = [...spoken, ...writeUp];
 
-  // Blank lines stay blank. Sent along, they come back missing.
-  const spoken = items.filter((item) => item.text.trim());
   const budget: SplitBudget = { splits: MAX_SPLITS };
   const done: string[] = [];
-  for (const pack of packItems(spoken)) {
+  for (const pack of packTranscript(spoken, writeUp)) {
     if (pack.length === 1 && pack[0].text.length > CHUNK_MAX_CHARS) {
       done.push(await translateLongText(pack[0].text, langName, budget));
     } else {
       done.push(...await translateChunk(pack, langName, budget));
     }
   }
+  // Blank lines were not sent and stay blank.
   let next = 0;
   const texts = items.map((item) => (item.text.trim() ? done[next++] : item.text));
 

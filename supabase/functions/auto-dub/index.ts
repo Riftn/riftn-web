@@ -254,9 +254,13 @@ async function drain(db: any, worker: WorkerConfig): Promise<Record<string, numb
   // Before the line existed a busy worker failed the row and spent an attempt.
   await db.from('video_dubs').update({ status: 'pending', attempts: 0, error: null })
     .eq('status', 'failed').like('error', 'dub worker 5%');
+  const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS).toISOString();
+  // A last attempt that never reported back is over. Left as `processing`, the
+  // player says the dub is on its way for good.
+  await db.from('video_dubs').update({ status: 'failed', error: 'no answer after the last attempt' })
+    .eq('status', 'processing').lt('last_attempt_at', staleBefore).gte('attempts', MAX_ATTEMPTS);
   if ((await freePlaces(worker)) === 0) return { ...sent, busy: 1 };
 
-  const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS).toISOString();
   const [waiting, quiet, redo] = await Promise.all([
     db.from('video_dubs').select(ROW).eq('status', 'pending').not('last_attempt_at', 'is', null)
       .lt('attempts', MAX_ATTEMPTS).order('last_attempt_at', { ascending: false }).limit(DRAIN_SCAN),
