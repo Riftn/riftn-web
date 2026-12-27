@@ -15,11 +15,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * that actually knows.
  */
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowRight, Boxes, Dice5, ScrollText, Ticket, Timer } from "lucide-react";
+import { ArrowRight, Boxes, Dice5, ScrollText, Ticket } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import PenLine from "@/components/ui/cut-icons/edit";
-import ShieldCheck from "@/components/ui/cut-icons/security";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 
 import Mic from "@/components/ui/cut-icons/mic";
@@ -73,24 +72,6 @@ const entryRoutes = [
   { icon: Mic, get title() { return _translateCopy("copy.6187be8f1d9c", { defaultValue: "Join a stage" }); }, get body() { return _translateCopy("copy.a7bbd0187b6f", { defaultValue: "Turning up to live audio stages counts, whether you speak or listen." }); }, to: '/stages' },
   { icon: Ticket, get title() { return _translateCopy("copy.8f1e95313a14", { defaultValue: "Buy a ticket" }); }, get body() { return _translateCopy("copy.f1244f375661", { defaultValue: "Some draws also sell a token ticket. Where they do, the price and the per-wallet cap are published up front." }); }, bodyKey: 'raffle.ticketBody' },
   { icon: Boxes, get title() { return _translateCopy("copy.bcc9000c9751", { defaultValue: "Hold a collectible" }); }, get body() { return _translateCopy("copy.bf6c632a4b3c", { defaultValue: "Selected NFT collections carry standing entries into draws that name them." }); } },
-];
-
-const fairness = [
-  {
-    icon: Timer,
-    get title() { return _translateCopy("copy.4363d1d9deed", { defaultValue: "The list is frozen first" }); },
-    get body() { return _translateCopy("copy.ffd00f323789", { defaultValue: "The entry list is snapshotted at the stated closing time and published before the draw runs. Nothing can be added to it afterwards, including by us." }); },
-  },
-  {
-    icon: Dice5,
-    get title() { return _translateCopy("copy.251de59d8a37", { defaultValue: "Randomness comes from the chain" }); },
-    get body() { return _translateCopy("copy.777c40f2354b", { defaultValue: "The winning index is derived on-chain, so the number that decides the draw exists in a public transaction rather than in an internal tool." }); },
-  },
-  {
-    icon: ShieldCheck,
-    get title() { return _translateCopy("copy.b90da6a8778f", { defaultValue: "The whole result is checkable" }); },
-    get body() { return _translateCopy("copy.630766dc19d2", { defaultValue: "Snapshot, transaction hash and winning entry are published as one set. Re-running the arithmetic from public data has to reach the same winner." }); },
-  },
 ];
 
 const faqItems = [
@@ -174,7 +155,6 @@ export default function RafflePage() {
             <div className="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex">
               <a href="#how-it-works" className="transition-colors hover:text-white focus-visible:text-white">{_copy("copy.9c870aa6e5e9", { defaultValue: "How it works" })}</a>
               <a href="#entries" className="transition-colors hover:text-white focus-visible:text-white">{_copy("copy.7cb76b4af12a", { defaultValue: "Entries" })}</a>
-              <a href="#fairness" className="transition-colors hover:text-white focus-visible:text-white">{_copy("copy.6fb6cce430a2", { defaultValue: "Fairness" })}</a>
               <a href="#faq" className="transition-colors hover:text-white focus-visible:text-white">{_copy("copy.dbc468a14b60", { defaultValue: "FAQ" })}</a>
             </div>
 
@@ -198,14 +178,9 @@ export default function RafflePage() {
                   {t('raffle.heroBody')}
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href="#how-it-works"
-                    data-kit-button="primary" className="gap-2"
-                  >{_copy("copy.c2113022d81f", { defaultValue: "See how a draw works" })}<ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-                  </a>
                   <Link
                     to="/"
-                    data-kit-button="quiet" className="gap-2"
+                    data-kit-button="primary" className="gap-2"
                   >{_copy("copy.1e1eeb9bc771", { defaultValue: "Find the live draw in the app" })}<ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                   </Link>
                 </div>
@@ -214,46 +189,19 @@ export default function RafflePage() {
                 </p>
               </div>
 
-              <div
-                className="relative"
-              >
-                <div data-scene-pane="roomy">
-                  <p className="text-lg font-semibold text-white">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
-                  <dl className="mt-6 space-y-5">
-                    {[
-                      [_copy("copy.0a489d848c5a", { defaultValue: "Prize" }), _copy("copy.faad0a0c8426", { defaultValue: "Stated when the draw opens. Never changed afterwards." })],
-                      [_copy("copy.0974c4de9d07", { defaultValue: "Entry routes" }), _copy("copy.3c14e0a8be68", { defaultValue: "Listed in full, with the weight each one carries." })],
-                      [_copy("copy.43894b0babe9", { defaultValue: "Closing time" }), _copy("copy.ad4c5db4ac02", { defaultValue: "A fixed timestamp, not \"when we get round to it\"." })],
-                      [_copy("copy.6ad27bd4ec33", { defaultValue: "Snapshot" }), _copy("copy.4d35444fabcf", { defaultValue: "Published before the draw is run." })],
-                      [_copy("copy.64afedc44de8", { defaultValue: "Randomness" }), _copy("copy.61edf5d25d08", { defaultValue: "Drawn on-chain, in a transaction you can open." })],
-                      [_copy("copy.61862f07e956", { defaultValue: "Claim window" }), _copy("copy.128910cec32d", { defaultValue: "14 days from the published result." })],
-                    ].map(([term, detail]) => (
-                      <div key={term} className="border-b border-white/10 pb-5 last:border-b-0 last:pb-0">
-                        <dt className="text-sm font-semibold text-white">{term}</dt>
-                        <dd className="mt-1 text-sm leading-6 text-zinc-400">{detail}</dd>
+              <div id="how-it-works" data-scene-pane="roomy" className="relative scroll-mt-24">
+                <h2 className="text-lg font-semibold text-white">{_copy("copy.f7c0e941ca42", { defaultValue: "How a draw works" })}</h2>
+                <ol className="mt-6 space-y-5">
+                  {steps.map((step, i) => (
+                    <li key={i} className="flex gap-4 border-b border-white/10 pb-5 last:border-b-0 last:pb-0">
+                      <step.icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-white" strokeWidth={1.6} />
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">{step.title}</h3>
+                        <p className="mt-1 text-sm leading-6 text-zinc-400">{step.body}</p>
                       </div>
-                    ))}
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section id="how-it-works" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <SectionHeading
-                title={_copy("copy.f7c0e941ca42", { defaultValue: "How a draw works" })}
-              />
-              <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-                {steps.map((step, i) => (
-                  <div key={i} className="h-full border-t border-white/10 pt-6">
-                      <step.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
-                      <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
-                        {step.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-6 text-zinc-400">{step.body}</p>
-                    </div>
-                ))}
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </section>
@@ -285,27 +233,10 @@ export default function RafflePage() {
             </div>
           </section>
 
-          <section id="fairness" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
+          <section data-scene-band className="border-b border-white/10 py-12 sm:py-16">
             <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <SectionHeading
-                title={_copy("copy.bc5281a40c17", { defaultValue: "Why the result can be trusted" })}
-                body={_copy("copy.afa0226bfe44", { defaultValue: "A raffle is only worth entering if the operator cannot quietly pick the winner. Three things make that true here." })}
-              />
-              <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-3">
-                {fairness.map((item, i) => (
-                  <div key={i} className="h-full border-t border-white/10 pt-6">
-                      <item.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
-                      <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
-                        {item.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-6 text-zinc-400">{item.body}</p>
-                    </div>
-                ))}
-              </div>
-              <div className="mt-10 border-t border-white/10 pt-6">
-                <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h3>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation. Report it and delete it." })}</p>
-              </div>
+              <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation. Report it and delete it." })}</p>
             </div>
           </section>
 
@@ -323,28 +254,6 @@ export default function RafflePage() {
                       <p className="mt-3 text-sm leading-6 text-zinc-400">{item.answerKey ? t(item.answerKey) : item.answer}</p>
                     </div>
                 ))}
-              </div>
-            </div>
-          </section>
-
-          <section data-scene-band className="py-16 sm:py-24">
-            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <SectionHeading
-                title={_copy("copy.205af87306b5", { defaultValue: "Draws run inside Riftn" })}
-                body={_copy("copy.3da323657e3c", { defaultValue: "Open the app to see whatever is live now, and turn on notifications so the next one does not pass you by." })}
-              />
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/"
-                  data-kit-button="primary" className="gap-2"
-                >{_copy("copy.efc85ecfd402", { defaultValue: "Open Riftn" })}<ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-                </Link>
-                <Link
-                  to="/docs/token/overview"
-                  data-kit-button="quiet" className="gap-2"
-                >
-                  {t('raffle.readAboutTokens')}
-                </Link>
               </div>
             </div>
           </section>

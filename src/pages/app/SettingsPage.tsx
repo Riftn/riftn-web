@@ -1893,7 +1893,6 @@ function QuietHoursSection() {
   const [enabled, setEnabled] = useState(() => getQuietHours().enabled);
   const [start, setStart] = useState<number>(() => getQuietHours().start);
   const [end, setEnd] = useState<number>(() => getQuietHours().end);
-  const fmt = fmtHour;
 
   const handleToggle = (checked: boolean) => {
     setEnabled(checked);
@@ -1912,7 +1911,6 @@ function QuietHoursSection() {
 
   return (
     <div data-setting-anchor="quiet-hours">
-      <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.quietHours')}</h3>
       <div className="space-y-4">
         {/* Same row as every other toggle on the page — this used to be the
             one card-shaped setting with native <select>s inside it. The hour
@@ -1921,8 +1919,7 @@ function QuietHoursSection() {
           as="label"
           className="cursor-pointer"
           icon={<Clock />}
-          title={t('settings.enableQuietHours')}
-          description={enabled ? _copy("copy.a0c199c85b21", { defaultValue: "Silenced {{value1}} → {{value2}}", value1: fmt(start), value2: fmt(end) }) : t('settings.quietHoursDesc')}
+          title={t('settings.quietHours')}
           action={<Switch checked={enabled} onCheckedChange={handleToggle} />}
         />
 

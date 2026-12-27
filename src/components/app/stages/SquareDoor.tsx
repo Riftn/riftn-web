@@ -11,8 +11,8 @@ export function SquareDoor() {
   if (kids) return null;
   const on = data?.halls[0]?.title;
   return (
-    <section data-page-bento className="mb-2 rounded-2xl border border-transparent bg-zinc-900 sm:mb-3">
-      <div className="flex items-center gap-3 p-3 sm:gap-4">
+    <section data-page-bento data-kit-section className="mb-2 rounded-xl bg-zinc-900 sm:mb-3">
+      <div data-card-body className="flex items-center gap-3 px-4 py-3 sm:gap-4">
       <img src={`/square/door${scene}.webp`} alt="" width={480} height={360} loading="lazy" className="h-[72px] w-24 shrink-0 rounded-lg object-cover sm:h-24 sm:w-32" />
       <div className="min-w-0 flex-1">
         <h2 className="text-[15px] font-semibold text-white">{t('square.title', 'Town Hall Square')}</h2>

@@ -406,26 +406,26 @@ export default function FullWalletPage() {
 
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
-      <div data-wallet-actions className={cn('grid grid-cols-3 gap-2', isBanned ? 'grid-cols-2 sm:grid-cols-4' : appTokensOn ? 'sm:grid-cols-5' : 'sm:grid-cols-6')}>
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
+      <div data-wallet-actions className={cn('grid gap-1.5 sm:gap-2', isBanned ? 'grid-cols-4' : 'grid-cols-5')}>
+        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
+        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
           <Send className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.send')}</span>
         </Button>
         {!isBanned && (
-          <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
+          <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
             <ShoppingCart className="w-5 h-5" />
             <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
           </Button>
         )}
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
+        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
+        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>
         </Button>
@@ -440,7 +440,8 @@ export default function FullWalletPage() {
 
       <PageSection flush>
       {/* Search */}
-      <div className="relative m-3">
+      <div className="px-4 py-3">
+      <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
         <Input
           aria-label={t('wallet.searchTokens')}
@@ -450,17 +451,18 @@ export default function FullWalletPage() {
           className="h-11 rounded-xl border-white/10 bg-white/[0.05] pl-10 text-white"
         />
       </div>
+      </div>
 
       {/* Token list */}
-      <div className="px-1 pb-1">
+      <div className="pb-1">
         {failedChains.length > 0 && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm text-zinc-400">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-zinc-400">
             <span>{t('common.failedToLoad', "Couldn't load")}: {failedChains.join(', ')}</span>
             <Button variant="glass" size="sm" onClick={() => { void refetch(); }}>{t('common.retry', 'Retry')}</Button>
           </div>
         )}
         {isLoading && allTokens.length === 0 ? (
-          <PageRowsLoading rows={5} className="px-3 py-2" />
+          <PageRowsLoading rows={5} className="px-4 py-2" />
         ) : (
           <>
             {showAppTokens && <StorageBillRow />}
@@ -494,10 +496,6 @@ export default function FullWalletPage() {
               address={walletAddress}
               own
               showSwitch={!isBanned}
-              profileHint={t('collected.walletProfileHint', {
-                profile: t('nav.profile'),
-                tab: t('collected.tab'),
-              })}
               quickRemove={!isBanned}
             />
           </Suspense>
@@ -672,7 +670,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      className="flex items-center justify-between p-3 rounded-xl hover:bg-zinc-900/60 transition-colors group cursor-pointer"
+      className="group flex cursor-pointer items-center justify-between px-4 py-3 transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
       onClick={onClick}
     >
       <div className="flex items-center gap-3 min-w-0">

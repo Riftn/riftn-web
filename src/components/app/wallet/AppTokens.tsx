@@ -134,7 +134,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-900/60 transition-colors text-left"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
       >
         <img src={dehubCoin} alt="" className="w-9 h-9 rounded-full shrink-0" />
         <div className="min-w-0 flex-1">

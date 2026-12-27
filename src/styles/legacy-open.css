@@ -203,7 +203,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
 
   /* The square behind an icon. */
-  & [data-main-panel] :is(div, span):is([class*='bg-white/'], [class*='bg-zinc-']):is(.w-8, .w-9, .w-10, .w-11, .w-12, .size-8, .size-9, .size-10, .size-11):has(> svg:only-child):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+  & [data-main-panel] :is(div, span):is([class*='bg-white/'], [class*='bg-zinc-']):is(.w-8, .w-9, .w-10, .w-11, .w-12, .size-8, .size-9, .size-10, .size-11):has(> svg:only-child):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not(.bg-white, [data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0;
     background: transparent;
     box-shadow: none;

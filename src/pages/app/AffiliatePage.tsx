@@ -232,7 +232,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           <InvitePanel data-kit-section={immersive ? undefined : ''} data-im-section={immersive || undefined}
             data-invite-panel
             className={scroller ? 'w-full' : immersive ? 'mx-auto w-full max-w-2xl' : 'mx-auto w-full max-w-2xl border-white/10 bg-white/[0.03]'}>
-            <InviteContent className={immersive ? 'space-y-4' : 'space-y-4 p-4 sm:p-6'}>
+            <InviteContent data-card-body className={immersive ? 'space-y-4' : 'space-y-4 p-4'}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-lg font-bold text-white sm:text-2xl">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h1>
                 {stats?.code && (
@@ -337,7 +337,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           <AffiliateGuideCard autoOpen={guideRequested} />
 
           <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-            <CardContent className="p-5 md:p-6 space-y-5">
+            <CardContent data-card-body className="space-y-5 p-4">
               {stats?.code && (
                 <>
                   <DeepLinkBuilder code={stats.code} design={design} background={background} onCopy={copy} />
@@ -373,7 +373,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               label={t('referral.stats.pageViews')}
               value={loading ? null : stats ? formatAffiliateViews(stats.totalViews ?? 0, i18n.language) : "—"}
               wrapCount
-              hint={stats ? t('referral.stats.inLast30Days', { count: stats.views30d ?? 0 }) : undefined}
+              hint={stats?.views30d ? t('referral.stats.inLast30Days', { count: stats.views30d }) : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
@@ -382,7 +382,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               wrapCount
               hint={stats?.uniqueVisitors
                 ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
-                : stats ? t('referral.stats.noVisits') : undefined}
+                : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
@@ -417,7 +417,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           />
 
           <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-            <CardContent className="p-5 md:p-6 space-y-5">
+            <CardContent data-card-body className="space-y-5 p-4">
               <div>
                 <h2 id="invite-editor" className="scroll-mt-24 text-lg font-semibold text-white">{t('affiliateLanding.title')}</h2>
               </div>
@@ -664,7 +664,7 @@ function AffiliatesList({
 
   return (
     <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-      <CardContent className="p-5 md:p-6 space-y-4">
+      <CardContent data-card-body className="space-y-4 p-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 className="text-lg font-semibold text-white">{_copy("copy.5887fc189c1b", { defaultValue: " Your affiliates" })}</h2>
@@ -739,6 +739,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
   const name = personName(profile, shortWallet(entry.address));
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
   const joined = formatReferralDate(entry.createdAt);
+  const joinedLine = `${_copy("copy.80739712cd97", { defaultValue: " · joined " })}${joined}`;
 
   return (
     <Link
@@ -748,7 +749,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
       <Avatar className="w-10 h-10 shrink-0">
         {profile?.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={name} /> : null}
         <AvatarFallback className="bg-white/10 text-white text-sm">
-          {(name || "?")[0]?.toUpperCase()}
+          {profile ? (name || "?")[0]?.toUpperCase() : null}
         </AvatarFallback>
       </Avatar>
 
@@ -764,7 +765,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
         </div>
         <div className="text-xs text-white/45 truncate">
           {username ? `@${username}` : ''}
-          {joined ? <span className="text-white/30">{_copy("copy.80739712cd97", { defaultValue: " · joined " })}{joined}</span> : null}
+          {joined ? <span className="text-white/30">{username ? joinedLine : joinedLine.replace(/^[\s·]+/, '')}</span> : null}
         </div>
       </div>
 

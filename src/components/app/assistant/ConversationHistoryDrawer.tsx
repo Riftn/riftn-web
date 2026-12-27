@@ -550,9 +550,7 @@ export function ConversationHistoryDrawer({
                       : 'text-white/50 hover:text-white/70'
                   }`}
                 >
-                  <ImageIcon className="w-3.5 h-3.5" />{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{mediaItems.length > 0 && (
-                    <span className="text-[11px] text-white/55">({mediaItems.length})</span>
-                  )}
+                  <ImageIcon className="w-3.5 h-3.5" />{_copy("copy.d357175cfe89", { defaultValue: "Media" })}
                 </button>
               </div>
             )}

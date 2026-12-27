@@ -142,9 +142,6 @@ export default function PromptLanding() {
           <span className="sm:hidden">{t('prompt.headlineShort', 'What do you want?')}</span>
           <span className="hidden sm:inline">{t('prompt.headline', 'What do you want to see?')}</span>
         </h1>
-        <p className="text-white/50 text-center max-w-md">
-          {t('prompt.subheadline', 'Describe your perfect feed.')}
-        </p>
 
         <div className="w-full mt-2 flex flex-col gap-3">
           <textarea
@@ -159,7 +156,7 @@ export default function PromptLanding() {
             }}
             placeholder={t('prompt.placeholder', 'More AI, gaming clips, indie music…')}
             rows={3}
-            className="w-full resize-none rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl px-6 py-5 text-base placeholder-white/30 focus:outline-none focus-visible:outline-none transition-colors"
+            className="w-full resize-none rounded-xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl px-6 py-5 text-base placeholder-white/30 focus:outline-none focus-visible:outline-none transition-colors"
           />
           <div className="w-full flex items-center gap-2">
             <LiquidGlassBubble2

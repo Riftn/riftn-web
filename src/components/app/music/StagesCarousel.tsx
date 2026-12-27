@@ -168,11 +168,9 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-bold text-white flex items-center gap-2">
-          <BrandIcon src={stagesMicIcon} alt="" className="w-5 h-5 object-contain" />{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}{liveSpaces.length > 0 ? (
-            <span className="text-zinc-500 font-normal text-sm">({liveSpaces.length})</span>
-          ) : showPast ? (
+          <BrandIcon src={stagesMicIcon} alt="" className="w-5 h-5 object-contain" />{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}{showPast && (
             <span className="text-zinc-500 font-normal text-sm">{_copy("copy.c7175fa7a0db", { defaultValue: "Recorded" })}</span>
-          ) : null}
+          )}
         </h2>
         <button 
           onClick={onOpenStages}
