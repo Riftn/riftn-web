@@ -94,14 +94,14 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
   const variants = readVariants(listing?.variants);
   const variant = variants.find(v => v.id === variantId) ?? null;
   const needsVariant = variants.length > 0 && !variant;
-  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
+  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0 || (variants.length > 0 && variants.every(v => v.stock === 0));
   const listingId = listing?.id as string | undefined;
   useEffect(() => {
     setImgIdx(0);
     setFailedImage(null);
-    // Pre-pick the only option, or the first one in stock, so Buy works straight away.
+    // Pre-pick only when there is nothing to choose, so nobody buys the first size by accident.
     const opts = readVariants(listing?.variants);
-    setVariantId((opts.find(v => v.stock !== 0) ?? opts[0])?.id ?? null);
+    setVariantId(opts.length === 1 ? opts[0].id : null);
     galleryRef.current?.scrollTo({ left: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId]);
@@ -390,7 +390,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             {!isSelf && !podUrl && (
               <Button onClick={handleBuy} disabled={!canBuy} className="flex-1">
                 {buy.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShoppingCart className="w-4 h-4 mr-2" />}
-                {soldOut ? t('stores.soldOutButton') : buy.isPending ? t('stores.confirmingPayment') : quote?.payWithTokens ? t('stores.payWithTokens', { defaultValue: 'Pay with tokens' }) : t('stores.buyNow')}
+                {soldOut ? t('stores.soldOutButton') : needsVariant ? t('stores.pickOption', { defaultValue: 'Pick an option' }) : buy.isPending ? t('stores.confirmingPayment') : quote?.payWithTokens ? t('stores.payWithTokens', { defaultValue: 'Pay with tokens' }) : t('stores.buyNow')}
               </Button>
             )}
             {/* Docks the thread bottom-right instead of navigating — the buyer
