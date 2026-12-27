@@ -565,7 +565,7 @@ export class AccountMcpAuth {
     const session = await this.fresh(row.grant, grant);
     const outcome = await runPayment({ fetch: this.fetcher, token: session.token, wallet, scopes: grant.scopes }, started.row);
     await this.finishPayment(wallet, row.id, outcome);
-    await this.activity(wallet, { at: Date.now(), app: grant.clientName, tool: 'dehub_confirm_payment', title: row.what, tokens: outcome.result ? row.tokens : 0, ok: !!outcome.result });
+    await this.activity(wallet, { at: Date.now(), app: grant.clientName, tool: 'riftn_confirm_payment', title: row.what, tokens: outcome.result ? row.tokens : 0, ok: !!outcome.result });
     return view(outcome.result ? 'done' : outcome.refused ? 'failed' : 'unknown', outcome.error);
   }
   async fetch(request) {

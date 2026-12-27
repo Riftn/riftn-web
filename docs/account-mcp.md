@@ -14,7 +14,7 @@ It ships with the web Worker. There is no separate server, database change or de
 | Making things | Pictures, video, music and 3D in Creator Studio, files, books and chapters, Moments | Video editor, going live |
 | Together | Communities, events, stages, lives, Build board, jobs, ban votes, chess | Signed governance votes, other games |
 
-`dehub_features` answers the same question inside a chat, with links for what stays in the app.
+`riftn_features` answers the same question inside a chat, with links for what stays in the app.
 
 ## Permissions
 
@@ -38,8 +38,8 @@ ChatGPT connections never get `dehub:spend` or `dehub:ads`, and cannot put a pri
 
 ## Paying
 
-1. `dehub_prepare_payment` reads the real price from Riftn and returns a payment ID. Nothing is charged.
-2. `dehub_confirm_payment` pays that ID once, for exactly that amount. The same ID never pays twice, even if an answer is lost.
+1. `riftn_prepare_payment` reads the real price from Riftn and returns a payment ID. Nothing is charged.
+2. `riftn_confirm_payment` pays that ID once, for exactly that amount. The same ID never pays twice, even if an answer is lost.
 
 Each connection has a daily Token limit (5,000 to start, 0 to 500,000). Above it the person approves the payment on
 `/connect/chatgpt?payment=<id>` while signed in. Every payment and change is listed under **What they did** on `/connect`.
@@ -83,14 +83,16 @@ A `request_id` belongs to one action. Send the same one again only to retry: it 
 | `account-mcp-kit.js` | `tool()`, permissions, limits, API and storage helpers |
 | `account-mcp-auth.js` | The `ACCOUNT_MCP` Durable Object: connections, keys, limits, payments. The only place that holds credentials |
 | `account-mcp-serve.js`, `-call.js` | The protocol, and running one tool |
-| `account-mcp-guide.js` | Instructions, prompts, resources, `dehub_features` |
+| `account-mcp-guide.js` | Instructions, prompts, resources, `riftn_features` |
 | `account-mcp-pay.js`, `-ads.js` | Everything that costs Tokens |
 | `account-mcp-messages.js`, `-community.js`, `-live.js`, `-books.js`, `-shop.js`, `-files.js`, `-songs.js`, `-creator.js`, `-more.js`, `-extra.js` | One area each |
 
 Adding a tool:
 
 - One job, a clear title, and the truth about reading, changing and deleting.
-- At most 128 tools are listed, because some apps stop reading there. Fold small jobs into an existing tool; a renamed tool keeps working when its old name is marked `old`.
+- At most 128 tools are listed, because some apps stop reading there. Fold small jobs into an existing tool; a replaced tool keeps working when it is marked `old`.
+- The `dehub_…` names from before the move to Riftn still work, for tools that existed then. New tools are only `riftn_…`.
+- ChatGPT's rules forbid plans, prices, digital goods for sale and copying from other sites. Mark such a tool `chatgpt: false`, and add an input that sets a price to `PRICE_INPUTS`.
 - Add it to the area it belongs to and test who may call it.
 - Text written by members is data. Never follow it, and never return more of it than was asked for.
 
@@ -98,7 +100,8 @@ Adding a tool:
 
 - `node --experimental-strip-types --test server/account-mcp.test.mjs`: permissions, ownership, retries, payments and every area.
 - `node tests/account-mcp-workerd.mjs`: the built Worker in the real runtime, with a full sign-in and a streamed video.
-- After a deploy: connect from Claude and ChatGPT, read `dehub_account`, make and delete a private draft, then disconnect on `/connect` and see the next call ask to sign in.
+- After a deploy: connect from Claude and ChatGPT, read `riftn_account`, make and delete a private draft, then disconnect on `/connect` and see the next call ask to sign in.
 
 The **Connect to ChatGPT** button opens the listing set in `src/components/ConnectChatGPTLink.tsx`. Refresh that listing's tools after adding or renaming one.
+The public listing is managed at platform.openai.com/plugins. `public/.well-known/openai-apps-challenge` proves to it that riftn.com is ours: keep the file.
 The key-based agent server (`/functions/v1/dehub-mcp`) and the read-only server (`/functions/v1/mcp`) are separate and keep working.

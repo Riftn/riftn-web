@@ -8,9 +8,9 @@ import { only } from './account-mcp-shape.js';
 const SOURCES = [[/(^|\.)audius\.co$/, 'audius'], [/(^|\.)wikimedia\.org$/, 'commons'], [new RegExp(`^${new URL(CDN).hostname.replaceAll('.', '\\.')}$`), 'riftn']];
 const sourceOf = value => { const u = new URL(value); return u.protocol === 'https:' && !u.port && !u.username && SOURCES.find(([host]) => host.test(u.hostname))?.[1]; };
 export const song = z.object({
-  title: text(200), artist: z.string().trim().max(200).default(''), song_url: z.string().url().max(2000).refine(sourceOf, 'Use a song_url from dehub_sounds.'),
+  title: text(200), artist: z.string().trim().max(200).default(''), song_url: z.string().url().max(2000).refine(sourceOf, 'Use a song_url from riftn_sounds.'),
   start_seconds: z.number().min(0).max(1800).default(0), end_seconds: z.number().min(1).max(3600).optional(),
-}).strict().optional().describe('A song from dehub_sounds. start_seconds and end_seconds pick the part that plays.');
+}).strict().optional().describe('A song from riftn_sounds. start_seconds and end_seconds pick the part that plays.');
 
 const part = s => withSoundWindow(s.song_url, s.start_seconds || s.end_seconds ? { start: s.start_seconds, end: s.end_seconds } : null, credit(s.song_url));
 const credit = url => { const source = sourceOf(url), saved = new URLSearchParams(new URL(url).hash.slice(1)); return source === 'riftn' ? null : { source, page: saved.get('page') ?? undefined, license: saved.get('lic') ?? undefined, licenseUrl: saved.get('licUrl') ?? undefined }; };
@@ -23,7 +23,7 @@ export const songTag = s => {
 export const momentSong = s => JSON.stringify({ title: s.title, artist: s.artist, audioUrl: s.song_url.split('#')[0], startMs: Math.round(s.start_seconds * 1000), source: sourceOf(s.song_url) });
 
 inArea('media');
-tool('dehub_sounds', 'Find a song for a post or moment', 'Search free songs, or see what is popular. Pass a song from the answer as `song` when making a post, video or moment. `audius` has artists\' songs, `commons` has older and classical music.', {
+tool('riftn_sounds', 'Find a song for a post or moment', 'Search free songs, or see what is popular. Pass a song from the answer as `song` when making a post, video or moment. `audius` has artists\' songs, `commons` has older and classical music.', {
   search: text(100).optional(), source: z.enum(['audius', 'commons']).default('audius'), offset: z.number().int().min(0).max(1000).default(0),
 }, null, async (a, ctx) => {
   const { tracks = [], nextOffset } = await api({ ...ctx, token: '' }, `/sounds?${query({ q: a.search, source: a.source, offset: a.offset })}`);

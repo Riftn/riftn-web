@@ -3,7 +3,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema';
 
 /** Shared building blocks of the Riftn connector: addresses, requests, inputs and the tool list. */
 
-export const VERSION = '4.0.0';
+export const VERSION = '4.1.0';
 // riftn.com is the home of the connector. dehub.io keeps answering so apps
 // linked before the move (and the published ChatGPT app) keep working.
 export const ORIGIN = 'https://riftn.com';
@@ -43,6 +43,13 @@ export const TOKENS_PER_USD = 1000;
 export function isChatGpt(redirect) {
   try { return /(^|\.)(chatgpt|openai)\.com$/.test(new URL(redirect).hostname); } catch { return false; }
 }
+/** Inputs that put a price on something. ChatGPT apps may not sell digital things, so they are left out there. */
+export const PRICE_INPUTS = ['price_tokens', 'entry_tokens', 'ticket_tokens', 'chapter_tokens', 'book_tokens', 'free_chapters', 'free_after_days', 'members_only'];
+/** The same text without the sentences about paying. The first sentence always stays. */
+export const withoutPaying = text => text.split(/(?<=[.!?]) (?=[A-Z0-9])/).filter((sentence, i) => !i || !/_payment\b|\b(in|1,000) Tokens\b|\b(entry|ticket) price\b/.test(sentence)).join(' ');
+/** Whether an app is told about a tool. One that was folded into another still answers, but is no longer listed. */
+export const offered = (t, chatgpt) => !(chatgpt && (t.chatgpt === false || SPENDING_SCOPES.includes(t.scope)))
+  && (!t.old || (chatgpt && !!t.descriptor._meta['openai/profile']));
 
 export const text = (max = 2000) => z.string().trim().min(1).max(max);
 const POST_LINK = /^https:\/\/(?:www\.)?(?:riftn\.com|dehub\.io)\/(?:(?:app\/)?post\/|app\/?\?short=)(\d{1,15})(?=$|[/?#&])/i;
@@ -61,7 +68,7 @@ export const media = z.string().url().max(4096).refine(value => {
   const u = new URL(value);
   return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
     (u.hostname === new URL(CDN).hostname || (u.hostname === new URL(SUPABASE).hostname && u.pathname.startsWith('/storage/v1/')));
-}, 'Use a media URL from your Riftn library or uploads. To use a file from the web, call dehub_import_media first.');
+}, 'Use a media URL from your Riftn library or uploads. To use a file from the web, call riftn_import_media first.');
 
 export const enc = encodeURIComponent;
 export const unwrap = value => value?.result ?? value;
@@ -292,15 +299,16 @@ export const inArea = name => { if (!AREAS[name]) throw new Error(`Unknown area 
  * Adds a tool. `cap` counts it against a daily limit, `others` marks results written by
  * other people, `agents` lets it run as one of the person's agents, `aliases`
  * maps input names from older versions. An `old` tool was folded into another one: it
- * still answers, but is only listed for ChatGPT, where the approved list is fixed.
+ * still answers, but is not listed. `chatgpt: false` keeps a tool out of ChatGPT, whose
+ * rules forbid plans, digital goods for sale and copying from other sites.
  */
-export function tool(name, title, description, shape, scope, handler, { destructive = false, open = false, read = false, idempotent = false, profile = false, agents = false, cap = null, others = false, aliases, old = false } = {}) {
+export function tool(name, title, description, shape, scope, handler, { destructive = false, open = false, read = false, idempotent = false, profile = false, agents = false, cap = null, others = false, aliases, old = false, chatgpt = true } = {}) {
   const schema = z.object(agents ? { ...shape, as_agent: asAgent } : shape).strict();
   const securitySchemes = scope ? [{ type: 'oauth2', scopes: [scope] }] : [{ type: 'noauth' }];
   const { $schema, ...inputSchema } = zodToJsonSchema(schema, { $refStrategy: 'none' });
   // Every change counts against a daily limit, also the ones without a kind of their own.
   const counted = cap ?? (read || !scope || [SCOPE.generate, ...SPENDING_SCOPES].includes(scope) ? null : 'change');
-  accountTools.push({ name, scope, schema, handler, agents, cap: counted, others, aliases, old, area, descriptor: { name, title, description, inputSchema,
+  accountTools.push({ name, scope, schema, handler, agents, cap: counted, others, aliases, old, chatgpt, area, descriptor: { name, title, description, inputSchema,
     ...(profile ? { outputSchema: { type: 'object', properties: { id: { type: 'string', minLength: 1, pattern: '\\S' }, name: { type: 'string' }, nickname: { type: 'string' } }, required: ['id'], additionalProperties: false } } : {}),
     annotations: { title, readOnlyHint: read, destructiveHint: destructive, openWorldHint: open, idempotentHint: idempotent },
     securitySchemes, _meta: { securitySchemes, ...(profile ? { 'openai/profile': true } : {}) },

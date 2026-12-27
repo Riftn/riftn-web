@@ -24454,7 +24454,7 @@
   },
   "connectGuide": {
     "chatgptFallback": "ChatGPT eklentiyi yükleyemediğini söylerse Riftn'ı kendin ekle:",
-    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, + tuşuna bas ve Add custom MCP server'ı seç.",
+    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, Add düğmesine bas ve Add custom MCP server'ı seç.",
     "accountBody2": "Paylaş, yanıtla, tepki ver, yeniden paylaş, takip et, yer imi kaydet, bildirimleri oku, profilini düzenle ve kredilerinle görsel, video ve müzik oluştur. Harcama yapmadan önce her zaman sorar.",
     "agentsTitle": "Ajanlarını asistanından yönet",
     "agentsBody": "Bağlanırken \"Ajanların olarak işlem yap\" iznini de ver. Asistanın, sahip olduğun herhangi bir ajan olarak paylaşabilir, yanıtlayabilir, tepki verebilir, yeniden paylaşabilir, takip edebilir veya profil düzenleyebilir; tek tek ya da art arda. Sana ait olmayan bir hesap olarak asla işlem yapamaz.",

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isClientDocument, redirectAllowed, validRedirect } from './account-mcp-auth.js';
 import { accountTools, callAccountTool, handleAccountMcp, pkce, RESOURCE, ORIGIN, SCOPES } from './account-mcp.js';
+import { toolsFor } from './account-mcp-call.js';
 import { A, B, approve, connect, exchange, fixture, jobId, pending, req, rpc } from './account-mcp-fixture.mjs';
 import './account-mcp-areas.test.mjs';
 
@@ -15,27 +16,27 @@ test('OAuth metadata and tool descriptors are explicit about account scopes and 
     assert.equal(descriptor.securitySchemes[0].type, scope ? 'oauth2' : 'noauth');
     for (const key of ['readOnlyHint','destructiveHint','openWorldHint']) assert.equal(typeof descriptor.annotations[key], 'boolean');
   }
-  assert.equal(accountTools.find(t => t.name === 'dehub_update_profile').descriptor.annotations.destructiveHint, true);
+  assert.equal(accountTools.find(t => t.name === 'riftn_update_profile').descriptor.annotations.destructiveHint, true);
 });
 test('expanded post controls declare the right access and reject untrusted input', async () => {
-  for (const name of ['dehub_quote_post','dehub_edit_post','dehub_delete_post','dehub_post_visibility','dehub_reschedule_post','dehub_create_poll','dehub_vote_poll','dehub_add_post_images']) {
+  for (const name of ['riftn_quote_post','riftn_edit_post','riftn_delete_post','riftn_post_visibility','riftn_reschedule_post','riftn_create_poll','riftn_vote_poll','riftn_add_post_images']) {
     const entry = accountTools.find(tool => tool.name === name);
     assert.equal(entry.scope, 'dehub:social', name);
     assert.equal(entry.descriptor.inputSchema.additionalProperties, false, name);
   }
-  for (const name of ['dehub_post_stats','dehub_best_post_times','dehub_scheduled_posts','dehub_fans_online']) {
+  for (const name of ['riftn_post_stats','riftn_best_post_times','riftn_scheduled_posts','riftn_fans_online']) {
     assert.equal(accountTools.find(tool => tool.name === name).scope, 'dehub:read', name);
   }
-  assert.equal(accountTools.find(tool => tool.name === 'dehub_poll').scope, null);
-  const invalid = await callAccountTool('dehub_reschedule_post', { token_id: '42', scheduled_at: 'yesterday' }, { token: 'one', scopes: SCOPES });
+  assert.equal(accountTools.find(tool => tool.name === 'riftn_poll').scope, null);
+  const invalid = await callAccountTool('riftn_reschedule_post', { token_id: '42', scheduled_at: 'yesterday' }, { token: 'one', scopes: SCOPES });
   assert.equal(invalid.isError, true);
-  const wrongScope = await callAccountTool('dehub_delete_post', { token_id: '42' }, { token: 'one', scopes: ['dehub:read'] });
+  const wrongScope = await callAccountTool('riftn_delete_post', { token_id: '42' }, { token: 'one', scopes: ['dehub:read'] });
   assert.equal(wrongScope.isError, true);
 });
 test('the feature guide covers the tool catalogue and uses Riftn links for app workflows', async () => {
-  const { structuredContent: guide } = await callAccountTool('dehub_features', {}, { scopes: SCOPES });
+  const { structuredContent: guide } = await callAccountTool('riftn_features', {}, { scopes: SCOPES });
   const listed = guide.features.flatMap(feature => feature.tools);
-  const registered = accountTools.map(tool => tool.name).filter(name => name !== 'dehub_features');
+  const registered = toolsFor().map(tool => tool.name).filter(name => name !== 'riftn_features');
   assert.deepEqual(listed.sort(), registered.sort());
   for (const { url } of guide.in_app) assert.equal(new URL(url).origin, ORIGIN);
   assert.ok(guide.in_app.some(({ url }) => url === `${ORIGIN}/app/messages`));
@@ -51,16 +52,16 @@ test('bookmark changes use the authenticated folder routes and retry creation on
   const read = await connect(f, { scope: 'dehub:read' }, 'two');
   const args = { request_id: jobId, name: 'Watch later' };
   const call = async (name, input, token = social.access_token) => (await (await rpc(f, name, input, token)).json()).result;
-  assert.equal((await call('dehub_create_bookmark_folder', args, read.access_token)).isError, true);
-  await Promise.all([call('dehub_create_bookmark_folder', args), call('dehub_create_bookmark_folder', args)]);
-  assert.equal((await call('dehub_create_bookmark_folder', args)).structuredContent.result.id, 'folder-1');
-  assert.equal((await call('dehub_update_bookmark_folder', { folder_id: '.', is_public: true })).isError, true);
-  assert.equal((await call('dehub_update_bookmark_folder', { folder_id: 'folder-1' })).isError, true);
-  await call('dehub_update_bookmark_folder', { folder_id: 'folder-1', description: '', is_public: false });
-  await call('dehub_add_bookmarks', { folder_id: 'folder-1', token_ids: ['42', '43', '42'] });
-  await call('dehub_remove_bookmark', { folder_id: 'folder-1', token_id: '42' });
-  await call('dehub_delete_bookmark_folder', { folder_id: 'folder-1' });
-  await call('dehub_public_playlists', { owner_wallet: A, playlist_id: 'folder-1', cursor: 'a+b' });
+  assert.equal((await call('riftn_create_bookmark_folder', args, read.access_token)).isError, true);
+  await Promise.all([call('riftn_create_bookmark_folder', args), call('riftn_create_bookmark_folder', args)]);
+  assert.equal((await call('riftn_create_bookmark_folder', args)).structuredContent.result.id, 'folder-1');
+  assert.equal((await call('riftn_update_bookmark_folder', { folder_id: '.', is_public: true })).isError, true);
+  assert.equal((await call('riftn_update_bookmark_folder', { folder_id: 'folder-1' })).isError, true);
+  await call('riftn_update_bookmark_folder', { folder_id: 'folder-1', description: '', is_public: false });
+  await call('riftn_add_bookmarks', { folder_id: 'folder-1', token_ids: ['42', '43', '42'] });
+  await call('riftn_remove_bookmark', { folder_id: 'folder-1', token_id: '42' });
+  await call('riftn_delete_bookmark_folder', { folder_id: 'folder-1' });
+  await call('riftn_public_playlists', { owner_wallet: A, playlist_id: 'folder-1', cursor: 'a+b' });
   assert.deepEqual(seen.map(row => [row.method, row.url.pathname, row.body, row.token]), [
     ['POST', '/api/bookmark-folders', { name: 'Watch later', isPublic: false }, 'Bearer one'],
     ['PUT', '/api/bookmark-folders/folder-1', { description: '', isPublic: false }, 'Bearer one'],
@@ -82,7 +83,7 @@ test('custom profile fields can only be set by a connected account with profile 
   const read = await connect(f, { scope: 'dehub:read' }, 'two');
   const owner = await connect(f, { scope: 'dehub:profile' });
   const fields = [{ name: 'Location', value: 'London' }];
-  const call = async (input, grant) => (await (await rpc(f, 'dehub_set_profile_fields', input, grant.access_token)).json()).result;
+  const call = async (input, grant) => (await (await rpc(f, 'riftn_set_profile_fields', input, grant.access_token)).json()).result;
   assert.equal((await call({ fields }, read)).isError, true);
   assert.equal((await call({ fields: Array(5).fill(fields[0]) }, owner)).isError, true);
   assert.deepEqual((await call({ fields }, owner)).structuredContent.fields, fields);
@@ -101,21 +102,21 @@ test('notifications and follow requests use the existing Riftn routes and requir
   const read = await connect(f, { scope: 'dehub:read' });
   const full = await connect(f, { scope: 'dehub:read dehub:social' });
   const call = async (name, input, grant) => (await (await rpc(f, name, input, grant.access_token)).json()).result;
-  assert.equal((await call('dehub_decide_follow_request', { request_id: 'request-1', decision: 'accept' }, read)).isError, true);
-  assert.equal((await call('dehub_decide_all_follow_requests', { decision: 'accept' }, read)).isError, true);
-  assert.equal((await call('dehub_set_followed_tag', { tag: 'news', follow: true }, read)).isError, true);
-  assert.equal((await call('dehub_set_followed_tag', { tag: '../../news', follow: false }, full)).isError, true);
-  assert.equal((await call('dehub_mark_notifications_read', {}, read)).isError, true);
-  const requests = await call('dehub_follow_requests', {}, read);
+  assert.equal((await call('riftn_decide_follow_request', { request_id: 'request-1', decision: 'accept' }, read)).isError, true);
+  assert.equal((await call('riftn_decide_all_follow_requests', { decision: 'accept' }, read)).isError, true);
+  assert.equal((await call('riftn_set_followed_tag', { tag: 'news', follow: true }, read)).isError, true);
+  assert.equal((await call('riftn_set_followed_tag', { tag: '../../news', follow: false }, full)).isError, true);
+  assert.equal((await call('riftn_mark_notifications_read', {}, read)).isError, true);
+  const requests = await call('riftn_follow_requests', {}, read);
   assert.equal(requests.structuredContent.requests[0].request_id, 'request-1');
-  await call('dehub_decide_follow_request', { request_id: 'request-1', decision: 'accept' }, full);
-  await call('dehub_decide_all_follow_requests', { decision: 'reject' }, full);
-  await call('dehub_followed_tags', {}, read);
-  await call('dehub_set_followed_tag', { tag: '#Music', follow: true }, full);
-  await call('dehub_set_followed_tag', { tag: '#Música', follow: false }, full);
-  await call('dehub_notifications', { category: 'social', unread_only: true, filtered: true }, read);
-  await call('dehub_unread_notifications', {}, read);
-  await call('dehub_mark_notifications_read', { category: 'social' }, full);
+  await call('riftn_decide_follow_request', { request_id: 'request-1', decision: 'accept' }, full);
+  await call('riftn_decide_all_follow_requests', { decision: 'reject' }, full);
+  await call('riftn_followed_tags', {}, read);
+  await call('riftn_set_followed_tag', { tag: '#Music', follow: true }, full);
+  await call('riftn_set_followed_tag', { tag: '#Música', follow: false }, full);
+  await call('riftn_notifications', { category: 'social', unread_only: true, filtered: true }, read);
+  await call('riftn_unread_notifications', {}, read);
+  await call('riftn_mark_notifications_read', { category: 'social' }, full);
   assert.deepEqual(seen, [
     ['GET', '/api/follow-requests'],
     ['POST', '/api/follow-requests/request-1/accept'],
@@ -138,13 +139,13 @@ test('block and mute tools require newly granted moderation access and use the c
   const existing = await connect(f, { scope: 'dehub:read dehub:social' });
   const full = await connect(f, { scope: 'dehub:moderation' }, 'two');
   const call = async (name, input, grant) => (await (await rpc(f, name, input, grant.access_token)).json()).result;
-  const denied = await call('dehub_moderation_list', { type: 'mute' }, existing);
+  const denied = await call('riftn_moderation_list', { type: 'mute' }, existing);
   assert.equal(denied.isError, true);
   assert.match(denied._meta['mcp/www_authenticate'][0], /scope="dehub:moderation"/);
-  assert.equal((await call('dehub_set_moderation', { target_wallet: B, type: 'block', enabled: true }, full)).isError, true);
-  await call('dehub_moderation_list', { type: 'block' }, full);
-  await call('dehub_set_moderation', { target_wallet: A, type: 'block', enabled: true }, full);
-  await call('dehub_set_moderation', { target_wallet: A, type: 'mute', enabled: false }, full);
+  assert.equal((await call('riftn_set_moderation', { target_wallet: B, type: 'block', enabled: true }, full)).isError, true);
+  await call('riftn_moderation_list', { type: 'block' }, full);
+  await call('riftn_set_moderation', { target_wallet: A, type: 'block', enabled: true }, full);
+  await call('riftn_set_moderation', { target_wallet: A, type: 'mute', enabled: false }, full);
   assert.deepEqual(seen, [
     ['GET', '/api/block', undefined, 'Bearer two'],
     ['POST', '/api/block', { address: A }, 'Bearer two'],
@@ -165,18 +166,18 @@ test('signed-in feed, comments and co-authors go through Riftn access checks', a
   const owner = await connect(f, { scope: 'dehub:read dehub:social' });
   const other = await connect(f, { scope: 'dehub:read' }, 'two');
   const call = async (name, input, grant = owner) => (await (await rpc(f, name, input, grant.access_token)).json()).result;
-  assert.notEqual((await call('dehub_read_post_as_me', { token_id: '42' })).isError, true);
-  assert.equal((await call('dehub_read_post_as_me', { token_id: '42' }, other)).isError, true);
-  await call('dehub_my_feed', { following_only: true });
-  assert.equal((await call('dehub_watch_history', { address: B })).isError, true);
-  await call('dehub_watch_history', { page: 2 });
-  await call('dehub_saved_posts', { page: 2 });
-  await call('dehub_edit_comment', { comment_id: '123', content: 'Updated comment' });
-  await call('dehub_delete_comment', { comment_id: '123' });
-  await call('dehub_coauthors', { token_id: '42' });
-  await call('dehub_invite_coauthor', { token_id: '42', user: '@friend' });
-  await call('dehub_answer_coauthor_invite', { token_id: '42', accept: false });
-  await call('dehub_remove_coauthor', { token_id: '42', target_wallet: B });
+  assert.notEqual((await call('riftn_read_post_as_me', { token_id: '42' })).isError, true);
+  assert.equal((await call('riftn_read_post_as_me', { token_id: '42' }, other)).isError, true);
+  await call('riftn_my_feed', { following_only: true });
+  assert.equal((await call('riftn_watch_history', { address: B })).isError, true);
+  await call('riftn_watch_history', { page: 2 });
+  await call('riftn_saved_posts', { page: 2 });
+  await call('riftn_edit_comment', { comment_id: '123', content: 'Updated comment' });
+  await call('riftn_delete_comment', { comment_id: '123' });
+  await call('riftn_coauthors', { token_id: '42' });
+  await call('riftn_invite_coauthor', { token_id: '42', user: '@friend' });
+  await call('riftn_answer_coauthor_invite', { token_id: '42', accept: false });
+  await call('riftn_remove_coauthor', { token_id: '42', target_wallet: B });
   assert.deepEqual(seen, [
     ['GET', '/api/nft_info/42', undefined, 'Bearer one'],
     ['GET', '/api/nft_info/42', undefined, 'Bearer two'],
@@ -205,17 +206,17 @@ test('post drafts stay private to the connected account and can be edited or del
   const one = await connect(f, { scope: 'dehub:read dehub:social' });
   const two = await connect(f, { scope: 'dehub:read dehub:social' }, 'two');
   const draft_id = '9dbdd100-45bc-4a9c-a8c2-9ea19a933002';
-  const save = await (await rpc(f, 'dehub_save_draft', { draft_id, content: 'First', title: 'Keep this title', category: 'Music' }, one.access_token)).json();
+  const save = await (await rpc(f, 'riftn_save_draft', { draft_id, content: 'First', title: 'Keep this title', category: 'Music' }, one.access_token)).json();
   assert.equal(save.result.structuredContent.content, 'First');
-  await rpc(f, 'dehub_save_draft', { draft_id, content: 'Edited' }, one.access_token);
-  const own = await (await rpc(f, 'dehub_drafts', {}, one.access_token)).json();
-  const other = await (await rpc(f, 'dehub_drafts', {}, two.access_token)).json();
+  await rpc(f, 'riftn_save_draft', { draft_id, content: 'Edited' }, one.access_token);
+  const own = await (await rpc(f, 'riftn_drafts', {}, one.access_token)).json();
+  const other = await (await rpc(f, 'riftn_drafts', {}, two.access_token)).json();
   assert.equal(own.result.structuredContent.drafts[0].content, 'Edited');
   assert.equal(own.result.structuredContent.drafts[0].title, 'Keep this title');
   assert.equal(own.result.structuredContent.drafts[0].category, 'Music');
   assert.deepEqual(other.result.structuredContent.drafts, []);
-  await rpc(f, 'dehub_delete_draft', { draft_id }, one.access_token);
-  assert.deepEqual((await (await rpc(f, 'dehub_drafts', {}, one.access_token)).json()).result.structuredContent.drafts, []);
+  await rpc(f, 'riftn_delete_draft', { draft_id }, one.access_token);
+  assert.deepEqual((await (await rpc(f, 'riftn_drafts', {}, one.access_token)).json()).result.structuredContent.drafts, []);
 });
 test('a post retry keeps its result without spending a second daily slot', async () => {
   let created = 0;
@@ -229,12 +230,12 @@ test('a post retry keeps its result without spending a second daily slot', async
   DAILY_LIMITS.post = 1;
   try {
     const args = { request_id: jobId, content: 'One post' };
-    const first = await (await rpc(f, 'dehub_create_post', args, c.access_token)).json();
-    const retry = await (await rpc(f, 'dehub_create_post', args, c.access_token)).json();
+    const first = await (await rpc(f, 'riftn_create_post', args, c.access_token)).json();
+    const retry = await (await rpc(f, 'riftn_create_post', args, c.access_token)).json();
     assert.equal(first.result.structuredContent.token_id, '42');
     assert.equal(retry.result.structuredContent.token_id, '42');
     assert.equal(created, 1);
-    const next = await (await rpc(f, 'dehub_create_post', { request_id: '9dbdd100-45bc-4a9c-a8c2-9ea19a933003', content: 'Another' }, c.access_token)).json();
+    const next = await (await rpc(f, 'riftn_create_post', { request_id: '9dbdd100-45bc-4a9c-a8c2-9ea19a933003', content: 'Another' }, c.access_token)).json();
     assert.match(next.result.structuredContent.error, /Daily limit/);
   } finally { DAILY_LIMITS.post = before; }
 });
@@ -245,7 +246,7 @@ test('a connected account can publish an inline chat image without an external U
     throw new Error(`Unexpected upstream request: ${url}`);
   });
   const connected = await connect(f, { scope: 'dehub:social' });
-  const result = await (await rpc(f, 'dehub_create_post', { request_id: jobId, content: 'Image post', image_data_url: 'data:image/png;base64,iVBORw0KGgo=', media_type: 'image' }, connected.access_token)).json();
+  const result = await (await rpc(f, 'riftn_create_post', { request_id: jobId, content: 'Image post', image_data_url: 'data:image/png;base64,iVBORw0KGgo=', media_type: 'image' }, connected.access_token)).json();
   assert.equal(result.result.structuredContent.token_id, '42');
   assert.equal(upload.get('postType'), 'feed-images');
   assert.equal(upload.get('file').type, 'image/png');
@@ -260,13 +261,13 @@ test('opening /mcp in a browser lands on the connect guide; chat apps still get 
 test('anonymous private access returns a linking challenge without calling backend', async () => {
   const f = fixture();
   // Apps show their Connect button for a 401, and only then.
-  const response = await rpc(f, 'dehub_account', {});
+  const response = await rpc(f, 'riftn_account', {});
   assert.equal(response.status, 401);
   const header = response.headers.get('WWW-Authenticate');
   for (const part of [/^Bearer error="invalid_token"/, /resource_metadata="https:\/\/riftn\.com\/\.well-known\/oauth-protected-resource"/, /scope="dehub:read /]) assert.match(header, part);
   assert.match(response.headers.get('Access-Control-Expose-Headers'), /WWW-Authenticate/);
   // ChatGPT reads the same challenge from the result.
-  const chat = await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'dehub_account', arguments: {} } }, { 'User-Agent': 'openai-mcp/1.0.0' }));
+  const chat = await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'riftn_account', arguments: {} } }, { 'User-Agent': 'openai-mcp/1.0.0' }));
   assert.equal(chat.status, 200);
   const { result } = await chat.json();
   assert.equal(result.isError, true);
@@ -300,9 +301,9 @@ test('consent is tied to verified identity and the Riftn browser origin', async 
 });
 test('read-only grants cannot update a profile; unknown wallet arguments are rejected', async () => {
   const f = fixture(), connection = await connect(f, { scope: 'dehub:read' });
-  const response = await rpc(f, 'dehub_update_profile', { bio: 'New bio' }, connection.access_token);
+  const response = await rpc(f, 'riftn_update_profile', { bio: 'New bio' }, connection.access_token);
   assert.equal((await response.json()).result.isError, true);
-  const result = await callAccountTool('dehub_creator_library', { wallet: B }, { token: 'one', scopes: SCOPES });
+  const result = await callAccountTool('riftn_creator_library', { wallet: B }, { token: 'one', scopes: SCOPES });
   assert.equal(result.isError, true);
   assert.equal(f.calls.filter(c => !c.url.endsWith('/auth/verify')).length, 0);
 });
@@ -317,11 +318,11 @@ test('refresh tokens rotate, keep resource binding and cannot outlive grant revo
   await f.service.fetch(req('/mcp/oauth/disconnect', 'POST', { id: connection.id }, { Origin: ORIGIN, 'x-dehub-token': 'two' }));
   assert.equal((await f.service.bearer(req('/mcp', 'GET', undefined, { Authorization: `Bearer ${c.access_token}` }))).wallet, A);
   await f.service.fetch(req('/mcp/oauth/disconnect', 'POST', { id: connection.id }, { Origin: ORIGIN, 'x-dehub-token': 'one' }));
-  assert.equal((await rpc(f, 'dehub_account', {}, c.access_token)).status, 401);
+  assert.equal((await rpc(f, 'riftn_account', {}, c.access_token)).status, 401);
 });
 test('invalid bearer credentials fail closed even for public calls', async () => {
   const f = fixture();
-  assert.equal((await rpc(f, 'dehub_feed', {}, 'garbage')).status, 401);
+  assert.equal((await rpc(f, 'riftn_feed', {}, 'garbage')).status, 401);
   assert.equal(f.calls.length, 0);
 });
 test('generation uses verified account, original payment guards and deduplicates concurrent retries', async () => {
@@ -340,43 +341,43 @@ test('generation uses verified account, original payment guards and deduplicates
   });
   const c = await connect(f), other = await connect(f, {}, 'two');
   const args = { request_id: jobId, kind: 'video', model_id: 'kling-3-turbo-standard', prompt: 'A tree in the wind', payment: 'credits', duration_seconds: 5, max_price_dhb: 100 };
-  const responses = await Promise.all([rpc(f, 'dehub_generate_content', args, c.access_token), rpc(f, 'dehub_generate_content', args, c.access_token)]);
+  const responses = await Promise.all([rpc(f, 'riftn_generate_content', args, c.access_token), rpc(f, 'riftn_generate_content', args, c.access_token)]);
   assert.equal(starts, 1);
   for (const response of responses) assert.equal((await response.json()).result.isError, undefined);
-  const stranger = await rpc(f, 'dehub_generation_status', { job_id: jobId }, other.access_token);
+  const stranger = await rpc(f, 'riftn_generation_status', { job_id: jobId }, other.access_token);
   assert.equal((await stranger.json()).result.isError, true);
-  const changed = await rpc(f, 'dehub_generate_content', { ...args, prompt: 'Different prompt' }, c.access_token);
+  const changed = await rpc(f, 'riftn_generate_content', { ...args, prompt: 'Different prompt' }, c.access_token);
   assert.equal((await changed.json()).result.isError, true); assert.equal(starts, 1);
-  const status = await rpc(f, 'dehub_generation_status', { job_id: jobId }, c.access_token);
+  const status = await rpc(f, 'riftn_generation_status', { job_id: jobId }, c.access_token);
   assert.equal((await status.json()).result.structuredContent.status, 'succeeded');
 });
 test('ambiguous generation errors cannot cause a second paid submission', async () => {
   let starts = 0;
   const f = fixture(() => { starts++; throw new Error('Connection lost'); });
   const c = await connect(f), args = { request_id: jobId, kind: 'image', model_id: 'flux-2-pro', prompt: 'A portrait', payment: 'credits', max_price_dhb: 100 };
-  for (let i = 0; i < 2; i++) { const response = await rpc(f, 'dehub_generate_content', args, c.access_token); assert.equal((await response.json()).result.isError, true); }
+  for (let i = 0; i < 2; i++) { const response = await rpc(f, 'riftn_generate_content', args, c.access_token); assert.equal((await response.json()).result.isError, true); }
   assert.equal(starts, 1);
 });
 test('media input rejects arbitrary hosts, credentials and wallet spoofing', async () => {
   for (const url of ['http://127.0.0.1/secret', 'https://evil.example/image.png', 'https://user:pass@aigxuutjaqsywioxjefr.supabase.co/storage/image']) {
-    const response = await callAccountTool('dehub_update_profile', { avatar_url: url }, { token: 'one', scopes: SCOPES });
+    const response = await callAccountTool('riftn_update_profile', { avatar_url: url }, { token: 'one', scopes: SCOPES });
     assert.equal(response.isError, true);
   }
-  const response = await callAccountTool('dehub_create_post', { request_id: jobId, content: 'test', wallet: B }, { token: 'one', scopes: SCOPES });
+  const response = await callAccountTool('riftn_create_post', { request_id: jobId, content: 'test', wallet: B }, { token: 'one', scopes: SCOPES });
   assert.equal(response.isError, true);
 });
 test('a price change cannot spend above the agreed maximum', async () => {
   let generations = 0;
   const f = fixture(() => { generations++; throw new Error('Generation must not run'); });
   const c = await connect(f);
-  const response = await rpc(f, 'dehub_generate_content', { request_id: jobId, kind: 'image', model_id: 'flux-2-pro', prompt: 'A portrait', payment: 'credits', max_price_dhb: 50 }, c.access_token);
+  const response = await rpc(f, 'riftn_generate_content', { request_id: jobId, kind: 'image', model_id: 'flux-2-pro', prompt: 'A portrait', payment: 'credits', max_price_dhb: 50 }, c.access_token);
   assert.equal((await response.json()).result.isError, true);
   assert.equal(generations, 0);
 });
 test('expired connections are rejected and old records are collected', async () => {
   const f = fixture(), c = await connect(f);
   for (const [key, value] of f.store.data) if (key.startsWith('grant:')) value.expires = Date.now() - 1;
-  assert.equal((await rpc(f, 'dehub_account', {}, c.access_token)).status, 401);
+  assert.equal((await rpc(f, 'riftn_account', {}, c.access_token)).status, 401);
   await f.service.alarm();
   assert.equal([...f.store.data.keys()].some(key => key.startsWith('grant:')), false);
 });
@@ -513,18 +514,18 @@ test('personal keys: made on the site, shown once, work as a bearer, listed and 
   const { key, id } = await created.json();
   assert.match(key, /^dhk_[a-f0-9]{64}$/);
   assert.ok(![...f.store.data.keys()].some(k => k.includes(key)), 'the key itself is never stored');
-  const account = await (await rpc(f, 'dehub_account', {}, key)).json();
+  const account = await (await rpc(f, 'riftn_account', {}, key)).json();
   assert.equal(account.result.structuredContent.username, 'alice');
-  const write = await (await rpc(f, 'dehub_update_profile', { bio: 'x' }, key)).json();
+  const write = await (await rpc(f, 'riftn_update_profile', { bio: 'x' }, key)).json();
   assert.equal(write.result.isError, true);
   const list = await (await f.service.fetch(req('/mcp/oauth/connections', 'POST', {}, { Origin: ORIGIN, 'x-dehub-token': 'one' }))).json();
   assert.equal(list.connections[0].kind, 'key');
   assert.equal(list.connections[0].hint, key.slice(-4));
   // Someone else cannot remove it; the owner can.
   await f.service.fetch(req('/mcp/oauth/disconnect', 'POST', { id }, { Origin: ORIGIN, 'x-dehub-token': 'two' }));
-  assert.equal((await rpc(f, 'dehub_account', {}, key)).status, 200);
+  assert.equal((await rpc(f, 'riftn_account', {}, key)).status, 200);
   await f.service.fetch(req('/mcp/oauth/disconnect', 'POST', { id }, { Origin: ORIGIN, 'x-dehub-token': 'one' }));
-  assert.equal((await rpc(f, 'dehub_account', {}, key)).status, 401);
+  assert.equal((await rpc(f, 'riftn_account', {}, key)).status, 401);
 });
 test('acting as an agent needs the agents permission and a server-issued session for an owned agent', async () => {
   const sessions = [];
@@ -537,22 +538,22 @@ test('acting as an agent needs the agents permission and a server-issued session
     throw new Error(`Unexpected upstream request: ${url}`);
   });
   const social = await connect(f, { scope: 'dehub:read dehub:social' });
-  const blocked = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: 'helper' }, social.access_token)).json();
+  const blocked = await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow', as_agent: 'helper' }, social.access_token)).json();
   assert.equal(blocked.result.isError, true);
   assert.match(blocked.result._meta['mcp/www_authenticate'][0], /dehub:agents/);
   assert.equal(sessions.length, 0);
   const full = await connect(f, { scope: 'dehub:read dehub:social dehub:agents' });
-  const agents = await (await rpc(f, 'dehub_my_agents', {}, full.access_token)).json();
+  const agents = await (await rpc(f, 'riftn_my_agents', {}, full.access_token)).json();
   assert.equal(agents.result.structuredContent.agents[0].username, 'helper');
-  const followed = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: '@helper' }, full.access_token)).json();
+  const followed = await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow', as_agent: '@helper' }, full.access_token)).json();
   assert.equal(followed.result.structuredContent.auth, 'Bearer agent');
   assert.deepEqual(followed.result.structuredContent.acting_as, { username: 'helper' });
   assert.deepEqual(sessions, ['Bearer one']);
-  const stranger = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: 'stranger' }, full.access_token)).json();
+  const stranger = await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow', as_agent: 'stranger' }, full.access_token)).json();
   assert.equal(stranger.result.isError, true);
   assert.equal(f.store.data.get(`rate:day:follow:${A}`)?.value, 1);
   // The tool input can never pick a wallet to act as.
-  assert.equal((await callAccountTool('dehub_follow', { target_wallet: B, action: 'follow', as_agent: B, wallet: C }, { token: 'one', scopes: SCOPES })).isError, true);
+  assert.equal((await callAccountTool('riftn_follow', { target_wallet: B, action: 'follow', as_agent: B, wallet: C }, { token: 'one', scopes: SCOPES })).isError, true);
 });
 test('writes stop at the daily limit, counted across the account and its agents', async () => {
   const f = fixture(async (url, init) => {
@@ -566,9 +567,9 @@ test('writes stop at the daily limit, counted across the account and its agents'
   const before = DAILY_LIMITS.follow;
   DAILY_LIMITS.follow = 2;
   try {
-    assert.equal((await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow' }, c.access_token)).json()).result.isError, undefined);
-    assert.equal((await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: 'helper' }, c.access_token)).json()).result.isError, undefined);
-    const third = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow' }, c.access_token)).json();
+    assert.equal((await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow' }, c.access_token)).json()).result.isError, undefined);
+    assert.equal((await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow', as_agent: 'helper' }, c.access_token)).json()).result.isError, undefined);
+    const third = await (await rpc(f, 'riftn_follow', { target_wallet: B, action: 'follow' }, c.access_token)).json();
     assert.equal(third.result.isError, true);
     assert.match(third.result.structuredContent.error, /Daily limit/);
   } finally { DAILY_LIMITS.follow = before; }
@@ -581,9 +582,9 @@ test('repost checks the current state and never toggles by accident', async () =
     throw new Error(`Unexpected upstream request: ${url}`);
   });
   const c = await connect(f);
-  const again = await (await rpc(f, 'dehub_repost', { token_id: '42' }, c.access_token)).json();
+  const again = await (await rpc(f, 'riftn_repost', { token_id: '42' }, c.access_token)).json();
   assert.equal(again.result.structuredContent.skipped, true);
-  const undo = await (await rpc(f, 'dehub_repost', { token_id: '42', action: 'undo' }, c.access_token)).json();
+  const undo = await (await rpc(f, 'riftn_repost', { token_id: '42', action: 'undo' }, c.access_token)).json();
   assert.equal(undo.result.structuredContent.reposted, false);
   assert.equal(posts, 1);
 });
@@ -622,23 +623,48 @@ test('ads need their own permission, and ChatGPT connections never get it', asyn
   const list = async token => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, token ? { Authorization: `Bearer ${token}` } : {}))).json()).result.tools.map(t => t.name);
   const chatgpt = await connect(f);
   assert.equal(chatgpt.scope.includes('dehub:ads'), false);
-  assert.equal((await list(chatgpt.access_token)).includes('dehub_create_ad'), false);
+  assert.equal((await list(chatgpt.access_token)).includes('riftn_create_ad'), false);
   const signedOut = await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'User-Agent': 'openai-mcp/1.0.0' }));
-  assert.equal((await signedOut.text()).includes('dehub_create_ad'), false);
-  assert.equal((await call('dehub_create_ad', ad, chatgpt)).isError, true);
+  assert.equal((await signedOut.text()).includes('riftn_create_ad'), false);
+  assert.equal((await call('riftn_create_ad', ad, chatgpt)).isError, true);
   const other = await connect(f, claude);
   assert.ok(other.scope.includes('dehub:ads'));
-  assert.ok((await list(other.access_token)).includes('dehub_create_ad'));
+  assert.ok((await list(other.access_token)).includes('riftn_create_ad'));
+});
+test('ChatGPT is offered nothing that sells digital things or copies from other sites', async () => {
+  const f = fixture(), ask = async (method, params = {}) => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method, params }, { 'User-Agent': 'openai-mcp/1.0.0' }))).json()).result;
+  const { tools } = await ask('tools/list'), names = tools.map(t => t.name);
+  assert.ok(tools.length <= 128, `${tools.length} tools`);
+  for (const name of ['riftn_memberships', 'riftn_market', 'riftn_shop', 'riftn_sell_item', 'riftn_import_post', 'riftn_prepare_payment', 'riftn_create_ad']) assert.ok(!names.includes(name), name);
+  // No replaced tools, and no pointers to tools that are not there.
+  assert.ok(!names.includes('riftn_edit_comment'));
+  const { instructions } = await ask('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'x', version: '1' } });
+  const told = `${JSON.stringify(tools)} ${instructions}`;
+  assert.deepEqual([...new Set(told.match(/\briftn_[a-z_]+/g))].filter(name => !names.includes(name)), []);
+  assert.doesNotMatch(told, /1,000 Tokens|price_tokens|members_only|dehub_/);
+  for (const { name, description, annotations } of tools) {
+    assert.ok(description, name);
+    for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint']) assert.equal(typeof annotations[hint], 'boolean', `${name} ${hint}`);
+  }
+  const guide = (await ask('tools/call', { name: 'riftn_features', arguments: {} })).structuredContent;
+  assert.ok(!guide.in_app.some(({ url }) => /\/(buy|launchpad|app\/wallet)$/.test(url)));
+  const linked = await connect(f), priced = await (await rpc(f, 'riftn_create_post', { request_id: jobId, content: 'Hi', price_tokens: 500 }, linked.access_token)).json();
+  assert.equal(priced.result.isError, true);
+});
+test('the tool names from before the move to Riftn keep working', async () => {
+  const f = fixture(), linked = await connect(f, { redirect: 'https://claude.ai/api/mcp/auth_callback' });
+  const answer = async name => (await (await rpc(f, name, {}, linked.access_token)).json()).result.structuredContent;
+  assert.deepEqual(await answer('dehub_account'), await answer('riftn_account'));
 });
 test('an ad is saved, paid once with Tokens and sent for review', async () => {
   const { f, call, seen, state } = adsFixture();
   const grant = await connect(f, claude);
-  const quote = await call('dehub_quote_ad', { daily_budget_usd: 10, days: 7 }, grant);
+  const quote = await call('riftn_quote_ad', { daily_budget_usd: 10, days: 7 }, grant);
   assert.equal(quote.structuredContent.tokens_to_pay_now, 70000);
   assert.equal(quote.structuredContent.up_to_views, 7000);
   assert.equal(seen.length, 0);
-  await Promise.all([call('dehub_create_ad', ad, grant), call('dehub_create_ad', ad, grant)]);
-  const again = await call('dehub_create_ad', ad, grant);
+  await Promise.all([call('riftn_create_ad', ad, grant), call('riftn_create_ad', ad, grant)]);
+  const again = await call('riftn_create_ad', ad, grant);
   assert.equal(again.structuredContent.status, 'in review', JSON.stringify(again));
   assert.equal(state.topups.length, 1);
   assert.equal(state.topups[0].usd, 70);
@@ -653,29 +679,29 @@ test('an ad is saved, paid once with Tokens and sent for review', async () => {
 });
 test('a lost payment answer is asked again with the same key', async () => {
   const { f, call, state } = adsFixture({ topup: n => { if (n === 1) throw new Error('connection lost'); return Response.json({ ok: true, state: 'paid', already: true }); } });
-  const done = await call('dehub_create_ad', ad, await connect(f, claude));
+  const done = await call('riftn_create_ad', ad, await connect(f, claude));
   assert.equal(done.structuredContent.status, 'in review');
   assert.equal(state.topups.length, 2);
   assert.equal(new Set(state.topups.map(row => row.key)).size, 1);
 });
 test('an ad that cannot be paid leaves nothing behind', async () => {
   const over = adsFixture();
-  assert.match((await over.call('dehub_create_ad', { ...ad, max_tokens: 50000 }, await connect(over.f, claude))).structuredContent.error, /more than the agreed/);
+  assert.match((await over.call('riftn_create_ad', { ...ad, max_tokens: 50000 }, await connect(over.f, claude))).structuredContent.error, /more than the agreed/);
   const poor = adsFixture({ tokens: '1,000.5' });
-  assert.match((await poor.call('dehub_create_ad', ad, await connect(poor.f, claude))).structuredContent.error, /You need 70,000 Tokens and have 1,000/);
+  assert.match((await poor.call('riftn_create_ad', ad, await connect(poor.f, claude))).structuredContent.error, /You need 70,000 Tokens and have 1,000/);
   for (const { seen, state } of [over, poor]) { assert.equal(seen.length, 0); assert.equal(state.topups.length, 0); }
   const late = adsFixture({ topup: () => Response.json({ message: 'You need more', code: 'INSUFFICIENT' }, { status: 402 }) });
-  assert.equal((await late.call('dehub_create_ad', ad, await connect(late.f, claude))).isError, true);
+  assert.equal((await late.call('riftn_create_ad', ad, await connect(late.f, claude))).isError, true);
   assert.equal(late.state.topups.length, 1);
   assert.equal(late.state.status, null, 'the unpaid draft is removed');
 });
 test('the ads balance is used first, and the daily Token limit holds', async () => {
   const funded = adsFixture({ balance: 70 });
-  const done = await funded.call('dehub_create_ad', { ...ad, max_tokens: 0 }, await connect(funded.f, claude));
+  const done = await funded.call('riftn_create_ad', { ...ad, max_tokens: 0 }, await connect(funded.f, claude));
   assert.equal(done.structuredContent.tokens_paid, 0);
   assert.equal(funded.state.topups.length, 0);
   const rich = adsFixture({ tokens: '9000000' }), grant = await connect(rich.f, claude);
-  const add = (n, tokens) => rich.call('dehub_add_ads_balance', { request_id: jobId.slice(0, -1) + n, tokens }, grant);
+  const add = (n, tokens) => rich.call('riftn_add_ads_balance', { request_id: jobId.slice(0, -1) + n, tokens }, grant);
   assert.equal((await add(2, 400000)).structuredContent.status, 'added');
   const over = await add(3, 200000);
   assert.match(over.structuredContent.error, /Nothing was paid/);
@@ -688,29 +714,29 @@ test('only your own public post can become an ad', async () => {
   const mine = { minter: A, postType: 'feed-images', imageUrls: ['feed-images/cup.jpg'], description: 'Fresh coffee' };
   const input = { request_id: jobId, daily_budget_usd: 5, days: 3, max_tokens: 15000, post_id: '42' };
   const good = adsFixture({ post: mine });
-  assert.equal((await good.call('dehub_create_ad', input, await connect(good.f, claude))).structuredContent.status, 'in review');
+  assert.equal((await good.call('riftn_create_ad', input, await connect(good.f, claude))).structuredContent.status, 'in review');
   const creative = good.seen.find(row => row[1] === 'ad_creatives')[2];
   assert.equal(creative.media_url, 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/cup.jpg');
   assert.equal(creative.cta_url, `${ORIGIN}/app/post/42`);
   for (const post of [{ ...mine, minter: B }, { ...mine, isHidden: true }, { ...mine, visibility: 'followers' }, { ...mine, streamInfo: { isPayPerView: true } }, { ...mine, imageUrls: [] }]) {
     const bad = adsFixture({ post });
-    assert.equal((await bad.call('dehub_create_ad', input, await connect(bad.f, claude))).isError, true);
+    assert.equal((await bad.call('riftn_create_ad', input, await connect(bad.f, claude))).isError, true);
     assert.equal(bad.seen.length + bad.state.topups.length, 0);
   }
 });
 test('ads can be read, paused and resumed, but not resumed without money', async () => {
   const { f, call, state } = adsFixture({ balance: 100 }), grant = await connect(f, claude);
   state.status = 'active';
-  const mine = (await call('dehub_ads', {}, grant)).structuredContent;
+  const mine = (await call('riftn_ads', {}, grant)).structuredContent;
   assert.deepEqual([mine.ads[0].views, mine.ads[0].clicks, mine.ads[0].spent_usd, mine.ads_balance_usd], [12, 1, 1.5, 100]);
-  const set = action => call('dehub_set_ad_status', { ad_id: jobId, action }, grant);
+  const set = action => call('riftn_set_ad_status', { ad_id: jobId, action }, grant);
   assert.equal((await set('pause')).structuredContent.status, 'paused');
   assert.equal((await set('pause')).structuredContent.changed, false);
   assert.equal((await set('resume')).structuredContent.status, 'active');
   assert.equal((await set('submit')).isError, true);
   const dry = adsFixture({ balance: 0 }), other = await connect(dry.f, claude);
   dry.state.status = 'paused';
-  assert.match((await dry.call('dehub_set_ad_status', { ad_id: jobId, action: 'resume' }, other)).structuredContent.error, /Add 69,000 Tokens/);
+  assert.match((await dry.call('riftn_set_ad_status', { ad_id: jobId, action: 'resume' }, other)).structuredContent.error, /Add 69,000 Tokens/);
 });
 test('public answers name people, never their wallets, and still work when names cannot be read', async () => {
   let down = false;
@@ -726,16 +752,16 @@ test('public answers name people, never their wallets, and still work when names
     return Response.json({ jsonrpc: '2.0', id: 1, result: { content: [], structuredContent } });
   };
   const read = async (name, args) => (await callAccountTool(name, args, { fetch: upstream, scopes: [], token: '' })).structuredContent;
-  const { posts } = await read('dehub_feed', {});
+  const { posts } = await read('riftn_feed', {});
   assert.deepEqual(posts.map(p => p.author), [{ display_name: 'Ana', username: 'ana' }, { username: 'ana', display_name: 'Ana' }, { wallet: B, display_name: 'Bo' }]);
   assert.deepEqual(lookups, [[A, B]]);
-  const { profile } = await read('dehub_profile', { user: 'ana' });
+  const { profile } = await read('riftn_profile', { user: 'ana' });
   assert.equal(profile.wallet, undefined);
   assert.match(profile.avatar, /^https:\/\/.+\.jpg$/);
   assert.equal(profile.tokens_held, 50);
   assert.equal(lookups.length, 1);
   down = true;
-  assert.equal((await read('dehub_feed', {})).posts.length, 3);
+  assert.equal((await read('riftn_feed', {})).posts.length, 3);
 });
 test('post links, plain numbers and numbers in quotes all work, and nothing else slips through', async () => {
   const asked = [], upstream = async (url, init) => {
@@ -746,18 +772,18 @@ test('post links, plain numbers and numbers in quotes all work, and nothing else
   };
   const read = (name, args) => callAccountTool(name, args, { fetch: upstream, scopes: [], token: '' });
   for (const token_id of ['42', 42, 'https://riftn.com/post/42', 'https://riftn.com/app/post/42?ref=ana', 'https://dehub.io/app?short=42'])
-    assert.equal((await read('dehub_post', { token_id })).structuredContent.post.token_id, 42, String(token_id));
+    assert.equal((await read('riftn_post', { token_id })).structuredContent.post.token_id, 42, String(token_id));
   assert.deepEqual(new Set(asked.map(a => a.token_id)), new Set(['42']));
   asked.length = 0;
   for (const token_id of ['https://riftn.com.evil.example/post/42', 'https://evil.example/post/42', 'https://riftn.com/post/42abc', '-42', 4.2, true, null, ['42']])
-    assert.equal((await read('dehub_post', { token_id })).isError, true, String(token_id));
+    assert.equal((await read('riftn_post', { token_id })).isError, true, String(token_id));
   assert.equal(asked.length, 0);
-  await read('dehub_comments', { token_id: 42, limit: '5' });
+  await read('riftn_comments', { token_id: 42, limit: '5' });
   assert.deepEqual(asked.at(-1), { token_id: '42', limit: 5, page: 0 });
-  assert.equal((await read('dehub_comments', { token_id: '42', limit: '500' })).isError, true);
-  for (const user of ['ana', '@ana', 'https://riftn.com/ana']) { await read('dehub_profile', { user }); assert.equal(asked.at(-1).user, 'ana'); }
-  assert.equal((await read('dehub_profile', { user: '@nobody' })).structuredContent.error, 'No Riftn account called nobody.');
-  assert.match((await read('dehub_post', { token_id: '9' })).structuredContent.error, /^No post with that number/);
+  assert.equal((await read('riftn_comments', { token_id: '42', limit: '500' })).isError, true);
+  for (const user of ['ana', '@ana', 'https://riftn.com/ana']) { await read('riftn_profile', { user }); assert.equal(asked.at(-1).user, 'ana'); }
+  assert.equal((await read('riftn_profile', { user: '@nobody' })).structuredContent.error, 'No Riftn account called nobody.');
+  assert.match((await read('riftn_post', { token_id: '9' })).structuredContent.error, /^No post with that number/);
 });
 test('answers say Tokens, and leave what people wrote alone', async () => {
   const { tidy } = await import('./account-mcp-shape.js');

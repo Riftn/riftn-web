@@ -2607,7 +2607,7 @@ export const en = {
   privacyPolicy: {
     title: 'Privacy policy',
     lastUpdated: 'Last updated:',
-    lastUpdatedDate: '17 November 2026',
+    lastUpdatedDate: '27 December 2026',
     effective: 'Effective:',
     effectiveDate: 'December 2, 2024',
     commitmentTitle: 'Decentralized privacy commitment',
@@ -2682,6 +2682,8 @@ export const en = {
     thirdPartyItem9: 'Peer matches payment app purchases, and NEAR Intents, deBridge and decentralised exchanges convert crypto you pay with; each sees the payment it handles. PostHog measures how the site is used',
     thirdPartyItem10Prefix: 'Multi-posting:',
     thirdPartyItem10: 'When you connect other social accounts, the posts you choose to send are delivered to those platforms through a posting service, and to Farcaster through a signer you approve',
+    thirdPartyItem11Prefix: 'Connected AI apps:',
+    thirdPartyItem11: 'When you connect an app such as ChatGPT or Claude to your account, it can read and do only what you allow, and what it reads goes to the company behind that app. You can disconnect it at any time',
     thirdPartyNote: 'We recommend reviewing the privacy policies of any third-party services you choose to use with Riftn.',
     yourRights: 'Your rights & control',
     dataSovereignty: 'Data sovereignty:',

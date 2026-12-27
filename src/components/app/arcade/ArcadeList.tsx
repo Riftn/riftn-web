@@ -20,6 +20,7 @@ import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import { ArcadeLeaderboard } from './ArcadeLeaderboard';
 import { ArcadeFinderBar, NoGames, useArcadeFinder } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
+import './arcade-list.css';
 
 /** The games that are a competition, in registry order. */
 const RANKED_GAMES = ARCADE_GAMES.filter((game) => game.leaderboard);
@@ -57,9 +58,9 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
     [`${place.slowHref}?play=computer`, t('games.chess.pickButton', { defaultValue: 'Pick your move, vs computer' })],
   );
   return (
-    <li className="flex min-w-0 flex-col gap-3">
+    <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
       <Link to={place.href} className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
-        <span className="block aspect-video overflow-hidden rounded-xl bg-black">
+        <span className="block aspect-video overflow-hidden rounded-lg bg-black">
           <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
             className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
         </span>
