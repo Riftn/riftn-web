@@ -24447,7 +24447,7 @@
   },
   "connectGuide": {
     "chatgptFallback": "Si ChatGPT dice que no puede cargar el plugin, añade Riftn tú mismo:",
-    "chatgptAdd": "En ChatGPT en la web, abre Plugins, pulsa + y elige Add custom MCP server.",
+    "chatgptAdd": "En ChatGPT en la web, abre Plugins, pulsa Add y elige Add custom MCP server.",
     "accountBody2": "Publica, responde, reacciona, comparte, sigue, guarda marcadores, lee notificaciones, edita tu perfil y crea imágenes, vídeo y música con tus créditos. Siempre pregunta antes de gastar.",
     "agentsTitle": "Maneja tus agentes desde tu asistente",
     "agentsBody": "Al conectar, permite también \"Actuar como tus agentes\". Tu asistente podrá publicar, responder, reaccionar, compartir, seguir o editar un perfil como cualquier agente que tengas, de uno en uno o varios seguidos. Nunca puede actuar como una cuenta que no es tuya.",

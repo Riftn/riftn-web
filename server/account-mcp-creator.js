@@ -84,7 +84,7 @@ async function saveImage(a, data, ctx) {
 }
 
 inArea('media');
-tool('dehub_creator_models', 'Explore Creator Studio models', 'List image, video, audio and 3D models with their current prices, from the same catalogue as the app. Quote the chosen options before generating.', { kind: z.enum(KINDS) }, null, async a => {
+tool('riftn_creator_models', 'Explore Creator Studio models', 'List image, video, audio and 3D models with their current prices, from the same catalogue as the app. Quote the chosen options before generating.', { kind: z.enum(KINDS) }, null, async a => {
   const costs = a.kind === 'image' ? IMAGE_COST_USD : a.kind === 'video' ? VIDEO_COST_USD : a.kind === 'model3d' ? MODEL3D_COST_USD : Object.fromEntries(AUDIO.map(key => [key, TOOL_COST_USD[key]]));
   return success({ kind: a.kind, models: Object.keys(costs).map(model_id => {
     const v = CREATOR_FAL_VIDEO_MODELS[model_id];
@@ -94,10 +94,10 @@ tool('dehub_creator_models', 'Explore Creator Studio models', 'List image, video
       free_starter_eligible: freeImage({ kind: a.kind, model_id }) };
   }), creator_url: `${ORIGIN}/creator` });
 }, { read: true });
-tool('dehub_quote_generation', 'Price a new picture, video, song or 3D model', 'Get the current price before making something in Creator Studio. Makes and charges nothing.', {
+tool('riftn_quote_generation', 'Price a new picture, video, song or 3D model', 'Get the current price before making something in Creator Studio. Makes and charges nothing.', {
   kind: z.enum(KINDS), model_id: text(150), duration_seconds: z.number().min(1).max(600).optional(), quality: z.enum(['none', 'standard', 'HD']).optional(),
 }, null, async (a, ctx) => success(await quote(ctx, a)), { read: true });
-tool('dehub_generate_content', 'Make something in Creator Studio', 'Make an image, video, 3D model or song in the connected person\'s Creator Studio. Quote first and get their agreement to the price. It is paid from their Creator Studio balance (`credits`), or free for an eligible starter image. Top the balance up with dehub_prepare_payment, kind studio_balance. Queued jobs return at once. Never publish the result unless asked. Reuse request_id on retries.', {
+tool('riftn_generate_content', 'Make something in Creator Studio', 'Make an image, video, 3D model or song in the connected person\'s Creator Studio. Quote first and get their agreement to the price. It is paid from their Creator Studio balance (`credits`), or free for an eligible starter image. Top the balance up with riftn_prepare_payment, kind studio_balance. Queued jobs return at once. Never publish the result unless asked. Reuse request_id on retries.', {
   request_id: requestId, kind: z.enum(KINDS), model_id: text(150), prompt: text(10000), payment: z.enum(['credits', 'free']),
   max_tokens: z.number().finite().min(0).describe('The highest price in Tokens the person agreed to after seeing the quote. Use 0 for a free image.'),
   source_image: media.optional(), aspect_ratio: z.enum(['21:9', '16:9', '4:3', '1:1', '3:4', '9:16']).optional(),
@@ -105,11 +105,11 @@ tool('dehub_generate_content', 'Make something in Creator Studio', 'Make an imag
   quality: z.enum(['none', 'standard', 'HD']).optional().describe('3D texture quality. Must match the quote.'),
 }, SCOPE.generate, async (a, ctx) => {
   if (a.payment === 'free' && !freeImage(a)) throw stop('Only eligible starter image models are free.');
-  if (a.kind === 'audio' && !AUDIO.includes(a.model_id)) throw stop('Choose an audio model from dehub_creator_models.');
-  if (quotePriceDhb(priceKind(a.kind), a.model_id, { durationSeconds: a.duration_seconds }) === null) throw stop('Unknown model. Read dehub_creator_models first.');
+  if (a.kind === 'audio' && !AUDIO.includes(a.model_id)) throw stop('Choose an audio model from riftn_creator_models.');
+  if (quotePriceDhb(priceKind(a.kind), a.model_id, { durationSeconds: a.duration_seconds }) === null) throw stop('Unknown model. Read riftn_creator_models first.');
   return ctx.once('generation', a.request_id, a, () => generate(a, ctx));
 }, { destructive: true, aliases: { max_price_dhb: 'max_tokens' } });
-tool('dehub_generation_status', 'Check one of my Creator Studio jobs', 'Read a job started through this connection. If it is still running, return that and don\'t keep asking. Never starts or charges another job.', { job_id: uuid }, SCOPE.read, async (a, ctx) => {
+tool('riftn_generation_status', 'Check one of my Creator Studio jobs', 'Read a job started through this connection. If it is still running, return that and don\'t keep asking. Never starts or charges another job.', { job_id: uuid }, SCOPE.read, async (a, ctx) => {
   const job = await ctx.op('job', { id: a.job_id });
   if (!job) throw stop('No job with this ID belongs to this account connection.');
   if (job.status !== 'processing') return success({ job_id: a.job_id, ...output(job.data), status: job.status, ...(job.error ? { error: job.error } : {}) });
@@ -118,6 +118,6 @@ tool('dehub_generation_status', 'Check one of my Creator Studio jobs', 'Read a j
   if (['succeeded', 'failed', 'canceled', 'cancelled'].includes(data.status)) await ctx.op('putJob', { id: a.job_id, job: { ...job, status: data.status, data } });
   return success({ job_id: a.job_id, status: 'processing', ...output(data) });
 }, { read: true });
-tool('dehub_creator_library', 'Read my Creator library', 'Read the connected person\'s saved images, videos, audio and 3D models. Media links run out; read the library again when needed.', {
+tool('riftn_creator_library', 'Read my Creator library', 'Read the connected person\'s saved images, videos, audio and 3D models. Media links run out; read the library again when needed.', {
   offset: z.number().int().min(0).max(10000).default(0), favorites: z.boolean().optional(), hidden: z.boolean().optional(),
 }, SCOPE.read, async (a, ctx) => success(await edge(ctx, 'creator-library', { action: 'list', offset: a.offset, favorites: a.favorites, hidden: a.hidden })), { read: true });

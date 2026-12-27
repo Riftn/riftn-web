@@ -4,7 +4,7 @@ import { only, person, picture } from './account-mcp-shape.js';
 
 /** Private messages, notes and group chats. Encrypted chats stay on the person's own devices. */
 
-const chatId = z.string().regex(/^[a-f0-9]{24}$/i).describe('From dehub_chats.');
+const chatId = z.string().regex(/^[a-f0-9]{24}$/i).describe('From riftn_chats.');
 const sealed = content => typeof content === 'string' && content.startsWith('e2e:');
 const LOCKED = 'Encrypted. Open it in Riftn.';
 const link = chat => `${ORIGIN}/app/messages/${chat}`;
@@ -35,7 +35,7 @@ async function openChat(ctx, a) {
 }
 
 inArea('messages');
-tool('dehub_chats', 'List my chats', 'List private chats, newest first, with the last message and how many are unread. `requests` lists first messages from people the person does not follow. `scheduled` lists messages still waiting to be sent.', {
+tool('riftn_chats', 'List my chats', 'List private chats, newest first, with the last message and how many are unread. `requests` lists first messages from people the person does not follow. `scheduled` lists messages still waiting to be sent.', {
   unread_only: z.boolean().default(false), requests: z.boolean().default(false), scheduled: z.boolean().default(false), search: text(60).optional().describe('Part of a name or @username.'), limit: z.number().int().min(1).max(50).default(20),
 }, SCOPE.messages, async (a, ctx) => {
   if (a.scheduled) {
@@ -49,14 +49,14 @@ tool('dehub_chats', 'List my chats', 'List private chats, newest first, with the
   return success({ chats: rows.slice(0, a.limit), more: rows.length > a.limit });
 }, { read: true, others: true, agents: true });
 
-tool('dehub_read_chat', 'Read a chat', 'Read the messages in one private chat, oldest first. `skip` goes further back. Does not mark it as read.', {
+tool('riftn_read_chat', 'Read a chat', 'Read the messages in one private chat, oldest first. `skip` goes further back. Does not mark it as read.', {
   chat_id: chatId, skip: z.number().int().min(0).max(5000).default(0), limit: z.number().int().min(1).max(50).default(20), search: text(100).optional(),
 }, SCOPE.messages, async (a, ctx) => {
   const rows = (await api(ctx, `/dm/messages/${a.chat_id}?${query({ skip: a.skip, limit: a.limit, q: a.search })}`)).messages || [];
   return success({ chat_id: a.chat_id, messages: rows.map(message), more: rows.length === a.limit, url: link(a.chat_id) });
 }, { read: true, others: true, agents: true });
 
-tool('dehub_send_message', 'Send a private message', 'Send a text, or share a post, to a person or into a chat, now or at a later time. Ask first unless the person gave the exact words and who gets them. Reuse request_id on retries.', {
+tool('riftn_send_message', 'Send a private message', 'Send a text, or share a post, to a person or into a chat, now or at a later time. Ask first unless the person gave the exact words and who gets them. Reuse request_id on retries.', {
   request_id: requestId, to: who.optional(), chat_id: chatId.optional(), text: text(4000).optional(), token_id: id.optional().describe('A post to share.'), reply_to: z.string().regex(/^[a-f0-9]{24}$/i).optional().describe('The message_id this answers.'), send_at: when.optional(),
 }, SCOPE.messages, async (a, ctx) => ctx.once('message', a.request_id, a, async () => {
   if (!a.text && !a.token_id) throw stop('Give the text, or the token_id of a post to share.');
@@ -71,14 +71,14 @@ tool('dehub_send_message', 'Send a private message', 'Send a text, or share a po
   }
   const done = unwrap(await (a.send_at ? api(ctx, '/dm/scheduled', 'POST', { ...body, sendAt: a.send_at }) : api(ctx, '/dm/quick-reply', 'POST', body)));
   return success(only({ chat_id: chat, to: to && nameOf(to), sent: !a.send_at && done.status === 'sent' || undefined, status: a.send_at ? 'scheduled' : done.status, message_id: done.messageId, scheduled_id: a.send_at ? done._id : undefined, send_at: done.sendAt, url: link(chat) }));
-}), { open: true, agents: true, cap: 'message' });
+}), { destructive: true, open: true, agents: true, cap: 'message' });
 
-tool('dehub_cancel_message', 'Cancel a scheduled message', 'Delete a private message before it is sent.', { scheduled_id: z.string().regex(/^[a-f0-9]{24}$/i) }, SCOPE.messages, async (a, ctx) => {
+tool('riftn_cancel_message', 'Cancel a scheduled message', 'Delete a private message before it is sent.', { scheduled_id: z.string().regex(/^[a-f0-9]{24}$/i) }, SCOPE.messages, async (a, ctx) => {
   await api(ctx, `/dm/scheduled/${a.scheduled_id}`, 'DELETE');
   return success({ cancelled: true, scheduled_id: a.scheduled_id });
 }, { destructive: true, idempotent: true, agents: true });
 
-tool('dehub_update_chat', 'Mute, archive, pin or mark a chat', 'Change how one chat behaves for the connected person only. `unread: false` marks it as read. `accept_request` lets a new person into the inbox.', {
+tool('riftn_update_chat', 'Mute, archive, pin or mark a chat', 'Change how one chat behaves for the connected person only. `unread: false` marks it as read. `accept_request` lets a new person into the inbox.', {
   chat_id: z.union([chatId, z.string().regex(/^community:[0-9a-f-]{36}$/i)]), pinned: z.boolean().optional(), archived: z.boolean().optional(), muted: z.boolean().optional(), unread: z.boolean().optional(), accept_request: z.literal(true).optional(),
 }, SCOPE.messages, async (a, ctx) => {
   const change = only({ pinned: a.pinned, archived: a.archived, unread: a.unread, accepted: a.accept_request });
@@ -90,14 +90,14 @@ tool('dehub_update_chat', 'Mute, archive, pin or mark a chat', 'Change how one c
     if (last) await api(ctx, `/dm/read-position/${a.chat_id}`, 'POST', { messageId: String(last._id), at: last.createdAt });
   }
   return success({ saved: true, chat_id: a.chat_id });
-}, { idempotent: true, agents: true });
+}, { destructive: true, idempotent: true, agents: true });
 
-tool('dehub_notes', 'Read notes', 'Notes are short lines above Messages that stay for 24 hours. Reads yours and the ones of people you follow.', {}, SCOPE.messages, async (_, ctx) => {
+tool('riftn_notes', 'Read notes', 'Notes are short lines above Messages that stay for 24 hours. Reads yours and the ones of people you follow.', {}, SCOPE.messages, async (_, ctx) => {
   const row = unwrap(await api(ctx, '/notes')), song = s => s && `${s.title}${s.artist ? ` by ${s.artist}` : ''}`;
   const note = entry => entry?.note && only({ note_id: entry.note.id, from: person(entry.author), text: entry.note.text, place: entry.note.location, song: song(entry.note.song), likes: entry.note.likeCount, until: entry.note.expiresAt });
   return success({ mine: note(row?.mine) || null, notes: (row?.notes || []).map(note).filter(Boolean) });
 }, { read: true, others: true });
-tool('dehub_set_note', 'Put up or remove my note', 'Put up a note for 24 hours, for the people who follow you. It replaces the one you had. Leave everything out to take your note down.', {
+tool('riftn_set_note', 'Put up or remove my note', 'Put up a note for 24 hours, for the people who follow you. It replaces the one you had. Leave everything out to take your note down.', {
   text: text(60).optional(), place: text(40).optional(),
 }, SCOPE.messages, async (a, ctx) => {
   if (!a.text && !a.place) { await api(ctx, '/notes', 'DELETE'); return success({ removed: true }); }
@@ -108,7 +108,7 @@ tool('dehub_set_note', 'Put up or remove my note', 'Put up a note for 24 hours, 
 // ── Group, channel and community chats ─────────────────────────────────────
 
 const line = m => only({ message_id: m.id, from: only({ username: m.username, display_name: m.display_name }), text: m.content, picture: m.image_url, reply_to: m.reply_to_id, sent_at: m.created_at, pinned: m.pinned_at ? true : undefined });
-tool('dehub_community_chat', 'Read a community chat', 'Read the newest messages in the chat of a community, group or channel. Private ones open for members only. `before` goes further back.', {
+tool('riftn_community_chat', 'Read a community chat', 'Read the newest messages in the chat of a community, group or channel. Private ones open for members only. `before` goes further back.', {
   community_id: uuid, before: z.object({ message_id: uuid, sent_at: when }).strict().optional().describe('The oldest message you already have.'), limit: z.number().int().min(1).max(50).default(30),
 }, SCOPE.messages, async (a, ctx) => {
   const { db } = await riftnDb(ctx);
@@ -116,15 +116,15 @@ tool('dehub_community_chat', 'Read a community chat', 'Read the newest messages 
   const rows = Array.isArray(found) ? found : found?.messages ?? found?.rows ?? [];
   return success({ community_id: a.community_id, messages: rows.map(line).sort((x, y) => Date.parse(x.sent_at) - Date.parse(y.sent_at)) });
 }, { read: true, others: true });
-tool('dehub_send_community_message', 'Write in a community chat', 'Send a message into the chat of a community, group or channel the person is a member of. Everyone in it can read it. Reuse request_id on retries.', {
+tool('riftn_send_community_message', 'Write in a community chat', 'Send a message into the chat of a community, group or channel the person is a member of. Everyone in it can read it. Reuse request_id on retries.', {
   request_id: requestId, community_id: uuid, text: text(2000), reply_to: uuid.optional(),
 }, SCOPE.messages, async (a, ctx) => ctx.once('community-message', a.request_id, a, async () => {
   const { db } = await riftnDb(ctx), me = unwrap(await api(ctx, `/account_info/${ctx.wallet}`));
   const [saved] = await db('community_chat_messages', 'POST', { community_id: a.community_id, wallet_address: ctx.wallet, username: me?.username ?? null, display_name: me?.displayName ?? null, avatar_url: me?.avatarImageUrl ?? null,
     content: a.text, message_type: 'text', reply_to_id: a.reply_to ?? null, reactions: {} });
   return success({ sent: true, message_id: saved?.id, community_id: a.community_id });
-}), { open: true, cap: 'message' });
-tool('dehub_public_chat', 'Read the public chat', 'Read the newest messages in Riftn\'s Public Chat, or in the chat of one live.', {
+}), { destructive: true, open: true, cap: 'message' });
+tool('riftn_public_chat', 'Read the public chat', 'Read the newest messages in Riftn\'s Public Chat, or in the chat of one live.', {
   post: id.optional().describe('The token_id of a live, for the chat of that live.'), limit: z.number().int().min(1).max(50).default(30),
 }, null, async (a, ctx) => {
   const found = await api(ctx, `/livechat/messages?${query({ limit: a.limit, roomId: a.post && `stream:${a.post}` })}`);

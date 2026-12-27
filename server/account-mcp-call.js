@@ -1,4 +1,4 @@
-import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, random, refused, stop, success, withNames } from './account-mcp-kit.js';
+import { DAILY_LIMITS, ORIGIN, PRICE_INPUTS, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
 import { tidy } from './account-mcp-shape.js';
 
 /** Runs one tool for one connection: permission, daily limits, agents, retries and clear answers. */
@@ -28,9 +28,7 @@ export function missingScope(name, args, scopes = []) {
 }
 /** The tools a connection is shown, in the order of the guide. */
 export function toolsFor({ grant, chatgpt, areas } = {}) {
-  return accountTools.filter(t => (!t.old || chatgpt || grant?.chatgpt) && (!areas || areas.includes(t.area) || t.name === 'dehub_features')
-    // ChatGPT apps may not sell digital services, so paying is not offered there.
-    && !((chatgpt || grant?.chatgpt) && SPENDING_SCOPES.includes(t.scope))
+  return accountTools.filter(t => offered(t, chatgpt || !!grant?.chatgpt) && (!areas || areas.includes(t.area) || t.name === 'riftn_features')
     // A key can't ask for more later, so it only sees what it may do.
     && !(grant?.key && t.scope && !grant.scopes.includes(t.scope)));
 }
@@ -93,6 +91,7 @@ export async function callAccountTool(name, input, ctx) {
   let parsed = t.schema.safeParse(known);
   if (!parsed.success && known && typeof known === 'object') parsed = t.schema.safeParse(retyped(known, parsed.error.issues));
   const args = parsed.data;
+  if (ctx.chatgpt && PRICE_INPUTS.some(key => args?.[key])) return failure(`Set who pays and how much on ${ORIGIN}.`);
   if (!parsed.success) {
     const issues = parsed.error.issues.map(({ path, message }) => ({ path, message }));
     return failure(`Invalid tool arguments. ${issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ')}`.slice(0, 600), { issues });
@@ -125,6 +124,8 @@ export async function callAccountTool(name, input, ctx) {
     if (error instanceof NeedsAnswer) { await giveBack(); throw error; }
     if (refused(error)) await giveBack();
     const timedOut = ['TimeoutError', 'AbortError'].includes(error.name);
+    // ChatGPT has no payment tools to be sent to.
+    if (ctx.chatgpt && /_payment\b/.test(error.message)) error.message = `${withoutPaying(error.message)} That part is done on ${ORIGIN}.`;
     return { ...failure(timedOut ? 'Riftn took too long to answer. Check whether it went through before trying again.' : error.message || 'Riftn could not complete this request.', error.details),
       // The Riftn session behind this connection has ended: ask the person to connect again.
       ...(error.status === 401 && !ctx.key ? { _meta: { 'mcp/www_authenticate': [challenge(t.scope, ctx.origin)] } } : {}) };

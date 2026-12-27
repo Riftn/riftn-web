@@ -60,7 +60,7 @@ async function keep(ctx, source, name) {
 }
 
 inArea('media');
-tool('dehub_import_media', 'Bring in a picture or video from the web', 'Copy a public picture (up to 12 MB) or video (up to 50 MB) into the person\'s Riftn storage and get a media_url for posts, moments, ads, books and stores. Only use files the person may use. Reuse request_id on retries.', {
+tool('riftn_import_media', 'Bring in a picture or video from the web', 'Copy a public picture (up to 12 MB) or video (up to 50 MB) into the person\'s Riftn storage and get a media_url for posts, moments, ads, books and stores. Only use files the person may use. Reuse request_id on retries.', {
   request_id: requestId, url: z.string().url().max(4096),
 }, SCOPE.social, async (a, ctx) => ctx.once('import', a.request_id, a, async () => {
   let url = publicUrl(a.url), response;
@@ -75,7 +75,7 @@ tool('dehub_import_media', 'Bring in a picture or video from the web', 'Copy a p
   if (!response.ok) throw stop(`That site answered with HTTP ${response.status}.`);
   return success(await keep(ctx, response, a.request_id));
 }), { open: true, cap: 'message' });
-tool('dehub_upload_link', 'Upload a file from this computer', 'Get a private link to upload one picture (up to 12 MB) or video (up to 50 MB) from the person\'s computer with one command. The answer to that upload holds the media_url. The link works once, for an hour.', {}, SCOPE.social, async (_, ctx) => {
+tool('riftn_upload_link', 'Upload a file from this computer', 'Get a private link to upload one picture (up to 12 MB) or video (up to 50 MB) from the person\'s computer with one command. The answer to that upload holds the media_url. The link works once, for an hour.', {}, SCOPE.social, async (_, ctx) => {
   const key = random();
   await ctx.op('putUpload', { id: key });
   const link = `${ORIGIN}/mcp/upload/${key}`;
@@ -96,7 +96,7 @@ export async function takeUpload(request, key, { state, fetcher }) {
 
 const fileId = z.string().regex(/^[a-f0-9]{24}$/i);
 const mb = bytes => Math.round((bytes || 0) / 1048576 * 10) / 10;
-tool('dehub_my_files', 'See my files', 'List the files and folders in the person\'s private Riftn storage, search them, or get a short-lived download link for one file.', {
+tool('riftn_my_files', 'See my files', 'List the files and folders in the person\'s private Riftn storage, search them, or get a short-lived download link for one file.', {
   folder_id: fileId.optional(), filter: z.enum(['all', 'recent', 'starred', 'shared', 'trash']).default('all'), search: text(80).optional(), download_file_id: fileId.optional(),
 }, SCOPE.read, async (a, ctx) => {
   if (a.download_file_id) return success({ file_id: a.download_file_id, ...unwrap(await api(ctx, `/drive/files/${a.download_file_id}/download`)) });
@@ -104,7 +104,7 @@ tool('dehub_my_files', 'See my files', 'List the files and folders in the person
   return success(only({ space: only({ used_mb: mb(me.quota?.usedBytes), total_mb: mb(me.quota?.limitBytes) }), path: (found.path || []).map(row => row.name), folders: (found.folders || []).map(row => ({ folder_id: row.id, name: row.name })),
     files: (found.files || []).slice(0, 200).map(row => only({ file_id: row.id, name: row.name, kind: row.kind, size_mb: mb(row.size), starred: row.starred || undefined, added_at: row.createdAt })), url: `${ORIGIN}/app/files` }));
 }, { read: true });
-tool('dehub_manage_files', 'Organise or share my files', 'Make a folder, rename, move, star, bin or restore files, or make a link that lets others see or download one file or folder.', {
+tool('riftn_manage_files', 'Organise or share my files', 'Make a folder, rename, move, star, bin or restore files, or make a link that lets others see or download one file or folder.', {
   action: z.enum(['new_folder', 'rename', 'move', 'star', 'unstar', 'trash', 'restore', 'share_link']), file_ids: z.array(fileId).max(100).optional(), folder_id: fileId.optional().describe('The folder to act on, or to move into.'), name: text(120).optional(), allow_download: z.boolean().default(true), password: text(100).optional(), expires: z.enum(['1d', '7d', '30d', 'never']).default('7d'),
 }, SCOPE.social, async (a, ctx) => {
   const call = async (path, method, body) => unwrap(await api(ctx, `/drive/${path}`, method, body)), ids = a.file_ids ?? [];

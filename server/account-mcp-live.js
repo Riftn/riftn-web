@@ -13,7 +13,7 @@ const stage = s => only({ stage_id: s.id, title: s.title, about: s.description, 
   listening: s.status === 'live' ? s.listener_count + s.speaker_count : undefined, listens: s.total_listens || undefined, recording: s.recording_url || undefined, topic: s.topic, url: `${ORIGIN}/app/stages/${s.short_id}` });
 
 inArea('live');
-tool('dehub_lives', 'See who is live', 'List lives that are on air now and audio stages that are live, planned or recorded. With a stream_id it reads one live: who is watching, top supporters and the recap.', {
+tool('riftn_lives', 'See who is live', 'List lives that are on air now and audio stages that are live, planned or recorded. With a stream_id it reads one live: who is watching, top supporters and the recap.', {
   show: z.enum(['now', 'planned', 'recordings']).default('now'), person: who.optional().describe('Only this host. Needed for lives that are planned.'), stream_id: recordOf.optional(), limit,
 }, null, async (a, ctx) => {
   const open = { ...ctx, token: '' };
@@ -28,7 +28,7 @@ tool('dehub_lives', 'See who is live', 'List lives that are on air now and audio
   const stages = await db(`audio_spaces?select=*&status=eq.${state}&order=${order}&limit=${a.limit}${host ? `&host_wallet_address=ilike.${host}` : ''}${a.show === 'recordings' ? '&recording_url=not.is.null' : a.show === 'planned' ? `&scheduled_at=gte.${enc(new Date(Date.now() - 3600_000).toISOString())}` : ''}`);
   return success({ lives: (Array.isArray(streams) ? streams : unwrap(streams)?.items ?? []).filter(s => a.show !== 'now' || s.status === 'LIVE').map(show), stages: stages.map(stage) });
 }, { read: true, others: true, open: true });
-tool('dehub_schedule_stage', 'Plan or cancel a stage', 'Plan an audio stage for later, so people can set a reminder. The host opens Riftn to start it. With cancel_stage_id it deletes a planned stage of the person. Reuse request_id on retries.', {
+tool('riftn_schedule_stage', 'Plan or cancel a stage', 'Plan an audio stage for later, so people can set a reminder. The host opens Riftn to start it. With cancel_stage_id it deletes a planned stage of the person. Reuse request_id on retries.', {
   request_id: requestId, title: text(100).optional(), about: text(500).optional(), starts_at: when.optional(), cover_url: media.optional(), cancel_stage_id: uuid.optional(),
 }, SCOPE.community, async (a, ctx) => ctx.once('stage', a.request_id, a, async () => {
   const { db } = await riftnDb(ctx);
@@ -43,7 +43,7 @@ tool('dehub_schedule_stage', 'Plan or cancel a stage', 'Plan an audio stage for 
     status: 'scheduled', scheduled_at: a.starts_at, cover_image_url: a.cover_url ?? null, speaker_count: 0, listener_count: 0 });
   return success({ planned: true, ...stage(made) });
 }), { destructive: true, open: true });
-tool('dehub_stage_reminder', 'Remind me of a stage', 'Get a notification when a planned stage starts, or switch that off.', { stage_id: uuid, remind: z.boolean().default(true) }, SCOPE.community, async (a, ctx) => {
+tool('riftn_stage_reminder', 'Remind me of a stage', 'Get a notification when a planned stage starts, or switch that off.', { stage_id: uuid, remind: z.boolean().default(true) }, SCOPE.community, async (a, ctx) => {
   const { db } = await riftnDb(ctx), mine = `stage_reminders?space_id=eq.${a.stage_id}&wallet_address=eq.${ctx.wallet}`;
   if (!a.remind) await db(mine, 'DELETE');
   else if (!(await db(`${mine}&select=id`)).length) await db('stage_reminders', 'POST', { space_id: a.stage_id, wallet_address: ctx.wallet }, 'return=minimal');
@@ -52,7 +52,7 @@ tool('dehub_stage_reminder', 'Remind me of a stage', 'Get a notification when a 
 
 const moment = m => only({ moment_id: m.id, kind: m.type, caption: m.caption, picture: picture(m.posterUrl || (m.type === 'photo' ? m.mediaUrl : '')), video: m.type === 'video' ? picture(m.mediaUrl) : undefined, song: m.song && `${m.song.title}${m.song.artist ? ` by ${m.song.artist}` : ''}`, post: m.postTokenId ? String(m.postTokenId) : undefined,
   seen: m.viewed || undefined, liked: m.liked || undefined, comments: m.commentCount || undefined, views: m.viewCount, likes: m.likeCount, audience: m.audience === 'everyone' ? undefined : m.audience, posted_at: m.createdAt, until: m.expiresAt, url: `${ORIGIN}/app/moment/${m.id}` });
-tool('dehub_moments', 'See moments', 'Moments are photos and short videos that stay up for a day. Lists the ones the person can see, one person\'s moments, or the comments on one moment.', {
+tool('riftn_moments', 'See moments', 'Moments are photos and short videos that stay up for a day. Lists the ones the person can see, one person\'s moments, or the comments on one moment.', {
   person: who.optional(), moment_id: recordOf.optional().describe('Read the comments on this one.'), limit,
 }, SCOPE.read, async (a, ctx) => {
   if (a.moment_id) {
@@ -63,7 +63,7 @@ tool('dehub_moments', 'See moments', 'Moments are photos and short videos that s
   const { shelf = [] } = unwrap(await api(ctx, '/stories/shelf'));
   return success({ people: shelf.slice(0, a.limit).map(row => only({ ...person(row.author), mine: row.own || undefined, all_seen: row.seen, moments: row.items.map(moment) })) });
 }, { read: true, others: true });
-tool('dehub_create_moment', 'Post a moment', 'Put up a photo moment, or share a post as a moment, for 6, 12 or 24 hours. Use one picture source or token_id. Reuse request_id on retries.', {
+tool('riftn_create_moment', 'Post a moment', 'Put up a photo moment, or share a post as a moment, for 6, 12 or 24 hours. Use one picture source or token_id. Reuse request_id on retries.', {
   request_id: requestId, picture_url: media.optional(), image_data_url: z.string().max(5_600_030).optional(), token_id: id.optional().describe('Share this post.'), caption: text(300).optional(), audience: z.enum(['everyone', 'followers', 'close_friends']).default('everyone'), hours: z.union([z.literal(6), z.literal(12), z.literal(24)]).default(24), seconds: z.number().int().min(1).max(60).default(8).describe('How long a photo shows.'), allow_replies: z.boolean().default(true), song,
 }, SCOPE.social, async (a, ctx) => ctx.once('moment', a.request_id, a, async () => {
   if ([a.picture_url, a.image_data_url, a.token_id].filter(Boolean).length !== 1) throw stop('Use one of picture_url, image_data_url or token_id.');
@@ -73,7 +73,7 @@ tool('dehub_create_moment', 'Post a moment', 'Put up a photo moment, or share a 
   const made = unwrap(await api(ctx, a.audience === 'close_friends' ? '/stories/custom-audience' : '/stories', 'POST', form));
   return success({ posted: true, ...moment(made?.story ?? made) });
 }), { open: true, cap: 'post' });
-tool('dehub_moment_action', 'Like, answer or delete a moment', 'Like a moment, write a comment under it, or delete one of your own.', {
+tool('riftn_moment_action', 'Like, answer or delete a moment', 'Like a moment, write a comment under it, or delete one of your own.', {
   moment_id: recordOf, action: z.enum(['like', 'unlike', 'comment', 'delete']), text: text(500).optional(),
 }, SCOPE.social, async (a, ctx) => {
   if (a.action === 'delete') { await api(ctx, `/stories/${a.moment_id}`, 'DELETE'); return success({ deleted: true, moment_id: a.moment_id }); }

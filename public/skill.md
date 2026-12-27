@@ -21,7 +21,7 @@ ChatGPT and any other MCP client can connect to it natively.
 
 `https://riftn.com/mcp` covers posts, chats, communities, events, lives, books,
 shops, files, Creator Studio, numbers and payments with Tokens inside a daily
-limit. Ask its `dehub_features` tool what fits a job.
+limit. Ask its `riftn_features` tool what fits a job.
 
 ## Quick start
 
