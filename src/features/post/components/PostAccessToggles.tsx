@@ -3,6 +3,7 @@ import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useReachedRows } from '@/hooks/use-reached-rows';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
 import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
@@ -400,6 +401,7 @@ export function PostAccessToggles({
         return aExact - bExact || aName.localeCompare(bName);
       });
   }, [categories, categorySearch]);
+  const { shown: shownCategories, end: moreCategories } = useReachedRows(filteredCategories);
 
   const handleCategoryToggle = (checked: boolean) => {
     if (checked) {
@@ -1288,7 +1290,7 @@ export function PostAccessToggles({
                 {filteredCategories.length === 0 && !categorySearch.trim() ? (
                   <AppState icon="search" title={_copy("copy.8b22abcaae1f", { defaultValue: "No categories found" })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" />
                 ) : (
-                filteredCategories.map((cat) => (
+                shownCategories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
@@ -1310,6 +1312,7 @@ export function PostAccessToggles({
                   </button>
                 ))
                 )}
+                {moreCategories}
                 </>
               )}
             </div>

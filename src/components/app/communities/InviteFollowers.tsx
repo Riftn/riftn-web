@@ -39,21 +39,20 @@ export function InviteFollowers({open,onOpenChange,communityId,slug,wallet}:{ope
   return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-md text-white">
     <DialogHeader><DialogTitle>{t('communities.followerInvites.title')}</DialogTitle></DialogHeader>
     <p className="text-sm text-muted-foreground">{t('communities.followerInvites.detail')}</p>
-    <p className="text-xs break-all text-zinc-400">{dehubLinkFor.community(slug)}</p>
     <div className="relative">
       <Textarea value={note} disabled={busy} rows={2} maxLength={INVITE_NOTE_MAX} aria-label={t('communities.followerInvites.note')} placeholder={t('communities.followerInvites.note')} onChange={event=>setNote(event.target.value.slice(0,INVITE_NOTE_MAX))} className="min-h-[64px] resize-none rounded-xl border-white/10 bg-white/5 pb-5 text-sm text-white placeholder:text-zinc-500"/>
       <CharCount length={note.length} max={INVITE_NOTE_MAX} className="pointer-events-none absolute bottom-1.5 right-2.5 text-[11px] text-zinc-500" />
     </div>
-    <div className="flex gap-2"><Button variant="outline" disabled={busy||followers.isFetching} onClick={()=>setSelected(rows.map(row=>row.address!.toLowerCase()))}>{t('communities.followerInvites.selectAll')}</Button><Button variant="ghost" disabled={busy} onClick={()=>setSelected([])}>{t('communities.followerInvites.clear')}</Button></div>
+    {rows.length>0&&<div className="flex gap-2"><Button variant="outline" disabled={busy||followers.isFetching} onClick={()=>setSelected(rows.map(row=>row.address!.toLowerCase()))}>{t('communities.followerInvites.selectAll')}</Button>{selected.length>0&&<Button variant="ghost" disabled={busy} onClick={()=>setSelected([])}>{t('communities.followerInvites.clear')}</Button>}</div>}
     <div className="max-h-72 overflow-y-auto space-y-1">
-      {followers.isLoading?<PageRowsLoading rows={4} round oneLine noTail picture="h-8 w-8" label={t('common.loading')} className="p-2" />:followers.isError?<Button onClick={()=>followers.refetch()}>{t('common.retry')}</Button>:rows.length===0?<p>{t('communities.followerInvites.empty')}</p>:rows.map(row=>{
+      {followers.isLoading?<PageRowsLoading rows={4} round oneLine noTail picture="h-8 w-8" label={t('common.loading')} className="p-2" />:followers.isError?<Button onClick={()=>followers.refetch()}>{t('common.retry')}</Button>:rows.length===0?<p className="text-sm text-muted-foreground">{t(page===1?'follow.noFollowersYet':'communities.followerInvites.empty')}</p>:rows.map(row=>{
         const address=row.address!.toLowerCase();
         return <label key={address} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30"><input type="checkbox" checked={selected.includes(address)} disabled={busy} onChange={event=>setSelected(value=>event.target.checked?[...value,address]:value.filter(item=>item!==address))}/><span className="truncate">{row.displayName||row.username||address}</span></label>;
       })}
     </div>
     {!!Object.keys(results).length&&<p role="status" className="text-sm">{t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length])))}</p>}
     {failed&&<p role="alert">{t('communities.followerInvites.error')}</p>}
-    <div className="flex gap-2"><Button variant="ghost" disabled={busy||page===1} onClick={()=>setPage(value=>value-1)}>{t('communities.followerInvites.previous')}</Button><Button variant="ghost" disabled={busy||followers.isFetching||!followers.data?.pagination?.hasMore} onClick={()=>setPage(value=>value+1)}>{t('communities.followerInvites.next')}</Button></div>
-    <Button disabled={busy||!selected.length||followers.isFetching} onClick={send}>{busy?t('communities.followerInvites.sending'):t('communities.followerInvites.send',{count:selected.length})}</Button>
+    {(page>1||!!followers.data?.pagination?.hasMore)&&<div className="flex gap-2"><Button variant="ghost" disabled={busy||page===1} onClick={()=>setPage(value=>value-1)}>{t('communities.followerInvites.previous')}</Button><Button variant="ghost" disabled={busy||followers.isFetching||!followers.data?.pagination?.hasMore} onClick={()=>setPage(value=>value+1)}>{t('communities.followerInvites.next')}</Button></div>}
+    <Button disabled={busy||!selected.length||followers.isFetching} onClick={send}>{busy?t('communities.followerInvites.sending'):selected.length?t('communities.followerInvites.send',{count:selected.length}):t('communities.followerInvites.title')}</Button>
   </DialogContent></Dialog>;
 }

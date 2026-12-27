@@ -126,10 +126,6 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
   const active = audience?.mostActive ?? [];
   const here = audience?.here ?? [];
 
-  const rank = (i: number) => (
-    <span className="min-w-4 text-right text-[13px] font-extrabold" data-live-audience-muted>{i + 1}</span>
-  );
-
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideClose className="max-h-[min(82dvh,calc(100dvh_-_env(safe-area-inset-top,0px)))] pb-[max(1rem,env(safe-area-inset-bottom))]" data-live-audience>
@@ -179,7 +175,7 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
                     account={p}
                     onOpen={openProfile}
                     meta={<><img src={dehubCoin} alt="" className="h-[11px] w-[11px]" />{compact(p.total)}</>}
-                    right={i === 0 ? <Crown className="h-4 w-4" data-live-audience-accent /> : rank(i)}
+                    right={i === 0 ? <Crown className="h-4 w-4" data-live-audience-accent /> : null}
                   />
                 ))}
               </section>
@@ -188,13 +184,12 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
             {active.length ? (
               <section data-live-audience-section>
                 <h4 data-live-audience-label>{t('liveAudience.mostActive', 'Most active')}</h4>
-                {active.slice(0, 5).map((p, i) => (
+                {active.slice(0, 5).map((p) => (
                   <Row
                     key={p.address}
                     account={p}
                     onOpen={openProfile}
                     meta={<><MessageCircle className="h-[11px] w-[11px]" />{compact(p.messages)}</>}
-                    right={rank(i)}
                   />
                 ))}
               </section>

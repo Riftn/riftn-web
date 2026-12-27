@@ -24,7 +24,6 @@ const CURVE_KEYS: Record<string, string> = {
   stealth: 'launchpad.curveStealth',
 };
 const STATUS_KEYS: Record<string, string> = {
-  bonding: 'launchpad.statusBonding',
   graduating: 'launchpad.statusGraduating',
   graduated: 'launchpad.statusGraduated',
 };
@@ -53,8 +52,8 @@ export default function LaunchpadCoinPage() {
       {island}
       <PageBody className="max-w-6xl mx-auto">
         {isLoading ? (
-          <div aria-hidden className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
-            <div className="space-y-5">
+          <div aria-hidden data-kit-flat-skip className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_340px]">
+            <div className="space-y-3">
               <PageSection as="div">
                 <div className="flex items-center gap-4">
                   <div className="theme-skeleton h-16 w-16 shrink-0 animate-pulse rounded-xl" />
@@ -92,8 +91,8 @@ export default function LaunchpadCoinPage() {
       />
       {island}
       <PageBody className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
-          <div className="min-w-0 space-y-5">
+        <div data-kit-flat-skip className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_340px]">
+          <div className="min-w-0 space-y-3">
             <PageSection as="div">
               <div className="flex items-center gap-4">
                 <div className="h-16 w-16 rounded-xl overflow-hidden border border-white/10 bg-white/5 shrink-0">
@@ -110,7 +109,7 @@ export default function LaunchpadCoinPage() {
 
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/70">
                 <span>{t('launchpad.mcapToGraduation', { current: fmtUsd(token.market_cap_usd), target: fmtUsd(target) })}</span>
-                <span className="shrink-0 text-white">{t(STATUS_KEYS[token.status] ?? 'launchpad.statusBonding')}</span>
+                {STATUS_KEYS[token.status] && <span className="shrink-0 text-white">{t(STATUS_KEYS[token.status])}</span>}
               </div>
             </PageSection>
 
@@ -144,7 +143,7 @@ export default function LaunchpadCoinPage() {
           </div>
 
           {/* Right: trade + meta */}
-          <div className="space-y-5">
+          <div className="space-y-3">
             <TradePanel token={token} />
             <PageSection as="div" className="space-y-2 text-sm">
               <Row k={t('launchpad.marketCap')} v={fmtUsd(token.market_cap_usd)} />

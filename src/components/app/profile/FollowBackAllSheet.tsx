@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import UserPlus from '@/components/ui/cut-icons/add-account';
-import Check from '@/components/ui/cut-icons/check';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PanelSheet } from '@/components/app/page-kit/PanelSheet';
@@ -43,9 +42,7 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
   const body = stage === 'failed'
     ? t('follow.followBackConfirmBody', 'They already follow you. Private accounts get a follow request.')
     : stage === 'done'
-    ? (failed > 0
-      ? t('follow.followedBackSome', { defaultValue: 'Followed back {{followed}} people; {{failed}} failed', followed, failed })
-      : t('follow.followBackDoneBody', 'They will see you in their followers.'))
+    ? (failed > 0 ? t('follow.followBackLeft', { count: failed, defaultValue: '{{count}} could not be followed' }) : '')
     : stage === 'working'
       ? t('follow.followingBackProgress', { defaultValue: 'Following back {{completed}} of {{total}}', completed, total: count })
       : t('follow.followBackConfirmBody', 'They already follow you. Private accounts get a follow request.');
@@ -63,18 +60,8 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
       data-follow-back-sheet={stage}
     >
       <span aria-hidden className="h-1 w-9 rounded-full bg-white/25 md:hidden" />
-      <span
-        data-follow-back-icon
-        className="flex h-16 w-16 items-center justify-center rounded-[20px] border border-white/15 bg-white/[0.08] text-white"
-      >
-        {stage === 'working'
-          ? <Loader2 className="h-7 w-7 animate-spin" />
-          : stage === 'done'
-          ? <Check className="h-8 w-8 animate-in zoom-in-50 duration-300" />
-          : <UserPlus className="h-8 w-8" />}
-      </span>
       <h3 id="follow-back-sheet-title" className="text-lg font-semibold text-white">{title}</h3>
-      <p className="-mt-2 max-w-xs text-sm text-zinc-400" aria-live="polite">{body}</p>
+      {body && <p className="-mt-2 max-w-xs text-sm text-zinc-400" aria-live="polite">{body}</p>}
       {stage === 'working' && (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-white/80 transition-[width] duration-500" style={{ width: `${progress}%` }} />

@@ -1183,9 +1183,6 @@ return () => rail.removeEventListener('wheel', onWheel);
             <DrawerTitle className="text-white">{t('profile.makeOffer', { handle: data.profile.handle })}</DrawerTitle>
           </DrawerHeader>
           <div className="space-y-4">
-            <p className="text-zinc-400 text-sm">
-              {t('profile.enterOfferAmount')}
-            </p>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">$</span>
               <Input

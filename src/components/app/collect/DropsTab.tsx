@@ -46,7 +46,7 @@ function useNow() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-white/5 px-3 py-2.5">
+    <div className="min-w-0">
       <p className="truncate text-[11.5px] text-zinc-500">{label}</p>
       <p className="whitespace-pre-line text-[17px] font-bold leading-snug tabular-nums text-white break-words">{value}</p>
     </div>
@@ -57,14 +57,17 @@ export function StatsStrip({ stats }: { stats: MarketStats }) {
   const { t } = useTranslation();
   const volume = stats.volume.length
     ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${ppvTokenLabel(v.symbol)}`).join('\n')
-    : '0';
+    : '';
+  if (!stats.sales && !volume && !stats.liveAuctions && !stats.collectors) return null;
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-market-stats>
-      <Stat label={t('collect.statSales', { defaultValue: 'Sales this week' })} value={formatCount(stats.sales)} />
-      <Stat label={t('collect.statVolume', { defaultValue: 'Volume' })} value={volume} />
-      <Stat label={t('collect.statAuctions', { defaultValue: 'Live auctions' })} value={formatCount(stats.liveAuctions)} />
-      <Stat label={t('collect.statCollectors', { defaultValue: 'Collectors' })} value={formatCount(stats.collectors)} />
-    </div>
+    <PageSection data-market-stats>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+        {stats.sales > 0 && <Stat label={t('collect.statSales', { defaultValue: 'Sales this week' })} value={formatCount(stats.sales)} />}
+        {volume && <Stat label={t('collect.statVolume', { defaultValue: 'Volume' })} value={volume} />}
+        {stats.liveAuctions > 0 && <Stat label={t('collect.statAuctions', { defaultValue: 'Live auctions' })} value={formatCount(stats.liveAuctions)} />}
+        {stats.collectors > 0 && <Stat label={t('collect.statCollectors', { defaultValue: 'Collectors' })} value={formatCount(stats.collectors)} />}
+      </div>
+    </PageSection>
   );
 }
 
@@ -76,7 +79,7 @@ function DropCard({ item }: { item: DropItem }) {
       <div className="relative aspect-square w-full overflow-hidden bg-black/40">
         {item.image ? <img src={sizedImage(item.image, 400)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" /> : null}
         {item.auctionId ? (
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
             <Gavel className="h-3 w-3" />
             {t('collect.auctionChip', { defaultValue: 'Auction' })}
           </span>

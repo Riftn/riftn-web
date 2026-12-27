@@ -7686,14 +7686,6 @@ html:is([data-theme='system'], [data-theme='minimal']):not([data-system-tone='li
   text-shadow: 0.35px 0 0 currentColor, -0.35px 0 0 currentColor;
 }
 
-/* "Unfollow all" confirm: the destructive glass reads pale on light canvases. */
-html[data-theme="light"] [data-non-follower-confirm],
-html[data-system-tone="light"] [data-non-follower-confirm] {
-  background: rgb(220 38 38);
-  border-color: rgb(185 28 28);
-  color: #fff;
-}
-
 /* Audio deck placeholder sizes its card the way the loaded deck does. */
 /* On a first visit its height comes from its width, as the deck's does: the
    record, the wave and the name grow with it, the rest is fixed

@@ -6,6 +6,7 @@
  */
 
 import { useRef, useState, useCallback, useLayoutEffect, useEffect, useMemo } from 'react';
+import { useReachedRows } from '@/hooks/use-reached-rows';
 import { cn } from '@/lib/utils';
 import { GlassIndicator } from './GlassIndicator';
 import { useScrollFadeMask } from './useScrollFadeMask';
@@ -43,6 +44,8 @@ export function GlassFilterRow<T extends string>({
 
   const activeSet = useMemo(() => new Set(activeKeys ?? (activeKey != null ? [activeKey] : [])), [activeKey, activeKeys]);
   const indicatorKey = activeKeys?.[0] ?? activeKey;
+  // The marker sits on the picked chip, so that one is always drawn.
+  const { shown, end } = useReachedRows(items, { atLeast: items.findIndex((item) => item.key === indicatorKey) + 1 });
 
   const update = useCallback(() => {
     const layer = layerRef.current;
@@ -76,7 +79,7 @@ export function GlassFilterRow<T extends string>({
     observer.observe(row);
     for (const chip of Array.from(row.children)) observer.observe(chip);
     return () => observer.disconnect();
-  }, [update, items.length]);
+  }, [update, shown.length]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -120,7 +123,7 @@ export function GlassFilterRow<T extends string>({
         style={{ touchAction: 'manipulation', ...fadeStyle }}
       >
         {leadingContent}
-        {items.map((item) => {
+        {shown.map((item) => {
           const isActive = activeSet.has(item.key);
           return (
             <button
@@ -141,6 +144,7 @@ export function GlassFilterRow<T extends string>({
             </button>
           );
         })}
+        {end}
         {trailingContent}
       </div>
     </div>

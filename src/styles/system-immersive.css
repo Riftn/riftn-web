@@ -95,6 +95,13 @@ html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallo
   padding-left: 1rem;
   padding-right: 1rem;
 }
+/* Sections inside a plain wrapper still run edge to edge on phones, like their neighbours. */
+@media (max-width: 767px) {
+  html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > div:not([data-kit-section]):not([data-kit-flat-skip]) > [data-kit-section] {
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+}
 /* A row that reaches out over the page's side margin has none to reach over here:
    its first chip stood 4px from the screen's edge, 12px left of everything below. */
 html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [class*='-mx-']:not([data-kit-section]):not([data-kit-flat-skip]) {

@@ -49,7 +49,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
       />
 
       {floor !== null && (
-        <p className="text-xs text-white/40">
+        <p data-on-scene className="text-xs text-white/60">
           {t('fractions.listingsFloor', { count: listings.length })}{' '}
           <span className="text-white/70">{floor.toLocaleString(undefined, { maximumFractionDigits: 4 })} <DhbCoin /></span>{' '}
           {t('fractions.perFraction')}
