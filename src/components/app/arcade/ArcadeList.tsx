@@ -68,7 +68,9 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
         </span>
       </Link>
       <div data-on-scene className="flex flex-col gap-1">
+        <span className="text-xs leading-4 text-zinc-300">{place.by}</span>
         <Maker maker={place.maker} />
+        {place.price && <span className="text-[13px] font-semibold leading-5 text-white">{place.price}</span>}
         {more.length > 0 && (
           <div className="flex flex-wrap gap-x-4">
             {more.map(([href, words]) => <Link key={href} to={href} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-white underline-offset-4 hover:underline">{words}</Link>)}

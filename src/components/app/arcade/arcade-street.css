@@ -14,6 +14,8 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
 
 [data-arcade-street] > :is([data-street-top], footer) { position: absolute; inset-inline: 0; z-index: 2; display: flex; pointer-events: none; }
 [data-arcade-street] > :is([data-street-top], footer) button { pointer-events: auto; }
+[data-arcade-street] > [data-street-top] { transition: opacity .22s ease-out; }
+[data-arcade-street] > [data-street-world][data-going] ~ :is([data-street-top], footer) { opacity: 0; }
 [data-arcade-street] > [data-street-top] { top: 0; align-items: center; gap: 4px; padding: calc(14px + max(env(safe-area-inset-top), var(--street-top, 0px))) 16px 0 16px; }
 [data-arcade-street] h1 { margin: 0; margin-inline-end: auto; font-size: 18px; font-weight: 600; line-height: 44px; color: #fff; }
 [data-arcade-street] > footer { bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; opacity: 0; transition: opacity .22s ease-out; }

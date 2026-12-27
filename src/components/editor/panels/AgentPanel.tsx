@@ -12,7 +12,6 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, History, Loader2, RotateCcw, Square, ThumbsDown, ThumbsUp, Wand2, X } from "lucide-react";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { cn } from '@/lib/utils';
@@ -258,9 +257,7 @@ export function AgentPanel() {
         {entries.length === 0 && (
           <div className="space-y-3">
             <div className="border-t border-white/10 py-3">
-              <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-white">
-                <Sparkles className="h-3.5 w-3.5" /> {t('editor.agent.introTitle')}
-              </div>
+              <p className="mb-1 text-[12px] font-semibold text-white">{t('editor.agent.introTitle')}</p>
               <p className="text-[11px] leading-relaxed text-white/60">{t('editor.agent.introBody')}</p>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -277,13 +274,12 @@ export function AgentPanel() {
             </div>
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-white/55">{t('editor.agent.recipesTitle')}</p>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {AGENT_RECIPES.map((id) => (
                   <button key={id} type="button" onClick={() => void send(t(`editor.agent.recipe.${id}.prompt`))}
                     title={t(`editor.agent.recipe.${id}.prompt`)}
-                    className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-left transition hover:bg-white/5">
-                    <span className="block text-[11px] font-semibold text-white/85">{t(`editor.agent.recipe.${id}.label`)}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-white/50">{t(`editor.agent.recipe.${id}.prompt`)}</span>
+                    className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] font-semibold text-white/85 transition hover:bg-white/5">
+                    {t(`editor.agent.recipe.${id}.label`)}
                   </button>
                 ))}
               </div>
@@ -342,8 +338,7 @@ export function AgentPanel() {
         onSubmit={(e) => { e.preventDefault(); void send(draft); }}
       >
         {!highlights.reviewing && !assemblyState.sourceId && <fieldset className="mb-2 space-y-1 px-1" disabled={working}>
-          <legend className="text-[11px] text-white/50">{t('editor.highlights.title')}</legend>
-          <label className="flex items-center gap-2 text-[11px] text-white/75"><input type="checkbox" checked={useVisual} onChange={event => setVisualConsent(event.target.checked ? visualScope : null)} />{t('editor.highlights.visual')}</label>
+          <label className="flex items-center gap-2 text-[11px] text-white/75"><input type="checkbox" checked={useVisual} onChange={event => setVisualConsent(event.target.checked ? visualScope : null)} />{t('editor.highlights.lookToo')}</label>
           {useVisual && <p className="text-[11px] leading-relaxed text-white/50">{t('editor.highlights.visualPrivacy')}</p>}
         </fieldset>}
         {queue.length > 0 && (

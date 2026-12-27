@@ -50,9 +50,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import Info from "@/components/ui/cut-icons/information";
+import { Users } from 'lucide-react';
 import X from "@/components/ui/cut-icons/close";
-
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -82,9 +81,8 @@ interface ReactionPickerProps {
   /** The reaction the viewer currently holds, highlighted in the tray. */
   current: PostReaction | null;
   /**
-   * How many people hold each reaction, drawn under its emoji. Reactions
-   * nobody has picked show a dimmed 0 rather than nothing, so the totals stay
-   * a readable row of numbers instead of a ragged few.
+   * How many people hold each reaction, drawn under its emoji. One
+   * nobody has picked keeps the space but shows no 0.
    * Omit to render the tray bare, as it was before totals existed.
    */
   counts?: ReactionCounts | null;
@@ -98,7 +96,7 @@ interface ReactionPickerProps {
   /**
    * Opens the reaction breakdown. Passed only on your own posts — who reacted
    * is the author's to see, so on anyone else's post the tray ends at the last
-   * emoji and there is no ⓘ to press.
+   * emoji and there is nothing to press.
    */
   onShowInfo?: () => void;
   /**
@@ -334,10 +332,10 @@ export function ReactionPicker({
                           data-zero={tally === 0 ? 'true' : undefined}
                           className={cn(
                             'text-xs font-semibold leading-none tabular-nums',
-                            tally > 0 ? 'text-white/70' : 'text-white/30',
+                            'text-white/70',
                           )}
                         >
-                          {formatTally(tally)}
+                          {tally > 0 ? formatTally(tally) : '\u00A0'}
                         </span>
                       )}
                     </button>
@@ -371,7 +369,6 @@ export function ReactionPicker({
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
                   )}
                 >
-                  <Info className="h-[18px] w-[18px]" aria-hidden="true" />
                   {t('reactionInfo.seeWhoReacted')}
                 </button>
               )}
@@ -445,10 +442,10 @@ export function ReactionPicker({
             data-zero={tally === 0 ? 'true' : undefined}
             className={cn(
               'pointer-events-none w-full truncate text-center text-[10px] font-semibold leading-none tabular-nums',
-              tally > 0 ? 'text-white/70' : 'text-white/30',
+              'text-white/70',
             )}
           >
-            {formatTally(tally)}
+            {tally > 0 ? formatTally(tally) : '\u00A0'}
           </span>
         )}
         {/* Yours, as a dot — the animation already says it, but a still
@@ -599,7 +596,7 @@ export function ReactionPicker({
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
                 )}
               >
-                <Info className="h-[18px] w-[18px]" aria-hidden="true" />
+                <Users className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
             </>
           )}
