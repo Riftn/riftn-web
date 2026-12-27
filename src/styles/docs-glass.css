@@ -111,8 +111,9 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 
 /* 4. The blog reading panel — one big glass sheet for the raw-prose article
    body (which has no card wrapper), so the article is always legible over the
-   canvas. `padding`/`radius` make it read as a page bento. */
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-reading-panel] {
+   canvas. `padding`/`radius` make it read as a page bento. The early blog and
+   docs home (.bart-front in index.html) have the edges of the pane below. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-reading-panel]:not(.bart-front *) {
   border-radius: 1.25rem;
   padding: clamp(1.25rem, 3.5vw, 2.5rem);
   margin-top: 1rem;

@@ -290,22 +290,48 @@ export default function CommunityPage() {
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <CommunityTopBar
-          community={community}
-          preferences={preferences}
-          onOpenInfo={() => activateTab('about')}
-          isMember={isMember}
-          isPendingMember={isPendingMember}
-          membershipLoading={membershipLoading}
-          isOwner={abilities.isOwner}
-          canManage={abilities.canManage}
-          canInvite={!isMember || abilities.can('add_members')}
-          onManage={() => setManageOpen(true)}
-          isPending={checkingHolder || joinMutation.isPending || leaveMutation.isPending}
-          onJoinLeave={handleJoinLeave}
-          autoInvite={autoInvite}
-          toolbarSlotRef={wide ? setToolbarHost : undefined}
-        />
+        <div data-community-head data-scene-pane="flush" className="shrink-0">
+          <CommunityTopBar
+            community={community}
+            preferences={preferences}
+            onOpenInfo={() => activateTab('about')}
+            isMember={isMember}
+            isPendingMember={isPendingMember}
+            membershipLoading={membershipLoading}
+            isOwner={abilities.isOwner}
+            canManage={abilities.canManage}
+            canInvite={!isMember || abilities.can('add_members')}
+            onManage={() => setManageOpen(true)}
+            isPending={checkingHolder || joinMutation.isPending || leaveMutation.isPending}
+            onJoinLeave={handleJoinLeave}
+            autoInvite={autoInvite}
+            toolbarSlotRef={wide ? setToolbarHost : undefined}
+          />
+
+          {/* Tabs */}
+          <div data-community-tabs className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.08] px-1 [scrollbar-width:none] lg:px-3">
+            {tabs.map(tItem => (
+              <button
+                key={tItem.key}
+                onClick={() => activateTab(tItem.key)}
+                data-active={tab === tItem.key || undefined}
+                className={cn(
+                  'relative h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold transition-colors',
+                  tab === tItem.key ? 'text-white' : 'text-zinc-500 [@media(hover:hover)]:hover:text-white'
+                )}
+              >
+                {tItem.label}
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-white transition-opacity duration-200',
+                    tab === tItem.key ? 'opacity-100' : 'opacity-0'
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
 
         {abilities.canManage && manageAsked && (
           <Suspense fallback={null}>
@@ -318,30 +344,6 @@ export default function CommunityPage() {
             />
           </Suspense>
         )}
-
-        {/* Tabs */}
-        <div data-community-tabs className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.08] px-1 [scrollbar-width:none] lg:px-3">
-          {tabs.map(tItem => (
-            <button
-              key={tItem.key}
-              onClick={() => activateTab(tItem.key)}
-              data-active={tab === tItem.key || undefined}
-              className={cn(
-                'relative h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold transition-colors',
-                tab === tItem.key ? 'text-white' : 'text-zinc-500 [@media(hover:hover)]:hover:text-white'
-              )}
-            >
-              {tItem.label}
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-white transition-opacity duration-200',
-                  tab === tItem.key ? 'opacity-100' : 'opacity-0'
-                )}
-              />
-            </button>
-          ))}
-        </div>
 
         <div
           data-community-body

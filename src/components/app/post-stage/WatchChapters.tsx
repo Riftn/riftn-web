@@ -32,7 +32,7 @@ export default function WatchChapters({ video, player, auto = true }: { video: V
   return (
     <section data-watch-chapters className="mt-5">
       <h2 className="mb-2 text-sm font-semibold">{t('copy.7adf0298ab5e', { defaultValue: ' Chapters' }).trim()}</h2>
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x p-1">
+      <div className="-mx-1 flex items-start gap-3 overflow-x-auto scrollbar-hide snap-x scroll-px-1 p-1">
         {chapters.map(({ start, title }, i) => (
           <button
             key={start}

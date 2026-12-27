@@ -64,7 +64,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
   'dia-tts': {
     id: 'dia-tts',
     tool: 'dia-tts',
-    name: 'Dia TTS',
+    name: 'Gemini TTS',
     get description() { return _translateCopy("copy.1edd473d8b41", { defaultValue: "Ultra-realistic dialogue & speech" }); },
     emoji: '🗣️',
     category: 'tts',

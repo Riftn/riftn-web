@@ -50,13 +50,13 @@ const MODELS: ModelChip[] = [
   { name: 'Veo 3.1 Fast', vendor: 'Google', kind: 'Video' },
   { name: 'Kling 2.6 Pro', vendor: 'Kling', kind: 'Video' },
   { name: 'Runway Gen-4 Turbo', vendor: 'Runway', kind: 'Video' },
-  { name: 'Luma Ray 2', vendor: 'Luma', kind: 'Video' },
+  { name: 'Luma Ray 3.2', vendor: 'Luma', kind: 'Video' },
   { name: 'MiniMax Hailuo 2.3', vendor: 'MiniMax', kind: 'Video' },
   { name: 'Wan 2.6', vendor: 'Alibaba', kind: 'Video' },
   { name: 'PixVerse V5', vendor: 'PixVerse', kind: 'Video' },
   { name: 'LTX Video', vendor: 'Lightricks', kind: 'Video' },
   { name: 'Eleven v3', vendor: 'ElevenLabs', kind: 'Audio' },
-  { name: 'Dia TTS', vendor: 'Nari Labs', kind: 'Audio' },
+  { name: 'Gemini TTS', vendor: 'Google', kind: 'Audio' },
   { name: 'ACE-Step', vendor: 'ACE Studio', kind: 'Audio' },
   { name: 'MiniMax Music 2.0', vendor: 'MiniMax', kind: 'Audio' },
   { name: 'Whisper', vendor: 'OpenAI', kind: 'Audio' },
@@ -66,11 +66,11 @@ const MODELS: ModelChip[] = [
   { name: 'Grok 4', vendor: 'xAI', kind: 'Text' },
   { name: 'TRELLIS', vendor: 'Microsoft', kind: '3D' },
   { name: 'Hunyuan3D 2.0', vendor: 'Tencent', kind: '3D' },
-  { name: 'Tripo 2.5', vendor: 'Tripo', kind: '3D' },
+  { name: 'Tripo 3.1', vendor: 'Tripo', kind: '3D' },
   { name: 'Rodin (Hyper3D)', vendor: 'Deemos', kind: '3D' },
 ];
 
-// Vendors without an entry here (xAI, PixVerse, Lightricks, Nari Labs,
+// Vendors without an entry here (xAI, PixVerse, Lightricks,
 // ACE Studio, Tencent, Tripo, Deemos) have no logo asset in ai-logos/ and
 // fall back to the letter chip in VendorLogo.
 const vendorMeta: Record<string, { logo: string; color: string }> = {

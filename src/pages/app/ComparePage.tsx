@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, isReviewNote, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
 import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from '@/data/platform-comparison-sort';
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
+import { useFilledList } from '@/hooks/use-filled-list';
 import { cn } from '@/lib/utils';
 
 type Column = { id: PlatformId | 'dehub'; name: string; short: string };
@@ -87,6 +88,9 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
   );
 });
 
+/** More than a screen of them. */
+const FIRST_ROWS = 16;
+
 export default function ComparePage() {
   const { t, i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language)?.replace('_', '-');
@@ -130,11 +134,17 @@ export default function ComparePage() {
     const rows = filtered.filter(f => f.category === category);
     return { category, rows, totals: featureTotals(rows) };
   }).filter(g => g.rows.length), [filtered]);
+  // Some 850 rows of twelve cells: all in the first drawing kept a phone blank for three seconds.
+  const order = useMemo(() => (sort === 'category' ? groups.flatMap(group => group.rows) : sorted), [sort, groups, sorted]);
+  const [complete, setComplete] = useState(false);
+  const filled = useFilledList(order, FIRST_ROWS, 24);
+  const drawn = useMemo(() => new Set(complete ? order : filled), [complete, order, filled]);
   const resetMatrix = () => {
     setCollapsed(new Set());
     if (matrix.current) matrix.current.scrollTop = 0;
   };
   const jumpTo = (category: string) => {
+    setComplete(true);
     setCollapsed(previous => {
       const next = new Set(previous);
       next.delete(category);
@@ -306,7 +316,7 @@ export default function ComparePage() {
               </thead>
               {sort !== 'category' ? (
                 <tbody>
-                  {sorted.map(feature => (
+                  {sorted.filter(feature => drawn.has(feature)).map(feature => (
                     <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen}
                       subtitle={sort === 'most' || sort === 'fewest'
                         ? `${supportCount(feature)}/${COLUMNS.length}  \u00b7  ${categoryName(feature.category)}`
@@ -329,7 +339,7 @@ export default function ComparePage() {
                         </td>
                       ))}
                     </tr>
-                    {!collapsed.has(group.category) && group.rows.map(feature => (
+                    {!collapsed.has(group.category) && group.rows.filter(feature => drawn.has(feature)).map(feature => (
                       <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen} />
                     ))}
                   </tbody>

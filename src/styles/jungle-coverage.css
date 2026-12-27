@@ -551,6 +551,13 @@ html[data-theme='jungle'] [data-jungle-game-missing] p:last-child {
   color: rgb(var(--jungle-sand));
 }
 
+/* A field drawn see-through sits inside a box that is already the well. A second
+   well here had its words flush against its own edge. */
+html[data-theme='jungle'] #app-root :is(input, textarea)[class~='bg-transparent']:not([class~='border']):not([class*='border-b']):not(#_) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 /* The comment box is the well. Its textarea draws no second one inside it. */
 html[data-theme='jungle'] #app-root [data-comment-field] textarea:not(#_) {
   background: transparent !important;

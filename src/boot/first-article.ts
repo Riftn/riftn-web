@@ -1,4 +1,4 @@
-import { articleDates, CARD_COVER, fillsFrame, PRISM_BANNER, type FrontGuide } from '@/lib/article-top';
+import { articleDates, CARD_COVER, DOCS_HOME, fillsFrame, PRISM_BANNER, type FrontGuide } from '@/lib/article-top';
 import { mediaImageSrcSet } from '@/lib/media-url';
 
 /** What the edge says about a guide for search engines (#seo-jsonld, `BlogPosting`). */
@@ -71,6 +71,23 @@ function drawBlog(bones: Element, { title, date, minutes, text, cover: art }: Fr
   show(top, page, bones);
 }
 
+/** The docs' first page (DocsHome). */
+function drawDocs(bones: Element, { title, cover: art }: NonNullable<FrontGuide['newest']>): void {
+  if (!/^\/docs\/?$/.test(location.pathname) || matchMedia('(min-width: 1024px)').matches) return;
+  const top = document.createElement('div');
+  top.className = 'docs-loading-content bart bart-front bart-docs';
+  const page = el('page',
+    el('title', 'Our docs'),
+    ...DOCS_HOME.links.map(words => el('row', words)),
+    el('head', 'Latest from the blog'),
+    cover(mediaImageSrcSet(art, DOCS_HOME.widths) ?? art, DOCS_HOME.sizes),
+    el('title', title),
+    el('row', 'Visit our blog'),
+  );
+  top.append(page);
+  show(top, page, bones);
+}
+
 /**
  * A guide's title, byline, tags and cover in place of its grey bars. Everything
  * is in the document already, so a reader from a search has the article's top
@@ -90,7 +107,11 @@ export function startFirstArticle(rewritten: Record<string, string> = {}, front?
   if (look.theme === 'war' || (look.theme === 'immersive' && look.systemTone === 'light')) return;
   const language = new URLSearchParams(location.search).get('hl') || localStorage.getItem('user-preferred-language') || navigator.language;
   if (!/^en\b/i.test(language)) return;
-  if (look.bootDocs !== 'article') return front && drawBlog(bones, front);
+  if (look.bootDocs !== 'article') {
+    if (front) drawBlog(bones, front);
+    if (front?.newest) drawDocs(bones, front.newest);
+    return;
+  }
 
   const preload = document.querySelector<HTMLLinkElement>('link[rel="preload"][as="image"][imagesrcset]');
   const facts: ArticleFacts[] = JSON.parse(document.getElementById('seo-jsonld')?.textContent || '{}')['@graph'] || [];

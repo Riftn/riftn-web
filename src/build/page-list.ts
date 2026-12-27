@@ -95,6 +95,7 @@ export const PAGE_CODE: Record<string, Page> = {
   advertise: { code: 'pages/AdvertisePage.tsx' },
   affiliate: { code: 'pages/app/AffiliatePage.tsx' },
   agents: { code: 'pages/app/AgentsPage.tsx' },
+  apk: { code: 'pages/DownloadPage.tsx', bones: 'download' },
   apps: {
     code: 'pages/app/AppsPage.tsx',
     data: ['rest/v1/miniapp_scores?select=day&order=day.desc&limit=1'],

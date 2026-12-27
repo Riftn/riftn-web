@@ -64,7 +64,6 @@ html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='c
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 html [data-story-shelf][data-avatars-only] :is([data-st-text], [data-st-fill]) { display: none; }
 /* The + stays in a busy row: a circle as wide as a ringed face. */
@@ -159,13 +158,11 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   --st-pill-line: rgb(255 255 255 / 0.12);
   --st-pill-fill: rgb(255 255 255 / 0.05);
   --st-key: var(--st-acc);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
 /* Avoid sampling the moving feed behind every pill on touch screens. */
 @media (pointer: coarse) {
   html [data-story-shelf] > [data-story-tile] {
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     touch-action: manipulation;
   }
@@ -226,7 +223,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   padding: 0;
   border: 0;
   background: transparent;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 [data-story-tile][data-kind='create'] [data-create-key] {
@@ -405,7 +401,6 @@ html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidd
 
 [data-st-glass] {
   background: var(--st-glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
   backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px var(--st-line);
   color: var(--st-ink);
@@ -416,7 +411,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
 /* Over a photo or video the glass is always dark, whatever the theme. */
 [data-st-dark-glass] {
   background: rgb(20 20 24 / 0.38);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
   backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.1);
   color: #fff;

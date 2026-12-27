@@ -231,7 +231,6 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
    after a tab or scroll transition. Keep the themed fill and rim, with one
    backdrop sample owned by the bar on desktop and phone alike. */
 html[data-theme] :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] > [data-page-bento]) [data-theme-control-surface]:not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -239,7 +238,6 @@ html[data-theme] :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] >
    hover and pressed layers keep their fill and rim without another sample. */
 html[data-theme][data-theme] [data-side-panel]
   :is(button, a, [data-theme-control-surface], [data-sidebar-active-indicator]):not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -247,7 +245,6 @@ html[data-theme][data-theme] [data-side-panel]
    clear pane. A thin tint with no blur read as a see-through window. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
   [data-side-panel] [data-view-all] [data-theme-control-surface]:not(#_):not(#_):not(#_) {
-  -webkit-backdrop-filter: blur(20px) saturate(1.8) !important;
   backdrop-filter: blur(20px) saturate(1.8) !important;
 }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
@@ -277,7 +274,6 @@ html[data-theme='system']:not([data-system-tone='light'])
    panels already own the frost; a second backdrop layer on each action can
    retain an empty compositor surface when the cached page becomes visible. */
 html[data-theme][data-theme] [data-requests-page] [data-theme-button]:not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -286,7 +282,6 @@ html[data-theme][data-theme] [data-requests-page] [data-theme-button]:not(#_):no
 html[data-theme][data-theme] :is([data-chat-header], [data-drop-attach]:has([data-chat-composer-input]))
   [data-theme-button]:not(#_):not(#_),
 html[data-theme] :is([data-chat-jump], [data-chat-day-pill] > span, [data-chat-unread-marker] > span:not([data-unread-hairline])) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -383,7 +378,7 @@ html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'],
   border-color: var(--pick-ink) !important;
   box-shadow: inset 0 0 0 1px var(--pick-ink) !important;
 }
-html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle']):not([data-system-tone='light'])
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='war']):not([data-system-tone='light'])
   :is(#app-root, [data-theme-page-surface], [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
   :is(button, a[role='button']).bg-white:is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-audio-player] *, [role='switch'], [data-switch-track], :empty):not(#_):not(#_) {
   background: #fff !important;
@@ -398,7 +393,7 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   background: color-mix(in srgb, var(--tint-accent) 28%, transparent) !important;
   box-shadow: inset 0 0 0 1.5px var(--tint-accent) !important;
 }
-html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
   :is(button, a[role='button']).bg-white:is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-audio-player] *, [role='switch'], [data-switch-track], [data-kit-chip], :empty):not(#_):not(#_):not(#_) {
   background: var(--kit-chip-active-bg) !important;
   box-shadow: none !important;
@@ -449,7 +444,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-fraction-quantit
    alt text is saved. The control material would otherwise repaint both. */
 html [data-alt-text]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   border-radius: 0.5rem !important;
 }
 html [data-alt-text='empty']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {

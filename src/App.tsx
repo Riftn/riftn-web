@@ -116,7 +116,9 @@ export const preloadAppLayout = () => AppLayout.preload();
 export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? {
   preload: () => YearPage.preload().then(() => import("./pages/app/YourYearPage")).then((page) => page.yearHere),
 } : /^\/stages\/\d+\/?$/.test(pathname) ? StageDeepLinkPage
-  : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage : { preload: () => loadPage?.(pathname) }).preload();
+  : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage
+  : /^\/(?:app\/)?compare\/?$/.test(pathname) ? ComparePage
+  : /^\/converter\/?$/.test(pathname) ? YoutubeImportPage : { preload: () => loadPage?.(pathname) }).preload();
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
@@ -366,7 +368,7 @@ const ALONE: Record<typeof PAGES_ALONE[number], { preload: () => Promise<unknown
   pricing: PricingPage,
   advertise: AdvertisePage,
   download: DownloadPage,
-  compare: ComparePage,
+  apk: DownloadPage,
   guide: GuidePage,
   raffle: RafflePage,
   depin: DePinPage,

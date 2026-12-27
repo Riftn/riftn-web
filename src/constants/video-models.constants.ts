@@ -176,25 +176,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
       ];
     },
   },
-  'luma-ray2': {
-    id: 'luma-ray2',
-    name: 'Luma Ray 2',
-    get description() { return _translateCopy("copy.897e18877075", { defaultValue: "Photorealistic, dreamy aesthetic (720p)" }); },
-    supports: ['text-to-video'],
-    duration: '5s',
-    tier: 'premium',
-    emoji: '✨',
-    baseCostUsd: 0.9,
-    aspectRatios: ['16:9', '9:16', '1:1', '3:4', '4:3'],
-    get tips() {
-      return [
-        _translateCopy("copy.84c963d0d0aa", { defaultValue: "Excels at dreamy, artistic aesthetics" }),
-        _translateCopy("copy.b16813224510", { defaultValue: "Text-to-video only. Describe your scene vividly" }),
-        _translateCopy("copy.6018fc0a180e", { defaultValue: "Great for abstract, surreal, or nature scenes" }),
-        _translateCopy("copy.f2f36b3c349f", { defaultValue: "Try different aspect ratios for variety" }),
-      ];
-    },
-  },
   'runway-gen4': {
     id: 'runway-gen4',
     name: 'Runway Gen-4 Turbo',
@@ -582,30 +563,6 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get tips() {
       return [
         _translateCopy("copy.e45c8c46328a", { defaultValue: "Leans stylised rather than photoreal" }),
-        _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "Attach an image to animate it" }),
-      ];
-    },
-  },
-  'luma-ray2-flash': {
-    id: 'luma-ray2-flash',
-    name: 'Luma Ray 2 Flash',
-    get description() { return _translateCopy("copy.18ecea8f32e4", { defaultValue: "Dreamy Luma aesthetic, budget tier" }); },
-    supports: ['text-to-video', 'image-to-video'],
-    duration: '5s',
-    tier: 'fast',
-    emoji: '✨',
-    baseCostUsd: 0.4,
-    perSecondCostUsd: 0.08,
-    defaultDuration: 5,
-    minDuration: 5,
-    maxDuration: 9,
-    allowedDurations: [5, 9],
-    provider: 'fal',
-    // Ray 2 accepts no 1:1 — offering it would 422 after payment.
-    aspectRatios: ['16:9', '9:16', '4:3', '3:4', '21:9', '9:21'],
-    get tips() {
-      return [
-        _translateCopy("copy.753106470b0a", { defaultValue: "Great for abstract, surreal and nature scenes" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "Attach an image to animate it" }),
       ];
     },

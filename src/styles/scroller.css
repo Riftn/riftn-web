@@ -931,7 +931,6 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & :is([data-kit-pill], [data-kit-square], [data-menu-tile], [data-menu-chip], [data-chat-search-pill], [data-comment-field],
         [data-feed-nav-outer], [data-mobile-header], [data-page-bento], [data-kit-island], [data-glass-page], [class*="backdrop-blur"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-scroller-stack] *) {
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
   }
   & :is([data-sidebar-glass-surface], [data-menu-account-list], [data-menu-folder-open], [data-chat-options-menu], [data-chat-hold-sheet], [data-chat-tab-sheet], [data-comment-sheet], [data-theme-overlay]) {
     background-color: #fff !important;

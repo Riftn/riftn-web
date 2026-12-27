@@ -30,7 +30,7 @@
       // fresh tab: one that is on its way through a sign-in keeps its address.
       (function () {
         try {
-          if (!/^\/(?:app\/)?(?:messages|notifications|settings|assistant)\/?$|^\/app\/wallet\/?$/.test(location.pathname) ||
+          if (!/^\/(?:app\/)?(?:messages|notifications|settings|assistant|bookmarks|affiliate|live-studio)\/?$|^\/app\/wallet\/?$/.test(location.pathname) ||
             location.search || location.hash || sessionStorage.length) return;
           for (var i = 0; i < localStorage.length; i++) {
             // Anything a sign-in could come back from (nobodySignedInHere, src/contexts/AuthProvider.tsx).
@@ -1104,6 +1104,15 @@
       .bart-card .bart-by { margin: 12px 0 4px; font-size: 14px; line-height: 20px; }
       .bart-card .bart-title { margin-bottom: 4px; font-size: 20px; line-height: 28px; }
       .bart-text { line-height: 24px; color: var(--bart-soft); }
+      /* The docs' first page (DocsHome): a list, and the newest article. */
+      .bart-docs .bart-page > .bart-title:first-child { margin-bottom: 16px; }
+      .bart-docs .bart-row { display: flex; align-items: center; gap: 12px; min-height: 56px; line-height: 24px; font-weight: 500; }
+      .bart-docs .bart-row + .bart-row { min-height: 57px; border-top: 1px solid var(--bart-line, rgba(255,255,255,.1)); }
+      .bart-docs .bart-row::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--bskel, rgba(255,255,255,.07)); }
+      .bart-docs .bart-cover ~ .bart-row::before { display: none; }
+      .bart-docs .bart-head { margin: 40px 0 12px; font-size: 18px; line-height: 28px; font-weight: 600; }
+      .bart-docs .bart-cover { border-radius: 12px; }
+      .bart-docs .bart-cover + .bart-title { margin: 12px 0 0; font-size: 20px; line-height: 28px; }
       .bart-cover .bart-back { transform: scale(1.1); filter: blur(40px); opacity: .6; }
       html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bart-page { --bart-soft: var(--bart-glass-soft, #fff); padding: var(--bart-pad, clamp(1.25rem, 3.5vw, 2.5rem)); border-radius: var(--bart-round, 20px); background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
       @media (min-width: 1024px) { .bart-title { font-size: 48px; line-height: 48px; } }

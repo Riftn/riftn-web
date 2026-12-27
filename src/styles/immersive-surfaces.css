@@ -148,7 +148,6 @@ html[data-theme='immersive'] [data-kit-section] [data-page-bento]:not(#_):not(#_
     [data-creator-page] button[class*='backdrop-blur'] {
       background: var(--im-panel-fill) !important;
       box-shadow: none !important;
-      -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
     }
     [data-creator-page], [data-creator-logo-menu] { --im-panel-fill: #202020; }

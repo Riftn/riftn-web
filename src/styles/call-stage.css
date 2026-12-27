@@ -30,7 +30,7 @@
 }
 .call-stage *, .call-mini *, .call-card * { box-sizing: border-box; }
 
-.call-stage__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.call-stage__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(6px); }
 .call-stage__win {
   position: relative;
   display: flex;
@@ -56,7 +56,7 @@
   position: absolute; left: 16px; top: max(16px, env(safe-area-inset-top)); z-index: 3;
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
   border: 1px solid var(--cs-line); background: var(--cs-glass); color: var(--cs-fg);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .call-stage__min:hover { background: var(--cs-glass-2); }
 .call-stage__message { left: auto; right: 16px; }
@@ -152,7 +152,7 @@
 @media (max-height: 640px) { .call-stage__avatar { margin-top: 24px; width: 108px; height: 108px; } }
 
 .call-stage__top { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; justify-content: center; padding: max(18px, env(safe-area-inset-top)) 70px 0; pointer-events: none; }
-.call-stage__chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.5); color: #fff; font-size: 14px; font-weight: 700; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.call-stage__chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.5); color: #fff; font-size: 14px; font-weight: 700; backdrop-filter: blur(18px) saturate(1.4); }
 .call-stage__chip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .call-stage__chip span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.8; }
 .call-stage__self { position: absolute; right: 16px; bottom: 148px; z-index: 2; width: 104px; height: 148px; overflow: hidden; border-radius: 18px; border: 1.5px solid rgb(255 255 255 / 0.7); background: #17171b; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
@@ -164,7 +164,7 @@
 .call-stage__foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 16px max(22px, env(safe-area-inset-bottom)); position: relative; z-index: 2; }
 .call-stage__note { font-size: 12px; color: var(--cs-mu); }
 .call-stage__hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--cs-line); background: var(--cs-glass); color: var(--cs-mu); font-size: 12px; }
-.call-dock { display: flex; align-items: flex-start; justify-content: center; gap: 14px; padding: 14px 18px; border-radius: 36px; border: 1px solid var(--cs-line); background: var(--cs-dock); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); }
+.call-dock { display: flex; align-items: flex-start; justify-content: center; gap: 14px; padding: 14px 18px; border-radius: 36px; border: 1px solid var(--cs-line); background: var(--cs-dock); backdrop-filter: blur(22px) saturate(1.5); }
 .call-stage[data-live="true"]:is([data-video="true"], [data-direct="true"]) .call-dock { --cs-fg: #fff; --cs-on-fg: #0a0a0c; --cs-mu: rgb(255 255 255 / 0.8); --cs-glass-2: rgb(255 255 255 / 0.22); border-color: rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.5); }
 .call-ctl { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 60px; font-size: 12px; font-weight: 600; color: var(--cs-mu); }
 .call-btn { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 999px; border: 0; background: var(--cs-glass-2); color: var(--cs-fg); transition: transform 0.12s ease, background-color 0.15s ease; }
@@ -291,7 +291,7 @@ html[data-theme="horror"] .call-stage { --cs-bg: #070203; --cs-tint-top: rgb(46 
 /* Keep minimized calls above the full-screen chat and below dialogs. */
 body[data-fullscreen-chat-up] .call-mini { z-index: 80; }
 @media (max-width: 767px) { .call-mini { left: 16px; right: 16px; width: auto; } }
-.call-mini__body { overflow: hidden; border-radius: 24px; border: 1px solid var(--cs-line); background: var(--cs-dock); box-shadow: 0 16px 40px rgb(0 0 0 / 0.4); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
+.call-mini__body { overflow: hidden; border-radius: 24px; border: 1px solid var(--cs-line); background: var(--cs-dock); box-shadow: 0 16px 40px rgb(0 0 0 / 0.4); backdrop-filter: blur(24px) saturate(1.5); }
 .call-mini__video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0c0c0f; cursor: grab; }
 .call-mini__video > div { width: 100%; height: 100%; }
 .call-mini__row { display: flex; align-items: center; gap: 10px; padding: 8px; }
@@ -368,7 +368,7 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
 .group-call-tile__name {
   position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: 999px; background: rgb(18 18 22 / 0.55); color: #fff; font-size: 12px; font-weight: 600;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 .group-call-tile__name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .group-call-tile { transition: none; } }
@@ -391,7 +391,7 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); z-index: 3;
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
   border: 1px solid var(--cs-line); background: var(--cs-glass); color: var(--cs-fg);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .call-stage__fx:hover { background: var(--cs-glass-2); }
 .call-stage__fx[data-active="true"] { background: var(--cs-fg); color: var(--cs-on-fg); border-color: transparent; }
@@ -400,7 +400,7 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
 .call-fx {
   width: min(100%, 480px); padding: 12px 12px 10px; border-radius: 22px;
   border: 1px solid var(--cs-line); background: var(--cs-dock); color: var(--cs-fg);
-  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
 }
 .call-stage[data-live="true"][data-video="true"] .call-fx { --cs-fg: #fff; --cs-on-fg: #0a0a0c; --cs-mu: rgb(255 255 255 / 0.8); --cs-glass-2: rgb(255 255 255 / 0.22); border-color: rgb(255 255 255 / 0.2); background: rgb(18 18 22 / 0.55); }
 .call-fx__head { display: flex; align-items: center; gap: 8px; padding: 0 4px 10px; font-size: 13px; font-weight: 700; }
@@ -422,7 +422,7 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); z-index: 3;
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
   border: 1px solid var(--cs-line); background: var(--cs-glass); color: var(--cs-fg);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .call-stage__layout[data-beside-fx="true"] { right: 64px; }
 .call-stage__layout:hover { background: var(--cs-glass-2); }
@@ -459,7 +459,7 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
 .th-name {
   position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 14px 7px 12px; border-radius: 999px; background: rgb(18 18 22 / 0.55); color: #fff; font-size: 15px; font-weight: 700;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .th-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-meter { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
@@ -471,14 +471,14 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
 .th-pin {
   position: absolute; top: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
   border-radius: 999px; border: 0; background: rgb(18 18 22 / 0.55); color: #fff; font-size: 12.5px; font-weight: 700;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .th-pin { left: 12px; cursor: pointer; }
 /* Moderators: mute or remove whoever is on stage. */
 .th-mod, .group-call-tile__mod {
   position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
   border-radius: 999px; border: 0; background: rgb(18 18 22 / 0.55); color: #fff; cursor: pointer;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .group-call-tile__mod { top: 8px; right: 8px; width: 28px; height: 28px; }
 .th-mod:focus-visible, .group-call-tile__mod:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
