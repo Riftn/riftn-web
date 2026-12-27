@@ -152,6 +152,8 @@ import { RadioPlayerProvider } from '@/hooks/use-radio-player';
 import { useSpotifyPlayer } from '@/lib/spotify-player';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AvatarPromptSheet } from '@/components/app/AvatarPromptSheet';
+import { MatureAgeSheetView } from '@/components/app/MatureAgeSheet';
+import { birthFromIso } from '@/lib/birth-date';
 import { NonFollowerOfferSheet, type NonFollowerOfferStage } from '@/components/app/NonFollowerOfferSheet';
 import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/FollowAllOfferSheet';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
@@ -3335,6 +3337,18 @@ function MultiPostSheetGallery({ initiallyOpen, empty }: { initiallyOpen: boolea
   );
 }
 
+/** The date of birth step before mature content turns on. */
+function MatureAgeGallery({ initiallyOpen, saved }: { initiallyOpen: boolean; saved: string | null }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const [birth, setBirth] = useState(() => birthFromIso(saved));
+  return (
+    <section data-mature-age-gallery className="mb-5">
+      <Button onClick={() => setOpen(true)}>Mature content date of birth</Button>
+      <MatureAgeSheetView open={open} onOpenChange={setOpen} saved={birth} onConfirm={setBirth} onKeepOff={() => setOpen(false)} />
+    </section>
+  );
+}
+
 /** The "Add a profile photo" ask; saving here only waits, nothing uploads. */
 function AvatarPromptGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
   const [open, setOpen] = useState(initiallyOpen);
@@ -3629,6 +3643,7 @@ export default function StateGalleryPage() {
         {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
+        <MatureAgeGallery initiallyOpen={params.get('sheet') === 'mature-age'} saved={params.get('born')} />
 
         <NonFollowerOfferGallery
           initialStage={params.get('sheet') === 'non-followers'
