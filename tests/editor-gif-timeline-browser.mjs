@@ -24,7 +24,24 @@ const entry = platform === 'web'
      window.editor={drawClip,prepareGifImage,exportProject};`
   : `import {EDITOR_CANVAS_HTML} from ${JSON.stringify(resolve(sourceRoot, 'canvasHtml.ts'))};
      window.canvasHTML=EDITOR_CANVAS_HTML;`;
-const bundled = await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'iife', platform: 'browser', nodePaths: [dependencyRoot], write: false });
+const bundled = await build({
+  stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' },
+  bundle: true, format: 'iife', platform: 'browser', nodePaths: [dependencyRoot], write: false,
+  // The synthetic user has no account badge. Keep the real outro artwork and audio.
+  plugins: platform === 'web' ? [{
+    name: 'gif-outro-badge',
+    setup(build) {
+      build.onResolve({ filter: /^\.\/outroBadge$/ }, ({ importer }) => {
+        if (importer === resolve(sourceRoot, 'exporter.ts')) {
+          return { path: 'outroBadge', namespace: 'gif-fixture' };
+        }
+      });
+      build.onLoad({ filter: /^outroBadge$/, namespace: 'gif-fixture' }, () => ({
+        contents: 'export async function outroBadgeUrl() { return null; }',
+      }));
+    },
+  }] : [],
+});
 const moduleSource = bundled.outputFiles[0].text;
 const muxerBundle = await build({ entryPoints: [resolve(dependencyRoot, 'mp4-muxer/build/mp4-muxer.mjs')], bundle: true, format: 'esm', platform: 'browser', write: false });
 const muxerSource = muxerBundle.outputFiles[0].text;
