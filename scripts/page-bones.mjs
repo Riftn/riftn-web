@@ -68,9 +68,6 @@ export async function prepareContext(context, theme) {
     // The first-visit welcome card would cover the page being measured.
     try {
       localStorage.setItem('dehub.welcome.dismissed', '1');
-      // Without a default of its own a first visit opens on Winter Drops, whatever theme is saved (src/lib/default-theme.ts).
-      localStorage.setItem('dehub.defaultTheme', choice === 'winter' ? 'winter' : 'system');
-      localStorage.setItem('dehub.winterNotice', '1');
       localStorage.setItem('dehub.theme', choice);
     } catch { /* private mode */ }
   }, theme);

@@ -7,7 +7,7 @@ import { isSwitchingTheme, switchBehindCurtain } from '@/lib/theme-curtain';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
 import { THEME_COLOR, themeTintAccent } from '@/lib/theme-color';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
-import { defaultTheme, savePickedTheme, saveTheme, startingTheme } from '@/lib/default-theme';
+import { defaultTheme, saveTheme, startingTheme } from '@/lib/default-theme';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight, readHalloweenOptOut, writeHalloweenOptOut } from '@/lib/halloween-override';
 
 const DIM_LIGHTS_STORAGE_KEY = 'dehub.dimLights';
@@ -183,13 +183,17 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
 
   const [dimLights, setDimLightsState] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(DIM_LIGHTS_STORAGE_KEY) === '1';
+    try { return window.localStorage.getItem(DIM_LIGHTS_STORAGE_KEY) === '1'; } catch { return false; }
   });
 
   const [dimStrength, setDimStrengthState] = useState<number>(() => {
     if (typeof window === 'undefined') return DEFAULT_DIM_STRENGTH;
-    const stored = Number(window.localStorage.getItem(DIM_STRENGTH_STORAGE_KEY));
-    return Number.isFinite(stored) && stored > 0 ? Math.min(100, stored) : DEFAULT_DIM_STRENGTH;
+    try {
+      const stored = Number(window.localStorage.getItem(DIM_STRENGTH_STORAGE_KEY));
+      return Number.isFinite(stored) && stored > 0 ? Math.min(100, stored) : DEFAULT_DIM_STRENGTH;
+    } catch {
+      return DEFAULT_DIM_STRENGTH;
+    }
   });
 
   const [hueOverrides, setHueOverrides] = useState<Record<string, number>>(() => {
@@ -261,7 +265,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
     const change = () => { setPickedHere(true); setHalloween(false); setThemeState(value); };
     if (value === shownTheme.current && !isSwitchingTheme()) change();
     else void switchBehindCurtain(i18next.t('copy.dc380888c4e2', { defaultValue: 'Loading' }), () => loadThemeCss(themeCssKey(value)), change);
-    savePickedTheme(value);
+    saveTheme(value);
     pushTheme(value);
   }, [pushTheme]);
 
