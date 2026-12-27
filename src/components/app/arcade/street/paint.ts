@@ -16,10 +16,12 @@ interface Wall {
   width: number; height: number; sill: number; screen: readonly [number, number];
   hole: { x: number; width: number; height: number };
   tint: Tint; seed: number; sharp: number;
+  /** The colour of the sign on the roof, whose light runs down the bricks. */
+  lamp?: Tint | null;
 }
 
 /** A brick front with the screen's light on it, and an open doorway cut out of it. */
-export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen: [wide, tall], hole, tint, seed, sharp: p }: Wall) {
+export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen: [wide, tall], hole, tint, seed, sharp: p, lamp }: Wall) {
   const x = pen(canvas, width * p, height * p), next = roll(seed), up = (metres: number) => canvas.height - metres * p, middle = canvas.width / 2;
   x.fillStyle = ['#15161d', '#1a1518', '#12181b', '#181620', '#17181a'][seed % 5];
   x.fillRect(0, 0, canvas.width, canvas.height);
@@ -33,6 +35,12 @@ export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen:
   x.globalCompositeOperation = 'screen';
   x.fillStyle = light;
   x.fillRect(0, 0, canvas.width, canvas.height);
+  if (lamp) {
+    const wash = x.createLinearGradient(0, 0, 0, 1.5 * p);
+    wash.addColorStop(0, see(lamp, 0.5)); wash.addColorStop(0.5, see(lamp, 0.16)); wash.addColorStop(1, see(lamp, 0));
+    x.fillStyle = wash;
+    x.fillRect(0, 0, canvas.width, 1.5 * p);
+  }
   x.globalCompositeOperation = 'source-over';
   // Shop front.
   x.fillStyle = '#0a0a0e';
@@ -50,7 +58,7 @@ export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen:
 
 const FACE = 'Manrope, sans-serif';
 
-/** The game's name in lit letters. */
+/** The name of a game that has no sign of its own yet, in lit letters. */
 export function title(canvas: HTMLCanvasElement, words: string, tint: Tint) {
   const x = pen(canvas, 1024, 128);
   let size = 84;
