@@ -69,7 +69,7 @@ const ORDER = ['tide-crown', 'street-slayer', 'faultline', 'claude-of-duty', 'ho
 const rank = (id: string) => id === SQUARE.slug ? Infinity : ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id);
 
 /** A picture without words on it, for the games whose card art carries their name. */
-const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp', 'claude-of-duty': '/arcade/claude-of-duty.webp' };
+const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp', 'claude-of-duty': '/arcade/claude-of-duty-2.webp' };
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.7, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
