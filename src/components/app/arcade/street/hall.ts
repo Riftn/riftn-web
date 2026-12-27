@@ -106,8 +106,11 @@ export function townHall(group: THREE.Group, keep: Keep) {
   box(0,3.26,.15,2.98,.08,.42,brass);
 
   // Bronze dedication plaque on the street side of the left lamp pedestal.
-  box(-4.47,-.5,4.46,1.25,.68,.12,bronze);
-  box(-4.47,-.5,4.54,1.15,.51,.05,brass);
+  box(-4.22,-.5,4.46,1.25,.68,.12,bronze);
+  box(-4.22,-.5,4.54,1.15,.51,.05,brass);
+  halo(0,1.28,.55,3.8,4.1,.19);
+  halo(0,.15,1.51,3.8,.66,.42);
+  halo(0,10.6,-2.5,15,16,.12);
   const leaf = new THREE.OctahedronGeometry(.18).scale(.7,1.35,.32);
   const branch = new THREE.Matrix4(), angle = new THREE.Euler();
   for(const side of [-1,1]){
@@ -136,8 +139,8 @@ export function townHall(group: THREE.Group, keep: Keep) {
         column(x,y+.046,1,r+.012,.033,gold,1.6);
       }
       box(x,5.33,1,.92,.11,.86,brass);
-      halo(x,.74,1.48,1.6,3,.75);
-      halo(x,5,1.48,1.33,1.35,.58);
+      halo(x,.74,1.48,1.6,3,.49);
+      halo(x,5,1.48,1.33,1.35,.39);
     }
     const flag = side*3.37;
     box(flag,5.12,.4,1.68,.058,.09,brass);
@@ -149,20 +152,37 @@ export function townHall(group: THREE.Group, keep: Keep) {
     crest(flag,3.69,.5,1);
     disk(flag,1.44,.45,.065,gold);
     // Cast-iron lamp standards with individual glass lanterns.
-    for(const [offset,z,base,h] of [[3.48,2.22,-.42,2.24],[4.47,4.15,-1,2.98]]){
+    for(const [offset,z,base,h] of [[3.22,2.22,-.42,2.05],[4.02,4.1,-1,3.48]]){
       const x = side*offset;
-      box(x,base+.24,z,.54,.48,.54,shadow);
-      column(x,base+h/2,z,.061,h,night);
-      for(const y of [.5,.69,h-.32,h-.22,h]) column(x,base+y,z,.117,.086,brass);
-      for(const dx of offset>4?[-.32,0,.32]:[0]){
-        const top = base+h+(dx?-.29:0);
-        box(x+dx/2,top,z,Math.abs(dx)+.11,.07,.07,night);
-        column(x+dx,top+.22,z,.132,.4,lamp,4);
-        for(const edge of [-.115,.115]) column(x+dx+edge,top+.22,z+.044,.014,.43,bronze);
-        add(new THREE.ConeGeometry(.21,.17,8).translate(x+dx,top+.5,z),night);
-        column(x+dx,top+.6,z,.026,.13,gold);
-        halo(x+dx,top+.21,z+.18,1.92,2.04,dx ? .46 : .64);
+      box(x,base+.22,z,.53,.44,.53,shadow);
+      box(x,base+.46,z,.6,.07,.6,stone);
+      column(x,base+h/2,z,.076,h,night);
+      column(x,base+.66,z,.151,.37,night);
+      column(x-side*.057,base+h*.55,z+.048,.012,h*.74,brass);
+      for(const y of [.53,.81,.9,h-.61,h-.48,h-.08]) column(x,base+y,z,.126,.055,brass);
+      for(const dx of offset>4?[-.46,0,.46]:[0]){
+        const top = base+h+(dx?-.4:0), cx=x+dx;
+        if(dx){
+          const arm=new THREE.CubicBezierCurve3(new THREE.Vector3(x,top-.46,z),
+            new THREE.Vector3(x+dx*.32,top-.13,z),new THREE.Vector3(cx,top-.34,z),
+            new THREE.Vector3(cx,top,z));
+          add(new THREE.TubeGeometry(arm,12,.041,6,false),night);
+          ring(x+dx*.42,top-.154,z,.109,.019,brass);
+        }
+        column(cx,top,z,.141,.096,night);
+        column(cx,top+.046,z,.154,.038,brass);
+        add(new THREE.CylinderGeometry(.18,.12,.438,6).translate(cx,top+.28,z),0xffbd56,2.1);
+        column(cx,top+.3,z+.125,.066,.32,lamp,3);
+        for(const edge of [-1,1]) box(cx+edge*.15,top+.28,z+.08,.028,.47,.045,night,1,-edge*.13);
+        column(cx,top+.505,z,.214,.06,bronze);
+        add(new THREE.ConeGeometry(.26,.205,6).translate(cx,top+.628,z),night);
+        column(cx,top+.75,z,.025,.11,gold);
+        add(new THREE.SphereGeometry(.041,8,6).translate(cx,top+.818,z),brass);
+        halo(cx,top+.28,z+.23,.93,1.26,.5);
+        halo(cx,top+.28,z+.24,2.75,2.8,dx ? .18 : .28);
       }
+      halo(x,base+.51,z+.33,1.18,.44,.28);
+      halo(x,base+h-.31,z+.1,1.93,2.44,.14);
     }
     for(const [offset,z,y,r] of [[2.77,1.32,0,.43],[5.63,2.15,-1,.78],[6.88,1.4,-1,1.16]]){
       const x = side*offset;
@@ -261,10 +281,14 @@ export function townHall(group: THREE.Group, keep: Keep) {
         float x=abs(p.x);
         float dx=min(abs(x-2.08),abs(x-4.68));
         float columns=exp(-3.8*dx*dx)*(2.6*exp(-abs(p.y-.52)*1.42)+1.85*exp(-abs(p.y-5.22)*2.1));
-        float stairs=exp(-abs(p.y+.24)*1.9)*(.45+1.6*exp(-abs(x-3.25)*1.65));
+        float stairs=exp(-abs(p.y+.24)*1.9)*(.29+2.6*exp(-abs(x-3.25)*1.65));
         float dial=exp(-1.3*length(vec2(x,p.y-10.83)));
         float warmth=columns+stairs+dial+ .62*exp(-abs(p.y-7.35)*2.);
-        vec3 light=vec3(.56,.48,.54)+vec3(1.,.55,.18)*warmth;
+        float lamps=exp(-1.6*length(vec2(x-3.81,p.y-2.37)))*smoothstep(.2,2.,p.z);
+        float arch=exp(-3.2*abs(length(vec2(x,max(p.y-1.47,0.)))-1.4));
+        float moon=smoothstep(5.,12.,p.y)*smoothstep(.3,2.,x);
+        vec3 light=vec3(.32,.31,.43)+vec3(.15,.23,.51)*moon
+          +vec3(1.,.56,.21)*(warmth+lamps*2.7+arch*.63);
         vec3 result=tint*mix(light,vec3(1.),smoothstep(.72,1.44,tint.r));
         gl_FragColor=vec4(result,1.);
         #include <colorspace_fragment>

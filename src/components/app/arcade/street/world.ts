@@ -167,7 +167,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       townHall(group, keep);
       title(name, place.title.toUpperCase(), [255, 171, 45], true);
       maker.scale.setScalar(.153);
-      maker.position.set(-4.47, -.5, 4.58);
+      maker.position.set(-4.22, -.5, 4.58);
       step.position.set(0, -.98, 6.72);
       pool.position.set(0, -.97, 6.6);
     } else {
@@ -276,9 +276,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const sources: THREE.Vector3[] = [], tints: THREE.Color[] = [];
   buildings.forEach((building,i) => {
     if (i === square) {
-      for (const x of [-4.47,-3.48,-2.08,0,2.08,3.48,4.47]) {
+      for (const x of [-4.02,-3.22,-2.08,0,2.08,3.22,4.02]) {
         sources.push(building.group.localToWorld(new THREE.Vector3(x,-1,4.3)));
-        tints.push(new THREE.Color(0xff9d42));
+        tints.push(new THREE.Color(0xff9742).multiplyScalar(Math.abs(x)>3 ? .71 : .37));
       }
     } else {
       sources.push(building.door);
