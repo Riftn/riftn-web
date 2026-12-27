@@ -210,7 +210,7 @@ describe('edge-rendered pages', () => {
       expect(body).toContain(`<h3>${q.name}</h3>`);
       expect(body).toContain(`<p>${q.acceptedAnswer.text}</p>`);
     }
-    for (const href of ['https://riftn.com/app', 'https://riftn.com/app/migrate-youtube', 'https://riftn.com/app/affiliate']) {
+    for (const href of ['https://riftn.com/app', 'https://riftn.com/migrate-youtube', 'https://riftn.com/affiliate']) {
       expect(body).toContain(`href="${href}"`);
     }
     expectValidTrail(body, 'https://riftn.com/stream');
@@ -456,6 +456,8 @@ describe('proxied pages', () => {
       url: 'https://riftn.com/app/post/6126?c=13#comment-13',
     }] }]);
     expect(body).toContain('id="comment-13"');
+    expect(body).toContain('<a href="#comment-13">Permalink</a>');
+    expect(body).not.toMatch(/<a [^>]*href="[^"]*\?c=/);
     expect(body).toContain('?replies=1');
     expect(body).not.toContain('Hidden draft');
     expect(post.commentCount).toBe(2);
