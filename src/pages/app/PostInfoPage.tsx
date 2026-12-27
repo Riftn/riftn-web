@@ -998,6 +998,7 @@ export default function PostInfoPage() {
           defaultChainId={nftInfo.chainId}
           isMinting={isMinting}
           hideEdition={!collectible}
+          postType={nftInfo.postType}
           onConfirm={handleMintNow}
         />
       )}

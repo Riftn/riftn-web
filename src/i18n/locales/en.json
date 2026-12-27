@@ -5890,6 +5890,13 @@
     "anonymousLikes_one": "{{count}} like from anonymous badge holder",
     "anonymousLikes_other": "{{count}} likes from anonymous badge holders"
   },
+  "mintStorage": {
+    "terms": "After 1 year, you need Premium and a yearly storage fee to keep posting.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens for 1 year",
+    "year": "Storage for 1 year",
+    "costs": "Minting this costs {{amount}} tokens for 1 year of storage."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} of {{total}} mints today reach Home. Extra mints go to your profile and the market.",
     "homePostsLeft": "{{left}} of {{total}} home feed posts left today",
@@ -11351,6 +11358,7 @@
     "replayAllowanceUsed": "You've used today's upload allowance, so this stream won't keep a replay. The allowance resets at midnight UTC.",
     "replayFreeTier": "Free accounts keep the first {{size}} of a stream as a replay. Staking badges raises the limit.",
     "replayTiered": "Up to {{size}} of this stream is kept as a replay ({{tier}} daily allowance).",
+    "replayWhole": "This stream is kept in full.",
     "replayTwoHours": "This stream keeps its first 2 hours as a replay.",
     "replayTwoHoursMore": "This stream keeps at least its first 2 hours as a replay, and up to {{size}} if it runs longer.",
     "streamTitle": "Stream title *",

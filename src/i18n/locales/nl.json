@@ -6079,6 +6079,13 @@
     "anonymousLikes_one": "{{count}} like van een anonieme badgehouder",
     "anonymousLikes_other": "{{count}} likes van anonieme badgehouders"
   },
+  "mintStorage": {
+    "terms": "Na 1 jaar heb je Premium en jaarlijkse opslagkosten nodig om te blijven posten.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens voor 1 jaar",
+    "year": "Opslag voor 1 jaar",
+    "costs": "Minten kost {{amount}} tokens voor 1 jaar opslag."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} van {{total}} mints vandaag bereiken Home. Extra mints gaan naar je profiel en de markt.",
     "homePostsLeft": "Nog {{left}} van {{total}} Home-posts over vandaag",
@@ -11542,6 +11549,7 @@
     "replayAllowanceUsed": "Je hebt vandaag je uploadlimiet gebruikt, dus deze stream krijgt geen replay. De limiet wordt om middernacht UTC opnieuw ingesteld.",
     "replayFreeTier": "Gratis accounts behouden de eerste {{size}} van een stream als replay — badges inleggen verhoogt de limiet.",
     "replayTiered": "Tot {{size}} van deze stream wordt als replay bewaard ({{tier}} dagelijkse limiet).",
+    "replayWhole": "Deze livestream wordt volledig bewaard.",
     "replayTwoHours": "De eerste 2 uur van deze livestream blijven als herhaling bewaard.",
     "replayTwoHoursMore": "Minstens de eerste 2 uur van deze livestream blijven als herhaling bewaard, en tot {{size}} als hij langer duurt.",
     "streamTitle": "Stream Titel *",

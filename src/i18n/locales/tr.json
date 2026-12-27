@@ -5890,6 +5890,13 @@
     "anonymousLikes_one": "Anonim rozet sahibinden {{count}} beğeni",
     "anonymousLikes_other": "Anonim rozet sahiplerinden {{count}} beğeni"
   },
+  "mintStorage": {
+    "terms": "1 yıl sonra paylaşım yapmaya devam etmek için Premium ve yıllık saklama ücreti gerekir.",
+    "tokens": "{{amount}} token",
+    "forYear": "1 yıl için {{amount}} token",
+    "year": "1 yıllık saklama",
+    "costs": "Mint etmek 1 yıllık saklama için {{amount}} token tutar."
+  },
   "mintChain": {
     "homeAllowance": "Bugünkü {{total}} mint hakkının {{left}} tanesi Ana Sayfa'ya ulaşır. Fazla mintler profiline ve pazara gider.",
     "homePostsLeft": "Bugün Ana Sayfa için {{total}} gönderi hakkından {{left}} tane kaldı",
@@ -11356,6 +11363,7 @@
     "replayAllowanceUsed": "Bugünkü yükleme hakkınızı kullandınız, bu yüzden bu yayının tekrarı saklanmayacak. Hak, UTC gece yarısı sıfırlanır.",
     "replayFreeTier": "Ücretsiz hesaplar yayının ilk {{size}} kısmını tekrar olarak saklar — rozet stake etmek sınırı yükseltir.",
     "replayTiered": "Bu yayının {{size}} kadarı tekrar olarak saklanır ({{tier}} günlük hak).",
+    "replayWhole": "Bu yayının tamamı saklanır.",
     "replayTwoHours": "Bu yayının ilk 2 saati tekrar olarak saklanır.",
     "replayTwoHoursMore": "Bu yayının en az ilk 2 saati tekrar olarak saklanır, daha uzun sürerse {{size}} boyutuna kadar.",
     "streamTitle": "Yayın başlığı *",

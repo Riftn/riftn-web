@@ -20,6 +20,7 @@ import { DRAFTS_STORAGE_KEY, loadDraftsLocal, saveDraftsLocal, loadDraftsFromDb,
 import { toast } from 'sonner';
 import { QueryClientContext } from '@tanstack/react-query';
 import { APP_TOKENS_QUERY_KEY, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { saveRemixSettings, type RemixPolicy } from '@/lib/remix-links';
 import { buyTokensLabel, dhbText } from '@/lib/dhb-toast';
@@ -485,9 +486,16 @@ export function usePostForm(
     return () => { cancelled = true; };
   }, [effectiveShouldMint, chainId]);
 
-  const mintFeeLabel = mintFee?.chargeable && mintFee.amount > 0
-    ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}`
-    : null;
+  // Lives and videos also pay their first year of storage, in tokens.
+  const { quote: mintStorage } = useMintStorage(
+    liveMode ? 'live' : media.some(m => m.type === 'video') ? 'video' : null,
+    effectiveShouldMint && composerOpen && !isSolanaChain(chainId),
+  );
+
+  const mintFeeLabel = [
+    mintFee?.chargeable && mintFee.amount > 0 ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` : null,
+    mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(' + ') || null;
 
   /**
    * Today's free posting allowance, and what is left of it.
@@ -2007,6 +2015,17 @@ export function usePostForm(
       let mintingThisPost = effectiveShouldMint;
       let shortfall: MintFeeQuoteResponse | null = null;
 
+      // Too few tokens for the year of storage: stop here, before the upload,
+      // so the creator can top up or switch the mint off.
+      if (mintingThisPost && !postingOnSolana && mintStorage && !mintStorage.enough) {
+        toast.error(
+          t('mintStorage.costs', { defaultValue: 'Minting this costs {{amount}} tokens for 1 year of storage.', amount: mintStorage.tokens.toLocaleString() }),
+          { id: 'mint-progress' },
+        );
+        setIsPosting(false);
+        return;
+      }
+
       if (mintingThisPost && !postingOnSolana && isSmartWalletSession()) {
         feeForMint = mintFee ?? (await getMintFee(chainId));
         if (feeForMint?.chargeable && feeForMint.amount > 0) {
@@ -2152,6 +2171,7 @@ export function usePostForm(
         thumbnail,
         minterAddress,
         mintOptOut: !mintingThisPost,
+        storageTokens: mintingThisPost ? mintStorage?.tokens : undefined,
         scheduledAt: !liveMode && scheduledDate ? scheduledDate.toISOString() : undefined,
         scheduledFor: liveMode === 'video' && scheduledDate ? scheduledDate.toISOString() : undefined,
         idempotencyKey: postAttemptRef.current.key,
@@ -3125,7 +3145,7 @@ export function usePostForm(
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
     showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
-    effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
+    effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
     isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
@@ -3309,6 +3329,7 @@ export function usePostForm(
       canPost,
       hasContent,
       mintFeeLabel,
+      mintPaysStorage: !!mintStorage,
       mintRequired,
       postQuota,
     },

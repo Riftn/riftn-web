@@ -5890,6 +5890,13 @@
     "anonymousLikes_one": "{{count}} me gusta de un titular de insignia anónimo",
     "anonymousLikes_other": "{{count}} me gusta de titulares de insignias anónimos"
   },
+  "mintStorage": {
+    "terms": "Después de 1 año, necesitas Premium y una cuota anual de almacenamiento para seguir publicando.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens por 1 año",
+    "year": "Almacenamiento por 1 año",
+    "costs": "Acuñar esto cuesta {{amount}} tokens por 1 año de almacenamiento."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} de {{total}} minteos de hoy llegan a Inicio. Los minteos extra van a tu perfil y al mercado.",
     "homePostsLeft": "Te quedan {{left}} de {{total}} publicaciones en Inicio hoy",
@@ -11353,6 +11360,7 @@
     "replayAllowanceUsed": "Ya has agotado el límite de subida de hoy, así que esta retransmisión no guardará repetición. El límite se reinicia a medianoche UTC.",
     "replayFreeTier": "Las cuentas gratuitas guardan los primeros {{size}} de una retransmisión como repetición; hacer staking de insignias amplía el límite.",
     "replayTiered": "Se guardan como repetición hasta {{size}} de esta retransmisión (límite diario {{tier}}).",
+    "replayWhole": "Este directo se guarda completo.",
     "replayTwoHours": "Se guardan como repetición las primeras 2 horas de este directo.",
     "replayTwoHoursMore": "Se guardan como repetición al menos las primeras 2 horas de este directo, y hasta {{size}} si dura más.",
     "streamTitle": "Título de la retransmisión *",

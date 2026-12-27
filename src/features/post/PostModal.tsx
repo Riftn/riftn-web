@@ -557,6 +557,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         shouldMint={state.shouldMint}
         setShouldMint={actions.setShouldMint}
         mintFeeLabel={computed.mintFeeLabel}
+        mintPaysStorage={computed.mintPaysStorage}
         mintRequired={computed.mintRequired}
         onCreatePlan={() => setPlanDrawerOpen(true)}
         quoteMode={isQuoting}

@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { removeIfNeverAired } from '@/lib/live-never-aired';
 import { cn } from '@/lib/utils';
@@ -692,10 +693,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     return () => { cancelled = true; };
   }, [isOpen, effectiveShouldMint]);
 
-  const mintFeeLabel =
+  // A minted live is kept whole, for one year of storage paid in tokens.
+  const { quote: mintStorage } = useMintStorage('live', isOpen && effectiveShouldMint);
+
+  const mintFeeLabel = [
     mintFee?.chargeable && mintFee.amount > 0
       ? `${mintFee.amount >= 1 ? mintFee.amount.toFixed(2).replace(/\.?0+$/, '') : mintFee.amount.toFixed(8).replace(/\.?0+$/, '')} ${mintFee.symbol}`
-      : null;
+      : null,
+    mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(' + ') || null;
 
   const replayBudget = useMemo(() => {
     if (!quota) return null;
@@ -995,6 +1001,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         if (wasDismissed()) return;
       }
 
+      if (mintingThisStream && mintStorage && !mintStorage.enough) {
+        throw new Error(t('mintStorage.costs', { defaultValue: 'Minting this costs {{amount}} tokens for 1 year of storage.', amount: mintStorage.tokens.toLocaleString() }));
+      }
+
       if (mintingThisStream) {
         const { getWeb3AuthSigner } = await import('@/lib/contracts/stream-collection');
         minterAddress = await getWeb3AuthSigner();
@@ -1049,6 +1059,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // returns, so the count lands now and the rows a moment later.
         shopListingCount: shopListingIds.length || undefined,
         mintOptOut: !mintingThisStream,
+        storageTokens: mintingThisStream ? mintStorage?.tokens : undefined,
       });
 
       const tokenId = mintResponse.createdTokenId;
@@ -1626,7 +1637,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 )}
                 {replayBudget && (
                   <p className="text-[11px] text-zinc-500">
-                    {replayBudget.remaining <= 0
+                    {mintStorage ? t('goLive.replayWhole') : replayBudget.remaining <= 0
                       ? t('goLive.replayTwoHours')
                       : t('goLive.replayTwoHoursMore', { size: formatGb(replayBudget.remaining) })}
                   </p>
@@ -1790,6 +1801,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   shouldMint={effectiveShouldMint}
                   setShouldMint={setShouldMint}
                   mintFeeLabel={mintFeeLabel}
+                  mintPaysStorage={!!mintStorage}
                   mintRequired={mintRequired}
                 />
               </Suspense>
