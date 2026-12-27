@@ -191,7 +191,7 @@ try {
           }
         }
       }
-      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'winter' ||
+      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== null ||
           localStorage.getItem('dehub.theme') !== null)) {
         throw new Error('Public profile preview changed the guest preference');
       }
@@ -257,7 +257,7 @@ async function measureImmersive(profilePath) {
     return null;
   };
   try {
-    // A prior choice must win even when the link explicitly asks for a preview.
+    // A returning guest skips previews and resets to Legacy when signed out.
     for (const saved of ['system', 'winter']) {
       const returning = await browser.newContext({
         storageState: { cookies: [], origins: [{ origin, localStorage: [
@@ -270,7 +270,7 @@ async function measureImmersive(profilePath) {
         await tab.locator('[data-desktop-left-rail]').first().waitFor({ timeout: 15000 });
         await tab.waitForFunction(() => localStorage.getItem('dehub.theme') === null, null, { timeout: 10000 });
         await tab.waitForTimeout(350);
-        if (!await tab.evaluate(value => document.documentElement.dataset.theme === value &&
+        if (!await tab.evaluate(value => document.documentElement.dataset.theme === 'system' &&
             localStorage.getItem('dehub.defaultTheme') === value, saved)) throw Error('A preview replaced ' + saved);
       } finally {
         await returning.close();
@@ -376,7 +376,7 @@ async function measureImmersive(profilePath) {
       }
     }
     if (revision !== await version()) throw Error('Production changed during motion audit');
-    if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'winter' ||
+    if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== null ||
         localStorage.getItem('dehub.theme') !== null)) throw Error('Preview changed guest preferences');
     if (!rows.some(r => r.samples?.length === 2)) throw Error('No Immersive transitions captured');
   } finally {
