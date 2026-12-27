@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { smallArt } from '../arcade-view';
 import { facade, glow, ground, sign, spill, title, type Tint } from './paint';
 import { ARCH, portals, type Portal } from './portal';
+import { signs } from './signs';
 
 /** One building on the street. */
 export interface StreetPlace {
@@ -118,15 +119,17 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   let dirty = true, closed = false;
   const gates = portals(keep);
   scene.add(gates.rush);
+  const lamps = signs(keep, gates.time);
   const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.6 : 8.2;
 
   const raise = (place: StreetPlace, index: number): Building => {
-    const sill = 3.24, height = sill + wide + 0.2;
+    // As much wall over the screen as beside it.
+    const sill = 3.24, height = sill + wide + (WALL - SCREEN) / 2;
     const group = new THREE.Group(), hole = { x: SCREEN / 2 - 1.22, ...DOOR };
-    let tint: Tint = [150, 160, 185];
+    let tint: Tint = [150, 160, 185], lamp: Tint | null = null, plain = false;
 
     const wall = document.createElement('canvas');
-    const brick = () => facade(wall, { width: WALL, height, sill, screen: [SCREEN, wide], hole, tint, seed: 77 + index * 991, sharp: narrow ? 44 : 64 });
+    const brick = () => facade(wall, { width: WALL, height, sill, screen: [SCREEN, wide], hole, tint, lamp, seed: 77 + index * 991, sharp: narrow ? 44 : 64 });
     brick();
     const front = flat(wall, { alphaTest: 0.5 });
     const face = board(WALL, height, front, 0, height / 2, 0);
@@ -141,10 +144,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const screen = board(SCREEN, wide, shown, 0, sill + wide / 2, 0.1);
 
     const name = document.createElement('canvas'), person = document.createElement('canvas');
-    title(name, place.title, tint);
+    name.width = 1024; name.height = 128;
     const lit = flat(name, { transparent: true, depthWrite: false });
-    // The name stands on the roof, against the night.
-    const letters = board(9.6, 1.2, lit, 0, height + 0.5, 0.1);
+    // The sign stands on the roof, against the night. Its board also takes the clicks.
+    const letters = board(9.6, 1.2, lit, 0, height + 0.7, 0.1), roof = lamps.raise();
+    roof.group.position.set(0, height + 0.3, -0.2);
     sign(person, place, null, null);
     const plate = flat(person);
     const maker = board(SCREEN - 2.6, 2.6, plate, -1.36, 1.42, 0.04);
@@ -161,7 +165,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const mark = (mesh: THREE.Object3D, part: string) => { mesh.userData = { index, part }; };
     mark(face, 'wall'); mark(screen, 'wall'); mark(letters, 'wall'); mark(maker, 'maker'); mark(way, 'door');
     step.userData.floor = pool.userData.floor = way.userData.floor = true;
-    group.add(face, block, board(SCREEN + 0.28, wide + 0.28, frame, 0, sill + wide / 2, 0.09), screen, letters, maker, portal.group, step, pool, way);
+    group.add(face, block, board(SCREEN + 0.28, wide + 0.28, frame, 0, sill + wide / 2, 0.09), screen, letters, roof.group, maker, portal.group, step, pool, way);
 
     const colour = () => {
       const [r, g, b] = tint, base = new THREE.Color(`rgb(${r},${g},${b})`);
@@ -182,14 +186,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     street.add(group);
     group.updateMatrixWorld();
 
-    const size = group.scale.x, off = (narrow ? 17.5 : 11.6) * size;
+    const size = group.scale.x, off = (narrow ? 17.5 : 13.4) * size;
     return {
       group, light: carpet, portal, poster, map: shown.map!, hole: hole.x,
       stand: group.localToWorld(new THREE.Vector3(0, 0, off / size)).setY(narrow ? 2.7 : 2.7 * Math.sqrt(size)),
-      look: group.localToWorld(new THREE.Vector3(0, narrow ? 4.4 : 4.85, 0)),
+      look: group.localToWorld(new THREE.Vector3(0, narrow ? 5 : 5.7, 0)),
       door: group.localToWorld(new THREE.Vector3(hole.x, 1.5, 0)),
       paint: (next) => {
-        title(name, next.title, tint);
+        if (plain) title(name, next.title, tint);
         lit.map!.needsUpdate = true;
         void Promise.all([picture(next.maker.avatar), picture(next.maker.badge)]).then(([avatar, badge]) => {
           if (closed) return;
@@ -200,8 +204,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       },
       art: async () => {
         // A phone paints them half as large.
-        const image = (narrow && await picture(smallArt(place.art))) || await picture(place.art);
-        if (closed || !image) return;
+        const [image, colours] = await Promise.all([picture(narrow ? smallArt(place.art) : place.art).then((one) => one ?? picture(place.art)), roof.light(place.id)]);
+        if (closed) return;
+        lamp = colours; plain = !colours;
+        if (plain) { title(name, place.title, tint); lit.map!.needsUpdate = true; }
+        if (!image) { brick(); front.map!.needsUpdate = dirty = true; return; }
         const pen = poster.getContext('2d')!, [fx, fy] = place.focus ?? [0.5, 0.5];
         const grow = Math.max(poster.width / image.width, poster.height / image.height), w = poster.width / grow, h = poster.height / grow;
         pen.drawImage(image, (image.width - w) * fx, (image.height - h) * fy, w, h, 0, 0, poster.width, poster.height);
@@ -213,7 +220,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         const seen = drop.getImageData(0, 0, 1, 1).data, most = Math.max(seen[0], seen[1], seen[2], 1);
         const least = Math.min(seen[0], seen[1], seen[2]) * 0.55;
         tint = [0, 1, 2].map((i) => Math.round(30 + (seen[i] - least) / (most - least) * 215)) as unknown as Tint;
-        brick(); colour(); title(name, place.title, tint);
+        brick(); colour();
+        if (plain) title(name, place.title, tint);
         for (const one of [shown, front, lit]) one.map!.needsUpdate = true;
         dirty = true;
       },
@@ -250,7 +258,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   bulbs.renderOrder = 3;
   scene.add(bulbs);
 
-  const mouth = { stand: new THREE.Vector3(0, 2.6, narrow ? 13 : 16.5), look: new THREE.Vector3(0, narrow ? 3 : 5.6, -20) };
+  const mouth = { stand: new THREE.Vector3(0, 2.6, narrow ? 13 : 20), look: new THREE.Vector3(0, narrow ? 3 : 6.4, -20) };
   const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
 
   const last = buildings.length - 1;
