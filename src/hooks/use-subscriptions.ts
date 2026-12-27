@@ -356,14 +356,21 @@ export function useBuyPlan() {
       if (!planId) throw new Error(_translateCopy("copy.6eb84baaeabc", { defaultValue: "Plan is missing an id" }));
 
       setStage('preparing');
-      const intent = await buyPlan(String(planId), chainId);
+      const intent = await buyPlan(String(planId), chainId, withTokens);
       if (!intent?.id) {
         throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription. Try again" }));
       }
 
       if (withTokens) {
+        const currency = (primaryPlanChain(plan)?.currency || plan.currency || 'DHB').toUpperCase();
+        if (intent.settlementMode !== 'app_tokens' || intent.chainId !== chainId ||
+            intent.price !== Number(planPrice(plan)) || intent.currency?.toUpperCase() !== currency ||
+            intent.duration !== normaliseDuration(plan.duration) || String(intent.planId) !== String(planId)) {
+          throw new Error(i18n.t('subscriptions.priceChanged'));
+        }
         setStage('recording');
-        await payPlanWithTokens(String(intent.id));
+        const result = await payPlanWithTokens(String(intent.id));
+        if (!result?.active) throw new Error(i18n.t('subscriptions.priceChanged'));
         setStage('done');
         return intent;
       }

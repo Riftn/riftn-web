@@ -84,7 +84,7 @@ export interface SubscriptionIntent {
   price: number;
   currency: string;
   decimals?: number;
-  settlementMode?: 'onchain_usdt' | 'dhb_custody';
+  settlementMode?: 'onchain_usdt' | 'dhb_custody' | 'app_tokens';
   dhbToken?: string;
   treasuryAddress?: string;
   dhbAmount?: number;
@@ -314,10 +314,11 @@ export async function updatePlan(
 export async function buyPlan(
   planId: string,
   chainId?: number,
+  withTokens = false,
 ): Promise<SubscriptionIntent | undefined> {
   const response = await apiCall<Envelope<SubscriptionIntent>>('/api/plan/buy', {
     method: 'POST',
-    body: { planId, ...(chainId ? { chainId } : {}) },
+    body: { planId, ...(chainId ? { chainId } : {}), ...(withTokens ? { paymentMethod: 'app_tokens' } : {}) },
     requiresAuth: true,
   });
   return unwrap<SubscriptionIntent>(response, 'data', 'subscription');

@@ -121,9 +121,12 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
   const total = isUsdPriced ? numericPrice : numericPrice * DHB_PRELISTING_USD;
   const totalDhbEstimate = dhbEstimate;
   const tokenPay = useTokenCheckout(dhbEstimate, confirmOpen);
+  const [confirmedMethod, setConfirmedMethod] = useState<boolean | null>(null);
+  const checkoutBlocked = tokenPay.unavailable || confirmedMethod !== tokenPay.on;
   const dollars = total.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
 
   const handleSubscribe = async () => {
+    if (checkoutBlocked) return;
     await buyPlanMutation.mutateAsync({
       plan,
       chainId,
@@ -317,13 +320,14 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
         <AlertDialog
           open={confirmOpen}
           onOpenChange={(open) => {
+            setConfirmedMethod(open ? tokenPay.on : null);
             setConfirmOpen(open);
             onConfirmOpenChange?.(open);
           }}
         >
           <AlertDialogTrigger asChild>
             <Button
-              disabled={busy || !published || !isBuyable}
+              disabled={busy || !published || !isBuyable || tokenPay.unavailable}
               className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold disabled:opacity-40"
             >
               {busy ? (
@@ -414,7 +418,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={tokenPay.short ? buyTokens : handleSubscribe}
-                disabled={busy}
+                disabled={busy || checkoutBlocked}
                 className="bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold"
               >
                 {busy ? (

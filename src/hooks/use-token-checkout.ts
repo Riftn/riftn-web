@@ -6,9 +6,11 @@ import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
  * so nobody is told to buy tokens on a slow connection; the server decides.
  */
 export function useTokenCheckout(amount: number, open: boolean, kind: 'subscriptions' | 'markets' = 'subscriptions') {
-  const { data: config } = useAppTokensConfig();
+  const { data: config, isError, isPlaceholderData } = useAppTokensConfig();
+  const unavailable = isError || isPlaceholderData || typeof config?.enabled !== 'boolean' ||
+    (config.enabled && typeof config[kind] !== 'boolean');
   const on = config?.enabled === true && config[kind] === true;
   const { data: account } = useAppTokens(on && open);
   const balance = account ? Number(account.balance) : null;
-  return { on, balance, short: on && balance !== null && balance < amount };
+  return { on, unavailable, balance, short: on && balance !== null && balance < amount };
 }
