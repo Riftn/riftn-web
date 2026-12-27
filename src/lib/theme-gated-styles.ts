@@ -123,8 +123,15 @@ function gatesOf(sheet: CSSStyleSheet): Gate[] {
 export async function prepareThemeGatedStyles(apply = false): Promise<void> {
   const sheets = Array.from(document.styleSheets);
   let start = performance.now();
+  let scanned = false;
   for (const sheet of sheets) {
-    if (isReady(sheet)) continue;
+    if (isReady(sheet) || gatesBySheet.has(sheet)) continue;
+    // A route may add many sheets smaller than the per-sheet batch.
+    if (scanned && performance.now() - start >= 4) {
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      start = performance.now();
+    }
+    scanned = true;
     const iterator = scan(sheet);
     while (!iterator.next().done) {
       if (performance.now() - start < 4) continue;
