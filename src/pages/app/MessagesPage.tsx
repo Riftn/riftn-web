@@ -2178,6 +2178,9 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
                 <span><MessagesIcon className="h-7 w-7" /></span>
                 <p>{_copy('fullscreenChat.pickTitle', { defaultValue: 'Pick a chat' })}</p>
                 <p>{_copy('fullscreenChat.pickBody', { defaultValue: 'Choose a conversation on the left, or start a new one.' })}</p>
+                <button type="button" onClick={openNewMessage}>
+                  {_copy('copy.4787aa7e2d5c', { defaultValue: 'Start new conversation' })}
+                </button>
               </div>
             </div>
           )}

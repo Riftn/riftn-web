@@ -6,6 +6,21 @@ import { immersiveDestination, immersivePath } from '@/lib/immersive-destination
 const source = (name: string) => readFileSync(resolve(__dirname, '..', name), 'utf8');
 
 describe('Immersive desktop paths', () => {
+  it('groups the guide without drawing separators at arbitrary pinned destinations', () => {
+    const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
+    expect(guide).toContain("['/app', '/shorts', livePath, '/arcade', radioPath]");
+    expect(guide).toContain("item.path === '/arcade' ? 'Riftn Games'");
+    expect(guide).toContain('data-im-guide-heading');
+    expect(guide).toContain('!collapsed && <Suspense');
+    expect(source('styles/immersive-responsive.css')).not.toContain('0 -7px 0 -6px');
+  });
+
+  it('shares the new conversation action across the desktop inbox surfaces', () => {
+    const messages = source('pages/app/MessagesPage.tsx');
+    expect(messages).toMatch(/data-im-chat-empty>[\s\S]*?<button type="button" onClick=\{openNewMessage\}/);
+    expect(source('styles/immersive-shell.css')).toContain('[data-im-inbox] > :is([data-fsc-list], [data-fsc-chat])');
+  });
+
   it.each(['/', '/app', '/app/', '/auth/confirm', '/overlay/key', '/app/state-gallery', '/r/code/video/42'])(
     'keeps the existing surface at %s', path => expect(immersiveDestination(path)).toBeNull(),
   );

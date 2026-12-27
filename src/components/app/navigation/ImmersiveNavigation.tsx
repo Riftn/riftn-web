@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Pencil, Radio as RadioIcon } from 'lucide-react';
+import Live from '@/components/ui/cut-icons/live';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Chevron from '@/components/ui/cut-icons/next';
@@ -21,8 +24,20 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
-const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
-  '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
+const LiveCreators = lazy(() => import('./ImmersiveLiveCreators'));
+const initialPaths = ['/app', '/app/friends', '/app/messages', '/app/bookmarks', '/app/communities'];
+const livePath = '/app?feed=live';
+const radioPath = '/app/music?tab=radio';
+const primary = ['/app', '/shorts', livePath, '/arcade', radioPath];
+const shortcuts: NavItem[] = [
+  { icon: Live, label: 'Live', path: livePath },
+  { icon: RadioIcon, label: 'Radio', path: radioPath },
+];
+
+function liveSelected() {
+  try { return JSON.parse(sessionStorage.getItem('home-feed-state') || '{}')?.tab === 'live'; }
+  catch { return false; }
+}
 
 const directory = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS.filter(item =>
   item.path !== '/live-studio' && !NAV_ITEMS.some(nav => nav.path === item.path))];
@@ -37,7 +52,9 @@ interface Props {
 function readPins(key: string): string[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) || 'null');
-    if (Array.isArray(saved) && saved.every(p => typeof p === 'string')) return saved;
+    if (Array.isArray(saved) && saved.every(p => typeof p === 'string')) {
+      return ['/app', ...saved.filter(p => !primary.includes(p))];
+    }
   } catch { /* Storage is optional. */ }
   return initialPaths;
 }
@@ -62,6 +79,13 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const { user, walletAddress, isAuthenticated, connect, needsSignature } = useAuth();
   const isConnecting = useIsConnecting();
   const kids = useKidsModeLock();
+  const { shortsEnabled } = useShortsEnabled();
+  const [onLive, setOnLive] = useState(liveSelected);
+  useEffect(() => {
+    const sync = () => setOnLive(liveSelected());
+    window.addEventListener('home-tab-changed', sync);
+    return () => window.removeEventListener('home-tab-changed', sync);
+  }, []);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [pins, setPins] = useState(() => readPins(storage));
@@ -78,15 +102,25 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
   const allowed = canManageAgents(walletAddress);
   const items = filterNavItems(directory, '', t, allowed);
-  const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
-    .filter(item => item.path !== '/live-studio') : items;
-  const pinned = pins.map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
-  const active = pinned.find(i => i.path.includes('?') && i.path === path + search)
-    ?? pinned.find(i => immersivePath(i.path) === immersivePath(currentPath))
-    ?? pinned.find(i => parent && parent !== '/app' && immersivePath(i.path) === immersivePath(parent));
+  const available = [...items, ...shortcuts].filter(item => shortsEnabled || item.path !== '/shorts');
+  const term = query.trim().replace(/riftn\s+games/i, 'Arcade');
+  const results = term ? filterNavItems(available, term, t, allowed)
+    .filter(item => item.path !== '/live-studio' && (shortsEnabled || item.path !== '/shorts')) : available;
+  const resolve = (paths: string[]) => paths.map(p => available.find(i => i.path === p)).filter((i): i is NavItem => !!i);
+  const top = kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : resolve(primary);
+  const pinned = kids ? [] : resolve(pins.slice(1));
+  const links = [...top, ...pinned];
+  const selected = pathname === '/shorts' ? '/shorts'
+    : (pathname === '/app' || pathname === '/') && onLive ? livePath
+    : path === '/music' && new URLSearchParams(search).get('tab') === 'radio' ? radioPath : currentPath;
+  const active = links.find(i => i.path === selected)
+    ?? links.find(i => i.path.includes('?') && i.path === path + search)
+    ?? links.find(i => immersivePath(i.path) === immersivePath(currentPath))
+    ?? links.find(i => parent && parent !== '/app' && immersivePath(i.path) === immersivePath(parent));
   const displayName = user?.displayName || user?.username || t('nav.profile');
   const avatar = user?.avatarImageUrl && user.address ? buildAvatarUrl(user.address, user.avatarImageUrl) : null;
-  const label = (item: NavItem) => t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
+  const label = (item: NavItem) => item.path === '/arcade' ? 'Riftn Games'
+    : t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1312px)');
@@ -134,6 +168,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   function link(item: NavItem, rail = false) {
     const count = item.label === 'Messages' ? messages : item.label === 'Notifications' ? unread : 0;
     return <Link key={item.path} to={item.path} aria-label={label(item)}
+      state={!kids && item.path === '/app' ? { guideHome: true } : undefined}
       aria-current={rail && active === item ? 'page' : undefined}
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -141,7 +176,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
         if (item.label === 'Profile' && !isAuthenticated) { event.preventDefault(); void Promise.resolve(connect()).catch(() => undefined); }
       }}>
       <item.icon className="size-[22px] shrink-0" />
-      <span>{label(item)}</span>
+      {(!collapsed || !rail) && <span translate={item.path === '/arcade' ? 'no' : undefined}>{label(item)}</span>}
       {count > 0 && <b>{count > 99 ? '99+' : count}</b>}
     </Link>;
   }
@@ -159,10 +194,20 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       connecting={isConnecting} signedIn={isAuthenticated}
       account={isAuthenticated && !kids ? { name: displayName, avatar, unread, messages } : undefined} />
     <nav ref={menu} data-im-guide data-compact={collapsed || undefined} aria-label={t('sidebar.searchMenu')}>
-      {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
-      {!kids && <button type="button" onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.searchMenu')}>
-        <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
-      </button>}
+      {top.map(item => link(item, true))}
+      {!kids && <>
+        {!collapsed && <div data-im-guide-heading>
+          {t('sidebar.pinned', 'Pinned')}
+          <button type="button" onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.editPins', 'Edit pins')}>
+            <Pencil size={15} />
+          </button>
+        </div>}
+        {pinned.map(item => link(item, true))}
+        {!collapsed && <Suspense fallback={null}><LiveCreators /></Suspense>}
+        <button type="button" data-im-all onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.destinations', 'All destinations')}>
+          <LayoutGrid size={21} />{!collapsed && <span>{t('sidebar.destinations', 'All destinations')}</span>}
+        </button>
+      </>}
     </nav>
     {!kids && <dialog data-im-directory ref={dialog} aria-label={t('sidebar.searchMenu')} onClose={() => setQuery('')}
       onKeyDownCapture={event => {
@@ -182,7 +227,8 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
         event.preventDefault();
         if (!query.trim()) return;
         dialog.current?.close();
-        navigate(results[0]?.path ?? exploreSearchHref(query.trim()));
+        const target = results[0]?.path ?? exploreSearchHref(query.trim());
+        navigate(target, { state: target === '/app' ? { guideHome: true } : undefined });
       }}>
         <input autoFocus type="text" inputMode="search" autoComplete="off" name="destination" aria-label={t('sidebar.searchMenu')} placeholder={t('sidebar.searchMenu')}
           value={query} onChange={event => setQuery(event.target.value)} />
@@ -195,7 +241,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
             {link(item)}
             {index > 0 && <button type="button" aria-label={label(item) + ' ↑'} disabled={index === 1} onClick={() => move(index, -1)}><Chevron className="-rotate-90" size={16} /></button>}
             {index > 0 && <button type="button" aria-label={label(item) + ' ↓'} disabled={index === pins.length - 1} onClick={() => move(index, 1)}><Chevron className="rotate-90" size={16} /></button>}
-            {item.path !== '/app' && items.some(i => i.path === item.path) && <button type="button" aria-pressed={index >= 0}
+            {!primary.includes(item.path) && items.some(i => i.path === item.path) && <button type="button" aria-pressed={index >= 0}
               aria-label={label(item) + ' · ' + t('sidebar.searchMenu')}
               onClick={() => save(index >= 0 ? pins.filter(p => p !== item.path) : [...pins, item.path])}>
               {index >= 0 ? <Check size={17} /> : <Add size={17} />}

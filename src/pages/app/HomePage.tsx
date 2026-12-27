@@ -224,6 +224,7 @@ export default function HomePage() {
   // the home feed); otherwise restore the last tab from sessionStorage for back
   // navigation.
   const getInitialTab = () => {
+    if (immersive && searchParams.get('feed') === 'live') return 'live';
     if (typeof window !== 'undefined') {
       const fromUrl = tabFromPathname(window.location.pathname);
       if (fromUrl) return theme === 'immersive' && fromUrl === 'shorts' ? 'home' : fromUrl;
@@ -348,6 +349,18 @@ export default function HomePage() {
     if (tab && tab !== activeTab) setActiveTab(tab);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
+
+  // Home and Live share /app. Consume the guide selection once, including on a cached feed.
+  useEffect(() => {
+    if (!immersive || !pageActive || location.pathname !== '/app') return;
+    const live = searchParams.get('feed') === 'live';
+    if (!live && !location.state?.guideHome) return;
+    setActiveTab(live ? 'live' : 'home');
+    scrollDocumentTo(0);
+    const remaining = new URLSearchParams(searchParams);
+    if (live) remaining.delete('feed');
+    navigate({ pathname: '/app', search: remaining.toString() }, { replace: true });
+  }, [immersive, pageActive, location.pathname, location.state, searchParams, setActiveTab, navigate]);
 
   // Tab → URL: reflect the active tab in the address bar so the clean URLs are
   // shareable and bookmarkable. Skipped on the first render so a restored
