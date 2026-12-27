@@ -207,7 +207,7 @@ export default function ReferralLanding() {
           instantly; the inviter's name and share image fade in as their
           fetches resolve. This is a new user's first touch of Riftn. */}
       <main data-glass-page className="min-h-screen bg-black text-white flex items-center justify-center px-4 py-8">
-        <div className="max-w-2xl w-full text-center space-y-5 animate-in fade-in duration-500">
+        <div className="max-w-2xl w-full text-center space-y-5">
           {valid ? (
             <>
               {imgRetry <= 3 && <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] aspect-[5/2] relative">

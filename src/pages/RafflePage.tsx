@@ -15,7 +15,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * that actually knows.
  */
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowRight, Boxes, Dice5, ScrollText, Ticket, Timer } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
@@ -125,7 +124,6 @@ const faqItems = [
 export default function RafflePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
 
   return (
     <>
@@ -191,10 +189,7 @@ export default function RafflePage() {
           <section className="relative isolate overflow-hidden border-b border-white/10">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(255,255,255,0.09),transparent_38%)]" />
             <div className="relative mx-auto grid min-h-[calc(100dvh-72px)] max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-16">
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0, x: -28 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              <div
                 data-scene-pane="roomy"
                 className="relative z-10 max-w-2xl"
               >
@@ -217,12 +212,9 @@ export default function RafflePage() {
                 <p className="mt-6 max-w-xl text-sm leading-6 text-zinc-500">
                   {t('raffle.noPurchase')}
                 </p>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              <div
                 className="relative"
               >
                 <div data-scene-pane="roomy">
@@ -243,7 +235,7 @@ export default function RafflePage() {
                     ))}
                   </dl>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 

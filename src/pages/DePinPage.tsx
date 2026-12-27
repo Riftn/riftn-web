@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowRight, Boxes, CircleDollarSign, Cpu, Gauge, HardDrive, Network, Server, WifiOff } from "lucide-react";
@@ -302,7 +301,6 @@ const ROADMAP_KEYS = ['delivery', 'adaptiveVideo', 'desktopNodes', 'baseSettleme
 
 export default function DePinPage() {
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
 
   return (
     <>
@@ -375,11 +373,8 @@ export default function DePinPage() {
           <section className="relative isolate overflow-hidden border-b border-white/10">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_35%)]" />
             <div className="relative mx-auto grid min-h-[calc(100dvh-72px)] max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-16">
-              <motion.div
+              <div
                 data-scene-pane="roomy"
-                initial={reduceMotion ? false : { opacity: 0, x: -28 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 max-w-2xl"
               >
                 <h1 className="max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">
@@ -404,13 +399,10 @@ export default function DePinPage() {
                     <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                   </Link>
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.figure
+              <figure
                 data-keep-dark
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                 className="relative min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:min-h-[480px] lg:min-h-[620px]"
               >
                 <img
@@ -425,7 +417,7 @@ export default function DePinPage() {
                 <figcaption data-on-media className="absolute bottom-0 left-0 max-w-sm p-5 text-sm leading-6 text-zinc-300 sm:p-7">
                   {t('depin.heroCaption')}
                 </figcaption>
-              </motion.figure>
+              </figure>
             </div>
           </section>
 
