@@ -9,10 +9,10 @@ const games = [
   ['tide-crown', 'Tide Crown', 'tide-crown-2.jpg', 'Arnoud', [0.3, 0.5]],
   ['street-slayer', 'Street Slayer', 'street-slayer.webp', 'Riftn', [0.6, 0.6]],
   ['faultline', 'Faultline', 'faultline.webp', 'Jesse Cochran'],
-  ['claude-of-duty', 'Claude of Duty', 'claude-of-duty-2.webp', 'Riftn'],
-  ['home-for-christmas', 'Home for Christmas', 'home-for-christmas.webp', 'Riftn'],
-  ['kings-gambit', 'King’s Gambit', 'kings-gambit.webp', 'Riftn'],
-  ['square', 'Town Hall Square', 'town-hall-square-snow.webp', 'Riftn'],
+  ['claude-of-duty', 'Riftoff', 'claude-of-duty-2.webp', 'Riftn', [.7,.5]],
+  ['home-for-christmas', 'Home for Christmas', 'home-for-christmas.webp', 'Riftn', [.55,.6]],
+  ['kings-gambit', 'Crownfall', 'kings-gambit.webp', 'Alex Nguyen', [.5,.4]],
+  ['square', 'Town Hall Square', 'town-hall-square-snow.webp', 'Riftn', [.3,.4]],
 ];
 async function bundle() {
   const signs = {};
@@ -20,7 +20,10 @@ async function bundle() {
     const mime = filename.endsWith('.jpg') ? 'jpeg' : 'webp';
     const art = 'data:image/' + mime + ';base64,' + fs.readFileSync('public/arcade/' + filename).toString('base64');
     signs['/arcade/signs/' + id + '.svg'] = fs.readFileSync('public/arcade/signs/' + id + '.svg', 'utf8');
-    return { id, title, art, focus, end: id === 'square', by: 'Created by', maker: { name }, price: 'Price: Free' };
+    const handle = ({'tide-crown':'arnoud',faultline:'c0chraniz3r','kings-gambit':'alexngdev99'})[id] || 'riftn';
+    const avatar = handle === 'riftn' ? 'data:image/png;base64,' + fs.readFileSync('public/icon-192.png').toString('base64')
+      : handle === 'alexngdev99' ? 'data:image/webp;base64,' + fs.readFileSync('public/arcade/makers/alexngdev99.webp').toString('base64') : undefined;
+    return { id, title, art, focus, end: id === 'square', by: 'Created by', maker: { name, handle, avatar }, price: 'Price: Free' };
   });
   const result = await build({
     entryPoints: ['tools/arcade-preview/street.js'], bundle: true, minify: true,

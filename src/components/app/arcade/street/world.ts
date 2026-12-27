@@ -124,6 +124,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   scene.add(gates.rush);
   const lamps = signs(keep, gates.time);
   const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.9 : 8.85;
+  camera.far = Math.max(200, rows * GAP + 82);
+  camera.updateProjectionMatrix();
   const cabinetSill = 4.66;
   const addCabinet = cabinets(keep, WALL, cabinetSill, wide);
   const entryX = SCREEN / 2 - 1.22;
@@ -148,6 +150,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const letters = board(9.6, 1.2, lit, 0, 5.96, 1.27), roof = lamps.raise();
     sign(person, place, null, null);
     const plate = flat(person);
+    let makerRevision = 0;
     const maker = board(SCREEN - 2.6, 2.6, plate, -1.48, 1.76, 0.04);
 
     const light = flat(glow(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -218,8 +221,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         if (place.end) title(name, next.title.toUpperCase(), [255, 171, 45], true);
         else if (plain) title(name, next.title, tint);
         lit.map!.needsUpdate = true;
+        const revision = ++makerRevision;
         void Promise.all([picture(next.maker.avatar), picture(next.maker.badge)]).then(([avatar, badge]) => {
-          if (closed) return;
+          if (closed || revision !== makerRevision) return;
           sign(person, next, avatar, badge);
           plate.map!.needsUpdate = dirty = true;
         });
