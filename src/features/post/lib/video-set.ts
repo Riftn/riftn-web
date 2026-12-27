@@ -48,7 +48,7 @@ export function postVideoSet(post: unknown): number[] | undefined {
 }
 
 /** Duration and a cover frame for a picked clip. Never throws: a clip that cannot be read just has none. */
-export async function readClip(preview: string): Promise<{ duration?: number; thumbnail?: string; thumbnailBlob?: Blob }> {
+export async function readClip(preview: string, firstOnly = false): Promise<{ duration?: number; thumbnail?: string; thumbnailBlob?: Blob }> {
   const video = document.createElement('video');
   video.preload = 'auto';
   video.muted = true;
@@ -61,7 +61,7 @@ export async function readClip(preview: string): Promise<{ duration?: number; th
       video.onerror = () => { clearTimeout(timeout); reject(new Error('unreadable')); };
       video.load();
     });
-    const blob = await coverFromVideo(video);
+    const blob = await coverFromVideo(video, firstOnly);
     if (!blob) return { duration };
     return { duration, thumbnailBlob: blob, thumbnail: URL.createObjectURL(blob) };
   } catch {

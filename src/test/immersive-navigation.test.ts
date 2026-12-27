@@ -3,7 +3,19 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
+import { compactGuide } from '../lib/immersive-guide';
+
 const source = (name: string) => readFileSync(resolve(__dirname, '..', name), 'utf8');
+
+it('keeps the loading width and mounted guide on the same saved or responsive mode', () => {
+  expect(compactGuide(null, false, '/app', '')).toBe(false);
+  expect(compactGuide(null, true, '/settings', '')).toBe(true);
+  expect(compactGuide(null, false, '/messages', '?chat=42')).toBe(true);
+  expect(compactGuide(false, true, '/messages', '?chat=42')).toBe(false);
+  expect(compactGuide(true, false, '/profile', '')).toBe(true);
+  expect(source('components/app/AppLayout.tsx')).toContain('compactGuide(readCompact()');
+  expect(source('components/app/navigation/ImmersiveNavigation.tsx')).toContain('compactGuide(compact, narrow');
+});
 
 describe('Immersive desktop paths', () => {
   it.each(['/', '/app', '/app/', '/auth/confirm', '/overlay/key', '/app/state-gallery', '/r/code/video/42'])(
@@ -57,6 +69,16 @@ describe('Immersive desktop paths', () => {
     const guide = source('components/app/navigation/ImmersiveNavigation.tsx');
     expect(guide).toContain('filterNavItems(directory');
     expect(guide).toContain('SEARCH_ONLY_ITEMS.filter');
+  });
+
+  it('moves the shared guide and the fixed composer together without flipping row direction', () => {
+    const shell = source('styles/immersive-shell.css');
+    const composer = source('features/post/page/create-page.css');
+    expect(shell).toContain('[data-im-guide] { transition: width var(--im-guide-motion)');
+    expect(shell).toContain('min-height var(--im-guide-motion)');
+    expect(shell).not.toMatch(/\[data-im-guide\]\[data-compact\][^{]*\{[^}]*flex-direction:/);
+    expect(composer).toContain('transition: left var(--im-guide-motion)');
+    for (const css of [shell, composer]) expect(css).toContain('(prefers-reduced-motion: no-preference)');
   });
 
   it('keeps desktop controls separate from the synced rail and the Home inbox', () => {

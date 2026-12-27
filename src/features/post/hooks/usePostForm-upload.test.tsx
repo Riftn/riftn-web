@@ -66,6 +66,13 @@ it('uses the current account allowance when a video is picked after the composer
     rerender();
     await select(1.5 * gb);
     expect(result.current.state.media[0]?.file.size).toBe(1.5 * gb);
+    act(() => result.current.actions.removeMedia(0));
+    const files = ['a', 'b', 'c', 'd'].map(name => new File([], name + '.mp4', { type: 'video/mp4' }));
+    const target = { files, value: 'a.mp4' };
+    await act(() => result.current.actions.handleVideoSelect({ target } as unknown as ChangeEvent<HTMLInputElement>));
+    expect(target.value).toBe('');
+    expect(result.current.state.media[0]?.file).toBe(files[0]);
+    expect(result.current.state.extraVideos.map(clip => clip.file.name)).toEqual(['b.mp4', 'c.mp4', 'd.mp4']);
   } finally {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
