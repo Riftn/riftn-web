@@ -12,49 +12,6 @@ const pen = (canvas: HTMLCanvasElement, width: number, height: number): Pen => {
 };
 const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-interface Wall {
-  width: number; height: number; sill: number; screen: readonly [number, number];
-  hole: { x: number; width: number; height: number };
-  tint: Tint; seed: number; sharp: number;
-  /** The colour of the sign on the roof, whose light runs down the bricks. */
-  lamp?: Tint | null;
-}
-
-/** A brick front with the screen's light on it, and an open doorway cut out of it. */
-export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen: [wide, tall], hole, tint, seed, sharp: p, lamp }: Wall) {
-  const x = pen(canvas, width * p, height * p), next = roll(seed), up = (metres: number) => canvas.height - metres * p, middle = canvas.width / 2;
-  x.fillStyle = ['#15161d', '#1a1518', '#12181b', '#181620', '#17181a'][seed % 5];
-  x.fillRect(0, 0, canvas.width, canvas.height);
-  const high = 0.13 * p, long = 0.42 * p;
-  for (let y = 0, row = 0; y < canvas.height; y += high, row++) for (let at = -(row % 2) * long / 2; at < canvas.width; at += long) {
-    x.fillStyle = `rgba(255,240,225,${0.012 + next() * 0.035})`;
-    x.fillRect(at + 1, y + 1, long - 2, high - 2);
-  }
-  const centre = up(sill + tall / 2), light = x.createRadialGradient(middle, centre, tall * p * 0.3, middle, centre, wide * p * 0.78);
-  light.addColorStop(0, see(tint, 0.6)); light.addColorStop(0.6, see(tint, 0.2)); light.addColorStop(1, see(tint, 0));
-  x.globalCompositeOperation = 'screen';
-  x.fillStyle = light;
-  x.fillRect(0, 0, canvas.width, canvas.height);
-  if (lamp) {
-    const wash = x.createLinearGradient(0, 0, 0, 1.5 * p);
-    wash.addColorStop(0, see(lamp, 0.5)); wash.addColorStop(0.5, see(lamp, 0.16)); wash.addColorStop(1, see(lamp, 0));
-    x.fillStyle = wash;
-    x.fillRect(0, 0, canvas.width, 1.5 * p);
-  }
-  x.globalCompositeOperation = 'source-over';
-  // Shop front.
-  x.fillStyle = '#0a0a0e';
-  x.fillRect(middle - (wide / 2 + 0.14) * p, up(sill - 0.2), (wide + 0.28) * p, (sill - 0.2) * p);
-  // An arch, a little wider than the opening: the portal's stones cover the cut.
-  const half = (hole.width / 2 + 0.12) * p, at = middle + hole.x * p, spring = up(hole.height - hole.width / 2);
-  x.globalCompositeOperation = 'destination-out';
-  x.beginPath();
-  x.moveTo(at - half, canvas.height); x.lineTo(at - half, spring);
-  x.arc(at, spring, half, Math.PI, 0);
-  x.lineTo(at + half, canvas.height);
-  x.fill();
-  x.globalCompositeOperation = 'source-over';
-}
 
 const FACE = 'Manrope, sans-serif';
 
@@ -156,8 +113,18 @@ export function spill() {
 /** Wet paving: dark, with puddles that let the reflection through. */
 export function ground() {
   const canvas = document.createElement('canvas'), x = pen(canvas, 1024, 1024), next = roll(5);
-  x.fillStyle = 'rgba(9,10,15,.8)';
+  x.fillStyle = 'rgba(9,10,15,.69)';
   x.fillRect(0, 0, 1024, 1024);
+  for (let row = 0; row < 20; row++) for (let col = -1; col < 16; col++) {
+    const left = col * 64 + (row % 2) * 32, y = row * 51.2;
+    x.fillStyle = 'rgba(2,3,7,.82)';
+    x.fillRect(left, y, 64, 1.8);
+    x.fillRect(left, y, 1.3, 51.2);
+    x.fillStyle = 'rgba(235,202,162,.12)';
+    x.fillRect(left + 2, y + 2, 60, .85);
+    x.fillStyle = `rgba(12,14,24,${next() * .28})`;
+    x.fillRect(left + 2, y + 3, 62, 48);
+  }
   x.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < 26; i++) {
     // Whole puddles only, or the paving shows its seams.

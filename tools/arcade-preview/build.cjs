@@ -61,7 +61,8 @@ async function inspect() {
         else await page.locator('#action').tap();
         await page.waitForSelector('dialog[open]', {timeout: 45000});
         await page.locator('#back').click();
-        await page.keyboard.press('End');
+        await page.waitForSelector('#world:not([data-going]) canvas');
+        await page.locator('#search').selectOption('6');
         await page.waitForSelector('body[data-at="6"] #world canvas', {timeout: 45000});
         await page.waitForFunction(() => document.getElementById('next').disabled);
         await capture('square');

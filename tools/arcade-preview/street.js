@@ -31,8 +31,12 @@ function show(i, title) {
   dialog.querySelector('h2').textContent = title;
   dialog.showModal();
 }
-dialog.onclose = () => street.outside();
-byId('back').onclick = () => dialog.close();
+function returnToStreet() {
+  street.outside();
+  dialog.close();
+}
+dialog.oncancel = e => { e.preventDefault(); returnToStreet(); };
+byId('back').onclick = returnToStreet;
 byId('home').onclick = () => street.walkTo(-1);
 byId('prev').onclick = () => street.step(-1);
 byId('next').onclick = () => street.step(1);

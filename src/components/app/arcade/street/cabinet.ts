@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { controls } from './controls';
 
 type Keep = <T extends { dispose: () => void }>(resource: T) => T;
 
@@ -10,9 +11,9 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   // Local profile coordinates are (depth, height).
   profile.moveTo(-5.4, 0);
   profile.lineTo(.18, 0);
-  profile.lineTo(.18, 2.16);
-  profile.bezierCurveTo(.18, 2.57, 1.54, 2.76, 1.54, 3.17);
-  profile.quadraticCurveTo(1.54, 3.35, 1.29, 3.4);
+  profile.lineTo(.18, 2.74);
+  profile.bezierCurveTo(.18, 3.12, 1.69, 3.44, 1.69, 3.86);
+  profile.quadraticCurveTo(1.69, 4.04, 1.46, 4.11);
   profile.lineTo(.4, sill + .1);
   profile.quadraticCurveTo(.18, sill + .16, .15, sill + .4);
   profile.lineTo(-.39, top - .38);
@@ -65,26 +66,14 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   box(width - .5, .25, 4.3, 0, crown - .18, -1.82, dark);
   box(width - .5, 2.17, 1.65, 0, top + 1.32, -.16, dark);
   for (const y of [top + .38, crown - .25]) box(width - .48, .052, .08, 0, y, .69, 0xffffff, 0, true);
-  // Sloped deck with a steel seam and a recessed black lip.
-  box(width - .5, .21, 1.85, 0, 3.37, .52, 0x48516a, .28);
-  box(width - .48, .22, .17, 0, 3.09, 1.36, dark);
-  box(width - .48, .048, .04, 0, 3.18, 1.45, metal);
-  box(width - .52, .03, .04, 0, 2.994, 1.45, 0xffffff, 0, true);
-  box(width - .5, .14, 1.55, 0, 2.99, .61, black);
-  const disc = (x: number, y: number, z: number, r: number, h: number, colour: number) =>
-    add(new THREE.CylinderGeometry(r * .96, r, h, 24).rotateX(.28).translate(x, y, z), colour, false, .24);
-  disc(-3.05, 3.44, .75, .68, .14, black);
-  disc(-3.05, 3.51, .77, .5, .07, metal);
-  add(new THREE.CylinderGeometry(.104, .12, .89, 16).translate(-3.05, 3.91, .78), 0xbec5ce, false, .95);
-  add(new THREE.SphereGeometry(.43, 24, 16).translate(-3.05, 4.38, .78), 0xff153d, false, 1.5);
-  [0xffbb10, 0x119dff, 0xff1846].forEach((colour, i) => {
-    const x = .8 + i * 1.32, z = .98 - i * .12, y = 3.39 + i * .035;
-    disc(x, y, z, .54, .12, black);
-    disc(x, y + .07, z + .02, .47, .085, metal);
-    disc(x, y + .15, z + .04, .42, .16, colour);
-    add(new THREE.SphereGeometry(.4, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2)
-      .scale(1, .17, 1).rotateX(.28).translate(x, y + .21, z + .06), colour, false, .66);
-  });
+  const controlDeck = controls(keep, sill - .38);
+  box(width - .48, .24, .16, 0, 3.777, 1.55, dark);
+  box(width - .48, .038, .05, 0, 3.897, 1.63, metal);
+  box(width - .52, .035, .04, 0, 3.673, 1.63, 0xffffff, 0, true);
+  box(width - .5, .12, 1.85, 0, 3.65, .65, black);
+  for (const x of [-4.94, 4.94]) for (const y of [.23, 3.32]) {
+    add(new THREE.SphereGeometry(.067, 10, 8).scale(1, 1, .48).translate(x, y, .008), metal, false, .6);
+  }
   const geometry = (positions: number[], rgb: number[]) => {
     const shape = keep(new THREE.BufferGeometry());
     shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -104,7 +93,7 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   return (group: THREE.Group, poster: THREE.Texture, id: string) => {
     const accent = keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
     const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xb5b3cc, side: THREE.DoubleSide }));
-    group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent));
+    group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent), controlDeck());
     for (const side of [-1, 1]) {
       const art = new THREE.Mesh(side < 0 ? sideArt : otherSide, print);
       art.position.x = side * (half + .004);
