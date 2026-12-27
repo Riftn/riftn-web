@@ -412,7 +412,7 @@ export function useSubmitGovernanceProposal() {
       queryClient.invalidateQueries({ queryKey: ['governance-proposals-total-count'] });
       queryClient.invalidateQueries({ queryKey: ['app-tokens-me'] });
       toast.dismiss('governance-proposal-fee');
-      toast.success(_copy("copy.d866de7ac5f2", { defaultValue: "Governance proposal submitted!" }));
+      toast.success(_copy("copy.d866de7ac5f2", { defaultValue: "Governance proposal submitted" }));
     },
     onError: (err: any) => {
       toast.dismiss('governance-proposal-fee');

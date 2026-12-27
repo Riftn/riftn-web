@@ -167,7 +167,7 @@ export async function toggleFollowFor(
     }
     if (!opts.silent) {
       if (next) {
-        toast.success(name ? _translateCopy("copy.97e3f1368597", { defaultValue: "Following {{value1}}!", value1: name }) : _translateCopy("copy.01830e9a6f0f", { defaultValue: "Following user!" }));
+        toast.success(name ? _translateCopy("copy.97e3f1368597", { defaultValue: "Following {{value1}}", value1: name }) : _translateCopy("copy.01830e9a6f0f", { defaultValue: "Following" }));
       } else {
         toast.success(name ? _translateCopy("copy.df4ab0546621", { defaultValue: "Unfollowed {{value1}}", value1: name }) : _translateCopy("copy.cad903684311", { defaultValue: "Unfollowed user" }));
       }

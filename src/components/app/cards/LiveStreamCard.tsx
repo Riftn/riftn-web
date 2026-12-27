@@ -2343,7 +2343,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         message: spokenMessage || undefined,
       }, true);
       speakTipMessage(spokenMessage, voice);
-      toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
+      toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent', { amount: paid.toLocaleString() }));
       // The server puts a paid tip in the room itself. This second record is
       // for the window where the stream is on air but the server has not
       // marked it so yet; a receipt already recorded changes nothing.

@@ -196,7 +196,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
       if (error) throw error;
 
       localStorage.setItem(dismissedKey, 'true');
-      toast.success(_copy("copy.f2082eaee365", { defaultValue: "Thanks for your feedback!" }));
+      toast.success(_copy("copy.f2082eaee365", { defaultValue: "Thanks for your feedback" }));
       setShow(false);
     } catch (err) {
       console.error('[Survey] Submit error:', err);

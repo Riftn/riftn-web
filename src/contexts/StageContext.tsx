@@ -1645,7 +1645,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       setMyRole('speaker');
       setIsMuted(true);
       setHasRaisedHand(false);
-      toast.success(_copy("copy.6c2387c827f2", { defaultValue: "You're now a speaker! Unmute to talk." }));
+      toast.success(_copy("copy.6c2387c827f2", { defaultValue: "You're now a speaker. Unmute to talk." }));
     } catch (err) {
       console.error('Error upgrading to speaker:', err);
       rawStream?.getTracks().forEach((track) => track.stop());
@@ -1828,7 +1828,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
 
         await goLiveAsHost(space as AudioSpace, 'ended');
-        toast.success(_copy("copy.f5bcf2334b45", { defaultValue: "Stage created! You're now live." }));
+        toast.success(_copy("copy.f5bcf2334b45", { defaultValue: "Stage created. You're now live." }));
         return space as AudioSpace;
       } catch (err) {
         // One toast, carrying the actual reason. The old pair of handlers
@@ -2134,7 +2134,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         // mediaRecorderRef was null and stopAndUploadRecording returned
         // without uploading anything.
         if (isHost) startRecording(spaceId);
-        toast.success(isHost ? _translateCopy("copy.0b3315d1d765", { defaultValue: "Rejoined as host!" }) : _translateCopy("copy.7c84d6dad54b", { defaultValue: "Joined the stage!" }));
+        toast.success(isHost ? _translateCopy("copy.0b3315d1d765", { defaultValue: "Rejoined as host" }) : _translateCopy("copy.7c84d6dad54b", { defaultValue: "Joined the stage" }));
         return true;
       } catch (err) {
         if (tookNewSeat) {
@@ -2944,7 +2944,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       if (error && error.code !== '23505') throw error;
       handRaisedAtRef.current = Date.now();
       setHasRaisedHand(true);
-      toast.success(_copy("copy.548ec41068da", { defaultValue: "Hand raised! Waiting for host approval." }));
+      toast.success(_copy("copy.548ec41068da", { defaultValue: "Hand raised. Waiting for host approval." }));
     } catch (err) {
       console.error('Error raising hand:', err);
       toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Couldn't raise hand" }));

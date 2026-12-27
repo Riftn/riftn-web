@@ -167,7 +167,7 @@ export function useTipPayment({
       }
 
       if (walletAddress.toLowerCase() === creatorAddress.toLowerCase()) {
-        toast.error(_copy("copy.af1a11355de9", { defaultValue: "You can't tip yourself!" }));
+        toast.error(_copy("copy.af1a11355de9", { defaultValue: "You can't tip yourself" }));
         return;
       }
 
@@ -224,7 +224,7 @@ export function useTipPayment({
             const confirmedTip = await readConfirmedTipDetails(confirmedTxHash, tipChainId, token ?? undefined);
 
             if (token) {
-              toast.success(_copy("copy.a8537f3a1a4a", { defaultValue: "{{value1}} {{value2}} tip sent!", value1: confirmedTip.amount.toLocaleString(), value2: unit }), { id: 'tip-payment' });
+              toast.success(_copy("copy.a8537f3a1a4a", { defaultValue: "{{value1}} {{value2}} tip sent", value1: confirmedTip.amount.toLocaleString(), value2: unit }), { id: 'tip-payment' });
               onConfirmed?.(confirmedTxHash);
               return;
             }
@@ -249,7 +249,7 @@ export function useTipPayment({
             }
 
             // DB saved — reconcile UI
-            toast.success(dhbText(_copy("copy.76a7616a1518", { defaultValue: "{{value1}} token tip sent!", value1: amount.toLocaleString() })), { id: 'tip-payment' });
+            toast.success(dhbText(_copy("copy.76a7616a1518", { defaultValue: "{{value1}} token tip sent", value1: amount.toLocaleString() })), { id: 'tip-payment' });
             onConfirmed?.(confirmedTxHash);
           } catch (err) {
             console.error('[Tip] Background confirmation failed:', err);

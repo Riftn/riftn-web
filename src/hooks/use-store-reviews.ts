@@ -68,7 +68,7 @@ export function useCreateReview() {
     },
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['store-reviews', vars.listing_id] });
-      toast.success(_copy("copy.b0dd0a526e86", { defaultValue: "Review submitted!" }));
+      toast.success(_copy("copy.b0dd0a526e86", { defaultValue: "Review submitted" }));
     },
     onError: (e: any) => toast.error(e.message || _copy("copy.31696badc2ca", { defaultValue: "Couldn't submit review" })),
   });

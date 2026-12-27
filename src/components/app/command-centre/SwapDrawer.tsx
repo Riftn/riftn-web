@@ -108,7 +108,7 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
       const result = await swapETHForDHB(amountWei, maxEthWithSlippage, walletAddress);
       setTxHash(result.hash);
       setStep('success');
-      toast.success(_copy("copy.821e0843b5d2", { defaultValue: "Swap completed!" }));
+      toast.success(_copy("copy.821e0843b5d2", { defaultValue: "Swap completed" }));
     } catch (err: any) {
       const msg = err?.message || _copy("copy.09d8a776b907", { defaultValue: "Swap failed" });
       setErrorMsg(msg.length > 120 ? msg.slice(0, 120) + '…' : msg);

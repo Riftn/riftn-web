@@ -38,7 +38,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
         topic: topic.trim(),
         description: description.trim() || undefined,
       });
-      toast.success(_copy("copy.4d680f14a5a3", { defaultValue: "Chat room created!" }));
+      toast.success(_copy("copy.4d680f14a5a3", { defaultValue: "Chat room created" }));
       onCreated(room);
       setTopic.complete(topic, '');
       setDescription.complete(description, '');

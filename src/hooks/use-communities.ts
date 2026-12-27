@@ -405,7 +405,7 @@ export function useCreateCommunity() {
         ? _copy('communities.newChat.groupCreated', { defaultValue: 'Group created' })
         : created?.kind === 'channel'
           ? _copy('communities.newChat.channelCreated', { defaultValue: 'Channel created' })
-          : _copy("copy.62ce8772eeee", { defaultValue: "Community created!" }));
+          : _copy("copy.62ce8772eeee", { defaultValue: "Community created" }));
     },
     onError: (e: any) => {
       if (e?.message?.includes('duplicate')) {
@@ -521,7 +521,7 @@ export function useJoinCommunity() {
       // Counts were patched optimistically — mark stale without refetching
       qc.invalidateQueries({ queryKey: ['communities', 'discover'], refetchType: 'none' });
       qc.invalidateQueries({ queryKey: ['communities', 'slug'], refetchType: 'none' });
-      toast.success(result?.isPrivate ? _copy("copy.f5b187df66bf", { defaultValue: "Join request sent!" }) : _copy("copy.bfd0987df65b", { defaultValue: "Joined community!" }));
+      toast.success(result?.isPrivate ? _copy("copy.f5b187df66bf", { defaultValue: "Join request sent" }) : _copy("copy.bfd0987df65b", { defaultValue: "Joined community" }));
     },
   });
 }

@@ -152,7 +152,7 @@ export function DmTipDialog({
         await notifyChat({ txHash: receipt, conversationId, senderAddress: walletAddress ?? '' })
           .catch(err => console.warn('[DmTip] tip-notify failed (non-fatal):', err));
         settleChatPayment(ref);
-        toast.success(dhbText(t('tip.dmSent', 'Sent {{amount}} tokens to {{name}}!', { amount: parsedAmount.toLocaleString(), name: recipientName })), { id: 'dm-tip' });
+        toast.success(dhbText(t('tip.dmSent', 'Sent {{amount}} tokens to {{name}}', { amount: parsedAmount.toLocaleString(), name: recipientName })), { id: 'dm-tip' });
         setAmount.complete(amount, '');
         onOpenChange(false);
       } catch (err) {
@@ -185,7 +185,7 @@ export function DmTipDialog({
       });
 
       // Show success immediately on tx submission
-      toast.success(dhbText(t('tip.dmSent', 'Sent {{amount}} tokens to {{name}}!', { amount: parsedAmount.toLocaleString(), name: recipientName })), { id: 'dm-tip' });
+      toast.success(dhbText(t('tip.dmSent', 'Sent {{amount}} tokens to {{name}}', { amount: parsedAmount.toLocaleString(), name: recipientName })), { id: 'dm-tip' });
       setAmount.complete(amount, '');
       onOpenChange(false);
 

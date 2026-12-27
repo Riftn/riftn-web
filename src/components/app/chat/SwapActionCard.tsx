@@ -196,7 +196,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       {status === 'success' && txHash && (
         <div className="flex items-center gap-2 text-xs text-green-400 bg-green-500/10 rounded-lg p-2">
           <Check className="w-3.5 h-3.5 shrink-0" />
-          <span>{_copy("copy.9c71e7639046", { defaultValue: "Swap successful!" })}</span>
+          <span>{_copy("copy.9c71e7639046", { defaultValue: "Swap successful" })}</span>
           <a
             href={`https://basescan.org/tx/${txHash}`}
             target="_blank"

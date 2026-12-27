@@ -1021,7 +1021,7 @@ export function ActionBar({
         setIsReposted(false);
         if (postId) unmarkReposted(postId);
       });
-      toast.success(_copy("copy.5f39b8b65253", { defaultValue: "Reposted!" }));
+      toast.success(_copy("copy.5f39b8b65253", { defaultValue: "Reposted" }));
     } else {
       toast.info(_copy("copy.67e396a51838", { defaultValue: "Repost not available for this post" }));
     }

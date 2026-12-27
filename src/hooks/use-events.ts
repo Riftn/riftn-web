@@ -282,7 +282,7 @@ export function useCreateEvent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
-      toast.success(_copy("copy.0de0253da6f1", { defaultValue: "Event created!" }));
+      toast.success(_copy("copy.0de0253da6f1", { defaultValue: "Event created" }));
     },
     onError: () => {
       toast.error(_copy("copy.d980d2b4ac8b", { defaultValue: "Couldn't create event" }));
@@ -324,7 +324,7 @@ export function useUpdateEvent() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['event', variables.eventId] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
-      toast.success(_copy("copy.1603d5423679", { defaultValue: "Event updated!" }));
+      toast.success(_copy("copy.1603d5423679", { defaultValue: "Event updated" }));
     },
     onError: () => {
       toast.error(_copy("copy.ab77f2abb3ae", { defaultValue: "Couldn't update event" }));

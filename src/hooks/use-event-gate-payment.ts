@@ -75,7 +75,7 @@ export function useEventGatePayment({
 
     if (walletAddress.toLowerCase() === creatorAddress.toLowerCase()) {
       // Creator doesn't need to pay their own gate
-      toast.info(_copy("copy.66e4dac72b40", { defaultValue: "You're the event creator. No fee needed!" }));
+      toast.info(_copy("copy.66e4dac72b40", { defaultValue: "You're the event creator. No fee needed." }));
       return;
     }
 
@@ -176,7 +176,7 @@ export function useEventGatePayment({
       }
       localStorage.removeItem(key);
 
-      toast.success(dhbText(_copy("copy.e08897abcc4f", { defaultValue: "Paid {{value1}} tokens entry fee!", value1: amount })), { id: 'gate-payment' });
+      toast.success(dhbText(_copy("copy.e08897abcc4f", { defaultValue: "Paid {{value1}} tokens entry fee", value1: amount })), { id: 'gate-payment' });
 
       queryClient.invalidateQueries({ queryKey: ['event-gate-paid', eventId] });
       onSuccess?.();

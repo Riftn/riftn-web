@@ -1173,7 +1173,7 @@ function AssistantPageForAccount() {
         ));
         setIsVideoLoading(false);
         clearPendingVideo();
-        toast.success(_copy("copy.01d9dc4caf8f", { defaultValue: "Video generated!" }));
+        toast.success(_copy("copy.01d9dc4caf8f", { defaultValue: "Video generated" }));
       } else if (data.status === 'failed') {
         // Clear polling
         if (pollingRef.current[predictionId]) {
@@ -1525,7 +1525,7 @@ function AssistantPageForAccount() {
         queueMessage(assistantMessage);
         finishDraft();
         setIsAiToolProcessing(false);
-        toast.success(`${toolModel.name} completed!`);
+        toast.success(`${toolModel.name} is done`);
       } else {
         // Async tool — start polling
         const messageId = (Date.now() + 1).toString();
@@ -1661,7 +1661,7 @@ function AssistantPageForAccount() {
         setIsLoading(false);
         
         if (alwaysSpeakReplies) {
-          setTimeout(() => elevenLabsSpeak(_translateCopy("copy.4cef372919b2", { defaultValue: "Here's the official Riftn logo!" })), 300);
+          setTimeout(() => elevenLabsSpeak(_translateCopy("copy.4cef372919b2", { defaultValue: "Here's the official Riftn logo" })), 300);
         }
         return;
       }

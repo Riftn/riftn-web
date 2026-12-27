@@ -161,7 +161,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
       setDraft('');
       setReplyOpen(false);
       setReplies((n) => n + 1);
-      toast.success(t('toasts.comment_posted', { defaultValue: 'Comment posted!' }));
+      toast.success(t('toasts.comment_posted', { defaultValue: 'Comment posted' }));
     } catch {
       // useSubmitComment already said it failed.
     }

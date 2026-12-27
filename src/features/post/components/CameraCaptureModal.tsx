@@ -141,7 +141,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
           a.download = `camera-photo-${Date.now()}.png`;
           a.click();
           URL.revokeObjectURL(url);
-          toast.success(_copy("copy.8771d9435aca", { defaultValue: "Photo captured!" }));
+          toast.success(_copy("copy.8771d9435aca", { defaultValue: "Photo captured" }));
         }
       }
     }, 'image/png');
