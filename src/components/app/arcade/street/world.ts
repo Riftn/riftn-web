@@ -273,28 +273,42 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   scene.add(floor);
   street.traverse((one) => { one.renderOrder = 2; });
 
-  const dots: number[] = [], cables: number[] = [];
-  const strand = (x0: number, z0: number, x1: number, z1: number) => {
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20, y = 10.85 + (2 * t - 1) ** 2 * 1.13;
-      const x = x0 + t * (x1 - x0), z = z0 + t * (z1 - z0);
-      if (i) cables.push(dots[dots.length - 3], dots[dots.length - 2] + .083, dots[dots.length - 1], x, y + .083, z);
-      dots.push(x, y, z);
+  // Hang the entrance garland directly from the two cabinet rails.
+  if (places.length >= 2 && !places[0].end && !places[1].end) {
+    const corner = (index: number) => buildings[index].group.localToWorld(
+      new THREE.Vector3((index ? 1 : -1) * (WALL / 2 - .14), cabinetSill + wide + 2.69, .43)
+    );
+    const left = corner(0), right = corner(1);
+    const middle = left.clone().lerp(right, .5);
+    middle.y -= 2.62;
+    const cable = new THREE.QuadraticBezierCurve3(left, middle, right);
+    const bronze = keep(new THREE.MeshBasicMaterial({ color: 0x99552b }));
+    scene.add(new THREE.Mesh(keep(new THREE.TubeGeometry(cable, 64, .019, 6, false)), bronze));
+    const mounts = keep(new THREE.TorusGeometry(.117, .037, 8, 20));
+    for (const point of [left, right]) {
+      const mount = new THREE.Mesh(mounts, bronze);
+      mount.position.copy(point);
+      scene.add(mount);
     }
-  };
-  if (rows) strand(-side, 6.2, side, 6.2);
-  for (let row = 1; row < rows; row++) {
-    const z = 6.2 - row * GAP;
-    for (const x of [-side, side]) strand(x, z + GAP, x, z);
+    const count = 23;
+    const sockets = keep(new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(.036,.073,.18,12)), bronze, count));
+    const bulbs = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(.098,16,12)),
+      keep(new THREE.MeshBasicMaterial({color:0xfff3c4})), count));
+    const warm = flat(glow('#ffd880','rgba(255,111,12,.44)'), {
+      transparent:true, blending:THREE.AdditiveBlending, depthWrite:false
+    });
+    const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1.13,1.13)), warm, count));
+    const matrix = new THREE.Matrix4();
+    for(let i=0;i<count;i++){
+      const point = cable.getPointAt((i+1)/(count+1));
+      sockets.setMatrixAt(i, matrix.makeTranslation(point.x,point.y-.09,point.z));
+      matrix.makeTranslation(point.x,point.y-.25,point.z);
+      bulbs.setMatrixAt(i,matrix);
+      halos.setMatrixAt(i,matrix);
+    }
+    halos.renderOrder = 3;
+    scene.add(sockets,bulbs,halos);
   }
-  const wire = keep(new THREE.BufferGeometry());
-  wire.setAttribute('position', new THREE.Float32BufferAttribute(cables, 3));
-  scene.add(new THREE.LineSegments(wire, keep(new THREE.LineBasicMaterial({ color: 0x865434 }))));
-  const strings = keep(new THREE.BufferGeometry());
-  strings.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
-  const bulbs = new THREE.Points(strings, keep(new THREE.PointsMaterial({ map: texture(glow('#fff6df', '#ffd48a')), size: 0.68, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
-  bulbs.renderOrder = 3;
-  scene.add(bulbs);
 
   const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
   const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
