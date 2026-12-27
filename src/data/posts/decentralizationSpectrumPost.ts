@@ -111,7 +111,7 @@ Here is how Riftn answers the six questions.
 
 - **Rules: set by the community.** Badge holders submit proposals for free on the governance board, and holders vote on them. There is no single owner deciding the rules on a whim.
 - **Moderation: done by the community first.** Reports are weighted by standing, and posts the crowd turns on drop out of public feeds. A small team handles only what the law requires. Details below.
-- **Building: done by the users.** The [requests page](https://riftn.com/features) works like a prompt for the whole platform. Anyone can ask for a feature or a fix, and it gets built in public. In our October 2026 index, Riftn shipped more public code in 90 days than any other decentralized social app.
+- **Building: done by the users.** The [requests page](https://riftn.com/build) works like a prompt for the whole platform. Anyone can ask for a feature or a fix, and it gets built in public. In our October 2026 index, Riftn shipped more public code in 90 days than any other decentralized social app.
 - **Ownership and revenue: shared.** Riftn is user owned, and 100% of platform profit is shared with $RIFT stakers. Even the money is decentralized. There is no set APY and no guaranteed return; stakers share in whatever the platform earns.
 - **Data: on chain where it counts.** Identity is your wallet. Any post can be minted so its full text, with a keccak256 fingerprint of the original, is written into the blockchain itself. You can also keep a copy of who you follow on the Ethereum Follow Protocol on Base, in a list your wallet owns. Media stays off chain, for good reasons explained below.
 - **Code: in the open.** Our web and mobile apps are public on GitHub, and you can read every change as it lands. Your profile can even be followed from Mastodon and the wider fediverse at @yourname@riftn.com.
@@ -159,7 +159,7 @@ If we had to choose between a perfectly decentralized network with closed code a
 - **Trust comes from openness.** Signal runs central servers, yet privacy experts trust it, because its code is public and its claims can be tested. Mastodon became the backbone of the fediverse because anyone could run it.
 - **Decentralization without openness can still be a trap.** A network can be spread across thousands of nodes and still be controlled by whoever writes the only client nobody else can read.
 
-That is the standard we hold ourselves to as well. Riftn's web and mobile apps are public, built in the open with [thousands of public commits](/guides/top-50-decentralized-social-apps-2026), and shaped by community requests on [riftn.com/features](https://riftn.com/features).
+That is the standard we hold ourselves to as well. Riftn's web and mobile apps are public, built in the open with [thousands of public commits](/guides/top-50-decentralized-social-apps-2026), and shaped by community requests on [riftn.com/build](https://riftn.com/build).
 
 ## The bottom line
 
@@ -169,7 +169,7 @@ That is the standard we hold ourselves to as well. Riftn's web and mobile apps a
 - **Riftn hands all of that to its users**: community governance and moderation, a roadmap anyone can prompt, and 100% of profit shared with stakers.
 - **Words and follows on chain, media off chain** gives you a permanent, censorship-resistant record without turning the network into a home for the worst files on the internet.
 
-Want to see the top of the spectrum from the inside? Open [riftn.com](https://riftn.com), mint a post, file a request on [the features page](https://riftn.com/features), and read your words back from the chain yourself. New here? Start with [What is Riftn?](/guides/what-is-dehub)`,
+Want to see the top of the spectrum from the inside? Open [riftn.com](https://riftn.com), mint a post, file a request on [the features page](https://riftn.com/build), and read your words back from the chain yourself. New here? Start with [What is Riftn?](/guides/what-is-dehub)`,
   bannerImage: '/media/decentralization-spectrum-card.jpg',
   bannerImageAlt: 'The decentralization spectrum: how decentralized can social media really get?',
   author: { name: 'Riftn Team' },

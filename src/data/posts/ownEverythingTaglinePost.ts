@@ -55,7 +55,7 @@ And if you want out, you can deactivate or delete your account yourself, in a co
 
 This is the part people miss. Riftn is fully open source. Anyone can read the code, check our claims, or take it and build and host their own version. Nobody is locked in, including us.
 
-In practice, you will not need to, because the users already decide what Riftn becomes. The [requests page](/features) works like a prompt for the whole platform: ask for a feature or a fix and it gets built. Within reason, nothing is rejected. If something cannot work for everyone, it ships as a setting instead, so each person can shape the app around themselves. Bigger decisions go to the DAO, where $RIFT holders propose and vote on-chain.
+In practice, you will not need to, because the users already decide what Riftn becomes. The [requests page](/build) works like a prompt for the whole platform: ask for a feature or a fix and it gets built. Within reason, nothing is rejected. If something cannot work for everyone, it ships as a setting instead, so each person can shape the app around themselves. Bigger decisions go to the DAO, where $RIFT holders propose and vote on-chain.
 
 ![Built by its owners, the requests page works like a prompt for the whole platform](/media/fig-own-everything-owners-riftn.jpg)
 
