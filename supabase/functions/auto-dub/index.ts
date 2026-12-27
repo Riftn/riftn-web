@@ -13,6 +13,7 @@
 //   {}                                    the sweep, on cron every 10 minutes
 //   { action: 'request', transcriptId | tokenId, lang }
 //                                         a viewer asking for a language now
+//                                         Stage creation requires stageDubRequested: true
 //   { action: 'complete', secret, dubId, ok, path | error }
 //                                         the worker reporting a finished job,
 //                                         which also sends it the next in line
@@ -406,10 +407,11 @@ async function request(db: any, body: any, worker: WorkerConfig, signedIn: boole
   if (Number(t.duration_seconds ?? 0) > (t.source_kind === 'stage' ? 7200 : MAX_REQUEST_SECONDS)) return json({ ok: true, status: 'too-long' });
 
   if (!worker.configured) return json({ ok: true, status: 'unavailable' });
-  // Starting a render spends GPU time. Anyone can hear a dub that is already
-  // made; only a signed-in viewer can ask for a new one. Players speak the
-  // words on-device in the meantime.
-  if (!signedIn) {
+  // Older Stage clients also call this endpoint for transcript preferences.
+  // Keep those requests read-only, even for signed-in viewers. The queue
+  // continues to handle work already accepted for this recording.
+  const stageLookup = t.source_kind === 'stage' && body.stageDubRequested !== true;
+  if (!signedIn || stageLookup) {
     const { data: made } = await db.from('video_dubs').select('status, audio_url, provider, last_attempt_at')
       .eq('transcript_id', t.id).eq('language', lang).maybeSingle();
     if (made?.status === 'ready' && made.provider === PROVIDER) return json({ ok: true, status: 'ready', audioUrl: made.audio_url });
