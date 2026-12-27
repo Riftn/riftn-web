@@ -62,7 +62,7 @@ import { CopyGate, SkeletonAppear, placeholderSince } from "@/components/app/Cop
 import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
-import { isReservedUsername } from "@/lib/reserved-usernames";
+import { freshThemeVisit, guestThemePreview } from "@/lib/guest-theme-preview";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
@@ -1479,15 +1479,21 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 
-// A public profile can be previewed in either media layout without changing
-// the visitor's preferences. Account themes always win after sign-in.
+// Guest previews belong to the URL. Account themes always win after sign-in.
 function RouteTheme({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
-  const handle = /^\/([\w.-]+)\/?$/.exec(pathname)?.[1];
-  const choice = !isAuthenticated && !isLoading && handle && search.includes('previewTheme=') && !isReservedUsername(handle)
-    ? new URLSearchParams(search).get('previewTheme') : null;
-  const preview = choice === 'scroller' || choice === 'immersive' ? choice : undefined;
+  const [fresh, setFresh] = React.useState(() => freshThemeVisit(key => window.localStorage.getItem(key)));
+  React.useEffect(() => {
+    if (!fresh) return;
+    if (isAuthenticated) { setFresh(false); return; }
+    const changed = (event: StorageEvent) => {
+      if (event.key === 'dehub.theme' || event.key === 'dehub.defaultTheme') setFresh(false);
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [fresh, isAuthenticated]);
+  const preview = fresh ? guestThemePreview(pathname, search, isAuthenticated, isLoading) : undefined;
   return <ThemeProvider preview={preview}>{children}</ThemeProvider>;
 }
 
