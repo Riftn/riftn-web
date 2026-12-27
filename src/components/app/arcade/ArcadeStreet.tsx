@@ -10,6 +10,7 @@ import ExitFullscreen from '@/components/ui/cut-icons/exit-fullscreen';
 import Fullscreen from '@/components/ui/cut-icons/fullscreen';
 import Home from '@/components/ui/cut-icons/home';
 import Next from '@/components/ui/cut-icons/next';
+import Pause from '@/components/ui/cut-icons/pause';
 import Play from '@/components/ui/cut-icons/play';
 import Search from '@/components/ui/cut-icons/search';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -19,7 +20,7 @@ import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { remember, remembered, streetStill } from './arcade-view';
+import { chooseMotion, remember, remembered, streetStill, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
@@ -48,7 +49,9 @@ interface ArcadeStreetProps {
 export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady, open, children }: ArcadeStreetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const still = Boolean(useReducedMotion());
+  const calm = Boolean(useReducedMotion());
+  const [moves, setMoves] = useState(wantsMotion);
+  const still = calm && !moves;
   const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
   const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
@@ -189,6 +192,11 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
         <h1>{t('arcade.title')}</h1>
         <button type="button" data-street-word data-search onClick={() => setFinding(true)} aria-label={t('arcade.find', 'Find a game')}><Search aria-hidden /><span>{t('arcade.find', 'Find a game')}</span></button>
         {children}
+        {calm && (
+          <button type="button" data-street-icon onClick={() => { chooseMotion(!moves); setMoves(!moves); }} aria-label={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')} title={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')}>
+            {moves ? <Pause /> : <Play />}
+          </button>
+        )}
         {!open && document.fullscreenEnabled && (
           <button type="button" data-street-icon data-full onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)} aria-label={full ? t('calls.roomExitFullScreen', 'Exit full screen') : t('calls.roomFullScreen', 'Full screen')}>
             {full ? <ExitFullscreen /> : <Fullscreen />}

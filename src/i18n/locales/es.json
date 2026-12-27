@@ -6799,6 +6799,8 @@
     "priceFree": "Gratis",
     "priceTokens": "{{amount}} tokens",
     "priceAfterFree": "{{free}} gratis al día, luego {{tokens}}",
+    "motionOff": "Detener animaciones",
+    "motionOn": "Activar animaciones",
     "walkMouse": "Camina con WASD o las flechas y arrastra para mirar alrededor. Entra por una puerta para jugar.",
     "startWalking": "Empezar a caminar",
     "walkStreet": "Recorrer la calle",

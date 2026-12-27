@@ -6803,6 +6803,8 @@
     "priceFree": "Gratuit",
     "priceTokens": "{{amount}} tokens",
     "priceAfterFree": "{{free}} gratuites par jour, puis {{tokens}}",
+    "motionOff": "Arrêter les animations",
+    "motionOn": "Lancer les animations",
     "walkMouse": "Marche avec WASD (ZQSD) ou les flèches, fais glisser pour regarder autour. Passe une porte pour jouer.",
     "startWalking": "Commencer à marcher",
     "walkStreet": "Parcourir la rue",

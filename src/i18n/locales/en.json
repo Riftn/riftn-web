@@ -6799,6 +6799,8 @@
     "priceFree": "Free",
     "priceTokens": "{{amount}} tokens",
     "priceAfterFree": "{{free}} free a day, then {{tokens}}",
+    "motionOff": "Stop animations",
+    "motionOn": "Play animations",
     "walkMouse": "Walk with WASD or the arrow keys, drag to look around. Go in through a door to play.",
     "startWalking": "Start walking",
     "walkStreet": "Walk the street",
