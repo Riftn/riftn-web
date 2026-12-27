@@ -40,7 +40,7 @@ export class Land {
     G.warp(J.j, J.Ni, { s, x, h, pit: Math.asin(ea.z) - Math.asin(eb.z), yaw: Math.atan2(Math.sin(wd), Math.cos(wd)) }); this.back = J; this.old = tone; this.tone = read(); this.next = null; this.on = 1; this.turn(-J.yaw); this.t = 0; this.show(); this.shine(); G.S.arrive?.();
   }
   // straight off something that is not on the path at all, and into the air of the next place
-  launch() { const G = this.G, p = G.pl; p.on = false; p.v = 40; G.scr = null; this.cross(G.mp.clone(), this.J[G.level].exit.t.clone()); G.S.fly(1); }
+  launch() { const G = this.G, p = G.pl, m = G.mum.g.matrix.clone().premultiply(this.J[G.level].Ni); p.on = false; p.v = 40; G.scr = null; this.cross(G.mp.clone(), this.J[G.level].exit.t.clone()); G.S.fly(1); G.sprung = { t: 0, q: new THREE.Quaternion().setFromRotationMatrix(m), p: new V3().setFromMatrixPosition(m) }; }
   turn(a) { this.a += a; U.uSkyA.value.set(Math.cos(-this.a), Math.sin(-this.a)); }
   // she takes off from the edge of one place and comes down in the next
   sail() {
