@@ -16,12 +16,14 @@ const count = (value: string | number) => Number(value).toLocaleString(undefined
 const picture = (tier: string) => `/gift-show/clear/${GIFT_TIERS.some(one => one.key === tier) ? tier : 'rose'}.webp?v=3`;
 
 /** A gift dropped in a group chat. Each of the first people to tap gets the same share. */
-export function GroupGiftCard({ id, communityId, walletAddress, canTake }: {
+export function GroupGiftCard({ id, communityId, walletAddress, canTake, compact = false }: {
   id: string;
   communityId: string;
   walletAddress?: string | null;
   /** Signed in and in the group. */
   canTake: boolean;
+  /** A shorter card for the narrow chat beside the feed. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -34,7 +36,7 @@ export function GroupGiftCard({ id, communityId, walletAddress, canTake }: {
     refetchInterval: query => ((query.state.data as GroupGift | null | undefined)?.open ? 10_000 : false),
     retry: 1,
   });
-  if (isLoading) return <div aria-hidden className="mt-1 h-[272px] w-[270px] max-w-full animate-pulse rounded-2xl bg-white/[0.06]" />;
+  if (isLoading) return <div aria-hidden className={`mt-1 w-[270px] max-w-full animate-pulse rounded-2xl bg-white/[0.06] ${compact ? 'h-[184px]' : 'h-[272px]'}`} />;
   // A line can only wear a gift that was sent to its own group.
   if (!gift || gift.communityId !== communityId) return null;
 
@@ -59,13 +61,13 @@ export function GroupGiftCard({ id, communityId, walletAddress, canTake }: {
   };
 
   return (
-    <div data-group-gift data-one-task data-keep-bento className="mt-1 w-[270px] max-w-full rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-center">
-      <img src={picture(gift.tier)} alt="" draggable={false} className="mx-auto size-24 object-contain" />
+    <div data-group-gift data-one-task data-keep-bento className={`mt-1 w-[270px] max-w-full rounded-2xl border border-white/10 bg-white/[0.06] text-center ${compact ? 'p-3' : 'p-4'}`}>
+      <img src={picture(gift.tier)} alt="" draggable={false} className={`mx-auto object-contain ${compact ? 'size-14' : 'size-24'}`} />
       <p className="mt-1.5 flex justify-center text-base font-bold tabular-nums text-white"><TokenAmount amount={count(gift.amount)} /></p>
       <p className="mt-0.5 text-[13px] text-zinc-400">
         {t('groupGift.split', { people: gift.people, share: count(gift.share), taken: gift.taken, defaultValue: '{{share}} each for {{people}}, {{taken}} taken' })}
       </p>
-      {gift.faces.length > 0 && (
+      {!compact && gift.faces.length > 0 && (
         <div className="mt-3 flex justify-center">
           {gift.faces.map((person, i) => (
             <span key={person.address} title={personName(person, '')} className={i ? '-ml-1.5' : undefined}>

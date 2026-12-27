@@ -56,7 +56,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
             value={quiz.topic}
             onChange={(e) => onChange({ ...quiz, topic: e.target.value.slice(0, 200) })}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void write(); } }}
-            placeholder={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
+            placeholder={t('quiz.topicPlaceholder', 'What is it about?')}
             className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/40 focus:outline-none"
           />
           <button

@@ -11,8 +11,10 @@ export const creatorPetKey = (address?: string | null) => ['creator-pet', (addre
  * The pet on someone's profile. Few people have one, so its code comes only
  * with a pet, and the answer waits for it: the card can then be drawn at once.
  */
-export function useCreatorPet(address?: string | null) {
-  return useQuery({
+export const useCreatorPet = (address?: string | null) => useQuery(creatorPetQuery(address));
+
+export function creatorPetQuery(address?: string | null) {
+  return {
     queryKey: creatorPetKey(address),
     queryFn: async (): Promise<StreamPet | null> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,5 +27,5 @@ export function useCreatorPet(address?: string | null) {
     enabled: !!address,
     staleTime: 60_000,
     retry: false,
-  });
+  };
 }

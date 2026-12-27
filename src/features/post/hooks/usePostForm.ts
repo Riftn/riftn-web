@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { MAX_VIDEO_SET_EXTRAS, moveExtra, readClip, videoSetIds, type ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
 import { mp3Thumbnail } from '../lib/mp3Artwork';
+import { coverFromVideo } from '../lib/video-cover';
 import type { StudioEdits } from '../lib/studioPaint';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { draftIdentity } from '@/hooks/use-surface-draft';
@@ -816,35 +817,12 @@ export function usePostForm(
       let thumbnailBlob: Blob | undefined;
 
       try {
-        const seekTime = Math.min(1, duration * 0.1);
-
-        // Timeout for seek — mobile browsers sometimes never fire onseeked
-        await new Promise<void>((resolve) => {
-          const timeout = setTimeout(resolve, 5000); // resolve anyway after 5s
-          video.onseeked = () => { clearTimeout(timeout); resolve(); };
-          video.currentTime = seekTime;
-        });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 360;
-        const ctx = canvas.getContext('2d');
-
-        if (ctx && canvas.width > 0 && canvas.height > 0) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-          const blob = await new Promise<Blob | null>((resolve) => {
-            canvas.toBlob(resolve, 'image/jpeg', 0.85);
-          });
-
-          // Only store if blob is valid and non-empty
-          if (blob && blob.size > 0) {
-            thumbnailBlob = blob;
-            thumbnailUrl = URL.createObjectURL(blob);
-            console.log('[Video] Auto-generated thumbnail:', { width: canvas.width, height: canvas.height, size: blob.size });
-          } else {
-            console.warn('[Video] canvas.toBlob returned empty blob — skipping auto thumbnail');
-          }
+        const blob = await coverFromVideo(video);
+        if (blob) {
+          thumbnailBlob = blob;
+          thumbnailUrl = URL.createObjectURL(blob);
+        } else {
+          console.warn('[Video] No frame could be read — skipping auto thumbnail');
         }
       } catch (err) {
         console.warn('[Video] Failed to generate thumbnail:', err);
@@ -1923,26 +1901,7 @@ export function usePostForm(
               video.onloadeddata = () => { clearTimeout(timeout); resolve(); };
               video.onerror = () => { clearTimeout(timeout); reject(new Error('Failed to load video')); };
             });
-            const seekTime = Math.min(1, (video.duration || 0) * 0.1);
-            video.currentTime = seekTime;
-            await new Promise<void>((resolve) => {
-              const timeout = setTimeout(resolve, 4000);
-              video.onseeked = () => { clearTimeout(timeout); resolve(); };
-            });
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 360;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const blob = await new Promise<Blob | null>((resolve) => {
-                canvas.toBlob(resolve, 'image/jpeg', 0.85);
-              });
-              if (blob && blob.size > 0) {
-                thumbnail = blob;
-                console.log('[Mint] Last-resort thumbnail generated:', blob.size);
-              }
-            }
+            thumbnail = await coverFromVideo(video) ?? undefined;
           } catch (err) {
             console.error('[Mint] Last-resort thumbnail generation failed:', err);
           }

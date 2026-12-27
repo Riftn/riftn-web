@@ -5,7 +5,7 @@ import { socialReachQueryKey } from '@/hooks/use-social-reach';
 import { syncSocialReach } from '@/lib/social-reach';
 import { toast } from 'sonner';
 import { toastTokensShort } from '@/lib/riftn-pay';
-import { Check, Clock, Unlink } from "lucide-react";
+import { Check, Clock, Loader2, Unlink } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Link2 from "@/components/ui/cut-icons/link";
 
@@ -302,15 +302,14 @@ export function MultiPostSettings() {
             <button
               key={platform}
               type="button"
+              aria-label={connectedPlatforms.has(platform) ? undefined : `${t('multiPost.connect')} ${PLATFORM_NAMES[platform]}`}
               onClick={() => handleConnect(platform)}
               disabled={connecting !== null || status.data?.hasPaidAccess === false}
               className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-left text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
             >
               <span className="shrink-0"><PlatformIcon platform={platform} /></span>
               <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
-              {connectedPlatforms.has(platform)
-                ? <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />
-                : <span className="shrink-0 text-xs text-zinc-400">{t('multiPost.connect')}</span>}
+              {connecting === platform ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : connectedPlatforms.has(platform) && <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />}
             </button>
           ))}
         </div>

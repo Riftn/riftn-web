@@ -5,6 +5,17 @@ import { useMatureContent } from '@/hooks/use-mature-content';
 import { getStoryArchive } from '@/lib/api/dehub/stories';
 import { getHighlights } from '@/lib/api/dehub/story-highlights';
 
+export function storyHighlightsQuery(profileAddress: string, viewer: string | null | undefined, canSeeMature: boolean) {
+  const address = profileAddress.toLowerCase();
+  return {
+    queryKey: ['story-highlights', address, viewer?.toLowerCase() ?? 'guest', canSeeMature],
+    queryFn: () => getHighlights(address, !!viewer),
+    enabled: !!address,
+    staleTime: 60_000,
+    retry: false,
+  };
+}
+
 /** A profile's story highlights, and whether its owner has something to add one from. */
 export function useStoryHighlights(profileAddress: string | undefined) {
   const { walletAddress, isAuthenticated } = useAuth();
@@ -14,13 +25,7 @@ export function useStoryHighlights(profileAddress: string | undefined) {
   const kidsMode = useKidsModeLock();
   const canSeeMature = showMatureContent && !kidsMode;
 
-  const { data, isFetched } = useQuery({
-    queryKey: ['story-highlights', address, isAuthenticated ? walletAddress?.toLowerCase() : 'guest', canSeeMature],
-    queryFn: () => getHighlights(address, isAuthenticated),
-    enabled: !!address,
-    staleTime: 60_000,
-    retry: false,
-  });
+  const { data, isFetched } = useQuery(storyHighlightsQuery(address, isAuthenticated ? walletAddress : undefined, canSeeMature));
   // Nothing to add from until there is a story in the archive.
   const needsArchive = own && data?.highlights.length === 0;
   const archive = useQuery({

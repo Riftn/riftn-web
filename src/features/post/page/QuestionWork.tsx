@@ -146,8 +146,8 @@ export function QuizWork({ quiz, onChange }: { quiz: QuizDraft; onChange: (quiz:
           maxLength={200}
           onChange={(e) => onChange({ ...quiz, topic: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void write(); } }}
-          placeholder={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
-          aria-label={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
+          placeholder={t('quiz.topicPlaceholder', 'What is it about?')}
+          aria-label={t('quiz.topicPlaceholder', 'What is it about?')}
         />
         <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => void write()} disabled={writing || quiz.topic.trim().length < 3}>
           {writing && <Loader2 className="animate-spin" />}

@@ -119,7 +119,7 @@ import { StageMiniPlayer } from '@/components/app/spaces/StageMiniPlayer';
 import { StoriesHost } from '@/components/app/stories/lazy-viewer';
 import { StageRecordingMiniPlayer } from '@/components/app/stages/StageRecordingMiniPlayer';
 import { useAudioPostPoppedOut } from '@/lib/audio-post-popout';
-import { loadPostPage } from '@/lib/preload-post-page';
+import { SinglePostPage } from '@/lib/preload-post-page';
 
 // Mounted app-wide so a popped-out track survives navigation, but it renders
 // nothing until somebody pops one out — and until then its panel and waveform
@@ -174,9 +174,6 @@ import { cn } from '@/lib/utils';
 import { KidsModeGate } from '@/components/app/KidsModeGate';
 import { ChristmasIntroGate } from '@/components/app/christmas/ChristmasIntroGate';
 import { XmasSnowGate } from '@/components/app/christmas/xmas-decor-lazy';
-// Lazy: only rendered as the post overlay when a post is opened from home —
-// a whole page's worth of code that shouldn't ride in the entry bundle.
-const SinglePostPage = React.lazy(loadPostPage);
 // "Show when I'm online" presence — mounted for the whole session so the
 // green dot on Messages is right wherever this person is. Lazy: nothing on
 // first paint needs it.

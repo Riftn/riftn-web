@@ -92,7 +92,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { isPostPagePath } from "@/lib/post-page-path";
 import { PostPageLoading } from "@/components/app/QuietPostLoading";
 import { ChatRoomLoading, InboxRows, opensPublicChat } from '@/components/app/chat/ChatLoading';
-import { loadPostPage } from "@/lib/preload-post-page";
+import { SinglePostPage } from "@/lib/preload-post-page";
+import { ProfilePage } from "@/lib/profile-page-code";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
 import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
@@ -274,7 +275,6 @@ const YearPage = lazyWithRetry(() => import("./pages/app/YourYearPage"));
 // route below), so clicking on and off a blog post never remounts the panels.
 const DocsSurface = lazyWithRetry(() => import("./pages/DocsSurface"));
 export const preloadDocsSurface = () => DocsSurface.preload();
-const ProfilePage = React.lazy(() => import("./pages/app/ProfilePage"));
 const PostInfoPage = React.lazy(() => import("@/lib/preload-post-page").then(module => module.loadPostInfoPage()));
 const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPage"));
 const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
@@ -282,11 +282,9 @@ const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
 const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
-// lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
-// moment for it on a post link) the post is part of the first render instead
-// of a second pass behind a loading state.
-const SinglePostPage = lazyWithRetry(loadPostPage);
-// Resolve the post page's code without rendering it.
+// Resolve the post page's code without rendering it: once it is in hand
+// (main.tsx waits a moment for it on a post link) the post is part of the
+// first render instead of a second pass behind a loading state.
 export const preloadPostPage = (): Promise<unknown> => SinglePostPage.preload();
 const NewPostPage = React.lazy(() => import("./pages/app/NewPostPage"));
 const UploadPage = React.lazy(() => import("./pages/app/UploadPage"));

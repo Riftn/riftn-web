@@ -26816,7 +26816,7 @@
     "result": "{{correct}} de {{total}} correctas",
     "creatorNote": "Tu cuestionario. Las respuestas correctas están marcadas; las personas ganan tus puntos de canal.",
     "writeFailed": "No se pudieron escribir las preguntas, intenta con otras palabras",
-    "topicPlaceholder": "Describe tu cuestionario en pocas palabras",
+    "topicPlaceholder": "¿De qué trata?",
     "rewrite": "Escribir de nuevo",
     "write": "Escribir preguntas",
     "editorHint": "Revisa cada pregunta antes de publicar. Cada persona tiene un intento.",

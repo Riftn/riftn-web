@@ -26823,7 +26823,7 @@
     "result": "{{total}} sorudan {{correct}} doğru",
     "creatorNote": "Senin bilgi yarışman. Doğru cevaplar işaretli; katılanlar kanal puanını kazanır.",
     "writeFailed": "Sorular yazılamadı, başka kelimeler dene",
-    "topicPlaceholder": "Bilgi yarışmanı birkaç kelimeyle anlat",
+    "topicPlaceholder": "Konusu ne?",
     "rewrite": "Yeniden yaz",
     "write": "Soruları yaz",
     "editorHint": "Paylaşmadan önce her soruyu kontrol et. Herkesin bir hakkı var.",
