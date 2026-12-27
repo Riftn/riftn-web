@@ -93,7 +93,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
 
   const label: Record<ConnectSwitch['id'], string> = {
     account: t('plugIn.account', { defaultValue: 'See your account and numbers' }),
-    post: t('plugIn.post', { defaultValue: 'Post and manage your profile' }),
+    post: t('plugIn.post', { defaultValue: 'Post, block and edit your profile' }),
     community: t('accountConnect.canCommunity', { defaultValue: 'Communities, events and shops' }),
     create: t('accountConnect.canGenerate', { defaultValue: 'Use your Creator Studio balance' }),
     messages: t('accountConnect.canMessages', { defaultValue: 'Read and send messages' }),

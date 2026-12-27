@@ -5,6 +5,7 @@ import { accountTools, callAccountTool, handleAccountMcp, pkce, RESOURCE, ORIGIN
 import { toolsFor } from './account-mcp-call.js';
 import { A, B, approve, connect, exchange, fixture, jobId, pending, req, rpc } from './account-mcp-fixture.mjs';
 import './account-mcp-areas.test.mjs';
+import './account-mcp-mature.test.mjs';
 
 test('OAuth metadata and tool descriptors are explicit about account scopes and writes', async () => {
   const metadata = await handleAccountMcp(req('/.well-known/oauth-protected-resource/mcp'), {});
@@ -630,6 +631,14 @@ test('ads need their own permission, and ChatGPT connections never get it', asyn
   const other = await connect(f, claude);
   assert.ok(other.scope.includes('dehub:ads'));
   assert.ok((await list(other.access_token)).includes('riftn_create_ad'));
+});
+test('listed patterns work in every regular expression engine', async () => {
+  const f = fixture();
+  for (const agent of ['openai-mcp/1.0.0', 'other/1.0']) {
+    const { result } = await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'User-Agent': agent }))).json();
+    // Unicode classes, named groups and the v flag's set notation exist in JavaScript only.
+    JSON.stringify(result.tools, (key, value) => { if (key === 'pattern') assert.doesNotMatch(String(value), /\\[pPku]\{|\(\?<|&&|--/); return value; });
+  }
 });
 test('ChatGPT is offered nothing that sells digital things or copies from other sites', async () => {
   const f = fixture(), ask = async (method, params = {}) => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method, params }, { 'User-Agent': 'openai-mcp/1.0.0' }))).json()).result;

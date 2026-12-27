@@ -1,5 +1,6 @@
 import { z } from 'zod/v3';
 import { AREAS, DAILY_LIMITS, ORIGIN, RESOURCE, SCOPE, accountTools, api, findPerson, id, inArea, offered, query, success, text, tool, unwrap, withoutPaying } from './account-mcp-kit.js';
+import { forEveryone } from './account-mcp-mature.js';
 import { person, post } from './account-mcp-shape.js';
 
 /** What the connector can do: the guide tool, ready-made prompts and readable resources. */
@@ -97,7 +98,7 @@ export async function readResource(uri, ctx) {
     if (uri === ME && ctx.token && ctx.scopes.includes(SCOPE.read)) return as('application/json', person(unwrap(await api(ctx, `/account_info/${ctx.wallet}`))));
     const [, kind, value] = /^riftn:\/\/(post|person)\/([^/?#]{1,100})$/.exec(uri) || [];
     // Attached as anyone would see it, whoever is connected.
-    const open = { ...ctx, token: '' };
+    const open = { ...ctx, token: '', everyone: ctx.chatgpt ? forEveryone(ctx.wallet) : undefined };
     if (kind === 'post' && id.safeParse(value).success) { const found = unwrap(await api(open, `/nft_info/${value}`)); if (found?.tokenId !== undefined) return as('application/json', post(found, 20000)); }
     if (kind === 'person') return as('application/json', person(await findPerson(open, decodeURIComponent(value))));
   } catch { /* Nothing readable there. */ }
