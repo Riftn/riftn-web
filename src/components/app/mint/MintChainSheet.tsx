@@ -31,7 +31,12 @@ const tokens = (n: number, symbol: string) =>
 interface Cost {
   primary: string;
   secondary: string;
+  /** The bare amount taken from the wallet. */
+  amount?: string;
 }
+
+/** "≈ < $0.01" says it twice. */
+const once = (line: string) => line.replace(/≈\s*(?=<)/, '');
 
 /**
  * What the reader pays on one chain. A smart wallet session is sponsored, so
@@ -47,14 +52,15 @@ export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t:
     return {
       primary: tokens(quote.amount, quote.symbol),
       secondary: dollars
-        ? t('mintChain.feeIncludesGas', { defaultValue: '≈ {{usd}}, gas included', usd: dollars })
+        ? once(t('mintChain.feeIncludesGas', { defaultValue: '≈ {{usd}}, gas included', usd: dollars }))
         : t('mintChain.gasIncluded', { defaultValue: 'Gas included' }),
     };
   }
   const dollars = usd(quote.gasCostUsd);
   if (!dollars) return null;
   return {
-    primary: t('mintChain.gasOnly', { defaultValue: '≈ {{usd}} gas', usd: dollars }),
+    primary: once(t('mintChain.gasOnly', { defaultValue: '≈ {{usd}} gas', usd: dollars })),
+    amount: quote.gasCost != null && quote.gasSymbol ? tokens(quote.gasCost, quote.gasSymbol) : undefined,
     secondary: quote.gasCost != null && quote.gasSymbol
       ? t('mintChain.paidFromWallet', { defaultValue: '{{amount}} from your wallet', amount: tokens(quote.gasCost, quote.gasSymbol) })
       : t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' }),
@@ -123,7 +129,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
       <DrawerContent column glass className="border-t border-white/10" hideHandle data-mint-chain-sheet>
         <DrawerHeader className="border-b border-white/10 text-left">
           <DrawerTitle className="text-white">{title ?? t('mintChain.title', { defaultValue: 'Mint post' })}</DrawerTitle>
-          <p className="text-white/50 text-sm">{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>
+          <p className="text-white/50 text-sm">{sponsored ? '' : `${t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' })}. `}{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>
         </DrawerHeader>
         <div className="p-4 space-y-2" role="radiogroup" aria-label={t('mintChain.title', { defaultValue: 'Mint post' })}>
           {chains.map((chain, i) => {
@@ -151,7 +157,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
                   ) : cost ? (
                     <>
                       <span className="text-white text-sm font-semibold tabular-nums">{cost.primary}</span>
-                      <span className="text-white/50 text-xs tabular-nums">{cost.secondary}</span>
+                      <span className="text-white/50 text-xs tabular-nums">{cost.amount ?? cost.secondary}</span>
                     </>
                   ) : (
                     <span className="text-white/40 text-xs">{t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>

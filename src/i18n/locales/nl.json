@@ -27064,7 +27064,7 @@
     "result": "{{correct}} van {{total}} goed",
     "creatorNote": "Jouw quiz. Goede antwoorden zijn gemarkeerd; mensen verdienen jouw kanaalpunten.",
     "writeFailed": "Kon vragen niet schrijven, probeer andere woorden",
-    "topicPlaceholder": "Beschrijf je quiz in een paar woorden",
+    "topicPlaceholder": "Waar gaat hij over?",
     "rewrite": "Opnieuw schrijven",
     "write": "Vragen schrijven",
     "editorHint": "Controleer elke vraag voordat je deze plaatst. Iedereen krijgt één poging.",

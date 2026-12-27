@@ -8,6 +8,10 @@ import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInviteBanner';
 import { useRouteContentReady } from '@/hooks/use-route-content-ready';
+import { useNextPages } from '@/hooks/use-next-pages';
+import { HomeFeed } from '@/lib/home-feed-code';
+import { HomePage } from '@/lib/home-page-code';
+import { ProfilePage } from '@/lib/profile-page-code';
 import { bindRetainedComments } from '@/lib/retained-post-surface';
 import More from '@/components/ui/cut-icons/more';
 import { LiveRoomLoading, PostPageLoading, QuietPostLoading } from '@/components/app/QuietPostLoading';
@@ -1038,6 +1042,8 @@ function SharedLandingHold({ enabled, children }: { enabled: boolean; children: 
 
 export default function SinglePostPage(props: SinglePostPageProps = {}) {
   useRouteContentReady();
+  // From a shared post people go on to who wrote it, or to the feed.
+  useNextPages(...(props.inOverlay || props.detailsOnly ? [] : [ProfilePage.warm, HomePage.warm, HomeFeed.warm]));
   const { postId, tokenId, commentId } = useParams<{ postId?: string; tokenId?: string; commentId?: string }>();
   const { search } = useLocation();
   const slug = !props.overrideId && isArticleSlugParam(postId) ? postId : undefined;

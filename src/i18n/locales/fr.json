@@ -26820,7 +26820,7 @@
     "result": "{{correct}} sur {{total}} bonnes réponses",
     "creatorNote": "Votre quiz. Les bonnes réponses sont indiquées ; les gens gagnent vos points de chaîne.",
     "writeFailed": "Impossible d'écrire les questions, essayez d'autres mots",
-    "topicPlaceholder": "Décrivez votre quiz en quelques mots",
+    "topicPlaceholder": "Sur quel sujet ?",
     "rewrite": "Réécrire",
     "write": "Écrire des questions",
     "editorHint": "Vérifiez chaque question avant de publier. Chaque personne a droit à un essai.",

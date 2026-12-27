@@ -2384,11 +2384,21 @@ html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-the
 [data-post-overlay-backdrop] {
   background-color: inherit;
 }
+/* Phones make the feed transparent instead: every part of a page inherits
+   `visibility`, so switching it restyled the whole feed on opening a post and
+   again on Back. */
+@media (max-width: 1023px) {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-home-feed-body] {
+  opacity: 0;
+}
+}
+@media (min-width: 1024px) {
 html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] {
   visibility: hidden;
 }
 html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
   visibility: visible;
+}
 }
 
 /* Mobile single-post drawer: same flat black surface over the canvas.

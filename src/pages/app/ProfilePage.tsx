@@ -41,13 +41,8 @@ import {
 import dehubCoin from '@/assets/dehub-coin.png';
 
 import { useProfilePage } from '@/hooks/use-profile-page';
-import { usePinnedCommunities } from '@/hooks/use-communities';
 import { useProfileFollow } from '@/hooks/use-profile-follow';
 import { useUserPins } from '@/hooks/use-pins';
-import { useMilestones } from '@/hooks/use-milestones';
-import { useMutualFollowers } from '@/hooks/use-mutual-followers';
-import { useCreatorPet } from '@/components/app/pet/profile-pet';
-import { useStoryHighlights } from '@/hooks/use-story-highlights';
 import { Pin } from 'lucide-react';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -56,10 +51,10 @@ import { formatTimeAgo, formatViews } from '@/lib/feed-utils';
 import { resolveViewCount } from '@/lib/engagement';
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
-import { badgePanelReady, loadBadgePanel } from '@/components/app/profile/badge-panel';
+import { useOpeningReads, useShapeFirst } from '@/components/app/profile/opening-reads';
 import { ProfileTabContent } from '@/components/app/profile/ProfileTabContent';
 import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentToolbar';
-import { ProfileSkeleton } from '@/components/app/PageSkeletons';
+import { ProfileSkeleton, SeededProfileSkeleton } from '@/components/app/PageSkeletons';
 import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
 const CreatePlanModal = lazySheet(() => import('@/components/app/subscriptions/CreatePlanModal').then(m => ({ default: m.CreatePlanModal })));
 const EditPlanModal = lazySheet(() => import('@/components/app/subscriptions/EditPlanModal').then(m => ({ default: m.EditPlanModal })));
@@ -67,7 +62,11 @@ const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
 const ProfileSpotlightRows = lazy(() => import('@/components/app/profile/ProfileSpotlightRows'));
 const ProfileBooksRow = lazy(() => import('@/components/app/books/ProfileBooksRow'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
-import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
+import { useNextPages } from '@/hooks/use-next-pages';
+import { HomeFeed } from '@/lib/home-feed-code';
+import { HomePage } from '@/lib/home-page-code';
+import { SinglePostPage } from '@/lib/preload-post-page';
+import { getDefaultBanner, parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { useCreateUsernameOffer } from '@/hooks/use-username-offers';
@@ -213,6 +212,11 @@ const PROFILE_TABS_STICKY_TOP = 4;
 const PROFILE_TAB_BEAM_DROP = 4;
 
 export default function ProfilePage() {
+  if (useShapeFirst()) return <div className="relative"><CollapsingProfileHeader /><SeededProfileSkeleton /></div>;
+  return <ProfilePageContent />;
+}
+
+function ProfilePageContent() {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
@@ -222,6 +226,8 @@ export default function ProfilePage() {
   // Scroller names its tabs where there is room for the words.
   const namedTabs = useImmersiveShellDesktop(theme === 'scroller');
   const colourfulTabs = themeChoice === 'colourful';
+  // A tap goes on to a post, or back to a feed this visit may not have opened yet.
+  useNextPages(SinglePostPage.warm, HomePage.warm, HomeFeed.warm);
   // UI-only state managed in orchestrator
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -258,15 +264,7 @@ export default function ProfilePage() {
   // Keep one profile shell until the first tab can paint. Once shown, the
   // page stays mounted while its cached queries revalidate.
   const revealAddress = data.apiProfile?.walletAddress;
-  const { isFetched: pinsFetched } = usePinnedCommunities(revealAddress);
-  // The badge card sits above the tabs: wait for it with the rest.
-  const { data: museum, isFetched: badgesFetched } = useMilestones(revealAddress);
-  const [panelReady, setPanelReady] = useState(badgePanelReady);
-  useEffect(() => { void loadBadgePanel().then(() => setPanelReady(true)).catch(() => {}); }, []);
-  // So do the people you both follow, the pet and the story highlights.
-  const { isLoading: mutualsLoading } = useMutualFollowers({ profileAddress: revealAddress });
-  const { isFetched: petFetched } = useCreatorPet(revealAddress);
-  const { isSettled: highlightsSettled } = useStoryHighlights(revealAddress);
+  const openingRead = useOpeningReads(revealAddress);
   const [revealCapAddress, setRevealCapAddress] = useState<string>();
   const [revealedAddress, setRevealedAddress] = useState<string>();
   useEffect(() => {
@@ -275,7 +273,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched && badgesFetched && (panelReady || !museum || museum.hidden) && petFetched && highlightsSettled && !mutualsLoading);
+    && !(data.isCountsSettled && openingRead);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {
@@ -748,7 +746,15 @@ return () => rail.removeEventListener('wheel', onWheel);
     // stays instead of a lone arrow that jumps when the profile arrives.
     // While the reveal holds, the name and photo are already known (seeded by
     // the tap or fetched): show them, so the page never opens faceless.
-    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl, bio: data.profile.bio, customs: data.profile.customs } : null;
+    const seed = data.profile ? {
+      name: data.profile.name,
+      handle: data.profile.handle,
+      avatarUrl: data.profile.avatarUrl,
+      // Until the profile itself is here, no cover may only mean not known yet.
+      coverUrl: data.profile.coverUrl || (data.isFetchingProfile ? undefined : getDefaultBanner(data.profile.walletAddress)),
+      bio: data.profile.bio,
+      customs: data.profile.customs,
+    } : null;
     return <div className="relative"><CollapsingProfileHeader /><ProfileSkeleton seed={seed} /></div>;
   }
 

@@ -1,23 +1,23 @@
+import { lazyWithRetry, quietly } from '@/lib/lazy-with-retry';
 import { warmPostData } from '@/lib/post-warm';
 
-let pending: Promise<typeof import('@/pages/app/SinglePostPage')> | undefined;
+const importPostPage = () => import('@/pages/app/SinglePostPage');
 
-export function loadPostPage() {
-  return pending ??= import('@/pages/app/SinglePostPage').catch(error => {
-    pending = undefined;
-    throw error;
-  });
-}
+/** One handle for the page and for the post opened over the feed (see profile-page-code.ts). */
+export const SinglePostPage = lazyWithRetry(importPostPage);
 
 export function warmPostPage(): void {
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  void loadPostPage().catch(() => {});
+  void SinglePostPage.warm().catch(() => {});
 }
+
+/** The replies under a post, which the page only asks for once it is drawn. */
+export const warmComments = () => quietly(() => import('@/components/app/cards/CommentsSection'));
 
 /** A live is on screen and one tap from its room: have the room's code ready. */
 export function warmLiveRoom(): void {
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  void loadPostPage().then(page => page.preloadLiveRoom()).catch(() => {});
+  void SinglePostPage.warm().then(importPostPage).then(page => page.preloadLiveRoom()).catch(() => {});
 }
 
 let pendingInfo: Promise<typeof import('@/pages/app/PostInfoPage')> | undefined;

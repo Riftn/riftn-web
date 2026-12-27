@@ -11,17 +11,10 @@
  */
 import type { QueryClient } from '@tanstack/react-query';
 import { getNFTCommentPage } from '@/lib/api/dehub/comments';
-import { warmPostPage } from '@/lib/preload-post-page';
+import { warmComments, warmPostPage } from '@/lib/preload-post-page';
 
 /** Must match the comments list's own page size and query key. */
 const COMMENTS_PAGE_SIZE = 20;
-
-let commentsChunk: Promise<unknown> | undefined;
-function warmCommentsChunk() {
-  commentsChunk ??= import('@/components/app/cards/CommentsSection').catch(() => {
-    commentsChunk = undefined;
-  });
-}
 
 /**
  * The comments list's query key. Kept here so the prefetch and the list can
@@ -38,7 +31,7 @@ export function warmNotificationTarget(
   if (target.tokenId == null || target.tokenId === '') return;
   const tokenId = String(target.tokenId);
   warmPostPage();
-  warmCommentsChunk();
+  void warmComments().catch(() => {});
   if (target.commentId == null || target.commentId === '') return;
   const commentId = String(target.commentId);
   void queryClient.prefetchInfiniteQuery({

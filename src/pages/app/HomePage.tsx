@@ -56,7 +56,9 @@ import { HUB_ROUTE_META } from '@/lib/seo/route-meta';
 import { HomeIntro } from '@/components/app/HomeIntro';
 import { useGlobalFeedNav } from '@/contexts/GlobalFeedNavContext';
 import { preloadRoute } from '@/lib/route-preload';
-import { warmPostPage } from '@/lib/preload-post-page';
+import { SinglePostPage, warmComments, warmPostPage } from '@/lib/preload-post-page';
+import { ProfilePage } from '@/lib/profile-page-code';
+import { useNextPages } from '@/hooks/use-next-pages';
 
 
 // Keep the cards behind the same boundary as the covered feed. The page,
@@ -179,9 +181,9 @@ export default function HomePage() {
   // the feed sits idle, so the first tap shows the page at once instead of
   // waiting on a chunk download after the click.
   //
-  // Reserve this broad warm-up for desktop pointer movement. On touch screens
-  // the first scroll should stay responsive; a press on a card can warm just
-  // its destination.
+  // A computer starts with the first move of the mouse. On a touch screen the
+  // first swipe has to stay smooth, so it waits until the feed rests.
+  useNextPages(ProfilePage.warm, SinglePostPage.warm, warmComments);
   const [pointerSeen, setPointerSeen] = useState(false);
   useEffect(() => {
     if (pointerSeen || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;

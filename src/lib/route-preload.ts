@@ -19,6 +19,7 @@
  */
 
 import { preloadHomePage } from '@/lib/home-page-code';
+import { ProfilePage } from '@/lib/profile-page-code';
 
 type Preloader = () => Promise<unknown>;
 
@@ -30,7 +31,7 @@ const PRELOADERS: Record<string, Preloader | Preloader[]> = {
   '/': home, '/app': home, '/videos': home, '/images': home, '/shorts': home,
   '/app/explore': () => import('@/pages/app/ExplorePage'),
   '/explore': () => import('@/pages/app/ExplorePage'),
-  '/app/profile': () => import('@/pages/app/ProfilePage'),
+  '/app/profile': () => ProfilePage.warm(),
   '/app/notifications': () => import('@/pages/app/NotificationsPage'),
   '/app/messages': () => import('@/pages/app/MessagesPage'),
   '/chat': () => import('@/pages/app/FullScreenChatPage'),

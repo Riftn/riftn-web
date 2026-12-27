@@ -26787,7 +26787,7 @@
     "result": "{{correct}} of {{total}} right",
     "creatorNote": "Your quiz. Right answers are marked; people earn your channel points.",
     "writeFailed": "Could not write questions, try other words",
-    "topicPlaceholder": "Describe your quiz in a few words",
+    "topicPlaceholder": "What is it about?",
     "rewrite": "Write again",
     "write": "Write questions",
     "editorHint": "Check every question before posting. Each person gets one go.",
