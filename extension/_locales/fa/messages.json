@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "پست‌ها، ویدیوها، لینک‌ها و نقل‌قول‌ها را از هر جایی در Riftn به اشتراک بگذارید و اعلان‌هایتان را ببینید."
+  },
+  "riftIt": {
+    "message": "به Riftn"
+  },
+  "shareToRiftn": {
+    "message": "اشتراک در Riftn"
+  },
+  "riftThisPage": {
+    "message": "اشتراک این صفحه"
+  },
+  "openRiftn": {
+    "message": "باز کردن Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ اعلان خوانده‌نشده",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "برای دیدن اعلان‌ها در riftn.com وارد شوید."
+  }
+}

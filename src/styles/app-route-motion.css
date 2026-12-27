@@ -1,0 +1,20 @@
+/* The shell paints before destination work and moves independently of React. */
+.app-route-loading-shell {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: auto;
+  /* Waits first (COVER_DELAY_MS in route-loading-shell.ts): most posts are
+     ready before it would show, and then nothing flashes in between. */
+  animation: app-route-shell-enter 120ms ease-out 300ms both;
+  will-change: opacity;
+}
+.app-route-loading-shell > header { display: flex; align-items: center; gap: 16px; height: 56px; padding: 8px 16px; }
+.app-route-loading-shell[data-leaving] { animation: app-route-shell-leave 120ms ease-out both; }
+@keyframes app-route-shell-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-route-shell-leave { to { opacity: 0; } }
+@media (max-width: 1023px) { .app-route-loading-shell { top: 44px; bottom: 64px; } }
+.reduce-motion .app-route-loading-shell { animation-duration: 1ms; }
+@media (prefers-reduced-motion: reduce) { .app-route-loading-shell { animation-duration: 1ms; } }
