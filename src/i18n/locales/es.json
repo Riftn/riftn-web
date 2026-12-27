@@ -6782,7 +6782,7 @@
     "allGames": "Todos los juegos",
     "makeGame": "Crear un juego",
     "walkTouch": "Desliza hacia arriba para caminar. Toca un edificio para ir a él.",
-    "walkMouse": "Desplázate para caminar. Haz clic en un edificio para ir a él.",
+    "walkMouse": "Camina con WASD o las flechas y arrastra para mirar alrededor. Entra por una puerta para jugar.",
     "startWalking": "Empezar a caminar",
     "walkStreet": "Recorrer la calle",
     "previousGame": "Juego anterior",

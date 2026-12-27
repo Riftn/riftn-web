@@ -6786,7 +6786,7 @@
     "allGames": "Tous les jeux",
     "makeGame": "Créer un jeu",
     "walkTouch": "Balaie vers le haut pour marcher. Touche un bâtiment pour t’y rendre.",
-    "walkMouse": "Fais défiler pour marcher. Clique sur un bâtiment pour t’y rendre.",
+    "walkMouse": "Marche avec WASD (ZQSD) ou les flèches, fais glisser pour regarder autour. Passe une porte pour jouer.",
     "startWalking": "Commencer à marcher",
     "walkStreet": "Parcourir la rue",
     "previousGame": "Jeu précédent",
