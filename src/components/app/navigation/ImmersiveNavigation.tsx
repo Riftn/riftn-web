@@ -24,7 +24,7 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
-const LiveCreators = lazy(() => import('./ImmersiveLiveCreators'));
+const Subscriptions = lazy(() => import('./ImmersiveSubscriptions'));
 const initialPaths = ['/app', '/app/friends', '/app/messages', '/app/bookmarks', '/app/communities'];
 const livePath = '/app?feed=live';
 const radioPath = '/app/music?tab=radio';
@@ -203,7 +203,9 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
           </button>
         </div>}
         {pinned.map(item => link(item, true))}
-        {!collapsed && <Suspense fallback={null}><LiveCreators /></Suspense>}
+        {isAuthenticated && walletAddress && !collapsed && <Suspense fallback={null}>
+          <Subscriptions key={walletAddress} wallet={walletAddress.toLowerCase()} />
+        </Suspense>}
         <button type="button" data-im-all onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.destinations', 'All destinations')}>
           <LayoutGrid size={21} />{!collapsed && <span>{t('sidebar.destinations', 'All destinations')}</span>}
         </button>

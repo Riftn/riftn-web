@@ -11,7 +11,11 @@ describe('Immersive desktop paths', () => {
     expect(guide).toContain("['/app', '/shorts', livePath, '/arcade', radioPath]");
     expect(guide).toContain("item.path === '/arcade' ? 'Riftn Games'");
     expect(guide).toContain('data-im-guide-heading');
-    expect(guide).toContain('!collapsed && <Suspense');
+    expect(guide).toContain('isAuthenticated && walletAddress && !collapsed');
+    const subscriptions = source('components/app/navigation/ImmersiveSubscriptions.tsx');
+    expect(subscriptions).toContain('isLiveSubscription(plan)');
+    expect(subscriptions).toContain('profilePath(person.username || person.address)');
+    expect(subscriptions).not.toContain('useLiveNowItems');
     expect(source('styles/immersive-responsive.css')).not.toContain('0 -7px 0 -6px');
   });
 

@@ -35,10 +35,7 @@
     [data-im-guide] [data-im-guide-heading] > button {
       min-height: 32px; width: 32px; justify-content: center; padding: 0 !important; border-radius: 50%;
     }
-    [data-im-guide]:not([data-compact]) > button[data-im-creator] { gap: 12px; padding-inline: 8px 14px !important; }
-    [data-im-guide]:not([data-compact]) > button[data-im-creator] > svg {
-      margin-inline-start: auto !important; width: 16px; height: 16px; color: #ff4658 !important;
-    }
+    [data-im-guide]:not([data-compact]) > a[data-im-creator] { gap: 12px; padding-inline: 8px 14px !important; }
     [data-im-guide]:not([data-compact]) > button[data-im-all] { margin-top: 20px !important; font-weight: 600 !important; }
     [data-im-guide][data-compact] { width: 72px; padding: 4px !important; scrollbar-width: none; }
     [data-im-guide] :is(button,a), [data-im-directory] :is(button,a) {

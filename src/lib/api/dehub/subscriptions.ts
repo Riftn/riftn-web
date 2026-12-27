@@ -254,6 +254,10 @@ export async function getPlans(creatorAddress?: string): Promise<SubscriptionPla
 
 export async function getMySubscriptions(): Promise<Subscription[]> {
   await reconcilePendingSubscriptionPayments();
+  return readMySubscriptions();
+}
+
+export async function readMySubscriptions(): Promise<Subscription[]> {
   const response = await apiCall<Envelope<Subscription[]>>('/api/subscription/me', {
     requiresAuth: true,
   });
