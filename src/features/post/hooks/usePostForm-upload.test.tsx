@@ -19,6 +19,7 @@ vi.mock('sonner', () => ({ toast: { error, success: vi.fn() } }));
 vi.mock('@/lib/api/dehub', () => ({ getPostQuota }));
 vi.mock('@/hooks/use-creator-plans', () => ({ useCreatorPlansLite: () => ({ planIds: [] }) }));
 vi.mock('@/hooks/use-app-tokens', () => ({ APP_TOKENS_QUERY_KEY: 'app-tokens-me', useAppTokensConfig: () => ({ data: { enabled: false } }) }));
+vi.mock('@/hooks/use-mint-storage', () => ({ useMintStorage: () => ({ quote: null, loading: false }) }));
 vi.mock('@/hooks/use-posting-chain', () => ({ usePostingChain: () => ({ chainId: 1 }) }));
 vi.mock('@/hooks/use-optimistic-posts', () => ({ useOptimisticPosts: () => ({}) }));
 vi.mock('../lib/draft-video', () => ({

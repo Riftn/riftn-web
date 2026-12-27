@@ -5894,6 +5894,13 @@
     "anonymousLikes_one": "{{count}} j'aime d'un détenteur de badge anonyme",
     "anonymousLikes_other": "{{count}} j'aime de détenteurs de badges anonymes"
   },
+  "mintStorage": {
+    "terms": "Après 1 an, il faut Premium et des frais de stockage annuels pour continuer à publier.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens pour 1 an",
+    "year": "Stockage pour 1 an",
+    "costs": "Le mint coûte {{amount}} tokens pour 1 an de stockage."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} mints sur {{total}} aujourd'hui atteignent l'Accueil. Les mints en plus vont sur ton profil et sur le marché.",
     "homePostsLeft": "Il te reste {{left}} posts sur {{total}} pour l'Accueil aujourd'hui",
@@ -11357,6 +11364,7 @@
     "replayAllowanceUsed": "Vous avez utilisé l'allocation de téléchargement d'aujourd'hui, donc cette diffusion n'aura pas de rediffusion. L'allocation se réinitialise à minuit UTC.",
     "replayFreeTier": "Les comptes gratuits conservent les {{size}} premiers d'un flux en tant que rediffusion — les badges de mise en jeu augmentent la limite.",
     "replayTiered": "Jusqu'à {{size}} de ce flux est conservé en tant que rediffusion ({{tier}} allocation quotidienne).",
+    "replayWhole": "Ce direct est gardé en entier.",
     "replayTwoHours": "Les 2 premières heures de ce direct sont gardées en rediffusion.",
     "replayTwoHoursMore": "Au moins les 2 premières heures de ce direct sont gardées en rediffusion, et jusqu'à {{size}} s'il dure plus longtemps.",
     "streamTitle": "Titre du flux *",

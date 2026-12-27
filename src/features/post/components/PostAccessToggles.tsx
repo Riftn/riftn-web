@@ -158,6 +158,8 @@ interface PostAccessTogglesProps {
   setShouldMint: (value: boolean) => void;
   /** e.g. "17 DHB" — omitted while the quote is loading, or when it is free. */
   mintFeeLabel?: string | null;
+  /** The mint pays for storage, so say what happens after the year. */
+  mintPaysStorage?: boolean;
   /**
    * Bounty locks tokens through the mint transaction, so it cannot be set up
    * on a post that never goes on-chain. The composer forces minting on when
@@ -253,6 +255,7 @@ export function PostAccessToggles({
   shouldMint,
   setShouldMint,
   mintFeeLabel,
+  mintPaysStorage = false,
   mintRequired = false,
   quoteMode = false,
   compact = false,
@@ -638,6 +641,9 @@ export function PostAccessToggles({
     <MintPostToggle page={!!page} shouldMint={shouldMint} setShouldMint={setShouldMint}
       mintRequired={mintRequired} mintFeeLabel={mintFeeLabel} photoEditorRef={photoEditorRef} />
   );
+  const mintTerms = mintPaysStorage && (shouldMint || mintRequired)
+    ? t('mintStorage.terms', { defaultValue: 'After 1 year, you need Premium and a yearly storage fee to keep posting.' })
+    : null;
   /** The same settings as the rows above, as tiles in the create post page's side column. */
   const settingTiles = () => (
     <div className="cp-tiles">
@@ -801,6 +807,7 @@ export function PostAccessToggles({
         {/* Mint post — off by default, so a first post needs no wallet at all */}
         {mintToggle}
         {(shouldMint || mintRequired) && <MintHomeAllowance className="pl-6 -mt-0.5 pb-0.5" />}
+        {mintTerms && <p className="pl-6 pb-0.5 text-xs leading-snug text-white/70">{mintTerms}</p>}
 
         {/* Category */}
         <div className="space-y-1.5">
@@ -1165,7 +1172,7 @@ export function PostAccessToggles({
 
   return (
     <>
-      {page ? <PageSlot name="tiles">{settingTiles()}</PageSlot> : rows}
+      {page ? <PageSlot name="tiles">{settingTiles()}{mintTerms && <p className="px-1 pt-2 text-xs leading-snug text-white/70">{mintTerms}</p>}</PageSlot> : rows}
 
       {/* Made for kids — confirm before arming.
           Short on purpose: the creator needs to know this is not a category,
