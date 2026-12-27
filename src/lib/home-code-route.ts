@@ -20,7 +20,7 @@ export const PAGES_WITHOUT_HOME = [
   'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
   'work', 'affiliate', 'ads', 'arcade', 'apps', 'books', 'christmasjackpot', 'cinema', 'converter',
   'debates', 'dex', 'earnings', 'files', 'filters', 'friends', 'launchpad', 'moderation', 'nftmarket',
-  'packs', 'playcoins', 'podcasters', 'superpowers', 'tv-app', 'week',
+  'compare', 'packs', 'playcoins', 'podcasters', 'superpowers', 'tv-app', 'week',
 ] as const;
 
 /**
@@ -28,7 +28,7 @@ export const PAGES_WITHOUT_HOME = [
  * their own code alone; the frame and Home come once the page has settled.
  */
 export const PAGES_ALONE = [
-  'premium', 'pricing', 'advertise', 'download', 'compare', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder', 'creator',
+  'premium', 'pricing', 'advertise', 'download', 'apk', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder', 'creator',
 ] as const;
 
 export function standsAlone(pathname: string): boolean {

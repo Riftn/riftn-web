@@ -125,7 +125,7 @@ describe('creator fal image requests', () => {
       expect(width * height).toBeLessThanOrEqual(1_000_000);
     }
     expect(() => buildCreatorFalImageRequest('nucleus-image', 'A scene', undefined, '21:9')).toThrow();
-    expect(() => buildCreatorFalImageRequest('qwen-image-max', 'a'.repeat(801))).toThrow();
+    expect(() => buildCreatorFalImageRequest('iclight-v2', 'a'.repeat(4001), 'https://media/source.png')).toThrow();
     expect(() => buildCreatorFalVideoRequest('vidu-q3', { prompt: 'a'.repeat(2001) })).toThrow();
     expect(() => buildCreatorFalVideoRequest('kling-3-turbo-pro', { prompt: 'a'.repeat(3073) })).toThrow();
   });

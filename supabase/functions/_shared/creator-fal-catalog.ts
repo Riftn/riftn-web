@@ -375,12 +375,6 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/hidream-i1-full',
     sizing: 'image_size', exactImageSize: true,
   },
-  'hidream-i1-dev': {
-    id: 'hidream-i1-dev', name: 'HiDream I1 Dev', vendor: 'HiDream', emoji: '🎨', tier: 'standard',
-    description: 'Balanced illustration and photographic detail', baseCostUsd: 0.03, supportsEdit: false,
-    text: 'fal-ai/hidream-i1-dev',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'hidream-i1-fast': {
     id: 'hidream-i1-fast', name: 'HiDream I1 Fast', vendor: 'HiDream', emoji: '🎨', tier: 'fast',
     description: 'Fast visual exploration at a lower cost', baseCostUsd: 0.01, supportsEdit: false,
@@ -400,12 +394,6 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/stable-diffusion-v35-large',
     sizing: 'image_size', exactImageSize: true,
   },
-  'sd-3.5-medium': {
-    id: 'sd-3.5-medium', name: 'Stable Diffusion 3.5 Medium', vendor: 'Stability AI', emoji: '🎨', tier: 'standard',
-    description: 'Versatile styles and accessible creative drafts', baseCostUsd: 0.02, supportsEdit: false,
-    text: 'fal-ai/stable-diffusion-v35-medium',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'sd-3.5-turbo': {
     id: 'sd-3.5-turbo', name: 'Stable Diffusion 3.5 Turbo', vendor: 'Stability AI', emoji: '🎨', tier: 'fast',
     description: 'Rapid four-step image generation', baseCostUsd: 0.015, supportsEdit: false,
@@ -418,24 +406,11 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/sana',
     sizing: 'image_size', exactImageSize: true,
   },
-  'lumina-2': {
-    id: 'lumina-2', name: 'Lumina Image 2', vendor: 'Alpha-VLLM', emoji: '🎨', tier: 'premium',
-    description: 'Expressive scenes with strong prompt alignment', baseCostUsd: 0.075, supportsEdit: false,
-    text: 'fal-ai/lumina-image/v2',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'qwen-image-2512': {
     id: 'qwen-image-2512', name: 'Qwen Image 2512', vendor: 'Alibaba', emoji: '🎨', tier: 'standard',
     description: 'Natural detail and multilingual text rendering', baseCostUsd: 0.02, supportsEdit: false,
     text: 'fal-ai/qwen-image-2512',
     sizing: 'image_size', exactImageSize: true,
-  },
-  'qwen-image-max': {
-    id: 'qwen-image-max', name: 'Qwen Image Max', vendor: 'Alibaba', emoji: '🎨', tier: 'premium',
-    description: 'Polished typography and reference image edits', baseCostUsd: 0.075, supportsEdit: true,
-    text: 'fal-ai/qwen-image-max/text-to-image', edit: 'fal-ai/qwen-image-max/edit', editUsesPlural: true,
-    sizing: 'image_size', exactImageSize: true,
-    maxPromptLength: 800, maxReferenceImages: 3,
   },
   'nucleus-image': {
     id: 'nucleus-image', name: 'Nucleus Image', vendor: 'Nucleus', emoji: '🎨', tier: 'fast',

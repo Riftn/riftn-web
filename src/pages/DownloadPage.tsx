@@ -178,8 +178,7 @@ function PlatformMark({ platform, className }: { platform: DevicePlatform; class
   }
 }
 
-const BUTTON_CLASS =
-  "group mt-[clamp(1.25rem,4vh,2.5rem)] inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-7 py-4 text-base font-bold backdrop-blur-xl transition-all duration-200 [@media(hover:hover)]:hover:scale-105 [@media(hover:hover)]:hover:border-white/40 [@media(hover:hover)]:hover:bg-white/20 [@media(hover:hover)]:hover:shadow-[0_0_28px_rgba(255,255,255,0.22)] active:scale-[0.97] sm:px-9 sm:py-5 sm:text-lg";
+const BUTTON_GAP = "mt-[clamp(1.25rem,4vh,2.5rem)]";
 
 export default function DownloadPage() {
   const { t } = useTranslation();
@@ -410,7 +409,7 @@ export default function DownloadPage() {
         </p>
 
         {installedHere ? (
-          <span className={cn(BUTTON_CLASS, "cursor-default opacity-80 [@media(hover:hover)]:hover:scale-100")}>
+          <span className={cn(BUTTON_GAP, "inline-flex items-center gap-2 text-base font-semibold")}>
             <Check className="h-5 w-5" />
             {t("apk.installed")}
           </span>
@@ -418,13 +417,14 @@ export default function DownloadPage() {
           <a
             href={view.href}
             data-download-button
+            data-kit-button="primary"
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className={BUTTON_CLASS}
+            className={BUTTON_GAP}
           >
             {platform === "ios" ? (
               <PlatformMark platform="ios" className="h-5 w-5" />
             ) : (
-              <Download className="h-5 w-5 transition-transform duration-200 group-hover:translate-y-0.5" />
+              <Download className="h-5 w-5" />
             )}
             {view.button}
           </a>

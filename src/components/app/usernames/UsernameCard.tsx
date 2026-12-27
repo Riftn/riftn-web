@@ -104,7 +104,7 @@ export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn
         {/* Below sm the seller drops out of that line, so it lands here
             instead of vanishing entirely. */}
         {showSeller && <span className="sm:hidden flex items-center justify-end gap-1 mt-1 min-w-0">
-          <span className="inline-flex min-w-0 items-baseline gap-1 text-[10px] text-zinc-500">
+          <span className="inline-flex min-w-0 items-baseline gap-1 text-[11px] text-zinc-400">
             <span className="truncate max-w-[7rem]">{sellerName}</span>
             <NameBadge address={listing.seller.address} badgeBalance={listing.seller.badgeBalance} />
           </span>

@@ -830,7 +830,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
             </BadgedName>
           </button>
           {isCreator && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
               {i18n.t('postInfo.creator')}
             </span>
           )}
@@ -840,7 +840,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {comment.isPinned && (
             <span
               title={i18n.t('comments.pinnedByCreator', 'Pinned by the creator')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
+              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
             >
               <Pin className="w-2.5 h-2.5" />
               {i18n.t('comments.pinnedBadge', 'Pinned')}
@@ -850,7 +850,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {onHide && comment.hiddenByCreator && (
             <span
               title={i18n.t('hideReply.hiddenTitle', 'Only you and the person who wrote it can see this')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
+              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
             >
               <EyeOff className="w-2.5 h-2.5" />
               {i18n.t('hideReply.hiddenBadge', 'Hidden')}
@@ -863,7 +863,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {isImpersonating && (
             <span
               title={i18n.t('comments.notCreatorTitle')}
-              className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-[10px] font-semibold text-red-300 leading-none flex-shrink-0"
+              className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-[11px] font-semibold text-red-300 leading-none flex-shrink-0"
             >
               {i18n.t('comments.notCreator')}
             </span>
@@ -874,7 +874,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {/* The bot comments under a normal account, so without this it is
               indistinguishable from a user who picked the handle. */}
           {isAssistantAddress(comment.address) && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
               {i18n.t('editor.rail.agent', 'Agent')}
             </span>
           )}
@@ -1370,10 +1370,15 @@ function useFloatingPin(
       // section's top can sit near the bottom of the screen: the first letter
       // made the bar taller, the clamp pushed it down past the edge (under the
       // keyboard on iPhones), and a saved draft kept it there after a reload.
-      if (top > stickTop && (bar.contains(document.activeElement) || bar.querySelector('[data-expanded]'))) top = stickTop;
+      const page = document.scrollingElement;
+      const atEnd = !page || page.scrollHeight - window.innerHeight - page.scrollTop <= 1;
+      if (top > stickTop && (atEnd || bar.contains(document.activeElement) || bar.querySelector('[data-expanded]'))) top = stickTop;
       bar.style.transform = top === stickTop ? '' : `translate3d(0,${Math.round(top - stickTop)}px,0)`;
       // Let go of the screen's edge, it stands in the page: no shade behind it.
       bar.toggleAttribute('data-released', top < stickTop);
+      // The thread starts lower than the bar's own place: it used to stand half
+      // behind the bottom menu. It waits unseen until it fits above it.
+      bar.toggleAttribute('data-tucked', top > stickTop + 8);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     // A page that slides in moves the section without a scroll or resize.
@@ -1398,6 +1403,7 @@ function useFloatingPin(
       bar.removeEventListener('focusout', schedule);
       bar.style.transform = '';
       bar.style.visibility = '';
+      bar.removeAttribute('data-tucked');
     };
   }, [on, barRef, slotRef, sectionRef]);
 }
@@ -3492,7 +3498,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       </div>
 
       {/* Content Area - scrollable, takes remaining space */}
-      <div data-comments-list className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
+      {/* On a post's own page the thread is one pane of glass on the moving themes. */}
+      <div data-comments-list data-scene-pane={page && !stage && !hideEmptyInline ? '' : undefined} className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
         {/* Replies Tab */}
         {activeTab === 'replies' && (
           <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>

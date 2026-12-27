@@ -405,7 +405,7 @@ function HolderDetails({
         {/* "You" hangs directly under the green dot, like a you-are-here pin.
             The label clamps inside the bento; the pointer never does, so it
             always touches the dot. End labels step aside when it gets near. */}
-        <div className="relative mt-1.5 flex h-3 items-center justify-between text-[10px] tabular-nums leading-3 text-white/35">
+        <div className="relative mt-1.5 flex h-3 items-center justify-between text-[11px] tabular-nums leading-3 text-white/70">
           <span className={cn('transition-opacity', youPos !== null && youPos < 18 && 'opacity-0')}>
             {shortDhb(ladder[0].min)}
           </span>
@@ -451,7 +451,7 @@ function HolderDetails({
                 up ? BENTO_LIT : BENTO_IDLE,
               )}
             >
-              <div className="flex min-w-0 items-start gap-1.5 text-[10px] leading-3 text-white/50">
+              <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-3 text-white/70">
                 <Icon className="h-3 w-3 shrink-0" />
                 <span className="line-clamp-2 h-6 min-w-0 break-words">{row.label}</span>
               </div>

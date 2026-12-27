@@ -230,8 +230,10 @@ export default function BestDecentralizedStreaming() {
       <SEOHead title={localized.data?.title} description={localized.data?.description} url={url} type="article"
         jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: localized.data?.h1, description: localized.data?.description, mainEntityOfPage: url, datePublished: '2026-09-13', dateModified: '2026-09-29', author: { '@type': 'Organization', name: 'Riftn' } }} />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        {localized.data ? <article className="prose prose-invert max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
-          : <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
+        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16">
+          {localized.data ? <article data-scene-pane="roomy" className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
+            : <div data-scene-pane="roomy"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
+        </div>
       </main>
     </>;
   }
@@ -246,7 +248,7 @@ export default function BestDecentralizedStreaming() {
         jsonLd={jsonLd}
       />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16"><article data-scene-pane="roomy">
           <nav aria-label={_copy("copy.2bd873d6c734", { defaultValue: "Breadcrumb" })} className="text-xs text-zinc-500 mb-6">
             <Link to="/" className="hover:text-white">Riftn</Link>
             <span className="mx-2">/</span>
@@ -275,9 +277,9 @@ export default function BestDecentralizedStreaming() {
 
           <section className="mb-12">
             <h2 className="text-2xl font-semibold mb-6">{_copy("copy.7998e2d87716", { defaultValue: "The 6 best decentralized streaming apps" })}</h2>
-            <ol className="space-y-8">
+            <ol className="divide-y divide-white/10">
               {platforms.map((p, i) => (
-                <li key={p.name} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                <li key={p.name} className="py-6 first:pt-0">
                   <h3 className="text-xl font-bold mb-1">
                     {i + 1}. {p.name}
                   </h3>
@@ -357,12 +359,12 @@ export default function BestDecentralizedStreaming() {
             <p className="text-zinc-300 leading-relaxed">{_copy("copy.6cc93068cea7", { defaultValue: "Three things, concretely. Your account and audience are not a platform's to delete, because identity lives on a protocol rather than in a company's database. Payments go directly from viewer to creator, so nothing is withheld behind a partner programme or a payout threshold. And your back catalogue does not evaporate if a front end disappears. DLive is the counter-example worth keeping in mind: branding alone does not make a platform durable, and it is worth checking which parts of a service are actually decentralized before you build a career on it." })}</p>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mb-12">
+          <section className="mb-12">
             <h2 className="text-xl font-semibold mb-2">{_copy("copy.23cc49836f60", { defaultValue: "Go live on Riftn" })}</h2>
             <p className="text-zinc-400 mb-4">{_copy("copy.ce39b97c0f94", { defaultValue: "Stream from your browser, your phone or OBS, with voice changers, sound effects and camera looks built in. Tips land in your wallet as they are sent — no follower threshold, no payout cycle, and no wallet required to start." })}</p>
             <Link
               to="/app"
-              className="inline-flex items-center justify-center rounded-2xl bg-white text-black font-semibold px-5 py-2.5 hover:bg-zinc-200 transition"
+              data-kit-button="primary"
             >{_copy("copy.efc85ecfd402", { defaultValue: "Open Riftn" })}</Link>
           </section>
 
@@ -387,7 +389,7 @@ export default function BestDecentralizedStreaming() {
             </ul>
           </section>
 
-        </article>
+        </article></div>
       </main>
     </>
   );

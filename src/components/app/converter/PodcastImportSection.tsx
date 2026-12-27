@@ -283,7 +283,7 @@ function EpisodeRow({
         </p>
       </div>
       {episode.alreadyImported && (
-        <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-zinc-400">
+        <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-zinc-400">
           {t('converter.podcast.alreadyImported')}
         </span>
       )}

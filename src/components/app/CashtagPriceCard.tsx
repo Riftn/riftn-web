@@ -405,12 +405,12 @@ export function CashtagPriceCard({ pair, symbol, cmcData }: CashtagPriceCardProp
                   <p className="text-zinc-500 text-xs mb-2">{_copy("copy.1331275bc537", { defaultValue: "Tags" })}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {cmcData.tags.slice(0, 10).map((tag) => (
-                      <span key={tag} className="text-[10px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-300">
+                      <span key={tag} className="text-[11px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-300">
                         {tag}
                       </span>
                     ))}
                     {cmcData.tags.length > 10 && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-500">
+                      <span className="text-[11px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-400">
                         {_copy("copy.a40947644c97", { defaultValue: "+{{value1}} more", value1: cmcData.tags.length - 10 })}</span>
                     )}
                   </div>

@@ -194,7 +194,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
       >
         <Loader2 className="relative h-5 w-5 animate-spin text-white/60" />
         <p className="relative text-[11px] font-medium text-white/70">{job.stage || t('creator.working')}</p>
-        <p className="relative line-clamp-2 px-1 text-[10px] leading-snug text-white/55">{job.prompt}</p>
+        <p className="relative line-clamp-2 px-1 text-[11px] leading-snug text-white/70">{job.prompt}</p>
         {/* Cancelling stops us waiting; it cannot stop the render or refund the
             DHB already spent, so say so before throwing the result away. */}
         <button
@@ -207,7 +207,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
               await askConfirm(t('creator.stopWaitingAsk', { defaultValue: 'Stop waiting for this one? It is already paid for, so it keeps going and turns up in Your generations when it is done.' }), { action: t('creator.stopWaiting'), danger: true });
             if (ok) cancel(job.id);
           }}
-          className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
         >
           {t('creator.stopWaiting')}
         </button>

@@ -231,7 +231,7 @@ function ModeratorBadge({ address, moderators }: { address: string; moderators?:
       <TooltipTrigger asChild>
         {/* Same quiet grey chip as the app's live chat (see index.css
             [data-chat-mod-badge]); one look for every theme. */}
-        <span data-chat-mod-badge className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold leading-none">
+        <span data-chat-mod-badge className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-bold leading-none">
           {_copy("copy.a4d1abed0b2b", { defaultValue: "MOD" })}</span>
       </TooltipTrigger>
       <TooltipContent>{_copy("copy.6748ec8b7668", { defaultValue: "Moderator" })}</TooltipContent>
@@ -825,7 +825,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               ? <GroupGiftCard id={message.giftId} communityId="global" walletAddress={currentUserAddress} canTake={!!currentUserAddress} />
               : <p className="break-words text-sm text-zinc-300">{message.content}</p>}
             <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="whitespace-nowrap text-[10px] text-zinc-500">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              <span className="whitespace-nowrap text-[11px] text-zinc-400">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
               {sendMark}
               {downvoteControl}
               {actionRow}

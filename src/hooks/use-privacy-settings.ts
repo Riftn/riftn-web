@@ -124,6 +124,8 @@ type ProfileUpdate = Record<string, any>;
 
 /**
  * Hook to manage the current user's privacy settings via the Riftn API customs field.
+ * `refreshOnMount: false` is only for reading: `isLoading` then stays on while a
+ * recent copy of the profile is used, so a switch tied to it would stay locked.
  */
 export function usePrivacySettings({ refreshOnMount = true } = {}) {
   const { t: _copy } = _useCopy();

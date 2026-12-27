@@ -112,7 +112,6 @@ html [data-media-profile] [data-round-avatar] {
 html[data-theme] [data-media-profile] [data-profile-actions] button {
   box-shadow: none !important;
   background-image: none !important;
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   min-height: 38px;
 }

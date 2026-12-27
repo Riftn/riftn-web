@@ -10,7 +10,7 @@ import { useBlogData } from '@/hooks/useBlogData';
 import { en } from '@/i18n/en';
 import english from '@/i18n/locales/en.json';
 import { articleDates } from '@/lib/article-top';
-import { getNewPostBySlug, getPostBySlug } from '@/utils/blogUtils';
+import { getLatestPost, getNewPostBySlug, getPostBySlug } from '@/utils/blogUtils';
 import { drawnArticle, firstPictureDecoding } from '@/lib/first-picture';
 
 const PATH = '/guides/how-to-stream';
@@ -117,6 +117,15 @@ describe('the blog before the app is there', () => {
     expect(words('text')).toEqual([front.text]);
     expect(document.querySelector<HTMLImageElement>('.bart-cover img')?.srcset).toContain(front.cover.split('/').pop());
     expect(render(<DocsContentSkeleton />).container.querySelector('.bart')).toBe(top);
+  });
+
+  it('draws the docs\' first page too: its list and the newest article', () => {
+    openBlog('/docs/');
+    expect(words('title')).toEqual([en.home.ourDocs, getLatestPost()!.title]);
+    expect(words('head')).toEqual([en.home.latestFromBlog]);
+    expect(words('row')).toEqual([en.common.getStarted, en.common.startBuilding, english.tokenLaunch.title, english.copy['2b9910127168'], en.common.downloadApp, en.common.visitOurBlog]);
+    expect(document.querySelector<HTMLImageElement>('.bart-cover img')?.srcset).toContain(getLatestPost()!.bannerImage!.split('/').pop());
+    expect(openBlog('/docs', { wide: true })).toBeNull();
   });
 
   it('is the card the page puts first', () => {

@@ -174,7 +174,7 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
         <BadgeLadderRail ladder={ladder} index={standing.index} reduceMotion={!!reduceMotion} price={price} />
       )}
 
-      <p className="mt-3 text-[10px] leading-relaxed text-white/45">
+      <p className="mt-3 text-[11px] leading-relaxed text-white/70">
         {t('badgeAscension.keepWhileHolding')}
       </p>
     </div>

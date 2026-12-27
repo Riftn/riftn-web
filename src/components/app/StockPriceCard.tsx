@@ -104,7 +104,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
             <div className="flex items-center gap-2">
               <span className="text-zinc-400 text-sm">{data.name}</span>
               {data.sector && (
-                <span className="text-zinc-500 text-[10px] bg-zinc-700/40 px-1.5 py-0.5 rounded">{data.sector}</span>
+                <span className="text-zinc-400 text-[11px] bg-zinc-700/40 px-1.5 py-0.5 rounded">{data.sector}</span>
               )}
             </div>
           </div>

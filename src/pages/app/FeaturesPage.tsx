@@ -744,7 +744,7 @@ const FeatureCard = walledRow(function FeatureCard({
           awaitingPick={awaitingPick}
           onPick={() => setShowComments(true)}
           categoryChip={
-          <span className="text-zinc-300 text-[10px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
+          <span className="text-zinc-300 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
             {CATEGORY_LABELS[feature.category]}
           </span>
           }
@@ -1673,7 +1673,7 @@ function BuildBoard() {
                 {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
                 <span className="truncate">{label}</span>
                 {count > 0 && (
-                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[10px] font-semibold leading-4 text-white/70 sm:px-1.5">
+                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[11px] font-semibold leading-4 text-white/70 sm:px-1.5">
                     {formatCount(count)}
                   </span>
                 )}
@@ -1760,7 +1760,7 @@ function BuildBoard() {
                     >
                       <span className="relative z-10">{_copy("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}</span>
                       {notFeasibleCount > 0 && (
-                        <span className="relative z-10 text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
+                        <span className="relative z-10 text-[11px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
                           {formatCount(notFeasibleCount)}
                         </span>
                       )}

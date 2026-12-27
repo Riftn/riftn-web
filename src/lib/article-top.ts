@@ -15,9 +15,15 @@ export const formatDate = (dateString: string, locale = 'en-US'): string =>
 /** The guide at the top of the blog. */
 export const FRONT_GUIDE = 'open-appeal-binance-recover-876-bnb-pioneer-burn';
 /** What its card says, written into the page by the build. */
-export interface FrontGuide { title: string; date: string; minutes: number; text: string; cover: string }
+export interface FrontGuide { title: string; date: string; minutes: number; text: string; cover: string; newest?: { title: string; cover: string } }
 /** How wide a card's cover is asked for on the blog: one column on a phone, two on a computer. */
 export const CARD_COVER = { widths: [360, 480, 736, 1100], sizes: '(min-width: 1024px) 560px, 100vw' };
+/** The docs' first page: the words of its list in English, and how wide the newest article's cover is asked for. */
+export const DOCS_HOME = {
+  links: ['Get started', 'Start building', 'Token launching soon', 'Riftn app', 'Download app'],
+  widths: [480, 736, 1100, 1440],
+  sizes: '(min-width: 1024px) 900px, 100vw',
+};
 
 export interface ArticleDates {
   slug: string;

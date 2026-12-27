@@ -272,12 +272,12 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           {user.displayName || user.username}
                         </BadgedName>
                         {user.isAssistant && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
                             AI
                           </span>
                         )}
                         {user.followsYou && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.08] text-[10px] font-medium text-white/60 leading-none flex-shrink-0">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.08] text-[11px] font-medium text-white/70 leading-none flex-shrink-0">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[15px] text-white/35 truncate">

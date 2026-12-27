@@ -66,7 +66,6 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
    (Stages covers, Arcade keys). Same pale frost as System Light. */
 html[data-theme='light']:not(#_):not(#_):not(#_) [data-bottom-nav] > nav {
   background: rgba(249, 248, 244, 0.86) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
   backdrop-filter: blur(20px) saturate(1.4) !important;
   border-color: rgba(11, 11, 13, 0.08) !important;
   /* Cast upward: a drop shadow under the bar is cut off by the screen edge on iPhones. */

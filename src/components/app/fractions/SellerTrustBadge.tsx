@@ -49,7 +49,7 @@ export const SellerTrustBadge = memo(function SellerTrustBadge({
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-1 text-[10px] font-medium text-amber-300/90',
+          'inline-flex items-center gap-1 text-[11px] font-medium text-amber-300/90',
           className,
         )}
         title={t('fractions.overdueTitle', { count: overdue })}
@@ -63,7 +63,7 @@ export const SellerTrustBadge = memo(function SellerTrustBadge({
   if (settled === 0) {
     return (
       <span
-        className={cn('inline-flex items-center gap-1 text-[10px] text-white/40', className)}
+        className={cn('inline-flex items-center gap-1 text-[11px] text-white/70', className)}
         title={t('fractions.newSellerTitle')}
       >
         <Sparkles className="w-3 h-3" />
@@ -74,7 +74,7 @@ export const SellerTrustBadge = memo(function SellerTrustBadge({
 
   return (
     <span
-      className={cn('inline-flex items-center gap-1 text-[10px] text-emerald-300/80', className)}
+      className={cn('inline-flex items-center gap-1 text-[11px] text-emerald-300/80', className)}
       title={t('fractions.settledTitle', { count: settled }) + (speed ? t('fractions.settledTitleSpeed', { speed }) : '')}
     >
       <ShieldCheck className="w-3 h-3" />

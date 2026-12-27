@@ -608,7 +608,7 @@ export function AudioSpacesModalBody() {
                             onSeek={space.recording_url ? (pos) => seekPastStage(space, pos) : undefined}
                           />
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="text-[10px] text-white/50 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
+                            <span className="text-[11px] text-white/70 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
                           )}
                         </div>
                         <div className={cn(

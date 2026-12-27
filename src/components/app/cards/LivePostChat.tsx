@@ -396,7 +396,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
             <button
               type="button"
               onClick={() => act.goTo(msg.reply_to!.id)}
-              className="mb-0.5 flex min-w-0 max-w-full items-center gap-1 text-[10px] text-zinc-400 hover:text-zinc-200"
+              className="mb-0.5 flex min-w-0 max-w-full items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200"
             >
               <CornerDownRight className="h-3 w-3 shrink-0" />
               {/* min-w-0: a flex item will not shrink below its text

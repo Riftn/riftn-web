@@ -121,7 +121,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
   const postNumber = fractionPostNumber(listing.post_title, listing.token_id);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="px-4 pb-8">
+      <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">
             {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}

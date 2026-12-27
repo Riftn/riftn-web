@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Crown, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Eye from "@/components/ui/cut-icons/visibility";
 
@@ -52,10 +52,10 @@ export default function Premium() {
     setSearchParams(next, { replace: true });
   }, [linked, searchParams, setSearchParams]);
 
-  const planButton = (plan: PremiumPlanId, label: string, className: string) => {
+  const planButton = (plan: PremiumPlanId, label: string) => {
     const current = me?.paid?.plan === plan && !me.paid.nextPlan;
     return (
-      <button type="button" disabled={!onSale || current} onClick={() => setSheet({ open: true, plan })} className={`${className} disabled:opacity-60`}>
+      <button type="button" disabled={!onSale || current} onClick={() => setSheet({ open: true, plan })} data-kit-button="primary">
         {current ? t('premiumPlan.current', 'Your plan') : onSale ? label : t('premiumPlan.soon', 'Opening soon')}
       </button>
     );
@@ -90,10 +90,8 @@ export default function Premium() {
 
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300 mb-6">
-          <Sparkles className="w-3.5 h-3.5" /> {t('premium.introducing')}
-        </div>
+      <section data-scene-band className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 text-center">
+        <div data-scene-pane="roomy">
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
           {t('premium.heroLineOne')}<br />
           <span className="bg-[linear-gradient(90deg,currentColor,color-mix(in_srgb,currentColor_40%,transparent))] bg-clip-text [-webkit-text-fill-color:transparent]">
@@ -104,10 +102,10 @@ export default function Premium() {
           {t('premium.heroText')}
         </p>
         <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-          {planButton('extra', t('premium.getDehubExtra'), 'px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors')}
+          {planButton('extra', t('premium.getDehubExtra'))}
           <a
             href="#tiers"
-            className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-semibold hover:bg-white/10 transition-colors"
+            data-kit-button="quiet"
           >
             {t('premium.comparePlans')}
           </a>
@@ -117,6 +115,7 @@ export default function Premium() {
           {t('premium.alreadyTopStaker')}{' '}
           <Link to="/app/stake" className="underline underline-offset-2 hover:text-white">{t('premium.itsOnUs')}</Link>
         </p>
+        </div>
       </section>
 
       {me?.plan && (
@@ -127,38 +126,31 @@ export default function Premium() {
       )}
 
       {/* Plans, side by side */}
-      <section id="tiers" className="mx-auto max-w-2xl scroll-mt-16 px-4 py-12 sm:px-6">
-        <h2 className="mb-4 text-2xl font-bold tracking-tight">{t('premiumPlan.pick', { defaultValue: 'Pick your Premium' })}</h2>
-        <PremiumPicker />
+      <section id="tiers" data-scene-band className="mx-auto max-w-2xl scroll-mt-16 px-4 py-12 sm:px-6">
+        <div data-scene-pane="roomy">
+          <h2 className="mb-4 text-2xl font-bold tracking-tight">{t('premiumPlan.pick', { defaultValue: 'Pick your Premium' })}</h2>
+          <PremiumPicker />
+        </div>
       </section>
 
       {/* Deep-dive perks */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-12">
-        {DEEP_DIVES.map((b, i) => (
-          <div
-            key={b.title}
-            className={[
-              'grid md:grid-cols-[80px_1fr] gap-5 items-start',
-              i % 2 === 1 ? 'md:[direction:rtl]' : '',
-            ].join(' ')}
-          >
-            <div className="md:[direction:ltr] w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
-              <b.icon className="w-7 h-7 text-white" />
+      <section data-scene-band className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+        <div data-scene-pane="roomy" className="space-y-10">
+          {DEEP_DIVES.map((b) => (
+            <div key={b.title} className="grid items-start gap-3 md:grid-cols-[40px_1fr]">
+              <b.icon className="h-7 w-7 text-white" />
+              <div>
+                <h3 className="text-2xl font-semibold tracking-tight">{t(b.title)}</h3>
+                <p className="mt-2 text-zinc-400 leading-relaxed max-w-xl">{t(b.body)}</p>
+              </div>
             </div>
-            <div className="md:[direction:ltr]">
-              <h3 className="text-2xl font-semibold tracking-tight">{t(b.title)}</h3>
-              <p className="mt-2 text-zinc-400 leading-relaxed max-w-xl">{t(b.body)}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
       {/* Staker reward */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-        <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 p-6 sm:p-10 text-center">
-          <div className="inline-flex items-center gap-2 text-xs text-zinc-400 mb-3">
-            <Crown className="w-3.5 h-3.5" /> {t('premium.stakerThankYou')}
-          </div>
+      <section data-scene-band className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+        <div data-scene-pane="roomy" className="text-center">
           <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight">
             {t('premium.stakeGetPremium')}
           </h3>
@@ -167,7 +159,8 @@ export default function Premium() {
           </p>
           <Link
             to="/app/stake"
-            className="inline-block mt-6 px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/15 transition-colors"
+            data-kit-button="quiet"
+            className="mt-6"
           >
             {t('premium.viewStakingTiers')}
           </Link>
@@ -175,14 +168,15 @@ export default function Premium() {
       </section>
 
       {/* FAQ */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <h3 className="text-2xl font-semibold tracking-tight text-center mb-8">{t('premium.questions')}</h3>
-        <Accordion type="single" collapsible className="space-y-2">
+      <section data-scene-band className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+        <div data-scene-pane="roomy">
+        <h3 className="text-2xl font-semibold tracking-tight mb-4">{t('premium.questions')}</h3>
+        <Accordion type="single" collapsible className="divide-y divide-white/10">
           {QUESTIONS.map(([question, answer], i) => (
             <AccordionItem
               key={question}
               value={`faq-${i}`}
-              className="rounded-xl bg-white/[0.03] border border-white/10 px-4"
+              className="border-0"
             >
               <AccordionTrigger className="text-left text-sm font-medium hover:no-underline">
                 {t(question)}
@@ -193,11 +187,12 @@ export default function Premium() {
             </AccordionItem>
           ))}
         </Accordion>
+        </div>
       </section>
 
       {/* Footer CTA */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-        <div className="rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/10 p-8 sm:p-12 text-center">
+      <section data-scene-band className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+        <div data-scene-pane="roomy" className="text-center">
           <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight">
             {t('premium.readyWhenYouAre')}
           </h3>
@@ -205,10 +200,10 @@ export default function Premium() {
             {t('premium.readyText')}
           </p>
           <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-            {planButton('extra', t('premium.tryDehubExtra'), 'px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors')}
+            {planButton('extra', t('premium.tryDehubExtra'))}
             <a
               href="#tiers"
-              className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-semibold hover:bg-white/10 transition-colors"
+              data-kit-button="quiet"
             >
               {t('premium.comparePlans')}
             </a>
@@ -216,7 +211,8 @@ export default function Premium() {
         </div>
       </section>
 
-      <footer className="border-t border-white/5 py-8 text-center text-xs text-zinc-500">
+      <footer data-scene-band className="border-t border-white/5 px-4 py-8 text-center text-xs text-zinc-500">
+        <div data-scene-pane>
         <p>{t('premium.footerNote')}</p>
         {/* /premium (Extra membership) vs /pricing (Tokens for AI) are
             different products — disambiguate for both users and search. */}
@@ -226,6 +222,7 @@ export default function Premium() {
             {t('premium.seeTokens')}
           </Link>
         </p>
+        </div>
       </footer>
 
       <PremiumSheet open={sheet.open} initial={sheet.plan} onClose={() => setSheet((now) => ({ ...now, open: false }))} />

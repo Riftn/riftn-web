@@ -47,7 +47,7 @@ export function StatsBar() {
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col items-center gap-0.5 px-2">
             <span className="text-sm sm:text-base font-bold text-white">{stat.value}</span>
-            <span className="text-[10px] sm:text-xs text-white/50">{stat.label}</span>
+            <span className="text-[11px] sm:text-xs text-white/70">{stat.label}</span>
           </div>
         ))}
       </div>

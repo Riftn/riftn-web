@@ -94,7 +94,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
           {showPresence && <OnlineDot address={member.wallet_address} />}
           {roleIcon}
           {isMuted && (
-            <span className="flex items-center gap-1 text-amber-400 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/10">
+            <span className="flex items-center gap-1 text-amber-400 text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/10">
               <VolumeX className="w-3 h-3" />
               {t('communities.muted', { defaultValue: 'Muted' })}
             </span>

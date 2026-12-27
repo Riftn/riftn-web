@@ -58,7 +58,7 @@ export function ComicBorderPicker({ value, onChange, cover, title, disabled }: C
               >
                 <span className="block h-full w-full rounded-[3px]" style={{ background: 'var(--comic-face)' }} />
               </span>
-              <span className={cn('w-full truncate text-center text-[10px] leading-tight', selected ? 'text-white' : 'text-white/60')}>{label}</span>
+              <span className={cn('w-full truncate text-center text-[11px] leading-tight', selected ? 'text-white' : 'text-white/70')}>{label}</span>
             </button>
           );
         })}

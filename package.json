@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "i18n:coverage": "node scripts/i18n-coverage.mjs",
     "preview": "vite preview",
+    "check:creator-models": "node scripts/check-creator-models.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

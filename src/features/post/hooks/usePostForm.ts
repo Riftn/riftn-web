@@ -3059,7 +3059,10 @@ export function usePostForm(
         errorMsg.includes('can quote this post') || errorMsg.includes('does not allow quotes')
       );
 
-      if (isQuoteRefused) {
+      if ((error as { code?: unknown } | null)?.code === 'WALLET_ACTION_CANCELLED') {
+        // They closed the password sheet themselves: the post is still here
+        // and nothing failed.
+      } else if (isQuoteRefused) {
         toast.error(t('quotePolicy.refused'));
       } else if (error instanceof PaymentRequiredError) {
         // The allowance turned this post down. The server writes this sentence

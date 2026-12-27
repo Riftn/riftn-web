@@ -2,7 +2,6 @@ import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PermissionSwitches, SignInButton, TokenLimit, TokenLimitTitle } from '@/components/connect/ConnectionControls';
 import { PERMISSIONS, TOKEN_LIMIT, namedPermissions, paysWithTokens, useConnector, type Connection } from '@/lib/account-connector';
@@ -37,9 +36,9 @@ function CopyBox({ text, label }: { text: string; label: string }) {
   return (
     <div className="mt-3 flex items-start gap-3 rounded-xl border border-white/10 bg-black/60 p-3">
       <pre className="flex-1 whitespace-pre-wrap break-all font-mono text-xs text-white md:text-sm">{text}</pre>
-      <Button size="sm" onClick={copy} className="shrink-0 rounded-xl bg-white text-black hover:bg-white/90" aria-label={label}>
-        <Copy className="mr-1.5 h-4 w-4" />{t('connectGuide.copy')}
-      </Button>
+      <button type="button" data-kit-button="quiet" onClick={copy} className="shrink-0" aria-label={label}>
+        <Copy className="h-4 w-4" />{t('connectGuide.copy')}
+      </button>
     </div>
   );
 }
@@ -114,8 +113,8 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button disabled={busy || !scopes.length} onClick={create}>{t('mcpKeys.create')}</Button>
-            {keys === null && <Button variant="outline" disabled={busy} onClick={load}>{t('mcpKeys.show')}</Button>}
+            <button type="button" data-kit-button="primary" disabled={busy || !scopes.length} onClick={create}>{t('mcpKeys.create')}</button>
+            {keys === null && <button type="button" data-kit-button="quiet" disabled={busy} onClick={load}>{t('mcpKeys.show')}</button>}
           </div>
         </div>
         {keys !== null && (
@@ -130,7 +129,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
                         <p className="break-words font-semibold">{key.client_name} <span className="font-mono text-xs font-normal text-white/70">dhk_…{key.hint}</span></p>
                         <p className="text-[13px] text-white/70">{t('mcpKeys.expires', { date: date(key.expires_at) })}</p>
                       </div>
-                      <Button variant="outline" size="sm" className="min-h-10 shrink-0" disabled={busy} onClick={() => remove(key.id, key.client_name)}>{t('mcpKeys.delete')}</Button>
+                      <button type="button" data-kit-button="quiet" className="shrink-0" disabled={busy} onClick={() => remove(key.id, key.client_name)}>{t('mcpKeys.delete')}</button>
                     </div>
                     {may(key.scopes) && <p className="mt-1.5 text-[13px] leading-snug text-white/70">{may(key.scopes)}</p>}
                     {key.daily_tokens !== undefined && <div className="mt-3"><TokenLimit value={key.daily_tokens} disabled={busy} onChange={tokens => changeLimit(key.id, tokens)} /></div>}

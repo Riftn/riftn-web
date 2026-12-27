@@ -21,7 +21,6 @@ html[data-theme] body [data-video-caption-control]:not(.viewer-control) {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   filter: none !important;
 }
 html[data-theme] body [data-video-card] :is([data-video-topbar], [data-video-inline-tools], [data-video-bare], [data-video-caption-control]) svg,
@@ -204,7 +203,6 @@ html[data-theme] body [data-video-control-strip] [data-video-cc] {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 /* The strip under a video stays black with white controls in every theme,

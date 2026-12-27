@@ -143,6 +143,17 @@ describe('auto-translate', () => {
     expect(invoke).toHaveBeenCalledTimes(2);
   });
 
+  it('says nothing when a translation nobody asked for fails', async () => {
+    localStorage.setItem('user-preferred-language', 'en');
+    invoke.mockResolvedValue({ data: null, error: new Error('down') });
+    const { setAutoTranslateEnabled } = await import('@/lib/auto-translate-setting');
+    setAutoTranslateEnabled(true);
+    await renderTranslatable('La reunión de la comunidad empieza esta tarde a las seis.');
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalled());
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(document.body.textContent).not.toContain('Translation unavailable');
+  });
+
   it('reacts when enabled without remounting the post', async () => {
     const { setAutoTranslateEnabled } = await import('@/lib/auto-translate-setting');
     setAutoTranslateEnabled(false);

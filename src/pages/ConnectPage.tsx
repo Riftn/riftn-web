@@ -7,7 +7,6 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from "@/components/SEOHead";
 import { toast } from "sonner";
@@ -15,7 +14,6 @@ import PersonalKeys from "@/components/PersonalKeys";
 import AccountConnection from "@/components/AccountConnection";
 import { ADD_TO_CLAUDE, ADD_TO_CURSOR, ADD_TO_VSCODE, MCP_URL } from "@/lib/mcp-url";
 import ConnectChatGPTLink, { ChatGPTManualSteps } from "@/components/ConnectChatGPTLink";
-import AgentsIcon from "@/components/ui/cut-icons/agents";
 
 const CLAUDE_CODE = `claude mcp add --transport http riftn ${MCP_URL}`;
 const MCP_JSON = JSON.stringify({ mcpServers: { riftn: { url: MCP_URL } } }, null, 2);
@@ -34,10 +32,10 @@ function CopyButton({ text, label, done, toastText, failText }: { text: string; 
     }
   };
   return (
-    <Button onClick={copy} className="rounded-xl shrink-0 bg-white text-black hover:bg-white/90">
-      {copied ? <Check className="w-4 h-4 mr-1.5" /> : <Copy className="w-4 h-4 mr-1.5" />}
+    <button type="button" data-kit-button="quiet" onClick={copy} className="shrink-0">
+      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
       {copied ? done : label}
-    </Button>
+    </button>
   );
 }
 
@@ -113,7 +111,7 @@ export default function ConnectPage() {
 
         {/* Your agents: the same tools, acting as an agent you own */}
         <PageSection className="mb-3" aria-labelledby="connect-agents">
-          <h2 id="connect-agents" className="flex items-center gap-2 text-xl font-semibold mb-2"><AgentsIcon className="w-6 h-6" />{g('agentsTitle')}</h2>
+          <h2 id="connect-agents" className="text-xl font-semibold mb-2">{g('agentsTitle')}</h2>
           <p className="text-white/70 text-sm mb-3">{g('agentsBody')}</p>
           <p className="text-white/80 text-sm italic mb-4">{g('agentsExample')}</p>
           <Link to="/app/agents" className="inline-flex items-center gap-1.5 text-sm text-white underline hover:opacity-80">{g('agentLink')}</Link>
@@ -122,9 +120,7 @@ export default function ConnectPage() {
         {/* Claude */}
         <PageSection className="mb-3">
           <h2 className="mb-3 text-xl font-semibold">Claude</h2>
-          <Button asChild className="mb-4 min-h-11 gap-2 rounded-xl px-4 font-semibold">
-            <a href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">{addTo('Claude')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
-          </Button>
+          <a data-kit-button="primary" className="mb-4" href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">{addTo('Claude')}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
           <ol className="space-y-3 text-white/80 list-decimal list-inside">
             <li>{t('connectGuide.claudeAdd', { defaultValue: 'The button opens Claude with everything filled in. Press Add.' })}</li>
             <li>{g('claude3')}</li>
@@ -138,8 +134,8 @@ export default function ConnectPage() {
           <h2 className="text-xl font-semibold mb-2">{g('devTitle')}</h2>
           <p className="text-white/70 text-sm mb-4">{g('devBody')}</p>
           <div className="mb-3 flex flex-wrap gap-3">
-            <Button asChild variant="outline" className="min-h-11"><a href={ADD_TO_CURSOR}>{addTo('Cursor')}</a></Button>
-            <Button asChild variant="outline" className="min-h-11"><a href={ADD_TO_VSCODE}>{addTo('VS Code')}</a></Button>
+            <a data-kit-button="quiet" href={ADD_TO_CURSOR}>{addTo('Cursor')}</a>
+            <a data-kit-button="quiet" href={ADD_TO_VSCODE}>{addTo('VS Code')}</a>
           </div>
           {[CLAUDE_CODE, MCP_JSON].map((snippet) => (
             <div key={snippet} className="bg-black/60 border border-white/10 rounded-2xl p-4 mb-3 flex items-start gap-3">

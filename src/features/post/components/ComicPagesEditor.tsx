@@ -62,7 +62,7 @@ export function ComicPagesEditor({ media, limit, onAddPages, onRemove, onMove, o
           >
             <div className="flex w-16 shrink-0 flex-col items-center gap-1">
               <img src={m.preview} alt="" className="h-20 w-16 cursor-grab rounded-lg object-cover" />
-              <span className="font-mono text-[10px] text-white/50">{i === 0 ? t('comic.editor.cover', { defaultValue: 'Cover' }) : String(i + 1).padStart(2, '0')}</span>
+              <span className="font-mono text-[11px] text-white/70">{i === 0 ? t('comic.editor.cover', { defaultValue: 'Cover' }) : String(i + 1).padStart(2, '0')}</span>
             </div>
             <div className="min-w-0 flex-1 space-y-1.5">
               <textarea

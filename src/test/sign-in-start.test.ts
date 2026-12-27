@@ -20,7 +20,7 @@ beforeEach(clean);
 afterEach(() => { clean(); vi.resetModules(); window.history.replaceState(null, '', '/'); });
 
 it('starts as Home for somebody signed out, on pages about their own account only', () => {
-  for (const path of ['/app/messages', '/messages', '/notifications', '/app/settings/', '/assistant', '/app/wallet']) {
+  for (const path of ['/app/messages', '/messages', '/notifications', '/app/settings/', '/assistant', '/app/wallet', '/affiliate', '/app/bookmarks', '/live-studio']) {
     expect(open(path)).toBe('/');
     expect(signInFor()).toBe(path);
     expect(isAccountOnlyPath(path)).toBe(true);

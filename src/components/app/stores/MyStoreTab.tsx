@@ -337,7 +337,7 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
         <p className="text-sm font-medium truncate text-white">{listing?.title || t('stores.listing')}</p>
         <p className="text-xs text-zinc-400">{Number(order.amount).toLocaleString()} <DhbCoin /></p>
       </div>
-      <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
+      <span className={`text-[11px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
         {statusKeys[order.status] ? t(statusKeys[order.status]) : order.status}
       </span>
       {type === 'seller' && order.status === 'paid' && (

@@ -161,7 +161,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
                   aria-pressed={minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))}
                   key={p.labelKey}
                   onClick={() => applyPreset(p)}
-                  className={`px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
                     minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))
                       ? 'bg-white/15 text-white'
                       : 'bg-white/5 text-muted-foreground hover:bg-white/10'

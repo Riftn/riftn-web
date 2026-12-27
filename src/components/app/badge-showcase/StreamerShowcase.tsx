@@ -204,7 +204,7 @@ function StreamerDetails({
             />
           </div>
         </div>
-        <div className="mt-1.5 flex h-3 items-center justify-between text-[10px] tabular-nums leading-3 text-white/35">
+        <div className="mt-1.5 flex h-3 items-center justify-between text-[11px] tabular-nums leading-3 text-white/70">
           <span>{Math.round(fraction * 100)}%</span>
           {progress ? <span>{t('live.progress.level', { level: progress.level })}</span> : null}
         </div>
@@ -221,7 +221,7 @@ function StreamerDetails({
               title={stat.label}
               className={cn(BENTO, 'flex h-[68px] min-w-0 flex-col justify-between', lit ? BENTO_LIT : BENTO_IDLE)}
             >
-              <div className="flex min-w-0 items-start gap-1.5 text-[10px] leading-3 text-white/50">
+              <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-3 text-white/70">
                 <Icon className="h-3 w-3 shrink-0" />
                 <span className="line-clamp-2 h-6 min-w-0 break-words">{stat.label}</span>
               </div>
