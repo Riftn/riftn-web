@@ -95,8 +95,29 @@ function quotesAnotherLine(from: unknown, index: number, starts: string[]): bool
   });
 }
 
+/** Letters and digits, with a Chinese, Japanese or Korean one counted as the
+ *  two or three Latin letters it stands for. */
+function spokenLength(text: string): number {
+  let n = 0;
+  for (const c of text.normalize('NFKC')) {
+    if (/[\p{L}\p{N}\p{M}]/u.test(c)) n += c.codePointAt(0)! >= 0x2E80 ? 2.5 : 1;
+  }
+  return n;
+}
+
+const SHORT_CHECK_FROM = 40;
+const LEAST_SHARE = 0.3;
+
+/** True when most of a line is missing from its translation. Of 8,000 stored
+ *  lines, nearly all of the 2% this short were cut off or belonged to another line. */
+export function looksCut(source: string, translated: string): boolean {
+  const length = spokenLength(source);
+  return length >= SHORT_CHECK_FROM && spokenLength(translated) < length * LEAST_SHARE;
+}
+
 /** The reply in input order, or null unless every line came back exactly once
- *  and on its own number. */
+ *  whole and on its own number. A batch of one is not checked for length here:
+ *  it cannot be split further, so `translateBatch` decides. */
 export function readReply(reply: unknown[] | null, items: Item[]): string[] | null {
   if (!Array.isArray(reply) || !reply.length) return null;
   if (items.length === 1) {
@@ -115,6 +136,7 @@ export function readReply(reply: unknown[] | null, items: Item[]): string[] | nu
     if (!Number.isInteger(line) || line < 1 || line > items.length) return null;
     if (out[line - 1] !== undefined || !text.trim()) return null;
     if (quotesAnotherLine(from, line - 1, starts)) return null;
+    if (looksCut(items[line - 1].text, text)) return null;
     out[line - 1] = stripLineNumber(text, line - 1, items[line - 1].text);
   }
   return out as string[];
@@ -125,20 +147,32 @@ export async function translateBatch(items: Item[], providers: Providers, budget
   // A line break inside a line would read as another line.
   const numbered = items.map((item, i) => `${i + 1}. ${item.text.replace(/\s*\n\s*/g, ' ')}`).join('\n');
   let answered = false;
+  const cut: string[] = [];
+  const whole = (lines: string[] | null): lines is string[] => {
+    if (!lines) return false;
+    if (items.length > 1 || !looksCut(items[0].text, lines[0])) return true;
+    cut.push(lines[0]);
+    return false;
+  };
   for (const ask of providers.usual) {
     const reply = await ask(numbered, items.length);
     if (reply?.length) answered = true;
     const lines = readReply(reply, items);
-    if (lines) return lines;
+    if (whole(lines)) return lines;
   }
   if (!answered) {
     const reply = await providers.lastResort(numbered, items.length);
     // Nobody is answering. Smaller batches would only ask more often.
     if (!reply?.length) throw new Error('provider returned no translations');
     const lines = readReply(reply, items);
-    if (lines) return lines;
+    if (whole(lines)) return lines;
   }
-  if (items.length === 1) throw new Error('translation incomplete: a line came back empty');
+  if (items.length === 1) {
+    // Two providers that both answer this briefly are right: some lines are
+    // mostly filler.
+    if (cut.length > 1) return [cut.reduce((a, b) => (spokenLength(b) > spokenLength(a) ? b : a))];
+    throw new Error('translation incomplete: a line came back empty or cut short');
+  }
   if (budget.splits <= 0) throw new Error(`translation incomplete: lines still missing after ${MAX_SPLITS} smaller batches`);
   budget.splits--;
   const half = Math.ceil(items.length / 2);
