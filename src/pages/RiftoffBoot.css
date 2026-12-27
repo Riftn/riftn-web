@@ -1,0 +1,22 @@
+/* The picture without the name on it: the page prints the name itself. */
+[data-riftoff-boot] {
+  background: linear-gradient(180deg, #0c071870, #0c0718f0),
+    #0c0718 url('/arcade/claude-of-duty-2.webp') center / cover no-repeat;
+}
+[data-riftoff-boot] > p:first-child {
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.1;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  text-shadow: 0 2px 12px #000;
+}
+[data-riftoff-boot] [role='progressbar'] > div { background: #ff5a2e; }
+[data-riftoff-boot] > p[aria-hidden],
+[data-riftoff-boot] > button,
+[data-riftoff-boot] [data-game-controls] > * { color: #f4f4f5; }
+[data-riftoff-boot] [data-game-controls] { max-width: 30rem; }
+[data-riftoff-boot] [data-game-controls] ul { font-size: .875rem; }
+@media (max-height: 560px), (pointer: coarse) {
+  [data-riftoff-boot] [data-game-controls] { display: none; }
+}
