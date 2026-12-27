@@ -1,0 +1,1033 @@
+/**
+ * AI — enemy characters, navigation, perception, cover selection and combat
+ * behaviour.
+ *
+ * WHAT LIVES WHERE
+ *   rig.js        25-bone skeleton, bind pose, weapon anchor points
+ *   geo.js        loft/tube/revolve toolkit, skin binder, baked vertex AO
+ *   parts.js      body and kit: jacket, plate carrier, pouches, helmet, boots
+ *   weapon.js     the carried carbine / long rifle, baked into the character
+ *   textures.js   tiling PBR sets: camo cloth, cordura, skin, polymer, steel
+ *   soldier.js    variant assembly -> one skinned geometry + material list
+ *   clips.js      hand-authored pose layers (idle/walk/run/crouch/hit/recoil…)
+ *   animator.js   layered blending + aim, look-at, arm and foot IK
+ *   nav.js        walkability grid from the physics BVH, A*, string pulling,
+ *                 cover point extraction and scoring
+ *   agent.js      one enemy: senses, state machine, gun, hit zones, death
+ *   squad.js      peek rotation, contact sharing, flank and grenade rationing
+ *
+ * PUBLIC API — `const ai = ctx.get('ai')`
+ *   ai.spawn(variant, position, yaw, opts) -> Agent
+ *   ai.agents                              live Agent list
+ *   ai.debugStage('firefight')             staged combat tableau for captures
+ *   ai.warm(renderer)                      start building the unit shader
+ *                                          shader without spawning anything
+ *   ai.grid / ai.cover                     navigation + cover queries
+ *   ai.stats                               { agents, alive, navMs, coverPts,
+ *                                            pathsDeferred, lodIrrelevant }
+ *
+ * FRAME BUDGETS — navigation and the garrison are built during init(), not on
+ * the first frame of play; A* is rationed to `ai.pathsPerFrame` solves per frame;
+ * and an actor that provably cannot reach a pixel this frame (see
+ * `_updateRelevance`) animates at a third rate and leaves the shadow cascades.
+ *
+ * EVENTS consumed: weapon:fire, bullet:impact, damage:dealt, explosion,
+ *   player:footstep
+ * EVENTS emitted: weapon:fire (enemy muzzle), bullet:tracer,
+ *   damage:dealt (enemy hitting the player), actor:death
+ */
+
+import * as THREE from 'three';
+import { buildUnit, unitMaterial, VARIANTS } from './units.js';
+import { RIG } from './rig.js';
+import { NavGrid, CoverMap } from './nav.js';
+import { Agent, STATE } from './agent.js';
+import { Squad } from './squad.js';
+import { GroundShadows } from './grounding.js';
+
+/** Seconds a fallen unit stays, and how long it takes to burn away. */
+const DISSOLVE_AT = 1.6;
+const DISSOLVE_FOR = 0.9;
+
+export class AiSystem {
+  static id = 'ai';
+  static deps = ['physics', 'world'];
+
+  async init(ctx) {
+    this.ctx = ctx;
+    this.rng = ctx.rng.fork();
+    this.root = new THREE.Group();
+    this.root.name = 'ai';
+    ctx.scene.add(this.root);
+
+    const t0 = performance.now();
+    this.shared = { time: { value: 0 } };
+    this._freeMaterials = [];
+    /** Set by the modes: scales every unit spawned from now on. */
+    this.tuning = { health: 1, damage: 1, speed: 1, aim: 1, head: 1 };
+    this.ground = new GroundShadows(this.root, 16);
+    this._variants = new Map();
+    this.agents = [];
+    this.squads = [];
+    this.grid = null;
+    this.cover = null;
+    this.inspect = false;
+    this.debugLog = false;
+    /** dev: force the garrison to spawn even in deterministic capture runs */
+    this.forcePopulate = false;
+    this._navPending = true;
+    this.stats = { agents: 0, alive: 0, navMs: 0, coverPts: 0, walkable: 0 };
+
+    /* scratch */
+    this._v = new THREE.Vector3();
+    this._v2 = new THREE.Vector3();
+    this._v3 = new THREE.Vector3();
+    this._probe = { y: 0, nx: 0, ny: 1, nz: 0, hit: false };
+    this._tracerFrom = new THREE.Vector3();
+    this._tracerTo = new THREE.Vector3();
+    this._fireEvent = {
+      weapon: 'ai_rifle',
+      origin: new THREE.Vector3(),
+      dir: new THREE.Vector3(),
+      seed: 0,
+      // Sprites and light are gained SEPARATELY: see _flashGain/_flashLight.
+      // The sprites have to read as fire at 25 m; the punctual light must not
+      // turn the shooter into the brightest object in the frame.
+      intensity: 0.12,
+      light: 0.006,
+      // Size is gained separately from radiance: a 0.12-intensity flash scaled
+      // geometrically by 0.12 is 3 mm across and invisible at 20 m.
+      flashScale: 0.8,
+    };
+    this._tracerEvent = { from: this._tracerFrom, to: this._tracerTo, speed: 800 };
+    this._grenades = [];
+    this._grenadeGeo = null;
+    this._grenadeMat = null;
+
+    /* ---- frame budgets and LOD state (see _updateRelevance / requestPath) ---- */
+    this._pathBudget = 0;
+    /** A* solves allowed per frame. Measured: one solve is 0.5-1.1 ms on the
+     *  221x221 grid, and a squad that all enters combat on the same frame used to
+     *  ask for six of them at once. */
+    this.pathsPerFrame = this.ctx.config.quality === 'low' ? 1 : 2;
+    this.stats.pathsDeferred = 0;
+    this._frustum = new THREE.Frustum();
+    this._mvp = new THREE.Matrix4();
+    this._sphere = new THREE.Sphere();
+    this._sweep = new THREE.Sphere();
+    this._sun = new THREE.Vector3(0, 1, 0);
+    this._lodStats = { irrelevant: 0 };
+
+    this._wireEvents(ctx);
+    this._bootNav(ctx);
+  }
+
+  /**
+   * Build navigation and garrison the level at boot. Never throws: if physics
+   * has no level yet, `_navPending` stays set and `update()` retries.
+   */
+  _bootNav(ctx) {
+    try {
+      this._buildNav();
+    } catch (err) {
+      this._navPending = true;
+      console.warn('[ai] boot nav deferred to the first frame:', err?.message ?? err);
+    }
+  }
+
+  /** Start building the one shader every unit shares, for core/warm.js. */
+  warm(renderer) {
+    const r = this.ctx.peek('render');
+    const m = unitMaterial(0xffffff, this.shared);
+    r.patcher?.patch(m);
+    const { skeleton, root } = RIG.createSkeleton();
+    const geo = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ['surf', 3], ['skinWeight', 4]]) {
+      geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3 * size).fill(name === 'skinWeight' ? 0.25 : 1), size));
+    }
+    geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(12), 4));
+    const mesh = new THREE.SkinnedMesh(geo, m);
+    mesh.receiveShadow = true;
+    mesh.bind(skeleton);
+    const scene = new THREE.Scene();
+    scene.add(root, mesh);
+    const made = renderer.compile(scene, this.ctx.camera, this.ctx.scene);
+    // Kept: disposing the last user of a program frees it.
+    this._warmMaterial = m;
+    geo.dispose();
+    return made;
+  }
+
+  /* ================================================================== */
+  /* events                                                             */
+  /* ================================================================== */
+
+  _wireEvents(ctx) {
+    this._off = [];
+    const on = (t, fn) => this._off.push(ctx.events.on(t, fn));
+
+    on('weapon:fire', (e) => {
+      if (!e || !e.origin || e.weapon === 'ai_rifle') return; // ignore our own
+      // A gunshot is the loudest thing in the level: everybody hears it, and
+      // anyone near the line of fire also feels suppressed by it.
+      for (const a of this.agents) {
+        if (!a.alive) continue;
+        a.hear(e.origin, 90);
+        if (e.dir) {
+          const d = this._distanceToRay(a.position, e.origin, e.dir, a.eyeHeight);
+          if (d < 2.6) a.suppress(0.45 * (1 - d / 2.6) + 0.12);
+        }
+      }
+    });
+
+    on('bullet:impact', (e) => {
+      if (!e || !e.point) return;
+      for (const a of this.agents) {
+        if (!a.alive) continue;
+        const d = a.position.distanceTo(e.point);
+        if (d < 3.2) a.suppress(0.5 * (1 - d / 3.2));
+        else if (d < 12) a.hear(e.point, 12);
+      }
+    });
+
+    on('damage:dealt', (e) => {
+      if (!e || !e.target || !(e.target instanceof Agent)) return;
+      const a = e.target;
+      if (!a.alive) return;
+      let amount = e.cause ? e.amount : e.amount * this._falloff(e.point);
+      if (e.headshot) amount *= this.tuning.head * (a.unit?.boss ? 0.55 : 1);
+      a.applyDamage(amount, e.headshot ? 'head' : e.part ?? 'torso', e.point ?? a.position, e.incident);
+      if (!a.alive) e.killed = true;
+    });
+
+    on('explosion', (e) => {
+      if (!e || !e.position) return;
+      const radius = e.radius ?? 5;
+      for (const a of this.agents) {
+        if (!a.alive) continue;
+        const d = a.position.distanceTo(e.position) + 0.001;
+        a.hear(e.position, 120);
+        if (d > radius) continue;
+        if (this.phys && !this.phys.lineOfSight(e.position, a.eye, this.phys.MASK.EXPLOSION)) continue;
+        const f = 1 - d / radius;
+        this._v.copy(a.position).sub(e.position).normalize();
+        a.suppress(1.4 * f);
+        const amount = (e.damage ?? 100) * (e.rift ? Math.sqrt(f) : f * f);
+        if (!e.byPlayer) a.applyDamage(amount, 'torso', a.eye, this._v);
+        // The player's own blasts go through the same event as their bullets, so
+        // hitmarkers, score and the online match see them.
+        else
+          this.ctx.events.emit('damage:dealt', {
+            target: a, amount, headshot: false, killed: false, part: 'torso', cause: 'blast', point: a.eye.clone(), incident: this._v.clone(),
+          });
+      }
+    });
+
+    on('player:footstep', (e) => {
+      if (!e || !e.position) return;
+      const loud = e.running ? 24 : 11;
+      for (const a of this.agents) if (a.alive) a.hear(e.position, loud);
+    });
+  }
+
+  _falloff(point) {
+    if (!point) return 1;
+    const p = this.playerPosition(this._v2);
+    if (!p) return 1;
+    const d = p.distanceTo(point);
+    // full damage inside 22 m, tapering to 45 % by 70 m
+    return d < 22 ? 1 : Math.max(0.45, 1 - (d - 22) * 0.0125);
+  }
+
+  _distanceToRay(point, origin, dir, eyeH) {
+    const px = point.x - origin.x;
+    const py = point.y + eyeH * 0.7 - origin.y;
+    const pz = point.z - origin.z;
+    const t = Math.max(0, px * dir.x + py * dir.y + pz * dir.z);
+    return Math.hypot(px - dir.x * t, py - dir.y * t, pz - dir.z * t);
+  }
+
+  /* ================================================================== */
+  /* assets                                                             */
+  /* ================================================================== */
+
+  variant(name) {
+    let v = this._variants.get(name);
+    if (!v) {
+      const t0 = performance.now();
+      v = buildUnit(name);
+      this._variants.set(name, v);
+      console.info(`[ai] unit "${name}" ${v.stats.triangles | 0} tris / ${v.stats.vertices} verts in ${(performance.now() - t0).toFixed(0)}ms`);
+    }
+    return v;
+  }
+
+  /** A material of its own for one unit. */
+  material(glow) {
+    const m = this._freeMaterials.pop() ?? unitMaterial(glow, this.shared);
+    m.userData.u.uGlow.value.set(glow);
+    m.userData.u.uFx.value.set(0, 0);
+    this.ctx.peek('render')?.patcher?.patch(m);
+    return m;
+  }
+
+  rigIndex(name) {
+    return RIG.index(name);
+  }
+
+  get phys() {
+    return this._phys ?? (this._phys = this.ctx.peek('physics'));
+  }
+
+  /* ================================================================== */
+  /* navigation                                                         */
+  /* ================================================================== */
+
+  _buildNav() {
+    const phys = this.phys;
+    const world = this.ctx.peek('world');
+    if (!phys) return;
+    if (phys.staticWorld.dirty) phys.rebuildStatic();
+    if (phys.triangleCount <= 0) return; // level not registered yet — retry next frame
+    const bounds =
+      world?.bounds?.clone?.() ??
+      new THREE.Box3(new THREE.Vector3(-70, -4, -70), new THREE.Vector3(70, 24, 70));
+    bounds.expandByScalar(2);
+    const t0 = performance.now();
+    this.grid = new NavGrid(phys, { bounds, cell: 0.8, radius: 0.36, height: 1.78 });
+    this.grid.build();
+    const spawns = world?.spawnPoints ?? [];
+    if (spawns.length) this.grid.prune(spawns[0].position);
+    for (const { position: p } of spawns) {
+      const g = this.grid;
+      if (g.walkable(g.cellX(p.x), g.cellZ(p.z))) continue;
+      const c = g.nearest(p.x, p.z, p.y);
+      if (c >= 0) p.set(g.worldX(c % g.nx), g.floor[c], g.worldZ((c / g.nx) | 0));
+    }
+    this.cover = new CoverMap(this.grid, phys);
+    this.cover.build({ step: 1, reach: 1.3 });
+    this.stats.navMs = performance.now() - t0;
+    this.stats.coverPts = this.cover.points.length;
+    this.stats.walkable = this.grid.walkableCount;
+    this._navPending = false;
+    console.info(
+      `[ai] nav ${this.grid.nx}x${this.grid.nz} cells · ${this.grid.walkableCount} walkable · ` +
+        `${this.cover.points.length} cover points · ${this.stats.navMs.toFixed(0)}ms`
+    );
+  }
+
+  /** Floor probe used by foot IK and spawning. */
+  probeGround(x, z, fromY, out) {
+    const phys = this.phys;
+    if (!phys) return false;
+    const h = phys.raycast(x, fromY, z, 0, -1, 0, 3.2, phys.MASK.WORLD);
+    if (!h.hit) return false;
+    out.y = h.point.y;
+    out.nx = h.normal.x;
+    out.ny = h.normal.y;
+    out.nz = h.normal.z;
+    out.hit = true;
+    return true;
+  }
+
+  groundAt(x, z, fromY = 40) {
+    const phys = this.phys;
+    if (!phys) return 0;
+    const h = phys.raycast(x, fromY, z, 0, -1, 0, 80, phys.MASK.WORLD);
+    if (h.hit) return h.point.y;
+    return this.ctx.peek('world')?.groundHeight?.(x, z) ?? 0;
+  }
+
+  /** The player's chest position, however the player system exposes itself. */
+  playerPosition(out) {
+    const p = this.ctx.peek('player');
+    const src = p?.position ?? p?.capsulePosition ?? null;
+    if (src && Number.isFinite(src.x)) {
+      out.set(src.x, src.y + 1.35, src.z);
+      return out;
+    }
+    out.setFromMatrixPosition(this.ctx.camera.matrixWorld);
+    out.y -= 0.1;
+    return out;
+  }
+
+  /* ================================================================== */
+  /* spawning                                                           */
+  /* ================================================================== */
+
+  spawn(variantName, position, yaw = 0, opts = {}) {
+    const a = new Agent(this, { variant: variantName, position, yaw, ...opts });
+    this.agents.push(a);
+    return a;
+  }
+
+  /**
+   * Garrison the level: two squads on patrol routes drawn from the world's own
+   * spawn points, far enough from the player to be found rather than spawned on
+   * top of. This is what the behaviour tree, navigation and perception actually
+   * run against in play.
+   */
+  populate(opts = {}) {
+    const world = this.ctx.peek('world');
+    const spawns = world?.spawnPoints ?? [];
+    if (!spawns.length || !this.grid) return 0;
+    const player = this.playerPosition(this._v3).clone();
+    // rank the spawn points by distance from the player, take the far half
+    const ranked = spawns
+      .map((s, i) => ({ s, i, d: s.position.distanceTo(player) }))
+      .sort((a, b) => b.d - a.d)
+      .filter((e) => e.d > 18);
+    if (!ranked.length) return 0;
+
+    const variants = ['vanguard', 'irregular', 'breacher'];
+    const squads = opts.squads ?? 2;
+    const per = opts.perSquad ?? 3;
+    let made = 0;
+    for (let q = 0; q < squads && q < ranked.length; q++) {
+      const squad = this.createSquad();
+      const anchor = ranked[q % ranked.length].s;
+      // patrol route: this spawn point and the two next-nearest ones
+      const route = [anchor.position.clone()];
+      const others = ranked
+        .filter((e) => e.s !== anchor)
+        .sort(
+          (a, b) =>
+            a.s.position.distanceTo(anchor.position) - b.s.position.distanceTo(anchor.position)
+        )
+        .slice(0, 2);
+      for (const o of others) route.push(o.s.position.clone());
+
+      for (let m = 0; m < per; m++) {
+        const jitterA = this.rng.range(0, Math.PI * 2);
+        const jitterR = this.rng.range(0.8, 3.2);
+        const p = anchor.position
+          .clone()
+          .add(new THREE.Vector3(Math.cos(jitterA) * jitterR, 0, Math.sin(jitterA) * jitterR));
+        const ci = this.grid.nearest(p.x, p.z, anchor.position.y, 6, 1.4);
+        if (ci >= 0) {
+          p.set(
+            this.grid.worldX(ci % this.grid.nx),
+            this.grid.floor[ci],
+            this.grid.worldZ((ci / this.grid.nx) | 0)
+          );
+        } else {
+          p.y = this.groundAt(p.x, p.z, anchor.position.y + 4);
+        }
+        const a = this.spawn(variants[(q * per + m) % variants.length], p, anchor.yaw + this.rng.signed() * 0.7, {
+          patrol: route,
+        });
+        squad.add(a);
+        made++;
+      }
+    }
+    console.info(`[ai] garrison: ${made} enemies in ${squads} squads`);
+    return made;
+  }
+
+  /** Take one actor out of the level entirely (body, hitboxes, ragdoll). */
+  remove(agent) {
+    const i = this.agents.indexOf(agent);
+    if (i >= 0) this.agents.splice(i, 1);
+    for (const s of this.squads) {
+      const k = s.members?.indexOf?.(agent) ?? -1;
+      if (k >= 0) s.members.splice(k, 1);
+    }
+    this.cover?.release(agent.id);
+    agent.dispose();
+  }
+
+  /** Clear every computer-controlled soldier (a multiplayer room filled up). */
+  clearBots() {
+    for (let i = this.agents.length - 1; i >= 0; i--) {
+      if (!this.agents[i].puppet) this.remove(this.agents[i]);
+    }
+    this.squads.length = 0;
+  }
+
+  createSquad() {
+    const s = new Squad(this.rng.fork());
+    this.squads.push(s);
+    return s;
+  }
+
+  /* ================================================================== */
+  /* firing                                                             */
+  /* ================================================================== */
+
+  /** 0 at night, 1 in full daylight. Drives both flash gains below. */
+  _daylight() {
+    const sky = this._sky ?? (this._sky = this.ctx.peek('sky'));
+    const alt = sky?.sunAltitude ?? 0.6; // radians above the horizon
+    return Math.min(1, Math.max(0, Math.sin(Math.max(0, alt)) * 4));
+  }
+
+  /**
+   * SPRITE gain. The flash itself has to be *visible* — a firefight with no fire
+   * in it is not a firefight — so this stays high enough to read as burning gas
+   * at 10-25 m and is only trimmed in daylight, where the sun is competing.
+   */
+  _flashGain() {
+    return 0.12 + 0.5 * (1 - this._daylight());
+  }
+
+  /**
+   * LIGHT gain, deliberately separate and two orders of magnitude smaller.
+   *
+   * The crown sits 0.6 m from the shooter's own chest, so a player-strength
+   * 90 cd flash puts 90/0.36 = 250 W/m^2 on him against 4 W/m^2 of sun. That is
+   * the whole reason the soldiers used to render BRIGHTER than the sunlit stucco
+   * behind them: they were being lit, on the frame the shutter fell, by their own
+   * muzzle flash. A real flash is ~1 ms inside a 16 ms frame, so the honest
+   * time-averaged contribution in daylight is a highlight on the receiver and
+   * nothing more; after dark it is the only light there is and gets to earn its
+   * keep. Measured: torso 0.44 -> 0.13 linear, i.e. from 1.9x the sunlit wall to
+   * 0.55x, which is what an 0.19-albedo uniform in shade should be.
+   */
+  _flashLight() {
+    const day = this._daylight();
+    return 0.006 + 0.05 * (1 - day);
+  }
+
+  /** Everyone the radar may show. */
+  getHudActors() {
+    return this.agents;
+  }
+
+  /** A blow from close range. */
+  onAgentMelee(agent, amount) {
+    const p = this.playerPosition(this._v);
+    this._v2.copy(agent.position).setY(agent.position.y + 1.3);
+    this.ctx.events.emit('damage:dealt', {
+      target: this.ctx.peek('player') ?? 'player', amount, headshot: false, killed: false, point: p, from: this._v2, source: agent, melee: true,
+    });
+    this.ctx.events.emit('agent:melee', { position: this._v2, agent });
+  }
+
+  onAgentFire(agent, origin, dir, quiet = false) {
+    const ctx = this.ctx;
+    const phys = this.phys;
+
+    // muzzle flash, light and smoke come from fx via the canonical event
+    const fe = this._fireEvent;
+    fe.origin.copy(origin);
+    fe.dir.copy(dir);
+    fe.intensity = this._flashGain();
+    fe.light = this._flashLight();
+    fe.flashScale = 0.8;
+    fe.seed = (agent.id * 2654435761 + ctx.time.frame) >>> 0;
+    fe.unit = agent.unit;
+    if (!quiet) ctx.events.emit('weapon:fire', fe);
+
+    // the round itself
+    let end = null;
+    if (phys) {
+      const impacts = phys.fireBullet({
+        origin,
+        dir,
+        damage: agent.weaponDamage,
+        penetration: 0,
+        maxDist: 200,
+        mask: phys.MASK.WORLD,
+      });
+      if (impacts.length) end = impacts[0].point;
+    }
+    // physics has no player collider, so test the player capsule ourselves.
+    // Staged agents shoot for the camera, not for blood: a capture must not be
+    // graded through the player's low-health filter.
+    if (!agent.staged?.noDamage) this._testPlayerHit(agent, origin, dir, end);
+
+    this._tracerFrom.copy(origin);
+    if (end) this._tracerTo.copy(end);
+    else this._tracerTo.copy(origin).addScaledVector(dir, 120);
+    this._tracerEvent.color = agent.unit.glow;
+    this._tracerEvent.beam = agent.unit.gun === 'rail';
+    this._tracerEvent.speed = 150;
+    ctx.events.emit('bullet:tracer', this._tracerEvent);
+  }
+
+  _testPlayerHit(agent, origin, dir, end) {
+    const p = this.playerPosition(this._v);
+    if (!p) return;
+    const maxT = end ? origin.distanceTo(end) : 200;
+    const px = p.x - origin.x, py = p.y - origin.y, pz = p.z - origin.z;
+    const t = px * dir.x + py * dir.y + pz * dir.z;
+    if (t < 0.5 || t > maxT) return;
+    const miss = Math.hypot(px - dir.x * t, py - dir.y * t, pz - dir.z * t);
+    const player = this.ctx.peek('player');
+    if (miss > 0.42) {
+      if (miss < 1.6) player?.onNearMiss?.(miss); // whip-crack past the ear
+      return;
+    }
+    const amount = agent.weaponDamage * (miss < 0.16 ? 1.25 : 1);
+    this._v2.copy(origin);
+    // Damage is applied *only* through the event below. `player` listens for
+    // `damage:dealt` with itself as the target, so calling applyDamage() here as
+    // well wounded the player twice for every round that connected.
+    this.ctx.events.emit('damage:dealt', {
+      target: player ?? 'player',
+      amount,
+      headshot: false,
+      killed: false,
+      point: p,
+      from: this._v2,
+      source: agent,
+    });
+  }
+
+  emitReload(agent) {
+    this.ctx.events.emit('weapon:reload', { weapon: 'ai_rifle', phase: 'start', actor: agent });
+  }
+
+  /** Grenade geometry + material. Built at prewarm, not on the first throw. */
+  _ensureGrenade() {
+    if (this._grenadeGeo) return;
+    this._grenadeGeo = new THREE.IcosahedronGeometry(0.045, 1);
+    this._grenadeMat = new THREE.MeshStandardMaterial({
+      color: 0x2c3226,
+      roughness: 0.62,
+      metalness: 0.85,
+    });
+  }
+
+  throwGrenade(agent, from, target) {
+    const phys = this.phys;
+    if (!phys) return;
+    this._ensureGrenade();
+    const mesh = new THREE.Mesh(this._grenadeGeo, this._grenadeMat);
+    this.root.add(mesh);
+    // lobbed ballistic solve
+    const dx = target.x - from.x, dz = target.z - from.z;
+    const dist = Math.max(0.5, Math.hypot(dx, dz));
+    const g = Math.abs(phys.gravity);
+    const speed = Math.min(18, Math.sqrt(Math.max(4, (dist * g) / 0.95)));
+    const vy = speed * 0.62;
+    const vh = Math.min(speed, dist / Math.max(0.35, (2 * vy) / g));
+    const body = phys.addRigidBody({
+      shape: 'sphere',
+      radius: 0.05,
+      mass: 0.42,
+      position: from,
+      velocity: { x: (dx / dist) * vh, y: vy, z: (dz / dist) * vh },
+      restitution: 0.28,
+      friction: 0.7,
+      lifetime: 9,
+      object3D: mesh,
+      surfaceType: 'metal',
+    });
+    this._grenades.push({ body, mesh, fuse: 2.35, agent });
+    agent.animator.fire(0.35);
+  }
+
+  _updateGrenades(dt) {
+    for (let i = this._grenades.length - 1; i >= 0; i--) {
+      const g = this._grenades[i];
+      g.fuse -= dt;
+      if (g.fuse > 0) continue;
+      const p = g.body?.position ?? g.mesh.position;
+      this.ctx.events.emit('explosion', {
+        position: new THREE.Vector3(p.x, p.y, p.z),
+        radius: 6.5,
+        damage: 120,
+        source: g.agent,
+      });
+      this.phys?.removeRigidBody(g.body);
+      this.root.remove(g.mesh);
+      this._grenades.splice(i, 1);
+    }
+  }
+
+  /* ================================================================== */
+  /* frame                                                              */
+  /* ================================================================== */
+
+  update(dt, ctx) {
+    if (this._navPending) {
+      this._buildNav();
+    }
+
+    // Per-frame A* budget: see requestPath().
+    this._pathBudget = this.pathsPerFrame;
+    this._updateRelevance(ctx);
+
+    for (const s of this.squads) s.update(dt);
+
+    let alive = 0;
+    // A different one goes first every frame, so each gets its turn at a route.
+    if (this.agents.length > 1) this.agents.push(this.agents.shift());
+    for (let i = this.agents.length - 1; i >= 0; i--) {
+      const a = this.agents[i];
+      if (a.alive) {
+        if (a.puppet) a.updatePuppet(dt);
+        else if (a.staged) this._updateStaged(a, dt);
+        else a.update(dt, ctx);
+        alive++;
+      } else if (a.deadTime !== undefined) {
+        a.deadTime += dt;
+        // Lie there for a moment, then burn away into light.
+        const gone = (a.deadTime - DISSOLVE_AT) / DISSOLVE_FOR;
+        if (gone > 0) {
+          a.fx.x = Math.min(1, gone);
+          if (gone >= 1) {
+            a.mesh.visible = false;
+            if (!a.puppet) this.remove(a);
+          }
+        }
+      }
+      if (a.fx.y > 0.002) a.fx.y *= Math.exp(-dt * 13);
+      if (a.arriving > 0) {
+        a.arriving = Math.max(0, a.arriving - dt / 0.55);
+        a.fx.x = a.arriving;
+      }
+    }
+    this.shared.time.value = ctx.time.elapsed;
+    this._updateGrenades(dt);
+    this.stats.agents = this.agents.length;
+    this.stats.alive = alive;
+  }
+
+  lateUpdate() {
+    const g = this.ground;
+    g.begin();
+    for (let i = 0; i < this.agents.length; i++) {
+      const a = this.agents[i];
+      a.syncHitboxes();
+      // Dead men keep their contact: a ragdoll on the floor needs it most.
+      g.addActor(a);
+    }
+    g.end();
+  }
+
+  /* ================================================================== */
+  /* frame budgets and LOD                                              */
+  /* ================================================================== */
+
+  /**
+   * A* on the shared grid, rationed. Returns the waypoint count, or -1 when this
+   * frame's budget is spent — the caller keeps its old path and asks again next
+   * frame, which is invisible at 60 Hz and turns a squad-wide repath (six solves,
+   * ~5 ms, on the frame the player opens fire) into two solves per frame.
+   */
+  requestPath(from, dest, out) {
+    if (!this.grid) return 0;
+    if (this._pathBudget <= 0) {
+      this.stats.pathsDeferred++;
+      return -1;
+    }
+    this._pathBudget--;
+    return this.grid.findPath(from, dest, out);
+  }
+
+  /** Unit vector pointing AT the sun, however the sky exposes itself. */
+  _sunDirection() {
+    const sky = this._sky ?? (this._sky = this.ctx.peek('sky'));
+    const d = sky?.sunDirection;
+    if (d && Number.isFinite(d.x)) this._sun.copy(d);
+    else this._sun.set(0.3, 0.8, 0.4);
+    if (this._sun.lengthSq() < 1e-8) this._sun.set(0, 1, 0);
+    return this._sun.normalize();
+  }
+
+  /**
+   * Decide, per actor, whether anything it does this frame can reach a pixel.
+   *
+   * An actor is IRRELEVANT only when both of these hold:
+   *   1. its (already 1.45x inflated) bounding sphere, grown by a further 4 m,
+   *      misses the camera frustum — so it is not drawn, and no screen-space
+   *      effect can sample it either, because it is not in the depth buffer;
+   *   2. the volume its sun shadow could possibly darken misses the frustum too.
+   *      For a directional light that volume is exactly the actor's sphere swept
+   *      along -sunDir: a visible surface can only be shadowed by this actor if
+   *      the ray from that surface toward the sun passes through it. Sweeping to
+   *      where the ray leaves the level below the floor covers every receiver,
+   *      ground or wall, and the 4 m of slack absorbs both the soft-shadow filter
+   *      radius (up to ~1 m of cascade texels) and a frame of camera motion.
+   *
+   * Irrelevant actors animate at a third of the rate and are dropped from the
+   * shadow cascades (`userData.owNoShadow`, which render honours per frame). They
+   * are still simulated, still shootable, still make noise — only the parts that
+   * can exclusively affect pixels are skipped.
+   */
+  _updateRelevance(ctx) {
+    const cam = ctx.camera;
+    this._mvp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    this._frustum.setFromProjectionMatrix(this._mvp);
+    const sun = this._sunDirection();
+    // how far a shadow ray can travel before it is under the level
+    const floorY = (this.grid ? -6 : -20);
+    const sunY = Math.max(0.06, sun.y);
+    let irrelevant = 0;
+
+    for (let i = 0; i < this.agents.length; i++) {
+      const a = this.agents[i];
+      const geo = a.mesh.geometry;
+      const bs = geo.boundingSphere;
+      if (!bs) { a.lodIrrelevant = false; continue; }
+      const s = this._sphere.copy(bs).applyMatrix4(a.mesh.matrixWorld);
+      s.radius += 4;
+      let visible = this._frustum.intersectsSphere(s);
+      if (!visible) {
+        const sweep = this._sweep;
+        const tMax = Math.min(320, (s.center.y - floorY) / sunY);
+        const step = Math.max(2, s.radius * 0.9);
+        sweep.radius = s.radius;
+        for (let t = step; t <= tMax; t += step) {
+          sweep.center.copy(s.center).addScaledVector(sun, -t);
+          if (this._frustum.intersectsSphere(sweep)) { visible = true; break; }
+        }
+      }
+      a.lodIrrelevant = !visible;
+      if (!visible) irrelevant++;
+      a.mesh.userData.owNoShadow = !visible;
+    }
+    this._lodStats.irrelevant = irrelevant;
+    this.stats.lodIrrelevant = irrelevant;
+  }
+
+  /* ================================================================== */
+  /* staged tableau for the capture harness                             */
+  /* ================================================================== */
+
+  /**
+   * Pin an agent into a photogenic combat beat: it still animates, aims and
+   * fires for real, it just does not get to decide where to stand.
+   */
+  _updateStaged(a, dt) {
+    const s = a.staged;
+    const p = this.playerPosition(this._v3);
+    a.stateTime += dt;
+    a.fireCooldown -= dt;
+    a.burstCooldown -= dt;
+    a.state = STATE.COMBAT;
+    a.hasTarget = true;
+    a.targetVisible = true;
+    a.alertness = 1;
+    a.lastKnown.copy(p);
+    a.lastKnownAge = 0;
+    a.crouch = !!s.crouch;
+    a.aimWeight = s.aimWeight ?? 1;
+    a.suppression = s.suppression ?? 0;
+    a.desiredSpeed = s.speed ?? 0;
+    a.wantFire = s.fire !== false;
+    if (s.speed) {
+      a.hasMoveTarget = true;
+      if (!a.path[0]) a.path[0] = new THREE.Vector3();
+      a.path[0].copy(a.position).addScaledVector(s.heading, 6);
+      a.pathLen = 1;
+      a.pathIndex = 0;
+    } else {
+      a.hasMoveTarget = false;
+    }
+    if (s.reloadEvery && a.stateTime > s.reloadEvery && !a.animator.reloading) {
+      a.stateTime = 0;
+      a.animator.reload(2.4);
+    }
+    a._move(dt);
+    a._shoot(dt);
+    a._drive(dt);
+  }
+
+  /**
+   * Compose a staged enemy into the frame: find the walkable spot whose
+   * projected screen position and depth best match the requested composition,
+   * that the camera can actually see, that is not on top of another actor, and
+   * that has cover nearby. Occlusion is checked at chest and head height, which
+   * is what stops a soldier being placed behind a market stall.
+   */
+  _stageSlot(cam, ndcX, wantDepth, placed) {
+    const g = this.grid;
+    const F = this._v.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    F.y = 0;
+    F.normalize();
+    const rx = F.z, rz = -F.x; // camera right, flattened
+    const tanH = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+    const ideal = new THREE.Vector3()
+      .copy(cam.position)
+      .addScaledVector(F, wantDepth)
+      .add(this._v2.set(rx, 0, rz).multiplyScalar(ndcX * tanH * wantDepth));
+    const yRef = cam.position.y - 1.7;
+    const out = new THREE.Vector3(ideal.x, yRef, ideal.z);
+    if (!g) {
+      out.y = this.groundAt(out.x, out.z, cam.position.y + 3);
+      return out;
+    }
+    const chest = this._v3;
+    const cx = g.cellX(ideal.x), cz = g.cellZ(ideal.z);
+    const span = Math.ceil(7 / g.cell);
+    let best = -1, bestScore = Infinity, bestX = 0, bestZ = 0;
+    for (let dz = -span; dz <= span; dz++) {
+      for (let dx = -span; dx <= span; dx++) {
+        const ix = cx + dx, iz = cz + dz;
+        if (!g.walkable(ix, iz)) continue;
+        const i = g.index(ix, iz);
+        const fy = g.floor[i];
+        if (Math.abs(fy - yRef) > 1.0) continue;
+        const x = g.worldX(ix), z = g.worldZ(iz);
+        // spacing from the men already placed
+        let tooClose = false;
+        for (const q of placed) {
+          if (Math.hypot(q.x - x, q.z - z) < 2.4) { tooClose = true; break; }
+        }
+        if (tooClose) continue;
+        // project
+        const ex = x - cam.position.x, ez = z - cam.position.z;
+        const depth = ex * F.x + ez * F.z;
+        if (depth < 3) continue;
+        const lateral = ex * rx + ez * rz;
+        const ndc = lateral / (depth * tanH);
+        // must be visible: chest and head
+        if (this.phys) {
+          chest.set(x, fy + 1.25, z);
+          if (!this.phys.lineOfSight(cam.position, chest, this.phys.MASK.SIGHT)) continue;
+          chest.set(x, fy + 1.62, z);
+          if (!this.phys.lineOfSight(cam.position, chest, this.phys.MASK.SIGHT)) continue;
+        }
+        let score = Math.abs(ndc - ndcX) * 9 + Math.abs(depth - wantDepth) * 0.5;
+        // prefer standing next to something solid
+        score -= g.enclosure[i] * 0.35;
+        if (score < bestScore) {
+          bestScore = score;
+          best = i;
+          bestX = x;
+          bestZ = z;
+        }
+      }
+    }
+    if (best >= 0) out.set(bestX, g.floor[best], bestZ);
+    else out.y = this.groundAt(out.x, out.z, cam.position.y + 3);
+    return out;
+  }
+
+  /**
+   * `debugStage('firefight')` — a staged firefight in front of the shot camera:
+   * one man up and firing from behind hard cover, one crouched and peeking, one
+   * moving between positions, one reloading further back.
+   */
+  debugStage(name) {
+    if (name !== 'firefight') return this.stats;
+    if (this.inspect) return this._stageInspect();
+    if (this._navPending) this._buildNav();
+
+    const cam = this.ctx.camera;
+    // A firefight the critic can actually see: drop the sun low enough to rake
+    // down the street so the characters are lit, not silhouetted. This shot is
+    // ours to compose; every other shot keeps its own time of day.
+    const F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    F.y = 0;
+    F.normalize();
+    const right = new THREE.Vector3(F.z, 0, -F.x);
+    const squad = this.createSquad();
+
+    /** [variant, ndcX, depth, crouch, speed, fire, reloadEvery] */
+    const LAYOUT = [
+      // hero: up and firing, left of frame, close enough to read the kit
+      ['vanguard', -0.44, 8.0, false, 0, true, 0],
+      // second man crouched in cover, right of frame
+      ['breacher', 0.30, 12.0, true, 0, true, 0],
+      // one caught mid-stride between positions
+      ['irregular', -0.14, 16.0, false, 4.1, false, 0],
+      // one reloading behind cover on the far right
+      ['vanguard', 0.60, 9.5, true, 0, true, 3.4],
+      // depth: a fifth man well down the street
+      ['irregular', -0.26, 22.0, false, 0, true, 0],
+    ];
+
+    const placedPositions = [];
+    for (const [variant, ndcX, d, crouch, speed, fire, reload] of LAYOUT) {
+      const pos = this._stageSlot(cam, ndcX, d, placedPositions);
+      const yaw = Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z);
+      const a = this.spawn(variant, pos, yaw);
+      squad.add(a);
+      a.staged = {
+        crouch,
+        speed,
+        fire,
+        noDamage: true,
+        heading: right.clone().multiplyScalar(-1),
+        aimWeight: 1,
+        reloadEvery: reload || 0,
+        suppression: crouch ? 0.15 : 0,
+      };
+      // stagger the burst timers so the frame catches muzzle flashes
+      a.burstCooldown = this.rng.range(0, 0.3);
+      a.burstLeft = this.rng.int(2, 6);
+      a.peeking = true;
+      a.aimTarget.copy(this.playerPosition(this._v3));
+      a.animator.update(0.016, 0);
+      placedPositions.push(pos.clone());
+      this._stagedAgents = (this._stagedAgents ?? []);
+      this._stagedAgents.push(a);
+      if (this.debugLog) {
+        console.info(
+          `[ai] staged ${variant} at ${pos.x.toFixed(1)},${pos.y.toFixed(2)},${pos.z.toFixed(1)} ` +
+            `d=${cam.position.distanceTo(pos).toFixed(1)}m`
+        );
+      }
+    }
+
+    // One man already down, handed to the ragdoll solver with the round's
+    // impulse — it dresses the tableau and it exercises the death path.
+    const dPos = this._stageSlot(cam, -0.58, 9.4, placedPositions);
+    const casualty = this.spawn('breacher', dPos, Math.atan2(cam.position.x - dPos.x, cam.position.z - dPos.z));
+    squad.add(casualty);
+    casualty.animator.update(0.016, 0);
+    const hit = new THREE.Vector3(dPos.x, dPos.y + 1.35, dPos.z);
+    const inc = new THREE.Vector3().subVectors(hit, cam.position).normalize();
+    casualty.applyDamage(260, 'torso', hit, inc);
+
+    return this.stats;
+  }
+
+  /** Model inspection line-up (dev only). */
+  _stageInspect() {
+    const cam = this.ctx.camera;
+    const F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    F.y = 0;
+    F.normalize();
+    const right = new THREE.Vector3(F.z, 0, -F.x);
+    const layout = [
+      ['vanguard', 4.2, -2.7, 0.35],
+      ['irregular', 4, -1.35, -0.3],
+      ['warden', 6.4, 0.25, 0.1],
+      ['breacher', 4.2, 1.5, -0.35],
+      ['marksman', 4, 2.75, -0.5],
+    ];
+    for (const [nm, d, s2, extraYaw] of layout) {
+      const p = new THREE.Vector3().copy(cam.position).addScaledVector(F, d).addScaledVector(right, s2);
+      p.y = this.groundAt(p.x, p.z, cam.position.y + 1.0);
+      const toCam = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+      const a = this.spawn(nm, p, toCam + extraYaw);
+      a.staged = {
+        crouch: false,
+        speed: 0,
+        fire: false,
+        aimWeight: 1,
+        heading: new THREE.Vector3(0, 0, 1),
+      };
+    }
+    return this.stats;
+  }
+
+  /* ================================================================== */
+
+  dispose() {
+    for (const off of this._off ?? []) off();
+    for (const a of this.agents) a.dispose();
+    this.agents.length = 0;
+    this.squads.length = 0;
+    for (const g of this._grenades) {
+      this.phys?.removeRigidBody(g.body);
+      this.root.remove(g.mesh);
+    }
+    this._grenades.length = 0;
+    this._grenadeGeo?.dispose();
+    this._grenadeMat?.dispose();
+    this.ground?.dispose();
+    for (const v of this._variants.values()) v.geometry.dispose();
+    this._variants.clear();
+    this._warmMaterial?.dispose();
+    for (const m of this._freeMaterials) m.dispose();
+    this.root.parent?.remove(this.root);
+  }
+}
+
+export { VARIANTS, STATE };

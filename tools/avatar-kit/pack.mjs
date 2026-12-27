@@ -1,0 +1,11 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dedup, prune, resample, quantize, meshopt, weld } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+const [, , src, dst] = process.argv;
+const doc = await io.read(src);
+await doc.transform(dedup({ propertyTypes: ['Accessor', 'Mesh', 'Skin', 'Texture'] }), weld(), resample({ tolerance: 0.0005 }), prune({ keepAttributes: true }), quantize(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+await io.write(dst, doc);
+console.log('packed', dst);
