@@ -166,8 +166,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (place.end) {
       townHall(group, keep);
       title(name, place.title.toUpperCase(), [255, 171, 45], true);
-      maker.scale.setScalar(.21);
-      maker.position.set(-3.39, .96, .08);
+      maker.scale.setScalar(.153);
+      maker.position.set(-4.47, -.5, 4.58);
       step.position.set(0, -.98, 6.72);
       pool.position.set(0, -.97, 6.6);
     } else {
@@ -208,7 +208,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     group.updateMatrixWorld();
 
     // Keep the eye on the street side of the opposite row, even in portrait.
-    const off = place.end ? 20.5 : Math.min(14.55, (2 * side - 2) / Math.sin(TURN));
+    const off = place.end ? 21.8 : Math.min(14.55, (2 * side - 2) / Math.sin(TURN));
     return {
       group, light: carpet, portal, poster, map: shown.map!, hole: hole.x,
       stand: group.localToWorld(new THREE.Vector3(0, place.end ? 2.45 : 5.45, off)),

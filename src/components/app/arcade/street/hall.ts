@@ -24,20 +24,26 @@ export function townHall(group: THREE.Group, keep: Keep) {
   const positions: number[] = [], rgb: number[] = [], indices: number[] = [];
   const stone = 0xc18a60, shadow = 0x553540, gold = 0xffc463, lamp = 0xffdf8a, slate = 0x282039;
   const key = new THREE.Vector3(-.44, .7, .56).normalize(), normal = new THREE.Vector3();
-  function add(shape: THREE.BufferGeometry, hex: number, light = 1) {
+  function add(shape: THREE.BufferGeometry, hex: number, light = 1, transform?: THREE.Matrix4) {
     const colour = new THREE.Color(hex), start = positions.length / 3;
     const p = shape.getAttribute('position'), n = shape.getAttribute('normal');
+    const vertex = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
       normal.set(n.getX(i), n.getY(i), n.getZ(i));
-      const y = p.getY(i), x = p.getX(i);
+      vertex.fromBufferAttribute(p,i);
+      if (transform) {
+        vertex.applyMatrix4(transform);
+        normal.transformDirection(transform);
+      }
+      const {x,y,z} = vertex;
       const wash = Math.exp(-Math.abs(y - 1.1) * .75) + .5 * Math.exp(-Math.abs(y - 5.4) * 2);
       const power = light * (.32 + .65 * Math.max(0, key.dot(normal)) + wash * (.4 + .25 * Math.cos(x * 3)));
-      positions.push(x, y, p.getZ(i));
+      positions.push(x, y, z);
       rgb.push(colour.r * power, colour.g * power, colour.b * power);
     }
     if (shape.index) for (let i = 0; i < shape.index.count; i++) indices.push(start + shape.index.getX(i));
     else for (let i = 0; i < p.count; i++) indices.push(start + i);
-    shape.dispose();
+    if (!transform) shape.dispose();
   }
   const box = (x: number, y: number, z: number, w: number, h: number, d: number, colour: number, light = 1, tilt = 0) =>
     add(new THREE.BoxGeometry(w, h, d).rotateZ(tilt).translate(x, y, z), colour, light);
@@ -99,6 +105,11 @@ export function townHall(group: THREE.Group, keep: Keep) {
   box(0,3.17,.09,2.88,.11,.39,bronze);
   box(0,3.26,.15,2.98,.08,.42,brass);
 
+  // Bronze dedication plaque on the street side of the left lamp pedestal.
+  box(-4.47,-.5,4.46,1.25,.68,.12,bronze);
+  box(-4.47,-.5,4.54,1.15,.51,.05,brass);
+  const leaf = new THREE.OctahedronGeometry(.18).scale(.7,1.35,.32);
+  const branch = new THREE.Matrix4(), angle = new THREE.Euler();
   for(const side of [-1,1]){
     box(side*1.4,.74,.1,.25,1.48,.29,stone);
     box(side*1.32,.74,.26,.055,1.48,.06,gold);
@@ -150,20 +161,27 @@ export function townHall(group: THREE.Group, keep: Keep) {
         for(const edge of [-.115,.115]) column(x+dx+edge,top+.22,z+.044,.014,.43,bronze);
         add(new THREE.ConeGeometry(.21,.17,8).translate(x+dx,top+.5,z),night);
         column(x+dx,top+.6,z,.026,.13,gold);
-        halo(x+dx,top+.21,z+.18,2.16,2.32,1);
+        halo(x+dx,top+.21,z+.18,1.92,2.04,dx ? .46 : .64);
       }
     }
-    for(const [offset,z,y,r] of [[2.77,1.32,0,.46],[5.63,2.15,-1,1.14],[6.88,1.4,-1,1.5]]){
+    for(const [offset,z,y,r] of [[2.77,1.32,0,.43],[5.63,2.15,-1,.78],[6.88,1.4,-1,1.16]]){
       const x = side*offset;
       column(x,y+.27,z,r*.72,.54,bronze);
       column(x,y+.52,z,r*.81,.095,stone);
-      for(let j=0;j<32;j++){
-        const a = j*2.4, v = j/16-1, d = Math.sqrt(1-v*v)*r*.75;
-        add(new THREE.IcosahedronGeometry(r*.39).translate(x+d*Math.cos(a),y+.56+r+v*r*.78,z+d*Math.sin(a)),j%3?0x324420:0x657028,1.42);
+      const center = y+.51+r;
+      const scale = new THREE.Vector3(r,r,r);
+      add(new THREE.IcosahedronGeometry(r*.89,1).translate(x,center,z),0x182915);
+      // Small angled sprays catch light on the outside of each topiary.
+      for(let j=0;j<280;j++){
+        const a = j*2.4, v = (j+.5)/140-1, d = Math.sqrt(1-v*v)*r*.88;
+        branch.makeRotationFromEuler(angle.set(0,a,.8*Math.cos(j))).scale(scale);
+        branch.setPosition(x+d*Math.sin(a),center+v*r*.88,z+d*Math.cos(a));
+        add(leaf,[0x263e1d,0x405319,0x657028,0x314d21][j%4],1.25,branch);
       }
-      halo(x,y+.65,z+r,1.8,2,.33);
+      halo(x,y+.65,z+r,1.45,1.68,.22);
     }
   }
+  leaf.dispose();
   // Carved pediment with gilt crown and laurel branches.
   box(0,5.96,.28,10.96,1.16,1.89,0x331d22);
   for(const y of [5.4,6.53,6.72]){
