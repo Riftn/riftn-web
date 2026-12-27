@@ -206,7 +206,8 @@ function SidebarNavItemInner({
       ? 'w-9 h-9 justify-center px-0'
       : 'w-9 h-9 lg:w-full lg:h-auto justify-center lg:justify-start px-0 lg:px-2.5 lg:py-2.5 lg:gap-3'
     : 'gap-3 px-2.5 py-2.5';
-  const labelClass = isForceCollapsed ? "hidden" : collapsed ? "hidden lg:inline" : "";
+  // The longest names ("Advertise on Riftn") use the row's own end padding.
+  const labelClass = isForceCollapsed ? "hidden" : collapsed ? "hidden lg:inline lg:-mr-2" : "";
 
   // Shared glass indicator element — key forces full remount on collapse toggle
   // Use smaller radius in collapsed mode so 36×36 icons don't look circular

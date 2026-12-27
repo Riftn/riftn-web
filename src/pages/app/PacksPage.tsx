@@ -219,11 +219,11 @@ export default function PacksPage() {
             {limits && limits.packs > 0 && <span className="text-zinc-500 font-normal"> · {mine.length}/{limits.packs}</span>}
           </h2>
           {owned.isLoading ? (
-            <div className="grid sm:grid-cols-2 gap-2" aria-hidden="true"><Skeleton className="h-[62px] rounded-xl" /></div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-hidden="true"><Skeleton className="h-[62px] rounded-xl" /></div>
           ) : owned.isLoadingError ? (
             <LoadFailed onRetry={owned.refetch} />
           ) : (
-            <div className="grid sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {mine.map((p) => <PackCard key={p.id} pack={p} />)}
               {canCreate && (
                 <div className="flex items-center gap-2 py-3">
@@ -255,7 +255,7 @@ export default function PacksPage() {
           {added.length > 0 && (
             <>
               <h2 className="text-sm font-medium text-white mt-2">{t('creatorPacks.addedPacks')}</h2>
-              <div className="grid sm:grid-cols-2 gap-2">{added.map((p) => <PackCard key={p.id} pack={p} />)}</div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{added.map((p) => <PackCard key={p.id} pack={p} />)}</div>
             </>
           )}
         </PageSection>
@@ -264,11 +264,11 @@ export default function PacksPage() {
       <PageSection className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-white">{t('creatorPacks.popular')}</h2>
         {popular.isLoading ? (
-          <div data-skeleton-group aria-hidden="true" className="grid sm:grid-cols-2 gap-2">
+          <div data-skeleton-group aria-hidden="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
           </div>
         ) : popular.data?.length ? (
-          <div className="grid sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {popular.data.map((pack) => (
               <PackCard
                 key={pack.id}

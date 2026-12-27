@@ -26,7 +26,7 @@ export function useLobbyDetails(rooms: GameLobby[]) {
           {room.hqFloor ? '' : room.name + ' · '}{room.host} · {room.players}/{room.max}
         </DialogDescription>
         {full ? <p>{t('arcade.lobbyFull', { defaultValue: 'Lobby full' })}</p> : (
-          <a className="rounded-xl bg-emerald-300 text-black p-3 font-semibold text-center" href={place.href}>
+          <a data-kit-button="primary" href={place.href}>
             {room.hqFloor ? t('hq.enter', 'Enter HQ') : t('arcade.joinLobby', { defaultValue: 'Join lobby' })}
           </a>
         )}
