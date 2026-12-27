@@ -2344,6 +2344,8 @@ export const tr = {
     doCollectItem6: "Bir şey bozulduğunda düzeltilebilmesi için tanılama verileri.",
     whatWeDontCollect: "Neleri Toplamıyoruz:",
     dontCollectItem1: "Kimlik belgeleri — Riftn'ı kullanmak için KYC yoktur",
+    collectAgeCheck: "Yalnızca yetişkin içeriğini açarsan yapılan bir yaş kontrolü. Kameranla çekilen üç fotoğrafı Cloudflare üzerinde çalışan yaş tahmin aracımız okur ve fotoğraflar kaydedilmez. Bunun yerine fotoğraflı kimlik gönderirsen şifrelenir, yalnızca üst düzey ekip üyeleri görür ve karar verildiğinde ya da 30 gün sonra silinir. Yalnızca geçip geçmediğini saklarız.",
+    dontCollectIdDocs: "Kimlik belgeleri; yaş kontrolü için kendin göndermeyi seçmedikçe. Riftn kullanmak için kimseden istenmez.",
     dontCollectItem2: "Bize vermediğiniz iletişim bilgileri: adres defteri satın almaz, kazımaz ya da içe aktarmayız",
     dontCollectItem3: "Riftn dışındaki gezinmeleriniz ya da siteler arası takip",
     dontCollectItem4: "Kesin konum verisi",

@@ -2204,6 +2204,8 @@ export const es = {
     dataCollection: 'Recopilación y almacenamiento de datos',
     whatWeDontCollect: 'Lo que no recopilamos:',
     dontCollectItem1: 'Información de identificación personal',
+    collectAgeCheck: "Una comprobación de edad, solo si activas el contenido para adultos. Nuestro estimador de edad, que funciona en Cloudflare, lee tres fotos de tu cámara y no se guardan. Si prefieres enviar un documento de identidad con foto, se cifra, solo lo ve personal de confianza y se elimina en cuanto decide o a los 30 días. Solo guardamos si la has superado.",
+    dontCollectIdDocs: "Documentos de identidad, salvo que decidas enviar uno para la comprobación de edad. Nadie lo necesita para usar Riftn.",
     dontCollectItem2: 'Direcciones de correo electrónico o información de contacto',
     dontCollectItem3: 'Historial de navegación o datos de comportamiento',
     dontCollectItem4: 'Datos de ubicación',
