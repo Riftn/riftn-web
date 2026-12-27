@@ -34,7 +34,7 @@ import "./lib/toast-i18n-interceptor";
 // all-language map on the main thread at boot.
 import { opensWithoutHome, standsAlone } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
-import { preloadHomeRoute } from "./lib/preload-home-route";
+import { preloadHomeRoute, yieldToBrowser } from "./lib/preload-home-route";
 import { MobileBottomNav } from "./lib/bottom-nav-code";
 import { isPhoneWelcome } from "./hooks/use-welcome-focus";
 import { loadThemeCss } from "./lib/theme-css";
@@ -92,7 +92,12 @@ const stagedHome = homeEntry && (isPhoneWelcome() || window.matchMedia('(min-wid
 // Scan the stylesheet in its own task, while the route chunks load. The
 // browser can handle input between entry evaluation and the CSSOM walk.
 const themeGatesReady = new Promise<void>(resolve => setTimeout(resolve, 0))
-  .then(() => stagedHome ? prepareThemeGatedStyles(true) : undefined)
+  .then(async () => {
+    if (!stagedHome) return;
+    await prepareThemeGatedStyles(true);
+    // Keep the final theme recheck out of the last stylesheet scan task.
+    await yieldToBrowser();
+  })
   .then(installThemeGatedStyles, installThemeGatedStyles);
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
@@ -220,7 +225,11 @@ const App = lazyWithRetry(async () => {
     if (homeEntry) performance.mark?.('home-app-start');
   }
   const app = await import('./App.tsx');
-  if (homeEntry) performance.mark?.('home-app-ready');
+  if (homeEntry) {
+    performance.mark?.('home-app-ready');
+    // Let input run between module evaluation and the route preload callbacks.
+    if (stagedHome) await yieldToBrowser();
+  }
   if (!(import.meta.env.DEV && location.pathname === '/app/state-gallery')) {
     // Let each lazy boundary handle its own failure, as on a client navigation.
     await Promise.all([!streetInApp && app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])

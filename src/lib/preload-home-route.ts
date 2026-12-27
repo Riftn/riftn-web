@@ -3,7 +3,7 @@ type Load = () => Promise<unknown>;
 // index.html has already started both module trees on Home. Avoid evaluating
 // both graphs in the same task when their shared stylesheet finishes loading.
 // Without those hints, keep the imports parallel to avoid a network waterfall.
-async function yieldToBrowser() {
+export async function yieldToBrowser() {
   const { scheduler } = globalThis as typeof globalThis & { scheduler?: { yield?: () => Promise<void> } };
   if (scheduler?.yield) await scheduler.yield();
   else await new Promise<void>(resolve => setTimeout(resolve, 0));
