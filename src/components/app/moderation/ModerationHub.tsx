@@ -4,11 +4,12 @@
  * their reason. Used by /moderation and by the Home "Moderate" feed.
  */
 import { useState, type ReactNode } from 'react';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -36,10 +37,10 @@ import {
   type ModerationPerson,
 } from '@/lib/moderation';
 import type { ImagePost, TextPost, VideoItem } from '@/types/feed.types';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export type ModerationTab = 'appeals' | 'posts' | 'chat' | 'banned';
 
-const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
 
 export function useModerationCopy() {
   const { t, i18n } = useTranslation();
@@ -106,7 +107,7 @@ function PersonLine({ person, meta }: { person: ModerationPerson; meta?: ReactNo
 
 function Row({ children, className, ...rest }: { children: ReactNode; className?: string } & Record<string, unknown>) {
   return (
-    <div data-moderation-row className={cn('rounded-xl p-3', className)} style={CHIP_STYLE} {...rest}>
+    <div data-moderation-row className={cn('border-b border-white/10 pb-3 last:border-b-0', className)} {...rest}>
       {children}
     </div>
   );
@@ -146,7 +147,7 @@ function ListState({ loading, error, onRetry }: { loading: boolean; error: boole
     );
   }
   if (error) {
-    return <PageEmpty title={tx('loadFailed')} action={<KitButton variant="quiet" onClick={onRetry}>{tx('retry')}</KitButton>} />;
+    return <LoadFailed size="section" onRetry={onRetry} />;
   }
   return null;
 }
@@ -157,11 +158,13 @@ function TallyBar({ appeal }: { appeal: BanAppeal }) {
   const { tx, txn } = useModerationCopy();
   const { unbanWeight, keepWeight, unbanVoters, keepVoters } = appeal.tally;
   const total = unbanWeight + keepWeight;
-  const unbanPct = total ? Math.round((unbanWeight / total) * 100) : 0;
+  // No votes yet: an empty bar with "0 votes, 0 people" twice says nothing.
+  if (!total) return null;
+  const unbanPct = Math.round((unbanWeight / total) * 100);
   return (
     <div className="mt-3" data-appeal-tally>
       <div className="flex h-2 overflow-hidden rounded-full" style={{ background: 'var(--kit-hairline)' }}>
-        {total ? <div className="h-full" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} /> : null}
+        <div className="h-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} />
       </div>
       <div className="mt-1.5 flex justify-between gap-3 text-[12px] leading-snug opacity-80">
         <span>
@@ -179,7 +182,8 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
   const { tx, lang } = useModerationCopy();
   const { isAuthenticated, openLoginModal } = useAuth();
   const vote = useAppealVote();
-  const [mine, setMine] = useState<AppealChoice | null>(appeal.myVote);
+  const mine = appeal.myVote;
+  const [cheer, setCheer] = useState(0);
   const me = overview?.me ?? null;
   const rules = overview?.rules ?? DEFAULT_RULES;
   const isOpen = appeal.status === 'open';
@@ -190,15 +194,13 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
       openLoginModal({ intent: 'login', path: '/moderation' });
       return;
     }
+    if (vote.isPending) return;
     const next = mine === choice ? null : choice;
-    const before = mine;
-    setMine(next);
+    setCheer((taps) => taps + 1);
     vote.mutate(
-      { id: appeal.id, choice: next },
+      { id: appeal.id, choice: next, weight: me?.weight ?? 1 },
       {
-        onSuccess: () => toast.success(next ? tx('voteSaved') : tx('voteRemoved')),
         onError: (err: unknown) => {
-          setMine(before);
           toast.error((err as Error)?.message || tx('voteFailed'));
         },
       },
@@ -234,21 +236,28 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
                 data-kit-chip
                 data-active={mine === choice ? 'true' : undefined}
                 aria-pressed={mine === choice}
-                disabled={vote.isPending || (isAuthenticated && !!me && !me.canVote)}
+                disabled={isAuthenticated && !!me && !me.canVote}
                 onClick={() => cast(choice)}
-                className="h-10 flex-1 justify-center text-[14px] font-semibold"
+                className="h-10 flex-1 justify-center gap-1.5 text-[14px] font-semibold"
               >
+                {mine === choice && <ConfirmTick cheer={cheer} sparks={false} />}
                 {tx(choice)}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] leading-tight opacity-70">
-            {!isAuthenticated ? tx('signInToVote') : me?.canVote ? tx('yourVote', { count: me.weight }) : tx('needBadge')}
-          </p>
         </div>
       ) : null}
     </Row>
   );
+}
+
+/** Who can vote, said once above the list instead of on every card. */
+function VoteNote({ overview }: { overview?: ModerationOverview }) {
+  const { tx } = useModerationCopy();
+  const { isAuthenticated } = useAuth();
+  const me = overview?.me;
+  if (isAuthenticated && !me) return null;
+  return <p className="text-[13px] leading-snug opacity-70">{!isAuthenticated ? tx('signInToVote') : me?.canVote ? tx('yourVote', { count: me.weight }) : tx('needBadge')}</p>;
 }
 
 function AppealsList({ overview }: { overview?: ModerationOverview }) {
@@ -276,7 +285,10 @@ function AppealsList({ overview }: { overview?: ModerationOverview }) {
           body={which === 'open' ? tx('noAppealsBody') : undefined}
         />
       ) : (
-        items.map((a) => <AppealCard key={`${a.id}-${a.myVote ?? ''}`} appeal={a} overview={overview} />)
+        <>
+          {which === 'open' && <VoteNote overview={overview} />}
+          {items.map((a) => <AppealCard key={a.id} appeal={a} overview={overview} />)}
+        </>
       )}
       <LoadMore show={!!q.hasNextPage} busy={q.isFetchingNextPage} onClick={() => q.fetchNextPage()} />
     </div>
@@ -290,7 +302,7 @@ export function DownvotedPostsList() {
   const q = useDownvotedPosts();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items).map(mapNFTToFeedItem);
   if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
-  if (!items.length) return <PageEmpty icon="moderation" title={tx('noPostsTitle')} body={tx('noPostsBody')} />;
+  if (!items.length) return <PageEmpty icon="moderation" title={tx('noPostsTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="posts">
       {items.map((item) => (
@@ -298,7 +310,7 @@ export function DownvotedPostsList() {
           key={`downvoted-${item.id}`}
           data-feed-item
           data-cinematic={item.type === 'video' ? 'video' : item.type === 'image' ? 'image' : 'post'}
-          className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
+          className="border-b border-white/10 pb-3 last:border-b-0"
         >
           {item.type === 'video' ? (
             <VideoCard video={item as VideoItem} />
@@ -321,7 +333,7 @@ function ChatLinesList() {
   const q = useHiddenChatLines();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items);
   if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
-  if (!items.length) return <PageEmpty icon="messages" title={tx('noChatTitle')} body={tx('noChatBody')} />;
+  if (!items.length) return <PageEmpty icon="messages" title={tx('noChatTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="chat">
       {items.map((line) => (
@@ -379,19 +391,23 @@ export function ModerationTabs({ value, onChange, counts }: { value: ModerationT
       onChange={onChange}
       tabs={[
         { id: 'appeals', label: tx('tabAppeals'), count: counts?.openAppeals || undefined },
-        { id: 'posts', label: tx('tabPosts') },
-        { id: 'chat', label: tx('tabChat') },
-        { id: 'banned', label: tx('tabBanned') },
+        { id: 'posts', label: tx('tabPosts'), count: counts?.posts || undefined },
+        { id: 'chat', label: tx('tabChat'), count: counts?.chat || undefined },
+        { id: 'banned', label: tx('tabBanned'), count: counts?.banned || undefined },
       ]}
     />
   );
 }
 
 export function ModerationTabBody({ tab, overview }: { tab: ModerationTab; overview?: ModerationOverview }) {
-  if (tab === 'posts') return <DownvotedPostsList />;
-  if (tab === 'chat') return <ChatLinesList />;
-  if (tab === 'banned') return <BannedList />;
-  return <AppealsList overview={overview} />;
+  return (
+    <PageSection as="div">
+      {tab === 'posts' ? <DownvotedPostsList />
+        : tab === 'chat' ? <ChatLinesList />
+          : tab === 'banned' ? <BannedList />
+            : <AppealsList overview={overview} />}
+    </PageSection>
+  );
 }
 
 /** The Home "Moderate" feed: same tabs as the page, with a link to it. */

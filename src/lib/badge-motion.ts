@@ -139,7 +139,7 @@ export function isPromotion(from: string | null | undefined, to: string | null |
 }
 
 /**
- * The threshold as a short label — `10k`, `1m`, `50m`. The ceremony shows the
+ * The threshold as a short label — `10K`, `1M`, `50M`. The ceremony shows the
  * requirement next to the coin, where the full digit string is noise; the
  * holder's actual balance is printed in full underneath it.
  */
@@ -147,11 +147,11 @@ export function shortDhb(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return '0';
   if (value >= 1_000_000) {
     const m = value / 1_000_000;
-    return `${Number.isInteger(m) ? m : Number(m.toFixed(1))}m`;
+    return `${Number.isInteger(m) ? m : Number(m.toFixed(1))}M`;
   }
   if (value >= 1_000) {
     const k = value / 1_000;
-    return `${Number.isInteger(k) ? k : Number(k.toFixed(1))}k`;
+    return `${Number.isInteger(k) ? k : Number(k.toFixed(1))}K`;
   }
   return String(Math.round(value));
 }

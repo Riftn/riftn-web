@@ -1,4 +1,6 @@
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { usePostMenuContext } from '@/lib/post-menu';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Live Card Component
@@ -12,6 +14,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useState, useCallback, useRef, lazy, Suspense } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useNavigate } from 'react-router-dom';
 import { cdnImage } from '@/lib/media-url';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
@@ -31,6 +34,8 @@ const LivePostChat = lazy(() =>
   import('./LivePostChat').then((m) => ({ default: m.LivePostChat })),
 );
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveChatNote, PrivateLiveCover } from '../live/private/PrivateLiveCover';
 // Lazy: only an on-air stream renders it, so the HLS glue stays off the boot path.
 const LiveFeedPreview = lazy(() => import('./LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
@@ -56,11 +61,12 @@ import type { LiveStream } from '@/types/feed.types';
 import { formatCount } from '@/lib/format-count';
 import { publicChatShareTokenId } from '@/lib/live-public-chat-share';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 interface LiveCardProps {
   stream: LiveStream;
 }
 
-export function LiveCard({ stream }: LiveCardProps) {
+export const LiveCard = walledRow(function LiveCard({ stream }: LiveCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const engagement = useLivePostEngagement(stream, useOnScreen(cardRef));
   // `stream.id` is the stream's own id. Votes, saves and the chat room belong to the post.
@@ -107,11 +113,25 @@ export function LiveCard({ stream }: LiveCardProps) {
     navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } });
   }, [navigate, stream.id]);
 
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(stream.tokenId ?? stream.id),
+    authorId: stream.creatorId,
+    authorName: stream.streamer,
+    authorHandle: stream.creatorUsername,
+    text: stream.title,
+    title: stream.title,
+    isLivePost: true,
+    onAir: !!stream.isLive,
+    visibility: stream.visibility,
+    actions: { comments: () => setShowComments(true), report: () => setShowReportModal(true) },
+  }));
+
   return (
     <div 
       ref={cardRef}
       data-live-card-tile
       onClick={handleCardClick}
+      onContextMenu={onPostContextMenu}
       className="h-full rounded-xl border border-white/[0.12] bg-white/[0.03] p-3 cursor-pointer isolate"
     >
       {/* Header with AI and menu buttons */}
@@ -221,7 +241,9 @@ export function LiveCard({ stream }: LiveCardProps) {
             className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-125 object-cover blur-2xl brightness-[.55] saturate-150"
           />
         )}
-        {stream.isLive && (stream.playbackUrl || stream.playbackUrls?.length) ? (
+        {isPrivateLiveShut(stream.privateLive) ? (
+          <PrivateLiveCover view={stream.privateLive} cover={coverUrl} ended={!stream.isLive} />
+        ) : stream.isLive && (stream.playbackUrl || stream.playbackUrls?.length) ? (
           /* On air: the carousel card plays the stream, not a still of it. */
           <Suspense fallback={null}>
             <LiveFeedPreview
@@ -261,7 +283,7 @@ export function LiveCard({ stream }: LiveCardProps) {
             thumbnail={stream.thumbnail}
             live={{ id: stream.streamId, title: stream.title, host: stream.creatorUsername }}
             label={stream.replayUrl
-              ? (stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "PARTIAL REPLAY" }) : _copy("copy.92d23f5381ea", { defaultValue: "REPLAY" }))
+              ? (stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "Partial replay" }) : _copy("copy.92d23f5381ea", { defaultValue: "Replay" }))
               : undefined}
           />
         )}
@@ -280,6 +302,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           postId={postId}
           tokenId={stream.tokenId ? Number(stream.tokenId) || undefined : undefined}
           streamMomentTokenId={getStreamMomentTokenId(stream)}
+          canScreenshot={canScreenshotPost(stream)}
           utilityDesktopAnchor
           className="p-0 mb-2"
           onComment={() => setShowComments(prev => !prev)}
@@ -297,9 +320,11 @@ export function LiveCard({ stream }: LiveCardProps) {
           A live post keeps one conversation; the comment button opens it. */}
       {showComments && (
         <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
-          <Suspense fallback={null}>
+          <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
             <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
-              <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />
+              {isPrivateLiveShut(stream.privateLive)
+                ? <PrivateLiveChatNote hostName={stream.streamer} />
+                : <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />}
             </LiveAudienceProfileContext.Provider>
           </Suspense>
         </div>
@@ -328,4 +353,4 @@ export function LiveCard({ stream }: LiveCardProps) {
       />
     </div>
   );
-}
+}, (props) => props.stream, 'LiveCard');

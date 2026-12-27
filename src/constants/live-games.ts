@@ -4,13 +4,13 @@
  * Art is the official cover (logo included); Steam's portrait library art
  * where the game is on Steam, our own copies otherwise.
  */
-import apexCategory from '@/assets/apex-category.png';
-import codCategory from '@/assets/cod-category.png';
-import fortniteCategory from '@/assets/fortnite-category.png';
-import gtaCategory from '@/assets/gta-category.png';
-import valorantCategory from '@/assets/valorant-category.png';
-import leagueCategory from '@/assets/league-category.png';
-import minecraftCategory from '@/assets/minecraft-category.png';
+import apexCategory from '@/assets/apex-category.webp';
+import codCategory from '@/assets/cod-category.webp';
+import fortniteCategory from '@/assets/fortnite-category.webp';
+import gtaCategory from '@/assets/gta-category.webp';
+import valorantCategory from '@/assets/valorant-category.webp';
+import leagueCategory from '@/assets/league-category.webp';
+import minecraftCategory from '@/assets/minecraft-category.webp';
 import lcsCategory from '@/assets/lcs-category.webp';
 
 export interface LiveGame {

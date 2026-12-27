@@ -17,13 +17,27 @@ export const PAGES_WITHOUT_HOME = [
   'explore', 'notifications', 'messages', 'assistant', 'leaderboard', 'bookmarks', 'settings',
   'command-centre', 'wallet', 'music', 'stages', 'tv', 'agents', 'governance', 'dao', 'jobs',
   'glossary', 'stats', 'live-studio', 'planned', 'feedback', 'stake',
-  'bridge', 'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
-  'work', 'affiliate', 'ads', 'arcade',
+  'top-100', 'communities', 'events', 'stores', 'fractions', 'usernames', 'accounts',
+  'work', 'affiliate', 'ads', 'arcade', 'apps', 'books', 'christmasjackpot', 'cinema', 'converter',
+  'debates', 'dex', 'earnings', 'files', 'filters', 'friends', 'launchpad', 'moderation', 'nftmarket',
+  'compare', 'packs', 'playcoins', 'podcasters', 'superpowers', 'tv-app', 'week',
 ] as const;
 
-/** `/app/messages`, `/messages`, `/app/settings/privacy`; never `/wallet`, which is a member's handle. */
+/**
+ * Pages outside the app's frame: no menus, no feed around them. They start with
+ * their own code alone; the frame and Home come once the page has settled.
+ */
+export const PAGES_ALONE = [
+  'premium', 'pricing', 'advertise', 'download', 'apk', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder', 'creator',
+] as const;
+
+export function standsAlone(pathname: string): boolean {
+  return new RegExp(`^/(?:${PAGES_ALONE.join('|')})/?$`).test(pathname);
+}
+
+/** `/app/messages`, `/messages`, `/app/settings/privacy`, someone's wrap up (it covers the screen); never `/wallet`, which is a member's handle. */
 export const PAGES_WITHOUT_HOME_PATTERN =
-  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build|advertise)(?:/|$)`;
+  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build)(?:/|$)|^/(?:${PAGES_ALONE.join('|')})/?$|^/[^/]+/2026wrapup/?$`;
 
 export function opensWithoutHome(pathname: string): boolean {
   return new RegExp(PAGES_WITHOUT_HOME_PATTERN).test(pathname);

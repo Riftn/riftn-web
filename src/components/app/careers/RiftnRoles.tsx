@@ -51,7 +51,7 @@ function BulletItem({ icon, text }: { icon: React.ReactNode; text: string }) {
 
 function FormField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <label className="block space-y-2 rounded-xl focus-within:ring-2 focus-within:ring-white/80">
+    <label className="block space-y-2 rounded-xl">
       <span className="block text-zinc-300 text-sm">
         {label}{required && <span className="text-red-400 ml-1">*</span>}
       </span>
@@ -133,10 +133,6 @@ export function RiftnRoles() {
 
   return (
     <>
-        <p className="text-zinc-300 text-sm leading-relaxed px-1">
-          {t('careers.intro')}
-        </p>
-
         <div role="group" aria-label={t('careers.title')} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 py-2">
           {roles.map(({ id, title, category, Icon }) => {
             const selected = id === role;
@@ -163,14 +159,9 @@ export function RiftnRoles() {
         </div>
 
         <section id="career-details" aria-labelledby="career-title" data-kit-section className="border border-white/10 bg-black/40 backdrop-blur-[24px] p-5">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <h2 id="career-title" className="min-w-0 grow basis-52 text-xl font-bold text-white">
-              {role === 'bdm' ? t('careers.bdmTitle') : t('careers.ambassadorTitle')}
-            </h2>
-            <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-              {t('careers.open')}
-            </span>
-          </div>
+          <h2 id="career-title" className="mb-4 text-xl font-bold text-white">
+            {role === 'bdm' ? t('careers.bdmTitle') : t('careers.ambassadorTitle')}
+          </h2>
           <div className="flex flex-wrap gap-2 mb-4">
             <Tag icon={<DollarSign className="w-3.5 h-3.5" />} label={role === 'bdm' ? t('careers.negotiableSalaryOTE') : t('careers.negotiableMonthly')} />
             <Tag icon={<Clock className="w-3.5 h-3.5" />} label={t('careers.flexibleHoursTag')} />

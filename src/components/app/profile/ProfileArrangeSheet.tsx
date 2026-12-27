@@ -27,13 +27,17 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
 import { saveProfileOrder, PROFILE_ORDER_MAX } from '@/lib/api/dehub/profile-order';
 import { separateUserContent } from '@/hooks/use-dehub-profile';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface ArrangeRow {
   tokenId: number;
   title: string;
   image?: string;
   kind: 'video' | 'image' | 'text' | 'live';
+  /** Hidden by the creator: nobody else sees it. */
+  hidden?: boolean;
 }
 
 /** Enough for almost every channel; older posts keep their place after these. */
@@ -68,7 +72,7 @@ export async function loadArrangeRows(address: string, signal: AbortSignal, { li
     });
     if (!response.ok) throw new Error(`Feed API error: ${response.status}`);
     const json = await response.json();
-    const items: Array<{ tokenId?: number | string }> = json.result || [];
+    const items: Array<{ tokenId?: number | string; isHidden?: boolean }> = json.result || [];
     // The mappers know where each kind of post keeps its picture and words;
     // the server's order is put back afterwards.
     const mapped = separateUserContent(items as never);
@@ -79,7 +83,7 @@ export async function loadArrangeRows(address: string, signal: AbortSignal, { li
     mapped.posts.forEach((p) => byToken.set(tokenIdOf(p.id), { tokenId: tokenIdOf(p.id), title: plain(p.title || p.content), kind: 'text' }));
     for (const item of items) {
       const row = byToken.get(Number(item.tokenId));
-      if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(row); }
+      if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(item.isHidden ? { ...row, hidden: true } : row); }
     }
     onPage?.(rows.slice(0, limit));
     if (!json.pagination?.hasMore || items.length === 0) break;
@@ -108,6 +112,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   const queryClient = useQueryClient();
   const [rows, setRows] = useState<ArrangeRow[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -120,7 +125,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
       .then((loaded) => { setRows(loaded); setState('ready'); })
       .catch(() => { if (!abort.signal.aborted) setState('failed'); });
     return () => abort.abort();
-  }, [open, address, preview]);
+  }, [open, address, preview, attempt]);
 
   const ids = useMemo(() => rows.map((r) => String(r.tokenId)), [rows]);
   const byId = useMemo(() => new Map(rows.map((r) => [String(r.tokenId), r])), [rows]);
@@ -147,7 +152,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
         : t('profile.arrange.resetDone', 'Back to newest first'));
       onOpenChange(false);
     } catch {
-      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Please try again.'));
+      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Try again.'));
     } finally {
       setSaving(false);
     }
@@ -165,8 +170,8 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   const body = (
     <>
       <div data-vaul-no-drag className="pa-scroll">
-        {state === 'loading' && <p className="pa-note">{t('common.loading', 'Loading...')}</p>}
-        {state === 'failed' && <p className="pa-note">{t('profile.arrange.loadFailed', 'Could not load your posts. Close this and try again.')}</p>}
+        {state === 'loading' && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
+        {state === 'failed' && <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.arrange.empty', 'Nothing to arrange yet. Post something first.')}</p>}
         {state === 'ready' && rows.length > 0 && (
           <ul className="pa-grid" data-arrange-dragging={draggingId ? 'true' : undefined}>
@@ -226,7 +231,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-glass-menu data-profile-arrange className="flex max-h-[80vh] max-w-lg flex-col rounded-3xl p-4 text-white">
+      <DialogContent data-glass-menu data-profile-arrange className="flex max-h-[80vh] max-w-lg flex-col p-4 text-white">
         <DialogHeader className="text-left">
           <DialogTitle className="text-white">{title}</DialogTitle>
           <DialogDescription className="pa-hint">{hint}</DialogDescription>

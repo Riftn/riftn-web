@@ -29,6 +29,7 @@ export function AppLinkEmbed({ slug, path, fallback = null }: AppLinkEmbedProps)
     queryKey: ['miniapp-by-slug', slug],
     queryFn: () => fetchAppBySlug(slug),
     staleTime: 5 * 60_000,
+    retry: 1,
   });
 
   if (isLoading) return <div className="mt-2 h-[72px] animate-pulse rounded-xl theme-skeleton" />;
@@ -64,7 +65,7 @@ export function AppLinkEmbed({ slug, path, fallback = null }: AppLinkEmbedProps)
       <button
         type="button"
         onClick={open}
-        className="shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black hover:opacity-90"
+        className="shrink-0 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black hover:opacity-90"
       >
         {t('miniApps.card.open')}
       </button>

@@ -24,7 +24,7 @@ import Share2 from "@/components/ui/cut-icons/feedshare";
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
-import { parseDehubLink, dehubLinkLabel } from '@/lib/dehub-links';
+import { parseDehubLink } from '@/lib/dehub-links';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
@@ -53,33 +53,29 @@ interface ShareEntityDrawerProps {
    * same destination, but you add your words.
    */
   repost?: {
-    detail?: string;
     onRepost: () => Promise<void> | void;
   };
+  /** The share moved on to the composer: a sheet waiting behind this one should close too. */
+  onLeave?: () => void;
 }
 
 function ShareAction({
   icon,
   label,
-  detail,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
-  detail: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors text-left"
+      className="flex min-h-12 w-full items-center gap-3 py-2.5 text-start"
     >
-      <div className="p-2 rounded-xl bg-white/[0.06]">{icon}</div>
-      <div>
-        <p className="text-sm font-medium text-white">{label}</p>
-        <p className="text-xs text-zinc-500">{detail}</p>
-      </div>
+      {icon}
+      <span className="text-sm font-medium text-white">{label}</span>
     </button>
   );
 }
@@ -91,10 +87,12 @@ export function ShareEntityDrawer({
   shareTitle,
   postCategory,
   repost,
+  onLeave,
 }: ShareEntityDrawerProps) {
   const { t: _copy } = _useCopy();
   const { openPostModal } = useGlobalDropZone();
-  const [dmOpen, setDmOpen] = useState(false);
+  // The people picker replaces this sheet, and the caller hears it closed once that is done too.
+  const [toDm, setToDm] = useState<'no' | 'leaving' | 'open'>('no');
   const [reposting, setReposting] = useState(false);
 
   const link = parseDehubLink(url);
@@ -102,7 +100,6 @@ export function ShareEntityDrawer({
   const reportShare = () => {
     if (link?.kind === 'post' && 'tokenId' in link) reportPostEvent(link.tokenId, 'share');
   };
-  const noun = dehubLinkLabel(link ? link.kind : 'link');
 
   // navigator.share is the right primitive on a phone and absent on most
   // desktops; offered as an extra rather than as a replacement, so the explicit
@@ -143,45 +140,42 @@ export function ShareEntityDrawer({
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && toDm === 'no'} onOpenChange={onOpenChange}>
         <DrawerContent column glass className="max-h-[60dvh]" data-no-navigate>
           <DrawerHeader className="sr-only">
             <DrawerTitle>{_copy("copy.29887a5ff984", { defaultValue: "Share" })}</DrawerTitle>
           </DrawerHeader>
-          <div className="p-4 space-y-2">
+          <div className="divide-y divide-white/10 px-4 pb-4 pt-2">
             <ShareAction
               icon={<Link2 className="w-5 h-5 text-zinc-300" />}
               label={_copy("copy.dbf362d4f210", { defaultValue: "Copy link" })}
-              detail={_copy('dehubLinks.copyLinkDetail', { item: noun })}
               onClick={handleCopy}
             />
             <ShareAction
               icon={<Send className="w-5 h-5 text-zinc-300" />}
               label={_copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}
-              detail="Share it directly with someone"
               onClick={() => {
-                onOpenChange(false);
+                setToDm('leaving');
                 trackShare('dm', { kind: link?.kind });
                 reportShare();
                 // The sheet animates out first; opening both at once leaves the
                 // outgoing drawer's scrim over the new one.
-                setTimeout(() => setDmOpen(true), 250);
+                setTimeout(() => setToDm('open'), 250);
               }}
             />
             {repost && (
               <ShareAction
                 icon={<Repeat2 className={reposting ? 'w-5 h-5 text-zinc-300 animate-pulse' : 'w-5 h-5 text-zinc-300'} />}
                 label={_copy("copy.f4fd9adb8f2d", { defaultValue: "Repost" })}
-                detail={repost.detail ?? 'Send it to your followers as-is'}
                 onClick={handleRepost}
               />
             )}
             <ShareAction
               icon={<MessageSquarePlus className="w-5 h-5 text-zinc-300" />}
               label={_copy("copy.1d321ac64b70", { defaultValue: "Share to feed" })}
-              detail="Write a post with it attached"
               onClick={() => {
                 onOpenChange(false);
+                onLeave?.();
                 trackShare('feed', { kind: link?.kind });
                 reportShare();
                 setTimeout(() => openPostModal(url, postCategory), 250);
@@ -191,7 +185,6 @@ export function ShareEntityDrawer({
               <ShareAction
                 icon={<Share2 className="w-5 h-5 text-zinc-300" />}
                 label={_copy("copy.8c7afb50b89c", { defaultValue: "Share elsewhere" })}
-                detail="Open your device's share sheet"
                 onClick={handleNativeShare}
               />
             )}
@@ -199,9 +192,9 @@ export function ShareEntityDrawer({
         </DrawerContent>
       </Drawer>
 
-      {dmOpen && (
+      {toDm === 'open' && (
         <Suspense fallback={null}>
-          <ShareToDmModal open={dmOpen} onOpenChange={setDmOpen} url={url} />
+          <ShareToDmModal open onOpenChange={(next) => { if (!next) { setToDm('no'); onOpenChange(false); } }} url={url} />
         </Suspense>
       )}
     </>

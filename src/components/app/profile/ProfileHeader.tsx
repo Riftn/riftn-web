@@ -1,6 +1,7 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
+import { RollingCount } from '@/components/ui/rolling-count';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Star, EllipsisVertical, Loader2, Mail } from "lucide-react";
+import { Star, EllipsisVertical, Loader2, Mail, Trophy } from "lucide-react";
 import { JoinedInfo } from "./JoinedInfo";
 import { readContactEmail } from "@/lib/account-type";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -12,7 +13,7 @@ import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from '@/contexts/AuthContext';
 import { saveOwnProfileImage, type ProfileImageKind } from '@/lib/profile-image-edit';
@@ -20,6 +21,7 @@ import { useProfileImageMenu } from './useProfileImageMenu';
 import { useTranslation } from 'react-i18next';
 import { useBadgeCeremony } from '@/hooks/use-badge-ceremony';
 import { openBadgePromotion } from '@/lib/badge-showcase';
+import { WRAP_YEAR, wrapUpInSeason, wrapUpPath } from '@/lib/year-wrap';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { VerifiedBadge } from '@/components/app/VerifiedBadge';
@@ -31,6 +33,7 @@ import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import { ProfileSong } from './ProfileSong';
 import { ListeningCard } from './ListeningCard';
 import { MomentArchive } from './MomentArchive';
+import { StoryHighlights } from './StoryHighlights';
 import { TotalReachPill } from '@/components/app/profile/TotalReachPill';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { MutualFollowers } from '@/components/app/profile/MutualFollowers';
@@ -51,12 +54,10 @@ import { cn } from '@/lib/utils';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
-import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
-import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
 import { readBadgeLayout, type NameBadgeId } from '@/lib/badge-order';
 import { useMilestones } from '@/hooks/use-milestones';
@@ -72,12 +73,14 @@ import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace, useFaceMoment } from '@/components/app/stories/MomentFace';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import { ProfilePetCard } from '@/components/app/pet/profile-pet';
 import './immersive-profile.css';
 
 import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
-const ProfilePetCard = lazy(() => import('@/components/app/pet/ProfilePetCard'));
+import { BadgeMuseumPanel } from './badge-panel';
+
 export interface ProfileHeaderProps {
   profile: ProfileData;
   apiProfile: ProfileData | undefined;
@@ -312,7 +315,7 @@ export function ProfileHeader({
       case 'nft':
         return (
           <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
-            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} holder={profile.walletAddress} />
+            <NameBadge address={profile.walletAddress} src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
           </span>
         );
       case 'streamer':
@@ -392,7 +395,7 @@ export function ProfileHeader({
     onRemove: () => saveImage('avatar', null),
   });
   const savingSpinner = (
-    <span className="absolute inset-0 z-[1] grid place-items-center bg-black/35" aria-hidden>
+    <span data-keep-dark="" className="absolute inset-0 z-[1] grid place-items-center bg-black/35" aria-hidden>
       <Loader2 className="h-6 w-6 animate-spin text-white" />
     </span>
   );
@@ -403,7 +406,7 @@ export function ProfileHeader({
       <button
         onClick={() => {
           navigator.clipboard.writeText(profile.walletAddress!);
-          toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied to clipboard" }));
+          toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied" }));
         }}
         data-profile-wallet
         className={cn("flex items-center gap-1.5 text-zinc-500 text-sm hover:text-zinc-300 transition-colors group", !colourful && "mt-1")}
@@ -449,7 +452,7 @@ export function ProfileHeader({
       className="hover:underline"
     >
       {profile.followers != null ? (
-        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}
@@ -457,7 +460,7 @@ export function ProfileHeader({
   ) : (
     <div className="flex items-center">
       {profile.followers != null ? (
-        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}
@@ -528,7 +531,7 @@ export function ProfileHeader({
 
       {/* Badge Museum: the rarest earned medals under the counts, only
           when the owner has switched it on in Settings (off by default). */}
-      {profile.walletAddress && <BadgeMuseumPanel address={profile.walletAddress} />}
+      {profile.walletAddress && showBadgeChips && <Suspense fallback={null}><BadgeMuseumPanel address={profile.walletAddress} /></Suspense>}
 
       {isViewingOwnProfile && profile.walletAddress && <MomentArchive key={profile.walletAddress} profileAddress={profile.walletAddress} />}
 
@@ -561,6 +564,10 @@ export function ProfileHeader({
     </button>
   );
 
+  // Only ever on your own profile: nobody else can open your year.
+  const wrapName = apiProfile?.handle ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
+  const wrapUp = isViewingOwnProfile && wrapName && wrapUpInSeason() ? wrapUpPath(wrapName) : null;
+
   return (
     <div ref={header} data-profile-header data-media-profile={media ? theme : undefined} data-profile-stage={wideStage ? '' : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
       {/* Cover Photo */}
@@ -581,11 +588,13 @@ export function ProfileHeader({
             alt={_copy("copy.fa8d84566676", { defaultValue: "Cover" })}
             className="w-full h-full object-cover"
             fetchPriority="high"
+            onLoad={(e) => e.currentTarget.parentElement!.style.setProperty('--profile-cover', `url("${e.currentTarget.currentSrc}")`)}
           />
           {/* Phone pull-to-refresh: the photo itself stretches up into the gap
-              and two blur panes deepen toward the top (profile-pull.css). */}
-          <span data-profile-cover-blur="soft" aria-hidden style={{ backgroundImage: `url("${coverSrc}")` }} />
-          <span data-profile-cover-blur="deep" aria-hidden style={{ backgroundImage: `url("${coverSrc}")` }} />
+              and two blur panes deepen toward the top (profile-pull.css). They
+              reuse the file the photo loaded. */}
+          <span data-profile-cover-blur="soft" aria-hidden />
+          <span data-profile-cover-blur="deep" aria-hidden />
           {savingImage === 'cover' && savingSpinner}
         </button>
       ))}
@@ -611,7 +620,7 @@ export function ProfileHeader({
                   data-keep-dark
                   data-pull-through
                   data-own-avatar={isViewingOwnProfile ? '' : undefined}
-                  className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] bg-[linear-gradient(to_bottom,#18181b_50%,transparent_50%)] p-0.5 cursor-pointer disabled:cursor-default"
+                  className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] p-0 cursor-pointer disabled:cursor-default"
                   aria-label={lobby ? t('arcade.viewLobby', { defaultValue: 'View Chartopia lobby' }) : undefined}
                   onClick={() => lobby ? select(lobby.code) : profile.avatarUrl && setFullscreenImage(profile.avatarUrl)}
                   // Kept clickable for the owner with no picture yet, so the
@@ -623,7 +632,7 @@ export function ProfileHeader({
                     <img
                       src={avatarFailed ? cdnFallbackUrl : profile.avatarUrl}
                       alt={profile.name}
-                      className="block w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)] object-cover"
+                      className="profile-avatar-face block w-full h-full rounded-[inherit] object-cover"
                       onError={() => avatarFailed ? setAvatarCdnFailed(true) : setAvatarFailed(true)}
                     />
                   ) : (
@@ -631,10 +640,10 @@ export function ProfileHeader({
                       name={profile.name}
                       handle={profile.handle}
                       size="lg"
-                      className="w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)]"
+                      className="profile-avatar-face w-full h-full rounded-[inherit]"
                     />
                   )}
-                  {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[calc(var(--profile-avatar-radius)-2px)]">{savingSpinner}</span>}
+                  {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[inherit]">{savingSpinner}</span>}
                 </button>
                 </LiveRipple>
                 </span>
@@ -642,14 +651,28 @@ export function ProfileHeader({
           </div>
           <div data-profile-actions className="-mr-1 sm:-mr-3 mt-[60px] sm:mt-[68px] self-start flex items-center gap-2">
               {isViewingOwnProfile ? (
-                <Button
-                  variant="glass"
-                  size="sm"
-                  data-profile-edit
-                  className="rounded-xl gap-2"
-                  onClick={() => navigate('/app/settings?highlight=display-name')}
-                >
-                  <Pencil className="w-4 h-4" />{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}</Button>
+                <>
+                  {wrapUp && (
+                    <Button
+                      variant="glass"
+                      size="sm"
+                      data-profile-wrap-up
+                      className="rounded-xl gap-2 max-[374px]:px-2.5 max-[374px]:gap-1.5"
+                      onClick={() => navigate(wrapUp)}
+                    >
+                      <Trophy className="w-4 h-4" />{t('year.profileButton', { year: WRAP_YEAR, defaultValue: '{{year}} wrap up' })}</Button>
+                  )}
+                  {/* Beside the wrap up, phones keep just the pencil so the row fits. */}
+                  <Button
+                    variant="glass"
+                    size="sm"
+                    data-profile-edit
+                    className="rounded-xl gap-2"
+                    aria-label={_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" })}
+                    onClick={() => navigate('/app/settings?highlight=display-name')}
+                  >
+                    <Pencil className="w-4 h-4" /><span className={wrapUp ? 'hidden sm:inline' : undefined}>{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" })}</span></Button>
+                </>
               ) : isBlocked ? (
                 <Button 
                   size="sm" 
@@ -677,7 +700,7 @@ export function ProfileHeader({
                         });
                       }}
                     >
-                      <Star className="w-4 h-4" />{_copy("copy.0cc60490a82f", { defaultValue: "Subscribe Now" })}</Button>
+                      <Star className="w-4 h-4" />{_copy("copy.0cc60490a82f", { defaultValue: "Subscribe now" })}</Button>
                   )}
                   {isSubscribed && (
                     <Button 
@@ -757,7 +780,7 @@ export function ProfileHeader({
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
               <span className="min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
-                  {nameHead}
+                  {nameHead && <span>{nameHead}</span>}
                   <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
                     <span className="min-w-0 truncate">{nameTail}</span>
                     {/* The ceremony flies the badge out of this slot and back
@@ -775,15 +798,9 @@ export function ProfileHeader({
                 <span key={id} className="inline-flex h-8 flex-none items-center self-end">{nameBadge(id)}</span>
               ))}
               {showBadgeChips && (
-                <>
-                  {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
-                      immediately if they switch it off in Settings › Privacy. */}
-                  <NewMemberChip address={profile.walletAddress} />
-                  {/* Your own profile only, and only once the walkthrough is
-                      finished — it is derived from your progress row, not from
-                      anything stored on the profile. */}
-                  <OnboardingCompleteChip address={profile.walletAddress} />
-                </>
+                // Gone NEW_MEMBER_WINDOW_DAYS after signup, and immediately if
+                // they switch it off in Settings › Privacy.
+                <NewMemberChip address={profile.walletAddress} />
               )}
             </div>
             <div data-profile-handle-row className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -793,13 +810,13 @@ export function ProfileHeader({
                   const username = profile.handle.replace('@', '');
                   navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${username}`));
                   trackShare('copy_link', { kind: 'profile' });
-                  toast.success(_copy("copy.04a12cab619d", { defaultValue: "Profile URL copied to clipboard" }));
+                  toast.success(_copy("copy.04a12cab619d", { defaultValue: "Link copied" }));
                 }}
                 className="min-w-0 max-w-full truncate text-zinc-500 text-lg hover:text-zinc-300 transition-colors"
               >
                 {profile.handle}
               </button>
-              {profile.verified && <VerifiedBadge className="w-5 h-5" />}
+              {profile.verified && <VerifiedBadge className="self-center" />}
               {showDetails && profile.ensName && (
                 /* Beside the handle, never instead of it: the username is what
                    this account is called, while the .eth name is a claim on
@@ -809,7 +826,7 @@ export function ProfileHeader({
                   onClick={() => {
                     navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${profile.ensName}`));
                     trackShare('copy_link', { kind: 'profile' });
-                    toast.success(_copy("copy.0877581001b8", { defaultValue: "ENS profile URL copied to clipboard" }));
+                    toast.success(_copy("copy.0877581001b8", { defaultValue: "Link copied" }));
                   }}
                   title={_copy("copy.9f8fb573515e", { defaultValue: "Verified ENS name: riftn.com/{{value1}}", value1: profile.ensName })}
                   className="rounded-md bg-zinc-800/60 px-2 py-0.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-700/50 hover:text-white"
@@ -852,6 +869,7 @@ export function ProfileHeader({
 
           {stage ? <div data-profile-bio-row>{!(wideStage && expanded) && bio}{expandButton}</div> : media && expandButton}
           {showDetails && !stage && aboutBottom}
+          {profile.walletAddress && <StoryHighlights key={`highlights-${profile.walletAddress}`} profileAddress={profile.walletAddress} />}
         </div>
       </div>
 

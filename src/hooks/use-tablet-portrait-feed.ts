@@ -1,6 +1,10 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { isTabletPortraitFeed } from '@/lib/tablet-portrait-feed';
 
+/** The screens isTabletPortraitFeed can say yes to. */
+const sidewaysTablet = () => !window.matchMedia
+  || window.matchMedia('(orientation: landscape) and (min-width: 560px) and (max-width: 1366px)').matches;
+
 export function useTabletPortraitFeed(ref: RefObject<HTMLDivElement>, enabled: boolean): boolean {
   const [fits, setFits] = useState(false);
   useEffect(() => {
@@ -12,6 +16,9 @@ export function useTabletPortraitFeed(ref: RefObject<HTMLDivElement>, enabled: b
       return;
     }
     const update = () => {
+      // Phones and computers are ruled out by the screen alone. Reading a size
+      // here laid the whole page out for every post drawn.
+      if (!sidewaysTablet()) { setFits(false); return; }
       const rect = main.getBoundingClientRect();
       const hasSidePanels = rect.left > 1 || rect.width < window.innerWidth - 2;
       setFits(isTabletPortraitFeed(window.innerWidth, window.innerHeight, card.getBoundingClientRect().width, hasSidePanels));

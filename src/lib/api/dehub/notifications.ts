@@ -403,3 +403,46 @@ export async function markAllNotificationsAsRead(category?: NotificationCategory
     requiresAuth: true,
   });
 }
+
+/**
+ * A notification put aside: in For later until Done (`kept`), waiting for a
+ * reminder (`remindAt`), or both. `remindedAt` means the reminder went off and
+ * the row is back at the top; `alert` that it has not been looked at yet.
+ */
+export interface NotificationKeep {
+  id: string;
+  /** Every row the list showed as that one line. */
+  ids: string[];
+  kept: boolean;
+  remindAt: string | null;
+  remindedAt: string | null;
+  alert: boolean;
+  createdAt: string;
+}
+
+export interface NotificationKeepChange {
+  id: string;
+  ids: string[];
+  kept?: boolean;
+  /** An ISO time, or null to cancel the reminder. */
+  remindAt?: string | null;
+  /** The reminder's push, in the reader's language. */
+  pushTitle?: string;
+  label?: string;
+}
+
+export async function getNotificationKeeps(): Promise<{ items: NotificationKeep[]; rows: DeHubNotification[] }> {
+  const response = await apiCall<{ items: NotificationKeep[]; rows: RawNotification[] }>('/api/notification/keeps', { requiresAuth: true });
+  return {
+    items: response.items,
+    rows: response.rows.filter((row) => row?._id).map(normalizeNotification),
+  };
+}
+
+export function saveNotificationKeep(change: NotificationKeepChange): Promise<{ item: NotificationKeep | null }> {
+  return apiCall('/api/notification/keeps', { method: 'POST', body: { ...change }, requiresAuth: true });
+}
+
+export function finishNotificationKeep(id: string): Promise<{ done: true }> {
+  return apiCall(`/api/notification/keeps/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true });
+}

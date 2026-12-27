@@ -94,7 +94,7 @@ export function ProposalLinkEmbed({ proposalId, path, fallback = null }: Proposa
           <ProposalOptions proposal={proposal} myOption={null} compact className="mt-2.5" />
         ) : (
         <div className="mt-2.5 space-y-1">
-          <div className="flex justify-between text-[10px]">
+          <div className="flex justify-between text-[11px]">
             <span className="font-medium text-emerald-400">{forPct}% {t('governance.forLabel', 'For')}</span>
             <span className="font-medium text-red-400">{againstPct}% {t('governance.againstLabel', 'Against')}</span>
           </div>

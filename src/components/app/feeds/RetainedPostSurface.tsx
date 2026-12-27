@@ -1,5 +1,6 @@
 import { cloneElement, useCallback, useContext, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import {
@@ -41,6 +42,7 @@ export function RetainedPostSurface({ id, children, frameProps, leading }: {
   const markIntent = useCallback(() => { if (entryRef.current) markRetainedPostIntent(entryRef.current); }, []);
   return <div ref={source} data-retained-post-source={id} onPointerDownCapture={markIntent} onClickCapture={markIntent}>
     {createPortal(<CachedPageActiveContext.Provider value={pageActive || selected || pinnedHere}><div {...frameProps}>
+      {frameProps && 'data-feed-item' in frameProps && <CardFrost />}
       {leading}
       {pinnedHere && !desktop ? cloneElement(children as ReactElement<{ onOpenComments?: typeof openComments }>, { onOpenComments: openComments }) : children}
     </div></CachedPageActiveContext.Provider>, container)}

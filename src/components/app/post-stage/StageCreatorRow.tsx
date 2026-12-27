@@ -108,6 +108,7 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
         <span className="flex min-w-0 flex-col">
           <span className="flex min-w-0 items-center gap-1">
             <BadgedName
+              address={creatorId}
               verified={verified}
               badgeBalance={badgeBalance}
               username={cleanHandle || name}

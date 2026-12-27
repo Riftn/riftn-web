@@ -12,10 +12,9 @@ import { WagmiScope } from '@/components/app/WagmiScope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  SettingsButton,
   SettingsRow,
-  SETTINGS_CONTROL_CLASS,
   SETTINGS_FIELD_CLASS,
-  SETTINGS_INLINE_ACTION_CLASS,
 } from './SettingsRow';
 import {
   getMyEnsLink,
@@ -80,6 +79,7 @@ function EnsHandleSettingsInner() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -145,7 +145,7 @@ function EnsHandleSettingsInner() {
       setChallenge(null);
       setPreview(null);
       setSignature('');
-      toast.success(t('settings.ensLinked', 'Linked — your profile is now at {{url}}', { url: result.url }));
+      toast.success(t('settings.ensLinked', 'Linked. Your profile is now at {{url}}', { url: result.url }));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -184,7 +184,7 @@ function EnsHandleSettingsInner() {
     try {
       await unlinkEnsName();
       setLink(null);
-      toast.success(t('settings.ensUnlinked', 'Removed — your username is unchanged'));
+      toast.success(t('settings.ensUnlinked', 'Removed. Your username is unchanged'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -202,35 +202,25 @@ function EnsHandleSettingsInner() {
       <SettingsRow
         icon={<Globe />}
         title={t('settings.ensHandle', 'ENS name')}
-        description={
-          link
-            ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', { name: link.name })
-            : t(
-                'settings.ensHandleDesc',
-                'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
-              )
-        }
+        description={link ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', { name: link.name }) : null}
         action={
           link ? (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              className={SETTINGS_CONTROL_CLASS}
-              onClick={remove}
-            >
+            <SettingsButton disabled={busy} onClick={remove}>
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : t('settings.ensRemove', 'Remove')}
-            </Button>
+            </SettingsButton>
           ) : loading ? (
             <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+          ) : !open ? (
+            <SettingsButton onClick={() => setOpen(true)}>{t('settings.signInWays.add')}</SettingsButton>
           ) : null
         }
       />
 
-      {!link && !loading && (
-        <div className="space-y-3 pl-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      {open && !link && !loading && (
+        <div className="space-y-3 ps-8">
+          <div className="flex items-center gap-2">
             <Input
+              autoFocus
               placeholder={_copy("copy.419f1a83fab2", { defaultValue: "yourname.eth" })}
               value={name}
               spellCheck={false}
@@ -242,16 +232,14 @@ function EnsHandleSettingsInner() {
                 setPreviewError(null);
               }}
               onKeyDown={e => e.key === 'Enter' && check()}
-              className={`${SETTINGS_FIELD_CLASS} w-full sm:w-56`}
+              className={`${SETTINGS_FIELD_CLASS} min-w-0 flex-1 sm:max-w-64`}
             />
-            <Button
-              variant="outline"
+            <SettingsButton field
               disabled={checking || !name.trim() || !!preview}
-              className={SETTINGS_INLINE_ACTION_CLASS}
               onClick={check}
             >
               {checking ? <Loader2 className="w-3 h-3 animate-spin" /> : t('settings.ensCheck', 'Check')}
-            </Button>
+            </SettingsButton>
           </div>
 
           {previewError && <p className="text-sm text-red-400">{previewError}</p>}
@@ -288,7 +276,7 @@ function EnsHandleSettingsInner() {
               <p className="text-sm text-zinc-400">
                 {t(
                   'settings.ensSignWith',
-                  'Sign this with the wallet {{address}} holds — not necessarily the one you are signed in with. It moves no funds.',
+                  'Sign this with the wallet {{address}} holds, not necessarily the one you are signed in with. It moves no funds.',
                   {
                     address: `${challenge.ensAddress.slice(0, 6)}…${challenge.ensAddress.slice(-4)}`,
                   },
@@ -309,15 +297,12 @@ function EnsHandleSettingsInner() {
                     )}
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={SETTINGS_CONTROL_CLASS}
+                <SettingsButton
                   onClick={copyMessage}
                 >
                   {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   <span className="ml-1.5">{t('settings.ensCopy', 'Copy message')}</span>
-                </Button>
+                </SettingsButton>
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -328,14 +313,12 @@ function EnsHandleSettingsInner() {
                   onChange={e => setSignature(e.target.value)}
                   className={`${SETTINGS_FIELD_CLASS} w-full sm:w-72`}
                 />
-                <Button
-                  variant="outline"
+                <SettingsButton field
                   disabled={busy || !signature.trim()}
-                  className={SETTINGS_INLINE_ACTION_CLASS}
                   onClick={() => submit(signature)}
                 >
                   {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : t('settings.ensLink', 'Link')}
-                </Button>
+                </SettingsButton>
               </div>
 
               <p className="text-xs text-zinc-500">

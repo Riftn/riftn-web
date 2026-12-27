@@ -7,6 +7,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, isToday, isTomorrow } from 'date-fns';
@@ -14,7 +15,7 @@ import { FileText, Mic2, Radio } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ScheduleSheet, type ScheduleKind } from '@/features/post/components/ScheduleSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useScheduledSpaces, useStage } from '@/contexts/StageContext';
@@ -23,6 +24,9 @@ import { deletePost } from '@/lib/api/dehub/content';
 import { getUserScheduledStreams } from '@/lib/api/dehub/livestream';
 import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from '@/lib/api/dehub/scheduled';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { fitImage } from '@/lib/media-url';
 
 interface PlannedItem {
   key: string;
@@ -164,6 +168,7 @@ export default function PlannedPage() {
   };
 
   const loading = !!walletAddress && (posts.isLoading || lives.isLoading);
+  const failed = posts.isError || lives.isError;
 
   return (
     <div className="min-h-screen">
@@ -180,7 +185,6 @@ export default function PlannedPage() {
         back
         backFallback="/app"
         title={t('planned.title', { defaultValue: 'Planned' })}
-        subtitle={t('planned.subtitle', { defaultValue: 'Posts, Lives and Stages you have scheduled' })}
         tabs={
           <PageTabs
             value={filter}
@@ -197,9 +201,15 @@ export default function PlannedPage() {
 
       <PageBody className="max-w-2xl mx-auto space-y-3">
         {!walletAddress ? (
-          <PageEmpty icon="events" title={t('planned.signIn', { defaultValue: 'Sign in to see what you have planned' })} />
+          <PageEmpty
+            icon="events"
+            title={t('planned.signIn', { defaultValue: 'Sign in to see what you have planned' })}
+            action={<KitButton onClick={() => askSignIn({ path: '/planned' })}>{t('games.signIn', { defaultValue: 'Sign in' })}</KitButton>}
+          />
         ) : loading ? (
-          <PageEmpty icon="events" title={t('planned.loading', { defaultValue: 'Loading…' })} />
+          <PageRowsLoading rows={6} label={t('planned.loading', { defaultValue: 'Loading…' })} />
+        ) : !days.length && failed ? (
+          <LoadFailed icon="events" size="section" onRetry={() => { if (posts.isError) void posts.refetch(); if (lives.isError) void lives.refetch(); }} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"
@@ -224,7 +234,7 @@ export default function PlannedPage() {
                     <li key={item.key} data-planned-row className="flex gap-3 px-4 py-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white/[0.06]">
                         {item.image ? (
-                          <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          <img src={fitImage(item.image, 48)} alt="" loading="lazy" className="h-full w-full object-cover" />
                         ) : (
                           <Icon className="h-5 w-5 text-white/60" />
                         )}

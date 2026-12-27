@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Copy, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowPage } from '@/components/app/page-kit/Showroom';
 import { Field, InterviewNote } from '@/components/app/careers/CareersParts';
@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { confirmCompany, editJob, getMyCareers, postJob, sendWorkEmailCode, type JobDraft, type MyJob } from '@/lib/api/dehub/careers';
 import { EMPTY_JOB, careersError } from '@/lib/careers';
+import { nextJobSlug } from '@/lib/careers-links';
 import '@/components/app/careers/careers.css';
 
 function Steps({ step }: { step: 1 | 2 | 3 }) {
@@ -42,7 +43,7 @@ function ShareLink({ link }: { link: string }) {
       await navigator.clipboard.writeText(`https://${link}`);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
-    } catch { toast.error(t('careers.errGeneric', 'Something went wrong. Please try again.')); }
+    } catch { toast.error(t('careers.errGeneric', 'Something went wrong. Try again.')); }
   };
   return (
     <PageSection className="space-y-1.5 text-white">
@@ -53,7 +54,6 @@ function ShareLink({ link }: { link: string }) {
           {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
         </button>
       </div>
-      <p className="careers-muted">{t('careers.shareHint', 'Put it on your profile or your own website.')}</p>
     </PageSection>
   );
 }
@@ -100,6 +100,11 @@ export default function PostJobPage() {
   const theCompany = mine?.company;
   const firstJob = !!theCompany && mine.jobs.length === 0;
   const showForm = !!theCompany && (writing || firstJob || !!editing);
+  // An edited job keeps its link until its title changes.
+  const saved = editing && mine?.jobs.find((job) => job.id === editing.id);
+  const slug = saved?.slug && saved.title === editing.title.trim()
+    ? saved.slug
+    : nextJobSlug((editing ?? draft).title, (mine?.jobs ?? []).filter((job) => job.id !== editing?.id));
   const readyToSend = company.name.trim().length >= 2 && /^\S+@\S+\.\S+$/.test(company.email.trim());
   const submitCompany = (event: FormEvent) => { event.preventDefault(); if (readyToSend && !send.isPending) send.mutate(); };
   const submitCode = (event: FormEvent) => { event.preventDefault(); if (code.length === 6 && !confirm.isPending) confirm.mutate(); };
@@ -117,9 +122,20 @@ export default function PostJobPage() {
             action={<KitButton onClick={() => openLoginModal()}>{t('careers.signIn', 'Sign in to post')}</KitButton>}
           />
         )}
-        {isAuthenticated && isLoading && <PageSection className="h-48 animate-pulse"><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>}
+        {isAuthenticated && isLoading && (
+          <PageSection aria-hidden>
+            <div className="space-y-4">
+              {[24, 32, 28].map((width) => (
+                <div key={width} className="space-y-2">
+                  <div className="theme-skeleton h-3 rounded" style={{ width: `${width}%` }} />
+                  <div className="theme-skeleton h-11 rounded-xl" />
+                </div>
+              ))}
+            </div>
+          </PageSection>
+        )}
         {isAuthenticated && isError && (
-          <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
 
         {mine && !theCompany && !sent && (
@@ -166,6 +182,8 @@ export default function PostJobPage() {
         {theCompany && showForm && (
           <PageSection>
             <JobForm
+              company={theCompany}
+              slug={slug}
               job={editing ?? draft}
               onChange={(job) => (editing ? setEditing({ ...editing, ...job }) : setDraft(job))}
               onSubmit={() => save.mutate()}
@@ -178,7 +196,7 @@ export default function PostJobPage() {
         )}
         {theCompany && !showForm && (
           <>
-            <MyJobs jobs={mine.jobs} onEdit={(job) => { setEditing(job); window.scrollTo({ top: 0 }); }} />
+            <MyJobs company={theCompany.slug} jobs={mine.jobs} onEdit={(job) => { setEditing(job); window.scrollTo({ top: 0 }); }} />
             <div className="careers-actions pt-3">
               <KitButton variant="quiet" onClick={() => navigate(`/careers/${theCompany.slug}`)}>{t('careers.seePage', 'See your page')}</KitButton>
               <KitButton onClick={() => setWriting(true)}>{t('careers.postAnother', 'Post another job')}</KitButton>

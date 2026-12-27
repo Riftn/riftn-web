@@ -176,6 +176,8 @@ export interface SendGiftData {
   tokenAddress: string;
   message?: string;
   selectedTier?: string;
+  /** The sender's own recording of the line, from uploadTipVoice. */
+  voice?: string;
   timestamp: number;
 }
 
@@ -201,7 +203,12 @@ export async function getUserScheduledStreams(address: string): Promise<{ result
 
 export async function getLiveStream(streamId: string): Promise<{ result: LiveStream }> {
   if (!/^[a-f\d]{24}$/i.test(streamId)) throw new Error('Invalid stream id');
-  return apiCall<{ result: LiveStream }>(`/api/live/${streamId}`);
+  // The route answers with the bare room. Read through a `result` that was
+  // never there, the host's own tips, likes and viewers stayed at zero.
+  // Without everything that happened in the room, which nothing here reads:
+  // 345 KB on a busy live, for a page that asks again every 30 s.
+  const res = await apiCall<LiveStream | { result: LiveStream }>(`/api/live/${streamId}`, { params: { activities: 0 } });
+  return { result: unwrap<LiveStream>(res) as LiveStream };
 }
 
 /*

@@ -1,4 +1,5 @@
 import { FractionPostNumber } from './FractionPostNumber';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -43,7 +44,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
 
   const handleSubmit = async () => {
     if (!walletAddress) {
-      toast.error(t('fractions.signInFirst'));
+      askSignIn();
       return;
     }
     if (targetSeller && walletAddress.toLowerCase() === targetSeller.toLowerCase()) {
@@ -76,7 +77,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="px-4 pb-8">
+      <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('fractions.makeAnOffer')}</DrawerTitle>
           <p className="truncate text-sm text-white/60">{postTitle?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
@@ -93,7 +94,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               placeholder="0"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-white/30 transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </div>
 
@@ -108,7 +109,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-16 text-white placeholder:text-white/30 outline-none focus:border-white/30 transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-16 text-white placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 text-sm"><DhbCoin /></span>
             </div>

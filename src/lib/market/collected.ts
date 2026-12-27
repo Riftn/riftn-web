@@ -29,7 +29,12 @@ export interface CollectedNft {
   riftnPost?: boolean;
   /** When it was minted (ISO), where the chain data has it. */
   mintedAt?: string | null;
+  /** The chain data flags its collection as spam. Only the owner is sent these. */
+  spam?: boolean;
 }
+
+/** Spam to keep out of the grid. A Riftn post is never spam. */
+export const isSpamNft = (n: Pick<CollectedNft, 'spam' | 'riftnPost'>): boolean => !!n.spam && !n.riftnPost;
 
 function mintTime(n: CollectedNft): number | null {
   const at = n.mintedAt ? Date.parse(n.mintedAt) : NaN;

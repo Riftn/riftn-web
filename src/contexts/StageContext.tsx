@@ -1,3 +1,5 @@
+import { personName } from '@/lib/person-name';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ListenerTimerProvider } from '@/lib/listener-timer';
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -23,7 +25,18 @@ import {
   showRecordingFailed,
   dismissRecordingToast,
 } from '@/lib/stage-recording-toast';
-import { withWalletHeader, endStageOnExit } from '@/lib/supabase-wallet-client';
+import { withWalletHeader, endStageOnExit, leaveStageSeatOnExit } from '@/lib/supabase-wallet-client';
+import {
+  SAVED_RECORDING_MAX_AGE_MS,
+  clearSavedRecording,
+  holdStageRecordingLock,
+  listSavedRecordings,
+  loadSavedRecording,
+  saveRecordingChunk,
+  withFreeStageRecording,
+  type StageRecordingWindow,
+} from '@/lib/stage-recording-store';
+import { largestStoredBytes, savedRecordingStep } from '@/lib/stage-recording-keep';
 import { holdMicAudioSession } from '@/lib/audio-session';
 import {
   RECORDING_BITS_PER_SECOND,
@@ -57,7 +70,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { useVoiceEffects } from '@/hooks/use-voice-effects';
 import { useStageCaptionPublisher } from '@/hooks/use-stage-captions';
-import type { VoiceEffectId } from '@/constants/voice-effects.constants';
+import { VOICE_EFFECTS, type VoiceEffectId } from '@/constants/voice-effects.constants';
 import type {
   AudioSpace,
   SpaceParticipant,
@@ -131,6 +144,8 @@ interface StageContextType {
   raiseHand: () => Promise<void>;
   lowerHand: () => Promise<void>;
   approveSpeaker: (walletAddress: string) => Promise<void>;
+  /** Host turns down a raised hand without bringing the person up. */
+  declineHand: (walletAddress: string) => Promise<void>;
   removeSpeaker: (walletAddress: string) => Promise<void>;
   inviteSpeaker: (walletAddress: string) => Promise<void>;
   refreshSpaces: () => Promise<void>;
@@ -283,6 +298,32 @@ export function useStageVolumeLevel(): number {
 
 let liveLevelReader: () => number = () => stageVolumeLevel;
 
+// ─── Who is talking ──────────────────────────────────────────────────────────
+// Audio levels arrive per audio seat, and a seat number says nothing about who
+// holds it. Everyone in a room announces "this seat is me" on a shared presence
+// channel; that turns a loud seat into a person. Kept out of the context value
+// for the same reason as the level above: it changes several times a second.
+
+const SPEAKING_LEVEL = 0.05;
+let stageSpeakingWallets: ReadonlySet<string> = new Set();
+const stageSpeakingSubscribers = new Set<() => void>();
+
+function setStageSpeakingWallets(next: ReadonlySet<string>) {
+  if (next.size === stageSpeakingWallets.size && [...next].every((wallet) => stageSpeakingWallets.has(wallet))) return;
+  stageSpeakingWallets = next;
+  stageSpeakingSubscribers.forEach(cb => cb());
+}
+
+function subscribeStageSpeaking(cb: () => void) {
+  stageSpeakingSubscribers.add(cb);
+  return () => stageSpeakingSubscribers.delete(cb);
+}
+
+/** Whether this person's voice is coming through right now. */
+export function useStageSpeaking(wallet?: string | null): boolean {
+  return useSyncExternalStore(subscribeStageSpeaking, () => !!wallet && stageSpeakingWallets.has(wallet.toLowerCase()));
+}
+
 /** Loudest voice in the room right now, 0-1, read straight from the audio tracks. */
 export function readStageLiveLevel(): number {
   try { return liveLevelReader(); } catch { return 0; }
@@ -303,6 +344,10 @@ const SPACE_LIST_COLUMNS =
 // boot and duplicate subscriptions. They subscribe here instead; the store
 // updates whenever the provider refreshes, without making subscribers consume
 // the full (churny) stage context value.
+
+/** The list already on screen when a refresh brought nothing new, so nothing is drawn again for it. */
+const sameSpaces = (shown: AudioSpace[], fetched: AudioSpace[]) =>
+  (JSON.stringify(shown) === JSON.stringify(fetched) ? shown : fetched);
 
 let liveSpacesStore: AudioSpace[] = [];
 const liveSpacesSubscribers = new Set<() => void>();
@@ -368,6 +413,33 @@ function publishScheduledSpaces(spaces: AudioSpace[]) {
 function subscribeScheduledSpaces(cb: () => void) {
   scheduledSpacesSubscribers.add(cb);
   return () => scheduledSpacesSubscribers.delete(cb);
+}
+
+/** The first read of both lists has finished, whether or not it worked. */
+let spacesAsked = false;
+
+function markSpacesAsked() {
+  if (spacesAsked) return;
+  spacesAsked = true;
+  liveSpacesSubscribers.forEach(cb => cb());
+}
+
+/** The last read of the live list failed, so an empty list proves nothing. */
+let liveSpacesFailed = false;
+
+function markLiveSpacesRead(failed: boolean) {
+  if (liveSpacesFailed === failed) return;
+  liveSpacesFailed = failed;
+  liveSpacesSubscribers.forEach(cb => cb());
+}
+
+export function useLiveSpacesFailed(): boolean {
+  return useSyncExternalStore(subscribeLiveSpaces, () => liveSpacesFailed);
+}
+
+/** True until the live and upcoming lists have been read once. */
+export function useSpacesLoading(): boolean {
+  return useSyncExternalStore(subscribeLiveSpaces, () => !spacesAsked);
 }
 
 /** Upcoming (scheduled) stages, soonest first. */
@@ -500,7 +572,7 @@ function describeStageFailure(err: unknown): string {
   const message = e.message || '';
 
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied/i.test(message)) {
-    return _translateCopy("copy.8cf2f5e1ffb4", { defaultValue: "Riftn needs microphone access to put you on air — allow it for riftn.com and try again." });
+    return _translateCopy("copy.8cf2f5e1ffb4", { defaultValue: "Riftn needs microphone access to put you on air. Allow it for riftn.com and try again." });
   }
   if (name === 'NotFoundError' || name === 'NotReadableError' || name === 'OverconstrainedError') {
     return _translateCopy("copy.85494984469a", { defaultValue: "No microphone available. Check nothing else is using it and try again." });
@@ -530,6 +602,9 @@ class StageCopyError extends Error {}
 // So the pending put-back is also armed on `pagehide`, where a keepalive
 // request can still get out. Module scope, not a ref: there is one launch in
 // flight at a time, and it has to survive the provider unmounting under it.
+
+/** One toast for the room's connection, replaced in place as its state changes. */
+const STAGE_CONNECTION_TOAST = 'stage-connection';
 
 let launchGuard: { spaceId: string; rollbackStatus: 'ended' | 'scheduled'; wallet: string | null } | null = null;
 
@@ -590,7 +665,7 @@ export function createStageNow(
 
 export function StageProvider({ children }: { children: ReactNode }) {
   const { t: _copy } = _useCopy();
-  const { walletAddress, user } = useAuth();
+  const { walletAddress, user, openLoginModal } = useAuth();
 
   // Stage state
   const [liveSpaces, setLiveSpaces] = useState<AudioSpace[]>([]);
@@ -694,6 +769,10 @@ export function StageProvider({ children }: { children: ReactNode }) {
   }>>([]);
   /** True while the finished recording is being uploaded — read by the unload guard. */
   const recordingUploadInFlightRef = useRef(false);
+  /** Settles once the part saved before a refresh has been put back in front of the new chunks. */
+  const recordingRestoreRef = useRef<Promise<void>>(Promise.resolve());
+  /** Lets go of the "this tab is recording" lock other tabs check before recovering a saved part. */
+  const releaseRecordingLockRef = useRef<() => void>(() => {});
   /** What the recorder listens to: the host's voice plus every remote speaker. */
   const recordingMixRef = useRef<RecordingMix | null>(null);
   /** A join or go-live in progress; a second tap must not start another. */
@@ -726,6 +805,10 @@ export function StageProvider({ children }: { children: ReactNode }) {
   isMutedRef.current = isMuted;
   const currentSpaceIdRef = useRef<string | null>(null);
   currentSpaceIdRef.current = currentSpace?.id ?? null;
+  const currentSpaceRef = useRef<AudioSpace | null>(null);
+  currentSpaceRef.current = currentSpace;
+  const hasRaisedHandRef = useRef(hasRaisedHand);
+  hasRaisedHandRef.current = hasRaisedHand;
   /** Last time this client reported the local user speaking (throttle: once a minute). */
   const lastSpeechTouchRef = useRef(0);
 
@@ -746,6 +829,49 @@ export function StageProvider({ children }: { children: ReactNode }) {
     };
     return () => { liveLevelReader = () => stageVolumeLevel; };
   }, []);
+  // Who is talking: match each loud audio seat to the person who announced it.
+  const seatSpaceId = currentSpace?.id;
+  useEffect(() => {
+    if (!seatSpaceId) return;
+    const seats = new Map<string, string>();
+    const channel = supabase.channel(`stage-seats:${seatSpaceId}`);
+    let ready = false;
+    let announced = false;
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        seats.clear();
+        const state = channel.presenceState() as Record<string, Array<{ uid?: number; wallet?: string }>>;
+        for (const entries of Object.values(state)) {
+          for (const entry of entries) {
+            if (entry?.uid && entry?.wallet) seats.set(String(entry.uid), String(entry.wallet).toLowerCase());
+          }
+        }
+      })
+      .subscribe((status) => { ready = status === 'SUBSCRIBED'; if (!ready) announced = false; });
+    const timer = window.setInterval(() => {
+      const me = walletAddressRef.current?.toLowerCase();
+      // The seat is only known once the audio has joined, which can be after
+      // this channel is up; announce on the first tick that has both.
+      if (ready && !announced && me && seatRef.current?.uid) {
+        announced = true;
+        void channel.track({ uid: seatRef.current.uid, wallet: me });
+      }
+      const next = new Set<string>();
+      for (const [uid, track] of remoteAudioTracksRef.current) {
+        if ((track?.getVolumeLevel?.() ?? 0) < SPEAKING_LEVEL) continue;
+        const wallet = seats.get(String(uid));
+        if (wallet) next.add(wallet);
+      }
+      const local = localAudioTrackRef.current;
+      if (me && local && !isMutedRef.current && (local.getVolumeLevel?.() ?? 0) >= SPEAKING_LEVEL) next.add(me);
+      setStageSpeakingWallets(next);
+    }, 250);
+    return () => {
+      window.clearInterval(timer);
+      setStageSpeakingWallets(new Set());
+      void supabase.removeChannel(channel);
+    };
+  }, [seatSpaceId]);
   const hasHandledStageEndRef = useRef(false);
   /**
    * Bump the stage's last_speech_at so the 30-minute idle sweep leaves it up.
@@ -786,9 +912,45 @@ export function StageProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // The host's device checks in twice a minute for as long as it is in the
+  // room. A stage whose host stopped checking in (tab closed, laptop asleep)
+  // and where nobody is talking is closed by the server a few minutes later,
+  // instead of sitting "live" and silent.
+  const hostingSpaceId = currentSpace?.status === 'live' && myRole === 'host' ? currentSpace.id : null;
+  useEffect(() => {
+    if (!hostingSpaceId) return;
+    let stopped = false;
+    const checkIn = () => {
+      if (stopped) return;
+      (signed(
+        supabase.rpc('touch_stage_host' as never, { space_id: hostingSpaceId } as never) as never,
+      ) as unknown as PromiseLike<{ error: { code?: string; message?: string } | null }>).then(
+        ({ error }) => {
+          // Not there yet on this database: nothing to check in to.
+          if (error?.code === 'PGRST202') stopped = true;
+        },
+        () => { /* offline; the next round retries */ },
+      );
+    };
+    checkIn();
+    const timer = window.setInterval(checkIn, 30_000);
+    // A tab coming back from the background checks in at once rather than
+    // waiting out a throttled timer.
+    const onVisible = () => { if (document.visibilityState === 'visible') checkIn(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [hostingSpaceId, signed]);
+
   /** Avoid re-subscribing realtime on every currentSpace object change (leaveSpace depends on currentSpace). */
   const leaveSpaceRef = useRef<() => Promise<void>>(async () => {});
   const upgradeSpeakerRef = useRef<() => Promise<void>>(async () => {});
+  const stepDownRef = useRef<() => Promise<void>>(async () => {});
+  const upgradeBusyRef = useRef(false);
+  /** The Agora seat this client holds, so a second token can be asked for it. */
+  const seatRef = useRef<{ uid: number; uidProof?: string } | null>(null);
   /** startScheduledSpace falls back to a plain rejoin, and is defined above joinSpace. */
   const joinSpaceRef = useRef<(spaceId: string) => Promise<boolean>>(async () => false);
   /** joinSpace tears a guest session down first, and is defined above it. */
@@ -797,9 +959,14 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // ─── Modal controls ──────────────────────────────────────────────────────
 
   const openModal = useCallback((view: 'browse' | 'create' | 'live' = 'browse') => {
-    setInitialModalView(view);
-    setIsModalOpen(true);
-  }, []);
+    const open = () => {
+      setInitialModalView(view);
+      setIsModalOpen(true);
+    };
+    // Signed out, the setup form ends at a Go live button that cannot be pressed.
+    if (view === 'create' && !walletAddress) openLoginModal({ then: open });
+    else open();
+  }, [walletAddress, openLoginModal]);
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false);
@@ -853,6 +1020,30 @@ export function StageProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('beforeunload', guard);
   }, []);
 
+  // A listener or speaker closing the tab gives their seat back on the way
+  // out. Never the host: their seat going is what ends the stage, and a
+  // refresh must not take the room off the air for everyone in it.
+  useEffect(() => {
+    const release = () => {
+      const spaceId = currentSpaceIdRef.current;
+      const wallet = walletAddressRef.current;
+      const role = myRoleRef.current;
+      if (!spaceId || !wallet || !role || role === 'host') return;
+      leaveStageSeatOnExit(spaceId, wallet);
+    };
+    // Restored from the back/forward cache after the seat was given up: the
+    // room on screen is one this person is no longer in.
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted && currentSpaceIdRef.current && myRoleRef.current !== 'host') void leaveSpaceRef.current();
+    };
+    window.addEventListener('pagehide', release);
+    window.addEventListener('pageshow', restored);
+    return () => {
+      window.removeEventListener('pagehide', release);
+      window.removeEventListener('pageshow', restored);
+    };
+  }, []);
+
   // ─── Recording helpers (host only) ──────────────────────────────────────
 
   const startRecording = useCallback((spaceId: string) => {
@@ -884,8 +1075,44 @@ export function StageProvider({ children }: { children: ReactNode }) {
       recordingTimelineRef.current = [];
       recordingStartMsRef.current = Date.now();
 
+      // Held until the upload is over, so another tab never mistakes this
+      // stage's saved chunks for a recording somebody left behind.
+      releaseRecordingLockRef.current();
+      releaseRecordingLockRef.current = holdStageRecordingLock(spaceId);
+
+      // A host back after a refresh: whatever was recorded before it is still
+      // on disk. Put it in front of the new chunks so the upload is the whole
+      // stage, and move the clock back so speaker windows keep lining up.
+      const recorderType = recorder.mimeType || mimeType || '';
+      recordingRestoreRef.current = (async () => {
+        const saved = await loadSavedRecording(spaceId);
+        if (!saved) return;
+        const joins =
+          recordingFileFor(saved.mimeType).ext === 'webm' && recordingFileFor(recorderType).ext === 'webm';
+        if (!joins || recordingSpaceIdRef.current !== spaceId || mediaRecorderRef.current !== recorder) {
+          // Two files that cannot be joined: the new one is the recording.
+          if (!joins) await clearSavedRecording(spaceId);
+          return;
+        }
+        const shiftSeconds = saved.audioMs / 1000;
+        recordingStartMsRef.current -= saved.audioMs;
+        recordingTimelineRef.current = [
+          ...saved.timeline,
+          ...recordingTimelineRef.current.map((w) => ({ ...w, start: w.start + shiftSeconds, end: w.end + shiftSeconds })),
+        ];
+        recordingChunksRef.current = [...saved.chunks, ...recordingChunksRef.current];
+        console.log(`[Stage] Recording picked up again after ${Math.round(shiftSeconds)}s already saved`);
+      })().catch(() => {});
+
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) recordingChunksRef.current.push(e.data);
+        if (e.data.size === 0) return;
+        recordingChunksRef.current.push(e.data);
+        void saveRecordingChunk(e.data, {
+          spaceId,
+          mimeType: recorderType,
+          audioMs: Math.max(0, Date.now() - recordingStartMsRef.current),
+          timeline: recordingTimelineRef.current.slice(),
+        });
       };
 
       recorder.start(1000); // collect chunks every 1s
@@ -914,15 +1141,117 @@ export function StageProvider({ children }: { children: ReactNode }) {
     }
   }, []); // stable — reads voiceEffectsHookRef.current at call time
 
+  /**
+   * File a finished recording: make it seekable, upload it, point the stage at
+   * it and hand it on for the transcript. True once it is safely stored.
+   *
+   * Shared by the End flow and by the pass that picks up a recording a host
+   * left behind (a crashed tab, a stage closed while they were away).
+   */
+  const uploadRecordedStage = useCallback(async (
+    spaceId: string,
+    chunks: Blob[],
+    recordedType: string,
+    timeline: StageRecordingWindow[],
+    quiet = false,
+  ): Promise<boolean> => {
+    // MediaRecorder muxes for streaming, not for filing: no Duration in
+    // Info and no Cues index. Browsers hide that by bisecting clusters,
+    // which is why web's scrub bar works — ExoPlayer does not, so on
+    // Android the recording lands with duration 0 and a dead scrubber.
+    // This is the last moment the file is still ours, so finalise it
+    // here; the container, the mime and the path are all unchanged, so
+    // the transcriber and both players see exactly what they saw before,
+    // only seekable. Loaded on demand — it runs once per stage, for
+    // hosts only, and has no business in the main bundle.
+    const file = recordingFileFor(recordedType || chunks[0]?.type || '');
+    let blob = new Blob(chunks, { type: file.contentType });
+    if (file.ext === 'webm') {
+      try {
+        const { makeWebmSeekable } = await import('@/lib/webm-seekable');
+        const finalised = await makeWebmSeekable(blob);
+        if (finalised.changed) {
+          blob = finalised.blob;
+          console.log(
+            `[Stage] Recording finalised: ${finalised.durationMs}ms, ${finalised.cuePoints} cue points`, // exact-number
+          );
+        } else {
+          console.warn('[Stage] Recording uploaded as recorded:', finalised.reason);
+        }
+      } catch (err) {
+        // An unseekable recording beats no recording. Nothing this pass
+        // can go wrong with is worth failing the only upload over.
+        console.warn('[Stage] Recording finalise skipped:', err);
+      }
+    }
+
+    const path = `${spaceId}/recording.${file.ext}`;
+
+    // One retry, and a visible failure. A single retry absorbs the transient
+    // blip that is the common failure here; a persistent toast covers the
+    // rest honestly. The chunks saved on this device are kept when it fails,
+    // so the next visit gets another go at it.
+    let uploadErr: { message: string } | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { error } = await supabase.storage
+        .from('stage-recordings')
+        .upload(path, blob, { contentType: file.contentType, upsert: true });
+      uploadErr = error;
+      if (!uploadErr) break;
+      console.warn(`[Stage] Upload attempt ${attempt + 1} failed:`, uploadErr.message);
+    }
+
+    if (uploadErr) {
+      console.error('[Stage] Upload failed:', uploadErr.message);
+      if (!quiet) showRecordingFailed();
+      return false;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('stage-recordings')
+      .getPublicUrl(path);
+    if (!urlData?.publicUrl) return false;
+
+    await signed(
+      supabase
+        .from('audio_spaces')
+        .update({ recording_url: urlData.publicUrl })
+        .eq('id', spaceId),
+    );
+    console.log('[Stage] Recording saved:', urlData.publicUrl);
+    showRecordingSaved();
+
+    // Trigger transcription as soon as the recording is uploaded.
+    // Pass the timeline so the edge function can label diarized speakers
+    // (host vs AI/TTS/soundboard) instead of "Speaker 1/2".
+    // A WebM always goes through finalize-stage-recording now, even
+    // when the pass above indexed it: iPhones cannot play WebM at all,
+    // and that function re-files the same Opus packets as an MP4 every
+    // player can use, then chains into transcription itself. Safari's
+    // MP4 needs none of that and goes straight to the transcriber.
+    const next = file.ext === 'webm' ? 'finalize-stage-recording' : 'transcribe-stage';
+    // Signed as the host: the speaker timeline is only believed from
+    // the person who ran the stage.
+    const hostToken = getAuthToken();
+    supabase.functions
+      .invoke(next, {
+        body: { stageId: spaceId, timeline },
+        ...(hostToken && walletAddressRef.current
+          ? { headers: { 'x-dehub-token': hostToken, 'x-wallet-address': walletAddressRef.current.toLowerCase() } }
+          : {}),
+      })
+      .catch((err) => console.warn(`[Stage] ${next} trigger failed:`, err));
+    return true;
+  }, [signed]);
+
   const stopAndUploadRecording = useCallback(async (spaceId: string, recorderArg?: MediaRecorder) => {
     const recorder = recorderArg ?? mediaRecorderRef.current;
     if (!recorder || recorder.state === 'inactive') return;
 
-    // Read by the beforeunload guard: from here until the finally below, a
-    // one- to two-hour recording exists ONLY as in-memory chunks and an
-    // in-flight fetch. The End flow deliberately resets the UI before this
-    // finishes, which makes closing the tab feel natural at exactly the moment
-    // it destroys the recording.
+    // Read by the beforeunload guard: from here until the finally below the
+    // upload is an in-flight fetch. The End flow deliberately resets the UI
+    // before this finishes, which makes closing the tab feel natural at
+    // exactly the moment it interrupts the upload.
     recordingUploadInFlightRef.current = true;
     // The unload guard's browser dialog is the last line of defence; this is
     // the first — a corner card with the app's preloader, so the after-End
@@ -934,93 +1263,19 @@ export function StageProvider({ children }: { children: ReactNode }) {
       recorder.onstop = async () => {
         closeRecordingMix(mix);
         try {
+          // The part saved before a refresh, if it is still being read back.
+          await recordingRestoreRef.current;
           const chunks = recordingChunksRef.current;
           if (chunks.length === 0) { dismissRecordingToast(); resolve(); return; }
 
-          // MediaRecorder muxes for streaming, not for filing: no Duration in
-          // Info and no Cues index. Browsers hide that by bisecting clusters,
-          // which is why web's scrub bar works — ExoPlayer does not, so on
-          // Android the recording lands with duration 0 and a dead scrubber.
-          // This is the last moment the file is still ours, so finalise it
-          // here; the container, the mime and the path are all unchanged, so
-          // the transcriber and both players see exactly what they saw before,
-          // only seekable. Loaded on demand — it runs once per stage, for
-          // hosts only, and has no business in the main bundle.
-          const file = recordingFileFor(recorder.mimeType || chunks[0]?.type || '');
-          let blob = new Blob(chunks, { type: file.contentType });
-          if (file.ext === 'webm') {
-            try {
-              const { makeWebmSeekable } = await import('@/lib/webm-seekable');
-              const finalised = await makeWebmSeekable(blob);
-              if (finalised.changed) {
-                blob = finalised.blob;
-                console.log(
-                  `[Stage] Recording finalised: ${finalised.durationMs}ms, ${finalised.cuePoints} cue points`, // exact-number
-                );
-              } else {
-                console.warn('[Stage] Recording uploaded as recorded:', finalised.reason);
-              }
-            } catch (err) {
-              // An unseekable recording beats no recording. Nothing this pass
-              // can go wrong with is worth failing the only upload over.
-              console.warn('[Stage] Recording finalise skipped:', err);
-            }
-          }
-
-          const path = `${spaceId}/recording.${file.ext}`;
-
-          // One retry, and a visible failure. This upload is the only copy of
-          // the stage in existence, the finally below wipes the chunks
-          // whatever happens, and until now the only trace of a failed upload
-          // was a console line nobody was looking at — the host walked away
-          // believing the recording existed. A single retry absorbs the
-          // transient blip that is the common failure here; a persistent toast
-          // covers the rest honestly.
-          let uploadErr: { message: string } | null = null;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const { error } = await supabase.storage
-              .from('stage-recordings')
-              .upload(path, blob, { contentType: file.contentType, upsert: true });
-            uploadErr = error;
-            if (!uploadErr) break;
-            console.warn(`[Stage] Upload attempt ${attempt + 1} failed:`, uploadErr.message);
-          }
-
-          if (uploadErr) {
-            console.error('[Stage] Upload failed:', uploadErr.message);
-            showRecordingFailed();
-            resolve();
-            return;
-          }
-
-          const { data: urlData } = supabase.storage
-            .from('stage-recordings')
-            .getPublicUrl(path);
-
-          if (urlData?.publicUrl) {
-            await signed(
-              supabase
-                .from('audio_spaces')
-                .update({ recording_url: urlData.publicUrl })
-                .eq('id', spaceId),
-            );
-            console.log('[Stage] Recording saved:', urlData.publicUrl);
-            showRecordingSaved();
-
-            // Trigger transcription as soon as the recording is uploaded.
-            // Pass the timeline so the edge function can label diarized speakers
-            // (host vs AI/TTS/soundboard) instead of "Speaker 1/2".
-            const timeline = recordingTimelineRef.current.slice();
-            // A WebM always goes through finalize-stage-recording now, even
-            // when the pass above indexed it: iPhones cannot play WebM at all,
-            // and that function re-files the same Opus packets as an MP4 every
-            // player can use, then chains into transcription itself. Safari's
-            // MP4 needs none of that and goes straight to the transcriber.
-            const next = file.ext === 'webm' ? 'finalize-stage-recording' : 'transcribe-stage';
-            supabase.functions
-              .invoke(next, { body: { stageId: spaceId, timeline } })
-              .catch((err) => console.warn(`[Stage] ${next} trigger failed:`, err));
-          }
+          const stored = await uploadRecordedStage(
+            spaceId,
+            chunks,
+            recorder.mimeType || chunks[0]?.type || '',
+            recordingTimelineRef.current.slice(),
+          );
+          // Only a stored recording lets go of the copy on this device.
+          if (stored) await clearSavedRecording(spaceId);
         } catch (err) {
           console.error('[Stage] Recording upload error:', err);
           showRecordingFailed();
@@ -1030,6 +1285,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
           recordingTimelineRef.current = [];
           recordingSpaceIdRef.current = null;
           mediaRecorderRef.current = null;
+          releaseRecordingLockRef.current();
+          releaseRecordingLockRef.current = () => {};
           resolve();
         }
       };
@@ -1040,7 +1297,56 @@ export function StageProvider({ children }: { children: ReactNode }) {
       if (recordingMixRef.current === mix) recordingMixRef.current = null;
       recorder.stop();
     });
-  }, []);
+  }, [uploadRecordedStage]);
+
+  // A recording left behind on this device — the tab crashed, or the stage was
+  // closed while its host was away — is filed the next time they are here.
+  useEffect(() => {
+    if (!walletAddress) return;
+    const wallet = walletAddress.toLowerCase();
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        for (const meta of await listSavedRecordings()) {
+          if (meta.spaceId === recordingSpaceIdRef.current || meta.spaceId === currentSpaceIdRef.current) continue;
+          await withFreeStageRecording(meta.spaceId, async () => {
+            const { data, error } = await supabase
+              .from('audio_spaces')
+              .select('id,status,recording_url,host_wallet_address')
+              .eq('id', meta.spaceId)
+              .maybeSingle();
+            if (error) return;
+            const row = data as {
+              status?: string; recording_url?: string | null; host_wallet_address?: string | null;
+            } | null;
+            const old = Date.now() - meta.savedAt > SAVED_RECORDING_MAX_AGE_MS;
+            const ended = !!row && row.status === 'ended';
+            const mine = ended && row?.host_wallet_address?.toLowerCase() === wallet;
+            const filed = !!row?.recording_url;
+            const saved = mine ? await loadSavedRecording(meta.spaceId) : null;
+            // Nothing readable under the entry: there is no copy to protect.
+            if (mine && !saved) { await clearSavedRecording(meta.spaceId); return; }
+            // A recording filed for the stage did not come from this copy:
+            // this browser clears it itself once its own upload is through.
+            // Weigh the two before either is let go.
+            let storedBytes: number | null = null;
+            if (saved && filed) {
+              const { data: listed, error: listError } = await supabase.storage
+                .from('stage-recordings')
+                .list(meta.spaceId, { limit: 200 });
+              if (!listError && listed) storedBytes = largestStoredBytes(listed);
+            }
+            const savedBytes = saved ? saved.chunks.reduce((total, chunk) => total + chunk.size, 0) : 0;
+            const step = savedRecordingStep({ ended, mine, old, filed, savedBytes, storedBytes });
+            if (step === 'forget') await clearSavedRecording(meta.spaceId);
+            if (step !== 'upload' || !saved) return;
+            const stored = await uploadRecordedStage(meta.spaceId, saved.chunks, saved.mimeType, saved.timeline, true);
+            if (stored) await clearSavedRecording(meta.spaceId);
+          });
+        }
+      })().catch(() => {});
+    }, 8_000);
+    return () => window.clearTimeout(timer);
+  }, [walletAddress, uploadRecordedStage]);
 
   // ─── Fetch live stages ───────────────────────────────────────────────────
 
@@ -1053,9 +1359,11 @@ export function StageProvider({ children }: { children: ReactNode }) {
         .order('started_at', { ascending: false });
       if (error) throw error;
       const spaces = (data as AudioSpace[]) || [];
-      setLiveSpaces(spaces);
-      publishLiveSpaces(spaces);
+      setLiveSpaces(prev => sameSpaces(prev, spaces));
+      publishLiveSpaces(sameSpaces(liveSpacesStore, spaces));
+      markLiveSpacesRead(false);
     } catch (err) {
+      markLiveSpacesRead(true);
       console.error('Error fetching stages:', err);
     }
   }, []);
@@ -1079,8 +1387,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
         .order('scheduled_at', { ascending: true });
       if (error) throw error;
       const spaces = (data as AudioSpace[]) || [];
-      setScheduledSpaces(spaces);
-      publishScheduledSpaces(spaces);
+      setScheduledSpaces(prev => sameSpaces(prev, spaces));
+      publishScheduledSpaces(sameSpaces(scheduledSpacesStore, spaces));
     } catch (err) {
       console.error('Error fetching scheduled stages:', err);
     }
@@ -1106,6 +1414,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
     channelName: string,
     role: 'publisher' | 'subscriber',
     anonymous = false,
+    seat?: { uid: number; uidProof?: string } | null,
   ): Promise<AgoraTokenResponse> => {
     const requestToken = async (withIdentity: boolean): Promise<AgoraTokenResponse> => {
       const authToken = withIdentity && !anonymous ? getAuthToken() : null;
@@ -1115,7 +1424,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           : undefined;
 
       const { data, error } = await supabase.functions.invoke('agora-token', {
-        body: { channelName, role },
+        body: { channelName, role, ...(seat?.uidProof ? { uid: seat.uid, uidProof: seat.uidProof } : {}) },
         ...(headers ? { headers } : {}),
       });
       if (error) throw error;
@@ -1247,7 +1556,37 @@ export function StageProvider({ children }: { children: ReactNode }) {
         clearRemoteScreenShare(remoteUser?.uid);
       });
 
+      // A dropped network used to look like a quiet room: nothing said the
+      // audio had gone, and nothing brought the listener back out.
+      client.on('connection-state-change', (state: string, previous: string, reason?: string) => {
+        if (agoraClientRef.current !== client) return;
+        if (state === 'RECONNECTING') {
+          toast.loading(_translateCopy("copy.eaa20eb0c2e7", { defaultValue: "Reconnecting to the stage…" }), { id: STAGE_CONNECTION_TOAST });
+        } else if (state === 'CONNECTED' && previous === 'RECONNECTING') {
+          toast.success(_translateCopy("copy.4c5e15d0a7c0", { defaultValue: "You're back on the stage" }), { id: STAGE_CONNECTION_TOAST });
+        } else if (state === 'DISCONNECTED' && reason && reason !== 'LEAVE') {
+          toast.error(_translateCopy("copy.2aa5f8816f35", { defaultValue: "Lost connection to the stage" }), {
+            id: STAGE_CONNECTION_TOAST,
+            description: _translateCopy("copy.075d9c33fd43", { defaultValue: "Join again when you're back online." }),
+          });
+          if (currentSpaceIdRef.current) void leaveSpaceRef.current();
+          else void guestStopListeningRef.current();
+        }
+      });
+      const renewSeatToken = async () => {
+        if (agoraClientRef.current !== client) return;
+        try {
+          const speaking = myRoleRef.current === 'host' || myRoleRef.current === 'speaker';
+          const fresh = await getAgoraToken(tokenData.channel, speaking ? 'publisher' : 'subscriber', !walletAddressRef.current, seatRef.current);
+          await client.renewToken(fresh.token);
+        } catch (err) {
+          stageLogger.error('Stage token renewal failed', { channel: tokenData.channel }, err);
+        }
+      };
+      client.on('token-privilege-will-expire', () => { void renewSeatToken(); });
+
       await client.join(tokenData.appId, tokenData.channel, tokenData.token, tokenData.uid);
+      seatRef.current = { uid: Number(client.uid ?? tokenData.uid) || 0, uidProof: tokenData.uidProof };
 
       if (role === 'host' || role === 'speaker') {
         micSessionReleaseRef.current?.();
@@ -1279,27 +1618,72 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // ─── Upgrade listener → speaker ──────────────────────────────────────────
 
   const upgradeSpeaker = useCallback(async () => {
-    if (!agoraClientRef.current) return;
+    const client = agoraClientRef.current;
+    const channel = currentSpaceRef.current?.channel_name;
+    if (!client || !channel || upgradeBusyRef.current || localAudioTrackRef.current) return;
+    upgradeBusyRef.current = true;
+    let rawStream: MediaStream | null = null;
+    let roleRaised = false;
     try {
       const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
-      await agoraClientRef.current.setClientRole('host');
+      // The microphone first: a refusal then leaves the seat exactly as it
+      // was, instead of a speaker's seat with nothing to speak through.
       micSessionReleaseRef.current?.();
       micSessionReleaseRef.current = holdMicAudioSession();
-      const rawStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rawStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // The token this client joined with is a listener's. Swap it for a
+      // speaker's, for the same seat, before anything is published.
+      const speakerToken = await getAgoraToken(channel, 'publisher', false, seatRef.current);
+      await client.renewToken(speakerToken.token);
+      await client.setClientRole('host');
+      roleRaised = true;
       const processedTrack = await voiceEffectsHook.processStream(rawStream, voiceEffect);
       const customTrack = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: processedTrack });
-      localAudioTrackRef.current = customTrack;
       customTrack.setMuted(true);
-      await agoraClientRef.current.publish([customTrack]);
+      await client.publish([customTrack]);
+      localAudioTrackRef.current = customTrack;
       setMyRole('speaker');
       setIsMuted(true);
       setHasRaisedHand(false);
       toast.success(_copy("copy.6c2387c827f2", { defaultValue: "You're now a speaker! Unmute to talk." }));
     } catch (err) {
       console.error('Error upgrading to speaker:', err);
-      toast.error(_copy("copy.0f62bd716439", { defaultValue: "Failed to enable microphone" }));
+      rawStream?.getTracks().forEach((track) => track.stop());
+      micSessionReleaseRef.current?.();
+      micSessionReleaseRef.current = null;
+      if (roleRaised) { try { await client.setClientRole('audience'); } catch { /* already a listener */ } }
+      toast.error(describeStageFailure(err), {
+        id: 'stage-speaker-upgrade',
+        duration: 12000,
+        action: {
+          label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }),
+          onClick: () => { void upgradeSpeakerRef.current(); },
+        },
+      });
+    } finally {
+      upgradeBusyRef.current = false;
     }
   }, [voiceEffect, voiceEffectsHook, _copy]);
+
+  // ─── Speaker → listener (the host took the mic back) ─────────────────────
+
+  const stepDownToListener = useCallback(async () => {
+    const client = agoraClientRef.current;
+    if (!client) return;
+    const track = localAudioTrackRef.current;
+    localAudioTrackRef.current = null;
+    voiceEffectsHookRef.current.stopInjectedSound();
+    try { await client.unpublish(); } catch { /* nothing was published */ }
+    if (track) { try { track.stop(); track.close(); } catch { /* noop */ } }
+    try { await client.setClientRole('audience'); } catch { /* already a listener */ }
+    micSessionReleaseRef.current?.();
+    micSessionReleaseRef.current = null;
+    voiceEffectsHookRef.current.cleanup();
+    setVoiceEffectState('none');
+    setMyRole('listener');
+    setIsMuted(true);
+    toast.info(_copy("copy.a2e794ed2ce7", { defaultValue: "The host moved you back to the audience" }));
+  }, [_copy]);
 
   // ─── Create stage ────────────────────────────────────────────────────────
 
@@ -1412,7 +1796,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const createSpace = useCallback(
     async (title: string, description?: string, coverImageUrl?: string | null, options?: { radio?: boolean }): Promise<AudioSpace | null> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return null; }
+      if (!walletAddress) { askSignIn(); return null; }
       if (roomSwitchInFlightRef.current) return null;
       if (!(await vacateCurrentRoom(null))) return null;
       roomSwitchInFlightRef.current = true;
@@ -1471,7 +1855,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const scheduleSpace = useCallback(
     async (input: ScheduleSpaceInput): Promise<AudioSpace | null> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return null; }
+      if (!walletAddress) { askSignIn(); return null; }
       setIsLoading(true);
       try {
         // The channel name is minted now and kept for the whole life of the
@@ -1503,7 +1887,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         return space as AudioSpace;
       } catch (err) {
         console.error('Error scheduling stage:', err);
-        toast.error(_copy("copy.6f7b8b255535", { defaultValue: "Failed to schedule stage" }));
+        toast.error(_copy("copy.6f7b8b255535", { defaultValue: "Couldn't schedule stage" }));
         return null;
       } finally {
         setIsLoading(false);
@@ -1520,7 +1904,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
   /** Take a stage that was scheduled earlier live now. Host only. */
   const startScheduledSpace = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       setIsLoading(true);
       try {
         const { data: existing, error: readErr } = await supabase
@@ -1603,7 +1987,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         toast.success(_copy("copy.81e4cd3539c6", { defaultValue: "Stage cancelled" }));
       } catch (err) {
         console.error('Error cancelling scheduled stage:', err);
-        toast.error(_copy("copy.6149a8421d78", { defaultValue: "Failed to cancel stage" }));
+        toast.error(_copy("copy.6149a8421d78", { defaultValue: "Couldn't cancel stage" }));
       }
     },
     [walletAddress, refreshScheduledSpaces, _copy],
@@ -1638,7 +2022,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const joinSpace = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       // Two taps, or two cards, must not race two joins.
       if (roomSwitchInFlightRef.current) return false;
       roomSwitchInFlightRef.current = true;
@@ -1817,7 +2201,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           return false;
         }
         if (space.entry_locked) {
-          toast.info(stageRoomLabel(_copy, 'entrySignIn'));
+          askSignIn();
           return false;
         }
         const tokenData = await getAgoraToken(space.channel_name, 'subscriber', true);
@@ -1864,10 +2248,13 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const leaveSpace = useCallback(async () => {
     const space = currentSpace;
-    const wallet = walletAddress;
-    if (!space || !wallet) return;
+    // Signed out in the middle of a stage: the room still has to close on
+    // this device, even though the seat can no longer be written to.
+    const wallet = walletAddress || walletAddressRef.current;
+    if (!space) return;
 
     const wasHost = myRoleRef.current === 'host';
+    const handWasUp = hasRaisedHandRef.current;
     // Capture the heavy resources, then detach the refs so the UI can reset
     // instantly and nothing else touches them mid-teardown.
     const recorder = mediaRecorderRef.current;
@@ -1890,6 +2277,11 @@ export function StageProvider({ children }: { children: ReactNode }) {
     setCurrentSpace(null);
     setIsConnected(false);
     setMyRole(null);
+    // Back to the state a fresh join starts in. Left as it was, the next
+    // stage opened with the mic shown live while its track was muted.
+    setIsMuted(true);
+    seatRef.current = null;
+    toast.dismiss(STAGE_CONNECTION_TOAST);
     setParticipants([]);
     setHandRequests([]);
     setHasRaisedHand(false);
@@ -1935,6 +2327,20 @@ export function StageProvider({ children }: { children: ReactNode }) {
           try { await client.leave(); } catch { /* noop */ }
         }
         voiceEffectsHook.cleanup();
+        if (!wallet) return;
+
+        if (handWasUp) {
+          // A hand left up after its owner has gone sits in the host's queue
+          // for the rest of the stage.
+          await signed(
+            supabase
+              .from('raise_hand_requests')
+              .update({ status: 'rejected', resolved_at: new Date().toISOString() })
+              .eq('space_id', space.id)
+              .eq('wallet_address', wallet)
+              .eq('status', 'pending'),
+          );
+        }
 
         await signed(
           supabase
@@ -1953,6 +2359,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   leaveSpaceRef.current = leaveSpace;
   upgradeSpeakerRef.current = upgradeSpeaker;
+  stepDownRef.current = stepDownToListener;
   joinSpaceRef.current = joinSpace;
   guestStopListeningRef.current = guestStopListening;
 
@@ -1996,7 +2403,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
    */
   const endStageById = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       try {
         const { data: space, error: readError } = await supabase
           .from('audio_spaces')
@@ -2094,7 +2501,17 @@ export function StageProvider({ children }: { children: ReactNode }) {
             if (mimeType) options.mimeType = mimeType;
             const newRecorder = new MediaRecorder(newStream, options);
             newRecorder.ondataavailable = (e) => {
-              if (e.data.size > 0) recordingChunksRef.current.push(e.data);
+              if (e.data.size === 0) return;
+              recordingChunksRef.current.push(e.data);
+              const savingFor = recordingSpaceIdRef.current;
+              if (savingFor) {
+                void saveRecordingChunk(e.data, {
+                  spaceId: savingFor,
+                  mimeType: newRecorder.mimeType || mimeType || '',
+                  audioMs: Math.max(0, Date.now() - recordingStartMsRef.current),
+                  timeline: recordingTimelineRef.current.slice(),
+                });
+              }
             };
             newRecorder.start(1000);
             mediaRecorderRef.current = newRecorder;
@@ -2103,10 +2520,10 @@ export function StageProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      toast.success(`Voice: ${effectId === 'none' ? 'Normal' : effectId}`);
+      toast.success(_translateCopy("copy.aa8ca1cc3aa2", { defaultValue: "Voice effect: {{value1}}", value1: VOICE_EFFECTS.find((effect) => effect.id === effectId)?.name ?? effectId }));
     } catch (err) {
       console.error('Error switching voice effect:', err);
-      toast.error(_copy("copy.85e022c71fbe", { defaultValue: "Failed to switch voice effect" }));
+      toast.error(_copy("copy.85e022c71fbe", { defaultValue: "Couldn't switch voice effect" }));
     } finally {
       isEffectSwitchingRef.current = false;
     }
@@ -2282,7 +2699,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       const name = (err as { name?: string } | null)?.name;
       if (code === 'PERMISSION_DENIED' || name === 'NotAllowedError' || name === 'AbortError') return;
       console.error('Error starting screen share:', err);
-      toast.error(_copy("copy.5c70d1026341", { defaultValue: "Failed to share screen" }));
+      toast.error(_copy("copy.5c70d1026341", { defaultValue: "Couldn't share screen" }));
     }
   }, [stopScreenShare, reannounceMixedAudio, _copy]);
 
@@ -2503,6 +2920,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // One hand write at a time: a second tap during the round trip used to
   // lower the hand it had just raised, so the host saw it flash and vanish.
   const handBusyRef = useRef(false);
+  // And one second to see it: the second tap of a double tap lowered it again.
+  const handRaisedAtRef = useRef(0);
 
   const raiseHand = useCallback(async () => {
     if (!currentSpace || !walletAddress || myRole !== 'listener' || hasRaisedHand || handBusyRef.current) return;
@@ -2523,18 +2942,19 @@ export function StageProvider({ children }: { children: ReactNode }) {
       // hand" on every press for the rest of the stage. A duplicate pending
       // row IS the state being asked for; treat it as success.
       if (error && error.code !== '23505') throw error;
+      handRaisedAtRef.current = Date.now();
       setHasRaisedHand(true);
       toast.success(_copy("copy.548ec41068da", { defaultValue: "Hand raised! Waiting for host approval." }));
     } catch (err) {
       console.error('Error raising hand:', err);
-      toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Failed to raise hand" }));
+      toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Couldn't raise hand" }));
     } finally {
       handBusyRef.current = false;
     }
   }, [currentSpace, walletAddress, user, myRole, hasRaisedHand, signed, _copy]);
 
   const lowerHand = useCallback(async () => {
-    if (!currentSpace || !walletAddress || handBusyRef.current) return;
+    if (!currentSpace || !walletAddress || handBusyRef.current || Date.now() - handRaisedAtRef.current < 1000) return;
     handBusyRef.current = true;
     try {
       await signed(
@@ -2555,39 +2975,82 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   // ─── Approve speaker ─────────────────────────────────────────────────────
 
+  /**
+   * Move a seat between listener and speaker, and say whether it moved.
+   *
+   * A refused write comes back as an error or as no rows, never as a throw, so
+   * these used to announce "Speaker approved" over a change that never landed.
+   */
+  const setSeatRole = useCallback(
+    async (spaceId: string, targetWallet: string, role: 'speaker' | 'listener'): Promise<boolean> => {
+      const { data, error } = await signed(
+        supabase
+          .from('space_participants')
+          .update({ role })
+          .eq('space_id', spaceId)
+          .eq('wallet_address', targetWallet)
+          .is('left_at', null)
+          .select('id'),
+      );
+      if (error) {
+        stageLogger.error('Stage seat change failed', { spaceId, role }, error);
+        return false;
+      }
+      return (data?.length ?? 0) > 0;
+    },
+    [signed],
+  );
+
+  const resolveHand = useCallback(
+    async (spaceId: string, targetWallet: string, status: 'approved' | 'rejected') => {
+      const { error } = await signed(
+        supabase
+          .from('raise_hand_requests')
+          .update({ status, resolved_at: new Date().toISOString() })
+          .eq('space_id', spaceId)
+          .eq('wallet_address', targetWallet)
+          .eq('status', 'pending'),
+      );
+      if (error) stageLogger.error('Stage hand request update failed', { spaceId, status }, error);
+      // Realtime removes the row for everyone; this covers a dropped socket.
+      if (!error) setHandRequests(prev => prev.filter(r => !sameWallet(r.wallet_address, targetWallet)));
+      return !error;
+    },
+    [signed],
+  );
+
   const approveSpeaker = useCallback(
     async (targetWallet: string) => {
       if (!currentSpace || myRole !== 'host') return;
-      try {
-        await signed(
-          supabase
-            .from('raise_hand_requests')
-            .update({ status: 'approved', resolved_at: new Date().toISOString() })
-            .eq('space_id', currentSpace.id)
-            .eq('wallet_address', targetWallet)
-            .eq('status', 'pending'),
-        );
-
-        await signed(
-          supabase
-            .from('space_participants')
-            .update({ role: 'speaker' })
-            .eq('space_id', currentSpace.id)
-            .eq('wallet_address', targetWallet),
-        );
-
-        // Recount rather than ±1: the arithmetic here assumed the promoted
-        // wallet was a listener sitting in the count, and moved both figures
-        // even when it was not, so a promotion could leave the room reporting
-        // a listener it did not have.
-        await recountSpace(currentSpace.id);
-
-        toast.success(_copy("copy.0000cb98ea19", { defaultValue: "Speaker approved" }));
-      } catch (err) {
-        console.error('Error approving speaker:', err);
+      const spaceId = currentSpace.id;
+      const moved = await setSeatRole(spaceId, targetWallet, 'speaker');
+      if (!moved) {
+        // Gone from the room, or the write was refused: clear the hand either
+        // way so it does not sit in the queue with a button that does nothing.
+        await resolveHand(spaceId, targetWallet, 'rejected');
+        toast.error(_copy("copy.34d4b3d82d04", { defaultValue: "Couldn't bring them up. They may have left the stage." }));
+        return;
       }
+      await resolveHand(spaceId, targetWallet, 'approved');
+      // Recount rather than ±1: the arithmetic here assumed the promoted
+      // wallet was a listener sitting in the count, and moved both figures
+      // even when it was not, so a promotion could leave the room reporting
+      // a listener it did not have.
+      await recountSpace(spaceId);
+      toast.success(_copy("copy.0000cb98ea19", { defaultValue: "Speaker approved" }));
     },
-    [currentSpace, myRole, signed, _copy],
+    [currentSpace, myRole, setSeatRole, resolveHand, _copy],
+  );
+
+  // ─── Decline a raised hand ───────────────────────────────────────────────
+
+  const declineHand = useCallback(
+    async (targetWallet: string) => {
+      if (!currentSpace || myRole !== 'host') return;
+      const done = await resolveHand(currentSpace.id, targetWallet, 'rejected');
+      if (!done) toast.error(_copy("copy.27093551e5bd", { defaultValue: "Couldn't decline that request. Try again." }));
+    },
+    [currentSpace, myRole, resolveHand, _copy],
   );
 
   // ─── Remove speaker ──────────────────────────────────────────────────────
@@ -2595,23 +3058,15 @@ export function StageProvider({ children }: { children: ReactNode }) {
   const removeSpeaker = useCallback(
     async (targetWallet: string) => {
       if (!currentSpace || myRole !== 'host') return;
-      try {
-        await signed(
-          supabase
-            .from('space_participants')
-            .update({ role: 'listener' })
-            .eq('space_id', currentSpace.id)
-            .eq('wallet_address', targetWallet),
-        );
-
-        await recountSpace(currentSpace.id);
-
-        toast.success(_copy("copy.044443360246", { defaultValue: "Speaker removed" }));
-      } catch (err) {
-        console.error('Error removing speaker:', err);
+      const moved = await setSeatRole(currentSpace.id, targetWallet, 'listener');
+      if (!moved) {
+        toast.error(_copy("copy.f75e1d21aee8", { defaultValue: "Couldn't remove that speaker. Try again." }));
+        return;
       }
+      await recountSpace(currentSpace.id);
+      toast.success(_copy("copy.044443360246", { defaultValue: "Speaker removed" }));
     },
-    [currentSpace, myRole, signed, _copy],
+    [currentSpace, myRole, setSeatRole, _copy],
   );
 
   // ─── Invite speaker directly ─────────────────────────────────────────────
@@ -2619,25 +3074,16 @@ export function StageProvider({ children }: { children: ReactNode }) {
   const inviteSpeaker = useCallback(
     async (targetWallet: string) => {
       if (!currentSpace || myRole !== 'host') return;
-      try {
-        // Directly promote listener to speaker (no hand-raise needed)
-        await signed(
-          supabase
-            .from('space_participants')
-            .update({ role: 'speaker' })
-            .eq('space_id', currentSpace.id)
-            .eq('wallet_address', targetWallet),
-        );
-
-        await recountSpace(currentSpace.id);
-
-        toast.success(_copy("copy.b0ba7f49dd84", { defaultValue: "Invited as speaker" }));
-      } catch (err) {
-        console.error('Error inviting speaker:', err);
-        toast.error(_copy("copy.a0c9cc42d54d", { defaultValue: "Failed to invite speaker" }));
+      // Directly promote listener to speaker (no hand-raise needed)
+      const moved = await setSeatRole(currentSpace.id, targetWallet, 'speaker');
+      if (!moved) {
+        toast.error(_copy("copy.a0c9cc42d54d", { defaultValue: "Couldn't invite speaker" }));
+        return;
       }
+      await recountSpace(currentSpace.id);
+      toast.success(_copy("copy.b0ba7f49dd84", { defaultValue: "Invited as speaker" }));
     },
-    [currentSpace, myRole, signed, _copy],
+    [currentSpace, myRole, setSeatRole, _copy],
   );
 
   // ─── Realtime subscriptions ──────────────────────────────────────────────
@@ -2691,13 +3137,17 @@ export function StageProvider({ children }: { children: ReactNode }) {
             if (updated.left_at) {
               setParticipants(prev => prev.filter(p => p.id !== updated.id));
             } else {
-              setParticipants(prev => prev.map(p => p.id === updated.id ? updated : p));
-              if (
-                sameWallet(updated.wallet_address, walletAddressRef.current) &&
-                updated.role === 'speaker' &&
-                myRoleRef.current === 'listener'
-              ) {
-                void upgradeSpeakerRef.current();
+              // A rejoin is an UPDATE that clears left_at on a row this list
+              // dropped when the person left, so it has to be put back.
+              setParticipants(prev => prev.some(p => p.id === updated.id)
+                ? prev.map(p => p.id === updated.id ? updated : p)
+                : [...prev, updated]);
+              if (sameWallet(updated.wallet_address, walletAddressRef.current)) {
+                if (updated.role === 'speaker' && myRoleRef.current === 'listener') {
+                  void upgradeSpeakerRef.current();
+                } else if (updated.role === 'listener' && myRoleRef.current === 'speaker') {
+                  void stepDownRef.current();
+                }
               }
             }
           } else if (payload.eventType === 'DELETE') {
@@ -2719,6 +3169,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           if (payload.eventType === 'INSERT') {
             const r = payload.new as RaiseHandRequest;
             if (host && r.status === 'pending') {
+              toast(_copy('stages.handRaisedBy', { name: personName(r) }), { id: `hand-${r.wallet_address}` });
               setHandRequests(prev => prev.some(x => x.id === r.id) ? prev : [...prev, r]);
             }
           } else if (payload.eventType === 'UPDATE') {
@@ -2950,8 +3401,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
     // React commit. A provider removed before this task needs no connection.
     let stopWatching: (() => void) | undefined;
     const start = setTimeout(() => {
-      void refreshSpaces();
-      void refreshScheduledSpaces();
+      void Promise.all([refreshSpaces(), refreshScheduledSpaces()]).then(markSpacesAsked);
       stopWatching = watchStages(onSpaceChange, onJoin);
     }, 0);
     return () => {
@@ -3024,6 +3474,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       raiseHand,
       lowerHand,
       approveSpeaker,
+      declineHand,
       removeSpeaker,
       inviteSpeaker,
       refreshSpaces,
@@ -3055,7 +3506,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       scheduleSpace, startScheduledSpace, cancelScheduledSpace, rescheduleScheduledSpace, refreshScheduledSpaces,
       joinSpace, guestListen, guestStopListening, guestSpace, leaveSpace, endSpace, endStageById,
       toggleMute, raiseHand, lowerHand,
-      approveSpeaker, removeSpeaker, inviteSpeaker, refreshSpaces, injectAudio,
+      approveSpeaker, declineHand, removeSpeaker, inviteSpeaker, refreshSpaces, injectAudio,
       stopInject, setRoomVolume, screenShare, canScreenShare, startScreenShare, stopScreenShare,
       radioStation, radioStatus, radioVolume, radioMonitor, radioQueue,
       startRadio, stopRadio, toggleRadioPause, radioNext, radioPrev,

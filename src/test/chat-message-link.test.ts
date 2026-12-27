@@ -34,6 +34,7 @@ describe('chat message links', () => {
     expect(parseChatMessageLink('/app/messages', '?chat=public')).toBeNull();
     expect(parseChatMessageLink('/communities/join/abcd', '?msg=1')).toBeNull();
     expect(parseChatMessageLink('/app/wallet', '?msg=1')).toBeNull();
+    expect(parseChatMessageLink('/communities/%zz', '?tab=chat&msg=1')).toBeNull();
     expect(canLinkMessage('temp-123')).toBe(false);
     expect(canLinkMessage('6b00695d11fe8f64d793ad29')).toBe(true);
   });

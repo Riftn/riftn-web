@@ -51,10 +51,10 @@ describe('finance ledger', () => {
     const price = quotePriceDhb('model3d', 'rodin-hyper3d');
     expect(price).not.toBeNull();
     // Retail rounds up to whole DHB, so the recovered cost is the list cost to within a tenth of a cent.
-    expect(jobProviderCostUsd(price!, 'rodin-hyper3d')).toBeCloseTo(0.45, 3);
-    // Banded markups divide back out with their own rate.
-    const veo = quotePriceDhb('video', 'veo-3.1');
-    expect(jobProviderCostUsd(veo!, 'veo-3.1')).toBeCloseTo(1.275, 3);
+    expect(jobProviderCostUsd(price!, 'rodin-hyper3d')).toBeCloseTo(0.4, 2);
+    // Older jobs divide by the markup they were sold at.
+    expect(jobProviderCostUsd(1658, 'veo-3.1', '2026-12-01T00:00:00Z')).toBeCloseTo(1.275, 3);
+    expect(jobProviderCostUsd(1200, 'kling-3.0', '2026-12-01T00:00:00Z')).toBeCloseTo(1, 3);
   });
 
   it('prices known models on any route and refuses to call unknown usage free', () => {

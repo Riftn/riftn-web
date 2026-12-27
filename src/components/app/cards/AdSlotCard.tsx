@@ -40,8 +40,8 @@ export const AdSlotCard = ({ variant = 'md', compact = false, className }: AdSlo
       )}
     >
       {!compact && (
-        <div className="flex items-center gap-2 text-white/50 text-[10px] uppercase tracking-[0.18em] mb-3">
-          <span className="w-1 h-1 rounded-full bg-white/40" />{_copy("copy.5c2e54197f0e", { defaultValue: "Sponsored slot" })}<span className="w-1 h-1 rounded-full bg-white/40" />
+        <div className="mb-3 text-xs text-white/50">
+          {_copy("copy.5c2e54197f0e", { defaultValue: "Sponsored slot" })}
         </div>
       )}
 

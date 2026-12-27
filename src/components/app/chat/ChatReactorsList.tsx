@@ -11,12 +11,14 @@
  * sheet on a phone.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useState } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getChatReactors, getAccountSummaries, type ChatReactor } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
@@ -28,7 +30,8 @@ import '@/styles/chat-hold.css';
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 50;
 /** A DM line can't realistically carry more, and the lookup is one request per hundred. */
 const LOCAL_CAP = 300;
@@ -103,9 +106,12 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
       peopleCount: first?.peopleCount ?? reactorCount(reactions),
       canView: first?.canViewLikers !== false,
       isLoading: remoteQuery.isLoading,
+      failed: remoteQuery.isLoadingError,
+      retry: () => remoteQuery.refetch(),
       hasNextPage: !!remoteQuery.hasNextPage,
       isFetchingNextPage: remoteQuery.isFetchingNextPage,
-      fetchNextPage: () => { void remoteQuery.fetchNextPage(); },
+      isFetchNextPageError: remoteQuery.isFetchNextPageError,
+      fetchNextPage: () => remoteQuery.fetchNextPage(),
     };
   }
 
@@ -129,8 +135,11 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
     peopleCount: local.length,
     canView: true,
     isLoading: local.length > 0 && localQuery.isLoading,
+    failed: false,
+    retry: () => undefined,
     hasNextPage: false,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     fetchNextPage: () => undefined,
   };
 }
@@ -151,7 +160,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
   const [emoji, setEmoji] = useState<string | null>(initialEmoji);
   useEffect(() => { setEmoji(initialEmoji); }, [remoteMessageId, initialEmoji]);
 
-  const { rows, counts, peopleCount, canView, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+  const { rows, counts, peopleCount, canView, isLoading, failed, retry, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
     useChatReactors({ reactions, remoteMessageId }, emoji);
   const filters = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 
@@ -166,13 +175,13 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
       {canView && filters.length > 1 && (
         <div data-chat-reactors-filters className={cn('shrink-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]', compact ? 'px-2 pb-2' : 'px-4 pb-3')}>
           <button type="button" onClick={() => setEmoji(null)} aria-pressed={emoji === null} data-chat-reactors-chip={emoji === null ? 'on' : ''}
-            className={cn('shrink-0 inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2.5' : 'h-8 px-3')}>
+            className={cn('shrink-0 inline-flex items-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2.5' : 'h-8 px-3')}>
             {t('filters.all')}
             <span className="tabular-nums opacity-60">{formatCount(peopleCount)}</span>
           </button>
           {filters.map(([key, n]) => (
             <button key={key} type="button" onClick={() => setEmoji(key)} aria-pressed={emoji === key} data-chat-reactors-chip={emoji === key ? 'on' : ''}
-              className={cn('shrink-0 inline-flex items-center gap-1 rounded-full text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2' : 'h-8 px-3')}>
+              className={cn('shrink-0 inline-flex items-center gap-1 rounded-lg text-[13px] font-semibold transition-colors', compact ? 'h-7 px-2' : 'h-8 px-3')}>
               <span className="inline-flex items-center"><InlineEmoji value={key} className="h-4 m-0" /></span>
               <span className="tabular-nums opacity-60">{n}</span>
             </button>
@@ -182,28 +191,28 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
 
       <div className={cn('flex-1 min-h-0 overflow-y-auto overscroll-contain', compact ? 'px-1 pb-1' : 'px-4 pb-6')}>
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin opacity-50" />
-          </div>
+          <PageRowsLoading rows={3} round className="py-3" />
+        ) : failed ? (
+          <LoadFailed onRetry={retry} size="drawer" />
         ) : !canView ? (
           <AppState icon="lock" title={t('reactionInfo.privateTitle')} kind="restricted" size="drawer" />
         ) : rows.length === 0 ? (
           <AppState icon="pinned" title={t('reactionInfo.empty')} size="drawer" />
         ) : (
-          <div className={compact ? 'space-y-0.5' : 'space-y-2'}>
+          <div className={compact ? 'space-y-0.5' : 'divide-y divide-white/10'}>
             {rows.map((person) => {
               const displayName =
-                personName(person);
+                personName(person, shortWallet(person.address));
               const avatarUrl = buildAvatarUrl(person.address, extractAvatarPath(person));
               return (
                 <button
                   key={person.address}
                   type="button"
-                  onClick={() => goToProfile(person)}
+                  {...personMenu(person.username, person.address)} onClick={() => goToProfile(person)}
                   data-chat-reactor-row={compact ? 'compact' : ''}
                   className={cn(
                     'w-full flex items-center text-left transition-colors',
-                    compact ? 'gap-2.5 rounded-xl px-2 py-1.5' : 'gap-3 rounded-xl p-3',
+                    compact ? 'gap-2.5 rounded-xl px-2 py-1.5' : 'min-h-14 gap-3 py-2',
                   )}
                 >
                   <Avatar className={cn(compact ? 'w-8 h-8' : 'w-10 h-10')}>
@@ -214,6 +223,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <BadgedName
+                      address={person.address}
                       badgeBalance={person.badgeBalance}
                       username={person.username}
                       className="font-semibold text-sm"
@@ -237,15 +247,17 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
             })}
 
             {hasNextPage && (
-              <button
-                type="button"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                data-chat-reactors-chip
-                className="w-full py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50"
-              >
-                {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
-              </button>
+              <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
+                <button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  data-chat-reactors-chip
+                  className="w-full py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50"
+                >
+                  {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
+                </button>
+              </LoadsAhead>
             )}
           </div>
         )}

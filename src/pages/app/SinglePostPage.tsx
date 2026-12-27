@@ -1,4 +1,5 @@
 import { articleRestrictions } from '@/lib/article-translation';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { isReelVideo } from '@/lib/profile-reel';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
@@ -7,6 +8,10 @@ import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInviteBanner';
 import { useRouteContentReady } from '@/hooks/use-route-content-ready';
+import { useNextPages } from '@/hooks/use-next-pages';
+import { HomeFeed } from '@/lib/home-feed-code';
+import { HomePage } from '@/lib/home-page-code';
+import { ProfilePage } from '@/lib/profile-page-code';
 import { bindRetainedComments } from '@/lib/retained-post-surface';
 import More from '@/components/ui/cut-icons/more';
 import { LiveRoomLoading, PostPageLoading, QuietPostLoading } from '@/components/app/QuietPostLoading';
@@ -27,6 +32,7 @@ import { opensLiveRoom } from '@/lib/live-room-route';
 import { Navigate, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getVoteCache } from '@/lib/vote-cache';
 import { scrollDocumentTo } from '@/lib/document-scroll';
+import { canPairLive, duoPartnerOf, searchWithDuo, warmDuoRoom } from '@/lib/live/duo';
 import { markBody } from '@/lib/body-mark';
 import { cn } from '@/lib/utils';
 import {
@@ -40,6 +46,7 @@ import {
 } from '@/lib/engagement';
 import { SEOHead } from '@/components/SEOHead';
 import { getAiScrapingPreference } from '@/lib/ai-scraping';
+import { autoChaptersShown } from '@/lib/watch-chapters';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
@@ -49,9 +56,10 @@ import { hasSharedVideoLanding, holdBackForViewer, takeSharedVideoLanding } from
 import { useLayoutEffect, useEffect, useState, useRef, useCallback, useMemo, useContext, Suspense, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
-import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { initialPostSlug, takePrefetchedLive, takePrefetchedPost } from '@/lib/post-prefetch';
 import { loadPostData } from '@/lib/post-warm';
-import { Clock, Code } from "lucide-react";
+import { Code } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Flag from "@/components/ui/cut-icons/report";
@@ -62,7 +70,6 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 import Gem from "@/components/ui/cut-icons/diamond";
 
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useTranslation as useI18n } from 'react-i18next';
 import { formatPostAge, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -84,12 +91,14 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
+import { articleReaderReady } from '@/components/app/article/article-reader';
 import { PostBgLayer, ProfilePostBgArtContext, postBgHostProps, useAuthorPostBg } from '@/components/app/profile/PostBackground';
 import { CommentsWrapper } from '@/components/app/cards/CommentsWrapper';
+import { PostCommentsPeek } from '@/components/app/post-stage/PostCommentsPeek';
 import { PostAIChatLazy } from '@/components/app/cards/PostAIChatLazy';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { PostUtilityMenuItems } from '@/components/app/cards/PostUtilityMenuItems';
-import { TipModal } from '@/components/app/modals/TipModal';
+import { TipModalLazy as TipModal } from '@/components/app/modals/TipModalLazy';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
 import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
@@ -119,11 +128,11 @@ import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/Vid
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
-import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
+import type { PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedReplayAspect, storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { profilePath } from '@/lib/profile-path';
 import { displayPostTitle } from '@/lib/post-caption';
 
@@ -137,8 +146,18 @@ import { displayPostTitle } from '@/lib/post-caption';
  */
 import { LiveShelf } from './LiveShelf';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { AppState } from '@/components/app/AppState';
+import { PostMissing } from '@/components/app/PostMissing';
+import { isMissing } from '@/lib/missing';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
+);
+const LiveDuo = lazyWithRetry(warmDuoRoom);
+const PrivateLivePost = lazyWithRetry(() =>
+  import('@/components/app/live/private/PrivateLivePost').then((m) => ({ default: m.PrivateLivePost })),
+);
+const PrivateLiveWatch = lazyWithRetry(() =>
+  import('@/components/app/live/private/PrivateLiveWatch').then((m) => ({ default: m.PrivateLiveWatch })),
 );
 const StreamShopRail = lazyWithRetry(() =>
   import('@/components/app/live/StreamShop').then((m) => ({ default: m.StreamShopRail })),
@@ -336,6 +355,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
+    postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
@@ -418,10 +438,11 @@ function toImagePost(nft: DeHubNFT): ImagePost {
   const feedImages = buildFeedImageUrls(nft.imageUrls, undefined, (nft as { imageSizes?: unknown }).imageSizes);
   const imageUrls = feedImages && feedImages.length > 0 ? feedImages : [primaryImage];
   
-  const title = nft.title || nft.name;
-  const rawDescription = nft.description && nft.description !== title ? nft.description : undefined;
+  const storedTitle = nft.title || nft.name;
+  const rawDescription = nft.description && nft.description !== storedTitle ? nft.description : undefined;
   const soundtrack = parseSoundtrackTag(rawDescription);
   const description = rawDescription?.replace(/\[soundtrack:[^\]]*\]/, '').trim() || undefined;
+  const title = displayPostTitle(storedTitle, description);
   const rawTimestamp = nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at;
   const timestamp = rawTimestamp && !/^(just now|\d+[smhdwy]|\d+mo)$/i.test(String(rawTimestamp).trim()) ? rawTimestamp : undefined;
   const streamInfo = nft.streamInfo;
@@ -444,6 +465,7 @@ function toImagePost(nft: DeHubNFT): ImagePost {
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
+    postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     license: nft.license,
@@ -524,9 +546,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
   const rawDescription = (nft.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').trim();
   const trimmedName = rawName.trim();
   const trimmedDesc = rawDescription.trim();
-  const hasMeaningfulTitle = trimmedName.length > 0 
-    && trimmedName !== trimmedDesc 
-    && !trimmedDesc.startsWith(trimmedName);
+  const hasMeaningfulTitle = !!displayPostTitle(rawName, trimmedDesc);
 
   return {
     id: String(nft.tokenId),
@@ -539,6 +559,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
+    postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     allowLyricSongs: nft.streamInfo?.allowLyricSongs === true,
     quotePolicy: nft.quotePolicy,
@@ -670,6 +691,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
+    postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
@@ -696,6 +718,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     isLive: deriveIsLive(nft),
     liveStatus: streamObj?.status,
     frameAspect: storedVideoAspect(streamObj?.frameSize),
+    replayAspect: storedReplayAspect(streamObj),
     capture: [streamObj?.thumbnail, nft.imageUrl].map((path) => getMediaUrl(path)).find(isLiveCapture),
     creatorId: resolvedAddress,
     creatorUsername: nft.minterUsername || nft.mintername || creatorObj?.username || ownerObj?.username,
@@ -713,6 +736,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     playbackUrls: buildLivePlaybackUrls(nft),
     replayUrl: extractReplayUrl(streamObj),
     replayRecord: replayRecordOf(streamObj),
+    privateLive: streamObj?.privateLive,
     replayTruncated: isReplayTruncated(streamObj),
     startedAt: streamObj?.startedAt || undefined,
     totalTips: streamObj?.totalTips ?? 0,
@@ -741,7 +765,7 @@ const LIVE_SHAPE_WAIT_MS = 700;
 /**
  * Live post wrapper: merges Supabase live status when api.dehub.io /start fails
  */
-function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean }) {
+function LivePostWithStatus({ liveData, post, chatSlot, immersive, partner, onPartnerGone }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean; partner: string | null; onPartnerGone: () => void }) {
   const tokenId = String(post.tokenId ?? (post as any).tokenId ?? liveData.id);
   const { data: isLiveFromSupabase } = useStreamLiveStatus(tokenId);
   const mergedStream: LiveStream = {
@@ -758,8 +782,24 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData:
     const timer = setTimeout(() => setOpened(true), LIVE_SHAPE_WAIT_MS);
     return () => clearTimeout(timer);
   }, [wait]);
+  // A private live is loaded again when its streamer lets this viewer in, or
+  // takes them out: the server hands over, or takes back, everything in it.
+  const queryClient = useQueryClient();
+  const reload = useCallback(() => { void queryClient.invalidateQueries({ queryKey: ['single-post'] }); }, [queryClient]);
+  if (isPrivateLiveShut(liveData.privateLive)) {
+    return (
+      <Suspense fallback={<LiveRoomLoading />}>
+        <PrivateLivePost stream={mergedStream} immersive={immersive} onOpened={reload} />
+      </Suspense>
+    );
+  }
+  if (partner && partner !== mergedStream.streamId && canPairLive(mergedStream)) {
+    return <Suspense fallback={<LiveRoomLoading />}><LiveDuo main={mergedStream} partnerId={partner} onPartnerGone={onPartnerGone} /></Suspense>;
+  }
   if (wait) return <LiveRoomLoading />;
-  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
+  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} />
+    {liveData.privateLive?.status === 'accepted' && <PrivateLiveWatch streamId={liveData.streamId} hostName={liveData.streamer} onShownOut={reload} />}
+  </Suspense>;
 }
 
 /**
@@ -768,27 +808,12 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData:
 function ProcessingState() {
   const { t: _copy } = _useCopy();
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="w-16 h-16 rounded-xl bg-zinc-800 flex items-center justify-center mb-4">
-        <Clock className="w-8 h-8 text-zinc-400 animate-pulse" />
-      </div>
-      <h2 className="text-xl font-semibold text-white mb-2">{_copy("copy.5ef5143d3481", { defaultValue: "Post is Processing" })}</h2>
-      <p className="text-zinc-400 max-w-md">{_copy("copy.ed0b7f073c24", { defaultValue: "This post is being minted on decentralized databases. Metadata is being validated and will be available shortly." })}</p>
-    </div>
-  );
-}
-
-/**
- * Error state component for posts not found
- */
-function NotFoundState() {
-  const { t: _copy } = _useCopy();
-  return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-80" />
-      <h2 className="text-xl font-semibold text-white mb-2">{_copy("copy.0a78f0f5908f", { defaultValue: "Post Not Found" })}</h2>
-      <p className="text-zinc-400 max-w-md">{_copy("copy.cc0a24992143", { defaultValue: "This post may have been removed or the link is incorrect." })}</p>
-    </div>
+    <AppState
+      icon="posts"
+      size="page"
+      title={_copy("copy.5ef5143d3481", { defaultValue: "Post is processing" })}
+      description={_copy("copy.ed0b7f073c24", { defaultValue: "This post is still being minted. Try again in a minute." })}
+    />
   );
 }
 
@@ -978,18 +1003,12 @@ function useSlugTokenId(slug?: string) {
   });
 }
 
-function SlugNotFound() {
-  const { t: _copy } = _useCopy();
+function SlugNotFound({ onRetry }: { onRetry?: () => unknown }) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center">
+    <div data-empty-panes className="p-3">
       <SEOHead title="Post not found | Riftn" noindex noCanonical />
-      <h1 className="text-foreground font-medium">{_copy("copy.fb44f57948b0", { defaultValue: "This post doesn't exist" })}</h1>
-      <p className="text-muted-foreground text-sm">{_copy("copy.23b0c7979c69", { defaultValue: "The link may be wrong, or the post was deleted." })}</p>
-      <button
-        onClick={() => navigate('/app')}
-        className="mt-2 px-6 py-2.5 bg-white/10 hover:bg-white/15 text-foreground rounded-xl text-sm font-medium transition-colors"
-      >{_copy("copy.4027386e8d11", { defaultValue: "Go to feed" })}</button>
+      <PostMissing onRetry={onRetry} onHome={() => navigate('/app')} />
     </div>
   );
 }
@@ -1024,6 +1043,8 @@ function SharedLandingHold({ enabled, children }: { enabled: boolean; children: 
 
 export default function SinglePostPage(props: SinglePostPageProps = {}) {
   useRouteContentReady();
+  // From a shared post people go on to who wrote it, or to the feed.
+  useNextPages(...(props.inOverlay || props.detailsOnly ? [] : [ProfilePage.warm, HomePage.warm, HomeFeed.warm]));
   const { postId, tokenId, commentId } = useParams<{ postId?: string; tokenId?: string; commentId?: string }>();
   const { search } = useLocation();
   const slug = !props.overrideId && isArticleSlugParam(postId) ? postId : undefined;
@@ -1051,7 +1072,7 @@ export default function SinglePostPage(props: SinglePostPageProps = {}) {
       </>
     );
   }
-  if (slug && !slugQuery.data) return <SlugNotFound />;
+  if (slug && !slugQuery.data) return <SlugNotFound onRetry={slugQuery.isError ? slugQuery.refetch : undefined} />;
 
   const overrideId = slug ? String(slugQuery.data!.tokenId) : props.overrideId;
   const id = overrideId || postId || tokenId;
@@ -1106,6 +1127,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const desktopView = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   const askedForComments = useRef(new URLSearchParams(location.search).get('comments') === '1');
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
+  // Phones: the same links open the comments drawer (PostCommentsPeek).
+  const [cameForComments, setCameForComments] = useState(() => !!focusCommentId || askedForComments.current);
   const [playback, setPlayback] = useState<PostPlayback | null>(null);
   const [watchClosed, setWatchClosed] = useState(false);
   // Comment always opens the discussion and puts the cursor in the box. It
@@ -1120,6 +1143,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   useEffect(() => {
     setShowPageComments(!desktopView() || !!focusCommentId || askedForComments.current);
+    setCameForComments(!!focusCommentId || askedForComments.current);
     setWatchClosed(false);
     setComposerAsked(0);
     askedForComments.current = false;
@@ -1222,7 +1246,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     scrollDocumentTo(0);
   }, [id, inOverlay]);
 
-  const { data: post, isLoading, isFetching } = useQuery({
+  const { data: post, isLoading, isFetching, error: postError, refetch: refetchPost } = useQuery({
     queryKey: ['single-post', id],
     queryFn: async () => {
       // What we're already showing: the seed the feed card wrote on click, the
@@ -1237,6 +1261,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       const loadPost = async (nftId: string): Promise<DeHubNFT> => {
         // A post link asked for this during page load (index.html).
         const nft = (await takePrefetchedPost(nftId)) ?? await loadPostData(nftId);
+        if (nft.articleBody) await articleReaderReady();
         const normalizedNft = {
           ...nft,
           createdAt: nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at || '',
@@ -1268,15 +1293,18 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         return merged;
       };
 
+      let postFailure: unknown;
       if (!isStreamId) {
         try {
           return await loadPost(id!);
-        } catch {
+        } catch (error) {
           // Older stream links may not have the standard ObjectId shape.
+          postFailure = error;
         }
       }
       // Resolve stream links directly, or fall back after an NFT lookup fails.
-      const liveRes = await getLiveStream(id!);
+      // When neither knows it, the post's own answer says why.
+      const liveRes = (await takePrefetchedLive(id!)) ?? await getLiveStream(id!).catch(error => { throw postFailure ?? error; });
       const stream: any = (liveRes as any)?.result || liveRes;
       if (!stream) throw new Error('Post not found');
 
@@ -1623,7 +1651,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     // blip, request aborted on quick nav, cert/5xx hiccup) would otherwise flip
     // to "Post Not Found" even though we still hold valid data — the classic
     // "not found on back-nav, fine after refresh" bug. If `post` exists, render it.
-    if (!post) return <NotFoundState />;
+    if (!post) return <PostMissing onRetry={postError && !isMissing(postError) ? refetchPost : undefined} />;
 
     // Handle processing posts. 'signed' is NOT transient: it is the for-life
     // status of a post published with mint opt-out, and those must render.
@@ -1637,15 +1665,17 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
-        if (!liveData) return <NotFoundState />;
+        if (!liveData) return <PostMissing />;
         return (
           <LivePostWithStatus
             liveData={liveData}
             post={post}
             immersive={isFullBleedLive}
+            partner={detailsOnly ? null : duoPartnerOf(location.search)}
+            onPartnerGone={() => navigate({ pathname: location.pathname, search: searchWithDuo(location.search, null) }, { replace: true, state: location.state })}
             chatSlot={
               id ? (
-                <Suspense fallback={null}>
+                <Suspense fallback={<ChatLinesLoading size="live" />}>
                   {/* streamId is the ObjectId the live routes take; it resolves
                       the audience figure in the chat header, which without it
                       used to fall back to the platform-wide chat online count. */}
@@ -1693,47 +1723,21 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   };
 
   /*
-   * Phone "Stage". Comments are always open there, the bar's comments tile
-   * scrolls to them and puts the cursor in the docked composer, and the repost
-   * sheet's "View quotes / View reposts" rows switch the same section to the
-   * existing quotes and reposters lists.
+   * Phone "Stage". The comments, and the repost sheet's "View quotes / View
+   * reposts" lists, open in one drawer over the post (PostCommentsSplit).
    */
   const useStage = isStagePhone && !!post && post.status !== 'pending' && contentType !== 'live' && !feedLookPhone;
 
-  const revealStageComments = useCallback((focusComposer: boolean) => {
-    // The composer is put away until asked for. Raised inside the tap so the
-    // focus it takes still opens the keyboard.
-    if (focusComposer) window.dispatchEvent(new Event(POST_STAGE_COMPOSE_EVENT));
-    // After the section has re-rendered with its new tab.
-    requestAnimationFrame(() => {
-      document.querySelector('[data-stage-comments]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }, []);
   const stageValue = useMemo<PostStageValue>(() => ({
     onBack: goBack,
     registerOptions: registerPostOptions,
     openOptions: postOptions ?? undefined,
-    openComments: () => {
-      if (splitComments) return openPageComments('replies');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('replies');
-      revealStageComments(true);
-    },
-    openQuotes: () => {
-      if (splitComments) return openPageComments('quotes');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('quotes');
-      revealStageComments(false);
-    },
-    openReposts: () => {
-      if (splitComments) return openPageComments('reposts');
-      setShowPageComments(true);
-      setPageCommentsInitialTab('reposts');
-      revealStageComments(false);
-    },
+    openComments: () => openPageComments('replies'),
+    openQuotes: () => openPageComments('quotes'),
+    openReposts: () => openPageComments('reposts'),
     quoteCount: Number(post?.quotes ?? 0) || 0,
     repostCount: Number(post?.totalReposts || post?.reposts || 0) || 0,
-  }), [goBack, registerPostOptions, postOptions, revealStageComments, splitComments, openPageComments, post?.quotes, post?.totalReposts, post?.reposts]);
+  }), [goBack, registerPostOptions, postOptions, openPageComments, post?.quotes, post?.totalReposts, post?.reposts]);
 
   // The post goes up on its own first. The comments (list, composer, emoji and
   // GIF pickers) were built in the same commit and roughly doubled the time to
@@ -1749,9 +1753,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const earnStrip = post && id && commentsReady && /^\d+$/.test(String(id)) ? (
       <Suspense fallback={null}><LazyEarnNftStrip action="like_post" targetId={String(id)} refreshKey={(post as { isLiked?: boolean }).isLiked} /></Suspense>
   ) : null;
-  const pageComments = post && id && commentsReady ? (
+  const knownComments = Number((post as { commentCount?: number } | undefined)?.commentCount ?? (post as { comment_count?: number } | undefined)?.comment_count) || 0;
+  const comments = post && id && commentsReady ? (
     <VideoMoments.Provider value={postPlayback}>
-    {!watchPost && !sideComments && earnStrip}
     <CommentsWrapper
       open={watchPost || sideComments || showPageComments}
       onOpenChange={watchPost || sideComments ? open => setWatchClosed(!open) : setShowPageComments}
@@ -1764,17 +1768,36 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       forKids={!!(post as { forKids?: boolean }).forKids}
       postAuthorAddress={isTextPost ? post.minter : undefined}
       forceInline
-      knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
+      knownCount={knownComments}
     />
     </VideoMoments.Provider>
   ) : null;
+  // Phones never lay the list on the page: one row opens it in a drawer.
+  const pageComments = comments && (
+    <>
+      {!watchPost && !sideComments && earnStrip}
+      {splitComments ? (
+        <div data-scene-pane data-comments-peek-pane>
+          <PostCommentsPeek
+            key={String(id)}
+            tokenId={String(id)}
+            knownCount={knownComments}
+            authorAddress={isTextPost ? post?.minter : undefined}
+            openNow={cameForComments}
+            disabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
+            onOpen={openPageComments}
+          />
+        </div>
+      ) : comments}
+    </>
+  );
   const sidePanel = sideComments ? (
     <aside data-scroller-comments aria-label={t('postInfo.comments')}><div>{pageComments}</div></aside>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>
-      {commentsSplit && pageComments && (
-        <PostCommentsSplit key="comments-split" onClose={closeCommentsSplitSheet}>{pageComments}</PostCommentsSplit>
+      {commentsSplit && comments && (
+        <PostCommentsSplit key="comments-split" onClose={closeCommentsSplitSheet}>{comments}</PostCommentsSplit>
       )}
     </AnimatePresence>
   );
@@ -1809,7 +1832,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       subtitle = [tp.author.name, postAge(tp.createdAt)].filter(Boolean).join(' · ');
       thumbnail = tp.author.avatarSeed;
     }
-    const commentCount = Number(post.commentCount ?? post.comment_count ?? 0) || 0;
     return (
       <div data-glass-page ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
         <PostStagePhone
@@ -1820,22 +1842,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           thumbnail={thumbnail}
           padded={isText}
           related={showRelated ? <StageRelated kind={kind} postId={id} /> : null}
-          comments={commentsSplit ? null : (
-            <CommentsWrapper
-              open
-              onOpenChange={() => {}}
-              tokenId={String(id)}
-              initialTab={pageCommentsInitialTab}
-              commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
-              replyPolicy={(post as { replyPolicy?: import('@/lib/api/dehub/types').ReplyPolicy }).replyPolicy}
-              forKids={!!(post as { forKids?: boolean }).forKids}
-              postAuthorAddress={isText ? post.minter : undefined}
-              forceInline
-              stage
-              stageCount={commentCount}
-              onStageTabChange={setPageCommentsInitialTab}
-            />
-          )}
+          comments={pageComments}
         >
           <div data-read-body>{renderContent()}</div>
           {contentType === 'image' && parseInt(id, 10) > 0 && <div className="px-3"><PollCard tokenId={parseInt(id, 10)} /></div>}
@@ -1916,7 +1923,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             portal, a transform animation, a body pointer-events fight and a
             second scroll container that everything else had to be re-wired to. */}
         {useStage ? renderStage() : isMobileView ? (
-          <div data-post-page data-glass-page ref={inOverlay ? undefined : postRootRef} className={cn('flex flex-col bg-black', videoChromeClearance)}>
+          <div data-post-page data-keep-bento data-glass-page ref={inOverlay ? undefined : postRootRef} className={cn('flex flex-col bg-black', videoChromeClearance)}>
             <div className="relative">
               {renderContent()}
             </div>
@@ -1925,7 +1932,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           </div>
         ) : (
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
-          <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
+          <div data-post-page data-keep-bento data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
               <div className="w-full" data-immersive-watch={desktopWatch || undefined} data-scroller-post={sideComments || undefined}>
                 {/* One bento around the whole post — creator row included — with
@@ -1943,7 +1950,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                       {renderContent()}
                       {watchPost && postPlayback?.wide && postPlayback.player && (
                         <Suspense fallback={null}>
-                          <WatchChapters video={videoData} player={postPlayback.player} />
+                          <WatchChapters video={videoData} player={postPlayback.player} auto={autoChaptersShown((post as any).minterUser?.customs)} />
                         </Suspense>
                       )}
                       {watchPost && earnStrip}
@@ -2114,7 +2121,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // Build SEO title/description from post data
   const unavailable = !post && !isLoading;
   const seoTitle = unavailable
-    ? _copy("copy.0a78f0f5908f", { defaultValue: "Post Not Found" }) + ' | Riftn'
+    ? _copy("copy.0a78f0f5908f", { defaultValue: "Post not found" }) + ' | Riftn'
     : searchTitle;
   const seoDesc = unavailable
     ? _copy("copy.cc0a24992143", { defaultValue: "This post may have been removed or the link is incorrect." })
@@ -2199,6 +2206,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           <div
             data-feed-item={isMobileView && !feedLookPhone ? undefined : true}
             data-post-flat={(isMobileView && !feedLookPhone) || undefined}
+            data-empty-panes={(isMobileView && !feedLookPhone && !isLoading && (!post || post.status === 'pending')) || undefined}
             className={isMobileView && !feedLookPhone ? 'px-1 sm:px-0 pt-1' : 'rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3'}
           >
             <div data-read-body>{renderContent()}</div>
@@ -2212,9 +2220,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           {sidePanel}
           {/* A live post has one conversation, the room in LiveStreamCard. */}
           {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
-            <LiveShelf current={liveData.streamId} />
+            <LiveShelf current={liveData.streamId} pairs={canPairLive(liveData) && post?.minter?.toLowerCase() !== walletAddress?.toLowerCase()} />
           )}
-          {isMobileView && !isLivePost && !commentsSplit && pageComments}
+          {isMobileView && !isLivePost && (splitComments || !commentsSplit) && pageComments}
           {!isLivePost && commentsSplitSheet}
           {/* The host manages the shop. Viewers see the product rail. */}
           {isLivePost && id && post && (
@@ -2264,6 +2272,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       <div
         ref={inOverlay ? undefined : postRootRef}
         data-post-page
+        data-keep-bento
         data-watch-post={watchLive || undefined}
         data-glass-page
         className={cn('flex flex-col', isLivePost && 'bg-black min-h-screen', isImmersiveImage && 'bg-black')}

@@ -1,5 +1,4 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { Loader2 } from 'lucide-react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useState, useMemo } from 'react';
@@ -20,7 +19,7 @@ const cardClass = "rounded-2xl p-5 bg-zinc-900 border border-zinc-800";
 // they are left out rather than drawn as a permanent zero.
 const SOURCE_CONFIG = [
   { key: 'tips', get label() { return _translateCopy("copy.3838a4d8cb8c", { defaultValue: "Tips" }); }, color: '#22c55e' },
-  { key: 'ppv', get label() { return _translateCopy("copy.0c0f9221e9fc", { defaultValue: "PPV Sales" }); }, color: '#ec4899' },
+  { key: 'ppv', get label() { return _translateCopy("copy.0c0f9221e9fc", { defaultValue: "PPV sales" }); }, color: '#ec4899' },
 ] as const;
 
 function getFilterStartDate(filter: string): Date | null {
@@ -145,8 +144,8 @@ export function IncomeChart() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-40">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
+        <div aria-hidden="true" className="flex h-40 items-center justify-center">
+          <div className="theme-skeleton h-36 w-36 rounded-full [mask:radial-gradient(circle,transparent_45px,#000_46px,#000_70px,transparent_71px)]" />
         </div>
       ) : loadFailed ? (
         <AppState

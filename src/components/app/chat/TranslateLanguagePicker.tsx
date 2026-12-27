@@ -76,7 +76,7 @@ export function TranslateLanguagePicker({ readerLang, current, extra, onPick, in
         />
         {query && (
           <button type="button" onClick={() => { setQuery(''); inputRef.current?.focus(); }} aria-label={t('common.clear', { defaultValue: 'Clear' })} className="grid h-6 w-6 place-items-center rounded-full opacity-60 hover:opacity-100">
-            <X className="h-3.5 w-3.5" />
+            <X data-item-x className="h-3.5 w-3.5" />
           </button>
         )}
       </label>

@@ -9,8 +9,6 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { someone } from '@/lib/person-name';
 
 export interface SantaScore {
   wallet_address: string;
@@ -61,9 +59,4 @@ export async function submitSantaScore(params: {
   } catch {
     return false;
   }
-}
-
-export function shortWallet(addr?: string | null): string {
-  if (!addr) return _translateCopy("copy.5430eeed859c", { defaultValue: "anon" });
-  return someone();
 }

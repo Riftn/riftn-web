@@ -1,4 +1,6 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * New Members List
  * ================
@@ -18,13 +20,14 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * @module components/app/NewMembersList
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { AppState } from '@/components/app/AppState';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
@@ -32,6 +35,7 @@ import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { useFollowStatuses } from '@/hooks/use-follow-status';
 import { useNewMembers, type NewMember } from '@/hooks/use-new-members';
 import { profilePath } from '@/lib/profile-path';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface NewMembersListProps {
   /** Extra classes on the scrolling container — the only per-surface difference. */
@@ -45,9 +49,8 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
   const { handleApiError } = useReauthHandler();
   const followOverrides = useFollowOverrides();
   const queryClient = useQueryClient();
-  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useNewMembers(walletAddress);
 
   const members = useMemo(
@@ -63,19 +66,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
   const isRequested = (member: NewMember) => followOverrides.get(member.address.toLowerCase()) === undefined && !!relationships[member.address.toLowerCase()]?.isFollowRequestPending;
   const isUnresolved = (member: NewMember) => !!walletAddress && !relationships[member.address.toLowerCase()];
 
-  const handleScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el || isFetchingNextPage || !hasNextPage) return;
-    const { scrollTop, scrollHeight, clientHeight } = el;
-    if (scrollHeight - scrollTop - clientHeight < 200) fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', handleScroll);
-    return () => el.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
+  const endRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 200 });
 
   /**
    * Open by address, never by the username on the row.
@@ -114,19 +105,17 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" />
-      </div>
+      <PageRowsLoading rows={3} round className="py-3" />
     );
   }
+
+  if (error && members.length === 0) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (members.length === 0) {
     return (
       <AppState
         icon="subscriptions"
-        title={error ? _copy("copy.009f444f1657", { defaultValue: "Members could not load" }) : _copy("copy.7768be414be4", { defaultValue: "No members to show yet" })}
-        description={error ? _copy("copy.0f09e9f0e845", { defaultValue: "Try loading the member list again." }) : _copy("copy.04cd3d93501d", { defaultValue: "New members will appear here." })}
-        kind={error ? 'error' : 'empty'}
+        title={_copy("copy.7768be414be4", { defaultValue: "No members to show yet" })}
         size="section"
       />
     );
@@ -136,7 +125,6 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
     <div className="flex flex-col h-full">
       <div
         data-fade-mask-bottom
-        ref={scrollRef}
         className={cn(
           'flex-1 overflow-y-auto overflow-x-hidden space-y-1 pr-1 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent',
           listClassName,
@@ -145,7 +133,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
         {members.map((member) => (
           <div
             key={member.address}
-            onClick={() => openProfile(member)}
+            {...personMenu(member.username, member.address)} onClick={() => openProfile(member)}
             className="flex items-center gap-3 py-2 px-4 hover:bg-zinc-800/50 transition-colors cursor-pointer"
           >
             <div className="flex-shrink-0">
@@ -159,11 +147,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
             <div className="flex-1 min-w-0 overflow-hidden">
               <span className="inline-flex items-baseline gap-1 shrink min-w-0 max-w-full">
                 <span className="font-semibold text-white text-sm truncate">{member.displayName}</span>
-                <BadgeIcon
-                  badgeBalance={member.hideBadgeAndBalance ? 0 : member.badgeBalance}
-                  username={member.username}
-                  className="w-[1em] h-[1em]"
-                />
+                <NameBadge address={member.address} hidden={member.hideBadgeAndBalance} badgeBalance={member.badgeBalance} username={member.username} />
               </span>
             </div>
             <button
@@ -180,11 +164,9 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
             </button>
           </div>
         ))}
-        {isFetchingNextPage && (
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-          </div>
-        )}
+        <div ref={endRef} aria-hidden="true">
+          {isFetchingNextPage && <PageRowsLoading rows={3} round className="py-3" />}
+        </div>
       </div>
 
       <div className="relative">

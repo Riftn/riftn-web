@@ -34,7 +34,7 @@ function EmailCopyButton({ email }: { email: string }) {
   return (
     <button
       onClick={handleClick}
-      title={copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied!" }) : _copy("copy.9776bafbaa83", { defaultValue: "Copy {{value1}}", value1: email })}
+      title={copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied" }) : _copy("copy.9776bafbaa83", { defaultValue: "Copy {{value1}}", value1: email })}
       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 transition-colors text-xs text-white/70 hover:text-white align-middle"
     >
       {copied ? <Check className="w-3 h-3 text-white" /> : <Mail className="w-3 h-3" />}
@@ -130,7 +130,8 @@ export function MarkdownText({ content, className = '' }: MarkdownTextProps) {
     return elements;
   };
 
-  return <div className={className}>{renderContent()}</div>;
+  // Only the assistant answers in markdown: its words open the copy menu (lib/item-menu).
+  return <div data-text-menu className={className}>{renderContent()}</div>;
 }
 
 /**

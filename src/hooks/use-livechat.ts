@@ -1,7 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { globalReactions } from '@/lib/global-chat-reactions';
 import { confirmChatDelivery, liveTextConfirmation, roomMessageMatches } from '@/lib/chat-delivery';
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   getLiveChatRooms,
@@ -15,11 +16,12 @@ import {
 import {
   getSocket, joinRoom, leaveRoom, emitSendMessage, waitForLiveChatSend,
   onLiveChatMessage, onRoomJoined, onMessageDeleted,
-  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration, onDownvoteUpdated, onCommunityMuted, emitDownvote,
+  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration, onDownvoteUpdated, onTipUpdated, onCommunityMuted, emitDownvote,
   emitAddReaction, emitRemoveReaction, emitEditMessage, emitDeleteMessage,
   onLiveChatError, debugSocketEvents,
 } from '@/lib/api/dehub/socket';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import type { ReactionData, ReplyToData } from '@/components/app/chat/ChatMessage';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { chatRefusalText, communityMuteText, isAuthRefusal, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
@@ -27,6 +29,7 @@ import { ensureFreshToken, refreshTokenShared } from '@/lib/api/dehub/core';
 import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
 import { personName } from '@/lib/person-name';
+import { lineWords } from '@/lib/group-gift';
 
 /** Shape of a livechat message used internally in the UI */
 export interface SupabaseLiveChatMessage {
@@ -44,6 +47,8 @@ export interface SupabaseLiveChatMessage {
    * draws no badge at all.
    */
   sender_badge_lock?: BadgeLock | null;
+  /** The Public Chat colour they picked (lib/chat-people-colours). */
+  sender_chat_color?: string | null;
   /** Badges earned from the stream's creator, in a stream's chat. */
   sender_creator_badges?: ChatCreatorBadge[];
   content: string;
@@ -56,6 +61,8 @@ export interface SupabaseLiveChatMessage {
   /** Public Chat: how many people downvoted the line, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: Tokens the line has been tipped. */
+  tips?: number;
   reply_to?: {
     id: string;
     content: string;
@@ -92,7 +99,7 @@ export function useLiveChatRooms() {
       })
       .catch((err) => {
         console.error('[LiveChat] Failed to fetch rooms:', err);
-        setError(err?.message || _translateCopy("copy.ab29d84b39de", { defaultValue: "Failed to load chat rooms" }));
+        setError(err?.message || _translateCopy("copy.ab29d84b39de", { defaultValue: "Couldn't load chat rooms" }));
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -157,12 +164,34 @@ function parseMovedToDebate(raw: unknown): SupabaseLiveChatMessage['moved_to_deb
   return { id, title: typeof r.title === 'string' ? r.title : '' };
 }
 
-/** Public Chat downvotes on a server line; nothing on other rooms' lines. */
-function parseDownvotes(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> {
-  const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> = {};
+/** Public Chat downvotes and tips on a server line; nothing on other rooms' lines. */
+function parsePublicCounts(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted' | 'tips'> {
+  const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted' | 'tips'> = {};
   if (raw.downvotes != null) out.downvotes = Math.max(0, Number(raw.downvotes) || 0);
   if (typeof raw.downvoted === 'boolean') out.downvoted = raw.downvoted;
+  if (Number(raw.tips) > 0) out.tips = Number(raw.tips);
   return out;
+}
+
+/** Reading back to where someone left off: lines per request, and how far back at most. */
+const READ_BACK_PAGE = 100;
+const MAX_READ_BACK = 300;
+/** Lines from before that spot that come along, so that it does not stand at the very top. */
+const LINES_BEFORE = 10;
+
+const sentAt = (line: LiveChatMessage) => Date.parse(line.createdAt);
+
+function oldestOf(lines: LiveChatMessage[]): { id: string; at: number } | null {
+  let oldest: LiveChatMessage | null = null;
+  for (const line of lines) if (!oldest || sentAt(line) < sentAt(oldest)) oldest = line;
+  return oldest && { id: oldest.id, at: sentAt(oldest) };
+}
+
+/** The lines sent since `at`, and a few from before. */
+export function linesBackTo(lines: LiveChatMessage[], at: number): LiveChatMessage[] {
+  const newestFirst = [...lines].sort((a, b) => sentAt(b) - sentAt(a));
+  const read = newestFirst.findIndex((line) => sentAt(line) <= at);
+  return read < 0 ? newestFirst : newestFirst.slice(0, read + LINES_BEFORE);
 }
 
 function mapHistory(messages: LiveChatMessage[], roomId: string, deleted: ReadonlySet<string>) {
@@ -185,6 +214,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     sender_avatar_url: (sender?.avatarUrl ?? sender?.avatarImageUrl ?? sender?.avatar_url ?? sender?.avatar_image_url ?? raw.senderAvatarUrl ?? raw.sender_avatar_url ?? null) as string | null,
     sender_badge_balance: Number(sender?.badgeBalance ?? sender?.badge_balance ?? raw.senderBadgeBalance ?? raw.sender_badge_balance ?? 0) || null,
     sender_badge_lock: parseBadgeLock(sender?.badgeLock ?? sender?.badge_lock ?? raw.senderBadgeLock ?? raw.sender_badge_lock),
+    sender_chat_color: typeof sender?.chatColor === 'string' ? sender.chatColor : null,
     sender_creator_badges: parseChatBadges(sender?.creatorBadges),
     content: msg.content || (typeof gifUrl === 'string' ? gifUrl : ''),
     message_type: normalizeMsgType(msg.type || msg.messageType),
@@ -193,7 +223,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     is_edited: Boolean((raw as any).isEdited ?? (raw as any).is_edited),
     created_at: msg.createdAt,
     reactions: parseReactions(msg.reactions || (raw as any).reactions),
-    ...parseDownvotes(raw),
+    ...parsePublicCounts(raw),
     reply_to: parseReplyTo((raw as any).replyTo || (raw as any).reply_to || (raw as any).parentMessage),
     audio_url: msg.audioUrl || (raw.audioUrl as string) || (raw.audio_url as string) || null,
     audio_duration: msg.audioDuration || (raw.audioDuration as number) || (raw.audio_duration as number) || null,
@@ -403,6 +433,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     sender_avatar_url: (sender?.avatarUrl ?? sender?.avatarImageUrl ?? sender?.avatar_url ?? sender?.avatar_image_url ?? m.senderAvatarUrl ?? m.sender_avatar_url ?? null) as string | null,
     sender_badge_balance: Number(sender?.badgeBalance ?? sender?.badge_balance ?? m.senderBadgeBalance ?? m.sender_badge_balance ?? 0) || null,
     sender_badge_lock: parseBadgeLock(sender?.badgeLock ?? sender?.badge_lock ?? m.senderBadgeLock ?? m.sender_badge_lock),
+    sender_chat_color: typeof sender?.chatColor === 'string' ? sender.chatColor : null,
     sender_creator_badges: parseChatBadges(sender?.creatorBadges),
     content: (m.content ?? '') as string,
     message_type: normalizeMsgType((m.type ?? m.messageType ?? m.message_type) as string | undefined),
@@ -411,7 +442,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     is_edited: Boolean(m.isEdited ?? m.is_edited),
     created_at: (m.createdAt ?? m.created_at ?? new Date().toISOString()) as string,
     reactions: parseReactions(m.reactions),
-    ...parseDownvotes(m),
+    ...parsePublicCounts(m),
     reply_to: parseReplyTo(m.replyTo || m.reply_to || m.parentMessage),
     audio_url: (m.audioUrl ?? m.audio_url ?? null) as string | null,
     audio_duration: (m.audioDuration ?? m.audio_duration ?? null) as number | null,
@@ -477,7 +508,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   messagesRef.current = messages;
   const sweepRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** What each pending line asked for, so a failed one can go again as it was. */
-  const pendingSendsRef = useRef(new Map<string, [string, 'text' | 'image' | 'gif' | 'audio', string | undefined, string | undefined, string | undefined, number | undefined]>());
+  const pendingSendsRef = useRef(new Map<string, [string, 'text' | 'image' | 'gif' | 'audio' | 'gift', string | undefined, string | undefined, string | undefined, number | undefined]>());
 
   // ── Paging (pageSize only) ──
   /** Older lines exist on the server past the oldest one held. */
@@ -554,8 +585,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
    * The next page back. Signed out, one page past the opening one is all a
    * guest reads; after that the reader gets the sign-in wall instead (the
    * server enforces the same depth).
+   *
+   * `until` is where the reader left off: everything back to there comes in one
+   * go. Page by page, a slow phone drew the whole list again for each of them.
    */
-  const loadOlder = useCallback(async () => {
+  const loadOlder = useCallback(async (until?: string) => {
     if (!roomId || !pageSize || loadingOlderRef.current || !hasOlderRef.current) return;
     if (!authRef.current && olderPagesRef.current >= 1) {
       setSignInWall(true);
@@ -566,15 +600,30 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
-      const page = await getLiveChatMessagePage(roomId, { limit: pageSize, before: oldest.id, signedIn: authRef.current });
+      // Reading back takes more at a time than opening the room does; a guest's one older page keeps its size.
+      const readUntil = authRef.current && until ? Date.parse(until) : NaN;
+      const limit = !authRef.current ? pageSize : readUntil ? READ_BACK_PAGE : Math.round(pageSize * 1.5);
+      const page = await getLiveChatMessagePage(roomId, { limit, before: oldest.id, signedIn: authRef.current });
       if (page.signInRequired) {
         setSignInWall(true);
         setHasOlder(false);
         return;
       }
+      let { messages: lines, hasMore } = page;
+      while (readUntil && hasMore && lines.length < MAX_READ_BACK && oldestOf(lines)!.at > readUntil) {
+        const next = await getLiveChatMessagePage(roomId, { limit, before: oldestOf(lines)!.id, signedIn: true }).catch(() => null);
+        if (!next?.messages.length) break;
+        lines = [...lines, ...next.messages];
+        hasMore = next.hasMore;
+      }
+      if (readUntil) {
+        const kept = linesBackTo(lines, readUntil);
+        hasMore ||= kept.length < lines.length;
+        lines = kept;
+      }
       olderPagesRef.current += 1;
-      const mapped = mapHistory(page.messages, roomId, deletedIds.current);
-      setHasOlder(page.hasMore);
+      const mapped = mapHistory(lines, roomId, deletedIds.current);
+      setHasOlder(hasMore);
       if (!mapped.length) return;
       setMessages((prev) => {
         const next = deduplicateMessages([...mapped, ...prev]);
@@ -948,6 +997,14 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         return next;
       });
     });
+    // A line was tipped: its total moves for everyone in the room.
+    const unsubTip = onTipUpdated(roomId, ({ messageId, tips }) => {
+      setMessages((prev) => {
+        const next = prev.map((m) => (m.id === messageId ? { ...m, tips } : m));
+        cacheRoomMessages(roomId, next);
+        return next;
+      });
+    });
     const unsubCommunityMuted = onCommunityMuted(roomId, ({ until, message }) => {
       const at = Date.parse(until);
       if (!Number.isFinite(at)) return;
@@ -978,6 +1035,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       unsubUnbanned();
       unsubModerated();
       unsubDownvote();
+      unsubTip();
       unsubCommunityMuted();
       unsubDebug();
       socket.off('connect', onConnect);
@@ -992,7 +1050,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const send = useCallback(
     async (
       content: string,
-      type: 'text' | 'image' | 'gif' | 'audio' = 'text',
+      type: 'text' | 'image' | 'gif' | 'audio' | 'gift' = 'text',
       imageUrl?: string,
       replyToId?: string,
       audioUrl?: string,
@@ -1014,7 +1072,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         if (original) {
           replyToData = {
             id: original.id,
-            content: original.content || 'Media',
+            content: lineWords(original.content) || 'Media',
             sender_name: personName({ displayName: original.sender_display_name, username: original.sender_username }),
           };
         }
@@ -1122,9 +1180,9 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         if (!confirmed && signedOut) {
           signedOut = false;
           const fresh = await refreshTokenShared().catch(() => null);
-          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
           confirmed = await deliver();
-          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
         }
         if (!confirmed && refused) throw new ShownChatError('refused');
         if (!confirmed) throw new Error(_translateCopy("copy.b13c7f1738c8", { defaultValue: "Message was not confirmed. Your draft has been kept." }));
@@ -1151,13 +1209,16 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         scheduleOptimisticSweep();
       } catch (err: any) {
         // The line stays where it was sent, marked "Not sent" with Retry.
+        // A gift's Tokens go back instead, so its line has nothing to retry.
         setMessages((prev) => {
-          const next = prev.map((m) => (m.id === optimisticId ? { ...m, send_state: 'failed' as const } : m));
+          const next = type === 'gift'
+            ? prev.filter((m) => m.id !== optimisticId)
+            : prev.map((m) => (m.id === optimisticId ? { ...m, send_state: 'failed' as const } : m));
           if (roomId) cacheRoomMessages(roomId, next);
           return next;
         });
         if (!wasShownToUser(err)) {
-          toast.error(_translateCopy("copy.9b9ec2e38a00", { defaultValue: "Failed to send: {{value1}}", value1: err?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }));
+          toast.error(_translateCopy("copy.9b9ec2e38a00", { defaultValue: "Couldn't send: {{value1}}", value1: err?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }));
         }
         console.error('[LiveChat] Failed to send message:', err);
         throw err;
@@ -1234,7 +1295,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     // Auth state can briefly flicker during Web3Auth/Wagmi handshakes, which was
     // blocking reactions even for already-signed-in users.
     if (!walletAddress) {
-      toast.error(_copy("copy.e8cb7197e531", { defaultValue: "Sign in to react" }));
+      askSignIn();
       return;
     }
     // Optimistic update
@@ -1273,7 +1334,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const toggleDownvote = useCallback((messageId: string) => {
     if (!roomId) return;
     if (!walletAddress) {
-      toast.error(_translateCopy('publicChat.downvoteSignIn', { defaultValue: 'Sign in to downvote' }));
+      askSignIn();
       return;
     }
     const line = messagesRef.current.find((m) => m.id === messageId);
@@ -1310,8 +1371,16 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   // each render redrew every line on screen while scrolling.
   const refetch = useCallback(() => fetchMessages(true), [fetchMessages]);
 
+  // A block hides each other's lines. The server leaves them out of history;
+  // this covers the ones that arrive live and the ones already on screen.
+  const blocked = useBlockedPeople();
+  const shown = useMemo(
+    () => (blocked.size ? messages.filter((m) => !blocked.has(m.sender_address?.toLowerCase())) : messages),
+    [messages, blocked],
+  );
+
   return {
-    messages, deletedMessageIds, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
+    messages: shown, deletedMessageIds, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
     communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
     refetch, catchUp,

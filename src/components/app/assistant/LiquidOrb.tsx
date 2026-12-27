@@ -152,14 +152,15 @@ export function LiquidOrb({ size, mode, getLevel, onClick, label, disabled, clas
       aria-label={label}
       aria-pressed={mode !== 'idle'}
       data-liquid-orb
+      data-keep-round
       data-palette={palette.name}
       data-mode={mode}
       className={cn('liquid-orb', className)}
       style={{ '--orb-size': `${size}px`, ...palette.style } as CSSProperties}
     >
-      <span ref={glowRef} className="liquid-orb__glow" aria-hidden="true" />
-      <span ref={blobRef} className="liquid-orb__blob" aria-hidden="true">
-        <span className="liquid-orb__clip">
+      <span ref={glowRef} data-keep-round className="liquid-orb__glow" aria-hidden="true" />
+      <span ref={blobRef} data-keep-round className="liquid-orb__blob" aria-hidden="true">
+        <span data-keep-round className="liquid-orb__clip">
           <span ref={sheenRef} className="liquid-orb__sheen" />
           <span ref={streakRef} className="liquid-orb__streak" />
           <span className="liquid-orb__shade" />

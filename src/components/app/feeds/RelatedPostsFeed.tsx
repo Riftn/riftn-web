@@ -5,14 +5,16 @@
  * Latest text posts with pagination (no ad slot on post pages).
  */
 
-import { useRef, useEffect, useCallback } from 'react';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { grownPage } from '@/lib/grown-page';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
 import { usePostProfileFeedOrigin } from '@/lib/profile-feed-origin';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 
 const AD_POST_ID = '2008';
 const ITEMS_PER_PAGE = 10;
@@ -29,8 +31,6 @@ export function RelatedPostsFeed(props: RelatedPostsFeedProps) {
 }
 
 function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
 
   const {
@@ -42,12 +42,13 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
   } = useInfiniteQuery({
     queryKey: ['related-posts-feed', currentPostId],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, ITEMS_PER_PAGE);
       const response = await searchNFTs({
         sortMode: 'new',
         status: 'all',
         postType: 'feed-simple',
-        page: pageParam,
-        unit: ITEMS_PER_PAGE,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
 
       const rawData = (response as any).result || response.data || [];
@@ -60,7 +61,7 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
       return {
         data: filtered,
         page: pageParam,
-        hasMore: rawData.length >= ITEMS_PER_PAGE,
+        hasMore: rawData.length >= asked.limit,
       };
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.page + 1 : undefined,
@@ -72,39 +73,18 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
     page.data.map((nft: any, index: number) => mapToTextPost(nft as UnifiedFeedItem, pageIndex * ITEMS_PER_PAGE + index))
   ) || [];
 
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || !hasNextPage || isFetchingNextPage || postsLoading) return;
-    isFetchingRef.current = true;
-    fetchNextPage().finally(() => {
-      isFetchingRef.current = false;
-    });
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, postsLoading]);
-
-  useEffect(() => {
-    if (postsLoading || posts.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      { rootMargin: '200px', threshold: 0.01 }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore, postsLoading, posts.length]);
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: !postsLoading && posts.length > 0 && hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    near: 200,
+  });
 
   const isLoading = postsLoading;
 
   if (isLoading && posts.length === 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <div className="pt-[30px]"><FeedCardSkeletonList count={2} /></div>
     );
   }
 
@@ -113,15 +93,14 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
       {/* Latest Text Posts */}
       {posts.map((post) => (
         <div key={post.id} data-feed-item className="rounded-xl bg-white/[0.03] p-3">
+          <CardFrost flush />
           <PostCard post={post} />
         </div>
       ))}
 
       {/* Load More Trigger */}
-      <div ref={loadMoreRef} className="h-20 flex items-center justify-center">
-        {isFetchingNextPage && (
-          <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-        )}
+      <div ref={loadMoreRef} className="min-h-20">
+        {isFetchingNextPage && <FeedCardSkeletonList count={1} />}
       </div>
     </div>
   );

@@ -20,6 +20,8 @@ import {
 } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
 import { useAuth } from '@/contexts/AuthContext';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface Props {
   open: boolean;
@@ -35,6 +37,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
   const [busy, setBusy] = useState<string | null>(null);
   const [slug, setSlug] = useState(project.slug ?? '');
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
+  const [versionsFailed, setVersionsFailed] = useState(false);
   const { walletAddress } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? '';
   const [onArcade, setOnArcade] = useState(false);
@@ -42,7 +45,8 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
   useEffect(() => setSlug(project.slug ?? ''), [project.slug]);
 
   const loadVersions = useCallback(() => {
-    builderApi.versions(project.id).then((r) => setVersions(r.versions)).catch(() => setVersions([]));
+    setVersionsFailed(false);
+    builderApi.versions(project.id).then((r) => setVersions(r.versions)).catch(() => setVersionsFailed(true));
   }, [project.id]);
 
   useEffect(() => {
@@ -185,7 +189,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
             </>
           ) : (
             <>
-              <p className="text-xs text-muted-foreground">{t('builder.manage.publishHint')}</p>
+              
               <Button
                 size="sm"
                 disabled={busy !== null || project.version < 1}
@@ -199,7 +203,9 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
 
         <section className="mt-6 space-y-2">
           <h3 className="text-sm font-medium">{t('builder.manage.versions')}</h3>
-          {versions === null ? null : versions.length === 0 ? (
+          {versions === null ? (
+            versionsFailed ? <LoadFailed onRetry={loadVersions} /> : <PageRowsLoading rows={2} bare />
+          ) : versions.length === 0 ? (
             <p className="text-xs text-muted-foreground">{t('builder.manage.noVersions')}</p>
           ) : (
             <ul className="space-y-2">

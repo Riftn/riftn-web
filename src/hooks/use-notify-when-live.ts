@@ -19,9 +19,10 @@ export function useNotifyWhenLive() {
   const queryClient = useQueryClient();
   const { walletAddress, openLoginModal } = useAuth();
 
-  return useCallback(async (creatorAddress?: string | null, creatorName?: string | null) => {
-    if (!walletAddress) { openLoginModal(); return; }
-    if (!creatorAddress) return;
+  /** Resolves to whether the alert is on. */
+  return useCallback(async (creatorAddress?: string | null, creatorName?: string | null): Promise<boolean> => {
+    if (!walletAddress) { openLoginModal(); return false; }
+    if (!creatorAddress) return false;
     const name = creatorName || t('copy.c48cabf53e9c', 'this creator');
 
     let following = getFollowOverride(creatorAddress);
@@ -30,11 +31,12 @@ export function useNotifyWhenLive() {
     }
     if (following) {
       toast.success(t('postOptions.liveAlertsAlreadyOn', { name, defaultValue: "You follow {{name}}, so you'll get a notification when they go live." }));
-      return;
+      return true;
     }
     const followed = await toggleFollowFor(queryClient, creatorAddress, false, { silent: true, name });
     if (followed) {
       toast.success(t('postOptions.liveAlertsOn', { name, defaultValue: "Following {{name}}. You'll get a notification when they go live." }));
     }
+    return followed;
   }, [walletAddress, openLoginModal, queryClient, t]);
 }

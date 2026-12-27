@@ -37,8 +37,9 @@ const picturePrompt = (words: string) => `Square artwork for a collectible NFT, 
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { formatCount } from '@/lib/format-count';
-import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market';
+import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market-data';
 import { cn } from '@/lib/utils';
+import { deviceWidth } from '@/lib/media-url';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -435,9 +436,9 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
           className="flex h-[52px] w-full items-center justify-between gap-3 px-4 text-left text-[15px] text-white disabled:opacity-60"
         >
           <span className="min-w-0 truncate">{label}</span>
-          <span className="flex shrink-0 items-center gap-1.5 text-white/55">
+          <span className="flex shrink-0 items-center gap-1.5 text-white/85">
             {value}
-            <ChevronRight className={cn('h-4 w-4 text-white/35 transition-transform duration-200', open && 'rotate-90')} />
+            <ChevronRight className={cn('h-4 w-4 text-white/60 transition-transform duration-200', open && 'rotate-90')} />
           </span>
         </button>
         <div className={cn('grid transition-[grid-template-rows] duration-200 ease-out', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
@@ -497,7 +498,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
         <h2 className="px-1 pb-3 text-2xl font-bold leading-tight tracking-tight text-white">
           {t('nftCreate.kindTitle', { defaultValue: 'Create NFT' })}
         </h2>
-        <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
+        <div data-nft-create-panel className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
           {choice('nft', 'nfts', t('nftCreate.kindNft', { defaultValue: 'Normal NFT' }), t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' }))}
           {choice('fraction', 'fractions', t('nftCreate.kindFraction', { defaultValue: 'Fraction' }), t('nftCreate.kindFractionHint', { defaultValue: 'Split into 1K pieces people can buy and sell' }))}
           <button
@@ -528,7 +529,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
         {backLink}
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-8">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white/5">
-            {made.image ? <NftArt src={made.image} alt="" className="h-full w-full" /> : null}
+            {made.image ? <NftArt width={deviceWidth(440)} src={made.image} alt="" className="h-full w-full" /> : null}
           </div>
           <div className="flex min-w-0 flex-col">
             <div className="px-1 text-[13px] font-medium text-white/60">
@@ -567,7 +568,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
           <div className="cp-nft">
             <div className="cp-media cp-nft-art" data-empty={!art && !text || undefined}>
               <button type="button" className="cp-hero-open" data-nft-create-art disabled={busy || !!pending} onClick={() => fileInput.current?.click()} aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}>
-                {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+                {art ? <NftArt width={deviceWidth(440)} src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
                   <span className="cp-drop"><ImagePlus />{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}<small>{t('nftCreate.pickArtOrText', { defaultValue: 'Or just write something: your words become the art' })}</small></span>
                 )}
               </button>
@@ -664,7 +665,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
             className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-white/5 text-left"
             aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}
           >
-            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+            {art ? <NftArt width={deviceWidth(440)} src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
               <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-white/60">
                 <ImagePlus className="h-7 w-7" />
                 <span className="text-[13px]">{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}</span>
@@ -711,7 +712,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                 data-bare-field
                 aria-label={t('nftCreate.name', { defaultValue: 'Title' })}
                 placeholder={t('nftCreate.namePlaceholder', { defaultValue: 'Name your NFT' })}
-                className="w-full box-border !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-2xl font-bold leading-tight tracking-tight text-white placeholder:text-white/30 focus:outline-none"
+                className="w-full box-border !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-2xl font-bold leading-tight tracking-tight text-white placeholder:text-white/60 focus:outline-none"
               />
               <textarea
                 value={description}
@@ -721,7 +722,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                 data-nft-create-text
                 aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
                 placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
-                className="mt-3 block min-h-[160px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:border-white/30 focus:outline-none lg:min-h-[180px] lg:text-[15px]"
+                className="mt-3 block min-h-[160px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/70 focus:outline-none lg:min-h-[180px] lg:text-[15px]"
               />
               <div className="mt-2 flex items-center justify-between gap-3">
                 <KitButton
@@ -736,17 +737,17 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                     : file ? t('nftCreate.remakePicture', { defaultValue: 'Make another picture' }) : t('nftCreate.makePicture', { defaultValue: 'Make a picture from this' })}
                 </KitButton>
                 {freeModel && !drawing ? (
-                  <span className="shrink-0 text-[12px] text-white/60">{t('nftCreate.freePictures', { left: formatCount(freeImages.remaining), defaultValue: '{{left}} free left' })}</span>
+                  <span data-nft-create-note className="shrink-0 text-[12px] text-white/80">{t('nftCreate.freePictures', { left: formatCount(freeImages.remaining), defaultValue: '{{left}} free left' })}</span>
                 ) : null}
               </div>
             </div>
           )}
 
-          <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
+          <div data-nft-create-panel className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
             {kind === 'fraction' ? (
               <div data-nft-create-row="copies" className="flex h-[52px] items-center justify-between gap-3 border-b border-white/[0.08] px-4 text-[15px] text-white">
                 <span className="min-w-0 truncate">{t('nftCreate.piecesRow', { defaultValue: 'Pieces' })}</span>
-                <span className="shrink-0 text-white/60">{copiesLabel}</span>
+                <span className="shrink-0 text-white/85">{copiesLabel}</span>
               </div>
             ) : (
               <div data-nft-create-row="copies" className="border-b border-white/[0.08] px-4 py-3">
@@ -768,7 +769,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                     disabled={busy}
                     aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                     placeholder={t('nftCreate.otherPlaceholder', { defaultValue: 'Any number, like 250 or 50000' })}
-                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                     aria-invalid={!copies}
                   />
                 ) : null}
@@ -807,7 +808,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                       {q?.isLoading && !preview ? (
                         <span className="ml-auto h-4 w-14 animate-pulse rounded bg-white/10" />
                       ) : (
-                        <span className="min-w-0 flex-1 truncate text-right text-xs tabular-nums text-white/55">{rowCost ? rowCost.secondary : t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
+                        <span className="min-w-0 flex-1 truncate text-right text-xs tabular-nums text-white/80">{rowCost ? rowCost.secondary : t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
                       )}
                       <span className="flex w-5 shrink-0 justify-center">{on ? <Check className="h-4 w-4 text-white" /> : null}</span>
                     </button>
@@ -816,7 +817,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
               </div>
             ))}
           </div>
-          <p className="mt-2.5 px-1 text-[12px] text-white/40">
+          <p data-nft-create-note className="mt-2.5 px-1 text-[12px] text-white/80">
             {cost?.secondary ? `${cost.secondary}. ` : ''}{t('nftCreate.showsSoon', { defaultValue: 'Shows on the market about a minute after minting.' })}
           </p>
 

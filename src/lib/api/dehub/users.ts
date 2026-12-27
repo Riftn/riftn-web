@@ -1,5 +1,6 @@
 import { forgetHold, holdFieldFor } from '@/lib/username-hold';
-import { apiCall, authedUpload } from './core';
+import { takeFirstProfile } from '@/boot/first-profile';
+import { apiCall, authedUpload, getAuthToken } from './core';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import type { DeHubUser, PaginatedResponse } from './types';
@@ -80,7 +81,8 @@ export async function getAccountByUsername(username: string, address?: string): 
   }
 
   // 1. Try exact input
-  const response = await apiCall<{ result: DeHubUser } | DeHubUser>(`/api/account_info/${encodeURIComponent(cleanUsername)}`, { params });
+  const response = (await takeFirstProfile(cleanUsername, address, !!getAuthToken()) as DeHubUser | null)
+    ?? await apiCall<{ result: DeHubUser } | DeHubUser>(`/api/account_info/${encodeURIComponent(cleanUsername)}`, { params });
   const user = (response && typeof response === "object" && "result" in response)
     ? response.result
     : (response as DeHubUser);
@@ -143,6 +145,8 @@ export interface UpdateProfileData {
    * blob and silently drops the rest.
    */
   showMatureContent?: boolean;
+  /** YYYY-MM-DD, sent when turning mature content on. Checked by the server, not kept. */
+  birthDate?: string;
   defaultProfileView?: DeHubUser['defaultProfileView'];
   profileViewOthers?: DeHubUser['profileViewOthers'];
   layoutViewer?: string;
@@ -206,6 +210,7 @@ export async function updateProfile(data: UpdateProfileData): Promise<{ result: 
   if (data.isPrivate !== undefined) formData.append("isPrivate", String(data.isPrivate));
   if (data.hideBadgeAndBalance !== undefined) formData.append("hideBadgeAndBalance", String(data.hideBadgeAndBalance));
   if (data.showMatureContent !== undefined) formData.append("showMatureContent", String(data.showMatureContent));
+  if (data.birthDate !== undefined) formData.append("birthDate", data.birthDate);
   if (data.defaultProfileView !== undefined) formData.append("defaultProfileView", data.defaultProfileView);
   if (data.profileViewOthers !== undefined) formData.append("profileViewOthers", data.profileViewOthers);
   if (data.layoutViewer !== undefined) formData.append("layoutViewer", data.layoutViewer);
@@ -356,9 +361,12 @@ export async function getUserComments(
   address: string,
   page: number = 1,
   limit: number = 20,
+  /** Your own list: renew a lapsed sign-in first, or replies you keep private would look gone. */
+  own: boolean = false,
 ): Promise<UserCommentsResponse> {
   const response = await apiCall<any>(`/api/users/${encodeURIComponent(address)}/comments`, {
     params: { page, limit },
+    requiresAuth: own,
   });
   // Normalize: API may return { result: { items, pagination } }, an older
   // { result: { items, totalCount, hasMore } }, or { data, ... }

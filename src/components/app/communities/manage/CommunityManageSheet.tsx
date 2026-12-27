@@ -68,6 +68,11 @@ interface ManageTab {
   render: () => ReactNode;
 }
 
+/** The strip scrolls sideways on phones: a sheet opened on a later tab shows which one it is on. */
+const showTab = (tab: HTMLElement | null) => {
+  if (tab) requestAnimationFrame(() => tab.scrollIntoView({ block: 'nearest', inline: 'center' }));
+};
+
 export function CommunityManageSheet({
   community,
   membership,
@@ -210,7 +215,8 @@ export function CommunityManageSheet({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className={`w-auto sm:w-full shrink-0 justify-start gap-2 rounded-xl px-3 py-2 text-sm font-normal transition-colors data-[state=active]:shadow-none data-[state=active]:bg-white/[0.08] ${
+                  ref={tab.value === activeValue ? showTab : undefined}
+                  className={`w-auto sm:w-full shrink-0 justify-start gap-2 rounded-xl px-3 py-2 text-sm font-normal transition-colors data-[state=active]:shadow-none ${tab.value === activeValue ? 'bg-white/[0.08]' : ''} ${
                     tab.danger
                       ? 'text-red-400 hover:bg-red-500/15 data-[state=active]:text-red-400'
                       : 'text-zinc-400 hover:bg-white/[0.06] data-[state=active]:text-white'

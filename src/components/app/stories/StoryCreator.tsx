@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { formatCount } from '@/lib/format-count';
 import { PhotoStudio, type StudioResult } from '@/features/post/components/PhotoStudio';
-import { AtSign, Crop, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
+import { X, AtSign, Crop, EyeOff, Sticker, Wand2, Timer, Pencil, RefreshCw, RotateCw, Type, Undo2, Users, Globe2, Volume2, VolumeX, Scissors, Star, Loader2, MessageCircle, MessageCircleOff } from 'lucide-react';
 import Back from '@/components/ui/cut-icons/back';
 import Close from '@/components/ui/cut-icons/close';
 import Images from '@/components/ui/cut-icons/images';
@@ -25,7 +25,7 @@ import type { AttachedSound } from '@/features/post/hooks/usePostSound';
 import { bindSoundWindow, soundWindow } from '@/lib/sound-window';
 import { searchUsersForDM } from '@/lib/api/dehub/dm';
 import type { DeHubUser } from '@/lib/api/dehub';
-import { getCloseFriends, getStoryShelf, setCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime, type StorySong } from '@/lib/api/dehub/stories';
+import { getStoryShelf, STORY_LIFETIMES, type StoryAudience, type StoryLifetime, type StorySong } from '@/lib/api/dehub/stories';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +33,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import type { StoryRemixSource } from '@/store/storiesStore';
 import { backdropCss, composeOverlay, composePhoto, grabFrame, mentionBoxes, OUT_H, OUT_W, PHOTO_BACKDROPS, PHOTO_LOOKS, TEXT_COLORS, type PhotoBackdrop, type PhotoLook, type TextLayer } from './story-compose';
 import { CAPTION_FONTS, captionFonts, captionFontStyle, type CaptionFont } from "./caption-fonts";
+import { useCloseFriends } from './useCloseFriends';
 import { shareMoment } from './story-upload';
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from './post-moment';
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from './SharedMomentCard';
@@ -45,15 +46,6 @@ import { personName, personHandle } from '@/lib/person-name';
 
 const MAX_VIDEO_S = 60;
 const AUDIENCE_KEY = 'riftn.stories.audience';
-/** The saved Close friends list (people picked once, reused for "Only selected people"). */
-const CLOSE_FRIENDS_KEY = 'riftn.stories.closeFriends';
-function readCloseFriends(): DeHubUser[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(CLOSE_FRIENDS_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((u: DeHubUser) => u && typeof u.address === 'string').slice(0, 50) : [];
-  } catch { return []; }
-}
-
 /** `blob` is missing only for a video shared from a post: the server cuts it from the post's file. */
 type Media = { kind: 'photo' | 'video'; url: string; blob?: Blob; duration?: number; postTokenId?: number; details?: PostMomentDetails };
 type Tool = null | 'text' | 'draw' | 'mention' | 'trim' | 'timer' | 'lifetime' | 'audience' | 'sticker' | 'effects' | 'maker';
@@ -64,7 +56,7 @@ const STICKER_SHAPES = ['→', '←', '↑', '↓', '↗', '↘', '➜', '○', 
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number }) {
+export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, photo, seconds, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; /** A picture or video made in the app: the editor starts with it. */ photo?: File; /** How long that video runs. */ seconds?: number }) {
   const { t } = useTranslation();
   const refreshShelf = useRefreshStoryShelf();
   const { data: storyCapabilities } = useQuery({
@@ -73,7 +65,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
     staleTime: 60_000,
     retry: false,
   });
-  const [media, setMedia] = useState<Media | null>(null);
+  const [media, setMedia] = useState<Media | null>(() => (photo ? { kind: photo.type.startsWith('video/') ? 'video' : 'photo', blob: photo, url: URL.createObjectURL(photo), duration: seconds } : null));
   const remixLabel = remixSource
     ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : undefined;
@@ -114,13 +106,13 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
           remixLabel={remixLabel}
           customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration}
           onBack={() => {
-            if (media.postTokenId != null) { setConfirmDiscard(true); return; }
+            if (media.postTokenId != null || photo) { setConfirmDiscard(true); return; }
             if (media.blob) URL.revokeObjectURL(media.url);
             setMedia(null);
           }}
           onClose={onClose}
           page={page}
-          showClose={!page && media.postTokenId == null}
+          showClose={!page && media.postTokenId == null && !photo}
           onShared={() => refreshShelf()}
         />
       ) : postTokenId != null ? (
@@ -444,34 +436,11 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
     except: t('stories.hideFromPeople', { defaultValue: 'Hide from selected people' }),
     close_friends: t('stories.closeFriends', { defaultValue: 'Close friends' }),
   };
-  // Your Close Friends list, kept on your account. Loaded when the privacy
-  // panel opens; a list saved only in this browser before is moved up once.
-  const [closeFriends, setCloseFriendsList] = useState<DeHubUser[] | null>(null);
-  const closeFriendsSave = useRef<number | null>(null);
   const isCloseFriends = audience === 'close_friends';
-  useEffect(() => {
-    if (!customAudience || closeFriends !== null || (!page && tool !== 'audience' && !isCloseFriends)) return;
-    let alive = true;
-    getCloseFriends().then(async ({ friends }) => {
-      let list: DeHubUser[] = friends.map(f => ({ address: f.address, username: f.username ?? undefined, displayName: f.displayName ?? undefined } as DeHubUser));
-      const local = readCloseFriends();
-      if (!list.length && local.length) {
-        const saved = await setCloseFriends(local.map(u => u.address!)).catch(() => null);
-        list = saved ? saved.friends.map(f => ({ address: f.address, username: f.username ?? undefined, displayName: f.displayName ?? undefined } as DeHubUser)) : local;
-      }
-      if (alive) setCloseFriendsList(list);
-    }).catch(() => { if (alive) setCloseFriendsList([]); });
-    return () => { alive = false; };
-  }, [customAudience, closeFriends, tool, isCloseFriends, page]);
-  const changeCloseFriends = (next: DeHubUser[]) => {
-    setCloseFriendsList(next);
-    if (closeFriendsSave.current) window.clearTimeout(closeFriendsSave.current);
-    closeFriendsSave.current = window.setTimeout(() => {
-      setCloseFriends(next.map(u => u.address!).filter(Boolean)).catch(() => {
-        toast.error(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
-      });
-    }, 500);
-  };
+  const { closeFriends, changeCloseFriends, confirmCloseFriends } = useCloseFriends(
+    customAudience && (page || tool === 'audience' || isCloseFriends),
+    () => toast.error(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' })),
+  );
   const audienceBlocked = (restrictPeople && !audiencePeople.length) || (isCloseFriends && !closeFriends?.length);
   const [lifetime, setLifetime] = useState<StoryLifetime>(24);
   const lifetimeLabel = t('stories.lifetime', { defaultValue: 'Story duration' });
@@ -664,10 +633,12 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
         const img = imgRef.current!;
         if (!img.complete) await new Promise(r => { img.onload = r; });
         const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined, !!edit);
-        shareMoment({ kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
+        const verifyCloseFriends = isCloseFriends ? await confirmCloseFriends() : undefined;
+        shareMoment({ verifyCloseFriends, kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
       } else {
         const overlay = await composeOverlay(drawRef.current, drew, visible, filterPaint ? { paint: filterPaint } : undefined);
         shareMoment({
+          verifyCloseFriends: isCloseFriends ? await confirmCloseFriends() : undefined,
           kind: 'video',
           file: media.blob ?? null,
           overlay,
@@ -681,7 +652,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
       toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your story ready. Try again." }));
       setBusy(false);
     }
-  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
+  }, [busy, isCloseFriends, confirmCloseFriends, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, edit, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
 
   const isVideo = media.kind === 'video';
   const duration = media.duration || MAX_VIDEO_S;
@@ -754,7 +725,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           ))}
           {hiddenCount > 0 && tool !== 'text' && (
             <button type="button" data-sc-hidden-pill data-st-dark-glass
-              className="absolute bottom-3 left-1/2 z-10 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white"
+              className="absolute bottom-3 left-1/2 z-10 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-white"
               onPointerDown={e => e.stopPropagation()}
               onClick={() => setLayers(ls => ls.map(l => (l.hidden ? { ...l, hidden: false } : l)))}
               aria-label={t('stories.showHidden', { defaultValue: 'Show hidden ({{count}})', count: hiddenCount })}>
@@ -877,16 +848,16 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           {isCloseFriends && (
             <>
               <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
-                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-full bg-white/10 px-4 py-2" />
+                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-lg bg-white/10 px-4 py-2" />
               {closeFriends === null && <Loader2 className="my-2 size-5 animate-spin opacity-70" />}
               <div className="flex flex-wrap gap-2">
                 {(closeFriends ?? []).map(user => (
                   <button key={user.address} type="button" data-sc-chip data-st-dark-glass
-                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} ×</button>
+                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
                 ))}
               </div>
               {tool !== 'mention' && people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (
-                <button type="button" key={user.address} className="block py-2" disabled={(closeFriends?.length ?? 0) >= 500}
+                <button type="button" key={user.address} className="block py-2" disabled={closeFriends === null || closeFriends.length >= 500}
                   onClick={() => { changeCloseFriends([...(closeFriends ?? []), user]); setQuery(''); setPeople([]); }}>
                   {user.displayName} @{user.username}
                 </button>
@@ -896,10 +867,10 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           {restrictPeople && (
             <>
               <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
-                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-full bg-white/10 px-4 py-2" />
+                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-lg bg-white/10 px-4 py-2" />
               {audiencePeople.map(user => (
                 <button key={user.address} type="button" data-sc-chip data-st-dark-glass
-                  onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} ×</button>
+                  onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               ))}
               {tool !== 'mention' && people.filter(user => user.address && user.username && !audiencePeople.some(item => item.address === user.address)).map(user => (
                 <button type="button" key={user.address} className="block py-2" disabled={audiencePeople.length >= 50}
@@ -1034,7 +1005,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
                 aria-label={t(`stories.backdrops.${key}`, { defaultValue: key })}
                 className="size-10 shrink-0 rounded-full border-2"
                 style={{ borderColor: backdrop === key ? '#fff' : 'rgba(255,255,255,.25)', background: backdropCss(key) ?? 'rgba(255,255,255,.15)' }}>
-                {key === 'blur' && <span className="text-[10px] text-white">{t('stories.backdrops.blur', { defaultValue: 'Blur' })}</span>}
+                {key === 'blur' && <span className="text-[11px] text-white">{t('stories.backdrops.blur', { defaultValue: 'Blur' })}</span>}
               </button>
             ))}
           </div>
@@ -1053,7 +1024,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
               <button key={g} type="button" className="h-11 rounded-xl text-[26px] leading-none hover:bg-white/10" onClick={() => addSticker(g)} aria-label={g}>{g}</button>
             ))}
           </div>
-          <span className="block text-white/60 text-xs mb-1">{t('stories.shapes', { defaultValue: 'Arrows and shapes. Tap one after adding it to change its colour, size or angle.' })}</span>
+          
           <div className="grid grid-cols-7 gap-1">
             {STICKER_SHAPES.map(g => (
               <button key={g} type="button" className="h-11 rounded-xl text-[24px] leading-none font-bold text-white hover:bg-white/10" onClick={() => addSticker(g)} aria-label={g}>{g}</button>
@@ -1069,7 +1040,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={t('stories.searchPeople', { defaultValue: 'Search people' })}
-            className="w-full h-11 rounded-full px-4 bg-white/10 text-white outline-none mb-2 placeholder:text-white/50"
+            className="w-full h-11 rounded-lg px-4 bg-white/10 text-white outline-none mb-2 placeholder:text-white/50"
           />
           {people.map(u => (
             <button key={u.address || u._id} type="button" className="w-full flex items-center gap-3 py-2 text-left" onClick={() => addMention(u)}>

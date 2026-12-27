@@ -12,8 +12,8 @@
  * the query cache (the chess page names an opponent that way) still finds it.
  */
 
-import { useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAccountSummaries, type AccountSummary } from '@/lib/api/dehub';
 import type { DeHubUser } from '@/lib/api/dehub/types';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -33,6 +33,11 @@ function toProfile(summary: AccountSummary): DeHubUser {
 }
 
 export function useWalletProfiles(wallets: string[]): Record<string, DeHubUser> {
+  return useWalletProfilesState(wallets).profiles;
+}
+
+/** The same, saying also whose name is still on its way, so a line can wait empty instead of showing a stand-in first. */
+export function useWalletProfilesState(wallets: string[]): { profiles: Record<string, DeHubUser>; waiting: (wallet: string) => boolean } {
   const queryClient = useQueryClient();
 
   // Sorted and de-duplicated so two callers asking for the same people in a
@@ -43,7 +48,7 @@ export function useWalletProfiles(wallets: string[]): Record<string, DeHubUser> 
     [wallets.join(',')],
   );
 
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ['wallet-profiles', key],
     queryFn: async () => {
       const summaries = await getAccountSummaries(key.split(','));
@@ -60,12 +65,14 @@ export function useWalletProfiles(wallets: string[]): Record<string, DeHubUser> 
     // An avatar five minutes stale is still the right avatar.
     staleTime: 5 * 60_000,
     retry: 1,
+    // A longer list asks again; the people already here stay.
+    placeholderData: keepPreviousData,
   });
 
   // Memoised on the resolved data rather than rebuilt every render: this map is
   // a dependency of the lists that render from it. Keyed back on the exact
   // strings the caller passed, whatever their case.
-  return useMemo(() => {
+  const profiles = useMemo(() => {
     const map: Record<string, DeHubUser> = {};
     if (!data) return map;
     for (const wallet of wallets) {
@@ -75,6 +82,8 @@ export function useWalletProfiles(wallets: string[]): Record<string, DeHubUser> 
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- wallets is compared by content
   }, [data, wallets.join(',')]);
+  const waiting = useCallback((wallet: string) => isFetching && !data?.[wallet.toLowerCase()], [isFetching, data]);
+  return { profiles, waiting };
 }
 
 /** Display name, falling back through username to a shortened address. */

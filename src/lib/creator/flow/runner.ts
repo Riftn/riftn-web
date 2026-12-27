@@ -20,6 +20,7 @@ import { assetNodePatch, flowAssetId, loadFlowAssets } from './assets';
 import { downloadFlowAudio } from './audioInput';
 import { finishReceipt, graphSignature, readReceipt, reserveReceipt, saveReceipt } from './recovery';
 import { IMAGE_MODELS } from '@/constants/image-models.constants';
+import { currentModelId } from '@/lib/creator/retiredModels';
 import { VIDEO_MODELS, snapVideoDuration, getVideoResolutions } from '@/constants/video-models.constants';
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
 import { useCreatorFlowStore } from '@/store/creatorFlowStore';
@@ -137,7 +138,7 @@ export function findIssues(nodeIds: string[]): NodeIssue[] {
       if (!hasMedia) issues.push({ nodeId: id, key: 'creatorFlow.issueInputEmpty', sourceId: src.id, edgeId: e.id });
     }
     if (node.type === 'videoGenNode') {
-      const model = VIDEO_MODELS[(node.data.model as string) || DEFAULT_VIDEO_MODEL];
+      const model = VIDEO_MODELS[currentModelId((node.data.model as string) || DEFAULT_VIDEO_MODEL)];
       const hasStart = edges.some((e) => e.target === id && e.targetHandle === 'startFrame');
       if (model && !model.supports.includes('text-to-video') && !hasStart) {
         issues.push({ nodeId: id, key: 'creatorFlow.issueStartFrameRequired' });
@@ -231,12 +232,12 @@ export async function planRun(nodeIds: string[]): Promise<RunPlan> {
       continue;
     }
     if (n.type === 'imageGenNode') {
-      const model = (n.data.model as string) || DEFAULT_IMAGE_MODEL;
+      const model = currentModelId((n.data.model as string) || DEFAULT_IMAGE_MODEL);
       const { priceDhb } = await fetchJobQuote({ kind: 'image', modelId: model, quantity: 1 });
       items.push({ nodeId: n.id, label: n.data.label, kind: 'image', model, modelName: IMAGE_MODELS[model]?.name ?? model, priceDhb });
     }
     if (n.type === 'videoGenNode') {
-      const model = (n.data.model as string) || DEFAULT_VIDEO_MODEL;
+      const model = currentModelId((n.data.model as string) || DEFAULT_VIDEO_MODEL);
       const cfg = VIDEO_MODELS[model];
       const duration = cfg ? snapVideoDuration(cfg, (n.data.duration as number) || cfg.defaultDuration || 5) : (n.data.duration as number) || 5;
       const { priceDhb } = await fetchJobQuote({
@@ -356,7 +357,7 @@ async function runImageNode(node: FlowNode, txHash: string | undefined, clientJo
   const { nodes, edges, updateNodeData } = scopedStore();
   const upstream = resolveInputs(node.id, nodes, edges);
   const { resolvedPrompt, orderedUrls } = resolveMentions(upstream.prompt ?? '', upstream.imageNodeLabels, upstream.imageUrls);
-  const model = (node.data.model as string) || DEFAULT_IMAGE_MODEL;
+  const model = currentModelId((node.data.model as string) || DEFAULT_IMAGE_MODEL);
   const aspectRatio = (node.data.aspectRatio as string) || '1:1';
   const slot = pushGeneration(node.id, null, updateNodeData);
   updateNodeData(node.id, { status: 'running', errorMsg: undefined, prompt: resolvedPrompt, pendingGenerate: false });
@@ -389,7 +390,7 @@ async function runVideoNode(node: FlowNode, txHash: string | undefined, clientJo
   const { nodes, edges, updateNodeData } = scopedStore();
   const upstream = resolveInputs(node.id, nodes, edges);
   const { resolvedPrompt, orderedUrls } = resolveMentions(upstream.prompt ?? '', upstream.imageNodeLabels, upstream.imageUrls);
-  const model = (node.data.model as string) || DEFAULT_VIDEO_MODEL;
+  const model = currentModelId((node.data.model as string) || DEFAULT_VIDEO_MODEL);
   const cfg = VIDEO_MODELS[model];
   const aspects = cfg?.aspectRatios ?? ['16:9', '9:16', '1:1'];
   const aspectRatio = aspects.includes(node.data.aspectRatio ?? '') ? node.data.aspectRatio! : aspects[0];

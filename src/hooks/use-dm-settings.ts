@@ -30,7 +30,7 @@ interface DmStatusResponse {
 }
 
 /** Who may ring you for a one-to-one call (backend src/dm/dm-call-privacy.ts). */
-export type WhoCanCall = 'everyone' | 'following' | 'nobody';
+export type WhoCanCall = 'everyone' | 'following' | 'chosen' | 'nobody';
 
 /**
  * Derives the WhoCanMessage value from the API's disables array, using the
@@ -85,7 +85,7 @@ export function useDmSettings() {
 
   const whoCanMessage = deriveWhoCanMessage(dmStatus?.disables);
   const messageFee = dmStatus?.perMessageFee ?? 0;
-  const whoCanCall: WhoCanCall = dmStatus?.callsFrom === 'following' || dmStatus?.callsFrom === 'nobody' ? dmStatus.callsFrom : 'everyone';
+  const whoCanCall: WhoCanCall = dmStatus?.callsFrom ?? 'everyone';
   const doNotDisturb = useDmMute();
 
   // Update DM status (who can message)
@@ -100,11 +100,10 @@ export function useDmSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] });
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update DM settings:', error);
-      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Failed to update DM settings" }));
+      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Couldn't update DM settings" }));
     },
   });
 
@@ -125,7 +124,7 @@ export function useDmSettings() {
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update fee:', error);
-      toast.error(_copy("copy.94dc5a91c82c", { defaultValue: "Failed to update message fee" }));
+      toast.error(_copy("copy.94dc5a91c82c", { defaultValue: "Couldn't update message fee" }));
     },
   });
 
@@ -141,11 +140,10 @@ export function useDmSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] });
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update call settings:', error);
-      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Failed to update DM settings" }));
+      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Couldn't update DM settings" }));
     },
   });
 
@@ -166,10 +164,9 @@ export function useDmSettings() {
     },
     updateDoNotDisturb: (enabled: boolean) => {
       if (!setDmMuted(enabled)) {
-        toast.error(_copy('copy.6191770d00b1', 'Failed to update DM settings'));
+        toast.error(_copy('copy.6191770d00b1', "Couldn't update DM settings"));
         return;
       }
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
   };
 }

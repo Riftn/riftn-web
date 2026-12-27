@@ -339,8 +339,8 @@
   [data-immersive-watch] > [data-feed-item] { padding: 0; min-width: 0; }
   [data-immersive-watch] [data-card-info] h3 { font-size: 20px; font-weight: 700; line-height: 1.4; }
   [data-watch-creator] { margin-block: 12px; }
-  [data-immersive-watch] > div + div { min-width: 0; }
-  [data-immersive-watch] > div + div [data-feed-root] { padding-top: 0; gap: 12px; }
+  [data-immersive-watch] > div:nth-of-type(n+2) { min-width: 0; }
+  [data-immersive-watch] > div:nth-of-type(n+2) [data-feed-root] { padding-top: 0; gap: 12px; }
   [data-immersive-watch] .fvl-card {
     display: grid;
     grid-template-columns: minmax(112px, 42%) minmax(0, 1fr);

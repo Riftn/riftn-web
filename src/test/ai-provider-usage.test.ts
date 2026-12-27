@@ -17,13 +17,14 @@ const body = { model: 'google/gemini-2.5-pro', messages: [{ role: 'user', conten
 
 beforeEach(() => {
   vi.resetModules(); requests = []; batches = []; pending = [];
-  env = { SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture-service-key', LOVABLE_API_KEY: 'fixture-gateway-key' };
+  env = { SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture-service-key', OPENAI_API_KEY: 'fixture-openai-key' };
   vi.stubGlobal('Deno', { env: { get: (name: string) => env[name] } });
   vi.stubGlobal('EdgeRuntime', { waitUntil: (work: Promise<unknown>) => pending.push(work) });
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   provider = async (_url, request) => completed(request.model);
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/rpc/builder_openai_key')) return Response.json(null);
     if (url.endsWith('/rpc/claim_provider_attempt')) return Response.json({ allowed: true, probe: false });
     if (url.endsWith('/rpc/finish_provider_attempt') || url.endsWith('/rpc/release_translation_work')) return new Response(null, { status: 204 });
     if (url.endsWith('/rpc/claim_translation_work') || url.endsWith('/rpc/reserve_translation_attempt')) return Response.json(true);
@@ -40,13 +41,14 @@ it('preserves Pro after a direct 404 and records the fallback without prompts or
   provider = async (url, request) => url.includes('googleapis') ? new Response(null, { status: 404 }) : completed(request.model);
   const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
   const response = await aiChat(body, { label: 'assistant' });
-  expect(requests.map(request => request.body.model)).toEqual(['gemini-2.5-pro', 'google/gemini-2.5-pro']);
+  expect(requests.map(request => request.body.model)).toEqual(['gemini-2.5-pro', 'gpt-5.5']);
+  expect(requests[1].url).toContain('api.openai.com');
   expect(response.headers.get('x-ai-fallback')).toBe('direct_no_usable_model');
-  expect((await response.json()).model).toBe(body.model);
+  expect((await response.json()).model).toBe('gpt-5.5');
   await Promise.all(pending);
   expect(batches).toHaveLength(1);
   expect(batches[0]).toHaveLength(2);
-  expect(batches[0][1]).toMatchObject({ route: 'gateway', input_tokens: 12, output_tokens: 7, cached_tokens: 3, reasoning_tokens: 2, usage_reported: true });
+  expect(batches[0][1]).toMatchObject({ provider: 'openai', route: 'direct', input_tokens: 12, output_tokens: 7, cached_tokens: 3, reasoning_tokens: 2, usage_reported: true });
   expect(JSON.stringify(batches)).not.toMatch(/private prompt|fixture-.*key|messages|choices/);
 });
 
@@ -66,7 +68,17 @@ it('keeps private content off the training tier', async () => {
   const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
   await aiChat({ ...body, model: 'google/gemini-2.5-flash' });
   expect(requests).toHaveLength(1);
-  expect(requests[0].url).toContain('ai.gateway.lovable.dev');
+  expect(requests[0].url).toContain('api.openai.com');
+  expect(requests[0].body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none' });
+});
+
+it('answers a retired model on the OpenAI account', async () => {
+  env.OPENAI_API_KEY = 'fixture-openai-key';
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  await aiChat({ ...body, model: 'google/gemini-2.5-flash' });
+  expect(requests).toHaveLength(1);
+  expect(requests[0].url).toContain('api.openai.com');
+  expect(requests[0].headers.get('authorization')).toBe('Bearer fixture-openai-key');
 });
 
 it('passes streamed bytes unchanged and records split final usage without content', async () => {
@@ -107,7 +119,7 @@ it('backs off a quota failure instead of retrying Google on the next request', a
   expect(next.headers.get('x-ai-fallback')).toBe('direct_quota_backoff');
 });
 
-it('does not start a gateway generation after the caller aborts', async () => {
+it('does not start a paid generation after the caller aborts', async () => {
   env.GEMINI_API_KEY = 'fixture-google-key';
   const controller = new AbortController();
   provider = async () => { controller.abort(); throw new DOMException('Stopped', 'AbortError'); };
@@ -118,13 +130,43 @@ it('does not start a gateway generation after the caller aborts', async () => {
   expect(batches[0][0]).toMatchObject({ outcome: 'aborted', usage_reported: false });
 });
 
-it('preserves the assistant gateway credential and requested unsupported model', async () => {
+it('answers an OpenAI model on the OpenAI account and never on the Lovable gateway', async () => {
   const { postCompletion } = await import('../../supabase/functions/_shared/assistant-agent');
   await postCompletion({ ...body, model: 'openai/gpt-5-mini' }, 'fixture-caller-key', new AbortController().signal);
-  expect(requests[0].body.model).toBe('openai/gpt-5-mini');
-  expect(requests[0].headers.get('authorization')).toBe('Bearer fixture-caller-key');
+  expect(requests[0].url).toContain('api.openai.com');
+  expect(requests[0].body.model).toBe('gpt-5-mini');
+  expect(requests[0].headers.get('authorization')).toBe('Bearer fixture-openai-key');
+  expect(requests.some(request => request.url.includes('lovable'))).toBe(false);
   await Promise.all(pending);
-  expect(batches[0][0].route).toBe('gateway');
+  expect(batches[0][0]).toMatchObject({ provider: 'openai', route: 'direct' });
+});
+
+it('walks down the OpenAI ladder when a model rejects the request, and stops on account errors', async () => {
+  provider = async (_url, request) => request.model === 'gpt-5.5'
+    ? new Response('{"error":{"message":"The model gpt-5.5 does not exist"}}', { status: 404 })
+    : completed(request.model);
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  const response = await aiChat(body, { noFree: true });
+  expect(requests.map(request => request.body.model)).toEqual(['gpt-5.5', 'gpt-5.4']);
+  expect(response.ok).toBe(true);
+  requests = [];
+  provider = async () => new Response('{"error":{"message":"quota"}}', { status: 429 });
+  const limited = await aiChat(body, { noFree: true });
+  expect(limited.status).toBe(429);
+  expect(requests).toHaveLength(1);
+});
+
+it('sends Luna effort none with tools and temperature, and drops temperature for reasoning models', async () => {
+  const tools = [{ type: 'function', function: { name: 'perform', parameters: {} } }];
+  provider = async (_url, request) => completed(request.model, { tool_calls: [{ function: { name: 'perform', arguments: '{}' } }] });
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  await aiChat({ ...body, model: 'google/gemini-2.5-flash', tools, temperature: 0.2, max_tokens: 300 }, { noFree: true, expectToolCall: 'perform' });
+  expect(requests[0].body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none', temperature: 0.2, max_completion_tokens: 300 });
+  expect(requests[0].body.max_tokens).toBeUndefined();
+  requests = [];
+  await aiChat({ ...body, temperature: 0.2 }, { noFree: true });
+  expect(requests[0].body).toMatchObject({ model: 'gpt-5.5', reasoning_effort: 'low' });
+  expect(requests[0].body.temperature).toBeUndefined();
 });
 
 it('keeps delivering an answer when accounting fails and sends no retry', async () => {

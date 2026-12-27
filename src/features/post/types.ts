@@ -105,6 +105,8 @@ export interface PostFormState {
   tokenAmount: string;
   liveMode: LiveMode;
   poll: PollData | null;
+  /** A file from My Files the post hands out, free or for tokens. */
+  postFile: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   /** Create Post > Quiz (riftn-backend src/quiz). */
   quiz: import('@/lib/api/dehub').QuizDraft | null;
   /** People tagged on the photos. */
@@ -159,6 +161,7 @@ export interface PostFormActions {
   setTokenAmount: (value: string) => void;
   setLiveMode: (value: LiveMode) => void;
   setPoll: import('@/hooks/use-draft-state').DraftSetter<PollData | null>;
+  setPostFile: import('@/hooks/use-draft-state').DraftSetter<import('@/lib/api/dehub/post-files').PostFileDraft | null>;
   setQuiz: (quiz: import('@/lib/api/dehub').QuizDraft | null) => void;
   setPhotoTags: (tags: import('@/lib/api/dehub').PhotoTag[]) => void;
   setContentWarning: (value: string | null) => void;
@@ -210,7 +213,7 @@ export interface PostFormActions {
   handleTranslateDraft: (lang: string) => Promise<void>;
   undoTranslateDraft: () => void;
   insertFormatting: (format: 'bold' | 'italic' | 'mention') => void;
-  handlePost: (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void;
+  handlePost: (extra?: { privateLive?: { askNote: boolean }; allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void;
   /** Give up on the wallet and publish the post off-chain. */
   abandonMint: () => void;
   resetForm: () => void;
@@ -228,6 +231,7 @@ export interface PostFormComputed {
   hasContent: boolean;
   /** e.g. "17 DHB" — null while unpriced, or when minting costs nothing. */
   mintFeeLabel: string | null;
+  mintPaysStorage: boolean;
   /** Bounty locks tokens through the mint, so minting cannot be turned off. */
   mintRequired: boolean;
   /** Today’s free posting allowance and what is left of it. Null when unread. */
@@ -255,10 +259,14 @@ export interface LiveStreamHandoff {
   devices?: LiveDevices;
 }
 
+export type CameraSide = 'front' | 'back';
+
 /** What a phone or browser livestream goes on air with. */
 export interface LiveDevices {
   camera: boolean;
   mic: boolean;
+  /** Which phone camera opens the live. Unset means the front one. */
+  side?: CameraSide;
 }
 
 /**
@@ -294,6 +302,7 @@ export interface DraftPayload {
   tokenSymbol?: string;
   tokenAmount?: string;
   poll?: PollData | null;
+  postFile?: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   /** ISO string — a Date does not survive JSON. */
   scheduledDate?: string | null;
   chainId?: number;

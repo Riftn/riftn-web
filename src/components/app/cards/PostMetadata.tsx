@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Displays timestamp, view count, and optional translate control below post content.
  */
 
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { watchedLabel } from '@/i18n/watched-label';
 import Stats from "@/components/ui/cut-icons/stats";
 import { Headphones, RotateCcw, Loader2 } from "lucide-react";
@@ -69,7 +69,10 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
 
   const date = parsePostTimestamp(timestamp);
   const formattedTimestamp = date ? formatPostAge(date, i18n.language, t) : timestamp;
-  const exactTimestamp = date ? formatPostDate(date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : undefined;
+  // The exact time is only read by a mouse resting on the age, so it is written then.
+  const showExactTime = (event: MouseEvent<HTMLTimeElement>) => {
+    if (date) event.currentTarget.title = formatPostDate(date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  };
 
   const displayedCount = typeof viewCount === 'string' ? viewCount.replace(/\s+views?$/i, '') : viewCount;
   const hasViews = viewCount !== undefined && viewCount !== null;
@@ -144,14 +147,14 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
       {formattedTimestamp && (
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
-          {date ? <time dateTime={date.toISOString()} title={exactTimestamp}>{formattedTimestamp}</time> : <span>{formattedTimestamp}</span>}
+          {date ? <time dateTime={date.toISOString()} onMouseEnter={showExactTime}>{formattedTimestamp}</time> : <span>{formattedTimestamp}</span>}
         </span>
       )}
       {boosted && (
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); navigate('/app/superpowers'); }}
-          className="uppercase tracking-wider text-[11px] text-white/80 hover:text-white transition-colors"
+          className="text-xs text-white/80 hover:text-white transition-colors"
         >
           {_copy("copy.c1f1c8819e33", { defaultValue: "Boosted" })}
         </button>
@@ -163,7 +166,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
           data-no-navigate
           onClick={(e) => { e.stopPropagation(); setStatsOpen(true); }}
           aria-label={t('postStats.open', 'See how your post is doing')}
-          className="flex items-center gap-1 rounded-full px-2 py-0.5 -my-0.5 bg-white/10 text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+          className="flex items-center gap-1 rounded-lg px-2 py-0.5 -my-0.5 bg-white/10 text-white/80 hover:text-white hover:bg-white/15 transition-colors"
         >
           {isAudio ? <Headphones className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
           <span className="tabular-nums">{formatCount(displayedCount)}</span>

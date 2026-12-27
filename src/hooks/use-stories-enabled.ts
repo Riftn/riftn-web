@@ -46,10 +46,13 @@ export function useStoriesEnabled() {
     },
     onError: () => toast.error(t('settings.storiesSaveFailed', 'Could not save your Stories setting.')),
   }, client);
+  // Once the setting could not be read, asking again in the background must not
+  // take the Moments off the row and put them back a second later.
+  const loading = query.isLoading && query.errorUpdateCount === 0;
   return {
-    storiesEnabled: wallet && query.isLoading ? false : query.data ?? true,
+    storiesEnabled: wallet && loading ? false : query.data ?? true,
     /** The setting is still on its way, so storiesEnabled is only a guess. */
-    storiesSettingLoading: !!wallet && !!provided && query.isLoading,
+    storiesSettingLoading: !!wallet && !!provided && loading,
     canChange: !!wallet && !query.isLoading && !save.isPending,
     setStoriesEnabled: (enabled: boolean) => {
       if (wallet) save.mutate({ address: wallet, enabled });

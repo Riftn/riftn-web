@@ -3,19 +3,24 @@ import { useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { JobCostRows } from '@/components/app/credits/JobCostRows';
 import { Button } from '@/components/ui/button';
-import { Loader2, ImageIcon, AlertCircle, ChevronDown } from 'lucide-react';
+import { Loader2, ChevronDown } from 'lucide-react';
 import { ImageModel, ImageModelKey, IMAGE_MODELS, IMAGE_MODEL_OPTIONS, getImageCostUsd } from '@/constants/image-models.constants';
-import dhbCoinImage from '@/assets/dehub-coin.png';
 import { toast } from 'sonner';
 import { useJobQuote, formatDhb, DHB_USD_PEG } from '@/hooks/use-ai-quote';
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { useNavigate } from 'react-router-dom';
 
 // Opens when Create is pressed without enough DHB: pay the same amount in another coin.
 const PayWithCoinSheet = lazy(() => import('@/components/app/credits/PayWithCoinSheet'));
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 interface ImagePaywallModalProps {
+  /** What was asked for, shown beside the price when Tokens run short. */
+  prompt?: string;
+  picture?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   model: ImageModel;
@@ -40,6 +45,8 @@ export function ImagePaywallModal({
   onConfirm,
   isGenerating = false,
   quantity = 1,
+  prompt,
+  picture,
 }: ImagePaywallModalProps) {
   const { t: _copy } = _useCopy();
   const [modelSelectorOpen, setModelSelectorOpen] = useState(false);
@@ -57,12 +64,13 @@ export function ImagePaywallModal({
     open,
   );
   const costUsd = selectedModelKey.startsWith('venice-') ? quotedUsd : estimatedCostUsd;
-  const { walletDhb, isLoading: isWalletLoading } = useSpendableDhb();
+  const { walletDhb, inAppDhb, isLoading: isWalletLoading } = useSpendableDhb();
 
   // Someone without the DHB cannot pay at all, so the honest answer is to send
   // them to buy rather than offer a payment that is guaranteed to fail.
   const needsTokens = !isWalletLoading && costDhb > 0 && walletDhb < costDhb;
   const [coinPayOpen, setCoinPayOpen] = useState(false);
+  const topUp = useTopUpAndCreate({ open, short: needsTokens, cost: costDhb, held: inAppDhb });
 
   /**
    * One way to pay: sign a DHB transfer for the price and hand the hash on.
@@ -98,12 +106,12 @@ export function ImagePaywallModal({
     // signed, and a modal that unmounts mid-payment takes the hash with it —
     // which is money paid for a generation that then never starts.
     <>
-    <Dialog open={open} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
+    <Dialog open={open && !topUp} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
-            <ImageIcon className="w-5 h-5 text-cyan-400" />{_copy("copy.0f44b5601ade", { defaultValue: "Generate Image" })}</DialogTitle>
-          <DialogDescription className="text-zinc-400">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DialogDescription>
+            {_copy("copy.0f44b5601ade", { defaultValue: "Generate image" })}</DialogTitle>
+          <DialogDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
@@ -116,7 +124,6 @@ export function ImagePaywallModal({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{model.emoji}</span>
                   <div>
                     <p className="font-medium text-white">{model.name}</p>
                     <p className="text-sm text-zinc-500">{model.description}</p>
@@ -148,7 +155,6 @@ export function ImagePaywallModal({
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-xl">{option.emoji}</span>
                         <div>
                           <p className="font-medium text-white text-sm">{option.name}</p>
                           <p className="text-xs text-zinc-500">{option.description}</p>
@@ -165,81 +171,22 @@ export function ImagePaywallModal({
             )}
           </div>
 
-          {/* Cost Breakdown */}
-          <div className="bg-zinc-800/50 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-zinc-400">
-                {count > 1 ? _copy("copy.4b545391239a", { defaultValue: "Image Cost ({{value1}} × ${{value2}})", value1: count, value2: unitCostUsd.toFixed(2) }) : _copy("copy.b4f74fcb39e3", { defaultValue: "Image Cost" })}
-              </span>
-              <span className="text-zinc-300">${costUsd.toFixed(2)}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-zinc-400">{_copy("copy.6689b99d8132", { defaultValue: "Staker Discount" })}</span>
-              <span className="text-white font-bold">0%</span>
-            </div>
-            <div className="border-t border-zinc-700 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-300 font-medium">{_copy("copy.c9b3c38247f7", { defaultValue: "Total" })}</span>
-                <span className="text-white font-semibold">${costUsd.toFixed(2)}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* DHB Cost */}
-          <div className="bg-gradient-to-r from-cyan-900/30 to-blue-900/30 rounded-xl p-4 border border-cyan-500/20">
-            {isQuoting ? (
-              <div className="flex items-center justify-center py-2">
-                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
-                <span className="ml-2 text-zinc-400">{_copy("copy.b480f1c3b70b", { defaultValue: "Pricing this run..." })}</span>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <img src={dhbCoinImage} alt="" className="w-6 h-6" />
-                    <span className="text-white font-medium">{t('tokenPaywall.payWithTokens')}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-white">{formatDhb(costDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
-                    <p className="text-xs text-zinc-500">≈ ${costUsd.toFixed(3)}</p>
-                  </div>
-                </div>
-
-                {quoteError && (
-                  <div className="flex items-center gap-2 mt-2 text-yellow-500 text-xs">
-                    <AlertCircle className="w-3 h-3" />
-                    <span>{quoteError}</span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Wallet balance */}
-          <div className="flex items-center justify-between text-sm bg-zinc-800/30 rounded-lg p-3">
-            <span className="text-zinc-400">{t('tokenPaywall.yourTokens')}</span>
-            <div className="flex items-center gap-2">
-              <img src={dhbCoinImage} alt="" className="w-4 h-4" />
-              {isWalletLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-              ) : (
-                <span className={needsTokens ? 'text-red-400' : 'text-white font-bold'}>
-                  {formatDhb(walletDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />
-                </span>
-              )}
-            </div>
-          </div>
+          <JobCostRows
+            cost={formatDhb(costDhb)}
+            usd={costUsd.toFixed(costUsd < 0.1 ? 3 : 2)}
+            // exact-number
+            detail={count > 1 ? `${count} × $${unitCostUsd.toFixed(2)}` : null}
+            held={formatDhb(walletDhb)}
+            missing={needsTokens ? formatDhb(costDhb - walletDhb) : null}
+            pricing={isQuoting}
+            reading={isWalletLoading}
+            error={quoteError}
+          />
 
           {count > 1 && (
             <p className="text-xs text-zinc-400 text-center">{t('creator.batchPaymentHelp')}</p>
           )}
 
-          {needsTokens && !isQuoting && (
-            <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-3">
-              <p className="text-red-400 text-sm text-center">{_copy("copy.27c7325ba6f7", { defaultValue: "This costs " })}{formatDhb(costDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />{_copy("copy.3d717322f7c9", { defaultValue: " and you hold " })}{formatDhb(walletDhb)}.
-              </p>
-            </div>
-          )}
         </div>
 
         {/* Actions */}
@@ -271,6 +218,29 @@ export function ImagePaywallModal({
         </div>
       </DialogContent>
     </Dialog>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={costDhb}
+            held={inAppDhb}
+            busy={isPaying}
+            onFunded={() => void handlePayAndGenerate(true)}
+            job={{
+              kind: 'image',
+              name: model.name,
+              prompt,
+              picture,
+              models: IMAGE_MODEL_OPTIONS.filter(option => option.id !== selectedModelKey).map(option => ({
+                id: option.id, name: option.name, note: option.description,
+                tokens: Math.ceil(getImageCostUsd(IMAGE_MODELS[option.id as ImageModelKey]) * count / DHB_USD_PEG),
+              })),
+              onModel: id => onModelChange(id as ImageModelKey),
+            }}
+          />
+        </Suspense>
+      )}
       {coinPayOpen && (
         <Suspense fallback={null}>
           <PayWithCoinSheet

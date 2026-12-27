@@ -1,8 +1,7 @@
 /* Paid unlock reveal: plays over freshly unlocked media, then removes itself.
    Only transform, opacity and masks move. The cover is the already-blurred
    preview, so no blur is ever animated. */
-@property --ur-r { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
-@property --ur-p { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+/* --ur-r and --ur-p are registered in index.css: see there. */
 
 .ur { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; border-radius: inherit; --ur-r: 0%; --ur-p: 100%; }
 .ur > * { position: absolute; inset: 0; }

@@ -1,4 +1,5 @@
 """Exercise timing and voice isolation without downloading speech weights."""
+import os
 import sys
 import tempfile
 import unittest
@@ -95,6 +96,212 @@ class DubTests(unittest.TestCase):
         with patch.object(handler.requests, 'post', return_value=MagicMock(ok=True)) as post:
             handler.report(job, {'ok': True, 'path': 'dub/attempt.m4a'})
         self.assertEqual(post.call_args.kwargs['json']['jobId'], 'attempt')
+
+
+class LineLengthTests(unittest.TestCase):
+    STOP = 9
+
+    def read(self, *tries):
+        tries = [np.array([t]) for t in tries]
+        engine = MagicMock(side_effect=tries)
+        with patch.object(handler, '_token_range', (4, 50)):
+            return handler.bounded(engine, self.STOP)(temperature=1), engine
+
+    def test_a_line_that_babbles_or_stops_early_is_read_again(self):
+        good = [1, 2, 3, 4, self.STOP]
+        tokens, engine = self.read([1] * 50, [1, self.STOP], good)
+        self.assertEqual(tokens.tolist(), [good])
+        self.assertEqual(engine.call_count, 3)
+        self.assertEqual(engine.call_args.kwargs, {'temperature': 1, 'max_new_tokens': 50})
+
+    def test_the_longest_finished_try_is_kept(self):
+        tokens, _ = self.read([1, self.STOP], [1, 2, self.STOP], [1] * 50)
+        self.assertEqual(tokens.tolist(), [[1, 2, self.STOP]])
+
+    def test_a_line_that_never_ends_is_left_out(self):
+        with self.assertRaises(RuntimeError):
+            self.read([1] * 50, [1] * 50, [1] * 50)
+
+    def test_the_range_holds_lines_the_model_read_well(self):
+        # Speech tokens measured on clean readings of each line.
+        for text, tokens in (
+            ('每个人都必须通过它，当然因为你穿过它，你进入了一个平行的世界。', (117, 157)),
+            ('来吧，拿去吧。', (39, 64)),
+            ('आज की यह युवा पीढ़ी खो गई है।', (60, 72)),
+            ('شكراً لصبركم، وشكراً لوجودكم هنا اليوم معنا.', (105, 127)),
+            ('忍耐強く待ってくれてありがとうございます。また会いましょう。', (95, 117)),
+            ('Danke, dass Sie hier sind. Wir sehen uns auf der anderen Seite.', (82, 106)),
+            ('The other day I read a phrase that fascinated me, and it went more or less like this.', (95, 125)),
+        ):
+            least, most = handler.token_range(text)
+            self.assertLess(least, tokens[0], text)
+            self.assertGreater(most, tokens[1] * 1.3, text)
+
+
+class SharingTests(unittest.TestCase):
+    def setUp(self):
+        cache = tempfile.TemporaryDirectory()
+        self.addCleanup(cache.cleanup)
+        env = patch.dict(os.environ, {'XDG_CACHE_HOME': cache.name})
+        env.start()
+        self.addCleanup(env.stop)
+        handler._host.update(checked=-1e9, resumed=-1e9)
+        handler._video.update(checked=-1e9)
+
+    def test_a_dub_waits_for_a_busy_machine_but_not_for_good(self):
+        with patch.object(handler, 'host_busy', side_effect=[True, True, False]), patch.object(handler.time, 'sleep') as sleep:
+            handler.wait_for_host()
+        self.assertEqual(sleep.call_count, 1)
+        handler._host.update(checked=-1e9, resumed=-1e9)
+        with patch.object(handler, 'host_busy', return_value=True), patch.object(handler, 'HOST_WAIT_S', 0), patch.object(handler.time, 'sleep'):
+            handler.wait_for_host()
+            handler._host['checked'] = -1e9
+            with patch.object(handler, 'host_busy') as again:
+                handler.wait_for_host()
+            again.assert_not_called()
+
+    def test_a_stage_waits_while_a_video_is_dubbed(self):
+        held = []
+
+        def sleep(_):
+            held.append(True)
+            turn.__exit__(None, None, None)
+
+        turn = handler.video_turn()
+        turn.__enter__()
+        with patch.object(handler.time, 'sleep', side_effect=sleep):
+            handler.let_videos_finish()
+            handler._video['checked'] = -1e9
+            handler.let_videos_finish()
+        self.assertEqual(held, [True])
+
+    def test_a_saved_job_keeps_no_secret_and_gives_up_in_the_end(self):
+        job = {'dubId': 'dub', 'jobId': 'one', 'secret': 'hidden', 'acceptedAt': handler.time.time()}
+        handler.save_job('video', job)
+        with open(handler.job_file('video', job)) as f:
+            self.assertNotIn('hidden', f.read())
+        handler.drop_job('video', {**job, 'jobId': 'older'})
+        with patch.object(handler, 'report') as report:
+            for _ in range(handler.MAX_RESUMES):
+                self.assertEqual([j['jobId'] for j in handler.saved_jobs('video', 'hidden')], ['one'])
+            report.assert_not_called()
+            self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
+            for thread in handler.threading.enumerate():
+                if thread.daemon and thread._target is report:
+                    thread.join(5)
+            report.assert_called_once()
+        self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
+
+
+class FinishedLinesTests(unittest.TestCase):
+    """Runs whole jobs with ffmpeg and the network replaced, cutting them off part way."""
+
+    def setUp(self):
+        self.cache = tempfile.TemporaryDirectory()
+        self.addCleanup(self.cache.cleanup)
+        self.addCleanup(setattr, handler, '_lines_dir', None)
+        self.read = []
+        self.cut_at = None
+        self.voice = 0.2
+        segments = [{'start': i * 5, 'end': i * 5 + 4, 'text': f'line {i}', 'speaker': 'a'} for i in range(6)]
+        self.job = {'lang': 'pt', 'sourceKind': 'stage', 'cloneSpeakers': ['a'], 'segments': segments, 'dubId': 'dub', 'jobId': 'one',
+                    'videoUrl': 'https://example.test/in', 'uploadUrl': 'https://example.test/up', 'path': 'dub/one.m4a'}
+
+    def synth(self, text, ref, lang):
+        if self.cut_at is not None and len(self.read) == self.cut_at:
+            raise KeyboardInterrupt  # like a stopped worker, nothing below handles it
+        self.read.append(text)
+        return np.full(handler.SR, 0.1 + int(text.split()[1]) / 100, dtype=np.float32)
+
+    def run_job(self, upload=True, **changes):
+        download = MagicMock()
+        download.__enter__.return_value.iter_content.return_value = [b'x']
+        mixes = []
+
+        def ffmpeg(*cmd):
+            mixes.append(handler.read_wav(cmd[cmd.index('-i') + 1]))
+            open(cmd[-1], 'wb').close()
+
+        original = np.full(handler.SR * 32, self.voice, dtype=np.float32)
+        original[::2] *= -1
+        read_wav = handler.read_wav
+        with patch.dict(os.environ, {'XDG_CACHE_HOME': self.cache.name}), \
+                patch.object(handler.requests, 'get', return_value=download), \
+                patch.object(handler.requests, 'put', return_value=MagicMock(ok=upload, status_code=200 if upload else 400)), \
+                patch.object(handler, 'extract_audio'), patch.object(handler, 'sh', side_effect=ffmpeg), \
+                patch.object(handler, 'read_wav', side_effect=lambda p: original if p.endswith('orig.wav') else read_wav(p)), \
+                patch.object(handler, 'synth', side_effect=self.synth):
+            handler.process({**self.job, **changes})
+        return mixes[-1]
+
+    def cut_off_after(self, lines):
+        self.cut_at = lines
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_job()
+        self.cut_at = None
+        self.read.clear()
+
+    def test_a_cut_dub_carries_on_and_sounds_the_same(self):
+        whole = self.run_job(dubId='uncut')
+        self.read.clear()
+        self.cut_off_after(4)
+        resumed = self.run_job(jobId='two')
+        self.assertEqual(self.read, ['line 4', 'line 5'])
+        np.testing.assert_array_equal(resumed, whole)
+
+    def test_a_failed_upload_keeps_the_lines(self):
+        with self.assertRaises(RuntimeError):
+            self.run_job(upload=False)
+        self.read.clear()
+        self.run_job()
+        self.assertEqual(self.read, [])
+
+    def test_a_delivered_dub_leaves_nothing_behind(self):
+        self.run_job()
+        self.assertEqual(os.listdir(os.path.join(self.cache.name, 'dub-lines')), [])
+        self.read.clear()
+        self.run_job()
+        self.assertEqual(len(self.read), 6)
+
+    def test_changed_text_language_or_voice_is_read_again(self):
+        self.cut_off_after(6 - 1)
+        segments = [dict(s) for s in self.job['segments']]
+        segments[0]['text'] = 'line 9'
+        self.run_job(segments=segments, sourceSegments=self.job['segments'])
+        self.assertEqual(self.read, ['line 9', 'line 5'])
+        self.read.clear()
+        self.cut_off_after(3)
+        self.run_job(lang='es')
+        self.assertEqual(len(self.read), 6)
+        self.read.clear()
+        self.cut_off_after(3)
+        self.run_job(cloneSpeakers=[])
+        self.assertEqual(len(self.read), 6)
+
+    def test_a_damaged_line_is_read_again(self):
+        self.cut_off_after(3)
+        folder = handler._lines_dir
+        name = os.listdir(folder)[0]
+        with open(os.path.join(folder, name), 'r+b') as f:
+            f.truncate(200)
+        self.run_job()
+        self.assertEqual(len(self.read), 4)
+
+    def test_a_dub_still_finishes_when_lines_cannot_be_kept(self):
+        with patch.object(handler.os, 'makedirs', side_effect=PermissionError):
+            self.run_job()
+        self.assertEqual(len(self.read), 6)
+        self.read.clear()
+        with patch.object(handler.np, 'save', side_effect=OSError(28, 'No space left on device')):
+            self.run_job(dubId='full')
+        self.assertEqual(len(self.read), 6)
+
+    def test_forgotten_lines_are_cleared(self):
+        self.cut_off_after(3)
+        old = handler._lines_dir
+        os.utime(old, (0, 0))
+        self.run_job(dubId='other')
+        self.assertFalse(os.path.exists(old))
 
 
 if __name__ == '__main__':

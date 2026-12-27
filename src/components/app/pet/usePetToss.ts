@@ -4,7 +4,7 @@
  * hard flick throws it off the screen: it spins away and stays gone for this
  * viewer until they open the live again. Only the viewer's own screen changes.
  */
-import { useCallback, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 
 /** Pixels the finger must travel before a press turns into a drag. */
 const DRAG_START_PX = 6;
@@ -20,7 +20,8 @@ interface Sample {
   t: number;
 }
 
-export function usePetToss() {
+/** `settle` ends the pet's walk where it stands and says how far from home that is. */
+export function usePetToss(settle?: RefObject<(() => { x: number; y: number }) | null>) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [flung, setFlung] = useState<{ x: number; y: number; spin: number } | null>(null);
@@ -62,6 +63,12 @@ export function usePetToss() {
     if (!moved.current) {
       moved.current = true;
       setDragging(true);
+      // Caught on its walk: the spot it stands on is its home from here.
+      const at = settle?.current?.();
+      if (at) {
+        s.ox += at.x;
+        s.oy += at.y;
+      }
     }
     samples.current.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (samples.current.length > 6) samples.current.shift();
@@ -69,7 +76,7 @@ export function usePetToss() {
       x: Math.min(s.max.x, Math.max(s.min.x, s.ox + dx)),
       y: Math.min(s.max.y, Math.max(s.min.y, s.oy + dy)),
     });
-  }, []);
+  }, [settle]);
 
   const finish = useCallback((e: ReactPointerEvent<HTMLElement>) => {
     const s = start.current;

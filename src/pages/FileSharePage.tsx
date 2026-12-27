@@ -6,7 +6,7 @@
  * noindex; only "Public on my profile" links may be indexed.
  */
 import { cn } from '@/lib/utils';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronRight, Download, Flag, Folder, Lock } from 'lucide-react';
@@ -14,9 +14,12 @@ import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useAuth } from '@/contexts/AuthContext';
-import { driveErrorCode, formatBytes, resolveShare, driveApi, type ResolvedShare } from '@/lib/api/dehub/drive';
-import { FileBadge, FilesSheet, useFilesCopy } from '@/components/app/files/MyFilesParts';
+import { driveErrorCode, formatBytes, resolveShare, driveApi, type DriveFile, type ResolvedShare } from '@/lib/api/dehub/drive';
+import { saveWithCare } from '@/lib/file-safety';
+import { useSafetyCopy } from '@/lib/safety-copy';
+import { FileBadge, useFilesCopy } from '@/components/app/files/MyFilesParts';
 
+const SafetyReportSheet = lazy(() => import('@/components/app/safety/SafetyReportSheet'));
 const OG_IMAGE = 'https://riftn.com/og/files.jpg';
 const CHIP = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
 
@@ -35,6 +38,7 @@ const PROBLEM_FOR: Record<string, Problem> = {
 
 export default function FileSharePage() {
   const tx = useFilesCopy();
+  const sx = useSafetyCopy();
   const { slug = '' } = useParams();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [data, setData] = useState<ResolvedShare | null>(null);
@@ -66,10 +70,19 @@ export default function FileSharePage() {
       document.body.appendChild(a); a.click(); a.remove();
     } catch (err) {
       const code = driveErrorCode(err);
-      toast.error(code === 'view_only' ? tx('linkViewOnly') : tx('errGeneric'));
+      toast.error(code === 'view_only' ? tx('linkViewOnly')
+        : code === 'file_blocked' ? sx('fileBlocked')
+        : code === 'still_checking' ? sx('fileStillChecking')
+        : tx('errGeneric'));
     } finally {
       setBusy(false);
     }
+  };
+
+  /** `fileId` only for a file inside a shared folder. */
+  const save = (file: DriveFile, fileId?: string) => {
+    if (data?.share.isOwner) { void download(fileId); return; }
+    saveWithCare({ name: file.name, check: file.safety ?? null, save: () => void download(fileId) });
   };
 
   const ownerName = data?.owner ? (data.owner.displayName || `@${data.owner.username}`) : '';
@@ -140,6 +153,7 @@ export default function FileSharePage() {
                 </div>
                 <h1 className="mt-4 break-words text-[20px] font-bold leading-tight text-white">{shownFileName(data.file.name)}</h1>
                 <p className="mt-1 text-[13px] text-zinc-400">{formatBytes(data.file.size)}{ownerName ? ` · ${tx('linkFrom', { name: ownerName })}` : ''}</p>
+                {data.file.safety?.state === 'blocked' ? <p className="mt-2 text-[14px] font-semibold text-white">{sx('fileBlocked')}</p> : null}
               </div>
             ) : (
               <div data-share-folder>
@@ -169,7 +183,7 @@ export default function FileSharePage() {
                         <span className="text-[12.5px] text-zinc-400">{formatBytes(f.size)}</span>
                       </span>
                       {canDownload ? (
-                        <button type="button" aria-label={tx('download')} title={tx('download')} onClick={() => download(f.id)} className="flex h-10 w-10 items-center justify-center rounded-lg text-white" style={CHIP}><Download className="h-4 w-4" /></button>
+                        <button type="button" aria-label={tx('download')} title={tx('download')} onClick={() => save(f, f.id)} className="flex h-10 w-10 items-center justify-center rounded-lg text-white" style={CHIP}><Download className="h-4 w-4" /></button>
                       ) : null}
                     </li>
                   ))}
@@ -179,7 +193,7 @@ export default function FileSharePage() {
 
             <div className="mt-5 flex gap-2">
               {data.file && canDownload ? (
-                <button type="button" data-kit-button="primary" className="flex flex-1 items-center justify-center gap-2" disabled={busy} onClick={() => download()}><Download className="h-4 w-4" />{tx('download')}</button>
+                <button type="button" data-kit-button="primary" className="flex flex-1 items-center justify-center gap-2" disabled={busy} onClick={() => { if (data.file) save(data.file); }}><Download className="h-4 w-4" />{tx('download')}</button>
               ) : data.file ? <p className="flex-1 text-[13px] text-zinc-400">{tx('linkViewOnly')}</p> : null}
               {!data.share.isOwner ? (
                 <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setReportOpen(true)}><Flag className="h-4 w-4" />{tx('report')}</button>
@@ -197,36 +211,16 @@ export default function FileSharePage() {
           </>
         )}
       </PageBody>
-      <ReportSheet open={reportOpen} onOpenChange={setReportOpen} slug={slug} />
+      {reportOpen && (
+        <Suspense fallback={null}>
+          <SafetyReportSheet
+            report={{ target: `share:${slug}`, name: title }}
+            onClose={() => setReportOpen(false)}
+            send={(reason, info) => driveApi.report(slug, reason, info)}
+          />
+        </Suspense>
+      )}
     </div>
-  );
-}
-
-function ReportSheet({ open, onOpenChange, slug }: { open: boolean; onOpenChange: (o: boolean) => void; slug: string }) {
-  const tx = useFilesCopy();
-  const [reason, setReason] = useState('illegal');
-  const [info, setInfo] = useState('');
-  const reasons: [string, string][] = [
-    ['illegal', tx('reasonIllegal')],
-    ['child_abuse', tx('reasonChild')],
-    ['sexual_content', tx('reasonSexual')],
-    ['malware', tx('reasonMalware')],
-    ['copyright', tx('reasonCopyright')],
-    ['spam', tx('reasonSpam')],
-    ['other', tx('reasonOther')],
-  ];
-  return (
-    <FilesSheet open={open} onOpenChange={onOpenChange} title={tx('reportTitle')} subtitle={tx('reportBody')}>
-      <div className="flex flex-wrap gap-2">
-        {reasons.map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setReason(id)} data-selected={reason === id ? 'true' : undefined} className={reason === id ? 'h-9 rounded-[10px] bg-white px-3 text-[13px] font-semibold text-black' : 'h-9 rounded-[10px] px-3 text-[13px] font-semibold text-zinc-300'} data-keep-white={reason === id ? '' : undefined} style={reason === id ? undefined : CHIP}>{label}</button>
-        ))}
-      </div>
-      <textarea value={info} onChange={(e) => setInfo(e.target.value)} maxLength={500} placeholder={tx('tellUsMore')} className="mt-3 h-24 w-full resize-none rounded-[10px] p-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} />
-      <button type="button" data-kit-button="primary" className="mt-4 w-full" onClick={async () => {
-        try { await driveApi.report(slug, reason, info); toast.success(tx('reportSent')); onOpenChange(false); } catch { toast.error(tx('errGeneric')); }
-      }}>{tx('reportSend')}</button>
-    </FilesSheet>
   );
 }
 

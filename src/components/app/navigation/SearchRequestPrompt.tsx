@@ -95,7 +95,7 @@ export function SearchRequestPrompt({ query, source, compact = false, onNavigate
         <ThemedIcon icon="features" className="h-5 w-5 shrink-0 object-contain" />
         <span>{compact ? t('sidebar.requestPromptShort', 'Not here yet?') : t('sidebar.requestPrompt', 'Not here yet? Send it as a request')}</span>
       </div>
-      <div className={cn('mt-2 flex gap-2 rounded-xl border border-white/15 bg-black/20 focus-within:border-white/30', compact ? 'flex-col p-2' : 'items-center py-1 pl-3 pr-1')}>
+      <div className={cn('mt-2 flex gap-2 rounded-xl border border-white/15 bg-black/20', compact ? 'flex-col p-2' : 'items-center py-1 pl-3 pr-1')}>
         {/* The rail is too narrow for one line: two rows there, so the whole
             sentence stays readable. Enter still sends. */}
         {compact ? (

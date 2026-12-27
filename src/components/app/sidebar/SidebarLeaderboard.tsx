@@ -1,7 +1,7 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState, useEffect, useCallback, useRef, forwardRef, useImperativeHandle, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
@@ -11,7 +11,7 @@ import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { AppState } from '@/components/app/AppState';
 import {
   applyLeaderboardRules,
@@ -33,6 +33,7 @@ import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PERIODS = ['1D', '1W', '1M', '1Y', 'All'] as const;
 type PeriodLabel = typeof PERIODS[number];
@@ -64,7 +65,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   const apiPeriod = PERIOD_MAP[period] || 'all';
   const isTimeDelta = apiPeriod !== 'all';
 
-  const { data, isError } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: holdingsKey(apiPeriod),
     queryFn: () => getLeaderboard('holdings', apiPeriod),
     // The all-time board is live from the API (rebuilt once a minute); the
@@ -86,12 +87,10 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   // server actually answered with nothing.
   if (!data) {
     if (isError) {
-      return <AppState icon="trophy" title={t('leaderboard.failedToLoad')} size="compact" />;
+      return <LoadFailed onRetry={refetch} />;
     }
     return (
-      <div className="flex items-center justify-center py-8" role="status" aria-label={t('leaderboard.loadingBoard')}>
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" aria-hidden="true" />
-      </div>
+      <PageRowsLoading rows={3} round label={t('leaderboard.loadingBoard')} className="py-3" />
     );
   }
 
@@ -181,9 +180,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
                   <span className="font-semibold text-white text-sm truncate min-w-0">
                     {displayName}
                   </span>
-                  {!hidden && (
-                    <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-                  )}
+                  <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs min-w-0">

@@ -1,4 +1,5 @@
 import PenSquare from "@/components/ui/cut-icons/edit";
+import { shortWallet } from '@/lib/person-name';
 import LogIn from "@/components/ui/cut-icons/sign-in";
 import CornerDownLeft from "@/components/ui/cut-icons/reply";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -34,9 +35,8 @@ import { canManageAgents } from '@/lib/agent-access';
 import { useSearchHistory } from '@/hooks/use-search-history';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { WarLogo } from '@/components/app/war/WarLogoLazy';
-import { CoinBalanceMenu } from '../CoinBalanceMenu';
 import { AuthPrompt } from '../AuthPrompt';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -121,7 +121,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, user, walletAddress, connect, isConnecting, needsSignature } = useAuth();
+  const { isAuthenticated, user, walletAddress, connect, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();
@@ -615,7 +616,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   };
 
   // Get user display info for avatar
-  const displayName = user?.displayName || user?.username || _copy("copy.e7a8aa2df7e5", { defaultValue: "Anonymous" });
+  const displayName = user?.displayName || user?.username || shortWallet(user?.address);
   const userAvatarUrl = user?.avatarImageUrl && user?.address
     ? buildAvatarUrl(user.address, user.avatarImageUrl)
     : null;
@@ -793,8 +794,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                         "w-full h-[38px] pl-9 pr-8 rounded-xl text-[14px] [@media(any-pointer:coarse)]:text-[16px] outline-none transition-colors",
                         desktopNavTextColor,
                         isLightTheme
-                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500 focus:border-black/25"
-                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500 focus:border-white/30"
+                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500"
+                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500"
                       )}
                     />
                     {navQuery && (
@@ -1067,8 +1068,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                         "w-full h-[38px] pl-9 pr-8 rounded-xl text-[14px] [@media(any-pointer:coarse)]:text-[16px] outline-none transition-colors",
                         desktopNavTextColor,
                         isLightTheme
-                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500 focus:border-black/25"
-                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500 focus:border-white/30"
+                          ? "bg-black/5 border border-black/10 placeholder:text-zinc-500"
+                          : "bg-white/5 border border-white/10 placeholder:text-zinc-500"
                       )}
                     />
                     {navQuery && (

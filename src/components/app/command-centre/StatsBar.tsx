@@ -37,8 +37,8 @@ export function StatsBar() {
     { label: _copy("copy.a145ab342a4a", { defaultValue: "Followers" }), value: fmt(followers) },
     { label: _copy("copy.344b4271ca01", { defaultValue: "Following" }), value: fmt(following) },
     { label: _copy("copy.cca0662f9ddd", { defaultValue: "Likes" }), value: fmt(likes) },
-    { label: _copy("copy.48ad64d3aace", { defaultValue: "Tips Made" }), value: fmt(tipsMade) },
-    { label: _copy("copy.457d1b1a71ba", { defaultValue: "Tips Earned" }), value: fmt(tipsEarned) },
+    { label: _copy("copy.48ad64d3aace", { defaultValue: "Tips made" }), value: fmt(tipsMade) },
+    { label: _copy("copy.457d1b1a71ba", { defaultValue: "Tips earned" }), value: fmt(tipsEarned) },
   ];
 
   return (
@@ -47,7 +47,7 @@ export function StatsBar() {
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col items-center gap-0.5 px-2">
             <span className="text-sm sm:text-base font-bold text-white">{stat.value}</span>
-            <span className="text-[10px] sm:text-xs text-white/50">{stat.label}</span>
+            <span className="text-[11px] sm:text-xs text-white/70">{stat.label}</span>
           </div>
         ))}
       </div>

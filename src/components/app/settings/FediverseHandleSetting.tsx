@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { cn } from '@/lib/utils';
-import { SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { SettingsButton, SettingsRow } from './SettingsRow';
 
 /** The domain in every fediverse handle. */
 export const FEDIVERSE_DOMAIN = 'riftn.com';
@@ -34,26 +32,13 @@ export function FediverseHandleSetting() {
   };
 
   return (
-    <div data-setting-anchor="fediverse">
-      <h3 className={SETTINGS_HEADING_CLASS}>
-        <Globe className="size-4" />
-        {t('fediverse.title')}
-      </h3>
-      <p className="-mt-2 mb-3 text-xs text-zinc-500">{t('fediverse.description')}</p>
-      {!username ? (
-        <p className="text-sm text-zinc-400">{t('fediverse.noUsername')}</p>
-      ) : isPrivate ? (
-        <p className="text-sm text-zinc-400">{t('fediverse.privateNote')}</p>
-      ) : (
-        <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white select-all">
-            {handle}
-          </code>
-          <Button type="button" variant="outline" className={cn(SETTINGS_INLINE_ACTION_CLASS)} onClick={() => void copy()}>
-            {t('fediverse.copy')}
-          </Button>
-        </div>
-      )}
-    </div>
+    <SettingsRow
+      anchor="fediverse"
+      icon={<Globe />}
+      title={t('fediverse.title')}
+      info={<p>{t('fediverse.description')}</p>}
+      description={!username ? t('fediverse.noUsername') : isPrivate ? t('fediverse.privateNote') : <span className="select-all break-all">{handle}</span>}
+      action={username && !isPrivate ? <SettingsButton onClick={() => void copy()}>{t('fediverse.copy')}</SettingsButton> : null}
+    />
   );
 }

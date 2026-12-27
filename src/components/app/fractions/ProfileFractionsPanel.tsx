@@ -16,10 +16,11 @@
  * reads every balance on-chain.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Award, Loader2, Tag } from 'lucide-react';
+import { ArrowLeftRight, Award, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useCardBinder } from '@/hooks/use-card-binder';
@@ -30,7 +31,7 @@ import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { TradingCard, personName } from '@/components/app/cards-game/TradingCard';
 import { CardTradeDrawer } from '@/components/app/cards-game/CardTradeDrawer';
 import { CardTradesList } from '@/components/app/cards-game/CardTradesList';
-import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/cards';
+import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/card-data';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { CardActionsDrawer } from './CardActionsDrawer';
@@ -127,9 +128,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 
@@ -150,13 +149,9 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
         {isOwnProfile && <div className="mb-6 text-left"><CardTradesList preview={preview?.trades} /></div>}
         <img src={fractions3dIcon} alt={t('fractions.title')} className="w-16 h-16 mx-auto mb-3 opacity-60" />
         <p className="text-white/60 text-sm font-medium">{t('cards.emptyTitle', { defaultValue: 'No cards yet' })}</p>
-        <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">
-          {t(isOwnProfile ? 'cards.emptyOwn' : 'cards.emptyOther', {
-            defaultValue: isOwnProfile
-              ? 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.'
-              : 'Cards show up here when they hold fractions of a post.',
-          })}
-        </p>
+        {isOwnProfile && (
+          <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">{t('cards.emptyOwn', { defaultValue: 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.' })}</p>
+        )}
         {isOwnProfile && (
           <Button onClick={() => navigate('/app/fractions')} variant="secondary" className="mt-4">
             {t('fractions.browseTheMarket')}
@@ -177,6 +172,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
           tokenId={selling.tokenId}
           chainId={selling.chainId}
           post={{ title: selling.title || undefined, imageUrl: selling.imageUrl || undefined, type: selling.postType || undefined }}
+          held={selling.balance}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
         />

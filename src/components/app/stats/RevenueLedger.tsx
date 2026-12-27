@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Revenue ledger
@@ -22,7 +23,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Loader2, ReceiptText } from "lucide-react";
+import { ChevronDown, ReceiptText } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import Download from "@/components/ui/cut-icons/download";
@@ -37,6 +38,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE = 25;
 
 function formatUsd(n: number): string {
@@ -131,7 +133,7 @@ export function RevenueLedger({
   const { t } = useTranslation();
   const tax = kind === 'tax';
   const endpoint = financeLedgerEndpoint(tax ? 'tax' : 'ledger');
-  const { data: ledger, isLoading, isError } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
+  const { data: ledger, isLoading, isError, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
   const [shown, setShown] = useState(PAGE);
 
   const start = tax ? null : rangeStart(windowDays);
@@ -187,15 +189,8 @@ export function RevenueLedger({
         className="w-full flex items-center gap-3 px-4 py-3 text-left"
       >
         <ReceiptText className="w-4 h-4 text-zinc-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-white">
-            {tax ? t('stats.taxLedger.title', 'Token tax ledger') : t('stats.ledger.title', 'Revenue ledger')}
-          </div>
-          <div className="text-xs text-zinc-500">
-            {tax
-              ? t('stats.taxLedger.subtitle', 'Every burn, holder payout and operations payout from 2021–23, with a link to check it')
-              : t('stats.ledger.subtitle', 'Every entry behind the revenue figure, with a link to check it')}
-          </div>
+        <div className="flex-1 min-w-0 text-sm font-semibold text-white">
+          {tax ? t('stats.taxLedger.title', 'Token tax ledger') : t('stats.ledger.title', 'Revenue ledger')}
         </div>
         <ChevronDown className={cn('w-4 h-4 text-zinc-500 transition-transform shrink-0', open && 'rotate-180')} />
       </button>
@@ -203,15 +198,11 @@ export function RevenueLedger({
       {open && (
         <div className="border-t border-zinc-800 px-4 pb-4 pt-3 space-y-3">
           {isLoading && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
           )}
 
           {!isLoading && (isError || !ledger) && (
-            <p className="text-sm text-zinc-500 py-4 text-center">
-              {t('stats.ledger.error', 'The ledger could not be loaded right now.')}
-            </p>
+            <LoadFailed onRetry={refetch} />
           )}
 
           {ledger && view && (
@@ -225,8 +216,9 @@ export function RevenueLedger({
                       onSourceChange(null);
                       setShown(PAGE);
                     }}
+                    aria-pressed={source == null}
                     className={cn(
-                      'text-xs rounded-full px-2.5 py-1 border transition-colors',
+                      'text-xs rounded-lg px-2.5 py-1 border transition-colors',
                       source == null
                         ? 'bg-white text-black border-white'
                         : 'text-zinc-300 border-zinc-700 hover:border-zinc-500',
@@ -243,8 +235,9 @@ export function RevenueLedger({
                       onSourceChange(chip.id);
                       setShown(PAGE);
                     }}
+                    aria-pressed={view.active === chip.id}
                     className={cn(
-                      'text-xs rounded-full px-2.5 py-1 border transition-colors tabular-nums',
+                      'text-xs rounded-lg px-2.5 py-1 border transition-colors tabular-nums',
                       view.active === chip.id
                         ? 'bg-white text-black border-white'
                         : 'text-zinc-300 border-zinc-700 hover:border-zinc-500',

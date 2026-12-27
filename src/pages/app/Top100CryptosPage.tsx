@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useCmcTop100, type CmcCoin } from '@/hooks/use-cmc-top-100';
 import { useTopAssets, type TopAsset } from '@/hooks/use-top-assets';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +8,6 @@ import { Droplet, TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { TickerLogo } from '@/components/app/TickerLogo';
-import { AppState } from '@/components/app/AppState';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useCleanPhone } from '@/components/app/clean/CleanKit';
 import appleLogoImg from '@/assets/logo-apple.png';
@@ -17,6 +17,7 @@ import berkshireLogoImg from '@/assets/logo-berkshire.png';
 import tsmcLogoImg from '@/assets/logo-tsmc.png';
 import broadcomLogoImg from '@/assets/logo-broadcom.png';
 import jpmcLogoImg from '@/assets/logo-jpmc.png';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PAGE_SIZE = 25;
 
@@ -150,8 +151,8 @@ function UnifiedRow({ asset, rank, onClick }: { asset: UnifiedAsset; rank: numbe
           <span className="text-zinc-500 text-xs">{asset.symbol}</span>
         </div>
       </td>
-      <td className="py-3 px-3 text-right text-zinc-300 text-sm font-mono">{formatLargeNumber(asset.marketCap)}</td>
-      <td className="py-3 px-3 text-white text-sm text-right font-mono whitespace-nowrap">{formatPrice(asset.price)}</td>
+      <td className="py-3 px-3 text-right text-zinc-300 text-sm tabular-nums">{formatLargeNumber(asset.marketCap)}</td>
+      <td className="py-3 px-3 text-white text-sm text-right tabular-nums whitespace-nowrap">{formatPrice(asset.price)}</td>
       <td className="py-3 px-3 text-right hidden lg:table-cell">
         {asset.change1h != null ? <PercentBadge value={asset.change1h} /> : '—'}
       </td>
@@ -159,7 +160,7 @@ function UnifiedRow({ asset, rank, onClick }: { asset: UnifiedAsset; rank: numbe
       <td className="py-3 px-3 text-right hidden xl:table-cell">
         {asset.change7d != null ? <PercentBadge value={asset.change7d} /> : '—'}
       </td>
-      <td className="py-3 px-3 text-right text-zinc-400 text-sm font-mono hidden 2xl:table-cell">{formatLargeNumber(asset.volume24h)}</td>
+      <td className="py-3 px-3 text-right text-zinc-400 text-sm tabular-nums hidden 2xl:table-cell">{formatLargeNumber(asset.volume24h)}</td>
     </tr>
   );
 }
@@ -170,7 +171,6 @@ export default function Top100CryptosPage() {
   const { data: assets, isLoading: assetsLoading, error: assetsError, refetch: refetchAssets } = useTopAssets();
   const navigate = useNavigate();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const allAssets = useMemo(() => {
     const unified: UnifiedAsset[] = [];
@@ -226,30 +226,21 @@ export default function Top100CryptosPage() {
     }
   }, [hasMore, allAssets.length]);
 
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) loadMore(); },
-      { rootMargin: '400px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [loadMore]);
-
   const isLoading = cryptoLoading || assetsLoading;
+  // Not before the rows are drawn: until then the end sits right under the title.
+  const sentinelRef = useNextPageAhead({ hasNextPage: hasMore && !isLoading, isFetchingNextPage: false, fetchNextPage: loadMore, near: 1200, shown: visibleCount });
 
   return (
     <div className="min-h-screen">
       <SEOHead title={_copy("copy.dcd9f0047f78", { defaultValue: "Top Assets: Live Prices for Stocks, Commodities & Crypto" })} description={_copy("copy.d5e22f862878", { defaultValue: "Track live prices for gold, silver, oil, Tesla, Apple, Bitcoin, stocks, commodities and thousands of crypto assets on Riftn." })} url="https://riftn.com/app/top-100" jsonLd={{ '@context': 'https://schema.org', '@type': 'Table', name: 'Top Assets', url: 'https://riftn.com/app/top-100', description: _copy("copy.7038f259078d", { defaultValue: "Live prices and market data for top stocks, commodities and cryptocurrencies." }) }} />
-      <h1 className="sr-only">{_copy("copy.0ea0134b0336", { defaultValue: "Riftn Top Assets — Live Prices for Stocks, Commodities & Crypto" })}</h1>
+      <h1 className="sr-only">{_copy("copy.0ea0134b0336", { defaultValue: "Riftn Top Assets: Live Prices for Stocks, Commodities & Crypto" })}</h1>
 
       <div className="max-w-5xl mx-auto">
       <PageIsland
         back
         onBack={() => navigate(-1)}
         icon="stats"
-        title={_copy("copy.c603180499e7", { defaultValue: "Top Assets" })}
+        title={_copy("copy.c603180499e7", { defaultValue: "Top assets" })}
         subtitle={!clean && !isLoading && allAssets.length > 0
           ? _copy("copy.ccf0988984a3", { defaultValue: "Showing {{value1}} of {{value2}}", value1: visibleAssets.length.toLocaleString(), value2: allAssets.length.toLocaleString() })
           : undefined}
@@ -266,14 +257,7 @@ export default function Top100CryptosPage() {
       )}
 
       {!isLoading && (cryptoError || assetsError || allAssets.length === 0) && (
-        <AppState
-          icon={cryptoError || assetsError ? 'notifications' : 'stats'}
-          title={cryptoError || assetsError ? _copy("copy.706b4d2da0bf", { defaultValue: "Couldn't load market data" }) : _copy("copy.12c2486eb469", { defaultValue: "No market data available" })}
-          description={cryptoError || assetsError ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }) : _copy("copy.b98cb2290638", { defaultValue: "Market data will appear here when available." })}
-          kind={cryptoError || assetsError ? 'error' : 'empty'}
-          size="page"
-          primaryAction={{ label: _copy("copy.942087cc2d41", { defaultValue: "Retry" }), onClick: () => { refetchCrypto(); refetchAssets(); } }}
-        />
+        <LoadFailed icon="stats" size="page" onRetry={() => { void refetchCrypto(); void refetchAssets(); }} />
       )}
 
       {clean && !isLoading && visibleAssets.length > 0 && (
@@ -309,10 +293,10 @@ export default function Top100CryptosPage() {
         <div data-page-bento data-kit-section className="border border-white/10 overflow-x-auto">
           <table className="w-full min-w-[540px]">
             <thead>
-              <tr className="border-b border-white/10 text-zinc-500 text-xs uppercase">
+              <tr className="border-b border-white/10 text-zinc-500 text-xs">
                 <th className="py-3 px-3 text-left">#</th>
                 <th className="py-3 px-3 text-left">{_copy("copy.dcd1d5223f73", { defaultValue: "Name" })}</th>
-                <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.fb25999766b1", { defaultValue: "Market Cap" })}</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.fb25999766b1", { defaultValue: "Market cap" })}</th>
                 <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.93c91c851e7a", { defaultValue: "Price" })}</th>
                 <th className="py-3 px-3 text-right hidden lg:table-cell">1h</th>
                 <th className="py-3 px-3 text-right whitespace-nowrap">24h</th>

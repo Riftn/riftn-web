@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -29,7 +30,6 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { getNFTInfo } from '@/lib/api/dehub';
 import { Loader2 } from "lucide-react";
-import Lock from "@/components/ui/cut-icons/privacy";
 import Check from "@/components/ui/cut-icons/check";
 
 import { toast } from 'sonner';
@@ -53,6 +53,7 @@ import { formatTimeAgo } from '@/lib/feed-utils';
 import { localizeSuperPower } from '@/i18n/superpower-copy';
 import { superpowerErrorText } from '@/lib/superpower-error-text';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface BoostModalProps {
   open: boolean;
@@ -66,7 +67,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
   const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   // A teammate can change the allowance while this dialog is closed.
-  const { data: status, isLoading, isError } = useSuperpowers(open, 0);
+  const { data: status, isLoading, isError, refetch } = useSuperpowers(open, 0);
   const { data: ladder } = useSuperpowerLadder();
   const bookBoost = useBookBoost();
 
@@ -211,19 +212,15 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         </DrawerHeader>
 
         {isLoading ? (
-          <div className="flex justify-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-          </div>
+          <PageRowsLoading rows={4} className="py-3" />
         ) : isError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.
-          <div className="flex flex-col gap-3 py-6 text-center">
-            <p className="text-white text-sm">{t('superpowers.loadFailed')}</p>
-          </div>
+          <LoadFailed onRetry={refetch} size="drawer" />
         ) : !status?.tier ? (
           <div className="flex flex-col gap-4 py-4 text-center">
             <ThemedIcon icon="lock" alt="" className="w-12 h-12 mx-auto object-contain opacity-70" />
-            <p className="text-white text-sm">{t('superpowers.currentIntro', { defaultValue: 'Badge holders get fresh boosts every fortnight. Team up is open to everyone: combine wallet power with up to seven others and every member gets the badge your total unlocks.' })}</p>
+            <p className="text-white text-sm">{t('superpowers.currentIntro', { defaultValue: 'Badge holders get new boosts every two weeks. Anyone can Team up to share a higher badge.' })}</p>
             <Button variant="outline" onClick={() => setBuyOpen(true)}>
               {t('nav.buyDhb')}
             </Button>
@@ -251,7 +248,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 <span className="block text-white text-lg font-semibold tabular-nums">
                   {status.minutesPerBoost}
                 </span>
-                <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
+                <span className="block text-xs text-zinc-500">
                   {t('superpowers.minutes')}
                 </span>
               </span>
@@ -271,7 +268,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                   return (
                     <div
                       key={booking.id}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5"
+                      className="flex items-center gap-3 rounded-[10px] px-2 py-2"
                     >
                       <SuperPowerIcon power={booking.power} alt="" className="w-6 h-6 shrink-0 object-contain" />
                       <p className="min-w-0 flex-1 text-[13px] text-white leading-snug">{line}</p>
@@ -294,15 +291,14 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 const isChosen = power.key === chosen;
                 return (
                   <button
+                    aria-pressed={isChosen}
                     key={power.key}
                     type="button"
                     onClick={() => power.enabled && setChosen(power.key)}
                     disabled={!power.enabled}
                     className={cn(
-                      'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors',
-                      isChosen
-                        ? 'border-white/30 bg-white/10'
-                        : 'border-white/10 bg-white/[0.02] hover:bg-white/5',
+                      'flex items-start gap-3 rounded-lg p-3 text-left transition-colors',
+                      isChosen ? 'bg-white/10' : 'hover:bg-white/5',
                       !power.enabled && 'opacity-50 cursor-not-allowed',
                     )}
                   >
@@ -355,8 +351,9 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                             prev.includes(name) ? prev.filter(t => t !== name) : [...prev, name],
                           )
                         }
+                        aria-pressed={picked}
                         className={cn(
-                          'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                          'rounded-lg border px-3 py-1 text-[12px] transition-colors',
                           picked
                             ? 'border-white/40 bg-white/15 text-white'
                             : 'border-white/10 text-zinc-400 hover:bg-white/5',
@@ -404,7 +401,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         )}
       </DrawerContent>
     </Drawer>
-    <LiveGiftBuyDrawer open={open && buyOpen} onOpenChange={setBuyOpen} neededDhb={1} returnTo="post" onFunded={() => setBuyOpen(false)} />
+    <LiveGiftBuyDrawer open={open && buyOpen} onOpenChange={setBuyOpen} returnTo="post" onFunded={() => setBuyOpen(false)} />
     </>
   );
 }

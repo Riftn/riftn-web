@@ -1,6 +1,13 @@
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { walledRow } from '@/components/ErrorBoundary';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
+import { ProfileGridLoading } from '@/components/app/profile/ProfileGridLoading';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
+import { growingPage } from '@/lib/growing-page';
+import { joinNewest } from '@/lib/two-lists';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
@@ -9,9 +16,8 @@ import Repeat2 from "@/components/ui/cut-icons/repost";
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
 
-import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X } from "lucide-react";
+import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X, Check } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
-import Image from "@/components/ui/cut-icons/images";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
@@ -53,7 +59,6 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { useUserPins } from '@/hooks/use-pins';
 import { useProfileDislikes } from '@/hooks/use-profile-dislikes';
 import { useProfileLikes } from '@/hooks/use-profile-likes';
-import { DraftsTabPanel, ScheduledTabPanel } from '@/components/app/profile/OwnerQueueTabs';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 import { loadAllPublicPlaylistItems } from '@/lib/playlist-play';
@@ -73,12 +78,16 @@ import type { UserCommentItem, UserCommentParent } from '@/lib/api/dehub/users';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 
-import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 
 const EditPostModal = lazy(() => import('../modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // NFTs held on every chain; lazy so profiles that never open the tab skip it.
 const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
+// Selling and trading cards brings the wallet code along, more than half of
+// what a profile used to load before it could open.
+const ProfileFractionsPanel = lazy(() => import('@/components/app/fractions/ProfileFractionsPanel').then(m => ({ default: m.ProfileFractionsPanel })));
+const DraftsTabPanel = lazy(() => import('@/components/app/profile/OwnerQueueTabs').then(m => ({ default: m.DraftsTabPanel })));
+const ScheduledTabPanel = lazy(() => import('@/components/app/profile/OwnerQueueTabs').then(m => ({ default: m.ScheduledTabPanel })));
 import live3dIcon from '@/assets/icons/live-3d-icon.webp';
 import audio3dIcon from '@/assets/icons/audio-3d-icon.webp';
 import subs3dIcon from '@/assets/icons/subs-3d-icon.webp';
@@ -89,10 +98,11 @@ import lock3dIcon from '@/assets/lock-3d.webp';
 import home3dIcon from '@/assets/icons/home-3d-icon.webp';
 import comment3dIcon from '@/assets/icons/comment-3d-icon.webp';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect } from '@/lib/video-aspect';
 
 import { formatCount } from '@/lib/format-count';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /** Empty-state copy when the channel toolbar's sort/search is what emptied the tab. */
 const NO_MATCHES_COPY = {
   get title() { return _translateCopy("copy.965b516df3ba", { defaultValue: "Nothing matches" }); },
@@ -135,28 +145,8 @@ function LoadMoreSentinel({ hasNextPage, isFetchingNextPage, fetchNextPage }: {
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ hasNextPage, isFetchingNextPage, fetchNextPage });
-  stateRef.current = { hasNextPage, isFetchingNextPage, fetchNextPage };
-
-  // The div must ALWAYS be mounted and the observer re-armed whenever
-  // hasNextPage/isFetchingNextPage change: observe() fires an initial
-  // callback, which covers the "sentinel already in viewport" case (short
-  // first page, or a fetch completing while the sentinel is visible).
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      const s = stateRef.current;
-      if (entries[0].isIntersecting && s.hasNextPage && !s.isFetchingNextPage) {
-        s.fetchNextPage();
-      }
-    // About half a screen ahead, and only below: a big margin made the first
-      // page's sentinel count as in view at once and pull page 2 on load.
-    }, { rootMargin: '0px 0px 400px 0px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage]);
+  // Half a screen ahead until the first scroll: more would read page 2 on open.
+  const ref = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 400 });
 
   return (
     // Keep the bottom edge fixed through a fetch, including an empty last page.
@@ -206,6 +196,8 @@ interface ProfileTabContentProps {
   isFollowing: boolean;
   isPending: boolean;
   isViewingOwnProfile: boolean | undefined;
+  /** Off on someone else's profile whose owner keeps their replies private. */
+  showReplies?: boolean;
   /** A sort or search from the channel toolbar is narrowing what's shown. */
   isContentFiltered?: boolean;
   /** Own profile, showing the order a drag would change: tiles carry a grip. */
@@ -244,6 +236,7 @@ export function ProfileTabContent({
   isFollowing,
   isPending,
   isViewingOwnProfile,
+  showReplies = true,
   isContentFiltered = false,
   canReorderGrid = false,
   onGridReordered,
@@ -281,16 +274,34 @@ export function ProfileTabContent({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteQuery({
-    queryKey: ['user-comments', profileAddress],
-    queryFn: ({ pageParam = 1 }) => getUserComments(profileAddress, pageParam, 20),
-    getNextPageParam: (lastPage) => lastPage.has_more ? lastPage.page + 1 : undefined,
+    queryKey: ['user-comments', profileAddress, !!isViewingOwnProfile],
+    queryFn: ({ pageParam = 1 }) => {
+      const { page, limit } = growingPage(pageParam, 20, 40);
+      return getUserComments(profileAddress, page, limit, !!isViewingOwnProfile);
+    },
+    getNextPageParam: (lastPage, pages) => lastPage.has_more ? pages.length + 1 : undefined,
     initialPageParam: 1,
-    enabled: !!profileAddress && visitedTabs.current.has('posts'),
+    enabled: showReplies && !!profileAddress && visitedTabs.current.has('posts'),
     staleTime: 2 * 60 * 1000,
   });
 
-  const allComments = commentsData?.pages.flatMap(p => p.data) ?? [];
+  const allComments = useMemo(
+    () => (showReplies && !isContentFiltered ? commentsData?.pages.flatMap(p => p.data) ?? [] : []),
+    [showReplies, isContentFiltered, commentsData],
+  );
+  // Posts and replies are two lists on one tab, each read a page at a time.
+  const postsAndReplies = useMemo(() => {
+    const posts = PROFILE_POSTS.map((data): PostsTabItem => ({ type: 'post', data, createdAt: data.createdAt || '' }));
+    // Under a toolbar sort or search the posts arrive already ordered by the
+    // server (and replies are left out: they are not this creator's posts,
+    // and "most viewed" means nothing for a reply), so leave the order alone.
+    if (isContentFiltered) return { rows: posts, next: null };
+    const replies = allComments.map((data): PostsTabItem => ({ type: 'comment', data, createdAt: data.createdAt || '' }));
+    return joinNewest({ rows: posts, more: hasNextContentPage }, { rows: replies, more: hasNextPage }, row => Date.parse(row.createdAt) || 0);
+  }, [PROFILE_POSTS, allComments, isContentFiltered, hasNextContentPage, hasNextPage]);
+  const repliesNext = postsAndReplies.next === 'second';
 
   // A post opened from this tab carries on through the same list.
   const feedOrigin = useMemo<ProfileFeedOrigin | null>(
@@ -299,6 +310,8 @@ export function ProfileTabContent({
   );
   const feedSource = useRef<ProfileFeedSource>({ current: null });
   feedSource.current.current = feedOrigin;
+
+  const gridView = useProfileViewMode() === 'grid';
 
   // Private account gate - shown instead of all tabs
   if (isTargetPrivate && !isFollowing && !isViewingOwnProfile) {
@@ -323,9 +336,9 @@ export function ProfileTabContent({
     <div style={{ position: 'relative' }}>
       {/* Loading overlay for content tabs on first load */}
       {showLoading && ['home', 'posts', 'images', 'videos', 'songs', 'live', 'articles'].includes(activeTab) && (
-        // The same mark, in the same box, as the profile skeleton's content
-        // area, so the hand-off from skeleton to header is one loader, not two.
-        <DeHubPageLoader minHeight="38vh" />
+        // The same tiles as the profile skeleton's, so the hand-off from
+        // skeleton to header to posts is one shape all the way.
+        gridView && ['home', 'images', 'videos'].includes(activeTab) ? <ProfileGridLoading /> : <PageRowsLoading rows={5} className="py-3" />
       )}
 
       {/* HOME TAB */}
@@ -345,12 +358,13 @@ export function ProfileTabContent({
       {/* POSTS TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="posts">
         <PostsTabPanel
-          PROFILE_POSTS={PROFILE_POSTS}
-          allComments={isContentFiltered ? [] : allComments}
+          items={postsAndReplies.rows}
+          allComments={allComments}
           isContentFiltered={isContentFiltered}
           isLoadingComments={isLoadingComments}
-          hasNextPage={hasNextPage}
+          hasMoreReplies={repliesNext}
           isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
           fetchNextPage={fetchNextPage}
           navigate={navigate}
           isViewingOwnProfile={isViewingOwnProfile}
@@ -364,13 +378,14 @@ export function ProfileTabContent({
         {showLoading ? null : PROFILE_IMAGES.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} title={_copy("copy.0318e75932f9", { defaultValue: "No images yet" })} subtitle={_copy("copy.a3d5fe6a4d9f", { defaultValue: "Image posts will appear here" })} />
+            : <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} title={_copy("copy.0318e75932f9", { defaultValue: "No images yet" })} />
         ) : viewMode === 'grid' ? (
           <ProfileImageGrid images={PROFILE_IMAGES} />
         ) : (
           <div className="space-y-3">
             {PROFILE_IMAGES.map((image) => (
               <div key={image.id} data-feed-item data-cinematic="image" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+                <CardFrost />
                 <ImageCard post={image} />
               </div>
             ))}
@@ -383,7 +398,7 @@ export function ProfileTabContent({
         {showLoading ? null : ALL_PROFILE_VIDEOS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} subtitle={_copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })} />
+            : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} />
         ) : viewMode === 'grid' ? (
           <ProfileMixedGrid editor={gridEditor} tallVideos={isPhone} entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
         ) : (
@@ -396,6 +411,7 @@ export function ProfileTabContent({
                 className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
                 style={offscreenCardStyle('video', index)}
               >
+                <CardFrost />
                 <VideoCard video={video} aboveFold={index < 3} />
               </div>
             ))}
@@ -410,11 +426,12 @@ export function ProfileTabContent({
         {showLoading ? null : PROFILE_POSTS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" title={_copy("profile.articles.emptyTitle", { defaultValue: "No articles yet" })} subtitle={_copy("profile.articles.emptySubtitle", { defaultValue: "Articles will appear here" })} />
+            : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" title={_copy("profile.articles.emptyTitle", { defaultValue: "No articles yet" })} />
         ) : (
           <div className="space-y-3">
             {PROFILE_POSTS.map((post, index) => (
               <div key={post.id} data-feed-item data-cinematic="post" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('post', index)}>
+                <CardFrost />
                 <PostCard post={post} />
               </div>
             ))}
@@ -443,11 +460,12 @@ export function ProfileTabContent({
         {showLoading ? null : ALL_PROFILE_VIDEOS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} title={_copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })} subtitle={_copy("copy.0ff0f3e32eca", { defaultValue: "Audio tracks will appear here" })} />
+            : <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} title={_copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })} />
         ) : (
           <div className="space-y-3">
             {ALL_PROFILE_VIDEOS.map((track, index) => (
               <div key={track.id} data-feed-item data-cinematic="video" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('video', index)}>
+                <CardFrost />
                 <VideoCard video={track} aboveFold={index < 3} />
               </div>
             ))}
@@ -458,11 +476,12 @@ export function ProfileTabContent({
       {/* LIVE TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="live">
         {showLoading ? null : PROFILE_LIVE.length === 0 ? (
-          <ProfileEmptyState iconSrc={live3dIcon} iconAlt={_copy("copy.b64ac05f17e6", { defaultValue: "Live" })} title={_copy("copy.25d36bfae913", { defaultValue: "No live streams yet" })} subtitle={_copy("copy.b713cad3fece", { defaultValue: "Live content will appear here" })} />
+          <ProfileEmptyState iconSrc={live3dIcon} iconAlt={_copy("copy.b64ac05f17e6", { defaultValue: "Live" })} title={_copy("copy.25d36bfae913", { defaultValue: "No live streams yet" })} />
         ) : (
           <div className="space-y-3">
             {PROFILE_LIVE.map((stream, index) => (
               <div key={stream.id} data-feed-item data-cinematic="video" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('video', index)}>
+                <CardFrost />
                 <VideoCard video={stream} aboveFold={index < 3} />
               </div>
             ))}
@@ -472,7 +491,9 @@ export function ProfileTabContent({
 
       {/* FRACTIONS TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="fractions">
-        <ProfileFractionsPanel profileAddress={profileAddress} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <ProfileFractionsPanel profileAddress={profileAddress} />
+        </Suspense>
       </TabPanel>
 
       {/* COLLECTED TAB: NFTs the wallet holds on every chain, Polygon included */}
@@ -506,16 +527,20 @@ export function ProfileTabContent({
 
       {/* DRAFTS + SCHEDULED: your own profile only */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="drafts">
-        <DraftsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <DraftsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        </Suspense>
       </TabPanel>
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="scheduled">
-        <ScheduledTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <ScheduledTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        </Suspense>
       </TabPanel>
 
       {/* On-scroll loading for content-backed tabs */}
       {fetchNextContentPage && ['home', 'posts', 'images', 'videos', 'songs', 'live', 'articles'].includes(activeTab) && (
         <LoadMoreSentinel
-          hasNextPage={hasNextContentPage}
+          hasNextPage={hasNextContentPage && !(activeTab === 'posts' && repliesNext)}
           isFetchingNextPage={isFetchingNextContentPage}
           fetchNextPage={fetchNextContentPage}
         />
@@ -569,7 +594,7 @@ function HomeTabPanel({
     if (isLoading) return null;
     return isContentFiltered
       ? <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-      : <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" title={_copy("copy.f2bd677095e4", { defaultValue: "No posts yet" })} subtitle={_copy("copy.9d35e0e6ebe0", { defaultValue: "Content will appear here when posted" })} />;
+      : <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" title={_copy("copy.f2bd677095e4", { defaultValue: "No posts yet" })} />;
   }
   
   const filteredOptimisticPosts = isViewingOwnProfile 
@@ -598,6 +623,7 @@ function HomeTabPanel({
           : <VideoCard key={op.id} video={op.data as VideoItem} />;
         return (
           <div key={op.id} data-feed-item data-cinematic={op.type} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" {...(op.type === 'post' ? postBgHostProps(bgFor(op.id), op.id) : {})}>
+            <CardFrost />
             {op.type === 'post' && <PostBgLayer bg={bgFor(op.id)} seed={op.id} />}
             {card}
           </div>
@@ -621,6 +647,7 @@ function HomeTabPanel({
             style={offscreenCardStyle(item.type, index)}
             {...(isPlainTextItem(item) ? postBgHostProps(bgFor(item.data.id), item.data.id) : {})}
           >
+            <CardFrost />
             {isPlainTextItem(item) && <PostBgLayer bg={bgFor(item.data.id)} seed={item.data.id} />}
             {item.isPinned && (
               <div className="flex items-center gap-1.5 text-zinc-500 text-xs mb-2 pl-1">
@@ -647,12 +674,15 @@ function isPlainTextItem(item: ProfileContentItem): boolean {
   return item.type === 'post' && !(item.data as TextPost).articleBody && !item.isRepost;
 }
 
+type PostsTabItem = { createdAt: string } & ({ type: 'post'; data: TextPost } | { type: 'comment'; data: UserCommentItem });
+
 function PostsTabPanel({
-  PROFILE_POSTS,
+  items,
   allComments,
   isLoadingComments,
-  hasNextPage,
+  hasMoreReplies,
   isFetchingNextPage,
+  isFetchNextPageError,
   fetchNextPage,
   navigate,
   isViewingOwnProfile,
@@ -660,12 +690,14 @@ function PostsTabPanel({
   isLoadingContent,
   isContentFiltered = false,
 }: {
-  PROFILE_POSTS: TextPost[];
+  items: PostsTabItem[];
   allComments: UserCommentItem[];
   isLoadingComments: boolean;
-  hasNextPage: boolean | undefined;
+  /** The next rows down are replies that are not read yet. */
+  hasMoreReplies: boolean;
   isFetchingNextPage: boolean;
-  fetchNextPage: () => void;
+  isFetchNextPageError: boolean;
+  fetchNextPage: () => unknown;
   navigate: (to: string) => void;
   isViewingOwnProfile: boolean | undefined;
   profileAddress: string;
@@ -730,41 +762,29 @@ function PostsTabPanel({
     if (comment.tokenId) navigate(`/app/post/${comment.tokenId}?comment=${comment.id}`);
   }, [navigate]);
 
-  const mergedItems = React.useMemo(() => {
-    const items: Array<{ type: 'post' | 'comment'; data: TextPost | UserCommentItem; createdAt: string }> = [
-      ...PROFILE_POSTS.map(p => ({ type: 'post' as const, data: p, createdAt: p.createdAt || '' })),
-      ...allComments.map(c => ({ type: 'comment' as const, data: c, createdAt: c.createdAt || '' })),
-    ];
-    // Under a toolbar sort or search the posts arrive already ordered by the
-    // server (and comments are excluded — they are not this creator's posts,
-    // and "most viewed" means nothing for a reply), so leave the order alone.
-    if (isContentFiltered) return items;
-    items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return items;
-  }, [PROFILE_POSTS, allComments, isContentFiltered]);
-
   const isLoadingAll = isLoadingComments && allComments.length === 0;
 
-  if (mergedItems.length === 0 && !isLoadingAll && !isLoadingContent) {
+  if (items.length === 0 && !isLoadingAll && !isLoadingContent) {
     return isContentFiltered
       ? <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-      : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" title={_copy("copy.06c31e423138", { defaultValue: "No posts, comments, or replies yet" })} subtitle={_copy("copy.18cbb7d6aa86", { defaultValue: "They will appear here" })} />;
+      : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" title={_copy("copy.06c31e423138", { defaultValue: "No posts, comments, or replies yet" })} />;
   }
 
   return (
     <div className="space-y-3">
-      {mergedItems.map((item, index) => {
+      {items.map((item, index) => {
         const cvStyle = offscreenCardStyle('post', index);
         if (item.type === 'post') {
-          const plain = !(item.data as TextPost).articleBody;
+          const plain = !item.data.articleBody;
           return (
             <div key={item.data.id} data-feed-item data-cinematic="post" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={cvStyle} {...(plain ? postBgHostProps(bgFor(item.data.id), item.data.id) : {})}>
+              <CardFrost />
               {plain && <PostBgLayer bg={bgFor(item.data.id)} seed={item.data.id} />}
-              <PostCard post={item.data as TextPost} />
+              <PostCard post={item.data} />
             </div>
           );
         }
-        const comment = item.data as UserCommentItem;
+        const comment = item.data;
         const parentPost = comment.tokenId ? parentPostsMap[String(comment.tokenId)] : undefined;
         return (
           <div key={comment.id} style={cvStyle}>
@@ -779,12 +799,10 @@ function PostsTabPanel({
         );
       })}
       {isLoadingAll && (
-        <div className="flex justify-center py-4">
-          <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />
-        </div>
+        <PageRowsLoading rows={3} className="py-3" />
       )}
-      {hasNextPage && (
-        <div className="flex justify-center py-4">
+      {hasMoreReplies && (
+        <LoadsAhead className="flex justify-center py-4" onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
           <Button
             variant="ghost"
             size="sm"
@@ -795,7 +813,7 @@ function PostsTabPanel({
             {isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             {isFetchingNextPage ? t('common.loadingMore') : t('common.loadMore')}
           </Button>
-        </div>
+        </LoadsAhead>
       )}
     </div>
   );
@@ -826,10 +844,7 @@ function SubscribersTabPanel({
   const draftPlanCount = plans.filter((p) => !isPlanPublished(p)).length;
   if (isLoadingPlans) {
     return (
-      <div className="flex flex-col items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 text-zinc-400 animate-spin mb-3" />
-        <p className="text-zinc-500 text-sm">{_copy("copy.22b880b2bbf8", { defaultValue: "Loading plans..." })}</p>
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
   
@@ -837,12 +852,12 @@ function SubscribersTabPanel({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <BrandIcon src={star3dIcon} alt={_copy("copy.e357d396871d", { defaultValue: "Star" })} className="w-16 h-16 object-contain mb-4" />
-        <h3 className="text-white font-bold text-xl mb-3">{_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber Content" })}</h3>
+        <h3 className="text-white font-bold text-xl mb-3">{_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber content" })}</h3>
         <Button
           onClick={() => setCreatePlanModalOpen(true)}
           className="rounded-xl bg-white/10 border border-white/[0.08] hover:bg-white/20 text-white font-semibold gap-2 backdrop-blur-md"
         >
-          <Plus className="w-4 h-4" />{_copy("copy.732f4d852708", { defaultValue: "Create Your First Plan" })}</Button>
+          <Plus className="w-4 h-4" />{_copy("copy.732f4d852708", { defaultValue: "Create your first plan" })}</Button>
       </div>
     );
   }
@@ -851,13 +866,13 @@ function SubscribersTabPanel({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold">{_copy("copy.f04dca8697ae", { defaultValue: "Your Subscription Plans" })}</h3>
+          <h3 className="text-white font-semibold">{_copy("copy.f04dca8697ae", { defaultValue: "Your subscription plans" })}</h3>
           <Button 
             onClick={() => setCreatePlanModalOpen(true)}
             size="sm"
             className="rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1"
           >
-            <Plus className="w-4 h-4" />{_copy("copy.3e1e7128307d", { defaultValue: "Add Plan" })}</Button>
+            <Plus className="w-4 h-4" />{_copy("copy.3e1e7128307d", { defaultValue: "Add plan" })}</Button>
         </div>
         {/* Not one plan on the platform has ever been listed on chain, because
             creating a plan and publishing it are two steps and only the first
@@ -870,7 +885,7 @@ function SubscribersTabPanel({
             <p className="text-xs text-white/70">
               {draftPlanCount === 1
                 ? _copy("copy.4bf441cdf785", { defaultValue: "One of your plans is still a draft. " })
-                : _copy("copy.c309a91b813f", { count: draftPlanCount, defaultValue: "{{count}} of your plans are still drafts. " })}{_copy("copy.50a8089f73e2", { defaultValue: "A plan only sells once it is published on chain. Until then nobody can subscribe to you, and the Subscribers switch on a new post stays off." })}</p>
+                : _copy("copy.c309a91b813f", { count: draftPlanCount, defaultValue: "{{count}} of your plans are still drafts. " })}{_copy("copy.50a8089f73e2", { defaultValue: "Publish a plan so people can subscribe to you." })}</p>
           </div>
         )}
         <div className="grid gap-4">
@@ -900,7 +915,7 @@ function SubscribersTabPanel({
   
   return (
     <div className="space-y-4">
-      <h3 className="text-white font-semibold mb-4">{_copy("copy.3adfe65bf195", { defaultValue: "Subscription Plans" })}</h3>
+      <h3 className="text-white font-semibold mb-4">{_copy("copy.3adfe65bf195", { defaultValue: "Subscription plans" })}</h3>
       <div className="grid gap-4">
         {plans.map((plan) => (
           <PlanCard 
@@ -999,7 +1014,7 @@ function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
       </DropdownMenu>
       {picking && <PlaylistSongPicker playlistId={playlistId} open onOpenChange={setPicking} />}
       {tracks.length > 0 && (
-        <React.Suspense fallback={<Loader2 className="animate-spin" />}>
+        <React.Suspense fallback={null}>
           <PlaylistComposer
             key={tracks.length}
             playlistDraftKey={`${playlistId}:${tracks[0].name}:${tracks[0].lastModified}`}
@@ -1024,7 +1039,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: playlists = [], isLoading } = usePublicPlaylists(profileAddress);
+  const { data: playlists = [], isLoading, isError, refetch } = usePublicPlaylists(profileAddress);
   const linkedId = searchParams.get('playlist');
   const [localId, setLocalId] = useState<string | null>(null);
   const openId = linkedId || localId;
@@ -1055,11 +1070,11 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
+
+  if (isError && !playlists.length) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (playlists.length === 0 && !isOwnProfile) {
     return (
@@ -1219,10 +1234,8 @@ function PlaylistPostsPanel({
       <PlaylistPlayButtons posts={items} loadAll={() => loadAllPublicPlaylistItems(profileAddress.toLowerCase(), playlistId)} />
 
       {query.isLoading ? (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-        </div>
-      ) : query.isError ? (
+        <PageRowsLoading rows={5} className="py-3" />
+      ) : query.isLoadingError ? (
         // A 404 here means the owner made it private again after the link was shared.
         <AppState icon="bookmarks" title={name || t('profile.tabs.playlists')} description={t('bookmarks.playlist.unavailable')} size="section" />
       ) : items.length === 0 ? (
@@ -1250,7 +1263,7 @@ function PlaylistPostsPanel({
             )
           ))}
           {query.hasNextPage && (
-            <div className="flex justify-center pt-1">
+            <LoadsAhead className="flex justify-center pt-1" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
               <Button
                 variant="ghost"
                 onClick={() => query.fetchNextPage()}
@@ -1259,7 +1272,7 @@ function PlaylistPostsPanel({
               >
                 {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bookmarks.playlist.loadMore')}
               </Button>
-            </div>
+            </LoadsAhead>
           )}
         </div>
       )}
@@ -1292,13 +1305,11 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
 
   if (query.isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 
-  if (query.isError) {
+  if (query.isLoadingError) {
     return <AppState icon="lock" title={(kind === 'likes' ? t('profile.likedPosts.privateTitle') : t('profile.dislikes.privateTitle'))} description={(kind === 'likes' ? t('profile.likedPosts.privateDesc') : t('profile.dislikes.privateDesc'))} size="section" />;
   }
 
@@ -1322,6 +1333,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
           data-cinematic={item.type === 'video' ? 'video' : item.type === 'image' ? 'image' : 'post'}
           className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
         >
+          <CardFrost />
           {item.type === 'video' ? (
             <VideoCard video={item as VideoItem} />
           ) : item.type === 'image' ? (
@@ -1332,7 +1344,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
         </div>
       ))}
       {query.hasNextPage && (
-        <div className="flex justify-center pt-1">
+        <LoadsAhead className="flex justify-center pt-1" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
           <Button
             variant="ghost"
             onClick={() => query.fetchNextPage()}
@@ -1341,7 +1353,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
           >
             {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : (kind === 'likes' ? t('profile.likedPosts.loadMore') : t('profile.dislikes.loadMore'))}
           </Button>
-        </div>
+        </LoadsAhead>
       )}
     </div>
   );
@@ -1353,20 +1365,20 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
 
 function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
   const { t: _copy } = _useCopy();
-  const { data, isLoading } = useUserPins(profileAddress);
+  const { data, isLoading, isError, refetch } = useUserPins(profileAddress);
   const pins = data?.items ?? [];
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 
+  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
+
   if (pins.length === 0) {
     return (
-      <AppState icon="pinned" title={_copy("copy.cb88754c2411", { defaultValue: "No pinned posts" })} description={_copy("copy.85c9eb4c8378", { defaultValue: "Pinned posts will appear here." })} size="section" />
+      <AppState icon="pinned" title={_copy("copy.cb88754c2411", { defaultValue: "No pinned posts" })} size="section" />
     );
   }
 
@@ -1392,6 +1404,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
 
   return (
     <div data-feed-item data-cinematic={postType === 'video' || postType === 'audio' || postType === 'feed-audio' ? 'video' : postType === 'image' || postType === 'feed-images' ? 'image' : 'post'} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+      <CardFrost />
       {(postType === 'video' || postType === 'audio' || postType === 'feed-audio') ? (
         <VideoCard video={{
           id: String(post.tokenId), type: 'video', contentRating: post.contentRating,
@@ -1401,10 +1414,9 @@ function PinnedPostCard({ pin }: { pin: any }) {
           videoSet: postVideoSet(post),
           transcodingStatus: post.transcodingStatus,
           storyboard: toStoryboard((post as { storyboard?: unknown }).storyboard),
-          storedAspect: storedVideoAspect((post as { videoInfo?: unknown }).videoInfo),
-          storedAspectShown: storedVideoSizeShown((post as { videoInfo?: unknown }).videoInfo),
+          ...storedPostAspect(post as { videoInfo?: unknown; stream?: unknown }),
           title: post.title || post.name || '',
-          channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
           channelAvatar: avatar, verified: false,
           views: formatViews(resolveViewCount(post)).replace(' views', ''),
           uploadedAgo: formatTimeAgo(rawTimestamp),
@@ -1418,7 +1430,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
       ) : postType === 'image' || postType === 'feed-images' ? (
         <ImageCard post={{
           id: String(post.tokenId), type: 'image', contentRating: post.contentRating,
-          username: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          username: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
           verified: false, avatar,
           image: buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg',
           imageUrls: buildFeedImageUrls(post.imageUrls, undefined, (post as { imageSizes?: unknown }).imageSizes) || [buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg'],
@@ -1438,7 +1450,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
           views: formatViews(resolveViewCount(post)).replace(' views', ''),
           author: {
             id: resolvedAddress,
-            name: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+            name: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
             handle: post.minterUsername || creatorObj?.username || resolvedAddress?.slice(0, 8) || 'anon',
             avatarSeed: avatar, verified: false,
           },
@@ -1619,7 +1631,7 @@ function resolveCommentMediaUrl(url?: string | null): string | undefined {
 
 // memo: the tab re-renders as each post behind a reply loads; unchanged
 // cards skip that.
-const CommentCard = React.memo(function CommentCard({ comment, parentPost, parentPostFailed, isOwnComment, onOpen }: {
+const CommentCard = React.memo(walledRow(function CommentCard({ comment, parentPost, parentPostFailed, isOwnComment, onOpen }: {
   comment: UserCommentItem;
   parentPost?: DeHubNFT;
   /** The post could not be loaded (deleted, hidden, or the request failed). */
@@ -1730,15 +1742,15 @@ const CommentCard = React.memo(function CommentCard({ comment, parentPost, paren
               <input
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="flex-1 bg-zinc-800 text-white text-sm rounded-lg px-3 py-1.5 border border-zinc-700 focus:outline-none focus:border-zinc-500"
+                className="flex-1 bg-zinc-800 text-white text-sm rounded-lg px-3 py-1.5 border border-zinc-700 focus:outline-none"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleEdit();
                   else if (e.key === 'Escape') { setEditText(comment.content); setIsEditing(false); }
                 }}
               />
-              <button onClick={(e) => { e.stopPropagation(); handleEdit(); }} className="text-green-400 hover:text-green-300">✓</button>
-              <button onClick={(e) => { e.stopPropagation(); setEditText(comment.content); setIsEditing(false); }} className="text-zinc-400 hover:text-white">✕</button>
+              <button onClick={(e) => { e.stopPropagation(); handleEdit(); }} aria-label={t('common.save')} className="p-2 text-white"><Check className="h-4 w-4" /></button>
+              <button onClick={(e) => { e.stopPropagation(); setEditText(comment.content); setIsEditing(false); }} aria-label={t('common.cancel')} className="p-2 text-zinc-400 hover:text-white"><X className="h-4 w-4" /></button>
             </div>
           ) : (
             <p className="text-white/90 text-sm sm:text-base whitespace-pre-wrap break-words line-clamp-4">
@@ -1796,4 +1808,4 @@ const CommentCard = React.memo(function CommentCard({ comment, parentPost, paren
       </ThreadRow>
     </div>
   );
-});
+}, (props) => props.comment, 'CommentCard'));

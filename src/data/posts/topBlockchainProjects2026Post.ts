@@ -196,7 +196,7 @@ These projects had zero commits on the default branch of their main public repo 
 
 ## For scale: Riftn
 
-Riftn is a social media protocol, not a blockchain, so it is not ranked here. But for scale, its public web and mobile apps took 5,558 commits in the same 90 days, about twice as many as Solana, the busiest blockchain on this list. On Riftn, anyone can request a feature on [riftn.com/features](https://riftn.com/features) and watch the community build it.
+Riftn is a social media protocol, not a blockchain, so it is not ranked here. But for scale, its public web and mobile apps took 5,558 commits in the same 90 days, about twice as many as Solana, the busiest blockchain on this list. On Riftn, anyone can request a feature on [riftn.com/build](https://riftn.com/build) and watch the community build it.
 
 ![For scale: Riftn 5,558 commits in 90 days, Solana 2,618, Dash 1,222, Base 1,185](/media/fig-chains-dehub-riftn.jpg)
 
@@ -239,8 +239,10 @@ See our sister ranking, the [Top 50 Decentralized Social Apps 2026](/guides/top-
 
 ## Build with Riftn
 
-Open [riftn.com](https://riftn.com) to watch, stream and post, or get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).`,
-  bannerImage: '/media/top-50-blockchain-projects-2026-banner-manrope.jpg',
+Open [riftn.com](https://riftn.com) to watch, stream and post, or get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
+
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+  bannerImage: '/media/top-50-blockchain-projects-2026-card.jpg',
   bannerImageAlt: 'Top 50 blockchain projects 2026 ranked by GitHub activity, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-10-26T20:00:00.000Z',

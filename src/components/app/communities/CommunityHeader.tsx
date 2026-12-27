@@ -21,7 +21,7 @@ import { DescriptionWithLinks } from './DescriptionWithLinks';
 import { storageImage, deviceWidth, isMdUp } from '@/lib/media-url';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 
 interface CommunityHeaderProps {
   community: Community;
@@ -91,7 +91,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           ? <img src={storageImage(community.banner_url, deviceWidth(isMdUp() ? 680 : 430))} alt="" className="w-full h-full object-cover" fetchPriority="high" />
           : <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />}
         {canEdit && (
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-black/20 transition-opacity flex items-center justify-center">
             <Camera className="w-6 h-6 text-white" />
           </div>
         )}
@@ -120,7 +120,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           </button>
         )}
         {uploading === 'banner' && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
           </div>
         )}
@@ -153,7 +153,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           )}
           {canEdit && (
             <>
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div data-keep-dark="" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-black/20 transition-opacity flex items-center justify-center">
                 <Camera className="w-5 h-5 text-white" />
               </div>
               <input
@@ -182,7 +182,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             </button>
           )}
           {uploading === 'avatar' && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             </div>
           )}
@@ -195,7 +195,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               <input
                 value={nameInput}
                 onChange={e => setNameInput(e.target.value)}
-                className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2 py-1 text-xl font-bold text-white text-center outline-none focus:border-white/20"
+                className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2 py-1 text-xl font-bold text-white text-center outline-none"
                 autoFocus
                 onKeyDown={e => {
                   if (e.key === 'Enter' && nameInput.trim()) {
@@ -219,7 +219,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
                 ) : community.name}
               </h1>
               {canEdit && (
-                <button onClick={() => setEditingName(true)} className="opacity-0 group-hover/name:opacity-100 text-zinc-500 hover:text-white transition-all">
+                <button onClick={() => setEditingName(true)} className="opacity-0 group-hover/name:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -245,7 +245,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             {holderGate && <HolderGateChip gate={holderGate} />}
             <CommunityKindChip community={community} />
             {community.ticker_symbol && !canEdit && (
-              <p className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
+              <p className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
                 <TrendingUp className="w-3 h-3" />${community.ticker_symbol}
               </p>
             )}
@@ -258,7 +258,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               value={descInput}
               onChange={e => setDescInput(e.target.value)}
               rows={2}
-              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-white/20 resize-none"
+              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
               placeholder={t('communities.communityDescription')}
               autoFocus
             />
@@ -272,10 +272,10 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             {community.description ? (
               <DescriptionWithLinks text={community.description} />
             ) : (
-              <p className="text-zinc-600 text-sm italic">{t('communities.addDescription')}</p>
+              <button type="button" onClick={() => setEditingDesc(true)} className="text-sm text-zinc-400 hover:text-white">{t('communities.addDescription')}</button>
             )}
             {canEdit && (
-              <button onClick={() => setEditingDesc(true)} className="opacity-0 group-hover/desc:opacity-100 text-zinc-500 hover:text-white transition-all flex-shrink-0 mt-0.5">
+              <button onClick={() => setEditingDesc(true)} className="opacity-0 group-hover/desc:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all flex-shrink-0 mt-0.5">
                 <Pencil className="w-3 h-3" />
               </button>
             )}
@@ -283,7 +283,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
         ) : null}
 
         <p className="mt-2.5 text-sm text-zinc-400">
-          <span className="font-bold text-white tabular-nums">{formatCount(community.member_count)}</span> {t('communities.members')}
+          {memberCountLabel(t, community.member_count)}
         </p>
 
       </div>

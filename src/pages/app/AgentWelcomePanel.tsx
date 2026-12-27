@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '@/lib/api/dehub/agent-welcome';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -40,11 +41,8 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
   const id = `welcome-${agent.address}`;
   const textChanged = text.trim() !== (agent.text || '').trim();
 
-  return <section className="mb-4 space-y-3 rounded-xl border border-white/10 p-3" aria-labelledby={id} data-agent-welcome>
-    <div>
-      <h3 id={id} className="font-medium">{t('agents.welcome.title')}</h3>
-      <p className="text-xs text-white/60">{t('agents.welcome.help')}</p>
-    </div>
+  return <section className="mb-4 space-y-3 border-t border-white/10 pt-3" aria-labelledby={id} data-agent-welcome>
+    <h3 id={id} className="font-medium">{t('agents.welcome.title')}</h3>
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{t('agents.welcome.follow')}</span>
       <Switch checked={follow} disabled={save.isPending} onCheckedChange={value => save.mutate({ follow: value })} />
@@ -64,10 +62,10 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     <div className="flex items-center justify-between gap-3 text-sm">
       <span>{t('agents.welcome.perDay')}</span>
       <div className="flex items-center gap-2" role="group" aria-label={t('agents.welcome.perDay')}>
-        <button type="button" className="h-8 w-8 rounded-full border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.fewer')}
+        <button type="button" className="h-8 w-8 rounded-lg border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.fewer')}
           disabled={save.isPending || perDay <= 1} onClick={() => save.mutate({ perDay: perDay - 1 })}>−</button>
         <span className="min-w-6 text-center tabular-nums" aria-live="polite">{perDay}</span>
-        <button type="button" className="h-8 w-8 rounded-full border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.more')}
+        <button type="button" className="h-8 w-8 rounded-lg border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.more')}
           disabled={save.isPending || perDay >= max} onClick={() => save.mutate({ perDay: perDay + 1 })}>+</button>
       </div>
     </div>
@@ -77,7 +75,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     <button type="button" className="text-sm underline" aria-expanded={showLog} onClick={() => setShowLog(!showLog)}>
       {t(showLog ? 'agents.welcome.hideLog' : 'agents.welcome.showLog')}</button>
     {showLog && <div className="space-y-1">
-      {log.isLoading && <p className="text-sm text-white/60">{t('common.loading', { defaultValue: 'Loading…' })}</p>}
+      {log.isLoading && <PageRowsLoading rows={3} bare noTail oneLine className="gap-3 py-1" />}
       {log.data?.length === 0 && <p className="text-sm text-white/60">{t('agents.welcome.empty')}</p>}
       <ul className="space-y-1">
         {log.data?.map(entry => <li key={`${entry.kind}-${entry.target.address}`} className="text-sm break-words">

@@ -1,5 +1,7 @@
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /**
  * StageDeepLinkPage - Handles /stage/:id and /stages/:n invite links
  *
@@ -35,10 +37,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNowStrict } from 'date-fns';
-import { CalendarPlus, Loader2, BellRing, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
+import { CalendarPlus, Loader2, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
@@ -55,6 +57,7 @@ import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { supabase } from '@/integrations/supabase/client';
+import { pageRow, takePageRow } from '@/lib/page-posts';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { useStageReminder } from '@/hooks/use-stage-reminders';
@@ -66,6 +69,8 @@ import { StageReminderFaces } from '@/components/app/stages/StageReminderFaces';
 import { StageScreenShare } from '@/components/app/spaces/StageScreenShare';
 import { StageRadioNowPlaying } from '@/components/app/spaces/StageRadioNowPlaying';
 import { StageChat } from '@/components/app/spaces/StageChat';
+import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { isMissing } from '@/lib/missing';
 import { StageTranscriptDrawer } from '@/components/app/spaces/StageTranscriptDrawer';
 import { StageRecordingLanguage } from '@/components/app/stages/StageRecordingLanguage';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
@@ -79,21 +84,28 @@ import {
   closeStagePopout,
   popOutStageRecording,
   seekStageRecording,
+  seekStageRecordingToTime,
   stopStageRecording,
   toggleStageRecording,
   useStagePlayback,
 } from '@/lib/stage-playback';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
+import { isNarratedRecording, showNarratedRecordingNotice } from '@/lib/stage-recording-toast';
 import { myStagesKeys } from '@/hooks/use-my-stages';
 import { cn } from '@/lib/utils';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { RouteBones } from '@/components/app/PageBonesLoader';
 import { RelatedPostsFeed } from '@/components/app/feeds/RelatedPostsFeed';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { StageAvatar } from '@/components/app/stages/StageAvatar';
 
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
+
+const NoShape = () => null;
+
 export default function StageDeepLinkPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -105,12 +117,23 @@ export default function StageDeepLinkPage() {
   } = useStage();
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const joinedRef = useRef(false);
+  // A link copied from a transcript line carries the moment it points at
+  // (?t=<seconds>). The first press of play starts there, once.
+  const [searchParams] = useSearchParams();
+  const linkedSecond = useRef<number | null>((() => {
+    const raw = Number(searchParams.get('t'));
+    return Number.isFinite(raw) && raw > 0 ? raw : null;
+  })());
   const [starting, setStarting] = useState(false);
 
-  const { data: stage, isLoading } = useQuery({
+  const { data: stage, isLoading, error: stageError, refetch: refetchStage } = useQuery({
     queryKey: ['stage-by-param', id],
     enabled: !!id,
+    // Asked for before the app was there (src/build/page-list.ts).
+    initialData: () => pageRow<AudioSpace>(),
     queryFn: async () => {
+      const early = await takePageRow<AudioSpace>();
+      if (early) return early;
       // The short link is all digits; anything else is the uuid form.
       const base = supabase.from('audio_spaces').select('*');
       const { data, error } = await (/^\d+$/.test(id!)
@@ -132,7 +155,8 @@ export default function StageDeepLinkPage() {
       query.state.data && query.state.data.status !== 'ended' ? 15_000 : false,
   });
 
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(stage?.id);
+  const { hasReminder, toggleReminder } = useStageReminder(stage?.id);
+  const [cheer, setCheer] = useState(0);
 
   // Who actually turned up. speaker_count/listener_count are a *live*
   // headcount, so by the time a stage ends they read whatever the room emptied
@@ -140,7 +164,7 @@ export default function StageDeepLinkPage() {
   // left_at rather than deleting), so counting them is the only honest answer
   // to "how many were there". Signed-out guests never get a row by design, so
   // this counts people who held a seat.
-  const { data: attended = 0 } = useQuery({
+  const { data: attended = 0, isLoading: counting } = useQuery({
     queryKey: ['stage-attendance', stage?.id],
     enabled: !!stage && stage.status === 'ended',
     staleTime: 5 * 60_000,
@@ -163,9 +187,8 @@ export default function StageDeepLinkPage() {
 
   // The host can delete a stage once it has ended, recorded or not. Files go
   // first so the row is never removed on top of recordings still stored.
-  const handleDeleteStage = useCallback(async () => {
+  const deleteStage = useCallback(async () => {
     if (!stage || !walletAddress || deleting) return;
-    if (!confirm(t(stage.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
     setDeleting(true);
     try {
       if (playback.spaceId === stage.id) stopStageRecording();
@@ -191,6 +214,16 @@ export default function StageDeepLinkPage() {
       setDeleting(false);
     }
   }, [stage, walletAddress, deleting, t, playback.spaceId, queryClient, navigate]);
+
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
+  const handleDeleteStage = useCallback(() => {
+    if (!stage || !walletAddress || deleting) return;
+    askFirst({
+      title: t(stage.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'),
+      confirmLabel: t('common.delete'),
+      run: () => { void deleteStage(); },
+    });
+  }, [stage, walletAddress, deleting, t, askFirst, deleteStage]);
 
   // Stop a listen-only session when the page unmounts — for a guest, this page
   // IS the player, and audio with no visible control is a haunting, not a
@@ -236,6 +269,12 @@ export default function StageDeepLinkPage() {
         navigate('/app', { replace: true });
       });
   }, [stage, isAuthenticated, isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const narratedStageId =
+    stage?.status === 'ended' && isNarratedRecording(stage.recording_url) ? stage.id : null;
+  useEffect(() => {
+    if (narratedStageId) showNarratedRecordingNotice(narratedStageId);
+  }, [narratedStageId]);
 
   const isScheduled = stage?.status === 'scheduled';
   const startsAt = stage?.scheduled_at ? new Date(stage.scheduled_at) : null;
@@ -289,12 +328,12 @@ export default function StageDeepLinkPage() {
 
   if (isScheduled && stage) {
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.11dfcc380023", { defaultValue: "{{value1}}: Upcoming Stage on Riftn", value1: stage.title })}
           description={
             stage.description ||
-            _copy("copy.ca52fb25484b", { defaultValue: "An upcoming live audio Stage on Riftn — the decentralized, open source social platform." })
+            _copy("copy.ca52fb25484b", { defaultValue: "An upcoming live audio Stage on Riftn, the decentralized, open source social platform." })
           }
           noindex
         />
@@ -306,7 +345,7 @@ export default function StageDeepLinkPage() {
               <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
                 <CalendarDays className="w-3 h-3 text-zinc-300" />
                 <span className="text-zinc-300 text-[11px] font-medium">
-                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "STARTING SOON" }) : _copy("copy.2f7e24392d9c", { defaultValue: "UPCOMING STAGE" })}
+                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}
                 </span>
               </div>
               <AllStagesLink />
@@ -342,6 +381,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
@@ -372,18 +412,17 @@ export default function StageDeepLinkPage() {
                   {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}{_copy("copy.9ff3a615582e", { defaultValue: "Start now" })}</button>
               ) : isAuthenticated ? (
                 <Button
-                  onClick={toggleReminder}
-                  disabled={isToggling}
+                  onClick={() => { if (!hasReminder) setCheer(taps => taps + 1); toggleReminder(); }}
                   aria-pressed={hasReminder}
                   variant={hasReminder ? 'secondary' : 'default'}
                   className="flex-1 h-auto py-2.5"
                 >
-                  {hasReminder ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
+                  {hasReminder ? <ConfirmTick cheer={cheer} /> : <Bell className="w-4 h-4" />}
                   {hasReminder ? t('stages.reminderSet') : t('stages.remindMeShort')}
                 </Button>
               ) : (
                 <button
-                  onClick={() => navigate('/app')}
+                  onClick={() => openLoginModal()}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium transition-colors"
                 >
                   {t('stages.logInToGetNotified')}
@@ -424,7 +463,7 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );
@@ -450,12 +489,12 @@ export default function StageDeepLinkPage() {
         : null;
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.52b73dabadb9", { defaultValue: "{{value1}}: Stage on Riftn", value1: stage.title })}
           description={
             stage.description ||
-            _copy("copy.470e681ef727", { defaultValue: "A past live audio Stage on Riftn — listen back to the recording." })
+            _copy("copy.470e681ef727", { defaultValue: "A past live audio Stage on Riftn. Listen back to the recording." })
           }
           noindex
         />
@@ -489,7 +528,7 @@ export default function StageDeepLinkPage() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm text-zinc-400">
               <span className="flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-zinc-500" />
-                <span className="text-white font-medium">{formatCount(attended)}</span>{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
+                {counting ? <span aria-hidden className="h-3 w-5 rounded theme-skeleton" /> : <span className="text-white font-medium">{formatCount(attended)}</span>}{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
               <span className="flex items-center gap-1.5">
                 <Headphones className="w-4 h-4 text-zinc-500" />
                 <span className="text-white font-medium">{formatCount(stage.total_listens ?? 0)}</span>{_copy("copy.4ffa377bb7e7", { defaultValue: " listened" })}</span>
@@ -514,6 +553,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
@@ -530,7 +570,12 @@ export default function StageDeepLinkPage() {
                     corner player, which no longer appears on its own. */}
                 <div className="flex items-center gap-3 mt-5">
                   <button
-                    onClick={() => toggleStageRecording(stage)}
+                    onClick={() => {
+                      const from = linkedSecond.current;
+                      linkedSecond.current = null;
+                      if (from !== null && !isPlaying) seekStageRecordingToTime(stage, from);
+                      else toggleStageRecording(stage);
+                    }}
                     aria-label={isPlaying ? t('stages.pauseRecording') : t('stages.playRecording')}
                     className="shrink-0 w-11 h-11 rounded-xl bg-white text-black hover:bg-white/90 flex items-center justify-center transition-colors"
                   >
@@ -558,7 +603,7 @@ export default function StageDeepLinkPage() {
                       onSeek={(pos) => seekStageRecording(stage, pos)}
                     />
                     {isLoaded && playback.timeLeft && (
-                      <span className="text-[10px] text-zinc-500 font-mono shrink-0 w-10 text-right">
+                      <span className="text-[10px] text-zinc-500 tabular-nums shrink-0 w-10 text-right">
                         {playback.timeLeft}
                       </span>
                     )}
@@ -580,8 +625,10 @@ export default function StageDeepLinkPage() {
                   </button>
                 </div>
 
-                <div className="flex gap-2 mt-4">
-                  <StageRecordingLanguage space={stage} />
+                {/* On a phone the language picker takes its own line: beside
+                    Transcript and Share it had room for "Origi…" and no more. */}
+                <div className="flex flex-wrap gap-2 mt-4">
+                  <StageRecordingLanguage space={stage} className="max-sm:basis-full" />
                   <button
                     onClick={() => setTranscriptOpen(true)}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
@@ -626,6 +673,7 @@ export default function StageDeepLinkPage() {
                 {t('stages.deleteStage')}
               </button>
             )}
+            {confirmDialog}
           </div>
         </div>
 
@@ -645,7 +693,7 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );
@@ -658,12 +706,12 @@ export default function StageDeepLinkPage() {
     const inRoom = Math.max(1, (stage.speaker_count || 1) + (stage.listener_count || 0));
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4">
+      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.82d0da87f78c", { defaultValue: "{{value1}}: Live on Riftn", value1: stage.title })}
           description={
             stage.description ||
-            _copy("copy.b7276aae76db", { defaultValue: "A live audio Stage on Riftn — listen in now, no account needed." })
+            _copy("copy.b7276aae76db", { defaultValue: "A live audio Stage on Riftn. Listen in now, no account needed." })
           }
           noindex
         />
@@ -732,6 +780,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
@@ -784,7 +833,7 @@ export default function StageDeepLinkPage() {
             )}
 
             <button
-              onClick={() => navigate('/app')}
+              onClick={() => openLoginModal()}
               className="w-full mt-3 px-4 py-2 rounded-xl text-zinc-400 hover:text-white text-xs transition-colors"
             >{_copy("copy.206245cb4b8e", { defaultValue: "Log in to take the mic" })}</button>
           </div>
@@ -805,13 +854,31 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );
   }
 
-  // ── Live / loading ───────────────────────────────────────────────────────
+  if (isLoading) {
+    return <div data-glass-page className="min-h-screen bg-black"><RouteBones pathname={`/stages/${id}`} fallback={NoShape} /></div>;
+  }
+
+  // ── Live ─────────────────────────────────────────────────────────────────
+
+  if (!stage && (stageError || !id)) {
+    return (
+      <div data-glass-page className="min-h-screen bg-black">
+        <SEOHead title={t('stages.joinSeoTitle')} noindex noCanonical />
+        <PageIsland back backFallback="/stages" icon="stages" title={t('stages.title')} />
+        <PageBody measure>
+          {isMissing(stageError) || !id
+            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton variant="quiet" onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
+            : <LoadFailed onRetry={refetchStage} size="section" />}
+        </PageBody>
+      </div>
+    );
+  }
 
   return (
     <div data-glass-page className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 text-white">

@@ -60,53 +60,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import { payRiftn, toastTokensShort } from '@/lib/riftn-pay';
 import { useAuth } from '@/contexts/AuthContext';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import dehubCoin from '@/assets/dehub-coin.png';
 
-/**
- * A migration transfer that has been signed but not yet settled.
- *
- * The DHB leaves the wallet, and only then does settleMigration get told about
- * it. Anything that fails in that gap must not send a second transfer for the
- * same charge, so the receipt is kept until settle has acknowledged it. The
- * post-quota path stashes its settlement for the same reason.
- */
-interface SentMigrationPayment {
-  txHash: string;
-  chainId: number;
-}
-
-const MIGRATION_PAID_KEY = 'dehub.migrate.sentPayment';
-
-function sentMigrationPayments(): Record<string, SentMigrationPayment> {
-  try {
-    return JSON.parse(localStorage.getItem(MIGRATION_PAID_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function readSentMigrationPayment(chargeId: string): SentMigrationPayment | null {
-  return sentMigrationPayments()[chargeId] ?? null;
-}
-
-function rememberSentMigrationPayment(chargeId: string, payment: SentMigrationPayment): void {
-  try {
-    localStorage.setItem(
-      MIGRATION_PAID_KEY,
-      JSON.stringify({ ...sentMigrationPayments(), [chargeId]: { txHash: payment.txHash, chainId: payment.chainId } }),
-    );
-  } catch { /* private mode — the retry inside this page load still reuses it */ }
-}
-
-function forgetSentMigrationPayment(chargeId: string): void {
-  try {
-    const all = sentMigrationPayments();
-    delete all[chargeId];
-    localStorage.setItem(MIGRATION_PAID_KEY, JSON.stringify(all));
-  } catch { /* nothing to clean up */ }
-}
 import {
   listChannelVideos,
   quoteMigration,
@@ -142,19 +101,6 @@ const CHECKBOX_CLASS =
  * nothing server-side does now. Per-browser and disposable: losing it costs
  * video IDs instead of titles on a resumed view, nothing more. */
 const CHANNEL_URL_KEY = 'dehub:migrate:profile-url';
-
-/** The example grid shown before a batch exists. Deliberately covers all
- * three states and a real-sounding failure reason — the point is to show
- * that failures are surfaced per video and can be retried, not to fill
- * space. Titles are generic so it never looks like someone else's channel. */
-const SAMPLE_RESULTS: { key: string; status: 'imported' | 'failed' | 'pending'; reasonKey?: string }[] = [
-  { key: 'migrate.sampleTrailer', status: 'imported' },
-  { key: 'migrate.sampleBehindScenes', status: 'imported' },
-  { key: 'migrate.sampleQa', status: 'imported' },
-  { key: 'migrate.sampleStudioTour', status: 'pending' },
-  { key: 'migrate.sampleLiveReplay', status: 'failed', reasonKey: 'migrate.sampleLiveReplayReason' },
-  { key: 'migrate.sampleOldVlog', status: 'imported' },
-];
 
 /** Per-video state, worn the way a feed card wears its duration: a black pill
  * on the thumbnail rather than a line of body text. `data-keep-dark` holds it
@@ -287,6 +233,10 @@ export default function YoutubeMigratePage() {
   }, []);
 
   const handleListChannel = useCallback(async () => {
+    if (!isAuthenticated && !(channelUrl.trim() && ownershipConfirmed)) {
+      askSignIn();
+      return;
+    }
     if (!channelUrl.trim()) {
       toast.error(t('migrate.errNoUrl'));
       return;
@@ -320,7 +270,7 @@ export default function YoutubeMigratePage() {
         setStage('idle');
       }
     });
-  }, [channelUrl, ownershipConfirmed, fetchVideos, requireAuth]);
+  }, [channelUrl, ownershipConfirmed, fetchVideos, requireAuth, isAuthenticated]);
 
   const pollCharge = useCallback((chargeId: string) => {
     pollRef.current = setInterval(async () => {
@@ -500,40 +450,29 @@ export default function YoutubeMigratePage() {
         // Fully covered by credit — nothing to sign, just settle.
         await settleMigration(q.chargeId, '0x0', 0);
       } else {
-        if (!q.recipient) throw new Error(t('migrate.errNoPayments'));
-        const { payDhb } = await import('@/lib/dhb-payment');
+        if (!user?.address) throw new Error(t('migrate.errPayment'));
         toast.loading(t('migrate.paying', { amount: q.amountDhb.toLocaleString() }), {
           id: 'migration-pay',
           duration: Infinity,
         });
-        // A transfer already sent for this charge is reused rather than
-        // repeated. The DHB leaves the wallet before settleMigration is called,
-        // so a failure in that gap — a blip, a 5xx — used to drop back to a
-        // live Pay button and send a second transfer for the same charge.
-        const alreadySent = readSentMigrationPayment(q.chargeId);
-        const payment = alreadySent ?? await payDhb(q.amountDhb, q.recipient, {
-          context: t('migrate.payContext'),
-          expectedSigner: user?.address,
-          shortfallMessage: (amount, has) =>
-            t('migrate.shortfall', { amount: amount.toLocaleString(), has: has.toLocaleString() }),
-        });
-        if (!alreadySent) rememberSentMigrationPayment(q.chargeId, payment);
-        toast.dismiss('migration-pay');
+        // Remembered until the charge is settled, so a retry never pays twice.
+        const payment = await payRiftn({ wallet: user.address, purpose: 'migration', item: q.chargeId, amount: q.amountDhb });
         await settleMigration(q.chargeId, payment.txHash, payment.chainId);
-        forgetSentMigrationPayment(q.chargeId);
+        payment.done();
+        toast.dismiss('migration-pay');
       }
       setCharge(null);
       setStage('processing');
       pollCharge(q.chargeId);
     } catch (err) {
       toast.dismiss('migration-pay');
-      toast.error(err instanceof Error ? err.message : t('migrate.errPayment'));
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : t('migrate.errPayment'));
       // Back to the quote, not to the stage before it.
       //
       // payFallback is 'listing', and the picker only renders when there is no
       // quote while the quote card only renders while quoting or paying — so
       // dropping to 'listing' with the quote still set hid both, leaving the
-      // page with nothing on it but the sample grid and no way back short of a
+      // page with nothing on it and no way back short of a
       // reload. 'quoting' is the state that shows the quote with a live Pay
       // button, which is what someone whose signature failed wants next.
       setStage(quote ? 'quoting' : payFallback);
@@ -557,41 +496,17 @@ export default function YoutubeMigratePage() {
         image="https://riftn.com/og/migrate-youtube.jpg"
       />
 
-      {/* Sticky nav pill — the page's own header bento, pinned below the
-          mobile top bar and flush under the desktop chrome. The wrapper stays
-          transparent on purpose (see the swallow clip): the bento is the only
-          surface. */}
-      {immersive ? <PageIsland title={<><DownloadIcon className="inline size-5" /> {t('migrate.title')}</>}
-        subtitle={t('migrate.subtitle')} actions={<Link to="/converter">{t('migrate.justOne')}</Link>} />
-        : <div data-feed-nav-outer className="sticky top-11 lg:top-0 z-50 bg-black px-2 pt-1 pb-0 sm:px-3 lg:pt-2">
-        <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-          {/* Stacks under 640px. Side by side, the button ate half a phone's
-              width and left the title to truncate to "Migrate all f…" with the
-              subtitle in a four-line ribbon beside the icon. */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-white/5 flex items-center justify-center">
-                <ArrowDownToLine className="w-5 h-5 text-white" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-white leading-tight">{t('migrate.title')}</h1>
-                <p className="text-sm text-zinc-500">
-                  {t('migrate.subtitle')}
-                </p>
-              </div>
-            </div>
-            <Button variant="glass" size="sm" asChild className="shrink-0 self-start sm:self-auto">
-              <Link to="/converter">{t('migrate.justOne')}</Link>
-            </Button>
-          </div>
-        </div>
-      </div>}
+      <PageIsland
+        backFallback="/app"
+        title={t('migrate.title')}
+        subtitle={t('migrate.subtitle')}
+        actions={<Link to="/converter" className="shrink-0 px-2 text-[13px] font-semibold">{t('migrate.justOne')}</Link>}
+      />
 
       <div data-feed-swallow-bounds>
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">
 <FeedSwallowMotion className="flex flex-col gap-2 sm:gap-3">
 
-        <FeedbackLink source="migration" />
         {stage === 'loading' && (
           <div role="status" aria-label={t('common.loading')} className="grid gap-3">
             <div className="theme-skeleton h-[268px] rounded-2xl" />
@@ -601,18 +516,11 @@ export default function YoutubeMigratePage() {
 
         {(stage === 'idle' || stage === 'fetching') && (
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-0.5">
-              <h2 className="text-sm font-semibold text-white">{t('migrate.yourChannel')}</h2>
-              <p className="text-sm text-zinc-400">
-                {t('migrate.yourChannelHint')}
-              </p>
-            </div>
-
             {/* Same input treatment as the single-video importer on
                 /converter, because it is the same action at a different
                 scale — a creator moving between the two pages should not
                 meet two different-looking forms. */}
-            <div className="flex items-center rounded-xl bg-zinc-800 pl-3 pr-1.5">
+            <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.06] pl-3 pr-1.5">
               <Link2 className="w-4 h-4 shrink-0 text-zinc-500" />
               <Input
                 placeholder={t('migrate.placeholder')}
@@ -671,7 +579,7 @@ export default function YoutubeMigratePage() {
             <Button
               variant="glass"
               onClick={handleListChannel}
-              disabled={stage === 'fetching' || !channelUrl.trim() || !ownershipConfirmed}
+              disabled={stage === 'fetching' || (isAuthenticated && (!channelUrl.trim() || !ownershipConfirmed))}
               className="self-start h-auto min-h-10 max-w-full whitespace-normal"
             >
               {stage === 'fetching' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -768,7 +676,7 @@ export default function YoutubeMigratePage() {
                         onClick={e => e.stopPropagation()}
                         aria-label={t('migrate.watchOnSource')}
                         data-keep-dark
-                        className="absolute bottom-2 left-2 rounded bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="absolute bottom-2 left-2 rounded bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
@@ -826,7 +734,7 @@ export default function YoutubeMigratePage() {
                                 openEditor(v.youtubeVideoId);
                               }}
                               aria-label={t('migrate.editThis')}
-                              className="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-white group-hover:opacity-100 focus-visible:opacity-100"
+                              className="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-white group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -878,7 +786,7 @@ export default function YoutubeMigratePage() {
             <p className="text-sm text-zinc-400">
               {t(quote.videoCount === 1 ? 'migrate.videoCountOne' : 'migrate.videoCountMany', { n: quote.videoCount })}
               {quote.creditAppliedDhb > 0 && (
-                <> — <DhbAmount value={quote.creditAppliedDhb} /> {t('migrate.creditApplied')}</>
+                <> · <DhbAmount value={quote.creditAppliedDhb} /> {t('migrate.creditApplied')}</>
               )}
             </p>
             <p className="text-lg font-semibold text-white">
@@ -899,12 +807,8 @@ export default function YoutubeMigratePage() {
           </section>
         )}
 
-        {/* Rendered at every stage, including before a channel is connected.
-            It is the part of this page a creator comes back to, and showing
-            its shape up front is what explains the feature — the sample grid
-            below says "each video gets a tile and you can retry the failures"
-            far faster than a paragraph would. */}
-        {stage !== 'loading' && (
+        {/* Appears once there is a batch to report on. */}
+        {stage !== 'loading' && (charge || stage === 'processing') && (
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
@@ -912,11 +816,9 @@ export default function YoutubeMigratePage() {
                 <p className="text-sm text-zinc-400">
                   {stage === 'processing'
                     ? t('migrate.progressRunning')
-                    : charge
-                      ? failed
-                        ? t('migrate.progressDoneWithFailures', { imported, failed })
-                        : t('migrate.progressDone', { imported })
-                      : t('migrate.progressIdle')}
+                    : failed
+                      ? t('migrate.progressDoneWithFailures', { imported, failed })
+                      : t('migrate.progressDone', { imported })}
                 </p>
               </div>
               {stage === 'done' && failed > 0 && (
@@ -926,7 +828,7 @@ export default function YoutubeMigratePage() {
               )}
             </div>
 
-            {charge ? (
+            {charge && (
               <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {charge.results.map(r => {
                   const key = r.youtubeVideoId;
@@ -981,36 +883,6 @@ export default function YoutubeMigratePage() {
                     </Tile>
                   );
                 })}
-              </div>
-            ) : (
-              /* A worked example rather than blank boxes: showing all three
-                 states, failure reason included, is what makes "and you can
-                 retry the ones that failed" land before anyone has paid.
-                 Same tile as a real result so the shape is the message, but
-                 dimmed with an empty media well instead of a fake thumbnail —
-                 a stock picture here would read as somebody's actual video.
-                 aria-hidden because the sentence above already says what this
-                 is; six fake tiles would just be noise to read out. */
-              /* Two-up on phones where the real grids go single-column: six
-                 post-sized placeholders is four screens of dimmed example
-                 before the explainers. Half-size still shows the shape. */
-              <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-3 opacity-50" aria-hidden="true">
-                {SAMPLE_RESULTS.map(sample => (
-                  <div
-                    key={sample.key}
-                    data-page-bento
-                    className="flex flex-col bg-zinc-900 rounded-2xl overflow-hidden"
-                  >
-                    <div className="relative aspect-video bg-zinc-800 flex items-center justify-center">
-                      <ImageIcon className="h-7 w-7 text-zinc-700" />
-                      <StatusBadge status={sample.status} />
-                    </div>
-                    <div className="flex flex-col gap-1 p-3">
-                      <span className="line-clamp-2 text-sm font-medium text-white leading-snug">{t(sample.key)}</span>
-                      {sample.reasonKey && <span className="text-xs text-zinc-400 line-clamp-2">{t(sample.reasonKey)}</span>}
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </section>
@@ -1105,6 +977,7 @@ export default function YoutubeMigratePage() {
             </p>
           </div>
         </section>
+        <FeedbackLink source="migration" />
       </FeedSwallowMotion>
 </div>
 </div>

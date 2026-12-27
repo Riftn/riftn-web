@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { away } from './away';
 
 export function useDeskSpeech(desk: number, language: string) {
   const current = useRef<SpeechSynthesisUtterance | null>(null);
@@ -12,7 +13,7 @@ export function useDeskSpeech(desk: number, language: string) {
   }, []);
   useEffect(() => {
     window.speechSynthesis?.getVoices();
-    const hide = () => { if (document.hidden) stop(); };
+    const hide = () => { if (away()) stop(); };
     document.addEventListener('visibilitychange', hide);
     return () => {
       document.removeEventListener('visibilitychange', hide);

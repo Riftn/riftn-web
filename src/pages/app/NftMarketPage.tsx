@@ -1,5 +1,6 @@
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { formatCount } from '@/lib/format-count';
 import { TokenAmount } from '@/components/app/DhbAmount';
-import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT Market
  * ==========
@@ -22,11 +23,12 @@ import { CHAIN_ORDER } from '@/lib/market/chain-dot';
 import { chainPicked, newestFirst, onChains } from '@/lib/market/on-chains';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { AuthContext } from '@/contexts/AuthContext';
 import { NftArt, NftCard, formatPrice } from '@/components/app/nft-market/NftCard';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { toast } from 'sonner';
-import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoard';
+import { SweepReview } from '@/components/app/nft-market/MarketBoard';
 import { Discovery } from '@/components/app/nft-market/Discovery';
 import { OrderSeller } from '@/components/app/nft-market/OrderSeller';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
@@ -35,6 +37,8 @@ import { EarnTab } from '@/components/app/earn/EarnNft';
 import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import { currentPrice } from '@/lib/market/seaport';
+import { pollLoaded } from '@/lib/poll-loaded';
+import { deviceWidth } from '@/lib/media-url';
 
 type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
@@ -177,7 +181,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     getNextPageParam: (last, pages) => (last.hasMore ? pages.length * 24 : undefined),
     enabled: tab === 'browse',
     staleTime: 20_000,
-    refetchInterval: 45_000,
+    refetchInterval: pollLoaded(45_000),
   });
 
   const collections = useQuery({
@@ -369,7 +373,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     const dehub: MarketCollection = {
       chainId: 0,
       contract: DEHUB_ALL,
-      name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }),
+      name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }),
       image: dehubTotals.image,
       isDehub: true,
       listed: dehubTotals.listed,
@@ -403,7 +407,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     standard: 'erc1155',
     name: n.name,
     image: n.image,
-    collectionName: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }),
+    collectionName: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }),
   });
   const titleOf = (name: string | null | undefined, tokenId: string) => name?.trim() || `#${tokenId}`;
 
@@ -449,7 +453,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     </div>
   );
   const browseTop = floor ? (
-    <p data-nft-floor className="text-xs text-white/40">
+    <p data-nft-floor data-on-scene className="text-xs text-white/40">
       {t('fractions.listingsFloor', { count: shownListings.length })}{' '}
       <span className="text-white/70"><TokenAmount amount={formatPrice(floor.amount, floor.decimals)} currency={floor.symbol} /></span>
     </p>
@@ -526,8 +530,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     <PageEmpty
       icon="nfts"
       title={t('nftMarket.signInTitle', { defaultValue: 'Sign in to trade' })}
-      body={t('nftMarket.signInBody', { defaultValue: 'Connect your wallet to sell what you hold and track your listings and offers.' })}
-      action={<KitButton onClick={() => auth?.openLoginModal?.()}>{t('nftMarket.signInToTradeCta', { defaultValue: 'Sign in to trade' })}</KitButton>}
+      action={<KitButton onClick={() => auth?.openLoginModal?.()}>{t('accounts.signIn')}</KitButton>}
     />
   );
 
@@ -644,11 +647,16 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                     </section>
                   ) : null}
 
+                  {browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
+                    <PageSection flush>
+                      <LoadFailed onRetry={() => Promise.all([browse.refetch(), showcase.refetch()])} size="section" icon="nfts" />
+                    </PageSection>
+                  ) : null}
+
                   {showExtras && !browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
                     <PageEmpty
                       icon="nfts"
                       title={t('nftMarket.emptyTitle', { defaultValue: 'Nothing listed yet' })}
-                      body={t('nftMarket.emptyBody', { defaultValue: 'Be the first. List an NFT from your wallet and anyone on Riftn can buy it.' })}
                       action={<KitButton onClick={() => setTab('sell')}>{t('nftMarket.sellOne', { defaultValue: 'Sell an NFT' })}</KitButton>}
                     />
                   ) : null}
@@ -665,9 +673,9 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
             !me ? signedOut : (
               <>
                 {wallet.isLoading ? (
-                  <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+                  <PageTilesLoading onPage tiles={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" tile="aspect-[4/5] rounded-xl" />
                 ) : wallet.isError ? (
-                  <PageEmpty icon="nfts" title={t('nftMarket.walletError', { defaultValue: 'Could not read your wallet' })} body={t('nftMarket.tryAgain', { defaultValue: 'Try again in a moment.' })} />
+                  <PageSection flush><LoadFailed onRetry={wallet.refetch} size="section" icon="nfts" /></PageSection>
                 ) : wallet.data?.items.length ? (
                   <>
                   <div className="flex flex-wrap items-center gap-2 pb-2.5">
@@ -698,7 +706,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                           collection={n.collectionName}
                           image={n.image}
                           chainId={sellChain}
-                          badge={picking ? (isPicked ? '✓' : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
+                          badge={picking ? (isPicked ? '✓' : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${formatCount(Number(n.balance))}` : null}
                           price={picking ? null : offerOn.get(`${n.contract.toLowerCase()}:${n.tokenId}`) ?? null}
                           priceLabel={t('nftMarket.bestOffer', { defaultValue: 'Best offer' })}
                           onClick={() => (picking ? togglePick(target) : setOpen(target))}
@@ -720,7 +728,9 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
 
           {tab === 'mine' ? (
             !me ? signedOut : mine.isLoading ? (
-              <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+              <PageSection flush><PageRowsLoading rows={4} bare className="gap-6 px-4 py-4" /></PageSection>
+            ) : mine.isLoadingError ? (
+              <PageSection flush><LoadFailed onRetry={mine.refetch} size="section" icon="stores" /></PageSection>
             ) : mine.data?.length ? (
               <PageSection flush>
                 {mine.data.map((o) => (
@@ -747,13 +757,15 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
 
           {tab === 'activity' ? (
             activity.isLoading ? (
-              <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+              <PageSection flush><PageRowsLoading picture="h-11 w-11" className="gap-5 px-3 py-3" /></PageSection>
+            ) : activity.isLoadingError ? (
+              <PageSection flush><LoadFailed onRetry={activity.refetch} size="section" icon="stats" /></PageSection>
             ) : activityRows.length ? (
               <PageSection flush>
                 {activityRows.map(({ type, at, o }) => (
                   <div key={`${type}:${o.orderHash}`} data-nft-activity className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 last:border-b-0">
                     <button type="button" onClick={() => setOpen(targetOf(o))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
+                      <NftArt width={deviceWidth(44)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-semibold text-white">{o.isCollection ? (o.collectionName || t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })) : titleOf(o.nftName, o.tokenId)}</p>
                         {type === 'sale' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : null}
@@ -799,7 +811,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
           <div data-page-bento className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
             <div className="flex -space-x-2">
               {cart.slice(0, 3).map((o) => (
-                <NftArt key={o.orderHash} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
+                <NftArt key={o.orderHash} width={deviceWidth(32)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
               ))}
             </div>
             <div className="min-w-0 flex-1">

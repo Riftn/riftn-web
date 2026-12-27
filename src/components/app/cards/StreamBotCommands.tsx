@@ -42,7 +42,7 @@ export function StreamBotCommands({
           title={c.name || c.command}
           onClick={() => onSend(c.command)}
           className={cn(
-            'shrink-0 rounded-full border px-3 py-1 text-xs font-medium text-white transition-colors disabled:opacity-40',
+            'shrink-0 rounded-lg border px-3 py-1 text-xs font-medium text-white transition-colors disabled:opacity-40',
             overlay ? 'border-white/15 bg-black/40 backdrop-blur-md hover:bg-black/55' : 'border-white/10 bg-white/5 hover:bg-white/10',
           )}
         >

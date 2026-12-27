@@ -39,10 +39,11 @@
  * any player or card.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, ImageIcon, Loader2 } from "lucide-react";
+import { ShoppingBag, ImageIcon } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import X from "@/components/ui/cut-icons/close";
@@ -57,6 +58,7 @@ import {
 import { StreamCheckoutDrawer } from './StreamCheckoutDrawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import type { ShopLink } from '@/lib/api/dehub';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface ShopBoardProps {
   /** The post's tokenId — what `stream_products` is keyed on. */
@@ -118,7 +120,7 @@ function ListingRow({
     <button
       type="button"
       onClick={onBuy}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-left"
+      className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
     >
       <div className="w-10 h-10 rounded-lg bg-white/5 overflow-hidden shrink-0 flex items-center justify-center">
         {image ? (
@@ -135,7 +137,7 @@ function ListingRow({
             {dhb !== null ? dhb.toLocaleString() : `$${priceUsd.toLocaleString()}`}
           </span>
           {stock !== null && stock !== undefined && stock <= LOW_STOCK_THRESHOLD && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-400">
+            <span className="text-xs font-semibold text-amber-400">
               {stock === 1 ? t('live.lastOne') : t('live.stockLeft', { count: stock })}
             </span>
           )}
@@ -162,7 +164,7 @@ export function ShopBoard({
   const claimedListings = Math.max(0, listingCount ?? 0);
 
   // Only once the board is open — see the note at the top of the file.
-  const { sellable, isLoading } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
+  const { sellable, isLoading, failed, refetch } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
 
   // A board left open while the viewer scrolls to the next post would reopen on
   // somebody else's shop, since the card is recycled.
@@ -182,7 +184,7 @@ export function ShopBoard({
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
         className={cn(
-          'flex items-center gap-1.5 px-3 h-9 rounded-full',
+          'flex items-center gap-1.5 px-3 h-9 rounded-lg',
           'bg-black/50 backdrop-blur-2xl border border-white/15 text-white text-sm font-medium',
           'hover:bg-black/70 transition-colors',
           overlay ? 'absolute z-20 left-3 bottom-3' : 'mt-2',
@@ -225,9 +227,7 @@ export function ShopBoard({
 
             <div className="px-3 pb-4 space-y-1.5">
               {claimedListings > 0 && isLoading && (
-                <div className="flex justify-center py-4">
-                  <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-                </div>
+                <PageRowsLoading rows={Math.min(claimedListings, 3)} className="px-2 py-2" />
               )}
 
               {sellable.map(product => (
@@ -246,7 +246,7 @@ export function ShopBoard({
                       href={link.url}
                       target="_blank"
                       rel="sponsored nofollow noopener noreferrer"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+                      className="flex items-center gap-3 hover:bg-white/10 transition-colors rounded-[10px] px-2 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-white truncate">{link.label}</p>
@@ -261,7 +261,8 @@ export function ShopBoard({
               {/* The count said there was something and nothing resolved — a
                   listing sold out, was de-listed, or came off the rail since
                   this post was published. Saying so beats an empty panel. */}
-              {!isLoading && sellable.length === 0 && linkRows.length === 0 && (
+              {failed && linkRows.length === 0 && <LoadFailed onRetry={refetch} />}
+              {!isLoading && !failed && sellable.length === 0 && linkRows.length === 0 && (
                 <p className="py-4 text-center text-xs text-white/40">
                   {t('live.nothingOnSale')}
                 </p>

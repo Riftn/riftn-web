@@ -1,7 +1,10 @@
+import { openOutside } from '@/lib/outside-links';
 import './notification-tabs.css';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
-import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
+import { NotificationMuteMenu, type OpenOptionsAt } from '@/components/app/notifications/NotificationMuteMenu';
+import { ForLaterButtons, ForLaterSection, ReminderNote } from '@/components/app/notifications/NotificationKeepControls';
+import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from '@/hooks/use-notification-keeps';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
@@ -10,24 +13,30 @@ import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
-import { IslandAction, PageBody, PageIsland, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageRowsLoading, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { NotificationSearchLine, notificationMatches, type MeltFrom } from '@/components/app/notifications/NotificationSearchLine';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
 import { useTranslation } from 'react-i18next';
 import { AppealDrawer } from '@/components/app/notifications/AppealDrawer';
 import { NotificationCommentCard } from '@/components/app/notifications/NotificationCommentCard';
+import { CreatorTipCard } from '@/components/app/notifications/CreatorTipCard';
+import { useCreatorTipPrefs } from '@/lib/creator-tip-prefs';
 import { NotificationCatchUp } from '@/components/app/notifications/NotificationCatchUp';
 import { notificationHasComment } from '@/lib/notification-comment';
 import { NotificationRequestCard } from '@/components/app/notifications/NotificationRequestCard';
-import { notificationHasRequestCard } from '@/lib/notification-request';
+import { notificationHasRequestCard, requestCardQueries } from '@/lib/notification-request';
+import { useBoostHold } from '@/hooks/use-boost-hold';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Handshake, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -44,6 +53,7 @@ import Blocks from "@/components/ui/cut-icons/apps";
 import Settings from "@/components/ui/cut-icons/settings";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 import Gem from "@/components/ui/cut-icons/diamond";
+import Coins from "@/components/ui/cut-icons/coins";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import XIcon from "@/components/ui/cut-icons/close";
@@ -80,7 +90,7 @@ import { callRpc } from '@/hooks/use-community-admin';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { supabase } from '@/integrations/supabase/client';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Link, useNavigate } from 'react-router-dom';
 import dehubMarkWhite from '@/assets/dehub-mark-white.png';
 import { useQueries, useQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
@@ -89,7 +99,7 @@ import { socialAccount } from '@/hooks/use-social-avatar';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, deviceWidth, extractAvatarPath } from '@/lib/media-url';
 import { stageLiveSentence, stageReminderSentence, stageNotificationPath } from '@/lib/stage-notifications';
 import { ClearNotificationsControl } from '@/components/app/notifications/ClearNotificationsControl';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
 import { warmNotificationTarget } from '@/lib/notification-prefetch';
 import { SEOHead } from '@/components/SEOHead';
 import { DEHUB_CDN_BASE, getNFTInfo, getFollowRequests, approveFollowRequest, rejectFollowRequest, getInAppPref, type NotificationKey } from '@/lib/api/dehub';
@@ -102,7 +112,7 @@ import { Switch } from '@/components/ui/switch';
 import { BrowserNotificationsSetting } from '@/components/app/settings/BrowserNotificationsSetting';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
 import { SmsNotificationsSetting } from '@/components/app/settings/SmsNotificationsSetting';
-import { FollowersListDrawer } from '@/components/app/profile';
+import { FollowersListDrawer } from '@/components/app/profile/FollowersListDrawerLazy';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
@@ -112,7 +122,8 @@ import { reactionMeta, type PostReaction } from '@/lib/reactions';
 import { getNotificationFilterLabel, type NotificationTypeFilter } from '@/lib/notification-filter-labels';
 import { orderNotificationTabKeys } from '@/lib/notification-tab-order';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const InviteCodeClaimCard = lazy(() => import('@/components/app/affiliate/InviteCodeClaimCard').then(m => ({ default: m.InviteCodeClaimCard })));
 
@@ -293,6 +304,56 @@ function useNotificationActors(rows: DeHubNotification[], active: boolean) {
   }, [people, viewer, user?.avatarImageUrl]);
 }
 
+/** The people one row can look up: whoever sent it, by address and by handle. */
+function actorsOfRow(bundle: BundledNotification, actors: Map<string, EnrichedAvatar>) {
+  const own = new Map<string, EnrichedAvatar>();
+  const keep = (key: string | null | undefined) => {
+    const info = key ? actors.get(key) : undefined;
+    if (!key || !info || own.has(key)) return;
+    own.set(key, info);
+    keep(info.address?.toLowerCase());
+    keep(toUsernameCacheKey(info.username));
+  };
+  for (const row of bundle.allNotifications) {
+    keep(row.actorAddress?.toLowerCase());
+    keep(row.actor?.address?.toLowerCase());
+    for (const name of [row.actorUsername, ...(row.latestActorNames ?? [])]) {
+      keep(toUsernameCacheKey(name));
+      keep(normalizeUsername(name));
+    }
+  }
+  return own;
+}
+
+const sameActors = (a: Map<string, EnrichedAvatar>, b: Map<string, EnrichedAvatar>) =>
+  a.size === b.size && [...a].every(([key, was]) => {
+    const now = b.get(key);
+    return !!now && was.avatarUrl === now.avatarUrl && was.username === now.username
+      && was.displayName === now.displayName && was.address === now.address;
+  });
+
+/**
+ * The list as rows that stay the same object until something on that row
+ * changes. A new page of notifications, or one more profile arriving, then
+ * draws only the rows it touches, and a flick is not held up by all the others.
+ */
+export function useNotificationRows(notifications: DeHubNotification[], actors: Map<string, EnrichedAvatar>) {
+  const drawn = useRef(new Map<string, { bundle: BundledNotification; actors: Map<string, EnrichedAvatar> }>());
+  return useMemo(() => {
+    const rows = bundleNotifications(notifications.filter(n => n && n.id)).map(next => {
+      const was = drawn.current.get(next.primary.id);
+      const bundle = was && was.bundle.postCount === next.postCount
+        && was.bundle.allNotifications.length === next.allNotifications.length
+        && was.bundle.allNotifications.every((row, i) => row === next.allNotifications[i]) ? was.bundle : next;
+      const own = actorsOfRow(bundle, actors);
+      const rowActors = was && sameActors(was.actors, own) ? was.actors : own;
+      return was && was.bundle === bundle && was.actors === rowActors ? was : { bundle, actors: rowActors };
+    });
+    drawn.current = new Map(rows.map(row => [row.bundle.primary.id, row]));
+    return rows;
+  }, [notifications, actors]);
+}
+
 // Bundled notification: wraps one or more raw notifications into a display group
 export interface BundledNotification {
   /** The primary notification (most recent in the bundle) */
@@ -320,7 +381,7 @@ export interface BundledNotification {
  * 1. Same actor + same type within 24h → "Frank liked 5 of your posts"
  * 2. Same type (follows) from different actors within 24h → "okanbey and 2 others started following you"
  */
-export function bundleNotifications(notifications: DeHubNotification[], enrichedAvatars: Map<string, EnrichedAvatar>): BundledNotification[] {
+export function bundleNotifications(notifications: DeHubNotification[]): BundledNotification[] {
   if (!notifications.length) return [];
 
   // Older replies can have both records. Keep the reply, which points directly
@@ -332,7 +393,7 @@ export function bundleNotifications(notifications: DeHubNotification[], enriched
     // Match the same event, not other mentions from this actor.
     return !arr.some(other =>
       other.id !== n.id &&
-      other.type === 'comment_reply' &&
+      (other.type === 'comment_reply' || other.type === 'creator_comment_reply') &&
       (other as any).commentId === commentId &&
       other.actorAddress?.toLowerCase() === n.actorAddress?.toLowerCase()
     );
@@ -410,6 +471,12 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'livestreams', icon: Zap },
 ];
 
+/** About a tall phone's worth of rows. */
+const FIRST_ROWS = 12;
+/** The longest they wait for each other. */
+const ROWS_HOLD_MS = 2000;
+const NO_KEEPS: KeptNotification[] = [];
+
 // Map tab filter to notification types.
 //
 // A tab can mix types from both sources: the Riftn API (snake_case types the
@@ -422,7 +489,7 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   all: null,
   likes: ['generation_like', 'generation_comment_like', 'like', 'comment_like', 'story_like', 'feature_request_like', 'feature_request_comment_like', 'governance_vote', 'governance_comment_like'],
   follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request', 'affiliate_joined'],
-  comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
+  comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'creator_comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
   reposts: ['repost', 'quote', 'remix'],
   features: ['feature_request_like', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'feature_request_new', 'feature_request_comment_like', 'feature_request_status'],
   communities: ['community_chat', 'community_mention', 'community_here', 'community_join'],
@@ -441,7 +508,7 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
  * quietly undo the narrowing for any tab that mixes the two sources.
  */
 const API_BACKED_TYPES = new Set([
-  'like', 'comment_like', 'comment', 'comment_reply', 'mention', 'story_like', 'story_mention', 'story_comment',
+  'like', 'comment_like', 'comment', 'comment_reply', 'creator_comment_reply', 'mention', 'story_like', 'story_mention', 'story_comment',
   'following', 'follow_request', 'follow_request_accepted',
   'repost', 'quote',
   'tip', 'bounty_available', 'bounty_claimed',
@@ -465,36 +532,6 @@ const API_BACKED_TYPES = new Set([
  * mark is one too.
  */
 const DEHUB_MARK_SRC = dehubMarkWhite;
-
-/**
- * Observe the nearest scroller and keep the mobile lookahead short.
- */
-function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown; busy: boolean; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reach = useRef(onReach);
-  reach.current = onReach;
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || busy || typeof IntersectionObserver === 'undefined') return;
-    let root: HTMLElement | null = el.parentElement;
-    while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
-    const phone = window.matchMedia('(max-width: 767px)').matches;
-    // On desktop the page scrolls the window, and the first "scroller" found
-    // is <body> (overflow-y set, but as tall as the whole list). Watching it
-    // put the sentinel in range forever, so every page of history loaded the
-    // moment the list opened. Watch the viewport there instead.
-    if (!phone && root && (root === document.body || root === document.documentElement || root.scrollHeight <= root.clientHeight)) root = null;
-    const height = root?.clientHeight || window.innerHeight;
-    const lookahead = phone ? 0.35 : 1.5;
-    const io = new IntersectionObserver(
-      (entries) => { if (entries.some((e) => e.isIntersecting)) void reach.current(); },
-      { root, rootMargin: `0px 0px ${Math.round(height * lookahead)}px 0px` },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [busy]);
-  return <div ref={ref} className="p-4 flex justify-center">{children}</div>;
-}
 
 /** The subset of a tab's types the API can filter on, or undefined for no server filter. */
 function apiTypesForTab(tab: NotificationTypeFilter): string[] | undefined {
@@ -525,6 +562,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <ThumbsUp className="w-4 h-4 text-white/70" />;
     case 'comment':
     case 'comment_reply':
+    case 'creator_comment_reply':
     case 'mention':
     case 'story_mention':
     case 'story_comment':
@@ -783,11 +821,11 @@ function resolveActorProfileLink(actor: CanonicalActor, enrichedAvatarsMap?: Map
 }
 function notificationContentWithActorBadge(content: React.ReactNode, notification: DeHubNotification, actorCount: number): React.ReactNode {
   const actor = notification.actor;
-  if (typeof content !== 'string' || !actor || actor.hideBadgeAndBalance || actorCount > 1) return content;
+  if (typeof content !== 'string' || !actor || actorCount > 1) return content;
   const name = actor.displayName || actor.username || notification.actorUsername;
   const at = name ? content.indexOf(name) : -1;
   if (at < 0 || /\w/.test(content.charAt(at - 1)) || /\w/.test(content.charAt(at + name.length))) return content;
-  return <>{content.slice(0, at)}{name}{'\u2009'}<BadgeIcon badgeBalance={actor.badgeBalance} badgeLock={actor.badgeLock} username={actor.username} />{content.slice(at + name.length)}</>;
+  return <>{content.slice(0, at)}{name}{'\u2009'}<NameBadge address={actor.address} hidden={actor.hideBadgeAndBalance} badgeBalance={actor.badgeBalance} badgeLock={actor.badgeLock} username={actor.username} />{content.slice(at + name.length)}</>;
 }
 
 function getNotificationContent(
@@ -960,6 +998,7 @@ function getNotificationContent(
       case 'comment':
         return tr('notifications.commentedPosts', { name: actorName, count });
       case 'comment_reply':
+      case 'creator_comment_reply':
         return tr('notifications.repliedComments', { name: actorName, count });
       default:
         return tr('notifications.interactedPosts', { name: actorName, count });
@@ -1251,6 +1290,10 @@ function getNavigationLink(notification: DeHubNotification): string | null {
     case 'mention':
     case 'tip':
     case 'video_milestone':
+      // A tip on a Build request opens that request.
+      if (notification.type === 'tip' && typeof notification.metadata?.requestId === 'string') {
+        return `/build?request=${encodeURIComponent(notification.metadata.requestId)}`;
+      }
       return notification.tokenId ? `/app/post/${notification.tokenId}${commentSuffix}` : null;
     case 'fraction_offer':
       return fractionOfferPath(notification.tokenId, notification);
@@ -1376,7 +1419,9 @@ function NotificationFollowBack({ address, notification, onEngaged }: {
   const { data: status, isLoading } = useFollowStatus(address);
   const following = override ?? status?.isFollowing ?? notification.actor?.isFollowing;
   const requested = status?.isFollowRequestPending ?? notification.actor?.isFollowRequestPending;
-  if (following || requested || (isLoading && override === undefined)) return null;
+  // The list's own answer (`actor`) counts until the fresh one is there: a button
+  // that comes later pushes every row under it down.
+  if (following || requested || (isLoading && following === undefined)) return null;
 
   return (
     <button
@@ -1398,7 +1443,7 @@ function NotificationFollowBack({ address, notification, onEngaged }: {
 // re-render used to re-run every row's per-render work (canonical-actor
 // building, date formatting). All props are kept referentially stable in the
 // parent (memoized bundles/list, useCallback onMarkAsRead).
-export const NotificationItem = memo(function NotificationItem({
+export const NotificationItem = memo(walledRow(function NotificationItem({
   notification,
   bundle,
   onMarkAsRead,
@@ -1408,6 +1453,9 @@ export const NotificationItem = memo(function NotificationItem({
   selecting = false,
   selected = false,
   selectionDisabled = false,
+  keep,
+  keepActions,
+  inForLater = false,
 }: {
   notification: DeHubNotification;
   bundle: BundledNotification;
@@ -1418,6 +1466,11 @@ export const NotificationItem = memo(function NotificationItem({
   selecting?: boolean;
   selected?: boolean;
   selectionDisabled?: boolean;
+  /** This row put aside: kept for later, or with a reminder. */
+  keep?: KeptNotification;
+  keepActions?: NotificationKeepActions;
+  /** Drawn in For later, with Done and Remind me. */
+  inForLater?: boolean;
 }) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -1493,7 +1546,7 @@ export const NotificationItem = memo(function NotificationItem({
         if (action === 'reject') setFollowRequestRejected(true);
         toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
       } else {
-        toast.error(action === 'accept' ? _copy("copy.9a891fda4604", { defaultValue: "Failed to accept follow request" }) : _copy("copy.a6485001fd03", { defaultValue: "Failed to reject follow request" }));
+        toast.error(action === 'accept' ? _copy("copy.9a891fda4604", { defaultValue: "Couldn't accept follow request" }) : _copy("copy.a6485001fd03", { defaultValue: "Couldn't reject follow request" }));
       }
     } finally {
       setFollowRequestLoading(null);
@@ -1622,7 +1675,7 @@ export const NotificationItem = memo(function NotificationItem({
     const username = (actor?.username || n.actorUsername)?.replace('@', '');
     const address = actor?.address || n.actorAddress;
     if (username || address) {
-      seedProfileCache(queryClient, {
+      readyProfile(queryClient, {
         address: address || '',
         username,
         avatarUrl: enrichedAvatars.get(address?.toLowerCase() || '')?.avatarUrl || n.actorAvatar || actor?.avatarImageUrl,
@@ -1682,7 +1735,7 @@ export const NotificationItem = memo(function NotificationItem({
     const announcement = announcementTarget(notification);
     if (announcement) {
       if (announcement.kind === 'external') {
-        window.open(announcement.url, '_blank', 'noopener,noreferrer');
+        openOutside(announcement.url);
       } else {
         if (announcement.path === '/app/wallet') {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
@@ -1710,6 +1763,14 @@ export const NotificationItem = memo(function NotificationItem({
   
 
   const isUnreadRow = hasUnread && !isClosing;
+  const keepTarget = {
+    rows: bundle.allNotifications,
+    keep,
+    label: localizedNotificationContent(notification, t) ?? [
+      notification.actorUsername && `@${notification.actorUsername}`,
+      notificationDisplayText(notification.type, notification.content || '') || notification.tokenTitle,
+    ].filter(Boolean).join(': '),
+  };
 
   // The press is ~100ms ahead of the click, and the post page's chunk, the
   // comments chunk and the page pinned on the linked comment can all start
@@ -1725,6 +1786,7 @@ export const NotificationItem = memo(function NotificationItem({
 
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
   const held = useRef(false);
+  const openOptionsAt = useRef<OpenOptionsAt>(null);
   const cancelHold = useCallback(() => {
     if (!hold.current) return;
     window.clearTimeout(hold.current.timer);
@@ -1749,15 +1811,24 @@ export const NotificationItem = memo(function NotificationItem({
         held.current = false;
         if (selecting) return;
         warmTarget();
-        if (!onSelect || !event.isPrimary || event.button !== 0) return;
+        if (!event.isPrimary || event.button !== 0) return;
+        // A held finger opens the row's options (Select is one of them); a
+        // held mouse button picks the row, as right click has the options.
+        const touch = event.pointerType !== 'mouse';
+        if (!onSelect && !touch) return;
+        // Holding in the reply box places the caret or pastes; it must not select the row.
+        if ((event.target as Element).closest?.('[data-feed-reply]')) return;
         cancelHold();
+        const { clientX: x, clientY: y } = event;
         hold.current = {
-          x: event.clientX,
-          y: event.clientY,
+          x,
+          y,
           timer: window.setTimeout(() => {
             hold.current = null;
+            if (touch && openOptionsAt.current) openOptionsAt.current(x, y);
+            else if (onSelect) onSelect(bundle.allIds);
+            else return;
             held.current = true;
-            onSelect(bundle.allIds);
           }, 450),
         };
       }}
@@ -1769,10 +1840,16 @@ export const NotificationItem = memo(function NotificationItem({
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
       onContextMenu={(event) => {
-        if (onSelect && (held.current || hold.current)) event.preventDefault();
+        // Fields keep the browser's own menu, for paste and spelling.
+        if (selecting || (event.target as Element).closest?.('input, textarea, [contenteditable="true"], [data-feed-reply]')) return;
+        // A long press: the timer above answers it.
+        if (held.current || hold.current) { event.preventDefault(); return; }
+        if (!openOptionsAt.current) return;
+        event.preventDefault();
+        openOptionsAt.current(event.clientX, event.clientY);
       }}
       data-notification-row
-      data-notification-selectable={onSelect ? '' : undefined}
+      data-notification-selectable={onSelect || keepActions ? '' : undefined}
       data-notification-selected={selected ? '' : undefined}
       data-feed-row
       data-unread={isUnreadRow ? '' : undefined}
@@ -1936,14 +2013,20 @@ export const NotificationItem = memo(function NotificationItem({
               actorAddress={canonicalActors.length <= 1 ? notification.actorAddress : null}
               actorName={notification.actorUsername}
               onThread={canOpenThreadSettings ? () => setThreadSettingsOpen(true) : undefined}
+              keepTarget={keepTarget}
+              keepActions={keepActions}
+              onSelect={onSelect ? () => onSelect(bundle.allIds) : undefined}
+              openAt={openOptionsAt}
             />
           )}
         </p>
 
+        <ReminderNote keep={keep} />
+
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
         {bundle.bundleType !== 'same-actor' && notificationHasComment(notification) && (
           <>
-            {notification.tokenTitle && (notification.type === 'comment_reply' || notification.type === 'mention') && (
+            {notification.tokenTitle && (notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' || notification.type === 'mention') && (
               <p data-feed-quote className="text-xs text-zinc-500 mt-0.5 line-clamp-1">{_copy("copy.2c26ae1e5724", { defaultValue: "on: " })}{notification.tokenTitle}
               </p>
             )}
@@ -1967,7 +2050,7 @@ export const NotificationItem = memo(function NotificationItem({
         {/* Post preview snippet — for replies/mentions show the comment text, otherwise the post title */}
         {bundle.bundleType !== 'same-actor' && !notificationHasComment(notification) && !notificationHasRequestCard(notification) && !bigPostPicture && (() => {
           const commentPreview = (notification as any).commentPreview;
-          const isReplyOrMention = notification.type === 'comment_reply' || notification.type === 'mention';
+          const isReplyOrMention = notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' || notification.type === 'mention';
           // Strip leading @mention from comment preview
           const cleanedPreview = commentPreview ? commentPreview.replace(/^@\w+\s*/, '') : null;
           // A community @mention or @here stores the chat message itself, which
@@ -2081,7 +2164,7 @@ export const NotificationItem = memo(function NotificationItem({
         )}
         {isFollowRequest && followRequestRejected && (
           <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
-            {_copy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+            {_copy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
           </span>
         )}
 
@@ -2111,6 +2194,8 @@ export const NotificationItem = memo(function NotificationItem({
             onFiled={setAppealRef}
           />
         )}
+
+        {inForLater && keepActions && <ForLaterButtons target={keepTarget} actions={keepActions} />}
       </div>
 
       {momentLink && (
@@ -2167,7 +2252,7 @@ export const NotificationItem = memo(function NotificationItem({
                 >
                   <Avatar className="w-10 h-10">
                     {actorAvatar && <AvatarImage src={actorAvatar} />}
-                    <AvatarFallback className="bg-zinc-700 text-white font-medium">{actor.display.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-700 text-white font-medium">{initialOf(actor.display)}</AvatarFallback>
                   </Avatar>
                   <span className="text-white text-sm font-medium">@{actorHandle}</span>
                 </Link>
@@ -2203,7 +2288,7 @@ export const NotificationItem = memo(function NotificationItem({
     )}
     </>
   );
-});
+}, (props) => props.notification, 'Notification'));
 
 /**
  * What the reader's notification filters held back. Lives only in Settings →
@@ -2220,16 +2305,13 @@ export function FilteredNotificationsSection() {
     setMarkingNotificationId(notificationId);
     markAsRead.mutate(notificationId, { onSettled: () => setMarkingNotificationId(null) });
   }, [markAsRead.mutate]);
-  const { notifications, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
+  const { notifications, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
     filtered: true,
     enabled: open,
     notifyOnNew: false,
   });
   const enrichedAvatars = useNotificationActors(notifications, open);
-  const bundles = useMemo(
-    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
-    [notifications, enrichedAvatars],
-  );
+  const rows = useNotificationRows(notifications, enrichedAvatars);
 
   return (
     <div data-filtered-notifications data-notifications-page data-notification-surface className="mt-4 overflow-hidden rounded-2xl border border-white/5">
@@ -2247,19 +2329,21 @@ export function FilteredNotificationsSection() {
       </button>
       {open && (
         isLoading ? (
-          <div className="flex justify-center p-4"><Loader2 className="h-4 w-4 animate-spin text-zinc-500" /></div>
-        ) : bundles.length === 0 ? (
+          <PageRowsLoading rows={3} className="px-4 pb-4" />
+        ) : isError && !notifications.length ? (
+          <LoadFailed onRetry={refetch} />
+        ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
         ) : (
           <div className="divide-y divide-zinc-800 border-t border-zinc-800">
-            {bundles.map(bundle => (
+            {rows.map(({ bundle, actors }) => (
               <NotificationItem
                 key={bundle.primary.id}
                 notification={bundle.primary}
                 bundle={bundle}
                 onMarkAsRead={handleMarkAsRead}
                 isMarkingAsRead={bundle.allIds.includes(markingNotificationId || '')}
-                enrichedAvatars={enrichedAvatars}
+                enrichedAvatars={actors}
               />
             ))}
             {hasNextPage && (
@@ -2395,7 +2479,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     },
     onError: (_err, _vars, context) => {
       if (context?.prev) queryClient.setQueryData(notifPrefsKey, context.prev);
-      toast.error(_copy("copy.688844358512", { defaultValue: "Failed to update notification settings" }));
+      toast.error(_copy("copy.688844358512", { defaultValue: "Couldn't update notification settings" }));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: notifPrefsKey }),
   });
@@ -2415,7 +2499,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   // and it keeps the list correct against an API that predates `types`.
   const activeApiTypes = useMemo(() => apiTypesForTab(activeTab), [activeTab]);
   const isRequestsTab = activeTab === 'features';
-  const { notifications: dehubNotifications, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
+  const { notifications: dehubNotifications, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
     useNotifications(undefined, activeApiTypes, { enabled: isNotificationListActive && !isRequestsTab, notifyOnNew: false });
   const { data: unreadCount } = useUnreadNotificationCount();
   const markAllAsRead = useMarkAllNotificationsAsRead();
@@ -2426,6 +2510,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const requestHistory = useRequestNotificationHistory(isNotificationListActive && isRequestsTab, filterTypeMap.features!);
   const requestPages = requestHistory.data?.pages;
   const { data: customUnreadCount } = useCustomUnreadCount();
+  const { keeps, ready: keepsReady, loading: keepsLoading, save: saveKeep, finish: finishKeep, seen: seeReminder, seenAll: seeAllReminders } = useNotificationKeeps(isNotificationListActive);
   const markCustomAsRead = useMarkCustomNotificationAsRead();
   const markAllCustomAsRead = useMarkAllCustomNotificationsAsRead();
   
@@ -2550,20 +2635,56 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     });
   }, [activeTab, allNotifications, searchQuery, enrichedAvatars, t]);
 
-  // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
-  // drip (one state update per resolved actor) doesn't recompute it every
-  // render — it re-runs only when the list or avatar map actually changes.
-  const bundledNotifications = useMemo(
-    // Strictly newest first: unread rows keep their place in time and only
-    // carry the unread dot (lifting them to the top read as a random order).
-    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
-    [notifications, enrichedAvatars]
+  // What was put aside sits above the All list and is left out of it below. On
+  // a type's own tab and in a search it stays where it was, so it can be found.
+  const forLater = useMemo(
+    () => (activeTab === 'all' && !searchQuery ? (keeps ?? []).filter(isInForLater) : []),
+    [activeTab, searchQuery, keeps],
   );
+  const listedNotifications = useMemo(() => {
+    if (!forLater.length) return notifications;
+    const above = new Set(forLater.flatMap(keep => keep.ids));
+    return notifications.filter(n => !above.has(n.id));
+  }, [notifications, forLater]);
+  const keepByRow = useMemo(
+    () => new Map((keeps ?? []).flatMap(keep => keep.ids.map(id => [id, keep] as const))),
+    [keeps],
+  );
+  // Put aside means dealt with for now, so its unread dot goes too.
+  const keepActions = useMemo<NotificationKeepActions | undefined>(() => keepsReady ? {
+    save: (target, set) => {
+      for (const row of target.rows) if (!row.read) handleMarkAsRead(row.id);
+      return saveKeep(target, set);
+    },
+    finish: finishKeep,
+  } : undefined, [keepsReady, saveKeep, finishKeep, handleMarkAsRead]);
+  const forLaterRows = useMemo(() => forLater.map(keep => {
+    // A reminder that went off is new again until it is looked at.
+    const rows = keep.rows.map(row => ({ ...row, read: !keep.alert }));
+    return { keep, bundle: bundleNotifications(rows)[0] };
+  }), [forLater]);
+  const keptActors = useNotificationActors(useMemo(() => forLater.flatMap(keep => keep.rows), [forLater]), isAuthenticated && isNotificationListActive);
 
-  const selectableIds = bundledNotifications.flatMap(bundle => bundle.allIds);
+  // Strictly newest first: unread rows keep their place in time and only
+  // carry the unread dot (lifting them to the top read as a random order).
+  const listRows = useNotificationRows(listedNotifications, enrichedAvatars);
+
+  // The first rows go on screen together, whole. The Build rows come from a
+  // second list and their comments from a third request, and each used to push
+  // the rows below it down as it landed.
+  const loadingCards = useQueries({
+    queries: requestCardQueries(
+      isNotificationListActive ? listRows.slice(0, FIRST_ROWS).filter(row => row.bundle.bundleType !== 'same-actor').map(row => row.bundle.primary) : [],
+      pageWalletAddress?.toLowerCase() ?? '',
+    ),
+    combine: results => results.some(result => result.isLoading),
+  });
+  const holdingRows = useBoostHold(isNotificationListActive && !loadingRows && listRows.length > 0, customLoading || keepsLoading || loadingCards, ROWS_HOLD_MS);
+
+  const selectableIds = listRows.flatMap(row => row.bundle.allIds);
   const selectedIds = selection ? selectableIds.filter(id => selection.has(id)) : [];
   const selectedCount = selection
-    ? bundledNotifications.filter(bundle => bundle.allIds.some(id => selection.has(id))).length
+    ? listRows.filter(row => row.bundle.allIds.some(id => selection.has(id))).length
     : 0;
   const allShownSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
   // Every loaded row picked on the unfiltered list while older pages remain:
@@ -2599,6 +2720,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       void queryClient.invalidateQueries({ queryKey: customNotificationKeys.all });
       if (deleted.size === selectedIds.length) {
         setSelection(null);
+        // Everything on screen went, and the next page slides up into its
+        // place: say so, or the delete reads as having missed some.
+        if (allShownSelected && hasNextPage) toast.info(t('notifications.olderLeft'));
       } else {
         setSelection(new Set(selectedIds.filter(id => !deleted.has(id))));
         toast.error(t('notifications.deleteSelectedError', { defaultValue: 'Some notifications could not be deleted. Try again.' }));
@@ -2608,6 +2732,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       setIsDeleting(false);
     }
   };
+
+  const creatorTips = useCreatorTipPrefs(pageWalletAddress);
 
   // Hooks must run unconditionally on every render. This page stays mounted in
   // the background even while signed out (PersistentPageCache never unmounts
@@ -2624,6 +2750,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const markingAll = markAllAsRead.isPending || markAllCustomAsRead.isPending;
   const handleMarkAllAsRead = () => {
     const wallet = pageWalletAddress;
+    seeAllReminders();
     void Promise.all([
       markAllAsRead.mutateAsync(undefined),
       wallet ? markAllCustomAsRead.mutateAsync() : undefined,
@@ -2666,179 +2793,61 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       <Settings className="size-5 text-white" />
     </button>
   );
+  // The same rows as Settings > Notifications.
   const settingsBody = (
-    <>
-      {/* Actions Section */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{t('notifications.actions')}</p>
-        {isAuthenticated && pageWalletAddress && (
-          <button
-            type="button"
-            onClick={() => {
-              setSettingsOpen(false);
-              setCatchUpOpen(true);
-            }}
-            className="w-full flex items-center gap-3 p-4 rounded-xl bg-white/10 hover:bg-white/15 transition-colors"
-          >
-            <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" aria-hidden="true" />
-            </span>
-            <span className="text-white font-medium">
-              {t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
-            </span>
-          </button>
-        )}
-        <button
-          onClick={handleMarkAllAsRead}
-          disabled={markingAll || totalUnread === 0}
-          className="w-full flex items-center gap-3 p-4 rounded-xl bg-white/10 hover:bg-white/15 transition-colors disabled:opacity-50"
-        >
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-            <Check className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1 text-left">
-            <p className="text-white font-medium">{t('notifications.markAllAsRead')}</p>
-            <p className="text-white/50 text-sm">{t('notifications.clearAllIndicators')}</p>
-          </div>
-        </button>
-                
-        {pageWalletAddress && (
-          <ClearNotificationsControl
-            key={pageWalletAddress}
-            wallet={pageWalletAddress}
-            disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
-          />
-        )}
-      </div>
-              
-      {/* This Browser Section */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.thisBrowser', 'This browser')}
-        </p>
-        {/*
-          The rows below are account-level and follow you between
-          devices; this one is the browser's own permission, and it
-          is the only way back for anyone who blocked the native
-          prompt by accident or never saw it.
-        */}
-        <BrowserNotificationsSetting variant="card" />
+    <div className="space-y-4">
+      {pageWalletAddress && (
+        <SettingsRow
+          as="button"
+          icon={<Sparkles />}
+          title={t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
+          onClick={() => {
+            setSettingsOpen(false);
+            setCatchUpOpen(true);
+          }}
+        />
+      )}
+      <SettingsRow
+        as="button"
+        icon={<Check />}
+        title={t('notifications.markAllAsRead')}
+        onClick={handleMarkAllAsRead}
+        disabled={markingAll || totalUnread === 0}
+      />
+      {pageWalletAddress && (
+        <ClearNotificationsControl
+          key={pageWalletAddress}
+          wallet={pageWalletAddress}
+          rows={allNotifications}
+          disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
+        />
+      )}
+
+      <div className="space-y-4 border-t border-white/10 pt-4">
+        {/* The browser's own permission: the only way back for anyone who blocked the prompt. */}
+        <BrowserNotificationsSetting />
+        <EmailNotificationsSetting />
+        <SmsNotificationsSetting />
       </div>
 
-      {/* Account-level, and the only channel that reaches someone
-          who is not in the app at all. */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.byEmail', 'By email')}
-        </p>
-        <EmailNotificationsSetting variant="card" />
+      <div className="space-y-4 border-t border-white/10 pt-4">
+        {([
+          { icon: <Heart />, title: t('notifications.likes'), toggle: prefToggle('likes') },
+          { icon: <MessageSquareText />, title: t('notifications.comments'), toggle: prefToggle('comments') },
+          { icon: <Users />, title: t('notifications.follows'), toggle: prefToggle('newFollowers') },
+          { icon: <Coins />, title: t('notifications.tips'), toggle: prefToggle('tips') },
+          { icon: <Handshake />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
+          { icon: <Radio />, title: t('notifications.livestreams'), toggle: prefToggle('livestreamStart') },
+          {
+            icon: <Lightbulb />,
+            title: t('creatorTip.setting', { defaultValue: 'Creator tips' }),
+            toggle: { checked: creatorTips.prefs.pace !== 'off', onCheckedChange: (on: boolean) => creatorTips.setPace(on ? 'week' : 'off') },
+          },
+        ]).map(({ icon, title, toggle }) => (
+          <SettingsRow key={title} as="label" icon={icon} title={title} className="cursor-pointer" action={<Switch {...toggle} />} />
+        ))}
       </div>
-
-      {/* The same reach, paid for per message. */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.byText', 'By text')}
-        </p>
-        <SmsNotificationsSetting variant="card" />
-      </div>
-
-      {/* Notification Types Section */}
-      <div className="space-y-3">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{t('notifications.notificationTypes')}</p>
-                
-        <div className="space-y-2">
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="trophy" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.likes')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.likesDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('likes')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="posts" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.comments')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.commentsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('comments')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="accounts" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.follows')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.followsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('newFollowers')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="superpowers" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.tips')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.tipsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('tips')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="subscriptions" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.subscriptions')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.subscriptionsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('subscriptions')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="live" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.livestreams')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.livestreamsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('livestreamStart')}
-            />
-          </label>
-        </div>
-      </div>
-    </>
+    </div>
   );
   // Desktop keeps its side-less bottom Sheet. On a phone it is a glass drawer
   // like the notifications sheet it opens from: a handle, swipe down to close,
@@ -2949,6 +2958,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                 <ClearNotificationsControl
                   key={pageWalletAddress}
                   wallet={pageWalletAddress}
+                  rows={allNotifications}
                   disabled={false}
                   onCleared={() => setSelection(null)}
                   trigger={
@@ -3042,7 +3052,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             onOpenNotification={notification => {
               const announcement = announcementTarget(notification);
               if (announcement?.kind === 'external') {
-                window.open(announcement.url, '_blank', 'noopener,noreferrer');
+                openOutside(announcement.url);
                 return;
               }
               const path = announcement?.path ?? getNavigationLink(notification);
@@ -3055,17 +3065,44 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         {!selection && !inDrawer && isAuthenticated && (
           <Suspense fallback={null}><InviteCodeClaimCard className="mb-3" /></Suspense>
         )}
-        <div data-page-bento data-kit-section data-notification-list className="overflow-hidden">
-          {loadingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
+        {!selection && !search && activeTab === 'all' && isAuthenticated && pageWalletAddress && (
+          <CreatorTipCard key={`tip-${pageWalletAddress}`} wallet={pageWalletAddress} />
+        )}
+        <ForLaterSection keeps={holdingRows ? NO_KEEPS : forLater} inactive={selecting}>
+          {(keep) => {
+            const entry = forLaterRows.find(row => row.keep === keep);
+            return entry?.bundle && (
+              <NotificationItem
+                notification={entry.bundle.primary}
+                bundle={entry.bundle}
+                onMarkAsRead={seeReminder}
+                isMarkingAsRead={false}
+                enrichedAvatars={keptActors}
+                keep={keep}
+                keepActions={keepActions}
+                inForLater
+              />
+            );
+          }}
+        </ForLaterSection>
+        <div
+          data-page-bento data-kit-section data-notification-list
+          className="overflow-hidden"
+          // Everything is in For later: no empty box or "nothing yet" under it.
+          hidden={forLater.length > 0 && listedNotifications.length === 0 && !loadingRows && !showLoadMore}
+        >
+          {loadingRows || holdingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
             // Row skeletons that mirror the real list layout — a lone spinner
             // reads as "empty page" instead of "content on the way".
-            <div className="pt-3">
+            <div className="pt-2.5">
+              {/* The day over the first ones. */}
+              <div className="mb-2 ml-[18px] h-2 w-9 animate-pulse rounded bg-[var(--skeleton-fill)]" />
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3 py-3 pl-[18px] pr-4 animate-pulse">
-                  <div className="w-[46px] h-[46px] rounded-full bg-zinc-800 flex-shrink-0" />
+                  <div className="w-[46px] h-[46px] rounded-avatar bg-[var(--skeleton-fill)] flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="h-3.5 w-2/3 bg-zinc-800 rounded mb-2" />
-                    <div className="h-3 w-1/3 bg-zinc-800 rounded" />
+                    <div className="h-3.5 w-2/3 bg-[var(--skeleton-fill)] rounded mb-2" />
+                    <div className="h-3 w-1/3 bg-[var(--skeleton-fill)] rounded" />
                   </div>
                 </div>
               ))}
@@ -3074,6 +3111,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             <p data-notification-search-empty className="p-8 text-center text-sm text-zinc-500">
               {t('notifications.searchEmpty', { defaultValue: 'No notifications match' })}
             </p>
+          ) : notifications.length === 0 && isError && !isRequestsTab ? (
+            <LoadFailed onRetry={refetch} size="section" />
           ) : notifications.length === 0 ? (
             <div className="p-8 flex flex-col items-center justify-center text-center">
               <ThemedIcon icon="notifications" alt="" className="w-14 h-14 object-contain mb-4 opacity-70" />
@@ -3085,17 +3124,17 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             <div key={activeTab} data-notification-feed className="pb-2">
               {/* Keep rows in normal flow so scroll anchoring can follow the
                   visible row when a refresh inserts or reorders notifications. */}
-              {bundledNotifications.map((bundle, index) => {
+              {listRows.map(({ bundle, actors }, index) => {
                 const group = feedGroupOf(bundle);
                 // Unread rows lead with no heading: anything at the top is new.
-                const showLabel = group !== 'new' && (index === 0 || feedGroupOf(bundledNotifications[index - 1]) !== group);
+                const showLabel = group !== 'new' && (index === 0 || feedGroupOf(listRows[index - 1].bundle) !== group);
                 return (
                   <div key={bundle.primary.id} style={index < 12 ? undefined : {
                     contentVisibility: 'auto',
                     containIntrinsicSize: 'auto 80px',
                   }}>
                     {showLabel && (
-                      <div data-feed-group-label className={`px-[18px] pb-1 ${index === 0 ? 'pt-1.5' : 'pt-4'} text-xs font-semibold uppercase tracking-[0.06em] text-zinc-500`}>
+                      <div data-feed-group-label className={`px-[18px] pb-1 ${index === 0 ? 'pt-1.5' : 'pt-4'} text-xs font-semibold text-zinc-500`}>
                         {feedGroupLabel(group)}
                       </div>
                     )}
@@ -3104,11 +3143,13 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                       bundle={bundle}
                       onMarkAsRead={handleMarkAsRead}
                       isMarkingAsRead={bundle.allIds.includes(markingNotificationId || '')}
-                      enrichedAvatars={enrichedAvatars}
+                      enrichedAvatars={actors}
                       onSelect={toggleSelection}
                       selecting={selecting}
                       selected={bundle.allIds.some(id => selection?.has(id))}
                       selectionDisabled={isDeleting}
+                      keep={bundle.allIds.map(id => keepByRow.get(id)).find(Boolean)}
+                      keepActions={keepActions}
                     />
                   </div>
                 );
@@ -3116,7 +3157,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             </div>
           )}
           {showLoadMore && (notifications.length > 0 || isRequestsTab) && (
-            <LoadMoreSentinel
+            <LoadsAhead
+              className="p-4 flex justify-center"
               onReach={() => loadNextPage()}
               busy={loadingNextPage || (isRequestsTab && (requestHistory.isFetchNextPageError || !!searchQuery))}
             >
@@ -3129,7 +3171,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                 {loadingNextPage && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 {t('notifications.loadMore')}
               </Button>
-            </LoadMoreSentinel>
+            </LoadsAhead>
           )}
         </div>
       </PageBody>
@@ -3190,7 +3232,7 @@ function CommunityRequestButtons({ slug, target, wallet, onAccepted }: {
   if (state === 'rejected') {
     return (
       <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
-        {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+        {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
       </span>
     );
   }

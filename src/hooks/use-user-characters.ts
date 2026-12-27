@@ -55,7 +55,7 @@ export function useCreateCharacter() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: NewCharacterInput): Promise<UserCharacter> => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.a833fbf7c2c4", { defaultValue: "Connect your wallet to create characters." }));
+      if (!walletAddress) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const wallet = walletAddress.toLowerCase();
       const baseSlug = input.slug ? slugifyCharacter(input.slug) : slugifyCharacter(input.name);
       let slug = baseSlug;

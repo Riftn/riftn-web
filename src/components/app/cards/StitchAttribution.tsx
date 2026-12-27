@@ -14,6 +14,8 @@ import { useStitchCount, useStitchList, useStitchSource } from '@/hooks/use-stit
 import { buildImageUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { personHandle, someone } from '@/lib/person-name';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 
 export function StitchAttribution({ tokenId, postPage = false, className, onNavigate }: {
@@ -37,7 +39,7 @@ export function StitchAttribution({ tokenId, postPage = false, className, onNavi
   };
 
   if (!source && count === 0) return null;
-  const chip = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white hover:bg-white/15';
+  const chip = 'inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs text-white hover:bg-white/15';
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)} data-no-navigate onClick={(e) => e.stopPropagation()}>
       {source && (
@@ -64,7 +66,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
   tokenId: string | number; open: boolean; onOpenChange: (open: boolean) => void; onNavigate?: () => void;
 }) {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useStitchList(tokenId, open);
+  const { data, isLoading, isLoadingError, refetch } = useStitchList(tokenId, open);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[85vh] border-white/10 bg-zinc-950">
@@ -72,8 +74,8 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
           <DrawerTitle className="text-white text-lg">{t('remixLinks.stitch.listTitle', 'Stitches')}</DrawerTitle>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-6">
-          {isLoading && <p className="py-6 text-center text-sm text-white/60">{t('common.loading', 'Loading…')}</p>}
-          {isError && <p className="py-6 text-center text-sm text-white/60">{t('remixLinks.stitch.listFailed', 'Could not load stitches. Try again.')}</p>}
+          {isLoading && <PageTilesLoading tiles={6} tile="aspect-[9/16] rounded-xl" label={t('common.loading', 'Loading…')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />}
+          {isLoadingError && <LoadFailed onRetry={refetch} size="drawer" />}
           {data && !data.length && <p className="py-6 text-center text-sm text-white/60">{t('remixLinks.stitch.listEmpty', 'No stitches yet.')}</p>}
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {data?.map(({ link, post }) => {

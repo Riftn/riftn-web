@@ -26,6 +26,13 @@ describe("Personal invite artwork", () => {
     }
     expect(links.size).toBe(110);
   });
+  it("darkens a member's cover behind the headline and leaves the drawn backgrounds alone", async () => {
+    const profile = await resolveInviteProfile("ABCD", lookup, async () => account);
+    const shade = (banner: string, background = "cover", layout = "wide") => renderInviteSvg(profile, layout, { logo: "mark", avatar: "", banner, background })
+      .match(/<linearGradient id="side">.*?<\/linearGradient>/)![0];
+    expect(shade("cover.jpg")).toContain('stop-opacity="0.93"');
+    for (const plain of [shade(""), shade("cover.jpg", "rift"), shade("cover.jpg", "cover", "welcome")]) expect(plain).toContain('stop-opacity="0.75"');
+  });
   it("uses a bounded set of styles across all three exports, keeping the welcome image clean", async () => {
     const profile = await resolveInviteProfile("W".repeat(40), lookup, async () => account);
     expect(passStyle("bad&pass=echo")).toBe(DEFAULT_PASS);
@@ -74,6 +81,7 @@ describe("Personal invite artwork", () => {
       const svg = renderInviteSvg(profile, layout, {
         logo: "mark", avatar: "portrait.png", banner: "cover.jpg",
         badges: [{ kind: "staking", name: "Crab", bounds: [0, 0, 128, 128], canvas: 128, uri: "crab.png" }],
+        measure: (text: string) => text.length * 20,
       });
       expect(svg).toContain('font-family="Manrope"');
       expect(svg).toContain('xlink:href="mark"');

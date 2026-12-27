@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Heart, ImageOff, MessageCircle, Play } from 'lucide-react';
+import { ArrowRight, Heart, MessageCircle, Play } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { generationPath, readGenerations } from '@/lib/creator/gallery';
 import '@/styles/creator-gallery.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { AppState } from '@/components/app/AppState';
 
 function mosaicThumbnail(url: string, width: number | null, height: number | null) {
   if (!url.includes('/storage/v1/object/public/')) return url;
@@ -28,24 +30,17 @@ export function GenerationMosaic({ preview = false, hideHeading = false }: { pre
     queryFn: ({ pageParam }) => readGenerations(pageParam, undefined, walletAddress), getNextPageParam: (page, pages) => page.length === 40 ? pages.length * 40 : undefined });
   const items = query.data?.pages.flat() ?? [];
   const shown = preview ? items.slice(0, 12) : items;
-  const sentinel = useRef<HTMLDivElement>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   // The full gallery keeps loading as you near the end, like a Chat list.
-  useEffect(() => {
-    const node = sentinel.current;
-    if (preview || !node || !hasNextPage) return;
-    const observer = new IntersectionObserver(entries => { if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage(); }, { rootMargin: '800px 0px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [preview, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const sentinel = useNextPageAhead({ hasNextPage: !preview && hasNextPage, isFetchingNextPage, fetchNextPage, near: 800 });
 
   return <section data-gallery-look className={hideHeading ? "px-3 pb-6 pt-1 sm:px-4" : "px-3 py-5 sm:px-4"} aria-label={t('creator.communityFeed')}>
     {hideHeading ? <h2 className="sr-only">{t('creator.madeOnDehub')}</h2> : <div data-gallery-grid-head>
       <h2>{t('creator.madeOnDehub')}</h2>
       {preview && <Link data-gallery-pill to="/creator/gallery">{t('creator.gallery.browse', { defaultValue: 'Browse generations' })}<ArrowRight /></Link>}
     </div>}
-    {query.isError && <div data-gallery-empty><ImageOff size={28} /><button data-gallery-pill onClick={() => void query.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button></div>}
-    {!query.isLoading && !query.isError && !items.length && <div data-gallery-empty><ImageOff size={28} /><p>{t('creator.noCreationsYet')}</p></div>}
+    {query.isError && <div data-scene-pane><LoadFailed size="section" onRetry={query.refetch} busy={query.isFetching} /></div>}
+    {!query.isLoading && !query.isError && !items.length && <div data-scene-pane><AppState icon="wand" title={t('creator.noCreationsYet')} /></div>}
     <div className="columns-2 gap-3 md:columns-3 xl:columns-4 2xl:columns-5" aria-busy={query.isLoading || isFetchingNextPage}>
       {query.isLoading && SKELETONS.map((height, i) => <div key={i} data-gallery-skeleton style={{ height }} aria-hidden />)}
       {shown.map(item => {

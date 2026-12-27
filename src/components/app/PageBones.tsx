@@ -11,51 +11,43 @@
 import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { listShapes } from '@/data/list-bones';
+import { SIZE_QUERIES, currentSize, entryFor, lookFor, wordStyle, type BonesLook, type BonesPicture, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
+import type { PageStartWindow } from '@/boot/page-start';
+import { EarlyShape } from './PageBonesLoader';
 import { PhonePillSkeleton } from './PageSkeletons';
 import '@/styles/skeleton.css';
 
-type Size = 'phone' | 'tablet' | 'desktop' | 'wide';
-type Look = Size | `immersive-${Size}`;
-/** [measured width, height, has phone pill, "x,y,w,h,radius,kind;…"] — x and w in tenths of a percent. */
-type Entry = [number, number, number, string];
-type PageShapes = Record<string, Entry>;
-
-const FILES: Record<Look, () => Promise<{ default: unknown }>> = {
+const FILES: Record<BonesLook, () => Promise<{ default: unknown }>> = {
   phone: () => import('@/data/page-bones/phone.json'),
   tablet: () => import('@/data/page-bones/tablet.json'),
   desktop: () => import('@/data/page-bones/desktop.json'),
   wide: () => import('@/data/page-bones/wide.json'),
+  'scene-phone': () => import('@/data/page-bones/scene-phone.json'),
+  'scene-tablet': () => import('@/data/page-bones/scene-tablet.json'),
+  'scene-desktop': () => import('@/data/page-bones/scene-desktop.json'),
+  'scene-wide': () => import('@/data/page-bones/scene-wide.json'),
   'immersive-phone': () => import('@/data/page-bones/immersive-phone.json'),
   'immersive-tablet': () => import('@/data/page-bones/immersive-tablet.json'),
   'immersive-desktop': () => import('@/data/page-bones/immersive-desktop.json'),
   'immersive-wide': () => import('@/data/page-bones/immersive-wide.json'),
 };
-const loaded = new Map<Look, PageShapes>();
+const loaded = new Map<BonesLook, PageShapes>();
 
-const SIZE_QUERIES: [Size, string][] = [
-  ['phone', '(max-width: 600px)'],
-  ['tablet', '(max-width: 1023px)'],
-  ['desktop', '(max-width: 1500px)'],
-];
-function currentSize(): Size {
-  if (typeof window === 'undefined') return 'desktop';
-  for (const [size, query] of SIZE_QUERIES) if (window.matchMedia(query).matches) return size;
-  return 'wide';
-}
 function subscribeSize(cb: () => void) {
   const lists = SIZE_QUERIES.map(([, query]) => window.matchMedia(query));
   lists.forEach((l) => l.addEventListener('change', cb));
   return () => lists.forEach((l) => l.removeEventListener('change', cb));
 }
 
-/** Immersive lays its pages out its own way; every other theme shares one layout. */
-const lookFor = (size: Size, immersive: boolean): Look => (immersive ? `immersive-${size}` : size);
-
-export async function loadBones(look: Look = lookFor(currentSize(), document.documentElement.dataset.theme === 'immersive')): Promise<void> {
+export async function loadBones(look: BonesLook = lookFor(currentSize(), document.documentElement.dataset.theme)): Promise<void> {
   if (loaded.has(look)) return;
-  loaded.set(look, (await FILES[look]()).default as PageShapes);
+  loaded.set(look, { ...((await FILES[look]()).default as PageShapes), ...listShapes(look) });
 }
+
+/** From this many square pixels on, a picture waits as softly as a card on scenery: as strongly as a line of text it is a slab. */
+const BIG_PICTURE = 8000;
 
 const parsed = new Map<string, (string | number)[][]>();
 function shapes(raw: string) {
@@ -72,8 +64,10 @@ function shapes(raw: string) {
  * while it gets ready. The second drawing carries on from the first: fading in
  * again made the screen blink.
  */
-let shown = { page: '', at: 0, until: 0 };
 const HANDOVER_MS = 500;
+/** A page opened by its address has its shape on screen before the app is there. */
+const drawnEarly = typeof window === 'undefined' ? undefined : (window as PageStartWindow).__pageShape;
+let shown = drawnEarly ? { page: drawnEarly.page, at: drawnEarly.at, until: drawnEarly.at + 10_000 } : { page: '', at: 0, until: 0 };
 function Shapes({ page, height, maxWidth, children }: { page: string; height: number; maxWidth?: number; children: ReactNode }) {
   const [at] = useState(() => {
     const now = performance.now();
@@ -84,17 +78,20 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
     shown = { page, at, until: Infinity };
     return () => { if (shown.page === page) shown = { page, at, until: performance.now() + HANDOVER_MS }; };
   }, [page, at]);
-  return <div data-page-bones={page} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
+  return <div data-page-bones={page} data-inbox-skeleton={page === 'messages' ? '' : undefined} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
-/** Pages that are a sign-in prompt to a visitor and a different page to a member, where the member's page is not measured. */
-const VISITOR_ONLY = new Set<string>([
-  'agents', 'earnings', 'fraction-earnings', 'week', 'wrapup', 'files', 'live-studio', 'planned', 'command-centre',
-]);
+function Heading({ word }: { word: NonNullable<BonesWords[number]> }) {
+  return <b ref={(line) => { if (line) line.style.cssText = wordStyle(word); }}>{word[0]}</b>;
+}
+
+function EarlyPicture({ picture: [src, , style] }: { picture: BonesPicture }) {
+  return <img ref={(image) => { if (image) image.style.cssText = style; }} src={src} alt="" />;
+}
 
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {
-  const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as Size);
-  const look = lookFor(size, useAppTheme().theme === 'immersive');
+  const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as BonesSize);
+  const look = lookFor(size, useAppTheme().theme);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const signedIn = !!useContext(AuthContext)?.isAuthenticated;
   const data = loaded.get(look);
@@ -103,18 +100,22 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
     if (!data) void loadBones(look).then(redraw, () => undefined);
   }, [data, look]);
   if (!page) return <Fallback />;
+  // It says what the page is about already.
+  if (drawnEarly?.filled && drawnEarly.page === page && drawnEarly.look === look && drawnEarly.path === window.location.pathname) return <EarlyShape early={drawnEarly} />;
   if (!data) return null;
-  const entry = (signedIn && data[`${page}@in`]) || (signedIn && VISITOR_ONLY.has(page) ? undefined : data[page]);
+  const entry = entryFor(data, page, signedIn);
   if (!entry) return <Fallback />;
   const [width, height, pill, raw] = entry;
   // A page without the side panels centres its content on a screen wider than
   // the one it was measured on, so its shapes stay centred too.
   const maxWidth = width >= 1200 ? width : undefined;
+  // What the early page has as words or as a picture stays that.
+  const { words, picture } = drawnEarly?.page === page && drawnEarly.look === look ? drawnEarly : { words: {} as BonesWords, picture: undefined };
   return (
     <Shapes page={page} height={height} maxWidth={maxWidth}>
       {pill ? <PhonePillSkeleton /> : null}
-      {shapes(raw).map(([x, y, w, h, r, kind], i) => (
-        <i key={i} className={kind as string}
+      {shapes(raw).map(([x, y, w, h, r, kind], i) => words[i] ? <Heading key={i} word={words[i]!} /> : words[i] === null ? null : picture?.[1] === i ? <EarlyPicture key={i} picture={picture} /> : (
+        <i key={i} className={kind === 'b' && BIG_PICTURE < ((w as number) / 1000) * width * (h as number) ? 'b m' : (kind as string)}
           style={{ left: `${(x as number) / 10}%`, top: y as number, width: `${(w as number) / 10}%`, height: h as number, borderRadius: r as number }} />
       ))}
     </Shapes>

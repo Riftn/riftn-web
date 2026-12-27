@@ -1,4 +1,6 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { askSignIn } from '@/lib/ask-sign-in';
 /**
  * Add custom emoji, inside the picker.
  *
@@ -78,7 +80,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
   };
 
   const submitSingle = async () => {
-    if (!walletAddress) return toast.error(t('emojiPicker.errors.signIn'));
+    if (!walletAddress) return askSignIn();
     const code = normaliseShortcode(name);
     const problem = await checkShortcode(code);
     if (problem) return toast.error(t(`emojiPicker.errors.${PROBLEM_KEY[problem]}`, { name: `:${code}:` }));
@@ -120,7 +122,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
   };
 
   const submitPack = async () => {
-    if (!walletAddress) return toast.error(t('emojiPicker.errors.signIn'));
+    if (!walletAddress) return askSignIn();
     if (!target.ready) return;
     setBusy(true);
     try {
@@ -154,7 +156,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const input = 'w-full min-w-0 h-8 px-2 rounded-md bg-white/5 border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-white/30';
+  const input = 'w-full min-w-0 h-8 px-2 rounded-md bg-white/5 border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none';
 
   return (
     <div className="flex flex-col gap-2 min-w-0 px-3 py-2 text-xs text-zinc-300 break-words">
@@ -177,7 +179,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
       </div>
 
       {target.loading ? (
-        <div className="flex justify-center py-6"><Loader2 className="w-4 h-4 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading rows={2} className="py-3" />
       ) : target.locked ? (
         <PackLocked compact />
       ) : (
@@ -228,7 +230,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             />
             <span className="text-zinc-500">:</span>
           </div>
-          <p className="text-[10px] text-zinc-500 leading-snug">{t('emojiPicker.singleHint')}</p>
+          <p className="text-[11px] text-zinc-500 leading-snug">{t('emojiPicker.singleHint')}</p>
           <button
             type="button"
             disabled={busy || !target.ready || !name || (!file && !source)}
@@ -246,7 +248,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             placeholder={t('emojiPicker.packPlaceholder')}
             className={input}
           />
-          <p className="text-[10px] text-zinc-500 leading-snug">{t('emojiPicker.packHint')}</p>
+          <p className="text-[11px] text-zinc-500 leading-snug">{t('emojiPicker.packHint')}</p>
           <button
             type="button"
             disabled={busy || !target.ready || !pack.trim()}

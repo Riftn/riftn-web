@@ -35,7 +35,7 @@ it('keeps Immersive selected through tone changes, media holds and restoration',
   const click = (name: string) => fireEvent.click(screen.getByText(name));
   const root = document.documentElement;
   const app = mount();
-  expect(root.dataset.theme).toBe('system');
+  expect(root.dataset.theme).toBe('winter');
   click('immersive');
   expect(root.dataset.systemTone).toBe('dark');
   click('Light mode');

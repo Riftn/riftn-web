@@ -1,7 +1,7 @@
 @media (min-width: 1024px) {
   /* Keep the shell, including search, at its normal width throughout loading.
      Only the contents below search can change on a post route. */
-  [data-app-columns]:has(> [data-post-route]) [data-right-rail-skeleton] > :not(:first-child),
+  [data-app-columns]:has(> [data-post-route]) [data-right-rail-skeleton] > [data-side-panel],
   [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-retained-post-dock])) [data-rail-panels],
   [data-app-columns]:has(> [data-post-route] [data-post-page] .post-quiet-loader) [data-rail-panels] {
     visibility: hidden;

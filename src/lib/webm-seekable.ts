@@ -37,12 +37,19 @@
  * gives up there and then and never looks at the end of the file. Cues alone,
  * appended after the clusters, would change nothing.
  *
- * The Segment size is left unknown on purpose. It is what the recorder wrote,
- * every player already reads it, and it is what lets a *concatenated* file
- * survive this pass intact: switching voice effects mid-stage pushes a second
- * self-contained WebM stream into the same chunk array, and an implicitly
- * ended Segment keeps that tail exactly where it was rather than swallowing
- * it into a size we would have to invent.
+ * The Segment size is left unknown on purpose. It is what the recorder wrote
+ * and every player already reads it.
+ *
+ * ── Recordings made in more than one go ─────────────────────────────────────
+ *
+ * A host who refreshes mid-stage comes back with a new recorder, and its
+ * output is a second, self-contained WebM stream placed after the first. Left
+ * like that, a player stops at the end of the first stream. When the later
+ * stream was encoded the same way (same codec, same setup bytes, same tick
+ * length) its clusters are moved into the first stream instead: its headers
+ * are dropped and each Cluster Timecode is pushed on by the audio already in
+ * front of it. The blocks themselves are still never read. A later stream
+ * that does not match is carried through untouched, exactly as before.
  *
  * ── What it costs ───────────────────────────────────────────────────────────
  *
@@ -72,6 +79,8 @@ export interface WebmSeekableResult {
   durationMs?: number;
   /** Number of CuePoints written. */
   cuePoints?: number;
+  /** Streams after the first that were folded into it. */
+  joinedStreams?: number;
 }
 
 // ─── Element IDs, as they appear on the wire (marker bits included) ─────────
@@ -88,6 +97,8 @@ const ID_DURATION = 0x4489;
 const ID_TRACKS = 0x1654ae6b;
 const ID_TRACK_ENTRY = 0xae;
 const ID_TRACK_NUMBER = 0xd7;
+const ID_CODEC_ID = 0x86;
+const ID_CODEC_PRIVATE = 0x63a2;
 const ID_CLUSTER = 0x1f43b675;
 const ID_TIMECODE = 0xe7;
 const ID_SIMPLE_BLOCK = 0xa3;
@@ -362,8 +373,12 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   const segment = await readHeader(cur, ebmlEnd);
   if (!segment || segment.id !== ID_SEGMENT) return untouched(input, 'no Segment');
   const segmentContentStart = ebmlEnd + segment.headerLength;
-  const segmentEnd = segment.unknown ? input.size : segmentContentStart + segment.size;
-  if (segmentEnd > input.size) return untouched(input, 'truncated Segment');
+  const declaredEnd = segment.unknown ? input.size : segmentContentStart + segment.size;
+  if (declaredEnd > input.size) return untouched(input, 'truncated Segment');
+  // Where each later recorder run begins. This stream ends at the first of
+  // them, whatever its own unknown-size Segment would otherwise swallow.
+  const laterStreams = (await findStreamStarts(input)).filter((at) => at >= segmentContentStart);
+  const segmentEnd = Math.min(declaredEnd, laterStreams[0] ?? input.size);
 
   // ── Level 1, up to the first Cluster ─────────────────────────────────────
   //
@@ -410,11 +425,13 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   // ── Walk the clusters ────────────────────────────────────────────────────
   const clusters: ClusterEntry[] = [];
   let lastClusterStart = -1;
+  /** The recorder was cut off: what follows the last whole block is dropped. */
+  let truncated = false;
 
   while (pos < segmentEnd) {
     const el = await readHeader(cur, pos);
     if (!el) break;
-    if (el.id !== ID_CLUSTER) break; // Cues, Tags, or a second concatenated stream.
+    if (el.id !== ID_CLUSTER) break; // Cues, Tags, or half a header.
 
     const contentStart = pos + el.headerLength;
     let timecode: number | null = null;
@@ -422,27 +439,13 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
 
     if (el.unknown) {
       // Ends where something that is not a Cluster child begins.
-      let q = contentStart;
-      while (q < segmentEnd) {
-        const child = await readHeader(cur, q);
-        if (!child) {
-          q = segmentEnd;
-          break;
-        }
-        if (LEVEL1_IDS.has(child.id) || child.id === ID_EBML || child.id === ID_SEGMENT) break;
-        if (!CLUSTER_CHILD_IDS.has(child.id)) {
-          return untouched(input, `unexpected cluster child 0x${child.id.toString(16)}`);
-        }
-        if (child.unknown) return untouched(input, 'unknown-size cluster child');
-        if (child.id === ID_TIMECODE && timecode === null) {
-          const bytes = await cur.peek(q + child.headerLength, child.size);
-          if (!bytes || bytes.length !== child.size) return untouched(input, 'truncated Timecode');
-          timecode = readUint(bytes, 0, child.size);
-        }
-        q += child.headerLength + child.size;
-        if (q > segmentEnd) return untouched(input, 'cluster runs past the Segment');
-      }
-      end = q;
+      const open = await walkOpenCluster(cur, contentStart, segmentEnd);
+      if (typeof open === 'string') return untouched(input, open);
+      if (open.cut) truncated = true;
+      // Cut off before it held a single whole block: nothing here to keep.
+      if (open.cut && (open.timecode === null || open.blocks === 0)) break;
+      timecode = open.timecode;
+      end = open.end;
     } else {
       end = contentStart + el.size;
       if (end > segmentEnd) return untouched(input, 'cluster runs past the Segment');
@@ -458,7 +461,11 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
     lastClusterStart = pos;
     if (end <= pos) return untouched(input, 'zero-length cluster');
     pos = end;
+    if (truncated) break;
   }
+  // Less than one element header left before the stream ends: the start of
+  // something the recorder never finished writing.
+  if (!truncated && pos < segmentEnd && segmentEnd - pos < MAX_HEADER_BYTES) truncated = true;
 
   if (clusters.length === 0) return untouched(input, 'no clusters');
 
@@ -467,7 +474,7 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   // gaining a second, stale index. Whatever ends the cluster region decides:
   // Cues means indexed and done, an EBML header means a concatenated second
   // stream and there is still work to do.
-  const afterClusters = await readHeader(cur, pos);
+  const afterClusters = truncated ? null : await readHeader(cur, pos);
   if (afterClusters && afterClusters.id === ID_CUES) {
     return untouched(input, 'already has a Cues index');
   }
@@ -480,9 +487,27 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   const tailTicks = await measureLastClusterSpan(
     cur, lastClusterStart, clusterRegionEnd, clusters,
   );
-  const durationTicks = lastCluster.timecode + tailTicks;
+  let durationTicks = lastCluster.timecode + tailTicks;
   if (!(durationTicks > 0) || !Number.isFinite(durationTicks)) {
     return untouched(input, 'could not derive a duration');
+  }
+
+  // ── Later streams, folded into this one ──────────────────────────────────
+  const firstCodec = codecSignature(tracksBytes);
+  const joined: JoinedCluster[] = [];
+  let joinedStreams = 0;
+  /** First input byte that is not part of the stream being written. */
+  let tailStart = truncated ? segmentEnd : clusterRegionEnd;
+  const streamEnds = [...laterStreams.slice(1), input.size];
+  for (let i = 0; firstCodec && i < laterStreams.length && tailStart === laterStreams[i]; i++) {
+    const next = await readJoinableStream(
+      cur, laterStreams[i], streamEnds[i], timecodeScale, firstCodec, durationTicks,
+    );
+    if (!next) break;
+    joined.push(...next.clusters);
+    durationTicks = next.durationTicks;
+    tailStart = streamEnds[i];
+    joinedStreams++;
   }
 
   // ── Rebuild the head of the Segment ──────────────────────────────────────
@@ -504,7 +529,22 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   let extrasLength = 0;
   for (const e of extraBytes) extrasLength += e.length;
   const clustersPosition = tracksPosition + tracksBytes.length + extrasLength;
-  const cuesPosition = clustersPosition + (clusterRegionEnd - clusterRegionStart);
+
+  // Joined clusters are re-headed, so each lands wherever the ones before it
+  // end in the file being written, not where it sat in the input.
+  const joinedParts: BlobPart[] = [];
+  let regionLength = clusterRegionEnd - clusterRegionStart;
+  for (const c of joined) {
+    const timecode = uintElement(ID_TIMECODE, c.timecode);
+    const header = c.unknown
+      ? concat([idBytes(ID_CLUSTER), new Uint8Array([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff])])
+      : concat([idBytes(ID_CLUSTER), sizeBytes(c.size - c.timecodeLength + timecode.length)]);
+    const rest = input.slice(c.afterTimecode, c.end);
+    clusters.push({ position: regionLength, timecode: c.timecode });
+    joinedParts.push(header, timecode, rest);
+    regionLength += header.length + timecode.length + rest.size;
+  }
+  const cuesPosition = clustersPosition + regionLength;
 
   // Only now is the shift known, so this is the first point at which a cue can
   // name a byte offset that will still be a Cluster in the file we write.
@@ -521,18 +561,283 @@ async function finalise(input: Blob): Promise<WebmSeekableResult> {
   const parts: BlobPart[] = [
     concat([ebmlHeader, segmentHeader, head, newInfo, tracksBytes, ...extraBytes]),
     input.slice(clusterRegionStart, clusterRegionEnd),
+    ...joinedParts,
     cues,
   ];
-  // Whatever followed the clusters — a Tags block, or the second WebM stream a
-  // mid-recording voice-effect switch appends — is carried through untouched.
-  if (clusterRegionEnd < input.size) parts.push(input.slice(clusterRegionEnd));
+  // Whatever is left — a Tags block, or a later stream that could not be
+  // folded in — is carried through untouched.
+  if (tailStart < input.size) parts.push(input.slice(tailStart));
 
   return {
     blob: new Blob(parts, { type: input.type || 'audio/webm' }),
     changed: true,
     durationMs: Math.round((durationTicks * timecodeScale) / 1_000_000),
     cuePoints: clusters.length,
+    ...(joinedStreams > 0 ? { joinedStreams } : {}),
   };
+}
+
+// ─── Joining a later stream ────────────────────────────────────────────────
+
+interface JoinedCluster {
+  /** Timecode in the joined file: its own, plus all the audio before it. */
+  timecode: number;
+  unknown: boolean;
+  /** Content size as written, when the cluster declares one. */
+  size: number;
+  /** Bytes the original Timecode element occupies, header included. */
+  timecodeLength: number;
+  /** Input offset of the first byte after that Timecode element. */
+  afterTimecode: number;
+  /** Input offset one past the cluster's last byte. */
+  end: number;
+}
+
+interface CodecSignature {
+  trackNumber: number;
+  codecId: string;
+  codecPrivate: Uint8Array;
+}
+
+/** What a decoder needs to be the same for two streams' blocks to sit in one track. */
+function codecSignature(tracksBytes: Uint8Array): CodecSignature | null {
+  let found: CodecSignature | null = null;
+  let entries = 0;
+  for (const entry of children(tracksBytes)) {
+    if (entry.id !== ID_TRACK_ENTRY) continue;
+    entries++;
+    const bytes = tracksBytes.subarray(entry.start, entry.end);
+    let trackNumber: number | null = null;
+    let codecId = '';
+    let codecPrivate: Uint8Array = new Uint8Array(0);
+    for (const field of children(bytes)) {
+      const payload = bytes.subarray(field.contentStart, field.end);
+      if (field.id === ID_TRACK_NUMBER) trackNumber = readUint(payload, 0, payload.length);
+      else if (field.id === ID_CODEC_ID) codecId = String.fromCharCode(...payload);
+      else if (field.id === ID_CODEC_PRIVATE) codecPrivate = payload.slice();
+    }
+    if (trackNumber === null || !codecId) return null;
+    found = { trackNumber, codecId, codecPrivate };
+  }
+  // One track is all a stage recording has; more means a file from elsewhere.
+  return entries === 1 ? found : null;
+}
+
+function sameCodec(a: CodecSignature, b: CodecSignature): boolean {
+  if (a.trackNumber !== b.trackNumber || a.codecId !== b.codecId) return false;
+  if (a.codecPrivate.length !== b.codecPrivate.length) return false;
+  for (let i = 0; i < a.codecPrivate.length; i++) {
+    if (a.codecPrivate[i] !== b.codecPrivate[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Read a whole WebM stream starting at `start`, as clusters to append to the
+ * stream before it. Null when anything about it is not exactly what a second
+ * recorder run writes: the caller then leaves those bytes where they are.
+ */
+async function readJoinableStream(
+  cur: BlobCursor,
+  start: number,
+  streamEnd: number,
+  timecodeScale: number,
+  codec: CodecSignature,
+  offsetTicks: number,
+): Promise<{ clusters: JoinedCluster[]; durationTicks: number } | null> {
+  const ebml = await readHeader(cur, start);
+  if (!ebml || ebml.id !== ID_EBML || ebml.unknown) return null;
+  const segmentStart = start + ebml.headerLength + ebml.size;
+  const segment = await readHeader(cur, segmentStart);
+  if (!segment || segment.id !== ID_SEGMENT) return null;
+  let pos = segmentStart + segment.headerLength;
+  if (!segment.unknown && pos + segment.size > streamEnd) return null;
+  const segmentEnd = segment.unknown ? streamEnd : pos + segment.size;
+
+  // ── Its head: same tick length, same codec, nothing else of note ─────────
+  let scale: number | null = null;
+  let sawInfo = false;
+  let sawTracks = false;
+  for (;;) {
+    if (pos >= segmentEnd) break; // A recorder that never got as far as audio.
+    const el = await readHeader(cur, pos);
+    if (!el) return null;
+    if (el.id === ID_CLUSTER || el.id === ID_EBML) break;
+    if (el.unknown) return null;
+    const total = el.headerLength + el.size;
+    if (pos + total > segmentEnd) return null;
+    if (el.id === ID_INFO || el.id === ID_TRACKS) {
+      const bytes = await cur.peek(pos, total);
+      if (!bytes || bytes.length !== total) return null;
+      if (el.id === ID_INFO) {
+        sawInfo = true;
+        scale = readTimecodeScale(bytes);
+      } else {
+        sawTracks = true;
+        const theirs = codecSignature(bytes.slice());
+        if (!theirs || !sameCodec(codec, theirs)) return null;
+      }
+    } else if (el.id !== ID_SEEK_HEAD && el.id !== ID_VOID && el.id !== ID_CRC32) {
+      return null;
+    }
+    pos += total;
+  }
+  if (!sawInfo || !sawTracks) return null;
+  if ((scale ?? DEFAULT_TIMECODE_SCALE) !== timecodeScale) return null;
+
+  // ── Its clusters ─────────────────────────────────────────────────────────
+  const clusters: JoinedCluster[] = [];
+  const own: ClusterEntry[] = [];
+  let lastStart = -1;
+  let lastEnd = -1;
+  const regionStart = pos;
+  let truncated = false;
+
+  while (pos < segmentEnd) {
+    const el = await readHeader(cur, pos);
+    if (!el || el.id !== ID_CLUSTER) break;
+
+    const contentStart = pos + el.headerLength;
+    let ownTimecode: number;
+    let timecodeLength: number;
+    let end: number;
+
+    if (el.unknown) {
+      const open = await walkOpenCluster(cur, contentStart, segmentEnd);
+      if (typeof open === 'string') return null;
+      if (open.cut) truncated = true;
+      if (open.cut && (open.timecode === null || open.blocks === 0)) break;
+      // The Timecode has to lead the cluster: it is replaced in place, and
+      // everything behind it is copied as one untouched slice.
+      if (open.timecode === null || open.leadingTimecodeLength === 0) return null;
+      ownTimecode = open.timecode;
+      timecodeLength = open.leadingTimecodeLength;
+      end = open.end;
+    } else {
+      end = contentStart + el.size;
+      if (end > segmentEnd) return null;
+      const first = await readHeader(cur, contentStart);
+      if (!first || first.id !== ID_TIMECODE || first.unknown || first.size > 8) return null;
+      const bytes = await cur.peek(contentStart + first.headerLength, first.size);
+      if (!bytes || bytes.length !== first.size) return null;
+      ownTimecode = readUint(bytes, 0, first.size);
+      timecodeLength = first.headerLength + first.size;
+    }
+    if (end <= contentStart + timecodeLength) return null;
+
+    clusters.push({
+      timecode: offsetTicks + ownTimecode,
+      unknown: el.unknown,
+      size: el.size,
+      timecodeLength,
+      afterTimecode: contentStart + timecodeLength,
+      end,
+    });
+    own.push({ position: pos - regionStart, timecode: ownTimecode });
+    lastStart = pos;
+    lastEnd = end;
+    pos = end;
+    if (truncated) break;
+  }
+  // Anything left that is not the stub of an unfinished element is something
+  // a recorder does not write, and this stream is not ours to take apart.
+  if (!truncated && pos < segmentEnd && segmentEnd - pos >= MAX_HEADER_BYTES) return null;
+
+  if (clusters.length === 0) return { clusters, durationTicks: offsetTicks };
+
+  const tail = await measureLastClusterSpan(cur, lastStart, lastEnd, own);
+  const durationTicks = offsetTicks + own[own.length - 1].timecode + tail;
+  if (!Number.isFinite(durationTicks)) return null;
+  return { clusters, durationTicks };
+}
+
+/** What a cut-off recorder can leave behind: at most one half-written element. */
+const MAX_CUT_OFF_BYTES = 64 * 1024;
+
+interface OpenCluster {
+  /** One past the last whole child. */
+  end: number;
+  timecode: number | null;
+  /** Bytes of the Timecode element when it is the first child, else 0. */
+  leadingTimecodeLength: number;
+  /** Whole blocks found. */
+  blocks: number;
+  /** The cluster stops at a half-written element rather than at the next one. */
+  cut: boolean;
+}
+
+/**
+ * Walk the children of an unknown-size Cluster, which ends where something
+ * that is not a Cluster child begins — or where the recorder was cut off. A
+ * string is the reason the cluster cannot be trusted.
+ */
+async function walkOpenCluster(
+  cur: BlobCursor,
+  contentStart: number,
+  streamEnd: number,
+): Promise<OpenCluster | string> {
+  let q = contentStart;
+  let timecode: number | null = null;
+  let leadingTimecodeLength = 0;
+  let blocks = 0;
+  let cut = false;
+
+  while (q < streamEnd) {
+    const child = await readHeader(cur, q);
+    let problem: string | null = null;
+    if (!child) problem = 'unreadable cluster child';
+    else if (LEVEL1_IDS.has(child.id) || child.id === ID_EBML || child.id === ID_SEGMENT) break;
+    else if (!CLUSTER_CHILD_IDS.has(child.id)) problem = `unexpected cluster child 0x${child.id.toString(16)}`;
+    else if (child.unknown) problem = 'unknown-size cluster child';
+    else if (q + child.headerLength + child.size > streamEnd) problem = 'cluster runs past the Segment';
+    if (problem || !child) {
+      // A recorder that never got to stop (the tab was refreshed or closed)
+      // ends on whatever it was in the middle of writing. Close to the end of
+      // the stream that is what this is; anywhere else the file is not one
+      // this pass understands.
+      if (streamEnd - q <= MAX_CUT_OFF_BYTES) {
+        cut = true;
+        break;
+      }
+      return problem ?? 'unreadable cluster child';
+    }
+    if (child.id === ID_TIMECODE && timecode === null) {
+      const bytes = await cur.peek(q + child.headerLength, child.size);
+      if (!bytes || bytes.length !== child.size) return 'truncated Timecode';
+      timecode = readUint(bytes, 0, child.size);
+      if (q === contentStart && child.size <= 8) leadingTimecodeLength = child.headerLength + child.size;
+    }
+    if (child.id === ID_SIMPLE_BLOCK || child.id === ID_BLOCK_GROUP || child.id === ID_ENCRYPTED_BLOCK) blocks++;
+    q += child.headerLength + child.size;
+  }
+
+  return { end: q, timecode, leadingTimecodeLength, blocks, cut };
+}
+
+/**
+ * Byte offsets at which a WebM stream begins: an EBML header naming the webm
+ * DocType with a Segment straight after it. A recording made in more than one
+ * go has one per recorder run.
+ */
+async function findStreamStarts(input: Blob): Promise<number[]> {
+  const starts: number[] = [];
+  const overlap = 64;
+  for (let base = 0; base < input.size; base += WINDOW_BYTES) {
+    const end = Math.min(input.size, base + WINDOW_BYTES + overlap);
+    const buf = new Uint8Array(await input.slice(base, end).arrayBuffer());
+    const limit = Math.min(buf.length, WINDOW_BYTES);
+    for (let at = buf.indexOf(0x1a); at !== -1 && at < limit; at = buf.indexOf(0x1a, at + 1)) {
+      if (buf[at + 1] !== 0x45 || buf[at + 2] !== 0xdf || buf[at + 3] !== 0xa3) continue;
+      const size = readVint(buf, at + 4, true);
+      if (!size || size.unknown || size.value > 48) continue;
+      const bodyStart = at + 4 + size.length;
+      const segmentAt = bodyStart + size.value;
+      if (segmentAt + 4 > buf.length) continue;
+      if (readUint(buf, segmentAt, 4) !== ID_SEGMENT) continue;
+      starts.push(base + at);
+    }
+  }
+  return starts;
 }
 
 function seekEntry(targetId: number, position: number): Bytes {

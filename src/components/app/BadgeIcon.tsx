@@ -15,6 +15,7 @@ import { badgeHoverArt } from '@/lib/badge-hover-art';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useInlineBadgeFont } from '@/hooks/use-inline-badge-font';
 import { badgeInk } from '@/lib/badge-poster-bounds';
+import { BADGE_TAP_AREA, BADGE_TAP_LINE, nameBadgeHeight } from '@/lib/name-badge-layout';
 import { badgeSmallSrcSet, warmBadgeStills } from '@/lib/badge-small-art';
 
 function BadgeAnimation({ src, style, onError }: { src: string; style: CSSProperties; onError: () => void }) {
@@ -27,7 +28,7 @@ function BadgeAnimation({ src, style, onError }: { src: string; style: CSSProper
     }} />;
 }
 
-interface BadgeIconProps {
+export interface BadgeIconProps {
   /** Pass badgeBalance to resolve badge from balance */
   badgeBalance?: number | string | null;
   /** Username for override lookup */
@@ -128,8 +129,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
   const [inkTop, inkBottom] = badgeInk[gold ? 'Riftn Gold' : visualName ?? ''] ?? [bounds.top, bounds.bottom];
   const sit = artworkSize ? 1 : (inkBottom - bounds.top) / artworkHeight;
   const inkScale = artworkHeight / (inkBottom - inkTop);
-  const cap = artworkSize ?? (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
-    ? `${1.27 * inkScale}cap` : `${0.93 * inkScale}em`);
+  const cap = artworkSize ?? nameBadgeHeight(inkScale);
   const opticalStyle: CSSProperties = {
     width: `calc(${(bounds.right - bounds.left) / artworkHeight} * ${cap})`,
     height: artworkSize ?? `calc(${sit} * ${cap})`,
@@ -224,8 +224,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
       <TooltipTrigger asChild>
         <span
           ref={badgeRef}
-          style={cardTarget ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            minWidth: 24, minHeight: 24, marginBlock: -2, marginInline: -2, alignSelf: 'center' } : opticalStyle}
+          style={cardTarget ? BADGE_TAP_AREA : opticalStyle}
           className={`shrink-0 ${artworkSize ? 'self-center' : 'self-baseline align-baseline'} cursor-pointer ${className}`}
           role="button"
           tabIndex={0}
@@ -252,9 +251,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
           }}
         >
           {cardTarget
-            // The card centres this tap area on the name, so a line as tall as
-            // the name's own puts the badge on the same baseline.
-            ? <span style={artworkSize ? undefined : { lineHeight: '20px', whiteSpace: 'nowrap' }}><span style={opticalStyle}>{artwork}</span></span>
+            ? <span style={artworkSize ? undefined : BADGE_TAP_LINE}><span style={opticalStyle}>{artwork}</span></span>
             : artwork}
         </span>
       </TooltipTrigger>

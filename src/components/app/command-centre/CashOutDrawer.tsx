@@ -13,6 +13,8 @@ import {
   cashoutHistory, cashoutTone, startCashout, validCashoutAmount,
   type CashoutConfig, type CashoutNetwork, type CashoutOrder,
 } from '@/lib/cashout';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface CashOutDrawerProps {
   open: boolean;
@@ -36,6 +38,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
   const [handoff, setHandoff] = useState<string | null>(null);
   const [orders, setOrders] = useState<CashoutOrder[] | null>(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersFailed, setOrdersFailed] = useState(false);
 
   const statusLabel = (status: string) => ({
     started: _copy("copy.ecbc89cd37a0", { defaultValue: "Started" }),
@@ -53,8 +56,9 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
     setLoadingOrders(true);
     try {
       setOrders(await cashoutHistory());
+      setOrdersFailed(false);
     } catch {
-      setOrders([]);
+      setOrdersFailed(true);
     } finally {
       setLoadingOrders(false);
     }
@@ -100,7 +104,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
           <button
             type="button"
             onClick={() => { onOpenChange(false); navigate('/dex'); }}
-            className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors"
+            className="w-full flex items-center gap-3 hover:bg-white/[0.08] text-left transition-colors rounded-[10px] px-2 py-2"
           >
             <ArrowDownUp className="w-4 h-4 text-white/60 shrink-0" />
             <div className="flex-1">
@@ -110,7 +114,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
           </button>
 
           {handoff ? (
-            <div className="space-y-3 p-4 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="space-y-3">
               <p className="text-sm text-white">{_copy("copy.18c42c370ed5", { defaultValue: "Finish in the Transak tab" })}</p>
               <p className="text-xs text-white/50">{_copy("copy.aa4eb75e8d1d", { defaultValue: "Verify your identity, add your bank, then send the USDC from this wallet when asked. Your payout shows below once it moves." })}</p>
               <a href={handoff} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-white/80 underline">
@@ -122,6 +126,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
               <div className="flex gap-2">
                 {config.networks.map((item) => (
                   <button
+                    aria-pressed={network === item.id}
                     key={item.id}
                     type="button"
                     onClick={() => setNetwork(item.id)}
@@ -152,17 +157,19 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
 
           <div className="space-y-2 pt-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wide text-white/40">{_copy("copy.c3871a7f650d", { defaultValue: "Cash-out history" })}</span>
+              <span className="text-xs text-white/55">{_copy("copy.c3871a7f650d", { defaultValue: "Cash-out history" })}</span>
               <button type="button" onClick={() => void loadOrders()} aria-label={_copy("copy.0e9161011702", { defaultValue: "Refresh" })} className="text-white/40 hover:text-white/70">
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
               </button>
             </div>
-            {orders === null ? (
-              <Loader2 className="w-4 h-4 animate-spin text-white/40" />
+            {orders === null && ordersFailed ? (
+              <LoadFailed onRetry={loadOrders} busy={loadingOrders} />
+            ) : orders === null ? (
+              <PageRowsLoading rows={2} bare />
             ) : orders.length === 0 ? (
               <p className="text-xs text-white/40">{_copy("copy.222abf21e2c9", { defaultValue: "No cash-outs yet." })}</p>
             ) : orders.map((order) => (
-              <div key={order.id} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10">
+              <div key={order.id} className="flex items-center justify-between border-b border-white/[0.08] py-2.5 last:border-b-0">
                 <div>
                   <p className="text-sm text-white">
                     {Number(order.crypto_amount).toLocaleString()} {tokenLabel(order.crypto_currency)}
@@ -172,7 +179,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
                     {new Date(order.created_at).toLocaleDateString()}{order.partner_order_id ? ` · ${order.partner_order_id.slice(0, 8)}` : ''}
                   </p>
                 </div>
-                <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${TONE_CLASS[cashoutTone(order.status)]}`}>
+                <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${TONE_CLASS[cashoutTone(order.status)]}`}>
                   {statusLabel(order.status)}
                 </span>
               </div>

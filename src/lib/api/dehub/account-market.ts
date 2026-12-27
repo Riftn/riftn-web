@@ -212,6 +212,17 @@ export async function checkReceiveAddress(input: {
   return res.result;
 }
 
+/** Buy from the Tokens balance. The same `key` never buys twice. */
+export async function buyAccountWithTokens(input: {
+  listingId: string;
+  price: number;
+  receiveAddress?: string;
+  key: string;
+}): Promise<AccountClaimResult> {
+  const res = await apiCall<Envelope<AccountClaimResult>>('/api/account_market/buy', { method: 'POST', body: input, requiresAuth: true });
+  return res.result;
+}
+
 export async function claimAccount(input: {
   listingId: string;
   txHash: string;

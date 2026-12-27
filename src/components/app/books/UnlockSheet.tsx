@@ -66,7 +66,7 @@ export function UnlockSheet({ target, onClose, onDone }: { target: UnlockTarget 
             <div className="min-w-0">
               <p className="truncate text-[15px] font-semibold text-white">{book.title}</p>
               <p className="truncate text-[13px] text-zinc-400">
-                {whole ? tx('chaptersCount', { n: book.chapterCount }) : `${tx('chapterShort', { n: target?.chapterNo })}${target?.chapterTitle ? ` · ${target.chapterTitle}` : ''}`}
+                {whole ? tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount }) : `${tx('chapterShort', { n: target?.chapterNo })}${target?.chapterTitle ? ` · ${target.chapterTitle}` : ''}`}
               </p>
             </div>
           </div>

@@ -96,15 +96,8 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
   const percent = Math.round(standing.progress * 100);
 
   return (
-    <div
-      className={cn(
-        'rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 overflow-hidden relative',
-        className,
-      )}
-    >
-      {/* The one soft light in the panel, behind the medallion. */}
-      <div className="pointer-events-none absolute -top-16 -left-10 w-40 h-40 rounded-full bg-white/[0.07] blur-3xl" />
-
+    // No panel of its own: every page sets it on a section.
+    <div className={cn('relative min-w-0', className)}>
       <div className="relative flex items-center gap-3 sm:gap-4">
         <BadgeMedallion url={standing.imageUrl} tier={standing.tier} />
 
@@ -112,7 +105,7 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
           <div className="text-sm sm:text-base font-semibold text-white truncate">
             {standing.tier ? tierLabel(standing.tier) : _copy("copy.2270efa16745", { defaultValue: "No badge yet" })}
           </div>
-          <div className="text-[11px] sm:text-xs text-white/50 font-mono truncate">
+          <div className="text-[11px] sm:text-xs text-white/50 tabular-nums truncate">
             {formatDhb(standing.balance)} <DhbCoin />
             {price ? <span className="text-white/30"> · {formatUsd(standing.balance * price)}</span> : null}
           </div>
@@ -121,11 +114,11 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
         <div className="text-right shrink-0">
           {standing.nextTier ? (
             <>
-              <div className="text-[10px] uppercase tracking-wider text-white/30">{_copy("copy.1ff57a29d7c9", { defaultValue: "Next" })}</div>
+              <div className="text-xs text-white/55">{_copy("copy.1ff57a29d7c9", { defaultValue: "Next" })}</div>
               <div className="text-xs sm:text-sm font-medium text-white/80">{tierLabel(standing.nextTier)}</div>
             </>
           ) : (
-            <div className="text-[10px] uppercase tracking-wider text-white/40">{_copy("copy.b10700f112ad", { defaultValue: "Top tier" })}</div>
+            <div className="text-xs text-white/55">{_copy("copy.b10700f112ad", { defaultValue: "Top tier" })}</div>
           )}
         </div>
       </div>
@@ -160,7 +153,7 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-mono text-white/40">{percent}%</span>
+        <span className="tabular-nums text-white/40">{percent}%</span>
         <span className="text-white/60 truncate">
           {standing.nextTier
             ? (
@@ -181,7 +174,7 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
         <BadgeLadderRail ladder={ladder} index={standing.index} reduceMotion={!!reduceMotion} price={price} />
       )}
 
-      <p className="mt-3 text-[10px] leading-relaxed text-white/45">
+      <p className="mt-3 text-[11px] leading-relaxed text-white/70">
         {t('badgeAscension.keepWhileHolding')}
       </p>
     </div>
@@ -207,7 +200,7 @@ function BadgeMedallion({
           className="w-full h-full object-contain drop-shadow-[0_0_6px_rgba(255,255,255,0.5)]"
         />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-[9px] uppercase tracking-wider text-white/30">{_copy("copy.dc937b598926", { defaultValue: "None" })}</span>
+        <span className="absolute inset-0 flex items-center justify-center text-xs text-white/55">{_copy("copy.dc937b598926", { defaultValue: "None" })}</span>
       )}
     </div>
   );

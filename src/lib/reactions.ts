@@ -132,8 +132,8 @@ export function negativeThumbLabel(myReaction: PostReaction | null | undefined):
     myReaction && !isPositiveReaction(myReaction) ? reactionMeta(myReaction).label : null;
   if (!HAS_NEGATIVE_TRAY) return held ?? META.dislike.label;
   return held
-    ? _translateCopy('copy.a3156ed263d2', { defaultValue: '{{value1}} — hold to change your reaction', value1: held })
-    : _translateCopy('copy.12b91b0ac5dd', { defaultValue: '{{value1}} — hold to react', value1: META.dislike.label });
+    ? _translateCopy('copy.a3156ed263d2', { defaultValue: '{{value1}}: hold to change your reaction', value1: held })
+    : _translateCopy('copy.12b91b0ac5dd', { defaultValue: '{{value1}}: hold to react', value1: META.dislike.label });
 }
 
 /**

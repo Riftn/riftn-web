@@ -48,7 +48,7 @@ export default function GroupNode({ id, data, selected }: NodeProps<FlowNode>) {
       ref={ref}
       className={cn('relative h-full w-full rounded-2xl border border-dashed transition', selected ? 'border-white/50 bg-white/[0.04]' : 'border-white/20 bg-white/[0.02]')}
     >
-      <span className="absolute -top-5 left-2 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+      <span className="absolute -top-5 left-2 flex items-center gap-1 text-xs font-semibold text-white/55">
         {locked && <Lock size={10} />}
         {data.label as string}
       </span>

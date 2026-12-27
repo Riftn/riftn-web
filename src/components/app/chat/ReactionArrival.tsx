@@ -25,7 +25,6 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cn } from '@/lib/utils';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import {
   animatedChatEmojiSrc,
@@ -219,24 +218,4 @@ export function ReactionGlyph({ messageId, emoji, addresses, me, className }: Re
   );
 }
 
-/** A reaction count that rolls to its new value instead of swapping in place. */
-export function RollingCount({ value, className }: { value: number; className?: string }) {
-  const prev = useRef(value);
-  const [roll, setRoll] = useState<{ from: number; up: boolean; id: number } | null>(null);
-  useLayoutEffect(() => {
-    if (prev.current === value) return;
-    const from = prev.current;
-    prev.current = value;
-    if (prefersReducedMotion()) return;
-    setRoll({ from, up: value > from, id: Date.now() });
-    const t = window.setTimeout(() => setRoll(null), 460);
-    return () => clearTimeout(t);
-  }, [value]);
-  if (!roll) return <span className={className}>{value}</span>;
-  return (
-    <span key={roll.id} className={cn('dehub-roll relative inline-flex overflow-hidden', className)} data-dir={roll.up ? 'up' : 'down'}>
-      <span className="dehub-roll-in">{value}</span>
-      <span className="dehub-roll-out absolute inset-0" aria-hidden="true">{roll.from}</span>
-    </span>
-  );
-}
+export { RollingCount } from '@/components/ui/rolling-count';

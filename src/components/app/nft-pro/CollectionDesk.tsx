@@ -11,14 +11,16 @@ import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { NftArt } from '@/components/app/nft-market/NftCard';
+import { CollectionArt } from './CollectionArt';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CHAIN_LABEL, walletAddress, type OpenSeaListing } from '@/lib/market/market';
 import { formatCount } from '@/lib/format-count';
 import {
-  RIFTN, buyLots, changeText, depth, pickSweep, priceText, useDesk, unitText,
+  RIFTN, buyLots, changeText, depth, moveOf, pickSweep, priceText, useDesk, unitText,
   type Lot, type ProPeriod,
 } from '@/lib/market/proMarket';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Status = 'buy' | 'all';
 type Sort = 'price_asc' | 'price_desc' | 'rarity';
@@ -133,7 +135,7 @@ export function CollectionDesk({
           <h3 className="text-[12.5px] font-extrabold">{t('nftPro.offers', { defaultValue: 'Offers' })}</h3>
           {desk.book?.count ? <span className="nft-pro-muted2 text-[11px] font-semibold">{t('nftPro.offerCount', { defaultValue: '{{n}} open', n: formatCount(desk.book.count) })}</span> : null}
         </div>
-        <div className="nft-pro-muted2 mt-2 grid grid-cols-[1fr_auto_auto] gap-x-3 text-[10.5px] font-bold uppercase tracking-wide">
+        <div className="nft-pro-muted2 mt-2 grid grid-cols-[1fr_auto_auto] gap-x-3 text-xs font-bold">
           <span>{t('nftPro.price', { defaultValue: 'Price' })}</span>
           <span className="text-right">{t('nftPro.size', { defaultValue: 'Size' })}</span>
           <span className="text-right">{t('nftPro.bidders', { defaultValue: 'Bidders' })}</span>
@@ -155,12 +157,11 @@ export function CollectionDesk({
     <div className="space-y-3 pb-28">
       <section data-page-bento className="nft-pro-pane rounded-2xl bg-zinc-900 p-3">
         <div className="flex items-center gap-3">
-          <NftArt src={image} alt="" className="h-12 w-12 shrink-0 overflow-hidden rounded-[20%]" />
+          <CollectionArt image={image} riftn={riftn} className="h-12 w-12 shrink-0 overflow-hidden rounded-[20%]" />
           <div className="min-w-0">
             <h2 className="flex items-center gap-1.5 text-[17px] font-extrabold">
               <span className="truncate">{name}</span>
               {verified ? <BadgeCheck className="nft-pro-ink h-4 w-4 shrink-0" /> : null}
-              {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
             </h2>
             {riftn && chains.length > 1 ? (
               <div className="mt-1.5 flex gap-1.5">
@@ -173,13 +174,14 @@ export function CollectionDesk({
             ) : null}
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-6">
-          {stat(t('nftPro.colFloor', { defaultValue: 'Floor' }), `${priceText(s?.floor)} ${s?.unit ?? ''}`)}
-          {stat(period === '24h' ? '1D' : period.toUpperCase(), changeText(s?.change), s?.change == null ? 'nft-pro-muted2' : s.change >= 0 ? 'nft-pro-up' : 'nft-pro-down')}
+        <div className={`mt-3 grid grid-cols-3 gap-x-4 gap-y-2 ${riftn ? '' : 'sm:grid-cols-6'}`}>
+          {stat(t('nftPro.colFloor', { defaultValue: 'Floor' }), desk.loading && s?.floor == null ? '\u00a0' : `${priceText(s?.floor)} ${s?.unit ?? ''}`)}
+          {/* Our own posts have no day change, volume or owner count to show. */}
+          {riftn ? null : stat(period === '24h' ? '1D' : period.toUpperCase(), changeText(s?.change), `nft-pro-${moveOf(s?.change)}`)}
           {stat(t('nftPro.colTopOffer', { defaultValue: 'Top offer' }), desk.book?.top != null ? `${priceText(desk.book.top)} ${unitText(desk.book.unit)}` : '—')}
-          {stat(t('nftPro.volume', { defaultValue: 'Volume' }), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : '—')}
-          {stat(t('nftPro.colOwners', { defaultValue: 'Owners' }), s?.owners != null ? formatCount(s.owners) : '—')}
-          {stat(t('nftPro.listed', { defaultValue: 'For sale' }), formatCount(listedCount))}
+          {riftn ? null : stat(t('nftPro.volume', { defaultValue: 'Volume' }), s?.volume != null ? `${priceText(s.volume)} ${s.volumeUnit}` : '—')}
+          {riftn ? null : stat(t('nftPro.colOwners', { defaultValue: 'Owners' }), s?.owners != null ? formatCount(s.owners) : '—')}
+          {stat(t('nftPro.listed', { defaultValue: 'For sale' }), desk.loading ? '\u00a0' : formatCount(listedCount))}
         </div>
       </section>
 
@@ -230,9 +232,11 @@ export function CollectionDesk({
                 );
               })}
             </div>
+          ) : desk.error ? (
+            <LoadFailed onRetry={desk.refetch} size="section" />
           ) : (
             <p className="nft-pro-muted py-12 text-center text-[13px]">
-              {desk.error ? t('nftPro.loadError', { defaultValue: 'Market data is busy. Try again in a moment.' }) : t('nftPro.noneListed', { defaultValue: 'Nothing for sale right now.' })}
+              {t('nftPro.noneListed', { defaultValue: 'Nothing for sale right now.' })}
             </p>
           )}
         </section>
@@ -307,7 +311,7 @@ function Filters({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.status', { defaultValue: 'Status' })}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.status', { defaultValue: 'Status' })}</h3>
         <div className="mt-2 flex flex-col gap-1.5">
           {statuses.map(([id, label]) => (
             <button key={id} type="button" data-kit-chip data-size="sm" data-active={status === id ? 'true' : undefined} onClick={() => setStatus(id)} className="justify-start">{label}</button>
@@ -315,14 +319,14 @@ function Filters({
         </div>
       </div>
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.price', { defaultValue: 'Price' })}{unit ? ` (${unit})` : ''}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.price', { defaultValue: 'Price' })}{unit ? ` (${unit})` : ''}</h3>
         <div className="mt-2 flex items-center gap-1.5">
           <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={t('nftPro.min', { defaultValue: 'Min' })} className="nft-pro-input w-full min-w-0" />
           <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={t('nftPro.max', { defaultValue: 'Max' })} className="nft-pro-input w-full min-w-0" />
         </div>
       </div>
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.sort', { defaultValue: 'Sort' })}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.sort', { defaultValue: 'Sort' })}</h3>
         <div className="mt-2 flex flex-col gap-1.5">
           {sorts.map(([id, label]) => (
             <button key={id} type="button" data-kit-chip data-size="sm" data-active={sort === id ? 'true' : undefined} onClick={() => setSort(id)} className="justify-start">{label}</button>

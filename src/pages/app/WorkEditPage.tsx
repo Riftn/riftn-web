@@ -1,12 +1,12 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { useWorkJob, useUpdateJob, isJobEditable, isBudgetEditable } from '@/features/work/hooks/use-work';
 import type { WorkJob, WorkCurrency, WorkJobType, WorkPlatform } from '@/features/work/types';
@@ -14,7 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { bountyPath, bountyUrl } from '@/features/work/seo';
 import { statusLabelKey } from '@/features/work/components/TxLink';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PLATFORMS: WorkPlatform[] = ['x', 'youtube', 'instagram', 'tiktok', 'facebook', 'reddit', 'other'];
 
@@ -22,12 +22,6 @@ const UNIT_KEYS: Record<WorkJobType, string> = {
   shill: 'work.unitComment',
   clipping: 'work.unitViews',
   contract: 'work.unitJob',
-};
-
-const TYPE_KEYS: Record<WorkJobType, string> = {
-  shill: 'work.typeShill',
-  clipping: 'work.typeClipping',
-  contract: 'work.typeContract',
 };
 
 /** Why the money fields are frozen, in the order the poster would hit them. */
@@ -46,7 +40,7 @@ export default function WorkEditPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { walletAddress, isLoading: authLoading, openLoginModal } = useAuth();
-  const { data: job, isLoading } = useWorkJob(jobKey);
+  const { data: job, isLoading, isError, refetch } = useWorkJob(jobKey);
   const updateJob = useUpdateJob();
 
   const [title, setTitle] = useSurfaceDraft("pages/app/WorkEditPage.tsx:title", '');
@@ -76,43 +70,32 @@ export default function WorkEditPage() {
     setSeededId(job.id);
   }, [job, seededId, setDeadline, setDescription, setMaxUnits, setPricePerUnit, setTargetUrl, setTitle]);
 
+  const frame = (children: ReactNode) => (
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
+      <PageIsland back backFallback="/work" icon="bounties" title={t('work.editTitle')} />
+      <PageBody measure>{children}</PageBody>
+    </div>
+  );
   if (isLoading || authLoading) {
-    return <div className="max-w-2xl mx-auto px-4 py-10 text-white/60">{t('work.loading')}</div>;
+    return <PageBusy />;
   }
-  if (!job) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-white/60">
-        <ThemedIcon icon="bounties" alt="" className="w-16 h-16 object-contain mx-auto mb-3 opacity-75" />
-        {t('work.bountyNotFound')}
-      </div>
-    );
-  }
+  if (isError && !job) return frame(<LoadFailed onRetry={refetch} size="section" />);
+  if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);
 
   const isPoster = !!walletAddress && walletAddress.toLowerCase() === job.poster_address.toLowerCase();
   if (!isPoster || !isJobEditable(job)) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <p className="text-white/60 mb-4">
-          {!walletAddress
-            ? t('work.signInToEdit')
-            : !isPoster
-              ? t('work.onlyPosterCanEdit')
-              : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
-        </p>
-        <div className="flex gap-2">
-          {!walletAddress && (
-            <button onClick={() => openLoginModal()} className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold">
-              {t('work.signIn')}
-            </button>
-          )}
-          <button
-            onClick={() => navigate(bountyPath(job))}
-            className="px-4 py-2 rounded-xl bg-white/10 text-white text-sm"
-          >
-            {t('work.backToBounty')}
-          </button>
-        </div>
-      </div>
+    return frame(
+      <PageEmpty
+        icon="bounties"
+        title={!walletAddress
+          ? t('work.signInToEdit')
+          : !isPoster
+            ? t('work.onlyPosterCanEdit')
+            : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
+        action={!walletAddress
+          ? <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
+          : <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
+      />,
     );
   }
 
@@ -149,31 +132,16 @@ export default function WorkEditPage() {
   };
 
   return (
-    <div data-work-surface className="max-w-2xl mx-auto px-4 py-6">
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
       <SEOHead
         title={_copy("copy.5fb924a4a79f", { defaultValue: "Edit {{value1}} | Riftn Bounties", value1: job.title })}
         description={_copy("copy.dbf990b4954b", { defaultValue: "Edit a bounty you posted on Riftn." })}
         url={`${bountyUrl(job)}/edit`}
         noindex
       />
-      <button
-        onClick={() => navigate(bountyPath(job))}
-        className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-4"
-      >
-        <ArrowLeft className="w-4 h-4" /> {t('work.backToBounty')}
-      </button>
-
-      <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
-        <div className="mb-6 flex items-center gap-3">
-          <ThemedIcon icon="bounties" alt="" className="w-12 h-12 shrink-0 object-contain" />
-          <div>
-            <h1 className="text-xl font-bold text-white">{t('work.editTitle')}</h1>
-            <p className="text-sm text-white/60">
-              {t('work.typeLockedNote', { type: t(TYPE_KEYS[job.job_type]) })}
-            </p>
-          </div>
-        </div>
-
+      <PageIsland back icon="bounties" onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
+      <PageBody measure>
+      <PageSection as="div">
         <div className="space-y-4">
           <Field label={t('work.fieldTitle')}>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('work.titlePlaceholder')} className={inputCls} />
@@ -201,6 +169,7 @@ export default function WorkEditPage() {
                 <div className="flex gap-2">
                   {(['DHB', 'USDC'] as WorkCurrency[]).map((c) => (
                     <button
+                      aria-pressed={currency === c}
                       key={c}
                       onClick={() => setCurrency(c)}
                       className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium ${currency === c ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}
@@ -218,17 +187,15 @@ export default function WorkEditPage() {
                   <input type="number" min="1" step="1" value={maxUnits} onChange={(e) => setMaxUnits(e.target.value)} placeholder={t('work.maxUnitsPlaceholder')} className={inputCls} />
                 </Field>
               )}
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-                <div className="flex items-center justify-between text-sm text-white/70">
-                  <span>{t('work.totalToEscrow')}</span>
-                  <span className="text-white font-semibold tabular-nums">
-                    {total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm text-white/70">
+                <span>{t('work.totalToEscrow')}</span>
+                <span className="text-white font-semibold tabular-nums">
+                  {total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}
+                </span>
               </div>
             </>
           ) : (
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div className="border-t border-white/10 pt-3">
               <div className="flex items-center justify-between text-sm text-white/70 mb-1">
                 <span className="inline-flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> {t('work.lockedTotal')}</span>
                 <span className="text-white font-semibold tabular-nums">
@@ -244,26 +211,21 @@ export default function WorkEditPage() {
           </Field>
 
           <div className="flex gap-2 pt-1">
-            <button onClick={() => navigate(bountyPath(job))} className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white">
-              {t('work.cancel')}
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={!canSave}
-              className="flex-1 px-4 py-3 rounded-2xl bg-white text-black font-semibold disabled:opacity-40"
-            >
+            <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))} className="flex-1">{t('work.cancel')}</KitButton>
+            <KitButton onClick={handleSave} disabled={!canSave} className="flex-1">
               {updateJob.isPending ? t('work.saving') : t('work.saveChanges')}
-            </button>
+            </KitButton>
           </div>
         </div>
-      </div>
+      </PageSection>
+      </PageBody>
     </div>
   );
 }
 
-const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30';
+const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
       <div className="text-xs text-white/60 mb-1.5">{label}</div>

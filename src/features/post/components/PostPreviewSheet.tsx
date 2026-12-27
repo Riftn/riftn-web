@@ -22,13 +22,14 @@ interface Props {
   text: string;
   title: string;
   media: MediaFile[];
+  file?: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
 }
 
 // Numeric like a real token id, so per-post lookups stay valid queries; no post has it.
 const PREVIEW_ID = '-1';
 
-export function PostPreviewSheet({ open, onOpenChange, text, title, media, quotedPost }: Props) {
+export function PostPreviewSheet({ open, onOpenChange, text, title, media, file, quotedPost }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [width, setWidth] = useState<'phone' | 'desktop'>(() =>
@@ -43,6 +44,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, quote
     const justNow = t('copy.66f53417d3b7', { defaultValue: 'Just now' });
     const body = text.trim();
     const quote = quotedPost ? { isQuotePost: true, quotedPost } : {};
+    const postFile = file ? { name: file.name, size: file.size, mime: file.mime, kind: file.kind, price: Number(file.price) || 0 } : undefined;
     const heading = title.trim() || stripPostTextStyles(body).split('\n')[0] || '';
     const video = media.find((m) => m.type === 'video');
     const images = media.filter((m) => m.type === 'image');
@@ -66,7 +68,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, quote
         title: heading, description: body, caption: body,
         likes: 0, dislikes: 0, comments: 0, views: '0', timeAgo: justNow,
         creatorId: user?.address, creatorUsername: username, creatorBadgeBalance: user?.badgeBalance,
-        isLiked: false, createdAt: now, isOptimistic: true,
+        isLiked: false, createdAt: now, isOptimistic: true, postFile,
       };
       return <ImageCard post={p} />;
     }
@@ -77,10 +79,10 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, quote
         verified: false, avatarSeed: avatar || undefined, badgeBalance: user?.badgeBalance,
       },
       content: body, views: '0', createdAt: now,
-      stats: { comments: 0, reposts: 0, likes: 0, dislikes: 0 }, isOptimistic: true,
+      stats: { comments: 0, reposts: 0, likes: 0, dislikes: 0 }, isOptimistic: true, postFile,
     };
     return <PostCard post={p} />;
-  }, [open, user, text, title, media, quotedPost, t]);
+  }, [open, user, text, title, media, file, quotedPost, t]);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -95,7 +97,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, quote
                 role="tab"
                 aria-selected={width === w}
                 onClick={() => setWidth(w)}
-                className={cn('rounded-full px-3 py-1 text-white/70', width === w && 'bg-white text-black')}
+                className={cn('rounded-lg px-3 py-1 text-white/70', width === w && 'bg-white text-black')}
               >
                 {w === 'phone'
                   ? t('upload.preview.phone', { defaultValue: 'Phone' })
@@ -111,9 +113,6 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, quote
           >
             {card}
           </div>
-          <p className="mt-3 text-center text-xs text-white/60">
-            {t('upload.preview.hint', { defaultValue: 'This is how your post will look in the feed.' })}
-          </p>
         </div>
       </DrawerContent>
     </Drawer>

@@ -2,9 +2,8 @@
    Live viewer, phone web: the "Who's here" sheet and the Follow pill.
    ==========================================================================
    Colours come from the post-stage tokens (--stage-*, post-stage.css), so
-   each theme's live surfaces match its post page. Canvas themes draw each
-   list in the sheet as a glass bento; System is full immersive, no boxes,
-   lists full width between hairlines.
+   each theme's live surfaces match its post page. The sheet is the one
+   surface: its lists run full width between hairlines on every theme.
    ========================================================================== */
 
 [data-live-audience-ink] { color: var(--stage-ink, #f4f4f5); }
@@ -12,30 +11,17 @@
 [data-live-audience-accent] { color: var(--stage-accent, #fff); }
 
 [data-live-audience-section] {
-  margin: 0 12px 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--stage-glass, rgb(255 255 255 / 0.08));
-  border: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
+  padding: 10px 16px;
+  border-top: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
 }
 [data-live-audience-label] {
   margin-bottom: 4px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--stage-muted, #9a9aa2);
 }
 
-html[data-theme='system'] [data-live-audience-section] {
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: 0;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
-}
-html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] + [data-live-audience-row] {
+[data-live-audience-section] [data-live-audience-row] + [data-live-audience-row] {
   border-top: 1px solid rgb(255 255 255 / 0.08);
 }
 
@@ -88,7 +74,7 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
 }
 /* The live row's keys: 44 round, dark fill and a hairline, the same in every
    theme (theme glass painted a sheen gradient over them on some themes). */
-html[data-theme] [data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
+html[data-theme] :is([data-live-overlay], [data-live-duo-chat]) .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
   width: 44px;
   height: 44px;
   min-width: 44px;

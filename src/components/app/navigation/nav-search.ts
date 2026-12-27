@@ -1,5 +1,6 @@
 import GlossaryIcon from "@/components/ui/cut-icons/glossary";
 import Mic from "@/components/ui/cut-icons/mic";
+import Search from "@/components/ui/cut-icons/search";
 import Bot from "@/components/ui/cut-icons/agents";
 import Crown from "@/components/ui/cut-icons/premium";
 import Film from "@/components/ui/cut-icons/editor";
@@ -336,7 +337,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Staking: ['stake', 'unstake', 'deposit', 'apy', 'apr', 'yield', 'interest', 'rewards', 'earn', 'passive income', 'profit share', 'vault', 'lock', 'pool', 'badge', 'badges', 'tier', 'tiers', 'holder'],
   Earnings: ['earnings', 'command centre', 'command center', 'dashboard', 'creator dashboard', 'compare', 'income', 'revenue', 'money', 'net', 'fees', 'statement', 'csv', 'payouts', 'my week', 'tips', 'tips received', 'likes received', 'my views', 'insights', 'analytics', 'how am i doing', 'creator stats'],
   SuperPowers: ['boost', 'boosts', 'second wind', 'promote', 'amplify', 'reach', 'top of feed', 'badge perks', 'perks', 'powers', 'abilities', 'unlock', 'upgrades'],
-  'Christmas Jackpot': ['jackpot', 'christmas', 'xmas', 'lottery', 'raffle', 'draw', 'prize', 'giveaway', 'win', 'winner'],
   Moderation: ['moderation', 'moderate', 'decentralized moderation', 'ban', 'banned', 'bans', 'appeal', 'appeals', 'unban', 'downvote', 'downvoted', 'downvotes', 'report', 'mods'],
   Governance: ['vote', 'voting', 'votes', 'proposals', 'proposal', 'propose', 'dao', 'poll', 'ballot', 'referendum', 'decide', 'community vote'],
   DAO: ['treasury', 'donate', 'donation', 'contribute', 'contribution', 'fund', 'community fund', 'grants', 'pool', 'power'],
@@ -373,7 +373,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Arcade: [
     'games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored',
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
-    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline',
+    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline', 'tide crown', 'home for christmas',
   ],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
@@ -391,12 +391,13 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Buy Tokens': ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
   'Top 100': ['top 100', 'cryptos', 'cryptocurrencies', 'coins', 'market cap', 'prices', 'tickers'],
   'AI Agents': ['agents', 'ai agents', 'bots', 'automation', 'personas', 'autopilot'],
-  'Advertise on Riftn': ['ads', 'ad', 'advertiser', 'price', 'planner', 'campaign', 'budget', 'sponsored', 'CPM'],
+  'Advertise on Riftn': ['ads', 'ad', 'advertiser', 'price', 'planner', 'campaign', 'budget', 'sponsored'],
   Advertising: ['ads', 'ad', 'adverts', 'advertising', 'campaign', 'promote', 'boost post', 'sponsor', 'marketing', 'business'],
   Premium: ['premium', 'subscription', 'subscribe', 'upgrade', 'pro', 'membership', 'plans', 'no ads', 'ad free', 'background play', 'family plan'],
   Pricing: ['pricing', 'plans', 'cost', 'price', 'credits', 'subscription', 'how much', 'fees'],
   Creators: ['creator program', 'creator programme', 'creator fund', 'ambassadors', 'partners', 'apply as creator', 'monetise', 'monetize', 'influencer'],
   'Get the App': ['apk', 'android', 'download', 'desktop app', 'windows', 'mac', 'linux', 'exe', 'mobile app', 'phone app', 'install', 'play store', 'ios', 'iphone', 'app store', 'testflight'],
+  'Engagement checker': ['bot', 'bots', 'botted', 'fake likes', 'fake followers', 'bought likes', 'engagement', 'engagement checker', 'audit', 'twitter', 'x account'],
   Podcasters: ['podcast', 'podcasts', 'podcaster', 'podcasters', 'episodes', 'show', 'podcast partner', 'partner kit'],
   'TV App': ['tv app', 'android tv', 'google tv', 'fire tv', 'firestick', 'television', 'smart tv', 'downloader', 'tv apk'],
   'Connect AI': ['mcp', 'chatgpt', 'claude', 'api', 'integration', 'connect ai', 'model context protocol'],
@@ -413,6 +414,8 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
   Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
+  'Home for Christmas': ['squirrel', 'christmas', 'xmas', 'snow', 'runner', 'endless runner', 'running game', 'animals', 'kids'],
+  'Tide Crown': ['strategy', 'hex', 'island', 'turn based', 'civilization', 'cities', 'kingdom'],
   Chartopia: ['trenchstar', 'trading floor', 'trading', 'charts', 'markets', 'binance', 'dexscreener', 'trenches', 'vr'],
 };
 
@@ -431,14 +434,14 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',
-  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Governance: 'governance', Moderation: 'moderation', 'Christmas Jackpot': 'jackpot', DAO: 'dao',
+  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Governance: 'governance', Moderation: 'moderation', DAO: 'dao',
   Bounties: 'bounties', 'My Bounties': 'myBounties', Affiliate: 'affiliate', Careers: 'careers',
   Stores: 'stores', Fractions: 'fractions', Usernames: 'usernames', Accounts: 'accounts', Apps: 'apps',
   Arcade: 'arcade', PlayCoins: 'playcoins', Glossary: 'glossary', 'Compare Riftn': 'compare', Guide: 'guide', Stats: 'stats',
   Docs: 'docs', Blog: 'blog', Videos: 'videos', Shorts: 'shorts', Music: 'music', 'Live TV': 'liveTv',
-  'Buy Tokens': 'buyTokens', Bridge: 'bridge', 'Top 100': 'top100', 'AI Agents': 'agents',
+  'Buy Tokens': 'buyTokens', 'Top 100': 'top100', 'AI Agents': 'agents',
   'Advertise on Riftn': 'advertising', Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
-  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
+  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Engagement checker': 'botCheck', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
   'NFT Market': 'fractions', 'My Files': 'myFiles', Books: 'books',
 };
@@ -464,7 +467,7 @@ function translatedFindWords(label: string, t: TranslateFn): string[] {
 /**
  * Real, public, linked pages that have no row in the rail — either because the
  * rail is already 28 rows long, or because they are reached from inside another
- * page (Bridge from the wallet, Top 100 from the leaderboard, a game from the
+ * page (Top 100 from the leaderboard, a game from the
  * Arcade grid).
  *
  * They are invisible until something is typed, so the resting menu is exactly
@@ -497,6 +500,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Smartphone, label: "Get the App", path: '/download' },
   { icon: Tv, label: "TV App", path: '/tv-app' },
   { icon: Mic, label: "Podcasters", path: '/podcasters' },
+  { icon: Search, label: 'Engagement checker', path: '/botcheck' },
   { icon: Plug, label: "Connect AI", path: '/connect' },
   { icon: Chat, label: "Public Chat", path: '/chat' },
   { icon: Clock, label: "Planned", path: '/planned' },
@@ -509,6 +513,8 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
   { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
   { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
+  { icon: Gamepad2, label: "Tide Crown", path: '/arcade/tide-crown' },
+  { icon: Gamepad2, label: "Home for Christmas", path: '/arcade/home-for-christmas' },
 ];
 
 // ---------------------------------------------------------------------------

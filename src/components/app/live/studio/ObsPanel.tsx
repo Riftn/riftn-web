@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Check, Copy, RefreshCw } from 'lucide-react';
+import { askConfirm } from '@/lib/ask';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
@@ -69,23 +70,20 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
     onError: () => toast.error(t('liveStudio.obs.rotateFailed')),
   });
 
-  const confirmRotate = () => {
-    if (window.confirm(t('liveStudio.obs.rotateConfirm'))) rotate.mutate();
+  const confirmRotate = async () => {
+    if (await askConfirm(t('liveStudio.obs.rotateConfirm'), { action: t('liveStudio.obs.rotate'), danger: true })) rotate.mutate();
   };
 
   return (
     <PageSection
       title={t('liveStudio.obs.title')}
       action={
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium',
-            obsConnected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400',
-          )}
-        >
-          <span className={cn('h-1.5 w-1.5 rounded-full', obsConnected ? 'bg-emerald-400' : 'bg-zinc-500')} />
-          {obsConnected ? t('liveStudio.obs.connected') : t('liveStudio.obs.notConnected')}
-        </span>
+        obsConnected && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            {t('liveStudio.obs.connected')}
+          </span>
+        )
       }
     >
       <div className="space-y-4">
@@ -105,9 +103,7 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
               <span className="block text-sm font-medium text-white">
                 {option === 'app' ? t('liveStudio.obs.inApp') : t('liveStudio.obs.inVideo')}
               </span>
-              <span className="mt-0.5 block text-xs text-zinc-400">
-                {option === 'app' ? t('liveStudio.obs.inAppHint') : t('liveStudio.obs.inVideoHint')}
-              </span>
+              
             </button>
           ))}
         </div>

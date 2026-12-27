@@ -1,9 +1,8 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 import { TranslatableText } from '@/components/app/TranslatableText';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { getDPayTransactions, type DPayTransaction } from '@/lib/api/dpay';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,7 +12,6 @@ import { getNotifications } from '@/lib/api/dehub/notifications';
 import { format, subHours, subDays, subWeeks, subMonths } from 'date-fns';
 import { useState, useMemo } from 'react';
 import { useOnchainDHBTransfers } from '@/hooks/use-onchain-dhb-transfers';
-import { getGiveawayPrizeFor, formatPrizeAmount } from '@/lib/worldCupGiveaway';
 import { cn } from '@/lib/utils';
 import { isDhb } from '@/components/app/DhbAmount';
 import { AppState } from '@/components/app/AppState';
@@ -72,9 +70,6 @@ export function RecentTransactions() {
   const { isAuthenticated, walletAddress } = useAuth();
   const [activeFilter, setActiveFilter] = useState('1m');
   const { t } = useTranslation();
-
-  // Twitter World Cup giveaway prize (pending on-chain credit) — pinned for winners.
-  const giveawayPrize = getGiveawayPrizeFor(walletAddress);
 
   const { data: dpayTxs = [], isLoading: dpayLoading } = useQuery({
     queryKey: ['dpay', 'transactions'],
@@ -330,9 +325,6 @@ export function RecentTransactions() {
     <div data-page-bento className={cardClass}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-white font-semibold">{t('commandCentre.recentTransactions')}</h3>
-        <Button variant="glass" size="sm" className="text-xs h-8 rounded-xl">
-          {t('commandCentre.viewAll')}
-        </Button>
       </div>
 
       {/* Time Filters */}
@@ -344,22 +336,8 @@ export function RecentTransactions() {
         />
       </div>
 
-      {/* Giveaway credit — pinned so it always shows for winners */}
-      {giveawayPrize && (
-        <div className="flex items-center justify-between py-3 border-b border-zinc-800">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-emerald-400" />
-            <p className="text-sm text-zinc-400 truncate">{_copy("copy.c0de1d71430c", { defaultValue: "🏆 Won " })}{formatPrizeAmount(giveawayPrize.amount)} {giveawayPrize.token} — {giveawayPrize.campaign}
-            </p>
-          </div>
-          <span className="text-zinc-500 text-sm whitespace-nowrap ml-4">{_copy("copy.0a2921332bd5", { defaultValue: "Credited" })}</span>
-        </div>
-      )}
-
       {isLoading || (recent.length === 0 && isPartiallyLoading) ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-        </div>
+        <PageRowsLoading rows={3} className="py-3" />
       ) : recent.length === 0 && loadFailed ? (
         <AppState
           kind="error"
@@ -400,10 +378,7 @@ export function RecentTransactions() {
             );
           })}
           {isPartiallyLoading && (
-            <div className="flex items-center gap-2 py-3 text-zinc-500 text-xs">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              {t('commandCentre.loadingMore', 'Loading on-chain activity…')}
-            </div>
+            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading on-chain activity…')} className="py-3" />
           )}
           {loadFailed && (
             <AppState

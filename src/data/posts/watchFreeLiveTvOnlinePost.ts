@@ -72,7 +72,7 @@ The broadcaster limits that stream to viewers in its home country, usually becau
 Yes. Open riftn.com/tv in the TV's browser, or cast it from your phone.
 
 Riftn is a social media protocol: creators can go live there too, and their streams sit in the same guide as the broadcasters. [Start watching on Riftn TV](/tv).`,
-  bannerImage: '/media/watch-free-live-tv-online-banner-r2.jpg',
+  bannerImage: '/media/watch-free-live-tv-online-card.jpg',
   bannerImageAlt: 'Free live TV online: legal channels with no sign-up and no subscription, on Riftn TV',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T16:00:00.000Z',

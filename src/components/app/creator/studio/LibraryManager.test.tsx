@@ -5,6 +5,7 @@ import { LibraryManager } from './LibraryManager';
 const mocks = vi.hoisted(() => ({ list: vi.fn(), update: vi.fn(), apply: vi.fn() }));
 vi.mock('@/lib/creator/cloudLibrary', () => ({ loadCloudGenerationPage: mocks.list, updateLibrarySelection: mocks.update }));
 vi.mock('@/store/generationStore', () => ({ useGenerationStore: { getState: () => ({ applyLibraryPreferences: mocks.apply }) } }));
+vi.mock('@/components/app/LoadFailed', () => ({ LoadFailed: () => null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/components/ui/dialog', () => ({
   Dialog: ({ open, children }: { open: boolean; children: ReactNode }) => open ? children : null,

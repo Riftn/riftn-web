@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { watchLiveProgress } from './stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from './stall-watchdog';
 
 function fakeVideo() {
   return { currentTime: 0, paused: false, getVideoPlaybackQuality: () => ({ totalVideoFrames: 0, droppedVideoFrames: 0 }) } as unknown as HTMLVideoElement & { currentTime: number; paused: boolean };
@@ -125,4 +125,42 @@ it('does not mistake a reset, a recovery seek or a frozen frame for resumed vide
     stop();
     vi.useRealTimers();
   }
+});
+
+describe('openNativeLiveSteady', () => {
+  const loaded = (length: number, extra: Partial<HTMLVideoElement> = {}) => Object.assign(new EventTarget(), {
+    currentTime: length, currentSrc: 'https://live.example/a/index.m3u8', srcObject: null,
+    seekable: { length: 1, start: () => 0, end: () => length }, ...extra,
+  }) as unknown as HTMLVideoElement;
+  const ready = (video: HTMLVideoElement) => video.dispatchEvent(new Event('loadedmetadata'));
+
+  it('opens behind the edge on every load, at the place the player calls live', () => {
+    const video = loaded(60);
+    const stop = openNativeLiveSteady(video);
+    ready(video);
+    expect(video.currentTime).toBe(56);
+    expect(video.currentTime).toBe(nativeLiveEdge(video));
+    video.currentTime = 60;
+    ready(video);
+    expect(video.currentTime).toBe(56);
+    stop();
+    video.currentTime = 60;
+    ready(video);
+    expect(video.currentTime).toBe(60);
+  });
+
+  it('leaves a new live, a rewound viewer, WebRTC and hls.js where they are', () => {
+    const cases: [HTMLVideoElement, (() => boolean)?][] = [
+      [loaded(5)],
+      [loaded(60), () => true],
+      [loaded(60, { srcObject: {} as MediaStream })],
+      [loaded(60, { currentSrc: 'blob:https://riftn.com/1' })],
+    ];
+    for (const [video, isElsewhere] of cases) {
+      const before = video.currentTime;
+      openNativeLiveSteady(video, isElsewhere);
+      ready(video);
+      expect(video.currentTime).toBe(before);
+    }
+  });
 });

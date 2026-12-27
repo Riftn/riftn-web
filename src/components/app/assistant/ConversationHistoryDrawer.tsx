@@ -1,4 +1,7 @@
+import { askConfirm } from '@/lib/ask';
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Conversation History Drawer
@@ -18,8 +21,6 @@ import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import ImageIcon from "@/components/ui/cut-icons/images";
 
-import MessageCircle from "@/components/ui/cut-icons/messages";
-import ChevronRight from "@/components/ui/cut-icons/next";
 import Play from "@/components/ui/cut-icons/play";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
@@ -31,11 +32,14 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { formatDistanceToNow } from 'date-fns';
 import { AppState } from '@/components/app/AppState';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Conversation {
   id: string;
   title: string | null;
@@ -100,11 +104,11 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
   }, []);
 
   if (item.type === 'audio') {
-    const displayTitle = item.title || _copy("copy.b7dd9cadc901", { defaultValue: "Untitled Song" });
+    const displayTitle = item.title || _copy("copy.b7dd9cadc901", { defaultValue: "Untitled song" });
     return (
       <button
         onClick={toggleAudio}
-        className="col-span-3 flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/10 hover:border-white/20 bg-white/[0.03] transition-all"
+        className="col-span-3 flex items-center gap-3 transition-all rounded-[10px] px-2 py-2"
       >
         <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
           {isPlaying ? (
@@ -119,12 +123,13 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
         </div>
         <div className="flex-1 min-w-0 text-left">
           <p className="text-xs text-white/80 font-medium truncate">{displayTitle}</p>
-          <p className="text-[10px] text-white/35">{formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>
+          <p className="text-[11px] text-white/55">{formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>
         </div>
         <a
           href={item.url}
           download={`${displayTitle}.mp3`}
           onClick={(e) => e.stopPropagation()}
+          aria-label={_copy('common.download')}
           className="p-1.5 rounded-lg text-white/30 hover:text-white/70 hover:bg-white/10 transition-colors shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
@@ -145,13 +150,13 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
       ) : (
         <div className="w-full h-full bg-white/5 relative">
           <video src={item.url} className="w-full h-full object-cover" muted preload="metadata" />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+          <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/30">
             <Play className="w-6 h-6 text-white fill-white" />
           </div>
         </div>
       )}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5">
-        <p className="text-[9px] text-white/60">
+        <p className="text-[11px] text-white/60">
           {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
         </p>
       </div>
@@ -179,10 +184,14 @@ export function ConversationHistoryDrawer({
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [activeTab, setActiveTab] = useState<'chats' | 'media'>('chats');
   const [isLoading, setIsLoading] = useState(false);
+  const [mediaState, setMediaState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [failed, setFailed] = useState(false);
+  const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isClearingAll, setIsClearingAll] = useState(false);
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
+  // A clip or a sound plays in its own sheet, and this one steps aside for it.
+  const playing = !!selectedMedia && selectedMedia.type !== 'image';
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/assistant/ConversationHistoryDrawer.tsx:searchQuery", '');
   const [searchResults, setSearchResults] = useState<Conversation[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -204,7 +213,6 @@ export function ConversationHistoryDrawer({
       setSearchQuery.initialize('');
       setSearchResults(null);
       setActiveTab('chats');
-      setShowClearConfirm(false);
     }
   }, [open, setSearchQuery]);
 
@@ -273,6 +281,7 @@ export function ConversationHistoryDrawer({
     if (!walletAddress) return;
     
     setIsLoading(true);
+    setFailed(false);
     try {
       const { data, error } = await withWalletHeader(
         supabase
@@ -288,7 +297,7 @@ export function ConversationHistoryDrawer({
       setConversations(data || []);
     } catch (error) {
       console.error('Error fetching conversations:', error);
-      toast.error(_copy("copy.e141f9175006", { defaultValue: "Failed to load conversation history" }));
+      setFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -297,6 +306,7 @@ export function ConversationHistoryDrawer({
   const fetchMedia = async () => {
     if (!walletAddress) return;
 
+    setMediaState('loading');
     try {
       // Get all conversation IDs for this user
       const { data: convos, error: convError } = await withWalletHeader(
@@ -307,7 +317,11 @@ export function ConversationHistoryDrawer({
         walletAddress
       );
 
-      if (convError || !convos?.length) return;
+      if (convError) throw convError;
+      if (!convos?.length) {
+        setMediaState('ready');
+        return;
+      }
 
       const convoIds = convos.map((c) => c.id);
 
@@ -366,8 +380,10 @@ export function ConversationHistoryDrawer({
       });
 
       setMediaItems(items);
+      setMediaState('ready');
     } catch (error) {
       console.error('Error fetching media:', error);
+      setMediaState('failed');
     }
   };
 
@@ -398,12 +414,13 @@ export function ConversationHistoryDrawer({
       onOpenChange(false);
     } catch (error) {
       console.error('Error loading conversation:', error);
-      toast.error(_copy("copy.a7367485803a", { defaultValue: "Failed to load conversation" }));
+      toast.error(_copy("copy.a7367485803a", { defaultValue: "Couldn't load conversation" }));
     }
   };
 
-  const handleDeleteConversation = async (e: React.MouseEvent, conversationId: string) => {
+  const handleDeleteConversation = async (e: React.MouseEvent, conversationId: string, name: string) => {
     e.stopPropagation();
+    if (!(await askConfirm(_copy('chatTabs.deleteTitle', { defaultValue: 'Delete “{{name}}”?', name }), { action: _copy('common.delete'), danger: true }))) return;
     setDeletingId(conversationId);
     
     try {
@@ -422,7 +439,7 @@ export function ConversationHistoryDrawer({
       toast.success(_copy("copy.09d6990a101a", { defaultValue: "Conversation deleted" }));
     } catch (error) {
       console.error('Error deleting conversation:', error);
-      toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
+      toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Couldn't delete conversation" }));
     } finally {
       setDeletingId(null);
     }
@@ -430,6 +447,7 @@ export function ConversationHistoryDrawer({
 
   const handleClearAll = async () => {
     if (!walletAddress || conversations.length === 0) return;
+    if (!(await askConfirm(_copy('chatMenu.clearTitle', { defaultValue: 'Clear history?' }), { action: _copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" }), danger: true }))) return;
     setIsClearingAll(true);
     try {
       const { error } = await withWalletHeader(
@@ -445,7 +463,7 @@ export function ConversationHistoryDrawer({
       toast.success(_copy("copy.56008fc11600", { defaultValue: "All conversations cleared" }));
     } catch (error) {
       console.error('Error clearing conversations:', error);
-      toast.error(_copy("copy.cc293d408bdd", { defaultValue: "Failed to clear conversations" }));
+      toast.error(_copy("copy.cc293d408bdd", { defaultValue: "Couldn't clear conversations" }));
     } finally {
       setIsClearingAll(false);
     }
@@ -462,39 +480,24 @@ export function ConversationHistoryDrawer({
         leaving the assistant does not tear its rows down either.
       */}
       <span ref={pageAnchorRef} hidden aria-hidden="true" />
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && !playing} onOpenChange={onOpenChange}>
         <DrawerContent column glass hideHandle className="h-[85dvh] overflow-hidden border-t border-white/10">
           <DrawerHeader className="shrink-0 border-b border-white/10">
             <div className="flex items-center justify-between">
               <DrawerTitle className="text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation History" })}</DrawerTitle>
+                <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation history" })}</DrawerTitle>
               <div className="flex items-center gap-2">
                 {conversations.length > 0 && (
-                  showClearConfirm ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-white/60">{_copy("copy.f0762c4f3bfc", { defaultValue: "Are you sure?" })}</span>
-                      <button
-                        onClick={() => setShowClearConfirm(false)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-white/70 hover:bg-white/10 transition-colors"
-                      >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
-                      <button
-                        onClick={() => { handleClearAll(); setShowClearConfirm(false); }}
-                        disabled={isClearingAll}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-red-400 bg-red-400/10 hover:bg-red-400/20 transition-colors disabled:opacity-50"
-                      >
-                        {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : _copy("copy.3e49f10693ea", { defaultValue: "Yes, Clear" })}
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setShowClearConfirm(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-400/10 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear All" })}</button>
-                  )
+                  <button
+                    onClick={() => void handleClearAll()}
+                    disabled={isClearingAll}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-50"
+                  >
+                    {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" })}</button>
                 )}
                 <button
                   onClick={() => onOpenChange(false)}
+                  aria-label={_copy('common.close')}
                   className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <X className="w-4 h-4" />
@@ -505,17 +508,20 @@ export function ConversationHistoryDrawer({
             {/* Search bar */}
             {conversations.length > 0 && (
               <div className="relative mt-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
+                {isSearching
+                  ? <Loader2 className="absolute left-3 top-1/2 -mt-2 w-4 h-4 text-white/40 pointer-events-none animate-spin" />
+                  : <Search className="absolute left-3 top-1/2 -mt-2 w-4 h-4 text-white/40 pointer-events-none" />}
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={_copy("copy.bd2b64636d36", { defaultValue: "Search conversations…" })}
-                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-white/25 transition-colors"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery.complete(searchQuery, '')}
+                    aria-label={_copy('common.clear')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
                   >
                     <X className="w-4 h-4" />
@@ -534,7 +540,7 @@ export function ConversationHistoryDrawer({
                       ? 'bg-white/10 text-white'
                       : 'text-white/50 hover:text-white/70'
                   }`}
-                >{_copy("copy.baca75897cfe", { defaultValue: "💬 Chats" })}</button>
+                >{_copy("copy.baca75897cfe", { defaultValue: "Chats" })}</button>
                 <button
                   onClick={() => setActiveTab('media')}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 ${
@@ -544,7 +550,7 @@ export function ConversationHistoryDrawer({
                   }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5" />{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{mediaItems.length > 0 && (
-                    <span className="text-[10px] text-white/40">({mediaItems.length})</span>
+                    <span className="text-[11px] text-white/55">({mediaItems.length})</span>
                   )}
                 </button>
               </div>
@@ -556,43 +562,49 @@ export function ConversationHistoryDrawer({
               <AppState
                 icon="lock"
                 title={_copy("copy.cd4c18ea7781", { defaultValue: "Log in to view history" })}
-                description={_copy("copy.ee5a1f5511a6", { defaultValue: "Your saved conversations and generated media will appear here." })}
                 kind="restricted"
                 size="drawer"
+                primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}
               />
             ) : isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-white/60" />
-              </div>
+              <PageRowsLoading rows={5} className="py-3" />
             ) : activeTab === 'media' ? (
               /* ---- MEDIA TAB ---- */
-              mediaItems.length === 0 ? (
+              mediaItems.length === 0 && mediaState === 'loading' ? (
+                <PageTilesLoading tiles={6} className="grid grid-cols-3 gap-2 p-3" />
+              ) : mediaItems.length === 0 && mediaState === 'failed' ? (
+                <LoadFailed onRetry={fetchMedia} size="drawer" />
+              ) : mediaItems.length === 0 ? (
                 <AppState
                   icon="images"
                   title={_copy("copy.d30f57c76653", { defaultValue: "No media generated yet" })}
-                  description={_copy("copy.ec86a388d121", { defaultValue: "Images, videos and music you create will appear here." })}
                   size="drawer"
                 />
               ) : (
                 <div className="p-3">
                   {/* Filter chips */}
                   <div className="flex gap-1.5 mb-3">
-                    {['all', 'image', 'video', 'audio'].map((filter) => {
+                    {(['all', 'image', 'video', 'audio'] as const).map((filter) => {
                       const count = filter === 'all' ? mediaItems.length : mediaItems.filter(m => m.type === filter).length;
                       if (filter !== 'all' && count === 0) return null;
                       return (
                         <button
                           key={filter}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-white/60 hover:bg-white/10 transition-colors"
+                          type="button"
+                          aria-pressed={mediaFilter === filter}
+                          onClick={() => setMediaFilter(filter)}
+                          data-kit-chip
+                          data-size="sm"
+                          data-active={mediaFilter === filter}
                         >
-                          {filter === 'all' ? _copy("copy.c80312252586", { defaultValue: "🎨 All" }) : filter === 'image' ? _copy("copy.221dff1bea78", { defaultValue: "🖼️ Images" }) : filter === 'video' ? _copy("copy.633c80a3ecf2", { defaultValue: "🎬 Videos" }) : _copy("copy.95956a639e7a", { defaultValue: "🎵 Audio" })}
+                          {filter === 'all' ? _copy("copy.c80312252586", { defaultValue: "All" }) : filter === 'image' ? _copy("copy.221dff1bea78", { defaultValue: "Images" }) : filter === 'video' ? _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }) : _copy("copy.95956a639e7a", { defaultValue: "Audio" })}
                           <span className="ml-1 text-white/30">{formatCount(count)}</span>
                         </button>
                       );
                     })}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    {mediaItems.map((item) => (
+                    {mediaItems.filter((item) => mediaFilter === 'all' || item.type === mediaFilter).map((item) => (
                       <MediaThumbnail
                         key={item.id}
                         item={item}
@@ -603,6 +615,14 @@ export function ConversationHistoryDrawer({
                   </div>
                 </div>
               )
+            ) : failed && displayedConversations.length === 0 ? (
+              <AppState
+                icon="assistant"
+                title={_copy("copy.e141f9175006", { defaultValue: "Couldn't load conversation history" })}
+                kind="error"
+                size="drawer"
+                primaryAction={{ label: _copy('common.retry', { defaultValue: 'Retry' }), onClick: () => void fetchConversations() }}
+              />
             ) : displayedConversations.length === 0 && !searchQuery ? (
               /* ---- CHATS TAB (empty) ---- */
               <AppState
@@ -614,18 +634,8 @@ export function ConversationHistoryDrawer({
             ) : (
               /* ---- CHATS TAB ---- */
               <div>
-                {/* Search status */}
-                {searchQuery && (
-                  <div className="px-4 pt-3 pb-1">
-                    {isSearching ? (
-                      <div className="flex items-center gap-2 text-white/40 text-xs">
-                        <Loader2 className="w-3 h-3 animate-spin" />{_copy("copy.c31723ab3302", { defaultValue: "Searching…" })}</div>
-                    ) : (
-                      <p className="text-white/40 text-xs">
-                        {displayedConversations.length}{_copy("copy.6c501d1a34b7", { defaultValue: " result" })}{displayedConversations.length !== 1 ? 's' : ''}{_copy("copy.da1efe0af503", { defaultValue: " for \"" })}{searchQuery}"
-                      </p>
-                    )}
-                  </div>
+                {searchQuery && !isSearching && displayedConversations.length === 0 && (
+                  <p className="px-4 pt-6 text-center text-white/60 text-sm">{_copy("copy.7d7e36058609", { defaultValue: "No results found" })}</p>
                 )}
 
                 {/* Conversation List */}
@@ -644,10 +654,6 @@ export function ConversationHistoryDrawer({
                             : 'hover:bg-white/10'
                         }`}
                       >
-                        <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                          <MessageCircle className="w-5 h-5 text-white/60" />
-                        </div>
-                        
                         <div className="flex-1 min-w-0">
                           <p className="text-white font-medium truncate">
                             {conversation.title || _copy("copy.31d248c44579", { defaultValue: "Untitled conversation" })}
@@ -657,20 +663,18 @@ export function ConversationHistoryDrawer({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={(e) => handleDeleteConversation(e, conversation.id)}
-                            disabled={deletingId === conversation.id}
-                            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/10 transition-colors sm:opacity-0 sm:group-hover:opacity-100"
-                          >
-                            {deletingId === conversation.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="w-4 h-4" />
-                            )}
-                          </button>
-                          <ChevronRight className="w-4 h-4 text-white/30" />
-                        </div>
+                        <button
+                          onClick={(e) => handleDeleteConversation(e, conversation.id, conversation.title || _copy("copy.31d248c44579", { defaultValue: "Untitled conversation" }))}
+                          disabled={deletingId === conversation.id}
+                          aria-label={_copy('common.delete')}
+                          className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/10 transition-colors [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                        >
+                          {deletingId === conversation.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
+                        </button>
                       </motion.button>
                     ))}
                   </AnimatePresence>
@@ -681,46 +685,23 @@ export function ConversationHistoryDrawer({
         </DrawerContent>
       </Drawer>
 
-      {/* Media Preview Modal */}
-      <AnimatePresence>
-        {selectedMedia && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-            onClick={() => setSelectedMedia(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="max-w-lg w-full max-h-[80vh] rounded-2xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {selectedMedia.type === 'image' ? (
-                <img
-                  src={selectedMedia.url}
-                  alt=""
-                  className="w-full h-auto max-h-[80vh] object-contain rounded-2xl"
-                />
-              ) : selectedMedia.type === 'audio' ? (
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-col items-center gap-4">
-                  <Music className="w-12 h-12 text-white/40" />
-                  <audio src={selectedMedia.url} controls autoPlay className="w-full" />
-                </div>
-              ) : (
-                <video
-                  src={selectedMedia.url}
-                  controls
-                  autoPlay
-                  className="w-full h-auto max-h-[80vh] rounded-2xl"
-                />
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FullscreenImageViewerLazy
+        images={selectedMedia?.type === 'image' ? [selectedMedia.url] : []}
+        initialIndex={0}
+        isOpen={selectedMedia?.type === 'image'}
+        onClose={() => setSelectedMedia(null)}
+        downloadable
+      />
+      <Dialog open={playing} onOpenChange={(next) => { if (!next) setSelectedMedia(null); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 p-4 pt-10 sm:max-w-lg">
+          <DialogTitle className="sr-only">{selectedMedia?.title || (selectedMedia?.type === 'audio' ? _copy("copy.95956a639e7a", { defaultValue: "Audio" }) : _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }))}</DialogTitle>
+          {selectedMedia?.type === 'audio' ? (
+            <audio src={selectedMedia.url} controls autoPlay className="w-full" />
+          ) : (
+            <video src={selectedMedia?.url} controls autoPlay playsInline className="max-h-[70vh] w-full rounded-xl" />
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

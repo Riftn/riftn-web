@@ -2,6 +2,7 @@ import { apiCall, getAuthToken } from './core';
 import { noteUnfollow } from '@/lib/non-follower-streak';
 import { breakFollowRun, noteFollow } from '@/lib/follow-all-streak';
 import type { DeHubUser, DeHubNFT } from './types';
+import type { BadgeLock } from '@/lib/staking-badges';
 import type { PostReaction, ReactionCounts } from '@/lib/reactions';
 import { normalizeCategoryList } from '@/lib/category-names';
 
@@ -76,6 +77,8 @@ export interface FollowListItem {
   isFollowing?: boolean;
   followsYou?: boolean;
   badgeBalance?: number | string | null;
+  /** The tier they locked in, kept when the live ladder moves. */
+  badgeLock?: BadgeLock | null;
   hideBadgeAndBalance?: boolean;
   /** Their follower count. */
   followers?: number;

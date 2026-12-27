@@ -355,9 +355,15 @@ html[data-theme="scroller"] [data-bottom-nav] a { flex-direction: column; gap: 4
 html[data-theme="scroller"] [data-bottom-nav] { border-top: 1px solid #ffffff14; }
 html[data-theme="scroller"] [data-bottom-nav] [data-nav-active] .scroller-label { color: var(--scroller-accent); }
 html[data-theme="scroller"] [data-bottom-nav] a:not([data-nav-active]) .scroller-label { color: #b6b6bd; }
-/* As tall as an icon and its label together, edge to edge. */
-html[data-theme="scroller"] [data-nav-create] { top: 1.5px; border-radius: 12px; width: 50px; height: 38px; background: var(--scroller-accent) !important; }
+/* A little taller than an icon and its label together, centred in the bar. */
+html[data-theme="scroller"] [data-nav-create] { top: 1px; border-radius: 13px; width: 56px; height: 43px; background: var(--scroller-accent) !important; }
 html[data-theme="scroller"] [data-nav-create] > div { display: none; }
+/* On the bottom bar the key looks raised: lit from above, shaded underneath,
+   with a soft glow in its own colour. */
+html[data-theme="scroller"] [data-bottom-nav] [data-nav-create] {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.38) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / 0.17) 100%), var(--scroller-accent) !important;
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.55), inset 0 -3px 3px rgb(0 0 0 / 0.18), 0 0 14px color-mix(in srgb, var(--scroller-accent) 35%, transparent) !important;
+}
 html[data-theme="scroller"] [data-nav-create] svg { color: var(--scroller-ink-on) !important; }
 html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1c1e; border-radius: 18px 18px 0 0; }
 html[data-theme="scroller"] [data-comment-sheet] button[type=submit]:enabled { background: var(--scroller-accent); color: var(--scroller-ink-on); border-radius: 50%; }
@@ -368,6 +374,15 @@ html[data-theme="scroller"] [data-scroller-rail] svg:not([data-lucide]) { width:
 html[data-theme="scroller"] [data-shorts-line-rest] { transition: opacity 160ms ease-out; }
 html[data-theme="scroller"] [data-shorts-line-clean] [data-shorts-line-rest] { opacity: 0; pointer-events: none; }
 html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-color: var(--scroller-accent); }
+/* On the phone feed the line lies along the top of the bottom bar, edge to
+   edge. The part a finger can grab is above it, clear of the bar's buttons. */
+@media (max-width: 767px) {
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-seek-slot] { height: 28px; margin-inline: 0; }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > div:first-child { top: auto; bottom: 0; translate: none; transform: none; border-radius: 0; box-shadow: none; }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > [data-keep-white] { top: calc(100% - 4px); }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber][data-seeking] > [data-keep-white] { top: calc(100% - 24px); }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > :is(span, button)[data-shorts-line-rest] { left: 16px; bottom: 8px; margin: 0; padding: 0; }
+}
 /* The timeline is drawn on the video, so black and white keeps it white on Scroller Light too. */
 html[data-theme="scroller"][data-scroller-mono] [data-shorts-seek-slot] [data-shorts-scrubber] .bg-white { background-color: #fff !important; }
 @media (max-height: 650px) {
@@ -468,6 +483,10 @@ html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:no
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]:not([data-scroller-no-row])) [data-scroller-compact] { bottom: 96px; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] { -webkit-touch-callout: none; }
 html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] img { -webkit-user-drag: none; }
+/* Phones: the "1 / 4" photo count sits below the row of tabs, not on it. */
+@media (max-width: 767px) {
+  html[data-theme="scroller"] [data-scroller-home] [data-shorts-photo-count] { top: calc(env(safe-area-inset-top, 0px) + 108px); }
+}
 html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-right: 72px; }
 /* Words start under the feed tabs, never behind them. */
 @media (max-width: 767px) {
@@ -480,6 +499,15 @@ html[data-theme="scroller"] [data-scroller-dock] [data-shorts-layout] {
 }
 html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   z-index: 61;
+}
+/* A Short opened from anywhere else sits on the same bottom bar. It stays up
+   even when the page underneath had scrolled it away. */
+html[data-theme="scroller"]:has([data-bottom-nav]) [data-scroller-undernav] [data-shorts-layout] {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+html[data-theme="scroller"]:has([data-scroller-undernav]) [data-bottom-nav] {
+  z-index: 61;
+  transform: none !important;
 }
 
 /* The desktop feed lives in the viewer portal, outside the app shell. */
@@ -903,7 +931,6 @@ html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):no
   & :is([data-kit-pill], [data-kit-square], [data-menu-tile], [data-menu-chip], [data-chat-search-pill], [data-comment-field],
         [data-feed-nav-outer], [data-mobile-header], [data-page-bento], [data-kit-island], [data-glass-page], [class*="backdrop-blur"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-scroller-stack] *) {
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
   }
   & :is([data-sidebar-glass-surface], [data-menu-account-list], [data-menu-folder-open], [data-chat-options-menu], [data-chat-hold-sheet], [data-chat-tab-sheet], [data-comment-sheet], [data-theme-overlay]) {
     background-color: #fff !important;

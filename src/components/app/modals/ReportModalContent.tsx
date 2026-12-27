@@ -1,4 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { CharCount } from '@/components/ui/CharCount';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -35,6 +37,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Fallback reasons if the reasons API call fails. The ids must come from the
@@ -147,12 +150,13 @@ export function ReportModal({
 
   const handleSubmit = async () => {
     if (!selectedReason) {
-      toast.error(_copy("copy.00219dda7288", { defaultValue: "Please select a reason for your report" }));
+      toast.error(_copy("copy.00219dda7288", { defaultValue: "Select a reason for your report" }));
       return;
     }
 
     if (!isAuthenticated) {
-      toast.error(_copy("copy.e3ec84bb95b2", { defaultValue: "You must be logged in to submit a report" }));
+      // Nothing they wrote is lost: Submit is pressed again once they are in.
+      askSignIn();
       return;
     }
 
@@ -194,9 +198,9 @@ export function ReportModal({
       if (error.message?.includes('already reported')) {
         toast.error(reportType === 'comment' ? t('comments.reportCommentAlready') : _copy("copy.76fc61b3541c", { defaultValue: "You have already reported this" }));
       } else if (error.message?.includes('Unauthorized')) {
-        toast.error(_copy("copy.c5934c28976f", { defaultValue: "Please log in to submit a report" }));
+        askSignIn();
       } else {
-        toast.error(error.message || _copy("copy.4fd65ff8fec4", { defaultValue: "Failed to submit report" }));
+        toast.error(error.message || _copy("copy.4fd65ff8fec4", { defaultValue: "Couldn't submit report" }));
       }
     } finally {
       setIsSubmitting(false);
@@ -210,7 +214,7 @@ export function ReportModal({
   };
 
   const title = reportType === 'user'
-    ? _copy("copy.ae89cfa0886b", { defaultValue: "Report User" })
+    ? _copy("copy.ae89cfa0886b", { defaultValue: "Report user" })
     : reportType === 'comment'
       ? t('comments.reportCommentTitle')
       : contentType === 'video'
@@ -232,7 +236,7 @@ export function ReportModal({
             <Flag className="w-5 h-5 text-red-500" />
             {title}
           </DrawerTitle>
-          <DrawerDescription className="text-zinc-400">
+          <DrawerDescription className="sr-only">
             {subtitle}
           </DrawerDescription>
         </DrawerHeader>
@@ -245,22 +249,20 @@ export function ReportModal({
           <div className="space-y-3">
             <Label className="text-sm font-medium text-zinc-300">{_copy("copy.194c91101778", { defaultValue: "Why are you reporting this?" })}</Label>
             {isLoadingReasons ? (
-              <div className="flex items-center justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-              </div>
+              <PageRowsLoading rows={4} className="py-2" />
             ) : (
               <RadioGroup 
                 value={selectedReason} 
                 onValueChange={setSelectedReason}
-                className="space-y-2"
+                className="-mx-3 gap-0"
               >
                 {reasons.map((reason) => (
                   <div
                     key={reason.id}
-                    className={`flex items-center space-x-3 rounded-xl p-3 cursor-pointer transition-colors ${
+                    className={`flex min-h-11 cursor-pointer items-center space-x-3 rounded-lg px-3 py-2.5 transition-colors ${
                       selectedReason === reason.id
-                        ? 'bg-white/10 border border-white/20'
-                        : 'bg-white/5 border border-transparent hover:bg-white/10'
+                        ? 'bg-white/10'
+                        : 'hover:bg-white/[0.06]'
                     }`}
                     onClick={() => setSelectedReason(reason.id)}
                   >
@@ -293,7 +295,7 @@ export function ReportModal({
               placeholder={reportType === 'comment' ? t('comments.reportReasonPlaceholder') : undefined}
             />
             <p className="text-xs text-zinc-500 text-right">
-              {description.length}/500
+              <CharCount length={description.length} max={500} />
             </p>
           </div>
 
@@ -317,7 +319,7 @@ export function ReportModal({
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })}</>
               ) : (
-                _copy("copy.e7e72948c5d5", { defaultValue: "Submit Report" })
+                _copy("copy.e7e72948c5d5", { defaultValue: "Submit report" })
               )}
             </Button>
           </div>

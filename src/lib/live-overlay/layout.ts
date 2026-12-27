@@ -1,4 +1,4 @@
-import type { OverlayRect, OverlayWidget } from './types';
+import type { OverlayRect, OverlayWidget, PublicOverlay } from './types';
 
 /**
  * Where a widget lands on screen.
@@ -49,6 +49,11 @@ export function placeWidget(rect: OverlayRect, picture: PictureRect): PictureRec
   };
 }
 
+/** A gift celebration plays over the whole picture, so its box must not clip it. A banner stays inside its box. */
+export function spillsOverPicture(widget: OverlayWidget): boolean {
+  return widget.kind === 'tip_alert' && widget.settings?.style !== 'banner';
+}
+
 /** Draw order: by z, then by position in the list so ties are stable. */
 export function drawOrder(widgets: OverlayWidget[]): OverlayWidget[] {
   return widgets
@@ -77,4 +82,16 @@ export function tipGoalSizes(widget: OverlayWidget | null, portrait: boolean) {
       y: Math.max(0, Math.min(1 - h, rect.y + (rect.h - h) / 2)),
     },
   }));
+}
+
+/**
+ * Streams that started before this had the full gift drawn into their video,
+ * so their recordings already play it. Later ones leave it to the player.
+ */
+const GIFTS_LEFT_THE_VIDEO = Date.UTC(2026, 11, 26);
+
+/** Whether a replay's player adds this widget: a creator's video already carries the rest. */
+export function addedToReplay(overlay: Pick<PublicOverlay, 'renderIn'>, widget: { kind: string; settings?: Record<string, unknown> | null }, startedAt: number): boolean {
+  if (overlay.renderIn === 'app') return true;
+  return widget.kind === 'tip_alert' && widget.settings?.style !== 'banner' && startedAt >= GIFTS_LEFT_THE_VIDEO;
 }

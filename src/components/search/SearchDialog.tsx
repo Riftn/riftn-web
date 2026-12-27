@@ -1,6 +1,4 @@
-import React from 'react';
 import { Clock, Hash, FileText, Book, ArrowRight } from "lucide-react";
-import Search from "@/components/ui/cut-icons/search";
 
 import {
   CommandDialog,
@@ -180,16 +178,6 @@ export const SearchDialog = () => {
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                         {highlightText(truncateContent(result.content), query)}
                       </p>
-                      <div className="flex items-center mt-2 text-xs text-muted-foreground">
-                        <span className="bg-muted px-2 py-0.5 rounded text-xs">
-                          {result.type === 'blog' && result.category === 'Blog' ? t('docsSearch.blogPost') : categoryLabel(result.category)}
-                        </span>
-                        {typeof result.score === 'number' && (
-                          <span className="ml-2">
-                            {t('docsSearch.match').replace('{percent}', String(Math.round((1 - result.score) * 100)))}
-                          </span>
-                        )}
-                      </div>
                     </div>
                   </div>
                 </CommandItem>
@@ -201,7 +189,7 @@ export const SearchDialog = () => {
 
       <div className="border-t px-3 py-2 text-xs text-muted-foreground">
         <div className="flex items-center justify-between">
-          <span>{t('docsSearch.keyboardHint')}</span>
+          <span data-keys-hint>{t('docsSearch.keyboardHint')}</span>
           <span>{results.length > 0 && (results.length === 1 ? t('docsSearch.resultOne') : t('docsSearch.resultMany').replace('{count}', String(results.length)))}</span>
         </div>
       </div>

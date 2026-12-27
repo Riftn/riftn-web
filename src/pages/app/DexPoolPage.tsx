@@ -91,7 +91,7 @@ function DexPoolPageMarket() {
       <AddPoolDialog open={adding} onOpenChange={setAdding} onCreated={(created) => { window.location.assign(`/dex/${created.chain}/${created.token_address}`); }} />
     </div>;
   }
-  if (!pool) return <div className="dex-terminal"><div className="dex-chart-empty" role="status">{t('dex.loadingMarket')}</div></div>;
+  if (!pool) return <div className="dex-terminal"><div className="dex-chart-empty"><div role="status" aria-label={t('dex.loadingMarket')} className="theme-skeleton h-full w-full rounded-xl" /></div></div>;
   return <PoolTerminal pool={pool} key={pool.id} />;
 }
 
@@ -386,7 +386,7 @@ function PoolTerminal({ pool }: { pool: DexPool }) {
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12), [trades, rows]);
 
   const submitLabel = busy ? stageText[stage] ?? t('dex.stage.quote')
-    : !walletAddress ? t('dex.connectWallet')
+    : !walletAddress ? t('accounts.signIn')
     : walletLocked ? t('dex.unlockWallet')
     : mode === 'instant' ? instantQuote ? t(side === 'buy' ? 'dex.pool.confirmInstantBuy' : 'dex.pool.confirmInstantSell') : t(side === 'buy' ? 'dex.pool.instantBuy' : 'dex.pool.instantSell')
     : t(side === 'buy' ? 'dex.pool.placeBuy' : 'dex.pool.placeSell', { symbol });

@@ -103,7 +103,7 @@ export const TOAST_FIT_CLASSES = [
  * below 600px sonner's own media query takes the rail edge to edge anyway, and
  * mobile does not get this at all.
  *
- * Only the ceiling moves. Short toasts still shrink-wrap, so "Copied!" is
+ * Only the ceiling moves. Short toasts still shrink-wrap, so "Copied" is
  * unchanged.
  */
 export const TOASTER_DESKTOP_WIDTH = 'min(30rem, calc(100vw - 2rem))';

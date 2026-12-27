@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { toReelShort } from '@/lib/profile-reel';
 import { isVideoSlide } from '@/lib/short-video';
-import { isBuildingTheme } from '@/lib/building-theme';
+import { isBuildingTheme, isSetupTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
 import { effectiveTheme } from '@/contexts/ThemeContext';
 import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice, usesRoundProfileAvatar } from '@/lib/theme-light';
@@ -16,7 +16,7 @@ it('uses the original artwork without replacing the media navigation or its moti
   const bar = read('components/app/MobileBottomNav.tsx');
   expect(bar).not.toContain('MediaGlyph');
   expect(bar).toContain("icon: Shorts, label: 'Shorts'");
-  expect(bar).toContain('media ? <Plus size={23}');
+  expect(bar).toContain('media ? <Plus size={scroller ? 26 : 23}');
   expect(bar).toContain('popNavGlyph(e.currentTarget)');
   expect(read('components/app/navigation/ScrollerMenu.tsx')).toContain('cut-icons/message-envelope');
   expect(read('components/app/profile/ScrollerProfileMenu.tsx')).toContain('cut-icons/menu');
@@ -128,13 +128,13 @@ it('keeps kids and pinned posts on the standard feed and restricts Following', (
   expect(feed).toContain('useVerticalOptOuts');
 });
 
-it('marks unfinished themes in Settings and excludes them from first-run choices', () => {
+it('badges preview themes and offers every family in first-run setup', () => {
   const options = read('pages/app/SettingsPage.tsx').split('const THEME_OPTIONS = [')[1].split('];')[0];
   const names = [...options.matchAll(/value: '([^']+)'/g)].map(match => match[1]);
   expect(names.slice(-4)).toEqual(['scroller', 'scroller-light', 'immersive', 'immersive-light']);
   expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'scroller-light', 'immersive', 'immersive-light']);
-  expect(names.filter(value => !isBuildingTheme(value))).toContain('system');
-  expect(read('components/app/login/LoginProfileStep.tsx')).toContain('!isBuildingTheme(value)');
+  expect(names.filter(value => !isSetupTheme(value))).toEqual(['colourful']);
+  expect(read('components/app/login/LoginProfileStep.tsx')).toContain('filter(isSetupTheme)');
   expect(read('components/app/settings/ThemePreviewCard.tsx')).toContain('isBuildingTheme(value) &&');
 });
 
@@ -220,7 +220,7 @@ it('uses one drawer for the current post and filters without removing the subtit
   const slide = read('components/app/cards/VideoSlide.tsx');
   expect(slide).toContain('timeLayer && clipDuration > 0 && createPortal');
   expect(slide).toContain('Math.ceil((1 - fraction) * clipDuration)');
-  expect(slide).toContain('onTimeTag?.(el.currentTime)');
+  expect(slide).toContain('onTimeTag?.(el.currentTime - clipOf(el).start)');
   expect(viewer).toContain("aria-label={t('videoPlayer.volume')} value={speakerSilent ? 0 : shortsVolume}");
   expect(viewer).toContain('filtersOpen || isLiveSlide ? feedOptions');
   expect(feed).toContain('feedOptions={options}');
@@ -287,6 +287,9 @@ it('keeps Scroller search focus, follow states and horizontal tabs distinct', ()
 it('applies the phone layout choice without reserving a column for bottom actions', () => {
   const viewer = read('components/app/cards/ShortsViewer.tsx');
   expect(viewer).toContain("localStorage.setItem('shorts-button-position', next)");
+  // Immersive keeps its own choice, on the side until the reader changes it.
+  expect(viewer).toContain("localStorage.setItem('shorts-button-position-immersive', next)");
+  expect(viewer).toContain("localStorage.getItem('shorts-button-position-immersive') !== 'bottom'");
   expect(viewer).toContain('data-scroller-rail={desktop || side ?');
   expect(viewer).toContain('data-scroller-compact={scrollerPost && side && !desktop');
   expect(read('styles/scroller.css')).toContain(':has([data-scroller-compact]) [data-scroller-caption]');

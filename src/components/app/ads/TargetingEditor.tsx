@@ -4,14 +4,14 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * TargetingEditor
  * ===============
  * POVR targeting controls shared by the campaign wizard and campaign editing:
- * badge tiers (with per-tier CPM), follower band, languages, Premium,
+ * badge tiers, follower band, languages, Premium,
  * communities, behaviors, contextual categories and followers-of-creator.
  * Shows a LIVE audience estimate from real data (ads_estimate_audience RPC
  * over leaderboard_snapshots + membership/behavior tables) — no fictional
  * reach numbers.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
@@ -36,6 +36,7 @@ import {
   type AdTargeting,
 } from '@/lib/ads/povr';
 import { getBadgeUrl } from '@/lib/staking-badges';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * Named in the advertiser's own language, not in the target language: this is a
@@ -61,15 +62,16 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
 
   const { data: estimate, isFetching: estimating } = useAudienceEstimate(value);
 
-  const { data: communities = [] } = useQuery({
+  const { data: communities = [], isLoading: communitiesLoading, isLoadingError: communitiesFailed, refetch: refetchCommunities } = useQuery({
     queryKey: ['ads-communities-list'],
     staleTime: 300_000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('communities' as never)
         .select('id, name, member_count' as never)
         .order('member_count' as never, { ascending: false })
         .limit(100);
+      if (error) throw error;
       return (data as unknown as Array<{ id: string; name: string; member_count: number | null }>) ?? [];
     },
   });
@@ -121,8 +123,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
   }, [communities, communitySearch]);
 
   const allTiers = [
-    { name: NO_BADGE_TIER.name, label: NO_BADGE_TIER.label, cpm: NO_BADGE_TIER.cpmUsd, min: 0 },
-    ...POVR_TIERS.map((t) => ({ name: t.name, label: t.name, cpm: t.cpmUsd, min: t.min })),
+    { name: NO_BADGE_TIER.name, label: NO_BADGE_TIER.label, min: 0 },
+    ...POVR_TIERS.map((t) => ({ name: t.name, label: t.name, min: t.min })),
   ];
 
   return (
@@ -147,7 +149,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
           <p className="text-lg font-bold text-foreground leading-tight">
             {formatCompact(estimate?.audience ?? 0)} <span className="text-sm font-medium text-muted-foreground">{_copy("copy.3475a5f878fd", { defaultValue: "tracked wallets" })}</span>
           </p>
-          <p className="text-xs text-muted-foreground">{_copy("copy.f17e14bd5d26", { defaultValue: "Live estimate from on-chain holdings snapshots — No Badge & guest reach is additional" })}{value.followedCreators?.length ? _copy("copy.3edd69854997", { defaultValue: " · follower audiences resolve at approval" }) : ''}
+          <p className="text-xs text-muted-foreground">{_copy("copy.f17e14bd5d26", { defaultValue: "Live estimate from on-chain holdings snapshots. No Badge & guest reach is additional" })}{value.followedCreators?.length ? _copy("copy.3edd69854997", { defaultValue: " · follower audiences resolve at approval" }) : ''}
           </p>
         </div>
       </div>
@@ -156,7 +158,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       <div>
         <Label className="text-foreground">{t('ads.povrBadgeTiers')}</Label>
         <p className="text-xs text-muted-foreground mb-3">
-          {t('ads.targetByTokenHoldings')}
+          {t('ads.pickBadges', 'Show your ad only to people with these badges. The price stays the same. Leave it empty to reach everyone.')}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {allTiers.map((tier) => {
@@ -168,10 +170,10 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
                 type="button"
                 onClick={() => toggleInArray('tiers', tier.name)}
                 className={cn(
-                  'flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors',
+                  'flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors',
                   selected
-                    ? 'border-foreground/40 bg-foreground/10'
-                    : 'border-foreground/10 bg-transparent hover:bg-foreground/5',
+                    ? 'bg-foreground/10'
+                    : 'hover:bg-foreground/5',
                 )}
               >
                 {badgeUrl ? (
@@ -181,16 +183,13 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-medium text-foreground truncate">{tier.label}</span>
-                  <span className="block text-[10px] text-muted-foreground">
+                  <span className="block text-[11px] text-muted-foreground">
                     {/* Snapshots only discover ≥10k DHB wallets, so a count for
                         "No Badge" would drastically undersell it — it's the
                         whole remaining userbase + guests. */}
-                    ${tier.cpm.toFixed(2)} CPM
                     {tier.name === NO_BADGE_TIER.name
-                      ? _copy("copy.885562905576", { defaultValue: " · all other users & guests" })
-                      : estimate?.byTier?.[tier.name] !== undefined
-                        ? ` · ${formatCompact(estimate.byTier[tier.name])}`
-                        : ''}
+                      ? t('ads.everyoneElse', 'Everyone else and guests')
+                      : estimate?.byTier?.[tier.name] !== undefined ? formatCompact(estimate.byTier[tier.name]) : ''}
                   </span>
                 </span>
               </button>
@@ -238,8 +237,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
               <label
                 key={b.value}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 cursor-pointer transition-colors',
-                  selected ? 'border-foreground/40 bg-foreground/10' : 'border-foreground/10 hover:bg-foreground/5',
+                  'flex items-start gap-2.5 rounded-lg px-3 py-2.5 cursor-pointer transition-colors',
+                  selected ? 'bg-foreground/10' : 'hover:bg-foreground/5',
                 )}
               >
                 <Checkbox
@@ -298,7 +297,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       {/* Communities */}
       <div>
         <Label className="text-foreground">{t('ads.communities')}</Label>
-        <p className="text-xs text-muted-foreground mb-2">{t('ads.communitiesHint')}</p>
+        
         <Input
           placeholder={t('ads.searchCommunities')}
           value={communitySearch}
@@ -324,7 +323,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
               </button>
             );
           })}
-          {filteredCommunities.length === 0 && (
+          {communitiesFailed && <LoadFailed onRetry={refetchCommunities} />}
+          {filteredCommunities.length === 0 && !communitiesLoading && !communitiesFailed && (
             <span className="text-xs text-muted-foreground">{t('ads.noCommunitiesFound')}</span>
           )}
         </div>
@@ -361,7 +361,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       {/* Followers of creators */}
       <div>
         <Label htmlFor="ads-creator-input" className="text-foreground">{t('ads.followersOfCreators')}</Label>
-        <p className="text-xs text-muted-foreground mb-2">{_copy("copy.bcd6cfdbf8d4", { defaultValue: "Target the follower base of specific creators (wallet addresses). Audiences are materialized when your campaign is approved." })}</p>
+        <p className="text-xs text-muted-foreground mb-2">{_copy("copy.bcd6cfdbf8d4", { defaultValue: "Reach people who follow these creators." })}</p>
         <div className="flex gap-2">
           <Input
             id="ads-creator-input"
@@ -379,7 +379,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
         {(value.followedCreators ?? []).length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {(value.followedCreators ?? []).map((w) => (
-              <Badge key={w} variant="outline" className="font-mono text-[11px] gap-1 border-foreground/15 text-foreground">
+              <Badge key={w} variant="outline" className="tabular-nums text-[11px] gap-1 border-foreground/15 text-foreground">
                 {w.slice(0, 6)}…{w.slice(-4)}
                 <button
                   type="button"

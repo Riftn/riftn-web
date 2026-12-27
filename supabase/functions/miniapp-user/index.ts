@@ -34,6 +34,8 @@ const CHAINS: Record<number, { rpc: string; dhb: string }> = {
 };
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const MAX_PAYMENT_DHB = 1_000_000;
+/** The host reports a payment right after sending it. An older transfer paid for something else. */
+const MAX_PAYMENT_AGE_S = 60 * 60;
 
 type Db = ReturnType<typeof serviceClient>;
 
@@ -79,11 +81,12 @@ async function rpc<T>(chainId: number, method: string, params: unknown[]): Promi
 
 interface Receipt {
   status: string;
+  blockNumber: string;
   logs: { address: string; topics: string[]; data: string }[];
 }
 
-/** The DHB paid to `to` by this transaction, and who sent it, or null. */
-async function dhbTransferTo(chainId: number, txHash: string, to: string): Promise<{ amount: number; from: string } | null> {
+/** The DHB `from` paid to `to` in this transaction, sent within the last hour, or null. */
+async function dhbTransfer(chainId: number, txHash: string, from: string, to: string): Promise<{ amount: number; from: string } | null> {
   let receipt: Receipt | null = null;
   // A just-mined transaction can take a few seconds to reach a public RPC.
   for (let i = 0; i < 6 && !receipt; i++) {
@@ -91,14 +94,13 @@ async function dhbTransferTo(chainId: number, txHash: string, to: string): Promi
     if (!receipt) await new Promise((r) => setTimeout(r, 2000));
   }
   if (!receipt || receipt.status !== "0x1") return null;
-  const target = `0x${to.slice(2).toLowerCase().padStart(64, "0")}`;
-  for (const log of receipt.logs) {
-    if (log.address.toLowerCase() !== CHAINS[chainId].dhb) continue;
-    if (log.topics[0] !== TRANSFER_TOPIC || log.topics[2]?.toLowerCase() !== target) continue;
-    const wei = BigInt(log.data);
-    return { amount: Number(wei / 10n ** 12n) / 1e6, from: `0x${log.topics[1].slice(26)}`.toLowerCase() };
-  }
-  return null;
+  const topic = (address: string) => `0x${address.slice(2).toLowerCase().padStart(64, "0")}`;
+  const log = receipt.logs.find((l) => l.address.toLowerCase() === CHAINS[chainId].dhb && l.topics[0] === TRANSFER_TOPIC
+    && l.topics[1]?.toLowerCase() === topic(from) && l.topics[2]?.toLowerCase() === topic(to));
+  if (!log) return null;
+  const block = await rpc<{ timestamp: string }>(chainId, "eth_getBlockByNumber", [receipt.blockNumber, false]);
+  if (!block || Date.now() / 1000 - Number(block.timestamp) > MAX_PAYMENT_AGE_S) return null;
+  return { amount: Number(BigInt(log.data) / 10n ** 12n) / 1e6, from: from.toLowerCase() };
 }
 
 Deno.serve(async (req: Request) => {
@@ -169,10 +171,10 @@ Deno.serve(async (req: Request) => {
       const { data: seen } = await db.from("miniapp_payments").select("id").eq("tx_hash", txHash).maybeSingle();
       if (seen) return jsonResponse({ error: "That payment is already recorded." }, 409);
 
-      const transfer = await dhbTransferTo(chainId, txHash, app.owner_wallet);
+      const transfer = await dhbTransfer(chainId, txHash, auth.wallet, app.owner_wallet);
       // Allow for the rounding payDhb applies (it sends whole DHB, rounded up).
       if (!transfer || transfer.amount + 1e-6 < amount) {
-        return jsonResponse({ error: "No matching token transfer to this app was found on chain." }, 422);
+        return jsonResponse({ error: "No recent transfer from your wallet to this app was found on chain." }, 422);
       }
       const { error } = await db.from("miniapp_payments").insert({
         app_id: app.id,

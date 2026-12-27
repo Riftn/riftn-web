@@ -71,8 +71,8 @@ export function useMuteAuthor() {
         // not what a mute should be. unmuteUser has existed and been reachable
         // from nothing since it was written.
         toast.success(displayName
-          ? _copy("copy.6c0c22a155f4", { defaultValue: "Muted {{value1}} — they won't know", value1: displayName })
-          : _copy("copy.1585e999670b", { defaultValue: "Muted account — they won't know" }), {
+          ? _copy("copy.6c0c22a155f4", { defaultValue: "Muted {{value1}}. They won't know", value1: displayName })
+          : _copy("copy.1585e999670b", { defaultValue: "Muted account. They won't know" }), {
           action: {
             label: _copy("copy.a8283ade3185", { defaultValue: "Undo" }),
             onClick: () => {
@@ -95,7 +95,7 @@ export function useMuteAuthor() {
                     : _copy("copy.73b1ced97680", { defaultValue: "Unmuted account" }));
                 } catch (error) {
                   console.error('[unmuteAuthor]', error);
-                  toast.error(_copy("copy.6487e666c44d", { defaultValue: "Failed to unmute account" }));
+                  toast.error(_copy("copy.6487e666c44d", { defaultValue: "Couldn't unmute account" }));
                 }
               })();
             },
@@ -104,7 +104,7 @@ export function useMuteAuthor() {
         onChange?.();
       } catch (error) {
         console.error('[muteAuthor]', error);
-        toast.error(_copy("copy.a82fcbd4b343", { defaultValue: "Failed to mute account" }));
+        toast.error(_copy("copy.a82fcbd4b343", { defaultValue: "Couldn't mute account" }));
       } finally {
         setIsMuting(false);
       }

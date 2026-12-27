@@ -16,14 +16,19 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
+import { PageRowsLoading } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { profileAvatar, profileName, useWalletProfiles } from '@/hooks/use-wallet-profiles';
+import { usePersonName } from '@/hooks/use-person-name';
+import { profileAvatar, useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import type { DeHubUser } from '@/lib/api/dehub/types';
 import { fetchChessLadder, fetchRunBoard, type ArcadeBoardRow } from '@/lib/api/arcade-leaderboard';
+import { profilePath } from '@/lib/profile-path';
 import { getArcadeGame } from '@/config/arcade-games';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Gold, silver, bronze, then nothing — the rank chip's colour. */
 const PODIUM = ['text-amber-300', 'text-zinc-300', 'text-amber-600'];
@@ -40,21 +45,16 @@ function BoardRow({
   profile?: DeHubUser;
 }) {
   const { t } = useTranslation();
-  const name = profileName(profile, row.wallet);
+  const name = usePersonName(row.wallet, profile);
   const avatarUrl = profileAvatar(profile, row.wallet);
   const detail = row.detail.map((part) => t(part.key, part.params)).join(' · ');
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-3 rounded-xl px-3 py-2',
-        mine ? 'bg-white/[0.07] ring-1 ring-white/20' : 'bg-zinc-900',
-      )}
-    >
+    <Link to={profilePath(profile?.username || row.wallet)} className="flex items-center gap-3 py-2.5">
       <span
         className={cn(
           'w-6 shrink-0 text-center text-xs font-bold tabular-nums',
-          PODIUM[rank - 1] ?? 'text-zinc-600',
+          PODIUM[rank - 1] ?? 'text-zinc-400',
         )}
       >
         {rank}
@@ -71,15 +71,11 @@ function BoardRow({
         <p className="flex items-center gap-1.5 text-sm font-medium text-white">
           <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
             {name}
-            <BadgeIcon
-              badgeBalance={profile?.badgeBalance}
-              username={profile?.username}
-              className="h-[1em] w-[1em]"
-            />
+            <NameBadge address={row.wallet} badgeBalance={profile?.badgeBalance} username={profile?.username} />
           </span>
-          {mine ? <span className="shrink-0 text-[10px] font-normal text-zinc-500">{t('leaderboard.you')}</span> : null}
+          {mine ? <span className="shrink-0 text-xs font-normal text-zinc-400">{t('leaderboard.you')}</span> : null}
         </p>
-        <p className="truncate text-[11px] text-zinc-500">{detail}</p>
+        <p className="truncate text-xs text-zinc-400">{detail}</p>
       </div>
 
       <div className="shrink-0 text-right">
@@ -88,10 +84,10 @@ function BoardRow({
           // Said out loud rather than hidden: a 1400 off three games and a 1400
           // off sixty are not the same claim, and the board should not let the
           // first borrow the second's authority.
-          <p className="text-[10px] text-zinc-600">{t('leaderboard.provisional')}</p>
+          <p className="text-xs text-zinc-400">{t('leaderboard.provisional')}</p>
         ) : null}
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -111,7 +107,7 @@ export function ArcadeLeaderboard({
   const game = getArcadeGame(slug);
   const board = game?.leaderboard;
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isLoadingError, isFetching, refetch } = useQuery({
     queryKey: ['arcade-board', slug, limit],
     queryFn: () => (board?.kind === 'ladder' ? fetchChessLadder(limit) : fetchRunBoard(slug, limit)),
     enabled: Boolean(board),
@@ -136,20 +132,14 @@ export function ArcadeLeaderboard({
         <ThemedIcon icon="trophy" alt="" className="h-5 w-5 shrink-0 object-contain opacity-70" />
         <h3 className="text-sm font-semibold text-white">{t(board.valueLabelKey)}</h3>
       </div>
-      <p className="text-[11px] leading-relaxed text-zinc-500">{t(board.blurbKey)}</p>
-
       {isLoading ? (
-        <div className="space-y-1.5">
-          {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="h-12 animate-pulse rounded-xl theme-skeleton" />
-          ))}
-        </div>
+        <PageRowsLoading rows={3} bare />
+      ) : isLoadingError ? (
+        <LoadFailed onRetry={refetch} busy={isFetching} />
       ) : rows.length === 0 ? (
-        <p className="rounded-xl bg-zinc-900 px-4 py-6 text-center text-xs text-zinc-500">
-          {t(board.emptyLineKey)}
-        </p>
+        <p className="py-6 text-center text-sm text-zinc-300">{t(board.emptyLineKey)}</p>
       ) : (
-        <div className="space-y-1.5">
+        <div className="divide-y divide-white/10">
           {rows.map((row, index) => (
             <BoardRow
               key={row.wallet}

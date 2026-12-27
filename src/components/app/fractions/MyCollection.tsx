@@ -3,7 +3,7 @@
  * =============
  * Everything of yours on the market: two big tabs, NFTs and Fractions, each
  * with the same four parts. Owned (what you hold, minus what you hid), Created
- * (what you minted), For sale (your open asks and auctions) and Earnings.
+ * (what you minted, with the same Hide from list), For sale (your open asks and auctions) and Earnings.
  *
  * Trades with a clock on them sit above every part, so a delivery window
  * cannot run out while you look at another one.
@@ -14,17 +14,23 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import MoreVertical from '@/components/ui/cut-icons/morevertical';
+import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchAuctions, fetchCreations } from '@/lib/api/dehub/collect';
-import { fetchOrders, listingPostTokenId } from '@/lib/market/market';
+import { fetchCreations } from '@/lib/api/dehub/collect';
+import { listingPostTokenId } from '@/lib/market/market-data';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
+import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';
+import { nftKey } from '@/lib/market/my-asks';
 import { cardKey } from '@/lib/hidden-cards';
 import { useMyListings, TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
 import { PortfolioTab } from './PortfolioTab';
@@ -51,9 +57,7 @@ export function collectionView(params: URLSearchParams): { kind: Kind; part: Par
 }
 
 const GRID = 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4';
-const Spinner = () => (
-  <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
-);
+const CardsLoading = () => <PageTilesLoading onPage tiles={6} className={GRID} tile="aspect-[4/5] rounded-xl" />;
 
 function KindTab({ kind, label, total, active, onClick }: { kind: Kind; label: string; total: string | null; active: boolean; onClick: () => void }) {
   return (
@@ -117,7 +121,8 @@ export function MyCollection({
   const { data: allPositions = [], isLoading: positionsLoading } = useFractionPortfolio(walletAddress, { enabled: signedIn, includeWallet: signedIn });
   const { data: allListings = [] } = useMyListings(signedIn ? walletAddress : null);
   const collected = useCollectedNfts(walletAddress, signedIn);
-  const { hidden } = useHiddenCards(signedIn ? walletAddress : null);
+  const { hidden, setHidden, saving } = useHiddenCards(signedIn ? walletAddress : null);
+  const [createdHidden, setCreatedHidden] = useState(false);
   // Same key as the market's Create tab, so both share one list.
   const creations = useQuery({
     queryKey: ['nft-creations', me],
@@ -125,26 +130,16 @@ export function MyCollection({
     enabled: signedIn && part === 'created',
     staleTime: 15_000,
   });
-  const nftListings = useQuery({
-    queryKey: ['nft-market', 'my-listings', me],
-    queryFn: () => fetchOrders({ kind: 'listing', maker: me, limit: 60 }),
-    enabled: signedIn && kind === 'nfts' && part === 'selling',
-    staleTime: 20_000,
-  });
-  const auctions = useQuery({
-    queryKey: ['nft-market', 'auctions', 'seller', me],
-    queryFn: () => fetchAuctions({ seller: me, limit: 40 }),
-    enabled: signedIn && kind === 'nfts' && part === 'selling',
-    staleTime: 30_000,
-  });
+  // Read for every part: Owned marks what is for sale, and the NFTs count needs it.
+  const { listings: nftListings, auctions, asks, isLoading: asksLoading } = useMyNftAsks(me, signedIn);
 
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
-  // A post held as fractions is not shown again as an NFT.
+  // A post held as fractions is not shown again as an NFT, unless it is for sale as one.
   const asFractions = useMemo(() => new Set(allPositions.map((p) => cardKey(p))), [allPositions]);
-  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n))).length;
+  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n)) || asks.has(nftKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
   const listings = allListings.filter((l) => l.status === 'active');
-  const nftOrders = nftListings.data?.items ?? [];
+  const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
 
   // Created: what was made in the market's maker, then (fractions) the posts
@@ -191,6 +186,9 @@ export function MyCollection({
     return out;
   }, [creations.data, positions, kind, t, onOpenNft, onOpenMaker, navigate]);
 
+  // What you hid from your list is out of sight here too, and waits under Hidden.
+  const createdShown = created.filter((c) => hidden.has(cardKey(c)) === createdHidden);
+
   if (!signedIn) {
     return (
       <PageEmpty
@@ -220,7 +218,7 @@ export function MyCollection({
         <KindTab
           kind="nfts"
           label={t('nftMarket.shortTitle', { defaultValue: 'NFTs' })}
-          total={collected.isLoading || positionsLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? '+' : ''}`}
+          total={collected.isLoading || positionsLoading || asksLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? '+' : ''}`}
           active={kind === 'nfts'}
           onClick={() => show({ kind: 'nfts' })}
         />
@@ -263,29 +261,64 @@ export function MyCollection({
 
       {part === 'owned' && kind === 'fractions' ? <PortfolioTab part="owned" /> : null}
       {part === 'owned' && kind === 'nfts' ? (
-        <Suspense fallback={<Spinner />}><CollectedNfts address={me} own manage skip={asFractions} /></Suspense>
+        <Suspense fallback={<CardsLoading />}><CollectedNfts address={me} own manage skip={asFractions} asks={asks} waiting={positionsLoading || asksLoading} /></Suspense>
       ) : null}
       {part === 'earnings' ? (
-        <Suspense fallback={<Spinner />}>{kind === 'fractions' ? <FractionEarnings /> : <NftEarnings onOpenNft={onOpenNft} />}</Suspense>
+        <Suspense fallback={<PageSection><PageRowsLoading rows={5} bare /></PageSection>}>{kind === 'fractions' ? <FractionEarnings /> : <NftEarnings onOpenNft={onOpenNft} />}</Suspense>
       ) : null}
 
       {part === 'created' ? (
-        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <Spinner /> : creations.isError && !created.length ? failed(creations) : created.length ? (
-          <div className={GRID} data-my-collection-grid>
-            {created.map((c, i) => (
-              <NftCard
-                key={c.key}
-                compact
-                index={i}
-                name={c.name}
-                image={c.image}
-                postTokenId={c.tokenId}
-                chainId={c.chainId}
-                priceLabel={c.label}
-                dimmed={c.dimmed}
-                onClick={c.open}
-              />
-            ))}
+        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <CardsLoading /> : creations.isError && !created.length ? failed(creations) : created.length ? (
+          <div className="space-y-2.5">
+            <ChipRow>
+              <MarketChip on={!createdHidden} onClick={() => setCreatedHidden(false)}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
+              <MarketChip on={createdHidden} count={created.filter((c) => hidden.has(cardKey(c))).length} onClick={() => setCreatedHidden(true)}>{t('fractions.ownHidden', { defaultValue: 'Hidden' })}</MarketChip>
+            </ChipRow>
+            {createdShown.length ? (
+              <div className={GRID} data-my-collection-grid>
+                {createdShown.map((c, i) => (
+                  <div className="relative min-w-0" key={c.key}>
+                    <NftCard
+                      compact
+                      menuRoom
+                      index={i}
+                      name={c.name}
+                      image={c.image}
+                      postTokenId={c.tokenId}
+                      chainId={c.chainId}
+                      priceLabel={c.label}
+                      dimmed={c.dimmed}
+                      onClick={c.open}
+                    />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          data-created-menu
+                          data-on-media
+                          aria-label={t('fractions.ownMore', { name: c.name, defaultValue: 'More options for {{name}}' })}
+                          className="absolute bottom-0 end-0 flex h-11 w-9 items-center justify-center"
+                          style={{ color: '#fff' }}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem disabled={saving} onSelect={() => void setHidden(c, !createdHidden)}>
+                          {createdHidden ? <Eye className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />}
+                          {createdHidden ? t('fractions.ownShow', { defaultValue: 'Show in list' }) : t('fractions.ownHide', { defaultValue: 'Hide from list' })}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center">
+                <p className="text-sm text-zinc-300">{createdHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}</p>
+                {createdHidden ? <p className="mt-1 text-xs text-zinc-400">{t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' })}</p> : null}
+              </div>
+            )}
           </div>
         ) : (
           <PageEmpty
@@ -299,7 +332,7 @@ export function MyCollection({
       {part === 'selling' && kind === 'fractions' ? (listings.length ? <PortfolioTab part="listed" /> : nothingForSale) : null}
 
       {part === 'selling' && kind === 'nfts' ? (
-        nftListings.isLoading || auctions.isLoading ? <Spinner />
+        nftListings.isLoading || auctions.isLoading ? <CardsLoading />
           : nftListings.isError && !nftOrders.length ? failed(nftListings)
           : auctions.isError && !liveAuctions.length ? failed(auctions)
           : nftOrders.length + liveAuctions.length === 0 ? nothingForSale : (
@@ -342,6 +375,11 @@ export function MyCollection({
                     />
                   ))}
                 </div>
+                {nftListings.hasNextPage && (
+                  <KitButton variant="quiet" disabled={nftListings.isFetching} onClick={() => void nftListings.fetchNextPage()}>
+                    {nftListings.isFetchNextPageError ? t('common.retry') : t('nftMarket.loadMore', { defaultValue: 'Load more' })}
+                  </KitButton>
+                )}
               </section>
             ) : null}
           </div>

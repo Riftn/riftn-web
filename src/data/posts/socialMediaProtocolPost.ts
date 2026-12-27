@@ -132,7 +132,7 @@ No. Nostr has no chain, token or consensus. It is signed notes passed between re
 Both. Riftn is a social media protocol, and the Riftn app is the main way to use it. Posts can be minted on a public blockchain, and Riftn handles work across the fediverse through ActivityPub.
 
 Data collected on 8 December 2026 from the Bluesky user counter, FediDB, the joinmastodon.org statistics API, 12 public Nostr relays and each project's public Git repository.`,
-  bannerImage: '/media/what-is-a-social-media-protocol-banner-r2.jpg',
+  bannerImage: '/media/what-is-a-social-media-protocol-card.jpg',
   bannerImageAlt: 'What is a social media protocol: AT Protocol, ActivityPub, Nostr and Riftn explained with data',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-08T23:00:00.000Z',

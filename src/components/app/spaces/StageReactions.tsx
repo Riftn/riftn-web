@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
- * StageReactions - Floating emoji reactions for live Stages
+ * StageReactions - the heart key in a Stage's control bar and the emoji
+ * strip it opens, plus the floating reactions everyone sees.
  * Broadcasts reactions to all participants via Supabase realtime.
  * Also exposes the last reaction per wallet for avatar overlays.
  */
@@ -8,22 +9,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { Smile } from 'lucide-react';
+import { Heart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
 import { noteCrowdReaction, readCrowdEnergy } from '@/lib/stage-crowd-energy';
-
-const REACTIONS = [
-  { id: 'thumbsup', emoji: '👍' },
-  { id: 'thumbsdown', emoji: '👎' },
-  { id: 'fire', emoji: '🔥' },
-  { id: 'poop', emoji: '💩' },
-  { id: 'rocket', emoji: '🚀' },
-  { id: 'party', emoji: '🎉' },
-  { id: 'cold', emoji: '🥶' },
-  { id: 'heart', emoji: '❤️' },
-  { id: 'clap', emoji: '👏' },
-];
+import { MAX_FLOATING_REACTIONS, readReaction, STAGE_REACTIONS } from '@/lib/stage-room-messages';
 
 interface FloatingReaction {
   id: number;
@@ -48,6 +39,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
   const { walletAddress } = useAuth();
   const [floating, setFloating] = useState<FloatingReaction[]>([]);
   const [cooldown, setCooldown] = useState(false);
+  const [open, setOpen] = useState(false);
   const cooldownRef = useRef(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const avatarReactionsRef = useRef<AvatarReactions>({});
@@ -75,7 +67,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     const scale = (0.8 + Math.random() * 0.6) * (1 + readCrowdEnergy(spaceId).score / 160);
     // Slight speed variation
     const duration = 1.8 + Math.random() * 0.8;
-    setFloating(prev => [...prev, { id, emoji, x, scale, duration }]);
+    setFloating(prev => [...prev.slice(1 - MAX_FLOATING_REACTIONS), { id, emoji, x, scale, duration }]);
     setTimeout(() => {
       setFloating(prev => prev.filter(r => r.id !== id));
     }, duration * 1000);
@@ -88,13 +80,11 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     const channel = supabase
       .channel(`stage-reactions:${spaceId}`)
       .on('broadcast', { event: 'reaction' }, ({ payload }) => {
-        if (payload?.emoji) {
-          noteCrowdReaction(spaceId, payload.emoji);
-          spawnFloating(payload.emoji);
-          if (payload.wallet) {
-            setAvatarReaction(payload.wallet, payload.emoji);
-          }
-        }
+        const reaction = readReaction(payload);
+        if (!reaction) return;
+        noteCrowdReaction(spaceId, reaction.emoji);
+        spawnFloating(reaction.emoji);
+        if (reaction.wallet) setAvatarReaction(reaction.wallet, reaction.emoji);
       })
       .subscribe();
 
@@ -136,7 +126,10 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     <>
       {/* Floating reactions — spread across full stage width */}
       {floating.length > 0 && (
-        <div className="absolute inset-x-0 bottom-0 pointer-events-none overflow-hidden" style={{ height: 200 }}>
+        // Pinned to the sheet, just above its control bar. Anchored to the
+        // scrolling content it rose from the very bottom of the page, which
+        // on a phone is far below anything on screen.
+        <div className="fixed inset-x-0 bottom-[76px] z-10 pointer-events-none overflow-hidden" style={{ height: 240 }}>
           {floating.map(r => (
             <span
               key={r.id}
@@ -154,28 +147,42 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
         </div>
       )}
 
-      {/* Reactions bento card */}
-      <div className="p-3 bg-white/5 rounded-xl border border-white/10">
-        <h3 className="text-sm font-medium text-white flex items-center gap-2 mb-2.5">
-          <Smile className="w-4 h-4" />{_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}</h3>
-        <div className="flex items-center gap-1.5 w-full">
-          {REACTIONS.map(r => (
-            <button
-              key={r.id}
-              onClick={() => sendReaction(r.emoji)}
-              disabled={cooldown}
-              className={cn(
-                "flex-1 h-9 rounded-md flex items-center justify-center text-lg",
-                "bg-white/[0.07] hover:bg-white/20 active:scale-90 transition-all border border-white/[0.12]",
-                "backdrop-blur-sm shadow-sm",
-                cooldown && "opacity-40",
-              )}
-            >
-              {r.emoji}
-            </button>
-          ))}
+      {/* The emoji strip, straight above the control bar it opens from. */}
+      {open && (
+        <div className="absolute bottom-full inset-x-0 z-10 px-3 pb-2">
+          <div data-stage-reaction-strip className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-black/90 p-2 backdrop-blur-[24px] [scrollbar-width:none]">
+            {STAGE_REACTIONS.map(r => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => sendReaction(r.emoji)}
+                disabled={cooldown}
+                className={cn(
+                  "h-11 w-11 shrink-0 grow rounded-[10px] flex items-center justify-center text-xl",
+                  "bg-white/[0.07] border border-white/[0.12] active:scale-90 transition-transform [@media(hover:hover)]:hover:bg-white/20",
+                  cooldown && "opacity-40",
+                )}
+              >
+                {r.emoji}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      <Button
+        onClick={() => setOpen(v => !v)}
+        size="lg"
+        aria-expanded={open}
+        aria-label={_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}
+        title={_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}
+        className={cn(
+          "rounded-[10px] w-11 h-11 p-0 shrink-0 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
+          open ? "bg-white/20" : "bg-white/10",
+        )}
+      >
+        <Heart className="w-5 h-5" />
+      </Button>
     </>
   );
 }

@@ -53,6 +53,9 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.affiliate-share-image]
     verify_jwt = false
+  # Called by the NestJS backend with the EMAIL_LINK_SERVICE_SECRET shared secret.
+  [functions.affiliate-invite-send]
+    verify_jwt = false
   [functions.agora-token]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, not a Supabase JWT, so the
@@ -103,6 +106,9 @@ project_id = "aigxuutjaqsywioxjefr"
   # Admin hub Own keys card; callers are checked against api.dehub.io /api/admin/me.
   [functions.admin-provider-keys]
     verify_jwt = false
+  # Admin hub Suggest categories button; same admin check.
+  [functions.admin-suggest-categories]
+    verify_jwt = false
   [functions.builder-serve]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, verified by requireDeHubAuth.
@@ -111,6 +117,9 @@ project_id = "aigxuutjaqsywioxjefr"
   [functions.cdn-purge]
     verify_jwt = false
   [functions.chess-match]
+    verify_jwt = false
+  # Called by the Riftn API only, with the assistant service secret checked in-function.
+  [functions.assistant-error-logs]
     verify_jwt = false
   [functions.client-logs]
     verify_jwt = false

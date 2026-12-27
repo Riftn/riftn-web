@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://riftn.com/guides/first-user-built-social-network</loc>
+    <lastmod>2026-12-25T14:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://riftn.com/guides/riftn-vs-rift-chat</loc>
     <lastmod>2026-12-21T04:07:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
@@ -470,7 +476,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/claude-of-duty-how-to-play</loc>
-    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
+    <lastmod>2026-12-27T09:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -518,7 +524,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-10-alternative-social-media-apps-2026</loc>
-    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
+    <lastmod>2026-12-26T11:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -734,13 +740,13 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/decentralised-social-media-explained-uk</loc>
-    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
+    <lastmod>2026-12-25T14:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://riftn.com/guides/best-decentralised-social-media-platforms-2026</loc>
-    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
+    <lastmod>2026-12-26T11:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

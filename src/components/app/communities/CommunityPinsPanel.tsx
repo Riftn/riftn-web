@@ -17,6 +17,7 @@ import { formatCount } from '@/lib/format-count';
  */
 
 import { filterPins, type PinsFilter as Filter, type PinsPanelItem } from '@/lib/community-pins';
+import { fitImage } from '@/lib/media-url';
 
 export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   open: boolean;
@@ -42,7 +43,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
       <SheetContent
         side={mobile ? 'bottom' : 'right'}
         data-community-pins-panel
-        className={cn('flex flex-col gap-3 border-border bg-card text-card-foreground', mobile ? 'max-h-[80vh] rounded-t-2xl' : 'w-[360px] sm:max-w-[360px]')}
+        className={cn('flex flex-col gap-3', mobile ? 'max-h-[80vh] rounded-t-2xl' : 'w-[360px] sm:max-w-[360px]')}
       >
         <SheetHeader>
           <SheetTitle>{t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })} · {items.length}</SheetTitle>
@@ -63,7 +64,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
               aria-selected={filter === f.key}
               data-pin-filter={f.key}
               onClick={() => setFilter(f.key)}
-              className={cn('rounded-full border px-3 py-1 text-xs', filter === f.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}
+              className={cn('rounded-lg border px-3 py-1 text-xs', filter === f.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}
             >
               {f.label}
             </button>
@@ -83,7 +84,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
               className="flex w-full items-start gap-2.5 rounded-xl p-2 text-left hover:bg-accent"
             >
               {p.image_url ? (
-                <img src={p.image_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                <img src={fitImage(p.image_url, 48)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
               ) : (
                 <Pin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               )}

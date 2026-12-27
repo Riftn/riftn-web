@@ -64,7 +64,7 @@ No. Panels that sell people's personal data use leaked records. Selling, buying 
 It runs on the open source [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) project, under the MIT licence. Riftn hosts it in its free [Arcade](/arcade), alongside nine other [free browser games](/guides/best-free-browser-games-no-download-2026).
 
 Riftn is a social media protocol, and its Arcade is free for everyone. [Open the globe](/arcade/gods-eye).`,
-  bannerImage: '/media/tanrinin-gozu-nedir-banner-r2.jpg',
+  bannerImage: '/media/tanrinin-gozu-nedir-card.jpg',
   bannerImageAlt: "God's Eye, Tanrının Gözü: Riftn's free live 3D world map",
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T21:00:00.000Z',

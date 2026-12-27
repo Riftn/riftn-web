@@ -69,11 +69,11 @@ const titles = {
     tr: 'Jungle Trail | Riftn’da yağmur ormanını keşfedin',
   },
   '/arcade/kings-gambit': {
-    en: 'King’s Gambit | Play Cinematic 3D Chess on Riftn',
-    ar: 'كينغز جامبيت | الشطرنج ثلاثي الأبعاد على Riftn',
-    fr: 'King’s Gambit | Jeu d’échecs en 3D sur Riftn',
-    nl: 'King’s Gambit | Speel een partij 3D-schaak op Riftn',
-    tr: 'King’s Gambit | Riftn’da üç boyutlu satranç oynayın',
+    en: 'Crownfall | Play 3D Chess Online on Riftn',
+    ar: 'Crownfall | الشطرنج ثلاثي الأبعاد على Riftn',
+    fr: 'Crownfall | Jeu d’échecs en 3D sur Riftn',
+    nl: 'Crownfall | Speel een partij 3D-schaak op Riftn',
+    tr: 'Crownfall | Riftn’da üç boyutlu satranç oynayın',
   },
   '/arcade/spend': {
     en: 'SPEND! | Play the Dice Game on Riftn',
@@ -221,7 +221,14 @@ const titles = {
   '/guides/riftn-vs-nostr-censorship-resistance-token-incentives': { ar: 'مقارنة بين Riftn وNostr للبث المباشر والتواصل' },
   '/guides/uk-creators-guide-leaving-tiktok': { tr: 'Birleşik Krallık’taki içerik üreticileri için TikTok alternatifi' },
   '/images': { ar: 'استكشف الصور والأعمال الفنية على منصة Riftn' },
-  '/jobs': { en: 'Riftn Careers | Explore Open Positions', ar: 'الوظائف المتاحة وفرص الانضمام إلى فريق Riftn' },
+  '/jobs': {
+    en: 'Careers | Jobs at Riftn and verified companies',
+    ar: 'الوظائف | وظائف في Riftn وشركات موثّقة',
+    es: 'Empleo | Empleos en Riftn y empresas verificadas',
+    fr: 'Carrières | Offres chez Riftn et des entreprises vérifiées',
+    nl: 'Vacatures | Banen bij Riftn en geverifieerde bedrijven',
+    tr: 'Kariyer | Riftn ve doğrulanmış şirketlerde işler',
+  },
   '/launchpad': { en: 'Riftn Launchpad | Browse and Create Business Tokens' },
   '/leaderboard': { en: 'Riftn Leaderboard | Top Creators, Tippers and Holders' },
   '/premium': {
@@ -246,9 +253,9 @@ const titles = {
 };
 
 const descriptions = {
+  '/jobs': 'Jobs at Riftn and verified companies. Interviews happen on Riftn video. Hiring? Get your own Careers page, free.',
   '/live-studio': 'Set up tip and follower alerts, goal bars and top supporter overlays for Riftn live streams from your phone, browser, capture card or encoder.',
   '/dehub-app': 'Download the official Riftn app from the App Store or Google Play. Follow creators, watch live streams and chat with your community at riftn.com.',
-  '/': 'Riftn is an open source social network owned by its users. Share posts, watch videos, go live with your community and choose what appears in your feed.',
   '/builder': 'Describe an app in your Riftn messages. Preview the result, ask for changes in the same conversation and share a link that anyone can open in a browser.',
   '/creators': 'Apply to become a creator on Riftn. Publish videos, music and posts, host live streams and earn from subscriptions, audience tips and paid content.',
   '/docs/brand-guidelines': 'Use the Riftn logo, colours and wordmark consistently across websites, apps and promotional materials. Check the brand guidelines before publishing your design.',
@@ -266,16 +273,19 @@ const descriptions = {
 };
 
 const translatedDescriptions = {
+  '/jobs': {
+    ar: 'وظائف في Riftn وشركات موثّقة. تتم المقابلات عبر فيديو Riftn. توظّف؟ احصل على صفحة وظائف خاصة بك مجانًا.',
+    es: 'Empleos en Riftn y empresas verificadas. Las entrevistas son por video de Riftn. ¿Contratas? Ten tu propia página de empleo, gratis.',
+    fr: 'Offres chez Riftn et des entreprises vérifiées. Les entretiens se font en vidéo sur Riftn. Vous recrutez ? Créez votre page Carrières, gratuitement.',
+    nl: 'Banen bij Riftn en geverifieerde bedrijven. Gesprekken gaan via Riftn-video. Zoek je mensen? Krijg gratis je eigen vacaturepagina.',
+    tr: 'Riftn ve doğrulanmış şirketlerde işler. Görüşmeler Riftn videosunda yapılır. İşe mi alıyorsun? Kendi kariyer sayfanı ücretsiz aç.',
+  },
   '/dehub-app': {
     ar: 'نزّل تطبيق Riftn الرسمي من App Store أو Google Play. تابع صنّاع المحتوى وشاهد البث المباشر وتحدّث مع مجتمعك على riftn.com.',
     es: 'Descarga la app oficial de Riftn en el App Store o Google Play. Sigue a creadores, mira directos y chatea con tu comunidad en riftn.com.',
     fr: 'Téléchargez Riftn sur l’App Store ou Google Play. Suivez des créateurs, regardez des directs et discutez avec votre communauté sur riftn.com.',
     nl: 'Download de officiële Riftn-app in de App Store of op Google Play. Volg makers, bekijk livestreams en chat met je community op riftn.com.',
     tr: 'Resmî Riftn uygulamasını App Store veya Google Play’den indirin. İçerik üreticilerini takip edin, canlı yayınları izleyin ve riftn.com’da sohbet edin.',
-  },
-  '/': {
-    fr: 'Riftn est un réseau social open source qui appartient à ses utilisateurs. Publiez des vidéos, lancez des directs et échangez sans censure.',
-    es: 'Riftn es una red social de código abierto que pertenece a sus usuarios. Publica videos, transmite en vivo y conversa sin censura.',
   },
   '/arcade/gods-eye': {
     ar: 'استكشف الكرة الأرضية على خريطة تفاعلية ثلاثية الأبعاد في Riftn، وانتقل بين المناطق وقرّب الصورة لمتابعة ما يجري حول العالم في الوقت الفعلي.',

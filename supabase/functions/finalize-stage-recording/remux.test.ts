@@ -14,7 +14,7 @@
 
 import { ID, concat, element, readChildren, readId, readSize, readUint, uintBytes, writeId } from './ebml.ts';
 import { repairWebm, AlreadyIndexed } from './webm.ts';
-import { parseAdts, isAdts, AAC_SAMPLES_PER_FRAME } from './adts.ts';
+import { parseAdts, isAdts, joinAdts, orderedAdtsParts, AAC_SAMPLES_PER_FRAME } from './adts.ts';
 import { buildM4a, buildOpusMp4, opusPacketSamples, readBoxes, findPath } from './mp4.ts';
 import { extractOpus } from './opus.ts';
 
@@ -397,6 +397,33 @@ const cutBoxes = readBoxes(cutM4a.bytes, 0, cutM4a.bytes.length);
 ok(
   cutBoxes.map((b) => b.type).join(',') === 'ftyp,moov,mdat' && cutBoxes[2].end === cutM4a.bytes.length,
   'a truncated ADTS stream still yields a well-formed MP4',
+);
+
+// ── A stage recorded in parts ───────────────────────────────────────────────
+
+console.log('\n# adts parts');
+// The first recorder was killed mid-frame; the second ran to the end.
+const killedAt = 12_345;
+const firstPart = adts.subarray(0, killedAt);
+const wholeInFirst = parseAdts(firstPart).frames.length;
+const joinedParts = joinAdts([firstPart, adts]);
+const joinedParsed = parseAdts(joinedParts);
+ok(joinedParsed.resyncs === 0, 'joined parts parse with no resync: the half frame is gone');
+ok(
+  joinedParsed.frames.length === wholeInFirst + AAC_FRAMES,
+  `joined parts keep every whole frame (${joinedParsed.frames.length})`,
+);
+ok(
+  joinedParsed.frames[wholeInFirst].length === payloads[0].length &&
+    joinedParsed.frames[wholeInFirst].every((v, i) => v === payloads[0][i]),
+  'the second part starts on its own first frame',
+);
+ok(joinAdts([adts]).length === adts.length, 'a single whole part comes back the same length');
+ok(joinAdts([rawWebm, adts]).length === adts.length, 'a part that is not ADTS is left out');
+ok(
+  orderedAdtsParts(['recording.aac', 'recording.part10.aac', 'recording.part2.aac', 'recording.m4a', 'recording.part1.aac.bak'])
+    .join(',') === 'recording.part2.aac,recording.part10.aac',
+  'parts are ordered by number and nothing else is picked up',
 );
 
 console.log(failures === 0 ? '\nall checks passed' : `\n${failures} check(s) failed`);

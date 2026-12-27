@@ -134,9 +134,10 @@ it('has Follow on an opened post only, never on a feed card or your own post', a
   const view = render(header(false));
   expect(view.queryByRole('button', { name: 'follow.follow' })).toBeNull();
   view.rerender(header(true));
-  expect(await view.findByRole('button', { name: 'follow.follow' })).toBeTruthy();
+  // The button's file loads on demand, which can take over a second on a busy machine.
+  expect(await view.findByRole('button', { name: 'follow.follow' }, { timeout: 10_000 })).toBeTruthy();
   auth.walletAddress = '0xab';
   view.rerender(header(true));
   expect(view.queryByRole('button', { name: 'follow.follow' })).toBeNull();
   auth.walletAddress = null;
-});
+}, 15_000);

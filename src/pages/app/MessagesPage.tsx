@@ -11,10 +11,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { PULL_REFRESH_THRESHOLD } from '@/lib/pill-pull-motion';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { lazy, Suspense, useContext, useState, useEffect, useRef, useCallback, useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import CloseIcon from '@/components/ui/cut-icons/close';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -66,9 +66,8 @@ import { useChatTabs } from '@/hooks/use-chat-tabs';
 import { CHAT_DRAG_TYPE, ChatGroupsSwitch, ChatTabBar, ChatTabDeleteConfirm, ChatTabEditor, ChatTabEmpty, ChatTabsManager, type TabCandidate } from '@/components/app/chat/ChatTabs';
 import { setMessagesGroupsShown, useMessagesGroupsShown } from '@/lib/messages-groups';
 import { PUBLIC_CHAT_TAB_ID } from '@/lib/api/dehub/chat-tabs';
-import { formatDistanceToNow } from 'date-fns';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { InboxRows, ThreadLoading } from '@/components/app/chat/ChatLoading';
+import { ChatLinesLoading, InboxRows, opensPublicChat, ThreadLoading } from '@/components/app/chat/ChatLoading';
 import { BadgedName } from '@/components/app/BadgedName';
 import { useDMRealtime } from '@/hooks/use-dm-realtime';
 import { conversationIdentity } from '@/lib/conversation-identity';
@@ -94,6 +93,7 @@ import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace } from '@/components/app/stories/MomentFace';
 import { NewGroupChannelSheet, type NewChatKind } from '@/components/app/chat/NewGroupChannelSheet';
+import { chatTime, chatTimes, publicChatAt, sortChats } from '@/lib/chat-list-order';
 import { GroupChatRow } from '@/components/app/chat/GroupChatRow';
 import { ChatPinStrip } from '@/components/app/chat/ChatPinStrip';
 import { ChatSearchDiscover } from '@/components/app/chat/ChatSearchDiscover';
@@ -122,6 +122,7 @@ const NewConversationModal = lazyWithRetry(() =>
 function ConversationName({ user, verified, children }: { user?: DeHubUser; verified?: boolean; children: React.ReactNode }) {
   return (
     <BadgedName
+      address={user?.address || user?.wallet_address}
       verified={verified}
       badgeBalance={user?.badgeBalance}
       badgeLock={user?.badgeLock}
@@ -145,7 +146,6 @@ export function ConversationItem({
   selecting = false,
   checked = false,
   onLongPress,
-  compactTime = false,
   reactions,
 }: {
   conversation: DeHubConversation;
@@ -161,7 +161,6 @@ export function ConversationItem({
   /** Phones: holding the row starts picking (or toggles it while picking). */
   onLongPress?: () => void;
   /** Computers' card inbox: short times (4m, 2h, 3d). */
-  compactTime?: boolean;
   /** Reactions to your messages here that you haven't seen yet. */
   reactions?: ChatReactionSummary | null;
 }) {
@@ -176,14 +175,12 @@ export function ConversationItem({
     'User';
   const lastMessage = conversation.lastMessage;
   const lastMessagePreview = lastMessage?.undecryptable
-    ? `🔒 ${t('messages.encryptedPreview')}`
+    ? t('messages.encryptedPreview')
     : localizeDmCallPreview(lastMessage, t)
       || (lastMessage?.content && stripBold(previewLinks(lastMessage.content)))
       || _copy("copy.f42e0f66017d", { defaultValue: "No messages yet" });
   const lastMessageTime = conversation.lastMessage?.createdAt
-    ? (compactTime
-      ? formatTimeAgo(conversation.lastMessage.createdAt)
-      : formatDistanceToNow(new Date(conversation.lastMessage.createdAt), { addSuffix: false }))
+    ? formatTimeAgo(conversation.lastMessage.createdAt)
     : '';
 
   // An unsent message left in this thread's composer. Shown in place of the
@@ -299,8 +296,8 @@ export function ConversationItem({
             
             {conversation.lastMessage?.encMedia
               ? encryptedMediaLabel(conversation.lastMessage.encMedia, _copy) :
-             conversation.lastMessage?.type === 'image' ? _copy("copy.1b13ff986443", { defaultValue: "📷 Photo" }) :
-             conversation.lastMessage?.type === 'gif' ? _copy("copy.fd0ce9669a4e", { defaultValue: "🎞️ GIF" }) :
+             conversation.lastMessage?.type === 'image' ? _copy("copy.1b13ff986443", { defaultValue: "Photo" }) :
+             conversation.lastMessage?.type === 'gif' ? _copy("copy.fd0ce9669a4e", { defaultValue: "GIF" }) :
              lastMessagePreview}
           </p>
         )}
@@ -341,9 +338,11 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const [savedOpen, setSavedOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [savedDraft, setSavedDraft] = useState<{ owner: string; text: string } | null>(null);
-  // A direct public link can mount its room in the first render.
+  // A direct public link can mount its room in the first render, and so can a
+  // signed-out visit on a computer: waiting for the sign-in check first showed
+  // an empty "Pick a chat" pane between two loading states.
   const [showPublicChat, setShowPublicChat] = useState(() =>
-    new URLSearchParams(location.search).get('chat') === 'public',
+    new URLSearchParams(location.search).get('chat') === 'public' || (standalone && opensPublicChat()),
   );
   // A group, channel or community chat open in place (same chat as the
   // community page's Chat tab).
@@ -591,7 +590,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       await blockUser(user.address, 'Blocked from message list');
       toast.success(_copy("copy.2b7bd96d731a", { defaultValue: "User blocked" }));
     } catch {
-      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     }
   }, [_copy]);
 
@@ -635,9 +634,9 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   }, [visibleConversations, chatPrefs]);
   const phoneSearch = phonePill && !!searchQuery.trim();
   const listedConversations = phoneSearch ? visibleConversations : showArchived ? archivedConversations
-    : richList ? [...otherConversations].sort((a, b) => pinnedAt(b) - pinnedAt(a)) : otherConversations;
+    : otherConversations;
   // Group, channel and community chats share the same settings, keyed by
-  // community id: archived ones move under Archived chats, pinned ones go first.
+  // community id: archived ones move under Archived chats, pinned ones go first (chatRows).
   const roomPref = (c: { id: string }) => chatPrefs.get(roomChatId(c.id));
   const roomPinnedAt = (c: { id: string }) => {
     const at = roomPref(c)?.pinnedAt;
@@ -646,7 +645,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const archivedRooms = groupChats.filter(c => isArchived(roomPref(c)));
   const otherRooms = groupChats.filter(c => !isArchived(roomPref(c)));
   const listedRooms = phoneSearch ? groupChats : showArchived ? archivedRooms
-    : richList ? otherRooms.sort((a, b) => roomPinnedAt(b) - roomPinnedAt(a)) : otherRooms;
+    : otherRooms;
   // "Add to tab" in a chat's menu.
   const tabMenuFor = (chatId: string): Pick<ChatOptionsHandlers, 'tabs' | 'onToggleTab' | 'onNewTabWith'> => (guest ? {} : {
     tabs: chatTabs.tabs.filter(x => !x.builtin).map(x => ({ id: x.id, name: x.name, emoji: x.emoji, has: x.chats.includes(chatId) })),
@@ -709,7 +708,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   const shownRooms = tabFilter === 'unread' ? listedRooms.filter(roomHasUnread) : listedRooms;
   // Glass, full screen on computers: pinned chats ride as bubbles above the list.
   const pinStrip = richList && fullscreen && !phonePill && !showArchived && !inRequests && !searchQuery.trim()
-    ? listedConversations.filter(c => pinnedAt(c) > 0)
+    ? listedConversations.filter(c => pinnedAt(c) > 0).sort((a, b) => pinnedAt(b) - pinnedAt(a))
     : [];
   const chatOptionsFor = (conv: DeHubConversation): ChatOptionsHandlers => {
     const peer = (conv.otherUser || conv.participants?.[0])?.address;
@@ -759,10 +758,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     e.preventDefault();
     holdToPick(id);
   };
-  // The phone list does not pin or show mutes, but a chat you marked
-  // unread (here or on another device) still shows its marker.
-  const unreadOnly = (p: ChatPref | undefined): ChatPref | undefined =>
-    p?.markedUnread ? { ...p, pinnedAt: null, mutedUntil: null } : undefined;
+  // The phone list does not show mutes, but a chat you pinned or marked
+  // unread (here or on another device) still shows it.
+  const phonePref = (p: ChatPref | undefined): ChatPref | undefined =>
+    p?.markedUnread || p?.pinnedAt ? { ...p, mutedUntil: null } : undefined;
   useEffect(() => {
     if (!picking) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setBulkIds(null); };
@@ -788,6 +787,15 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       if (archiveWallet.current !== walletAddress) break;
       await updateChatPref(id, { archived: !bulkAllArchived });
     }
+  };
+  const bulkAllPinned = bulkCount > 0
+    && bulkChats.every(c => pinnedAt(c) > 0)
+    && bulkRooms.every(c => roomPinnedAt(c) > 0);
+  const bulkTogglePin = () => {
+    const pinned = !bulkAllPinned;
+    for (const c of bulkChats) updateChatPref(c.id, { pinned });
+    for (const c of bulkRooms) updateChatPref(roomChatId(c.id), { pinned });
+    setBulkIds(null);
   };
   const bulkToggleUnread = () => {
     const unread = !bulkAllUnread;
@@ -1307,7 +1315,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     return (
       /* No horizontal padding: the chat surfaces run to the column edges on
          every theme. The rows and composer carry their own inner padding. */
-      <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
           <PublicChat
             onBack={closeChat}
             phoneB={phonePill}
@@ -1360,13 +1368,13 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
   const roomPane = fullscreen && selectedRoom ? (
     <div className="h-full overflow-hidden pt-1">
-      <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+      <Suspense fallback={<ChatLinesLoading size="room" />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
     </div>
   ) : null;
   if (selectedRoom && !fullscreen) {
     return (
-      <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
-        <Suspense fallback={<ThreadLoading />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
+      <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+        <Suspense fallback={<ChatLinesLoading size="room" />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
         {notesSheetHost}
       </div>
     );
@@ -1393,7 +1401,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
        every theme. The rows and composer carry their own inner padding. */
     return (
       <>
-      <div style={keyboardStyle} data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
         <Suspense fallback={<ThreadLoading />}>
         <DirectMessageChat
           /*
@@ -1420,6 +1428,109 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       </>
     );
   }
+
+  // The list itself: one run of chats, pinned first, then newest message first.
+  // Private chats, groups and Public Chat all share it (lib/chat-list-order).
+  const publicShown = (tabFilter === 'all' || publicUnread > 0 || !!publicReactions) && !showArchived && !inRequests && publicInTab;
+  // In a wrapper like every other row, so all of them line up in every theme.
+  const publicRow = () => (
+    <div key={PUBLIC_CHAT_PREF_ID}>
+      <button
+        onClick={() => { setSelectedConversation(null); setShowPublicChat(true); }}
+        data-chat-list-row
+        data-selected={fullscreen && showPublicChat ? '' : undefined}
+        className={`w-full flex items-center gap-3 p-4 border-t border-white/[0.07] hover:bg-white/[0.04] transition-colors text-left ${fullscreen && showPublicChat ? 'bg-white/[0.06]' : ''}`}
+      >
+        <div data-keep-dark className="w-12 h-12 rounded-lg bg-black flex items-center justify-center flex-shrink-0">
+          <img 
+            src={dehubLogo} 
+            alt={_copy("copy.f73b495201cb", { defaultValue: "Public chat" })} 
+            className="w-8 h-8 object-contain"
+          />
+        </div>
+        <div className="flex-1 min-w-0">
+          <span className="flex items-center gap-1.5">
+            <span className="font-semibold text-white truncate">{t('publicChat.title')}</span>
+            {publicLastLine && <span data-room-last-at className="ml-auto shrink-0 text-zinc-500 text-sm tabular-nums">{formatTimeAgo(publicLastLine.created_at)}</span>}
+            {!showPublicChat && <ReactionAlertBadge reactions={publicReactions} rowKey="public" className={publicLastLine ? 'ml-0.5' : 'ml-auto'} />}
+            {/* Same white number as a private chat, not a red pill. */}
+            {publicUnread > 0 && !showPublicChat && <UnreadCountChip count={publicUnread} className={publicLastLine || publicReactions ? 'ml-0.5' : 'ml-auto'} />}
+          </span>
+          {publicReactions && !showPublicChat
+            ? <p data-reaction-alert-line className="text-white font-bold text-sm truncate">{reactionAlertLine(t, publicReactions, { named: true })}</p>
+            : publicPreview
+              ? <p data-room-preview className={`text-white text-sm truncate ${publicUnread > 0 ? 'font-bold' : 'font-normal'}`}>{publicPreview}</p>
+              : <p className="text-zinc-500 text-sm truncate">{t('publicChat.subtitle')}</p>}
+        </div>
+      </button>
+    </div>
+  );
+  const roomRow = (chat: (typeof groupChats)[number]) => {
+    const row = (
+      <GroupChatRow
+        key={chat.id}
+        community={chat}
+        pref={richList ? roomPref(chat) : phonePref(roomPref(chat))}
+        summary={roomSummaries[chat.id]}
+        me={walletAddress || ''}
+        reactions={selectedRoom?.id === chat.id ? null : roomPref(chat)?.reactions}
+        selected={fullscreen && selectedRoom?.id === chat.id}
+        onClick={() => {
+          if (picking) { toggleBulk(roomChatId(chat.id)); return; }
+          openRoomChat(chat);
+        }}
+        selecting={picking}
+        checked={!!bulkIds?.has(roomChatId(chat.id))}
+        onLongPress={richList ? undefined : () => holdToPick(roomChatId(chat.id))}
+      />
+    );
+    return richList ? (
+      <ChatRowContextMenu key={chat.id} {...roomOptionsFor(chat)}>
+        <div data-chat-row data-pinned={roomPinnedAt(chat) > 0 ? '' : undefined} draggable onDragStart={(e) => e.dataTransfer.setData(CHAT_DRAG_TYPE, roomChatId(chat.id))}>{row}</div>
+      </ChatRowContextMenu>
+    ) : <div key={chat.id} onContextMenu={rightClickPick(roomChatId(chat.id))}>{row}</div>;
+  };
+  const conversationRow = (conv: DeHubConversation) => {
+    const row = (
+      <ConversationItem
+        key={conv.id}
+        conversation={conv}
+        onClick={(e) => {
+          if (picking) { toggleBulk(conv.id); return; }
+          if (e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); setBulkIds(new Set([conv.id])); return; }
+          openConversation(conv);
+        }}
+        selecting={picking}
+        checked={!!bulkIds?.has(conv.id)}
+        isSelected={selectedConversation?.id === conv.id}
+        onDelete={handleDeleteConversation}
+        onBlock={handleBlockConversationUser}
+        pref={richList ? chatPrefs.get(conv.id) : phonePref(chatPrefs.get(conv.id))}
+        onLongPress={richList ? undefined : () => holdToPick(conv.id)}
+        reactions={selectedConversation?.id === conv.id ? null : chatPrefs.get(conv.id)?.reactions}
+      />
+    );
+    return richList ? (
+      <ChatRowContextMenu key={conv.id} {...chatOptionsFor(conv)}>
+        <div data-chat-row data-pinned={pinnedAt(conv) > 0 ? '' : undefined} draggable onDragStart={(e) => e.dataTransfer.setData(CHAT_DRAG_TYPE, conv.id)}>{row}</div>
+      </ChatRowContextMenu>
+    ) : <div key={conv.id} onContextMenu={rightClickPick(conv.id)}>{row}</div>;
+  };
+  // The first load shows one skeleton: rows arriving in two goes would shuffle.
+  const listLoading = inboxLoading && !inboxError && !searchQuery.trim();
+  const chatRows = listLoading ? [] : sortChats([
+    ...(publicShown ? [{ pinnedAt: 0, lastAt: publicChatAt(publicLastLine?.created_at), render: publicRow }] : []),
+    ...(inRequests ? [] : shownRooms.filter(roomInTab)).map(c => ({
+      pinnedAt: roomPinnedAt(c),
+      lastAt: chatTime(roomSummaries[c.id]?.last?.created_at) || chatTimes.get(walletAddress, c.id) || chatTime(c.joined_at, c.created_at),
+      render: () => roomRow(c),
+    })),
+    ...(isLoading || isError ? [] : shownConversations.filter(convInTab)).map(c => ({
+      pinnedAt: pinnedAt(c),
+      lastAt: chatTime(lastActivity(c)),
+      render: () => conversationRow(c),
+    })),
+  ]);
 
   // Unread chats per tab, for the counts on the tab row.
   const unreadOf = (c: DeHubConversation) => c.unreadCount || 0;
@@ -1461,7 +1572,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         id: c.id,
         name,
         avatar: u?.address ? buildAvatarUrl(u.address, extractAvatarPath(u)) : undefined,
-        kind: _copy('chatTabs.kindDirect', { defaultValue: 'Direct' }),
         round: true,
       };
     }),
@@ -1473,7 +1583,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   ) : null;
   if (savedView && !fullscreen) {
     return (
-      <div style={keyboardStyle} data-msg-phone-b={phonePill ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} data-msg-phone-b={phonePill ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
         {savedView}
       </div>
     );
@@ -1828,67 +1938,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
               optionsFor={chatOptionsFor}
               onOpen={openConversation}
             />
-            {/* Public Chat (pinned) */}
-            {!inRequests && (<>
-            {(tabFilter === 'all' || (tabFilter === 'unread' && (publicUnread > 0 || !!publicReactions))) && !showArchived && publicInTab && (
-            <button
-              onClick={() => { setSelectedConversation(null); setShowPublicChat(true); }}
-              data-chat-list-row
-              data-selected={fullscreen && showPublicChat ? '' : undefined}
-              className={`w-full flex items-center gap-3 p-4 border-t border-white/[0.07] hover:bg-white/[0.04] transition-colors text-left ${fullscreen && showPublicChat ? 'bg-white/[0.06]' : ''}`}
-            >
-              <div data-keep-dark className="w-12 h-12 rounded-lg bg-black flex items-center justify-center flex-shrink-0">
-                <img 
-                  src={dehubLogo} 
-                  alt={_copy("copy.f73b495201cb", { defaultValue: "Public Chat" })} 
-                  className="w-8 h-8 object-contain"
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="flex items-center gap-1.5">
-                  <span className="font-semibold text-white truncate">{t('publicChat.title')}</span>
-                  {publicLastLine && <span data-room-last-at className="ml-auto shrink-0 text-zinc-500 text-sm tabular-nums">{formatTimeAgo(publicLastLine.created_at)}</span>}
-                  {!showPublicChat && <ReactionAlertBadge reactions={publicReactions} rowKey="public" className={publicLastLine ? 'ml-0.5' : 'ml-auto'} />}
-                  {/* Same white number as a private chat, not a red pill. */}
-                  {publicUnread > 0 && !showPublicChat && <UnreadCountChip count={publicUnread} className={publicLastLine || publicReactions ? 'ml-0.5' : 'ml-auto'} />}
-                </span>
-                {publicReactions && !showPublicChat
-                  ? <p data-reaction-alert-line className="text-white font-bold text-sm truncate">{reactionAlertLine(t, publicReactions, { named: true })}</p>
-                  : publicPreview
-                    ? <p data-room-preview className={`text-white text-sm truncate ${publicUnread > 0 ? 'font-bold' : 'font-normal'}`}>{publicPreview}</p>
-                    : <p className="text-zinc-500 text-sm truncate">{t('publicChat.subtitle')}</p>}
-              </div>
-            </button>
-            )}
-
-            {/* Groups and channels you are in */}
-            {shownRooms.filter(roomInTab).map((chat) => {
-              const row = (
-                <GroupChatRow
-                  key={chat.id}
-                  community={chat}
-                  pref={richList ? roomPref(chat) : unreadOnly(roomPref(chat))}
-                  summary={roomSummaries[chat.id]}
-                  me={walletAddress || ''}
-                  reactions={selectedRoom?.id === chat.id ? null : roomPref(chat)?.reactions}
-                  selected={fullscreen && selectedRoom?.id === chat.id}
-                  onClick={() => {
-                    if (picking) { toggleBulk(roomChatId(chat.id)); return; }
-                    openRoomChat(chat);
-                  }}
-                  selecting={picking}
-                  checked={!!bulkIds?.has(roomChatId(chat.id))}
-                  onLongPress={richList ? undefined : () => holdToPick(roomChatId(chat.id))}
-                />
-              );
-              return richList ? (
-                <ChatRowContextMenu key={chat.id} {...roomOptionsFor(chat)}>
-                  <div data-chat-row data-pinned={roomPinnedAt(chat) > 0 ? '' : undefined} draggable onDragStart={(e) => e.dataTransfer.setData(CHAT_DRAG_TYPE, roomChatId(chat.id))}>{row}</div>
-                </ChatRowContextMenu>
-              ) : <div key={chat.id} onContextMenu={rightClickPick(roomChatId(chat.id))}>{row}</div>;
-            })}
-            </>)}
-
             {/* Loading State */}
             {inboxLoading && <InboxRows />}
 
@@ -1896,11 +1945,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             {inboxError && (
               <AppState
                 icon="messages"
-                title={t('messages.failedToLoad')}
-                description={_copy("copy.be26771e6ef9", { defaultValue: "Your conversations are still safe. Try loading them again." })}
+                title={t('common.failedToLoad')}
                 kind="error"
                 size="drawer"
-                primaryAction={{ label: t('messages.tryAgain'), onClick: () => {
+                primaryAction={{ label: t('common.retry'), onClick: () => {
                   if (isError) void refetch();
                   if (membershipsFailed) void refetchMemberships();
                 } }}
@@ -1914,7 +1962,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
               <AppState
                 icon="messages"
                 title={t('messages.noConversationsYet', 'No conversations yet')}
-                description={_copy("copy.31dfdb14602d", { defaultValue: "Start a conversation and it will appear here." })}
                 size="drawer"
               />
             )}
@@ -1942,33 +1989,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
               && !shownConversations.some(convInTab) && !shownRooms.some(roomInTab) && !publicInTab && (
               <ChatTabEmpty tab={customTab} onAdd={() => setTabEditor({ id: customTab.id })} />
             )}
-            {!isLoading && !isError && shownConversations.filter(convInTab).map((conv) => {
-              const row = (
-                <ConversationItem
-                  key={conv.id}
-                  conversation={conv}
-                  onClick={(e) => {
-                    if (picking) { toggleBulk(conv.id); return; }
-                    if (e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); setBulkIds(new Set([conv.id])); return; }
-                    openConversation(conv);
-                  }}
-                  selecting={picking}
-                  checked={!!bulkIds?.has(conv.id)}
-                  isSelected={selectedConversation?.id === conv.id}
-                  onDelete={handleDeleteConversation}
-                  onBlock={handleBlockConversationUser}
-                  pref={richList ? chatPrefs.get(conv.id) : unreadOnly(chatPrefs.get(conv.id))}
-                  onLongPress={richList ? undefined : () => holdToPick(conv.id)}
-                  compactTime={cards}
-                  reactions={selectedConversation?.id === conv.id ? null : chatPrefs.get(conv.id)?.reactions}
-                />
-              );
-              return richList ? (
-                <ChatRowContextMenu key={conv.id} {...chatOptionsFor(conv)}>
-                  <div data-chat-row data-pinned={pinnedAt(conv) > 0 ? '' : undefined} draggable onDragStart={(e) => e.dataTransfer.setData(CHAT_DRAG_TYPE, conv.id)}>{row}</div>
-                </ChatRowContextMenu>
-              ) : <div key={conv.id} onContextMenu={rightClickPick(conv.id)}>{row}</div>;
-            })}
+            {chatRows.map(row => row.render())}
             {richList && !deskCards && !showArchived && archivedCount > 0 && !searchQuery.trim() && activeTab === 'all' && (
               <button
                 type="button"
@@ -1997,7 +2018,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             {!searchDiscover && searchQuery.trim().length >= 2 && newUserResults.length > 0 && (
               <>
                 <div className="px-4 py-2 mt-2">
-                  <p className="text-zinc-500 text-xs uppercase tracking-wider font-medium">{_copy("copy.4787aa7e2d5c", { defaultValue: "Start new conversation" })}</p>
+                  <p className="text-zinc-500 text-xs font-medium">{_copy("copy.4787aa7e2d5c", { defaultValue: "Start new conversation" })}</p>
                 </div>
                 {newUserResults.map((user: DeHubUser) => {
                   const avatarPath = extractAvatarPath(user);
@@ -2052,8 +2073,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
             {/* Searching indicator */}
             {!searchDiscover && searchQuery.trim().length >= 2 && isSearchingUsers && (
-              <div className="flex items-center justify-center gap-2 py-4 text-zinc-500 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.3084651a3386", { defaultValue: "Searching users..." })}</div>
+              <PageRowsLoading rows={3} round bare />
             )}
             </div>
           </div>
@@ -2066,13 +2086,15 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
               onToggleUnread={bulkToggleUnread}
               allArchived={bulkAllArchived}
               onToggleArchive={phonePill && !guest && !inRequests && !bulkChats.some(c => c.isRequest) ? bulkToggleArchive : undefined}
+              allPinned={bulkAllPinned}
+              onTogglePin={phonePill && !guest && !inRequests && !showArchived && !bulkChats.some(c => c.isRequest) ? bulkTogglePin : undefined}
               onDelete={bulkDelete}
               onReply={bulkReply}
               onCancel={() => setBulkIds(null)}
               touch={phonePill || (!richList && typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches)}
               // Phones: on /chat the bar takes the bottom menu's place while
               // picking; on /messages it sits above the app's floating menu.
-              className={richList ? undefined : phonePill ? 'mb-[calc(env(safe-area-inset-bottom)+8px)]' : 'mb-[84px] lg:mb-2'}
+              className={richList ? undefined : phonePill && fullscreen ? 'mb-[calc(env(safe-area-inset-bottom)+8px)]' : 'mb-[84px] lg:mb-2'}
             />
           )}
         </div>
@@ -2183,7 +2205,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   }
 
   return (
-    <div style={keyboardStyle} className={`${mobileChatHeight} pt-1 lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
+    <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
       <SEOHead title={_copy("copy.3875aefdf8b8", { defaultValue: "Messages: Direct & Group Chat" })} description={_copy("copy.a058b8f54f71", { defaultValue: "Send direct messages, create group chats, share media and connect with other users privately on Riftn, your inbox on the user-owned social platform." })} url="https://riftn.com/app/messages" />
       <h1 className="sr-only">{_copy("copy.6b5c348f0adc", { defaultValue: "Riftn Messages — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {listColumn}

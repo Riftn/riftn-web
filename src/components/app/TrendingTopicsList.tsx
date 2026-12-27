@@ -1,9 +1,9 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { memo, useState, useRef, useCallback, useEffect } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
 import LayoutGrid from "@/components/ui/cut-icons/apps";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { setFilterValue } from '@/hooks/use-persisted-feed-filter';
 import { cn } from '@/lib/utils';
 import { useTrendingCategories, useAllTrendingCategories, type TopicPeriod, type CategoryCount } from '@/hooks/use-trending-categories';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const TOPIC_PERIODS: { value: TopicPeriod; label: string }[] = [
   { value: '1d', label: '1D' },
@@ -49,12 +50,11 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
   const [topicPeriod, setTopicPeriod] = useState<TopicPeriod>(defaultPeriod);
   const dirRef = useRef(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const loaderRef = useRef<HTMLDivElement>(null);
 
-  const { data: limitedCategories = [], isPending: limitedPending } = useTrendingCategories(topicPeriod);
+  const { data: limitedCategories = [], isPending: limitedPending, isLoadingError: limitedFailed, refetch: refetchLimited } = useTrendingCategories(topicPeriod);
   
   // Fetch ALL categories for the "all" period (unlimited)
-  const { data: allCategories = [], isPending: allPending } = useAllTrendingCategories();
+  const { data: allCategories = [], isPending: allPending, isLoadingError: allFailed, refetch: refetchAll } = useAllTrendingCategories();
 
   // Use unlimited data for "all" period, limited for others
   const categories: CategoryCount[] = topicPeriod === 'all' ? allCategories : limitedCategories;
@@ -66,22 +66,11 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
     setVisibleCount(PAGE_SIZE);
   }, [topicPeriod]);
 
-  // Infinite scroll observer for "all" period
-  useEffect(() => {
-    if (topicPeriod !== 'all' || !hasMore) return;
-    const el = loaderRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleCount(prev => prev + PAGE_SIZE);
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [topicPeriod, hasMore]);
+  // More of the "all" period is drawn as the end comes near.
+  const loaderRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: false, near: 100, shown: visibleCount,
+    fetchNextPage: () => setVisibleCount(prev => prev + PAGE_SIZE),
+  });
 
   const handlePeriodChange = useCallback((newPeriod: TopicPeriod) => {
     dirRef.current = PERIOD_INDEX[newPeriod] - PERIOD_INDEX[topicPeriod];
@@ -162,7 +151,7 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-xs text-zinc-500 font-mono w-4 shrink-0">{i + 1}</span>
+                      <span className="text-xs text-zinc-500 tabular-nums w-4 shrink-0">{i + 1}</span>
                       <span className="text-sm text-zinc-200 truncate transition-colors">
                         {cat.name}
                       </span>
@@ -187,9 +176,7 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
               })}
               {/* Infinite scroll trigger for "all" period */}
               {hasMore && (
-                <div ref={loaderRef} className="flex items-center justify-center py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-                </div>
+                <div ref={loaderRef} aria-hidden="true" className="h-9 rounded-xl bg-zinc-800/30" />
               )}
             </div>
           ) : (topicPeriod === 'all' ? allPending : limitedPending) ? (
@@ -200,6 +187,8 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
                 <div key={i} className="h-9 rounded-xl bg-zinc-800/30" />
               ))}
             </div>
+          ) : (topicPeriod === 'all' ? allFailed : limitedFailed) ? (
+            <LoadFailed onRetry={topicPeriod === 'all' ? refetchAll : refetchLimited} />
           ) : (
             <div className="flex flex-col items-center justify-center py-6 text-center">
               <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center mb-2.5">

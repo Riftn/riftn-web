@@ -1,5 +1,4 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -28,9 +27,10 @@ import { formatDuration, normaliseDuration } from '@/lib/contracts/subscription-
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { DHB_PRELISTING_USD, dhbForUsd, formatDhbPayment } from '@/lib/subscription-pricing';
-import dehubCoin from '@/assets/dehub-coin.png';
+import { TokenAmount } from './TokenAmount';
 import { useAuth } from '@/contexts/AuthContext';
 import type { TipFundingSource } from '@/lib/tip-funding';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { useCreateSubscriberGroup, useSubscriberGroups } from '@/hooks/use-subscriber-groups';
 import { subscriberPlanKey } from '@/lib/subscriber-groups';
 
@@ -120,13 +120,23 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
 
   const total = isUsdPriced ? numericPrice : numericPrice * DHB_PRELISTING_USD;
   const totalDhbEstimate = dhbEstimate;
+  const tokenPay = useTokenCheckout(dhbEstimate, confirmOpen);
+  const dollars = total.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
 
   const handleSubscribe = async () => {
     await buyPlanMutation.mutateAsync({
       plan,
       chainId,
-      fundFrom: payWith && walletAddress && chainId === BASE_CHAIN_ID ? { source: payWith, walletAddress, t } : null,
+      withTokens: tokenPay.on,
+      fundFrom: !tokenPay.on && payWith && walletAddress && chainId === BASE_CHAIN_ID ? { source: payWith, walletAddress, t } : null,
     });
+  };
+
+  // The tokens page takes cards, bank and crypto.
+  const buyTokens = () => {
+    setConfirmOpen(false);
+    onConfirmOpenChange?.(false);
+    navigate('/app/buy');
   };
 
   const busy = buyPlanMutation.isPending;
@@ -164,17 +174,14 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
       {/* Price & Duration */}
       <div className="mb-4">
         <div className="flex items-baseline gap-2">
-          <div className="flex items-center gap-1.5">
-            <img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />
-            <span className="text-2xl font-bold text-white">{formatDhbPayment(dhbEstimate)}</span>
-          </div>
+          <TokenAmount value={dhbEstimate} className="text-2xl font-bold text-white [&>img]:w-5 [&>img]:h-5" />
           <span className="text-zinc-500">/</span>
           <div className="flex items-center gap-1 text-zinc-400">
             <Clock className="w-3.5 h-3.5" />
             <span className="text-sm">{formatDuration(plan.duration, t)}</span>
           </div>
         </div>
-        <p className="mt-1 text-xs text-zinc-400">≈ {total.toLocaleString(undefined, { style: 'currency', currency: 'USD' })} USD</p>
+        <p className="mt-1 text-xs text-zinc-400">≈ {dollars}</p>
       </div>
 
       {/* Benefits */}
@@ -340,11 +347,28 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
               <AlertDialogDescription className="text-zinc-400">
                 {t('subscriptions.confirmSubscribeTo', {
                   plan: plan.name,
-                  price: isUsdPriced ? `${formattedPrice} (${formatDhbPayment(dhbEstimate)})` : formattedPrice,
+                  price: tokenPay.on ? dollars : isUsdPriced ? `${formattedPrice} (${formatDhbPayment(dhbEstimate)})` : formattedPrice,
                   duration: formatDuration(plan.duration, t),
                 })}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            {tokenPay.on ? (
+              <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-2" data-subscribe-tokens>
+                <div className="flex justify-between text-zinc-400">
+                  <span>{t('subscriptions.youPayNow')}</span>
+                  <TokenAmount value={totalDhbEstimate} className="font-medium text-white" />
+                </div>
+                {tokenPay.balance !== null && (
+                  <div className="flex justify-between text-zinc-400">
+                    <span>{t('ppvTopUp.yourBalance')}</span>
+                    <TokenAmount value={tokenPay.balance} className="text-white" />
+                  </div>
+                )}
+                <p className="pt-2 border-t border-white/10 text-xs leading-relaxed text-zinc-400">
+                  {tokenPay.short ? t('appTokens.errorInsufficient') : t('subscriptions.creatorPaidTokensNote')}
+                </p>
+              </div>
+            ) : (
             <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm">
               <div className="flex justify-between text-zinc-400">
                 <span>{t('subscriptions.planPrice')}</span>
@@ -373,7 +397,13 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
                 </p>
               )}
             </div>
-            {confirmOpen && walletAddress && chainId === BASE_CHAIN_ID && totalDhbEstimate ? (
+            )}
+            {tokenPay.on && !tokenPay.short && (
+              <Button variant="ghost" className="w-full rounded-xl text-zinc-300 hover:text-white hover:bg-white/10" onClick={buyTokens}>
+                {t('agents.fee.otherCurrencies')}
+              </Button>
+            )}
+            {!tokenPay.on && confirmOpen && walletAddress && chainId === BASE_CHAIN_ID && totalDhbEstimate ? (
               <Suspense fallback={null}>
                 <TipPayWith amountDhb={totalDhbEstimate} value={payWith} onChange={setPayWith} />
               </Suspense>
@@ -383,16 +413,16 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
                 {t('subscriptions.cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
-                onClick={handleSubscribe}
+                onClick={tokenPay.short ? buyTokens : handleSubscribe}
                 disabled={busy}
                 className="bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold"
               >
                 {busy ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 ) : (
-                  <Star className="w-4 h-4 mr-2" />
+                  !tokenPay.short && <Star className="w-4 h-4 mr-2" />
                 )}
-                {t('subscriptions.confirm')}
+                {tokenPay.short ? t('badgeShowcase.buyTokens') : t('subscriptions.confirm')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

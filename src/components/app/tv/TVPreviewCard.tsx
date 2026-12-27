@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils';
 import type Hls from 'hls.js';
 import type { TVChannel } from '@/lib/api/live-tv';
 import { getCountryFlag } from '@/lib/api/live-tv';
+import { catchUpToLiveEdge, onReturnToTab } from '@/lib/live-background';
+import { visualActivity } from '@/lib/visual-activity';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import {
   claimMediaSession,
@@ -96,7 +98,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
         setIsMuted(true);
         setIsPlaying(false);
       }
-    }, undefined, undefined, () => videoRef.current);
+    }, undefined, undefined, () => videoRef.current, true);
     return () => {
       videoPlaybackManager.unregister(cardId);
       const hls = hlsRef.current;
@@ -203,6 +205,26 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
       }
     };
   }, [isPlaying, channel.name, channel.streamUrl, destroyHls]);
+
+  // A channel that was on stays on: back on the tab it is live and playing
+  // again, even where the browser stopped it in the background.
+  const onWhenHidden = useRef(false);
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') onWhenHidden.current = isPlayingRef.current; };
+    document.addEventListener('visibilitychange', onHide);
+    const stopReturn = onReturnToTab(() => {
+      const video = videoRef.current;
+      const wasOn = onWhenHidden.current;
+      onWhenHidden.current = false;
+      if (!video || !wasOn || !visualActivity.isLivePlaybackAllowed()) return;
+      if (!isPlayingRef.current) { setIsPlaying(true); return; }
+      catchUpToLiveEdge(video, hlsRef.current);
+      if (video.paused) void video.play().catch(() => {});
+    });
+    return () => { document.removeEventListener('visibilitychange', onHide); stopReturn(); };
+  }, []);
 
   // Fullscreen tracking
   useEffect(() => {
@@ -391,7 +413,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
 
         {/* Bottom controls */}
         {showVideo && (
-          <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
             <button
               onClick={handleMuteToggle}
               className="w-8 h-8 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center hover:bg-black/60 transition-colors"
@@ -458,7 +480,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
           <h3 className="font-semibold text-white truncate text-xs">{channel.name}</h3>
           <div className="flex items-center gap-1 mt-0.5">
             <span className="text-xs">{countryFlag}</span>
-            <span className="text-zinc-400 text-[10px]">{channel.country}</span>
+            <span className="text-zinc-400 text-[11px]">{channel.country}</span>
           </div>
         </div>
       </div>

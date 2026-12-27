@@ -1,5 +1,11 @@
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { useReachedRows } from '@/hooks/use-reached-rows';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { scrollDocumentTo } from '@/lib/document-scroll';
@@ -23,8 +29,6 @@ import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import Play from "@/components/ui/cut-icons/play";
 import ChevronRight from "@/components/ui/cut-icons/next";
@@ -37,6 +41,7 @@ import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from './FilterReset';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ShortsReel } from '@/components/app/cards/ShortsReel';
@@ -69,6 +74,8 @@ import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect } from '@/lib/video-aspect';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { X } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ============================================================================
 // TYPES
@@ -230,7 +237,7 @@ function LiveCategoriesCarousel() {
     <div>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-white flex items-center gap-2">
-          <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />{_copy("copy.0bdcc439bd5f", { defaultValue: "Live Categories" })}</h3>
+          <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />{_copy("copy.0bdcc439bd5f", { defaultValue: "Live categories" })}</h3>
         <button onClick={() => openLiveTab(null)} className="text-red-400 text-sm hover:underline flex items-center gap-1">{_copy("copy.14c21c5e3ffe", { defaultValue: "See all " })}<ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -266,7 +273,7 @@ function SortFilterSection({ selected, onSelect }: { selected: SortOption; onSel
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
       <div className="relative">
         <GlassFilterRow
           items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -283,7 +290,7 @@ function DurationFilterSection({ selected, onSelect }: { selected: DurationFilte
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.duration')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.duration')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DURATION_FILTERS.map((o) => ({ key: o.label, label: o.label === 'Any' ? t('filters.any') : o.label }))}
@@ -300,7 +307,7 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.label, label: o.value === 'all' ? t('filters.all') : o.label }))}
@@ -328,7 +335,7 @@ function ContentTypeFilterSection({
   const activeFilterClass = useActiveFilterClass();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
       <div className="relative">
         <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={{ touchAction: 'manipulation', ...fadeStyle }}>
           {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -388,14 +395,14 @@ function CategoryFilterSection({
     }
     return list;
   }, [categories, search, selectedCategory, selectedObj]);
+  const { shown, end } = useReachedRows(filtered);
 
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
-        <div className="flex items-center justify-center py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-          <span className="text-xs text-zinc-500 ml-2">{_copy("copy.d3cf16ece088", { defaultValue: "Loading categories..." })}</span>
+        <span className="text-xs text-zinc-500">{t('filters.category')}</span>
+        <div aria-hidden className="flex gap-1.5 overflow-hidden py-1">
+          {[44, 72, 60, 84, 66, 76].map((width) => <div key={width} className="theme-skeleton h-7 shrink-0 rounded-lg" style={{ width }} />)}
         </div>
       </div>
     );
@@ -403,13 +410,13 @@ function CategoryFilterSection({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.category')}</span>
       <input
         type="search"
         value={search}
         onChange={e => setSearch(e.target.value)}
         placeholder={t('filters.searchCategories')}
-        className="w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:border-zinc-500 focus:outline-none transition-colors mb-1"
+        className="w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:outline-none transition-colors mb-1"
       />
       <div className="relative">
         <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={{ touchAction: 'manipulation', ...fadeStyle }}>
@@ -421,7 +428,7 @@ function CategoryFilterSection({
               className={cn("flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all", activeFilterClass)}
             >
               {selectedObj.name}
-              <span className="ml-0.5 text-white/50 hover:text-white">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           <button
@@ -435,7 +442,7 @@ function CategoryFilterSection({
           >
             {t('filters.all')}
           </button>
-          {filtered.map((cat) => (
+          {shown.map((cat) => (
             <button
               key={cat.id}
               data-feed-filter-button
@@ -449,6 +456,7 @@ function CategoryFilterSection({
               {topicLabel(cat.name, t)}
             </button>
           ))}
+          {end}
           {filtered.length === 0 && search.trim() && (
             <span className="text-xs text-zinc-500 py-1.5">{t('filters.noMatches')}</span>
           )}
@@ -493,8 +501,6 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   const [hideWatched] = useHideWatched();
   const { watchedIds } = useWatchedVideoIds(hideWatched);
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
-  const loaderRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
   // Filter chips arm a loader on click so a sort switch never leaves the old
   // results sitting there looking frozen (the feed query keeps previous data).
@@ -616,6 +622,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
     sortBy: 'createdAt',
     sortOrder: 'desc',
     status: 'all',
+    sideRow: true,
   });
 
   useEffect(() => {
@@ -736,7 +743,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
         // that carried a title AND a description only ever showed the second.
         title: item.name || '',
         description: item.description || '',
-        sound: _translateCopy("copy.9ef6cdcd044c", { defaultValue: "Original Sound" }),
+        sound: _translateCopy("copy.9ef6cdcd044c", { defaultValue: "Original sound" }),
         comments: formatCount(item.commentCount || 0),
         shares: '0',
         repostCount: ((item as any).totalReposts || (item as any).reposts || 0) + ((item as any).quotes || 0),
@@ -754,27 +761,8 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;
 
-  // Infinite scroll observer - uses ref-based guard to prevent race conditions
-  useEffect(() => {
-    if (!loaderRef.current || !hasNextPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Use ref for synchronous check - prevents multiple fetches from stale closures
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPage().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-    // viewMode: Grid draws its own loader row, so watch the one now on screen.
-  }, [hasNextPage, fetchNextPage, viewMode]);
+  const holdPlace = useHoldFeedPlace();
+  const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 100 });
 
   // Reset client-side filters to defaults
   const clearFilters = () => {
@@ -782,16 +770,9 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
     selectUploadDate(DATE_FILTER_OPTIONS[0]);
   };
 
-  const EmptyState = () => (
-    <AppState
-      icon={isError ? 'notifications' : 'videos'}
-      title={isError ? _translateCopy("copy.7824c7c065f6", { defaultValue: "Videos could not load" }) : _translateCopy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })}
-      description={isError ? _translateCopy("copy.65998993506d", { defaultValue: "Try loading the video feed again." }) : _translateCopy("copy.906275cbc53f", { defaultValue: "Video posts will appear here." })}
-      kind={isError ? 'error' : 'empty'}
-      size="page"
-      primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-    />
-  );
+  const EmptyState = () => isError
+    ? <LoadFailed icon="videos" size="page" onRetry={refetch} />
+    : <AppState icon="videos" title={_translateCopy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} size="page" />;
 
   // Filtered empty state (when filters return no results but API has data)
   const FilteredEmptyState = () => (
@@ -849,7 +830,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
               <DurationFilterSection selected={selectedDuration} onSelect={selectDuration} />
               <UploadDateFilterSection selected={selectedUploadDate} onSelect={selectUploadDate} />
               <div className="flex flex-col gap-2">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+                <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
                 <div className="relative">
                   <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={{ touchAction: 'manipulation', ...fadeStyle }}>
                     {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -870,14 +851,11 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                 </div>
               </div>
               <FeedViewFilterRow tab="videos" />
-              {/* Reset filters - bottom right */}
-              <button
-                onClick={resetAllFilters}
-                className="absolute z-50 bottom-4 right-4 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-                aria-label={t('filters.resetFilters')}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+              <FilterReset
+                className="right-3 top-3"
+                shown={hasActiveFilters || selectedSort.value !== DEFAULT_FEED_SORT.value || !!selectedCategory}
+                onReset={resetAllFilters}
+              />
             </div>
           </motion.div>
         )}
@@ -906,9 +884,10 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
           </Suspense>
           <div ref={loaderRef} className="py-4 flex justify-center">
             {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span className="text-sm">{t('common.loadingMore')}</span>
+              <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+                <div aria-hidden className="grid grid-cols-3 gap-0.5">
+                  {[0, 1, 2].map((i) => <div key={i} className="theme-skeleton aspect-square" />)}
+                </div>
               </div>
             )}
           </div>
@@ -916,6 +895,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
       ) : (
         <div key={`${selectedSort.value}-${selectedUploadDate.value}`}>
           <div
+            ref={holdPlace}
             // List view: one video a row on phones, up to four on desktop (feed-view.css).
             data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
             style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}
@@ -936,7 +916,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                   data-cinematic={viewMode === 'list' ? undefined : 'video'}
                   data-cinematic-first={index === 0 && viewMode !== 'list' ? '' : undefined}
                   className={viewMode === 'list' ? undefined : "rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"}
-                  eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : 520}
+                  eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : isPhoneFeed() ? estimatePhoneRow({ type: 'video', data: video }) : 520}
                   vanishOnDislike={video.id}
                 >
                   {viewMode === 'list' ? (
@@ -944,7 +924,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                       <FeedListCard entry={{ type: 'video', data: video }} eager={index < 3} />
                     </Suspense>
                   ) : (
-                    <VideoCard video={video} />
+                    <><CardFrost /><VideoCard video={video} /></>
                   )}
                 </WindowedFeedItem>
               );
@@ -972,13 +952,12 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
           {/* Infinite scroll loader */}
           <div ref={loaderRef} className="py-4 flex justify-center">
             {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span className="text-sm">{t('common.loadingMore')}</span>
+              <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+                <FeedCardSkeletonList count={isCollapsed ? 3 : 2} />
               </div>
             )}
             {!hasNextPage && videos.length > 0 && (
-              <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+              <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
             )}
           </div>
         </div>

@@ -56,7 +56,14 @@ const firstSlot = (minAhead: number) => {
  * choose a day from the strip and step the time. Kit chips and buttons, so
  * every theme styles it like the rest of the app.
  */
-export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titleProp, minimumMinutes = 0, kind = 'post', moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
+export function ScheduleSheet(props: ScheduleSheetProps) {
+  // Nothing to draw until it is first opened: chats and composers keep it at hand all the time.
+  const opened = useRef(props.isOpen);
+  opened.current ||= props.isOpen;
+  return opened.current ? <WhenSheet {...props} /> : null;
+}
+
+function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titleProp, minimumMinutes = 0, kind = 'post', moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
   const { t, i18n } = useTranslation();
   const title = titleProp ?? t('whenSheet.title', { defaultValue: 'When?' });
   const locale = i18n.language || undefined;
@@ -216,6 +223,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
             <button
               type="button"
               data-kit-chip
+              data-kit-worded
               data-when-online-pick
               onClick={() => { onWhenOnline(); onClose(); }}
               className="!flex !h-auto w-full !items-center !justify-start !gap-3 !whitespace-normal !rounded-[10px] !px-3 !py-2.5 text-left"
@@ -223,7 +231,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
               <Hourglass className="h-4 w-4 shrink-0" />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-semibold">{t('dmSchedule.whenOnline', { defaultValue: "When they're next online" })}</span>
-                <span className="whitespace-normal text-xs font-medium leading-snug opacity-70">{t('dmSchedule.whenOnlineHint', { defaultValue: 'Shows as sent now. It reaches them the next time they open Riftn, and the tick turns double when they read it.' })}</span>
+                <span className="whitespace-normal text-xs font-medium leading-snug opacity-70">{t('dmSchedule.whenOnlineHint', { defaultValue: 'They get it the next time they open Riftn.' })}</span>
               </span>
             </button>
           )}
@@ -285,7 +293,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
                   <div className="mt-2 space-y-[3px]">
                     {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map(d => (
                       <div key={d.getTime()} className="flex items-center gap-1.5">
-                        <span className="w-9 shrink-0 text-[10px] font-medium text-white/55">{sameDay(d, today) ? t('whenSheet.today', { defaultValue: 'Today' }) : d.toLocaleDateString(locale, { weekday: 'short' })}</span>
+                        <span className="w-9 shrink-0 text-[11px] font-medium text-white/70">{sameDay(d, today) ? t('whenSheet.today', { defaultValue: 'Today' }) : d.toLocaleDateString(locale, { weekday: 'short' })}</span>
                         <div className="grid flex-1 grid-cols-24 gap-[2px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
                           {fansGrid[d.getDay()].map((count, hour) => {
                             const at = atMinutes(d, hour * 60);
@@ -306,14 +314,14 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
                         </div>
                       </div>
                     ))}
-                    <div className="flex justify-between pl-[42px] text-[10px] text-white/45">
+                    <div className="flex justify-between pl-[42px] text-[11px] text-white/70">
                       <span>{timeLabel(atMinutes(today, 0))}</span>
                       <span>{timeLabel(atMinutes(today, 12 * 60))}</span>
                       <span>{timeLabel(atMinutes(today, 23 * 60))}</span>
                     </div>
                     <p className="pt-1 text-[11px] text-white/50">
                       {fans.data?.basis === 'followers'
-                        ? t('whenSheet.fansBasis', { defaultValue: 'Brighter means more of your followers were watching, last {{count}} days.', count: fans.data.days })
+                        ? t('whenSheet.fansBasis', { defaultValue: 'Brighter means more followers were watching, last {{count}} days.', count: fans.data.days })
                         : t('whenSheet.everyoneBasis', { defaultValue: 'Not enough follower activity yet, so this is everyone on Riftn.' })}
                     </p>
                   </div>
@@ -323,7 +331,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
           )}
 
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">{t('whenSheet.orPickDay', { defaultValue: 'Or pick a day' })}</p>
+            <p className="mb-2 text-xs font-semibold text-white/50">{t('whenSheet.orPickDay', { defaultValue: 'Or pick a day' })}</p>
             <div ref={stripRef} role="tablist" className="scrollbar-hide -mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [mask-image:linear-gradient(90deg,transparent,#000_12px,#000_calc(100%_-_28px),transparent)]">
               {days.map((d, i) => {
                 const active = i === dayIndex;

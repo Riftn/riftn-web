@@ -17,6 +17,7 @@
  * stream would break all three. Instead a pointer that travels more than
  * `MOVE_SLOP_PX` stops being a tap and is left entirely to those layers.
  */
+import { swallowReleaseClick } from '@/lib/swallow-release-click';
 import { useCallback, useEffect, useRef } from 'react';
 import { isInTapReactionCenter } from '@/lib/tap-reaction-center';
 import {
@@ -70,6 +71,8 @@ export interface UseTapGesturesOptions {
   reactionArea?: 'center' | 'surface';
   /** Keep feedback attached to a moving media surface. */
   feedbackLayer?: React.RefObject<HTMLElement | null>;
+  /** Shorts: a double tap draws a heart for each tap. */
+  twoHearts?: boolean;
   /** Navigable text opens on release; multi-tap reactions belong to its media. */
   singleTapOnly?: boolean;
   /**
@@ -126,6 +129,7 @@ export function useTapGestures({
   postId,
   reactionArea = 'surface',
   feedbackLayer,
+  twoHearts,
   singleTapOnly = false,
   touchLadder = false,
   onSingleTap,
@@ -219,6 +223,7 @@ export function useTapGestures({
             tapTimer.current = null;
           }
           taps.current = 0;
+          swallowReleaseClick();
           emitOpenReactions(id);
         }, SPEED_HOLD_MS);
       }
@@ -247,6 +252,7 @@ export function useTapGestures({
           tapTimer.current = null;
         }
         taps.current = 0;
+        swallowReleaseClick();
         emitOpenReactions(id);
       }, LONG_PRESS_MS);
     },
@@ -348,8 +354,9 @@ export function useTapGestures({
       }
 
       if (taps.current === 2) {
-        // Acknowledge tap two now, but do not cast yet. If tap three arrives,
-        // it replaces this pending like before persistence, so one gesture can
+        // Acknowledge tap two now. A love is already the top rung, so it is
+        // cast with the tap and the heart button fills at once. Anything else
+        // waits: tap three replaces it before persistence, so one gesture can
         // never create two votes or two notifications.
         if (tapTimer.current) clearTimeout(tapTimer.current);
         // Put back whatever the first tap did, now that it turned out to be
@@ -360,11 +367,13 @@ export function useTapGestures({
         const preferred = !!from.finger;
         const reaction = getDoubleTapReaction();
         pendingReaction.current = reaction;
-        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current);
+        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current, twoHearts);
+        const atOnce = reaction === 'love';
+        if (atOnce) emitTapReaction(id, reaction, point, preferred);
         tapTimer.current = setTimeout(() => {
           tapTimer.current = null;
           taps.current = 0;
-          emitTapReaction(id, reaction, point, preferred);
+          if (!atOnce) emitTapReaction(id, reaction, point, preferred);
         }, REACTION_RESOLUTION_MS);
         return;
       }
@@ -373,13 +382,14 @@ export function useTapGestures({
       if (tapTimer.current) clearTimeout(tapTimer.current);
       tapTimer.current = null;
       taps.current = 0;
-      // The Love feedback replaces the in-flight one in the renderer; when tap
-      // two already drew the heart there is nothing to replace.
-      if (pendingReaction.current !== 'love') emitTapReactionFeedback(id, 'love', point, feedbackLayer?.current);
+      // Tap two already drew and cast the love: there is nothing to replace.
+      const loved = pendingReaction.current === 'love';
       pendingReaction.current = null;
+      if (loved) return;
+      emitTapReactionFeedback(id, 'love', point, feedbackLayer?.current);
       emitTapReaction(id, 'love', point);
     },
-    [disabled, id, feedbackLayer, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
+    [disabled, id, feedbackLayer, twoHearts, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
   );
 
   const onPointerCancel = useCallback(() => {

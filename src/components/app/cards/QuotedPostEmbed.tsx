@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { shortWallet } from '@/lib/person-name';
+import { usePostMenuContext } from '@/lib/post-menu';
 /**
  * Quoted Post Embed Component
  * ============================
@@ -29,6 +31,7 @@ import { getMediaUrl } from '@/lib/api/dehub/core';
 import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
 import { hintedImageRatio } from '@/lib/image-size-hints';
+import { MatureTileCover, useMatureCover } from './MatureTileCover';
 import { isHoldGated, isSubscriberGated } from '@/lib/content-gate';
 import { isTokenUnlocked } from '@/lib/unlocked-tokens-store';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -37,16 +40,9 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 
 import { formatCount } from '@/lib/format-count';
 import { warmPostData } from '@/lib/post-warm';
-import { parseSoundtrackTag } from '@/lib/soundtrack';
+import { parseSoundtrackTag, stripSoundtrackTag } from '@/lib/soundtrack';
 import { useImageSoundtrack } from '@/hooks/use-image-soundtrack';
 import { SoundtrackControl } from './SoundtrackControl';
-
-/** Removes the post's song tag ([soundtrack:…]) so the quote shows the caption, not the tag. */
-function stripSoundtrackTag(text: string): string {
-  // The API cuts a quoted post's description short, often inside the tag's
-  // song link, so an unclosed tag at the end goes too.
-  return text.replace(/\[soundtrack:[^\]]*(?:\]|$)/g, '').trim();
-}
 
 /** Closes a song tag the API cut off, so the song can still be read from it. */
 function closeCutSoundtrackTag(text: string): string {
@@ -103,16 +99,30 @@ export function resolveQuotedPostMedia(post: DeHubNFT) {
   );
   const gated = ((isPPV || isHoldLocked) && !canBypassGating) || isSubGated;
 
-  return { hasVideo, hasImage, thumbnailUrl, fallbackUrl, isLive, imageCount: resolvedImageUrls?.length ?? 0, gated, isPPV };
+  return { hasVideo, hasImage, thumbnailUrl, fallbackUrl, isLive, imageCount: resolvedImageUrls?.length ?? 0, gated, isPPV, rating: post.isOwner ? undefined : post.contentRating };
 }
 
+interface QuotedPostMediaProps { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }
+
 /** The media block of an embedded post — thumbnail, play glyph, image count, gate. */
-export function QuotedPostMedia({ post, className, prominent = false, overlay }: { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }) {
+export function QuotedPostMedia(props: QuotedPostMediaProps) {
+  // Only a post marked mature has to look up the reader's setting.
+  return resolveQuotedPostMedia(props.post).rating === 'mature'
+    ? <MatureQuotedPostMedia {...props} />
+    : <QuotedMedia {...props} mature={false} />;
+}
+
+function MatureQuotedPostMedia(props: QuotedPostMediaProps) {
+  return <QuotedMedia {...props} mature={useMatureCover()('mature')} />;
+}
+
+function QuotedMedia({ post, className, prominent = false, overlay, mature }: QuotedPostMediaProps & { mature: boolean }) {
   const { t: _copy } = _useCopy();
   const { hasVideo, hasImage, thumbnailUrl: firstUrl, fallbackUrl, isLive, imageCount, gated, isPPV } = resolveQuotedPostMedia(post);
+  const covered = mature && !gated;
   const [failed, setFailed] = useState<string[]>([]);
   const [loadedPhoto, setLoadedPhoto] = useState<{ url: string; ratio: number }>();
-  const showPhoto = prominent && hasImage && !hasVideo && !isLive && !gated;
+  const showPhoto = prominent && hasImage && !hasVideo && !isLive && !gated && !covered;
   const preferredUrl = showPhoto ? cdnImage(firstUrl, { width: 1080, quality: 88 }) : firstUrl;
   const thumbnailUrl = [preferredUrl, showPhoto ? cdnImageSource(firstUrl) : undefined, fallbackUrl]
     .find((url): url is string => !!url && !failed.includes(url));
@@ -121,7 +131,7 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
   // used to leave an empty grey block above the quoted text. A live whose
   // pictures all failed is dropped the same way.
   if (!thumbnailUrl && !hasVideo) return null;
-  const showPlay = hasVideo || isLive;
+  const showPlay = !covered && (hasVideo || isLive);
   const photoRatio = showPhoto && thumbnailUrl
     ? hintedImageRatio(thumbnailUrl) ?? (loadedPhoto?.url === thumbnailUrl ? loadedPhoto.ratio : 1)
     : undefined;
@@ -138,7 +148,8 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
           <img src={cdnImage(firstUrl, { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
         </div>
       )}
-      {thumbnailUrl && (
+      {covered && <MatureTileCover preview={thumbnailUrl} />}
+      {thumbnailUrl && !covered && (
         <img
           src={thumbnailUrl}
           srcSet={srcSet}
@@ -154,12 +165,12 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
         />
       )}
       {gated && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
+        <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
           <div className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-1.5">
             {isPPV ? <Ticket className="w-5 h-5 text-white" /> : <Lock className="w-5 h-5 text-white" />}
           </div>
           <p className="text-white font-semibold text-xs">
-            {isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked Content" })}
+            {isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked content" })}
           </p>
         </div>
       )}
@@ -170,7 +181,7 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
           </span>
         </div>
       )}
-      {!gated && hasImage && imageCount > 1 && (
+      {!gated && !covered && hasImage && imageCount > 1 && (
         <div data-on-media className="absolute top-2 right-2 px-1 py-0.5 flex items-center gap-1">
           <MediaControlIcon icon={Images} size={14} />
           <span data-media-label className="text-xs text-white font-semibold">{formatCount(imageCount)}</span>
@@ -258,6 +269,15 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   const quotedMedia = resolveQuotedPostMedia(quotedPost);
   const soundUrl = soundtrack.soundtrackUrl && !quotedMedia.gated ? soundtrack.soundtrackUrl : undefined;
   const sound = useImageSoundtrack(soundUrl, soundAnchor, !!soundUrl, `quote-${quotedPost.tokenId}`);
+  // Right-click on the quote is about the quoted post, not the one around it.
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(quotedPost.tokenId),
+    authorId: quotedPost.minter || quotedPost.minterUser?.address,
+    authorName: quotedPost.minterUser?.displayName || quotedPost.minterDisplayName,
+    authorHandle: quotedPost.minterUser?.username || quotedPost.minterUsername,
+    text: quotedMedia.gated ? null : [quotedPost.name, stripSoundtrackTag(quotedPost.description || '')].filter(Boolean).join('\n\n'),
+    isLivePost: quotedMedia.isLive,
+  }));
   const isQuotedAuthor =
     !!walletAddress && !!quoteTokenId &&
     (quotedPost.minter || quotedPost.minterUser?.address || '').toLowerCase() === walletAddress.toLowerCase();
@@ -303,7 +323,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
     quotedPost.minterDisplayName ||
     quotedPost.minterUsername ||
     quotedPost.mintername ||
-    _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+    shortWallet(quotedPost.minter);
   const handle =
     quotedPost.minterUser?.username ||
     quotedPost.minterUsername ||
@@ -335,6 +355,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   return (
     <div
       onClick={compact ? undefined : handleClick}
+      onContextMenu={compact ? undefined : onPostContextMenu}
       data-glass-embed
       className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer hover:bg-foreground/[0.04] transition-colors ${className || ''}`}
     >
@@ -351,6 +372,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
           <div className="flex min-w-0 flex-col">
             <div className="flex min-w-0 items-center gap-1.5">
               <BadgedName
+                address={avatarAddress}
                 badgeBalance={quotedPost.minterUser?.hideBadgeAndBalance ? 0 : quotedPost.minterUser?.badgeBalance}
                 username={handle}
                 className="text-[15px] leading-5 font-semibold text-white"
@@ -367,7 +389,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
               data-no-navigate
               onClick={handleRemove}
               disabled={removing}
-              className="ml-auto shrink-0 rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
+              className="ml-auto shrink-0 rounded-lg border border-white/15 px-2.5 py-0.5 text-xs text-zinc-300 hover:bg-white/10 disabled:opacity-50"
             >
               {t('quotePolicy.remove')}
             </button>
@@ -375,7 +397,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
         </div>
 
         {/* Text content */}
-        {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold uppercase tracking-widest text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
+        {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
         {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className="text-lg font-semibold text-white">{quotedPost.name}</h3>}
         {content && (
           <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>

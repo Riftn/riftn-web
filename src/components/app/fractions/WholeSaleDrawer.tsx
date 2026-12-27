@@ -11,11 +11,10 @@
  */
 
 import { FractionPostNumber } from './FractionPostNumber';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Gavel, Loader2, ShoppingCart, Timer, Send } from 'lucide-react';
-import Info from '@/components/ui/cut-icons/information';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -33,10 +32,11 @@ import {
 import { shortLeft, timeLeft, useInvalidateWholeSales, useWholeSale } from '@/hooks/use-whole-sales';
 import type { PostSnapshot } from '@/hooks/use-fraction-checkout';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
+import { fitImage } from '@/lib/media-url';
 
 const BTN = 'w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40';
 const INPUT =
-  'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 text-white placeholder:text-white/30 outline-none focus:border-white/30 transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+  'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 text-white placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 
 export const fmtTokens = (v: string | number | null | undefined) =>
   Number(v ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -160,8 +160,9 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="px-4 pb-8">
+    <>
+    <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
+      <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('wholeSale.title', 'Whole post')}</DrawerTitle>
         </DrawerHeader>
@@ -170,7 +171,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
           {/* Post */}
           <div className="flex gap-3 items-center">
             {sale.post?.imageUrl ? (
-              <img src={sale.post.imageUrl} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0 bg-white/5" />
+              <img src={fitImage(sale.post.imageUrl, 64)} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0 bg-white/5" />
             ) : (
               <div className="w-16 h-16 rounded-lg bg-white/5 shrink-0" />
             )}
@@ -304,26 +305,25 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
             </p>
           )}
 
-          <div className="flex items-start gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
-            <Info className="w-4 h-4 text-white/60 shrink-0 mt-0.5" />
+          <div>
             <p className="text-xs text-white/60">
               {t('wholeSale.howItWorks', 'Bids are held from your token balance. If someone outbids you, your tokens come back at once. The seller is paid only when you hold all 1,000 fractions.')}
             </p>
           </div>
         </div>
-
-        {isSeller && sale.winner && (
-          <SendFractionsDrawer
-            tokenId={sale.tokenId}
-            chainId={sale.chainId}
-            open={sendOpen}
-            onOpenChange={(v) => { setSendOpen(v); if (!v) void check(); }}
-            presetTo={sale.winner}
-            presetQuantity={1000}
-          />
-        )}
       </DrawerContent>
     </Drawer>
+    {isSeller && sale.winner && (
+      <SendFractionsDrawer
+        tokenId={sale.tokenId}
+        chainId={sale.chainId}
+        open={sendOpen}
+        onOpenChange={(v) => { setSendOpen(v); if (!v) void check(); }}
+        presetTo={sale.winner}
+        presetQuantity={1000}
+      />
+    )}
+    </>
   );
 }
 
@@ -336,11 +336,12 @@ interface WholeSaleFormProps {
   chainId: number;
   post?: PostSnapshot;
   onDone: () => void;
+  layout: (fields: ReactNode, action: ReactNode) => ReactElement;
 }
 
 const DAYS: (1 | 3 | 7)[] = [1, 3, 7];
 
-export function WholeSaleForm({ tokenId, chainId, post, onDone }: WholeSaleFormProps) {
+export function WholeSaleForm({ tokenId, chainId, post, onDone, layout }: WholeSaleFormProps) {
   const { t } = useTranslation();
   const invalidate = useInvalidateWholeSales();
   const [start, setStart] = useState('');
@@ -375,7 +376,7 @@ export function WholeSaleForm({ tokenId, chainId, post, onDone }: WholeSaleFormP
     }
   };
 
-  return (
+  return layout(
     <div className="space-y-4">
       <div>
         <label className="text-sm text-white/60 block mb-1.5">{t('wholeSale.startPriceOptional', 'Starting price (leave empty for a fixed price)')}</label>
@@ -407,7 +408,7 @@ export function WholeSaleForm({ tokenId, chainId, post, onDone }: WholeSaleFormP
               aria-selected={days === d}
               onClick={() => setDays(d)}
               className={cn(
-                'h-9 rounded-lg text-sm font-medium transition-colors',
+                'min-h-12 py-2 px-1 [overflow-wrap:anywhere] rounded-lg text-sm font-medium transition-colors',
                 days === d ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white/80',
               )}
             >
@@ -419,10 +420,10 @@ export function WholeSaleForm({ tokenId, chainId, post, onDone }: WholeSaleFormP
       <p className="text-xs text-white/60 text-center">
         {t('wholeSale.sellerNote', 'When someone wins, send them all 1,000 fractions within 48h and the tokens land in your balance. No fees.')}
       </p>
-      <Button onClick={submit} disabled={!valid || busy} className={BTN}>
+    </div>,
+    <Button onClick={submit} disabled={!valid || busy} className={cn(BTN, 'min-h-12 h-auto whitespace-normal')}>
         {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : auction ? <Gavel className="w-4 h-4 mr-2" /> : <ShoppingCart className="w-4 h-4 mr-2" />}
         {auction ? t('wholeSale.startAuction', 'Start auction') : t('wholeSale.listWhole', 'List the whole post')}
-      </Button>
-    </div>
+    </Button>,
   );
 }

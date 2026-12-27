@@ -26,6 +26,7 @@ import { paceDisplayFrames, type DisplayFramePacer } from './display-frame-pacer
 import { displaySurfaceOf } from './display-capture';
 import { encodingForTrack } from './capture-card';
 import { ICE_SERVERS, waitForIceGathering, resolveSessionResource } from './ice';
+import { voiceLevel } from './voice-level';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 const logger = createLogger('WHIP');
@@ -77,6 +78,8 @@ export class WhipHttpError extends Error {
 }
 
 export interface WhipSession {
+  /** A video-only connection cannot gain an audio sender through replaceTrack. */
+  readonly hasAudioSender?: boolean;
   /** Tears down the peer connection and DELETEs the session resource. */
   stop: () => Promise<void>;
   /**
@@ -93,6 +96,19 @@ export interface WhipSession {
    * capture it is fed from. Null when the video is not a screen share.
    */
   pacedVideo?: () => { source: MediaStreamTrack; track: MediaStreamTrack } | null;
+  /** How loud the microphone on it is right now, from nought to one. */
+  loudness?: () => Promise<number>;
+}
+
+/** Only reopen a video-only connection for a live share that was actually
+ * adopted as the outgoing audio. The normal mixer already has a sender. */
+export function needsShareAudioSender(
+  session: Pick<WhipSession, 'hasAudioSender'> | null,
+  stream: MediaStream | null,
+  shared: MediaStreamTrack | null,
+): boolean {
+  return session?.hasAudioSender === false && shared?.readyState === 'live'
+    && stream?.getAudioTracks()[0] === shared;
 }
 
 /**
@@ -119,6 +135,37 @@ export interface WhipHealth {
   limitation: string;
   /** Round trip to the ingest in ms, where the candidate pair reports one. */
   rttMs: number | null;
+  /** Frames a second handed to the encoder; 0 where the browser doesn't say. */
+  sourceFps: number;
+}
+
+/** Under about five frames a second a viewer watches a slideshow. */
+const STARVED_FPS = 5;
+/** Under this the encoder has given up on the picture to protect the voice. */
+const STARVED_KBPS = 150;
+
+/**
+ * Frames go into the encoder and none come out. Chrome does this when sound has
+ * taken the whole uplink, and reports the limitation as 'none' while it does.
+ */
+const pictureIsHeldBack = ({ fps, sourceFps }: Pick<WhipHealth, 'fps' | 'sourceFps'>) => fps < 1 && sourceFps >= 3;
+
+/**
+ * Whether viewers are getting a failing picture, rather than a merely soft one.
+ *
+ * A shared window or tab that stands still sends few frames and few bytes, and
+ * that is a perfect picture, even while the browser still calls the line slow.
+ * So a share is judged by whether the frames that go in come out again, or, when
+ * it does move, by the line or the device squeezing it to nothing.
+ */
+export function pictureIsStarved(
+  health: Pick<WhipHealth, 'fps' | 'videoKbps' | 'limitation' | 'sourceFps'>,
+  sharing: boolean,
+): boolean {
+  if (health.fps >= STARVED_FPS && health.videoKbps >= STARVED_KBPS) return false;
+  if (!sharing) return true;
+  if (health.fps < STARVED_FPS) return health.fps < Math.min(STARVED_FPS, health.sourceFps) / 2;
+  return health.limitation === 'bandwidth' || health.limitation === 'cpu';
 }
 
 export interface PublishOptions {
@@ -141,8 +188,7 @@ export interface PublishOptions {
   iceServers?: RTCIceServer[];
   onStateChange?: (state: WhipState, detail?: string) => void;
   /**
-   * Sampled every few seconds while the session is connected. Purely
-   * observational: nothing in the publish path reads it back, and the call is
+   * Sampled every few seconds while the session is connected. The call is
    * wrapped, so a throwing callback can never take a broadcast down.
    */
   onHealth?: (health: WhipHealth) => void;
@@ -161,6 +207,52 @@ export interface VideoEncoding {
 
 /** How often the sender is asked what it is really sending. */
 const HEALTH_SAMPLE_MS = 3000;
+
+/** Room for music in stereo; speech never gets near it. */
+const AUDIO_FULL_BPS = 256_000;
+/** Still clean for speech and fine for music, at a quarter of the line. */
+const AUDIO_LEAN_BPS = 64_000;
+/** Below this a line-limited picture is losing frames, not just detail. */
+const STARVED_VIDEO_KBPS = 1000;
+const LEAN_AFTER_SAMPLES = 2;
+const FULL_AFTER_SAMPLES = 10;
+
+/**
+ * Sound gives way to the picture on a weak uplink.
+ *
+ * The browser serves sound first, so full-quality sound took 256 kbit/s of a
+ * 350 kbit/s line and left the picture a frame every few seconds, which every
+ * viewer then saw as a freeze. Feed it each health sample; it answers the new
+ * sound ceiling when that should change, and null otherwise. Going back up
+ * waits for half a minute of a healthy line, so it cannot flap.
+ */
+export function createAudioYield(): (
+  health: Pick<WhipHealth, 'videoKbps' | 'limitation' | 'fps' | 'sourceFps'>,
+) => number | null {
+  let lean = false;
+  let streak = 0;
+  return (health) => {
+    const { videoKbps } = health;
+    const squeezed = health.limitation === 'bandwidth' || pictureIsHeldBack(health);
+    const turn = lean ? !squeezed || videoKbps >= STARVED_VIDEO_KBPS * 2 : squeezed && videoKbps < STARVED_VIDEO_KBPS;
+    streak = turn ? streak + 1 : 0;
+    if (streak < (lean ? FULL_AFTER_SAMPLES : LEAN_AFTER_SAMPLES)) return null;
+    streak = 0;
+    lean = !lean;
+    return lean ? AUDIO_LEAN_BPS : AUDIO_FULL_BPS;
+  };
+}
+
+async function setAudioCeiling(sender: RTCRtpSender | undefined, maxBitrate: number): Promise<void> {
+  try {
+    const params = sender?.getParameters();
+    if (!sender || !params?.encodings?.length) return;
+    params.encodings[0].maxBitrate = maxBitrate;
+    await sender.setParameters(params);
+  } catch (error) {
+    logger.warn('Could not change the sound bitrate', error);
+  }
+}
 
 /**
  * Ask the Opus encoder for in-band forward error correction and stereo. The
@@ -372,8 +464,10 @@ export async function publishToWhip({
    * rather than reported as a spike.
    */
   let healthTimer: ReturnType<typeof setInterval> | undefined;
-  let previous: { at: number; videoBytes: number; audioBytes: number; frames: number } | null =
+  let previous: { at: number; videoBytes: number; audioBytes: number; frames: number; sourceFrames: number } | null =
     null;
+
+  const audioYield = createAudioYield();
 
   const sampleHealth = async () => {
     if (stopped || !onHealth) return;
@@ -387,6 +481,7 @@ export async function publishToWhip({
     let videoBytes = 0;
     let audioBytes = 0;
     let frames = 0;
+    let sourceFrames = 0;
     let limitation = '';
     let rttMs: number | null = null;
 
@@ -404,6 +499,8 @@ export async function publishToWhip({
         } else if (entry.kind === 'audio') {
           audioBytes += bytes;
         }
+      } else if (entry.type === 'media-source' && entry.kind === 'video') {
+        sourceFrames += Number(entry.frames) || 0;
       } else if (entry.type === 'candidate-pair' && entry.state === 'succeeded') {
         const rtt = entry.currentRoundTripTime;
         if (typeof rtt === 'number') rttMs = Math.round(rtt * 1000);
@@ -412,20 +509,25 @@ export async function publishToWhip({
 
     const now = Date.now();
     const last = previous;
-    previous = { at: now, videoBytes, audioBytes, frames };
+    previous = { at: now, videoBytes, audioBytes, frames, sourceFrames };
     if (!last) return;
 
     const seconds = (now - last.at) / 1000;
     if (seconds <= 0) return;
 
+    const health: WhipHealth = {
+      videoKbps: Math.round(((videoBytes - last.videoBytes) * 8) / seconds / 1000),
+      audioKbps: Math.round(((audioBytes - last.audioBytes) * 8) / seconds / 1000),
+      fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
+      limitation,
+      rttMs,
+      sourceFps: Math.round(((sourceFrames - last.sourceFrames) / seconds) * 10) / 10,
+    };
+    const audioCeiling = audioYield(health);
+    if (audioCeiling != null) void setAudioCeiling(transceivers.audio?.sender, audioCeiling);
+
     try {
-      onHealth({
-        videoKbps: Math.round(((videoBytes - last.videoBytes) * 8) / seconds / 1000),
-        audioKbps: Math.round(((audioBytes - last.audioBytes) * 8) / seconds / 1000),
-        fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
-        limitation,
-        rttMs,
-      });
+      onHealth(health);
     } catch {
       /* a broken indicator must never end a broadcast */
     }
@@ -495,8 +597,7 @@ export async function publishToWhip({
       transceivers.audio = pc.addTransceiver(audioTrack, {
         direction: 'sendonly',
         streams: [stream],
-        // Room for music in stereo; speech never gets near it.
-        sendEncodings: [{ maxBitrate: 256_000 }],
+        sendEncodings: [{ maxBitrate: AUDIO_FULL_BPS }],
       });
     }
 
@@ -583,7 +684,7 @@ export async function publishToWhip({
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
     await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 
-    return { stop, replaceTrack, syncVideoEnabled, pacedVideo };
+    return { stop, replaceTrack, syncVideoEnabled, pacedVideo, hasAudioSender: !!transceivers.audio?.sender, loudness: () => voiceLevel(transceivers.audio?.sender) };
   } catch (error) {
     // Never leak a half-open peer connection or a live server-side session.
     await stop();

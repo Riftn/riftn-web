@@ -1,3 +1,4 @@
+import { answerFirst } from '@/lib/answer-first';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { followSelection } from '@/lib/immersive-rail';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -97,8 +98,9 @@ export function FeedIslandCapsule({
         sessionStorage.setItem(HOME_STATE_STORAGE_KEY, JSON.stringify({ ...saved, tab: 'home' }));
       } catch { /* ignore */ }
       navigate('/app');
-      // Home stays mounted behind feed pages like /images: switch its feed too.
-      setTimeout(() => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })), 0);
+      // Home stays mounted behind feed pages like /images: switch its feed too,
+      // once it is the page again (AppRouter draws it right after this tap).
+      answerFirst(() => setTimeout(() => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })), 0));
       return;
     }
     if (tabValue !== 'home') {
@@ -129,7 +131,7 @@ export function FeedIslandCapsule({
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center pl-1">
             <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
           </button>
-          <button onClick={onAvatarClick} aria-label={_copy('common.openMenu')} className="grid size-11 place-items-center">
+          <button onClick={onAvatarClick} aria-label={_copy('copy.99af6606ff9d', { defaultValue: 'Menu' })} className="grid size-11 place-items-center">
             {avatar ?? <Menu className="size-5" />}
           </button>
           <button data-chat-inbox-toggle onClick={isAuthenticated ? inbox.toggle : onAvatarClick} aria-label={_copy('nav.messages')} className="grid size-11 place-items-center">

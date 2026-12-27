@@ -1,3 +1,5 @@
+import { isStreamLive } from '@/lib/live-status';
+import { shortWallet } from '@/lib/person-name';
 import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Unified Feed Hook
@@ -14,7 +16,7 @@ import { isSignInWall, noteSignInWall } from '@/lib/sign-in-wall';
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
 import { getAuthToken, isTokenExpired, ensureFreshToken, DEHUB_CDN_BASE, getMediaUrl, type DeHubNFT, getBlockList, getNFTInfo } from '@/lib/api/dehub';
-import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls, extractAvatarPath } from '@/lib/media-url';
+import { cdnImage, buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls, extractAvatarPath } from '@/lib/media-url';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
 import { resolveLikeCount, resolveDislikeCount, resolveMyReaction, resolveReactionCounts, resolveViewCount } from '@/lib/engagement';
 import { mergeLiveCounts, type RawFeedRow } from '@/lib/live-counts';
@@ -23,16 +25,20 @@ import { extractReplayUrl, replayRecordOf } from '@/lib/live-replay';
 import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import type { ContentRating } from '@/lib/api/dehub/types';
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
+import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { useAuth } from '@/contexts/AuthContext';
+import { growingPage } from '@/lib/growing-page';
 import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { displayPostTitle } from '@/lib/post-caption';
 import { isAnonymousFeedResponse } from '@/lib/feed-response-auth';
+import { settleNewPhotoShapes } from '@/lib/image-size-hints';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
 import { parseSoundtrackTag } from '@/lib/soundtrack';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect } from '@/lib/video-aspect';
+import { takePagePosts } from '@/lib/page-posts';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { duetOfPost } from '@/lib/duet';
 import { API_ORIGIN } from '@/lib/api/api-origin';
@@ -126,6 +132,8 @@ export interface UnifiedFeedItem {
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
   hasQuiz?: boolean;
+  /** The file this post hands out: free, or for a price in tokens (POST /post-files/:tokenId/buy). */
+  postFile?: import('@/lib/api/dehub/post-files').PostFile;
   /** Content warning: the post opens collapsed behind this one line. */
   spoilerText?: string;
   /** Who may quote it; absent means anyone. */
@@ -222,6 +230,8 @@ export interface UnifiedFeedItem {
     playbackUrl?: string;
     /** Set the first time the stream went on air — absent means it never did. */
     startedAt?: string;
+    /** Only on a private live: where the viewer stands with its streamer. */
+    privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
     /** Captured replay of a finished stream; playable only at status 'ready'. */
     recording?: {
       status?: string;
@@ -266,23 +276,11 @@ export interface UnifiedFeedResponse {
 // BLOCKLIST
 // ===========================================================================
 
-/** Hardcoded fallback usernames/display names to filter out from feeds */
-const BLOCKED_CREATORS_FALLBACK = [
-  'monkey d luffy',
-  'monkey d. luffy',
-  'monkeydluffy',
-  'monkey_d_luffy',
-];
-
 function isBlockedCreator(item: UnifiedFeedItem, dynamicBlockedAddresses?: Set<string>): boolean {
   if (dynamicBlockedAddresses && dynamicBlockedAddresses.has(item.minter?.toLowerCase())) {
     return true;
   }
-  const displayName = (item.minterDisplayName || '').toLowerCase();
-  const username = (item.minterUsername || '').toLowerCase();
-  return BLOCKED_CREATORS_FALLBACK.some(blocked => 
-    displayName.includes(blocked) || username.includes(blocked)
-  );
+  return isHiddenCreatorName(item.minterDisplayName, item.minterUsername);
 }
 
 function isBlockedPost(item: UnifiedFeedItem): boolean {
@@ -352,7 +350,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     title: displayPostTitle(item.name, stripSoundtrackTag(item.description)),
     description: stripSoundtrackTag(item.description),
     ...(isAudioPost ? {} : videoSoundtrack(item.description)),
-    channel: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
+    channel: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" }),
     channelAvatar,
     verified: false,
     views: formatViews(resolveViewCount(item)),
@@ -360,8 +358,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     status: item.status,
     transcodingStatus: item.transcodingStatus,
     storyboard: toStoryboard(item.storyboard),
-    storedAspect: storedVideoAspect(item.videoInfo),
-    storedAspectShown: storedVideoSizeShown(item.videoInfo),
+    ...storedPostAspect(item),
     newPostId: (item as any).newPostId,
     articleSlug: (item as any).articleSlug,
     creatorId: item.minter,
@@ -406,6 +403,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    postFile: item.postFile,
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
     license: item.license,
@@ -420,7 +418,8 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     isLivePost: item.postType === 'live',
     isShort: (item.postType as string) === 'short',
     liveStatus: item.stream?.status,
-    liveIsActive: item.stream?.isActive,
+    // The server can leave this flag on after a live has ended.
+    liveIsActive: item.stream?.isActive && isStreamLive(item.stream),
     livePlaybackId: item.stream?.playbackId,
     livePlaybackUrl: item.stream?.playbackUrl,
     // The HLS ladder the feed card plays. `playbackUrl` off the API is often
@@ -439,6 +438,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
       && (item.stream as any)?.isActive !== false
       && ['live', 'active'].includes(String(item.stream?.status || '').toLowerCase()),
     liveStreamId: item.stream?._id || item.stream?.streamId,
+    privateLive: item.stream?.privateLive,
     liveReplayRecord: item.postType === 'live' ? replayRecordOf(item.stream) : undefined,
     totalTips: item.totalTips ?? 0,
   };
@@ -519,6 +519,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    postFile: item.postFile,
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
     license: item.license,
@@ -561,7 +562,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     type: 'post',
     author: {
       id: item.minter,
-      name: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+      name: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || shortWallet(item.minter),
       handle: item.minterUsername || item.mintername || item.minter,
       avatarSeed: avatarUrl,
       verified: false,
@@ -601,6 +602,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    postFile: item.postFile,
     spoilerText: item.spoilerText,
     allowLyricSongs: item.streamInfo?.allowLyricSongs === true,
     quotePolicy: item.quotePolicy,
@@ -647,7 +649,7 @@ function isUnairedLivePost(item: { postType?: string; stream?: { startedAt?: str
  * issued (page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all, no
  * other filters). Must stay in lockstep with the inline <script> in index.html.
  */
-function isBootDefaultFeedParams(params: UnifiedFeedParams): boolean {
+export function isBootDefaultFeedParams(params: UnifiedFeedParams): boolean {
   return (
     params.page === 1 &&
     params.limit === HOME_FEED_PAGE_SIZE &&
@@ -697,9 +699,12 @@ async function fetchUnifiedFeedFromAPI(
     const w = window as unknown as {
       __DEHUB_FEED__?: Promise<UnifiedFeedResponse | null> | null;
       __DEHUB_FEED_VIEWER__?: string | null;
+      /** Set when it asked for one kind of post only (Immersive's Home). */
+      __DEHUB_FEED_TYPE__?: string;
     };
     const boot = w.__DEHUB_FEED__;
-    if (!signal && boot && isBootDefaultFeedParams(params)) {
+    const postType = params.postType === 'all' ? undefined : params.postType;
+    if (!signal && boot && postType === w.__DEHUB_FEED_TYPE__ && isBootDefaultFeedParams({ ...params, postType: undefined })) {
       w.__DEHUB_FEED__ = null;
       // The boot script publishes the viewer its request was authenticated as.
       // Adopting another viewer's page (usually the anonymous one, when the
@@ -751,6 +756,8 @@ async function fetchUnifiedFeedFromAPI(
       'Accept': 'application/json',
     };
     if (token) headers['Authorization'] = `Bearer ${token}`;
+    const early = token ? null : await takePagePosts(url.toString());
+    if (early) return early as UnifiedFeedResponse;
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
@@ -782,7 +789,6 @@ async function fetchUnifiedFeedFromAPI(
     if (fresh && fresh !== token) return requestFeed(fresh);
   }
 
-  noteSignInWall(result);
   return result;
 }
 
@@ -794,12 +800,30 @@ interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
   enabled?: boolean;
   recoverHome?: boolean;
   refreshWeekly?: boolean;
+  /**
+   * A row beside the feed (the Shorts row). It reads on by itself, so when it
+   * runs into the signed-out limit it just ends: the sign-in sheet is for the
+   * feed being read, not for a list nobody has scrolled.
+   */
+  sideRow?: boolean;
+  /** For small tiles: later pages grow up to this many rows, so a flick can't outrun them. */
+  mostPerPage?: number;
 }
 
 /**
  * Core page loader shared by useUnifiedFeed and prefetchUnifiedFeed so the
  * boot-time prefetch caches exactly what the hook would fetch.
  */
+/** Width / height of a photo, read from its smallest copy. */
+function measurePhotoShape(url: string): Promise<number | undefined> {
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => resolve(probe.naturalHeight ? probe.naturalWidth / probe.naturalHeight : undefined);
+    probe.onerror = () => resolve(undefined);
+    probe.src = cdnImage(buildFeedImageUrls([url])?.[0] ?? url, { width: 160 });
+  });
+}
+
 async function loadUnifiedFeedPage(args: {
   params: Omit<UnifiedFeedParams, 'page' | 'limit'>;
   limit: number;
@@ -807,8 +831,9 @@ async function loadUnifiedFeedPage(args: {
   viewer?: string | null;
   blockedAddresses?: Set<string>;
   shuffleSeedRef?: { current: string };
+  sideRow?: boolean;
 }) {
-  const { params, limit, pageParam, viewer = getFeedViewer(), blockedAddresses, shuffleSeedRef } = args;
+  const { params, limit, pageParam, viewer = getFeedViewer(), blockedAddresses, shuffleSeedRef, sideRow = false } = args;
 
   // For random sort: reuse the seed from the first page response for stable pagination
   const queryParams = { ...params };
@@ -821,6 +846,7 @@ async function loadUnifiedFeedPage(args: {
     page: pageParam,
     limit,
   }, viewer);
+  if (!sideRow) noteSignInWall(response);
   noteCoAuthors(response);
 
   // Store the shuffleSeed from the first page for subsequent pages
@@ -902,14 +928,14 @@ export function findCachedFeedPost(
  * hook, so the mounted hook adopts the prefetched page instead of refetching.
  */
 export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifiedFeedOptions = {}) {
-  const { enabled: _enabled = true, recoverHome: _recoverHome, refreshWeekly: _refreshWeekly, limit = 20, ...params } = options;
+  const { enabled: _enabled = true, recoverHome: _recoverHome, refreshWeekly: _refreshWeekly, sideRow = false, limit = 20, ...params } = options;
   // AuthProvider seeds walletAddress from this same localStorage key, so the
   // key computed here matches the one the mounted hook computes.
   const viewer = getFeedViewer();
   return queryClient.prefetchInfiniteQuery({
     queryKey: ['unified-feed', params, limit, viewer],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer });
+      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, sideRow });
       mergeLiveCounts(queryClient, page.items);
       return page;
     },
@@ -924,7 +950,7 @@ export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifie
  */
 export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const queryClient = useQueryClient();
-  const { enabled = true, recoverHome = false, refreshWeekly = false, limit = 20, ...params } = options;
+  const { enabled = true, recoverHome = false, refreshWeekly = false, sideRow = false, limit = 20, mostPerPage = limit, ...params } = options;
   const { isAuthenticated, walletAddress } = useAuth();
   
   // Fetch dynamic block list for authenticated users
@@ -973,11 +999,13 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const viewer = walletAddress?.toLowerCase() || null;
 
   return useInfiniteQuery({
-    queryKey: ['unified-feed', params, limit, viewer],
+    queryKey: ['unified-feed', params, limit, viewer, ...(mostPerPage > limit ? [mostPerPage] : [])],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, blockedAddresses, shuffleSeedRef });
+      const asked = growingPage(pageParam, limit, mostPerPage);
+      const page = await loadUnifiedFeedPage({ params, limit: asked.limit, pageParam: asked.page, viewer, blockedAddresses, shuffleSeedRef, sideRow });
+      if (pageParam === 1) await settleNewPhotoShapes(page.items, measurePhotoShape);
       mergeLiveCounts(queryClient, page.items);
-      return page;
+      return { ...page, page: pageParam };
     },
     getNextPageParam: (lastPage) => {
       if (lastPage.pagination?.hasMore === true) {
@@ -987,7 +1015,7 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
         return undefined;
       }
       const itemCount = lastPage.items?.length || 0;
-      return itemCount >= limit ? lastPage.page + 1 : undefined;
+      return itemCount >= growingPage(lastPage.page, limit, mostPerPage).limit ? lastPage.page + 1 : undefined;
     },
     initialPageParam: 1,
     enabled,

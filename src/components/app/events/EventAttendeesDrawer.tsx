@@ -6,7 +6,9 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { personMenu } from '@/lib/item-menu';
+import { useState, useCallback, useEffect } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,9 +19,10 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Attendee {
   id: string;
@@ -45,6 +48,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
   const { t } = useTranslation();
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
@@ -71,6 +75,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
 
   const loadPage = useCallback(async (pageNum: number) => {
     setLoading(true);
+    setFailed(false);
     try {
       const { data, error } = await supabase
         .from('community_event_rsvps')
@@ -92,6 +97,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
         : prev.map(item => withProfiles.find(profile => profile.id === item.id) || item));
     } catch (err) {
       console.error('[EventAttendees] Load error:', err);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -107,24 +113,13 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
     }
   }, [open, loadPage]);
 
-  // Infinite scroll observer
-  const observerRef = useRef<IntersectionObserver | null>(null);
-
-  const loaderCallback = useCallback((node: HTMLDivElement | null) => {
-    if (observerRef.current) observerRef.current.disconnect();
-    if (!node || !hasMore || loading) return;
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
-          const nextPage = page + 1;
-          setPage(nextPage);
-          loadPage(nextPage);
-        }
-      },
-      { rootMargin: '400px' }
-    );
-    observerRef.current.observe(node);
-  }, [hasMore, loading, page, loadPage]);
+  const loaderRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: loading, near: 400,
+    fetchNextPage: () => {
+      setPage(page + 1);
+      return loadPage(page + 1);
+    },
+  });
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -134,7 +129,8 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
         </DrawerHeader>
 
         <div className="px-4 pb-6 overflow-y-auto max-h-[60vh] space-y-1">
-          {attendees.length === 0 && !loading && (
+          {attendees.length === 0 && !loading && failed && <LoadFailed onRetry={() => loadPage(0)} size="drawer" />}
+          {attendees.length === 0 && !loading && !failed && (
             <p className="text-center text-zinc-500 text-sm py-8">{t('events.noOneYet')}</p>
           )}
 
@@ -145,27 +141,23 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
             return (
               <button
                 key={a.id}
-                onClick={() => { onOpenChange(false); navigate(profilePath(handle || a.wallet_address)); }}
+                {...personMenu(handle, a.wallet_address)} onClick={() => { onOpenChange(false); navigate(profilePath(handle || a.wallet_address)); }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/[0.05] transition-colors"
               >
                 <Avatar className="w-9 h-9">
                   <AvatarImage src={avatarUrl} />
-                  <AvatarFallback className="bg-zinc-700 text-white text-xs">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-zinc-700 text-white text-xs">{initialOf(displayName)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0 text-left">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-baseline gap-1">
                     <p className="text-sm font-medium text-white truncate">{displayName}</p>
-                    <BadgeIcon
-                      badgeBalance={a.badge_balance}
-                      username={handle || undefined}
-                      className="w-3 h-3 shrink-0"
-                    />
+                    <NameBadge address={a.wallet_address} badgeBalance={a.badge_balance} username={handle || undefined} />
                   </div>
                   {handle && (
                     <p className="text-xs text-zinc-500">@{handle}</p>
                   )}
                 </div>
-                <span className="text-[10px] text-zinc-600 shrink-0">{formatTimeAgo(a.created_at)}</span>
+                <span className="text-[11px] text-zinc-400 shrink-0">{formatTimeAgo(a.created_at)}</span>
               </button>
             );
           })}
@@ -184,7 +176,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
             </div>
           )}
 
-          {hasMore && !loading && <div ref={loaderCallback} className="h-4" />}
+          {hasMore && !loading && <div ref={loaderRef} className="h-4" />}
         </div>
       </DrawerContent>
     </Drawer>

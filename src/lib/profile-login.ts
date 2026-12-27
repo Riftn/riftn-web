@@ -13,7 +13,7 @@ const log = createLogger('ProfileLogin');
  */
 export class SupabaseSessionMissingError extends Error {
   constructor() {
-    super(_translateCopy('copy.de1ad7135e96', { defaultValue: 'Your sign-in session expired. Please sign in again.' }));
+    super(_translateCopy('copy.de1ad7135e96', { defaultValue: 'Your sign-in session expired. Sign in again.' }));
     this.name = 'SupabaseSessionMissingError';
   }
 }

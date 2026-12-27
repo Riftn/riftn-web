@@ -174,7 +174,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
 
   return (
     <>
-    <Drawer open={open} onOpenChange={v => !v && onClose()}>
+    <Drawer open={open && !shareOpen} onOpenChange={v => !v && onClose()}>
       <DrawerContent column hideClose className="bg-background text-foreground">
         <DrawerHeader className="flex flex-row items-center gap-2">
           <DrawerTitle className="min-w-0 flex-1 truncate text-left text-foreground">{listing.title}</DrawerTitle>
@@ -248,11 +248,12 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               </span>
               <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
-            <div className="flex gap-2">
-              {listing.is_digital && <span className="text-xs bg-muted text-foreground px-2 py-0.5 rounded">{t('stores.digital')}</span>}
-              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
-              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
-            </div>
+            <p className="shrink-0 text-xs text-muted-foreground">
+              {[
+                listing.is_digital ? t('stores.digital') : t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed'),
+                listing.category && listing.category !== 'other' ? t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther') : null,
+              ].filter(Boolean).join(' · ')}
+            </p>
           </div>
 
           {variants.length > 0 && (
@@ -270,7 +271,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                       aria-checked={selected}
                       disabled={out}
                       onClick={() => setVariantId(v.id)}
-                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
+                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-white/10 bg-white/[0.05] text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
                     >
                       {v.label}
                       {v.price != null && <span className={selected ? 'ml-1.5 opacity-80' : 'ml-1.5 text-muted-foreground'}>${v.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
@@ -283,12 +284,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           )}
 
           {podUrl && (
-            <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted">
-              <Package className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
-              <p className="text-xs text-foreground">
-                {t('stores.podNote', { provider: podProviderLabel(listing.pod_provider) ?? podUrl.hostname })}
-              </p>
-            </div>
+            <p className="text-[13px] text-foreground">{t('stores.podNote', { provider: podProviderLabel(listing.pod_provider) ?? podUrl.hostname })}</p>
           )}
 
           {/* Description */}
@@ -353,7 +349,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
               the wallet open, charge gas, and revert. Recomputed per quote, so
               this disappears on its own once the token is unpaused. */}
-          {quote?.tokensSoon && <TokensSoonNote className="border-border bg-muted text-foreground" />}
+          {quote?.tokensSoon && <TokensSoonNote className="border-white/10 bg-white/[0.04] text-foreground" />}
 
           {quote?.paymentsFrozen && !quote.tokensSoon && (
             <div className="flex gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
@@ -375,7 +371,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               )}
               <div>
                 <Label className="text-foreground">{t('stores.noteToSeller')}</Label>
-                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-muted border-border text-foreground placeholder:text-muted-foreground" />
+                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="text-foreground" />
               </div>
               <TokenBalanceLine quote={quote} className="text-foreground" />
             </>
@@ -408,7 +404,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           </div>
 
           {buy.isPending && !quote?.payWithTokens && (
-            <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
+            <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this. The order is written once the transfer is confirmed on Base." })}</p>
           )}
         </div>
       </DrawerContent>
@@ -421,6 +417,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
       onOpenChange={setShareOpen}
       url={dehubLinkFor.listing(listing.store_id, listing.id)}
       shareTitle={listing.title}
+      onLeave={onClose}
     />
     </>
   );

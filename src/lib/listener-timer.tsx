@@ -55,7 +55,7 @@ export function ListenerTimer() {
   return (
     <div className="my-2 flex flex-wrap items-center gap-2 text-sm text-zinc-200">
       <span>{label}</span>
-      {choices.map(n => <button key={n} type="button" className="rounded-full bg-white/10 px-3 py-2 hover:bg-white/20"
+      {choices.map(n => <button key={n} type="button" className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/20"
         onClick={() => timer.choose(n)}>{n ? n + '′' : labels.cancel}</button>)}
     </div>
   );

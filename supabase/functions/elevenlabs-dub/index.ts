@@ -25,6 +25,8 @@ import { chargeForJob } from '../_shared/ai-payment-guard.ts';
 import { serviceClient } from '../_shared/auth.ts';
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+/** Language codes as the dubbing service spells them: en, fil, pt-br. They become part of its URL. */
+const LANGUAGE = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -52,6 +54,8 @@ Deno.serve(async (req) => {
       ? { limit: 10, windowMs: 60 * 60 * 1000 }
       : { limit: 1200, windowMs: 60 * 60 * 1000 },
     free: true,
+    // Asking how far a dub has got costs nothing, so only starts count.
+    freePerDay: isStart ? 20 : undefined,
   });
   if (!charged.ok) return charged.response;
 
@@ -80,6 +84,7 @@ Deno.serve(async (req) => {
 
       if (action === 'result') {
         const lang = typeof targetLang === 'string' && targetLang ? targetLang : 'en';
+        if (!LANGUAGE.test(lang)) return errorResponse('Unknown language');
         const response = await fetch(
           `https://api.elevenlabs.io/v1/dubbing/${dubbingId}/audio/${lang}`,
           { headers: { 'xi-api-key': apiKey } },
@@ -124,6 +129,7 @@ Deno.serve(async (req) => {
     if (!targetLanguage || typeof targetLanguage !== 'string') {
       return errorResponse('targetLang is required');
     }
+    if (!LANGUAGE.test(targetLanguage)) return errorResponse('Unknown language');
 
     const outbound = new FormData();
     outbound.append('file', file, file.name || 'input.mp4');

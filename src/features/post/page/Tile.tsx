@@ -1,5 +1,5 @@
 /** One setting on the create post page: what it is, what it is set to, one tap to change it. */
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import Check from '@/components/ui/cut-icons/check';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,7 @@ interface TileProps {
   value: ReactNode;
   /** Lit when the setting is on; a setting left alone stays quiet. */
   on?: boolean;
+  onMouseDown?: MouseEventHandler<HTMLButtonElement>;
   onClick?: () => void;
   disabled?: boolean;
   /** Announced as a switch when the tap turns it on or off. */
@@ -19,7 +20,7 @@ interface TileProps {
   extra?: ReactNode;
 }
 
-export function Tile({ icon, label, value, on = false, onClick, disabled, toggles, title, extra }: TileProps) {
+export function Tile({ icon, label, value, on = false, onMouseDown, onClick, disabled, toggles, title, extra }: TileProps) {
   return (
     <div className="cp-tile" data-on={on || undefined} data-has-extra={extra ? '' : undefined}>
       <button
@@ -28,6 +29,7 @@ export function Tile({ icon, label, value, on = false, onClick, disabled, toggle
         aria-checked={toggles ? on : undefined}
         aria-haspopup={toggles ? undefined : 'dialog'}
         disabled={disabled}
+        onMouseDown={onMouseDown}
         onClick={onClick}
         title={title}
       >

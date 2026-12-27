@@ -28,6 +28,11 @@
   inset: 0;
   overflow: hidden;
 }
+/* Nothing is drawn where a layer's own fade is still clear. A phone would blur
+   it all the same, and count the whole box as the page's largest picture. */
+[data-pinned-dissolve-layer="mid"] { clip-path: inset(22% 0 0); }
+[data-pinned-dissolve-layer="soft"] { clip-path: inset(36% 0 0); }
+[data-pinned-dissolve-layer="sharp"] { clip-path: inset(50% 0 0); }
 /* Bleeds past the sides and bottom (the header clips it) so no blur fades
    out at an edge; the top edge is hidden by each layer's own fade. */
 [data-pinned-dissolve-layer] > div {

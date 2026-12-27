@@ -18,11 +18,13 @@
  * below 768px.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -59,6 +61,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ['comment-likers', cacheScope, commentId],
     queryFn: async ({ pageParam = 0 }) => {
@@ -94,25 +97,23 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
           <DrawerTitle className="text-base font-medium text-white text-center flex items-center justify-center gap-2">
             <PostLikeIcon aria-hidden="true" className="w-4 h-4" />
             {t('postInfo.likes')}
-            <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>
+            {totalCount > 0 && <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>}
           </DrawerTitle>
         </DrawerHeader>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
           {isLoading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={5} round className="py-3" />
           ) : !canView ? (
             <AppState icon="lock" title={t('comments.likersPrivateTitle')} description={t('comments.likersPrivateBody')} kind="restricted" size="drawer" />
           ) : rows.length === 0 && anonymousCount === 0 ? (
-            <AppState icon="pinned" title={t('comments.likersEmptyTitle')} description={t('comments.likersEmptyBody')} size="drawer" />
+            <AppState icon="pinned" title={t('comments.likersEmptyTitle')} size="drawer" />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-0.5">
               {anonymousCount > 0 ? (
-                <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                  {t('comments.anonymousLikes', { count: anonymousCount })}
-                </div>
+                <p className="px-2 py-2 text-sm text-zinc-300">
+                  {t('reactionInfo.privateLikes', { total: formatCount(anonymousCount) })}
+                </p>
               ) : null}
               {rows.map((person) => {
                 const displayName =
@@ -121,8 +122,8 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
                 return (
                   <button
                     key={person.address}
-                    onClick={() => goToProfile(person)}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                    {...personMenu(person.username, person.address)} onClick={() => goToProfile(person)}
+                    className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
                   >
                     <Avatar className="w-10 h-10">
                       <SocialAvatarImage address={person.address} fallback={avatarUrl} alt={displayName} />
@@ -132,6 +133,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <BadgedName
+                        address={person.address}
                         badgeBalance={person.badgeBalance}
                         username={person.username}
                         className="font-semibold text-white text-sm"
@@ -150,13 +152,15 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
               })}
 
               {hasNextPage && (
-                <button
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                  className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-50"
-                >
-                  {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
-                </button>
+                <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
+                  <button
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
+                  >
+                    {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
+                  </button>
+                </LoadsAhead>
               )}
             </div>
           )}

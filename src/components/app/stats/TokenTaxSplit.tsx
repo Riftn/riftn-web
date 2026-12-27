@@ -81,7 +81,7 @@ export function TokenTaxSplit({ split, onOpen }: { split: TaxSplit; onOpen: (sou
       <p className="text-xs text-zinc-500 leading-relaxed mb-3">
         {t(
           'stats.taxSplit.intro',
-          'Historical revenue funded operations, token buybacks and rewards for holders and stakers. Amounts are shown in dollars at the value on each payment date. Open each part to see its original currencies and every transaction.',
+          'Dollar values are from each payment date. Open a part to see every transaction.',
         )}
       </p>
 
@@ -106,7 +106,7 @@ export function TokenTaxSplit({ split, onOpen }: { split: TaxSplit; onOpen: (sou
             aria-label={t('stats.taxSplit.open', 'See every {{part}} line', { part: p.label.toLowerCase() })}
             className="group flex flex-col text-left rounded-xl -m-1 p-1 hover:bg-zinc-800/50 transition-colors"
           >
-            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-zinc-500">
+            <div className="flex items-center gap-1.5 text-xs text-zinc-500">
               <span className="text-white inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: 'currentColor', opacity: SHADES[i] }} />
               <span className="truncate">{p.label}</span>
               <span className="ml-auto tabular-nums normal-case">{pct(p.usd)}%</span>
@@ -122,7 +122,7 @@ export function TokenTaxSplit({ split, onOpen }: { split: TaxSplit; onOpen: (sou
       </div>
 
       <p className="text-[11px] text-zinc-500 leading-relaxed mt-3 pt-3 border-t border-zinc-800">
-        {t("copy.61623e0ccd12", { defaultValue: "The revenue total above includes BNB shared with holders and stakers. These payments were distributed, not retained by Riftn. Buybacks remain separate. Every amount and original currency can be inspected in the ledger." })}
+        {t("copy.61623e0ccd12", { defaultValue: "The total includes BNB paid out to holders and stakers. Riftn did not keep it." })}
       </p>
     </div>
   );

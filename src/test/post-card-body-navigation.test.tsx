@@ -11,7 +11,7 @@ vi.mock('react-router-dom', async importOriginal => ({ ...await importOriginal<t
 vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/hooks/use-surface-draft', () => ({ useSurfaceDraft: (_: string, value: string) => useState(value), draftIdentity: () => '7' }));
 vi.mock('@/hooks/use-auto-open-comments', () => ({ useAutoOpenComments: () => {} }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: null, openLoginModal: vi.fn() }) }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => ({ walletAddress: null, openLoginModal: vi.fn() }) }));
 vi.mock('@/hooks/use-superpowers', () => ({ useSuperpowers: () => ({ data: null }) }));
 vi.mock('@/hooks/use-post-tip-count', () => ({ usePostTipCount: () => ({ data: 0 }) }));
 vi.mock('@/hooks/use-link-copy-count', () => ({ usePostLinkCopyCount: () => ({ data: 0 }), useTrackPostLinkCopy: () => vi.fn() }));

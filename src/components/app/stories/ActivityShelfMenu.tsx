@@ -98,7 +98,7 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact 
       void action(creator.address, creator.name ?? undefined, onModerated);
     };
     actions.push({
-      key: 'mute', label: t('postOptions.muteCreator', 'Mute creator'), icon: <Mute />,
+      key: 'mute', label: t('postOptions.muteCreator', 'Mute account'), icon: <Mute />,
       divided: true, onSelect: () => moderate(muteAuthor),
     }, {
       key: 'block', label: t('postOptions.blockCreator', 'Block creator'), icon: <Blocked />,

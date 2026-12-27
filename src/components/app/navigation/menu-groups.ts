@@ -30,7 +30,7 @@ export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'f
   { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['My Files', 'Books', 'Creator', 'Editor', 'Stages', 'Live TV', 'Music', 'Converter', 'Migrate', 'Packs'] },
   { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Friends', 'Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
   { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Staking', 'SuperPowers', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertise on Riftn', 'Advertising', 'Stores'] },
-  { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Christmas Jackpot', 'Feature Requests', 'Feedback', 'Governance', 'Moderation', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
+  { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'Moderation', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];
 
 /**

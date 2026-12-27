@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 export function FeeBreakdown() {
   const { t } = useTranslation();
@@ -9,11 +10,7 @@ export function FeeBreakdown() {
     { labelKey: 'launchpad.feePlatform', pct: 10 },
   ];
   return (
-    <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-white text-sm font-semibold">{t('launchpad.feeSplit')}</h3>
-        <span className="text-white/50 text-xs">{t('launchpad.feePerTrade')}</span>
-      </div>
+    <PageSection title={t('launchpad.feeSplit')} action={<span className="text-xs text-white/60">{t('launchpad.feePerTrade')}</span>}>
       <div className="space-y-2">
         {rows.map(r => (
           <div key={r.labelKey} className="flex items-center gap-3">
@@ -25,6 +22,6 @@ export function FeeBreakdown() {
           </div>
         ))}
       </div>
-    </div>
+    </PageSection>
   );
 }

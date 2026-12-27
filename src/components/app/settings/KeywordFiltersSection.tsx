@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilters } from '@/hooks/use-keyword-filters';
+import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilterList } from '@/hooks/use-keyword-filters';
 import {
   createKeywordFilter,
   deleteKeywordFilter,
@@ -17,6 +17,8 @@ import {
   type KeywordFilter,
 } from '@/lib/api/dehub/keyword-filters';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** "For how long" choices, in seconds; null keeps the filter until removed. */
 const DURATIONS: Array<{ key: string; seconds: number | null }> = [
@@ -35,7 +37,7 @@ const DURATIONS: Array<{ key: string; seconds: number | null }> = [
 export function KeywordFiltersSection() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const filters = useKeywordFilters();
+  const { filters, isLoading, failed, refetch } = useKeywordFilterList();
   const [phrase, setPhrase] = useState('');
   const [wholeWord, setWholeWord] = useState(true);
   const [action, setAction] = useState<FilterAction>('warn');
@@ -98,7 +100,7 @@ export function KeywordFiltersSection() {
       </h3>
       <p className="mb-4 text-sm text-zinc-500">{t('keywordFilters.description')}</p>
 
-      <div className="space-y-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3">
+      <div className="space-y-3">
         <div className="flex gap-2">
           <Input
             value={phrase}
@@ -164,7 +166,7 @@ export function KeywordFiltersSection() {
                   aria-pressed={on}
                   onClick={() => toggleContext(context)}
                   className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-lg border px-3 py-1 text-xs font-medium transition-colors',
                     on ? 'border-white bg-white text-black' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700',
                   )}
                 >
@@ -176,14 +178,18 @@ export function KeywordFiltersSection() {
         </fieldset>
       </div>
 
-      {filters.length === 0 ? (
+      {isLoading ? (
+        <PageRowsLoading rows={2} bare />
+      ) : failed ? (
+        <LoadFailed onRetry={refetch} />
+      ) : filters.length === 0 ? (
         <p className="py-3 text-sm text-zinc-500">{t('keywordFilters.empty')}</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-1 divide-y divide-white/10">
           {filters.map((filter) => (
             <li
               key={filter.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+              className="flex items-center justify-between gap-3 py-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-white">{filter.phrase}</p>

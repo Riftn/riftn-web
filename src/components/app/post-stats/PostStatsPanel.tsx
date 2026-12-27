@@ -1,3 +1,4 @@
+import { PostStatsLoading } from './PostStatsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Full post stats on Post Info, creator only. Every number that can be told
@@ -5,12 +6,12 @@ import { tokenLabel } from '@/lib/token-label';
  */
 
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
-import { Loader2 } from 'lucide-react';
 import { getBestTimes, type PostStats, type PostWatchSummary } from '@/lib/api/dehub/post-stats';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { buildAvatarUrl, fitImage } from '@/lib/media-url';
 import { usePostStats } from './PostStatsSheet';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { BadgeBreakdown } from './BadgeBreakdown';
@@ -23,6 +24,9 @@ import { AudienceWeeks } from './AudienceWeeks';
 import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
 import { personName } from '@/lib/person-name';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -211,7 +215,7 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
     <StatsSection title={t('postStats.atAGlance', 'At a glance')}>
       <div className="flex items-center gap-3 mb-3 min-w-0">
         {post?.imageUrl ? (
-          <img src={post.imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+          <img src={fitImage(post.imageUrl, 56)} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
         ) : null}
         <div className="min-w-0">
           {post?.title ? <p className="text-sm font-semibold text-white line-clamp-2 leading-snug">{post.title}</p> : null}
@@ -253,15 +257,17 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
     t('postStats.howDays', 'Per-day numbers use UTC days.'),
   ];
   return (
-    <details className="bg-white/5 rounded-xl p-4 border border-white/10 group">
+    <PageSection as="div">
+    <details className="group">
       <summary className="text-sm font-medium text-white/60 cursor-pointer list-none flex items-center justify-between">
         {t('postStats.howCounted', 'How each number is counted')}
-        <span className="text-white/40 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-white/40 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <ul className="mt-3 flex flex-col gap-1.5 text-xs text-white/70 leading-relaxed">
         {rows.map((r) => <li key={r}>{r}</li>)}
       </ul>
     </details>
+    </PageSection>
   );
 }
 
@@ -283,13 +289,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
   const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
   const best = useQuery({ queryKey: ['post-stats-best-times'], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === 'all' || part === 'audience' });
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-      </div>
-    );
-  }
+  if (isLoading) return <PostStatsLoading />;
   if (isError || !data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;
@@ -353,7 +353,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
           <StatTile label={playable ? t('postStats.playsMembers', 'Plays by members') : t('postStats.opensMembers', 'Opens by members')} value={fmt(reach.playsSignedIn)} />
           <StatTile label={playable ? t('postStats.playsVisitors', 'Plays signed out') : t('postStats.opensVisitors', 'Opens signed out')} value={fmt(reach.playsSignedOut)} />
           {downloads ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={t('postStats.downloadsSub', 'people who saved the photo, each once')} />
+            <StatTile className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={t('postStats.downloadsSub', 'people who saved the photo, each once')} />
           ) : null}
         </div>
       </StatsSection>
@@ -410,7 +410,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-[10px] uppercase tracking-wider text-white/40">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-xs text-white/55">
                   <span /><span>{t('postStats.playsLower', 'plays')}</span><span>{t('postStats.avg', 'avg')}</span><span>{t('postStats.finishedLower', 'finished')}</span>
                 </div>
                 <WatchRow label={t('postStats.members', 'Members')} s={watching.signedIn} />
@@ -429,7 +429,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>}
+          <StatTile
             label={t('postInfo.likes')}
             value={fmt(engagement.likes)}
             sub={likers != null ? (
@@ -439,26 +439,26 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               </span>
             ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
           />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">💬</span>} label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔖</span>} label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔁</span>} label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">💭</span>} label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">👎</span>} label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
+          <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+          <StatTile label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
+          <StatTile label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
+          <StatTile label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
+          <StatTile label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
           {likeBoost + viewBoost > 0 ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">⚡</span>}
+            <StatTile
               className="col-span-3"
               label={t('postStats.badgeBoost', 'Badge boost')}
               value={t('postStats.badgeBoostValue', { defaultValue: '+{{likes}} likes · +{{views}} views', likes: fmt(likeBoost), views: fmt(viewBoost) })}
               sub={t('postStats.badgeBoostSub', 'extra weight from viewers and likers with badges')}
             />
           ) : null}
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>} className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">📤</span>} className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+          <StatTile className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
+          <StatTile className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
           {downloads ? (
-            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={inOut(downloads)} />
+            <StatTile className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={inOut(downloads)} />
           ) : null}
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔗</span>} className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
-          <StatTile icon={<span aria-hidden className="text-sm leading-none">👤</span>} className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+          <StatTile className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
+          <StatTile className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
         </div>
         {Object.keys(engagement.reactions || {}).length ? (
           <div className="flex flex-wrap gap-2 mt-3">
@@ -466,7 +466,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const r = asReaction(k);
               const meta = r ? reactionMeta(r) : null;
               return (
-                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
+                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
                   {meta ? <span aria-label={meta.label} className="text-sm leading-none">{meta.emoji}</span> : k}
                   {fmt(n)}
                 </span>
@@ -517,7 +517,12 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const avatar = buildAvatarUrl(s.address, s.avatarImageUrl || undefined);
               return (
                 <li key={s.address} className="flex items-center gap-2.5 text-sm">
-                  {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-avatar object-cover" /> : <span className="w-7 h-7 rounded-avatar bg-white/10" />}
+                  <ProfileFaceLink person={s} name={personName(s)}>
+                    <Avatar className="w-7 h-7">
+                      {avatar ? <AvatarImage src={avatar} alt="" className="object-cover" /> : null}
+                      <AvatarFallback className="bg-white/10" />
+                    </Avatar>
+                  </ProfileFaceLink>
                   <span className="flex-1 min-w-0 truncate text-white">{name}</span>
                   <span className="font-semibold text-white tabular-nums">{s.amount.toLocaleString()}</span>
                 </li>
@@ -529,7 +534,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 
       {show('audience') && blocks ? (
         <StatsSection title={t('postStats.bestTime', 'When your people watch')} aside={t('postStats.last30', 'last 30 days')}>
-          <div className="grid grid-cols-[28px_repeat(8,minmax(0,1fr))] gap-[3px] text-[9px] text-white/50 items-center">
+          <div className="grid grid-cols-[28px_repeat(8,minmax(0,1fr))] gap-[3px] text-[10px] text-white/50 items-center">
             <span />
             {['00', '03', '06', '09', '12', '15', '18', '21'].map((h) => <span key={h} className="text-center">{h}</span>)}
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (

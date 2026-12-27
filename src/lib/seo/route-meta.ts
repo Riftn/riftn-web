@@ -19,7 +19,7 @@ export const SHARE_IMAGE = `${SITE_URL}/og/riftn-share.png`;
  * image by its URL, so a card re-rendered under the same address keeps showing
  * the old art. Every /og/*.jpg card is shared with this version on it.
  */
-export const OG_CARD_REV = '5';
+export const OG_CARD_REV = '7';
 
 /** A /og/ route card with the current version on it; any other image as given. */
 export function versionedShareImage(image: string): string {
@@ -39,15 +39,15 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
-  'music', 'radio', 'tv', 'bridge', 'agents', 'assistant', 'creators', 'jobs',
+  'music', 'radio', 'tv', 'agents', 'assistant', 'creators', 'jobs',
   'usernames', 'nfts', 'arcade', 'accounts', 'converter', 'events', 'launchpad', 'stats',
   'migrate-youtube', 'stores', 'fractions', 'superpowers', 'glossary', 'ads', 'buy',
   // MARKETING_PAGES not already listed
   'dex', 'builder', 'connect', 'connect/chatgpt', 'connect/claude', 'communities',
-  'stages', 'apps', 'apps/dev', 'arcade/gods-eye', 'arcade/kings-gambit',
+  'stages', 'square', 'apps', 'apps/dev', 'arcade/gods-eye', 'arcade/kings-gambit',
   'arcade/claude-of-duty', 'arcade/jungle-trail', 'arcade/street-slayer',
-  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'download', 'admin-manual', 'packs', 'cinema', 'stake',
-  'raffle', 'live-studio', 'dehub-app', 'stream', 'compare', 'chat', 'link', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'christmasjackpot',
+  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'download', 'admin-manual', 'packs', 'cinema', 'stake',
+  'raffle', 'live-studio', 'dehub-app', 'stream', 'compare', 'chat', 'link', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'christmasjackpot',
 ]);
 
 /**

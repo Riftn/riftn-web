@@ -14,7 +14,8 @@ import React, { Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef,
 import { useLocation, useParams, UNSAFE_LocationContext, UNSAFE_RouteContext } from 'react-router-dom';
 import { BUY_PATHS } from '@/lib/buy-route';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
-import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { lazyWithRetry, type PreloadableLazy } from '@/lib/lazy-with-retry';
+import { openingPage } from '@/lib/opening-page';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CopyGate, SkeletonAppear, placeholderSince } from './CopyGate';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -38,6 +39,8 @@ import {
   withPhonePill,
 } from './PageSkeletons';
 import { withPageBones } from './PageBonesLoader';
+import { ProfilePage } from '@/lib/profile-page-code';
+import { withArcadeNight } from './arcade/ArcadeNight';
 import { MessagesPageSkeleton } from './chat/MessagesPageSkeleton';
 
 // Phones draw every page pill page's loading state as its real (empty) top
@@ -53,7 +56,6 @@ const BookmarksSkeleton = withPhonePill(FeedSkeleton, () => <FeedBodySkeleton co
 
 // Lazy page imports with chunk-load retry
 const ExplorePage = lazyWithRetry(() => import('@/pages/app/ExplorePage'));
-const ProfilePage = lazyWithRetry(() => import('@/pages/app/ProfilePage'));
 const NotificationsPage = lazyWithRetry(() => import('@/pages/app/NotificationsPage'));
 const MessagesPage = lazyWithRetry(() => import('@/pages/app/MessagesPage'));
 const LeaderboardPage = lazyWithRetry(() => import('@/pages/app/LeaderboardPage'));
@@ -77,7 +79,6 @@ const LiveStudioPage = lazyWithRetry(() => import('@/pages/app/LiveStudioPage'))
 const PlannedPage = lazyWithRetry(() => import('@/pages/app/PlannedPage'));
 const FeedbackPage = lazyWithRetry(() => import('@/pages/app/FeedbackPage'));
 const StakingPage = lazyWithRetry(() => import('@/pages/app/StakingPage'));
-const BridgePage = lazyWithRetry(() => import('@/pages/app/BridgePage'));
 const Top100CryptosPage = lazyWithRetry(() => import('@/pages/app/Top100CryptosPage'));
 const CommunitiesPage = lazyWithRetry(() => import('@/pages/app/CommunitiesPage'));
 const EventsPage = lazyWithRetry(() => import('@/pages/app/EventsPage'));
@@ -105,11 +106,11 @@ const CACHED_PAGES: CachedPageConfig[] = [
   // all three — no duplicate mount.
   { key: 'home', path: ['/', '/app', '/videos', '/images', '/shorts'], component: HomePage, skeleton: FeedSkeleton },
   { key: 'explore', path: ['/app/explore', '/explore'], component: ExplorePage, skeleton: withPageBones('explore', ExploreSkeleton) },
-  { key: 'notifications', path: ['/app/notifications', '/notifications'], component: NotificationsPage, skeleton: NotificationsSkeleton },
+  { key: 'notifications', path: ['/app/notifications', '/notifications'], component: NotificationsPage, skeleton: withPageBones('notifications', NotificationsSkeleton) },
   { key: 'messages', path: ['/app/messages', '/messages'], component: MessagesPage, skeleton: MessagesPageSkeleton },
   { key: 'assistant', path: ['/app/assistant', '/assistant'], component: AssistantPage, skeleton: withPageBones('assistant', GenericPageSkeleton) },
   { key: 'leaderboard', path: ['/app/leaderboard', '/leaderboard'], component: LeaderboardPage, skeleton: withPageBones('leaderboard', LeaderboardSkeleton) },
-  { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: BookmarksSkeleton },
+  { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: withPageBones('bookmarks', BookmarksSkeleton) },
   { key: 'settings', path: ['/app/settings', '/settings'], component: SettingsPage, skeleton: withPageBones('settings', SettingsSkeleton) },
   { key: 'command-centre', path: ['/app/command-centre', '/command-centre'], component: CommandCentrePage, skeleton: withPageBones('command-centre', GenericPageSkeleton) },
   { key: 'wallet', path: '/app/wallet', component: FullWalletPage, skeleton: withPageBones('wallet', GenericPageSkeleton) },
@@ -135,7 +136,6 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'planned', path: ['/app/planned', '/planned'], component: PlannedPage, skeleton: withPageBones('planned', GenericPageSkeleton) },
   { key: 'feedback', path: ['/feedback', '/app/feedback'], component: FeedbackPage, skeleton: withPageBones('feedback', GenericPageSkeleton) },
   { key: 'stake', path: ['/app/stake', '/stake'], component: StakingPage, skeleton: withPageBones('stake', GenericPageSkeleton) },
-  { key: 'bridge', path: ['/app/bridge', '/bridge'], component: BridgePage, skeleton: withPageBones('bridge', GenericPageSkeleton) },
   { key: 'top-100', path: ['/app/top-100', '/top-100'], component: Top100CryptosPage, skeleton: withPageBones('top-100', LeaderboardSkeleton) },
   { key: 'communities', path: ['/app/communities', '/communities'], component: CommunitiesPage, skeleton: withPageBones('communities', GenericPageSkeleton) },
   { key: 'events', path: ['/app/events', '/events'], component: EventsPage, skeleton: withPageBones('events', GenericPageSkeleton) },
@@ -146,7 +146,7 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'work', path: ['/app/work', '/work'], component: WorkPage, skeleton: withPageBones('work', GenericPageSkeleton) },
   { key: 'affiliate', path: ['/app/affiliate', '/affiliate'], component: AffiliatePage, skeleton: withPageBones('affiliate', GenericPageSkeletonDesktop) },
   { key: 'ads', path: ['/app/ads', '/ads'], component: AdsPage, skeleton: withPageBones('ads', GenericPageSkeleton) },
-  { key: 'arcade', path: ['/arcade', '/app/arcade'], component: ArcadePage, skeleton: withPageBones('arcade', GridSkeleton) },
+  { key: 'arcade', path: ['/arcade', '/app/arcade'], component: ArcadePage, skeleton: withArcadeNight(withPageBones('arcade', GridSkeleton)) },
   { key: 'profile', path: ['/app/profile', '/profile'], component: ProfilePage, skeleton: SeededProfileSkeleton },
 ];
 
@@ -340,6 +340,14 @@ export function PersistentPageCache({
   const location = useLocation();
   const pathname = location.pathname;
 
+  // Not for the page the app itself opens on.
+  const shownPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    openingPage();
+  }, [pathname]);
+
   // Track which pages have been visited (mount on first visit, keep forever)
   const [mountedPages, setMountedPages] = useState<Set<string>>(() => new Set());
 
@@ -405,6 +413,12 @@ export function PersistentPageCache({
       )}
     </>
   );
+}
+
+/** The code of the page an address opens on, so it can be part of the app's first drawing. */
+export function preloadCachedPage(pathname: string): Promise<unknown> | undefined {
+  const component = CACHED_PAGES.find(p => matchesPath(p, pathname))?.component as Partial<PreloadableLazy<React.ComponentType>> | undefined;
+  return component?.preload?.();
 }
 
 /** Check if a pathname matches any cached page */

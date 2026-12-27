@@ -3,7 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
-import { Tv, ShoppingCart, Bot } from "lucide-react";
+import { Tv } from "lucide-react";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Music from "@/components/ui/cut-icons/music";
@@ -11,7 +11,6 @@ import Sparkles from "@/components/ui/cut-icons/assistant";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Vote from "@/components/ui/cut-icons/governance";
 import Coins from "@/components/ui/cut-icons/coins";
-import Briefcase from "@/components/ui/cut-icons/bounties";
 
 import Home from "@/components/ui/cut-icons/home";
 import User from "@/components/ui/cut-icons/profile";
@@ -42,17 +41,17 @@ import { GovernanceScreen } from '@/components/mobile-preview/screens/Governance
 import { CommandCentreScreen } from '@/components/mobile-preview/screens/CommandCentreScreen';
 
 const SCREENS = [
-  { id: 'home', get label() { return _translateCopy("copy.8e1154092232", { defaultValue: "Home Feed" }); }, icon: Home },
+  { id: 'home', get label() { return _translateCopy("copy.8e1154092232", { defaultValue: "Home feed" }); }, icon: Home },
   { id: 'explore', get label() { return _translateCopy("copy.3b73900b8d29", { defaultValue: "Explore" }); }, icon: Search },
   { id: 'profile', get label() { return _translateCopy("copy.d696a35bdd18", { defaultValue: "Profile" }); }, icon: User },
   { id: 'messages', get label() { return _translateCopy("copy.04d7b4833927", { defaultValue: "Messages" }); }, icon: MessageSquare },
-  { id: 'chat', get label() { return _translateCopy("copy.3ef3ea1dd2c9", { defaultValue: "Chat Detail" }); }, icon: MessageSquare },
+  { id: 'chat', get label() { return _translateCopy("copy.3ef3ea1dd2c9", { defaultValue: "Chat detail" }); }, icon: MessageSquare },
   { id: 'notifications', get label() { return _translateCopy("copy.788011833a5a", { defaultValue: "Notifications" }); }, icon: Bell },
   { id: 'bookmarks', get label() { return _translateCopy("copy.96316f0f6404", { defaultValue: "Bookmarks" }); }, icon: Bookmark },
   { id: 'wallet', get label() { return _translateCopy("copy.d1c9a01d57e9", { defaultValue: "Wallet" }); }, icon: Wallet },
   { id: 'leaderboard', get label() { return _translateCopy("copy.31b471215872", { defaultValue: "Leaderboard" }); }, icon: Trophy },
   { id: 'settings', get label() { return _translateCopy("copy.74a883a037bc", { defaultValue: "Settings" }); }, icon: Settings },
-  { id: 'assistant', get label() { return _translateCopy("copy.0ad1b06f64f2", { defaultValue: "AI Assistant" }); }, icon: Sparkles },
+  { id: 'assistant', get label() { return _translateCopy("copy.0ad1b06f64f2", { defaultValue: "AI assistant" }); }, icon: Sparkles },
   { id: 'music', get label() { return _translateCopy("copy.6eb00b4b2614", { defaultValue: "Music" }); }, icon: Music },
   { id: 'tv', label: 'TV', icon: Tv },
   { id: 'command', get label() { return _translateCopy("copy.a929b8776094", { defaultValue: "Command Centre" }); }, icon: LayoutDashboard },
@@ -120,8 +119,8 @@ export default function MobilePreview() {
       <SEOHead title={_copy("copy.ffe5b9da27f5", { defaultValue: "Mobile Preview | Riftn" })} description={_copy("copy.0cf13d60db5f", { defaultValue: "Internal preview of Riftn mobile screens." })} noindex />
       {/* Sidebar picker */}
       <aside className="w-64 flex-shrink-0 border-r border-white/10 bg-black/50 backdrop-blur-xl p-4 overflow-y-auto">
-        <h1 className="text-white font-bold text-lg mb-1">{_copy("copy.4bc65a38f7bb", { defaultValue: "Mobile Preview" })}</h1>
-        <p className="text-zinc-500 text-xs mb-6">{_copy("copy.f814efff2531", { defaultValue: "UI Blueprint for Mobile Developers" })}</p>
+        <h1 className="text-white font-bold text-lg mb-1">{_copy("copy.4bc65a38f7bb", { defaultValue: "Mobile preview" })}</h1>
+        <p className="text-zinc-500 text-xs mb-6">{_copy("copy.f814efff2531", { defaultValue: "UI blueprint for mobile developers" })}</p>
 
         <nav className="space-y-1">
           {SCREENS.map((screen) => {

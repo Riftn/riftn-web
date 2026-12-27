@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { ownAnswer, takePagePosts } from '@/lib/page-posts';
 import { apiCall } from './core';
 
 interface YearPicture { tokenId: number; imageUrl: string | null; imageUrls: string[] }
@@ -25,6 +26,16 @@ export interface YearNumbers {
   posts: number;
   bestPost: (YearPicture & { picture: boolean; text: string; views: number; likes: number; comments: number; reposts: number }) | null;
   tips: { sent: number; earned: number; people: number; months: number[] };
+  /** Whether a link to it may show their name and picture. Missing means no. */
+  shared?: boolean;
+  /** The random code in their own link. Only ever told to them. */
+  link?: string | null;
+}
+
+/** Turn the picture on a link to your year on or off. Answers what it is now. */
+export async function shareYearLink(year: number, shared: boolean): Promise<boolean> {
+  const { result } = await apiCall<{ result: { shared: boolean } }>('/api/post-stats/year/share', { method: 'PUT', requiresAuth: true, body: { year, shared } });
+  return result.shared;
 }
 
 export interface YearIdea { title: string; status: string; created_at: string; vote_count: number }
@@ -47,17 +58,24 @@ async function rows<T>(query: PromiseLike<{ data: unknown; error: unknown }>): P
   }
 }
 
-export async function getYourYear(wallet: string, year: number, timeZone: string): Promise<YearData> {
+export async function getYearNumbers(year: number, timeZone: string): Promise<YearNumbers> {
+  const path = `/api/post-stats/year?year=${year}&tz=${encodeURIComponent(timeZone)}`;
+  // Asked for before the app was there when the page was opened by its address (src/boot/page-start.ts).
+  const early = takePagePosts(ownAnswer(`https://api.dehub.io${path}`)) as Promise<{ result?: YearNumbers } | null> | null;
+  return (await early)?.result ?? (await apiCall<{ result: YearNumbers }>(path, { requiresAuth: true })).result;
+}
+
+/** What the database knows of their year. */
+export async function getYearRows(wallet: string, year: number): Promise<Pick<YearData, 'ideas' | 'runs' | 'balances'>> {
   const me = wallet.toLowerCase();
   const from = `${year}-01-01`;
   const to = `${year + 1}-01-01`;
-  const [numbers, ideas, runs, balances] = await Promise.all([
-    apiCall<{ result: YearNumbers }>(`/api/post-stats/year?year=${year}&tz=${encodeURIComponent(timeZone)}`, { requiresAuth: true }),
+  const [ideas, runs, balances] = await Promise.all([
     rows<YearIdea>(supabase.from('feature_requests').select('title, status, created_at, vote_count')
       .ilike('author_wallet_address', me).gte('created_at', from).lt('created_at', to).order('vote_count', { ascending: false }).limit(1000)),
     rows<YearRun>(supabase.from('arcade_scores').select('game, runs, detail').eq('wallet', me).gte('updated_at', from).lt('updated_at', to)),
     rows<YearBalance>(supabase.from('leaderboard_snapshots').select('balance, snapshot_date')
       .eq('account', me).gte('snapshot_date', from).lt('snapshot_date', to).order('snapshot_date', { ascending: true }).limit(1000)),
   ]);
-  return { ...numbers.result, ideas, runs, balances };
+  return { ideas, runs, balances };
 }

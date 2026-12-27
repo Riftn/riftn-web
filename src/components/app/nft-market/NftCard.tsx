@@ -8,12 +8,14 @@ import { ppvTokenLabel } from '@/lib/token-label';
 import { useContext, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
+import { AskTag } from '@/components/app/market/AskTag';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { CHAIN_LABEL } from '@/lib/market/market';
+import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { AuthContext } from '@/contexts/AuthContext';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { fractionImageFor } from '@/lib/fraction-thumb';
-import { cdnImageSource } from '@/lib/media-url';
+import { cdnImageSource, sizedImage } from '@/lib/media-url';
+import { Check } from 'lucide-react';
 
 export function formatPrice(amount: string, decimals: number): string {
   const n = Number(formatUnits(BigInt(amount), decimals));
@@ -23,19 +25,22 @@ export function formatPrice(amount: string, decimals: number): string {
   return n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
 }
 
-export function NftArt({ src, fallback, postTokenId, alt, className }: {
+export function NftArt({ src, fallback, postTokenId, alt, className, width = 400 }: {
   src: string | null;
   fallback?: string | null;
   postTokenId?: string;
   alt: string;
   className?: string;
+  /** Device px. A tile by default; anything larger or much smaller says so with `deviceWidth`. */
+  width?: number;
 }) {
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const [failed, setFailed] = useState<string[]>([]);
   const canLoad = (url: string | null | undefined): url is string =>
     // A missing path joined onto a host ("…/undefined") is a broken picture, never art.
     !!url && !failed.includes(url) && !/\/(undefined|null)$/i.test(url);
-  const withOriginal = (url: string | null | undefined) => [url, url ? cdnImageSource(url) : undefined];
+  // The art as it was uploaded can be 5 MB, so the copy that fits comes first.
+  const withOriginal = (url: string | null | undefined) => (url ? [sizedImage(url, width), url, cdnImageSource(url)] : []);
   const snapshot = [...withOriginal(src), ...withOriginal(fallback)].find(canLoad);
   const { data: postArtwork } = useQuery({
     queryKey: ['nft-listing-post-art', postTokenId, walletAddress],
@@ -79,6 +84,7 @@ export function NftCard({
   price,
   priceLabel,
   badge,
+  ask,
   compact,
   index = 0,
   selected,
@@ -102,6 +108,8 @@ export function NftCard({
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
   badge?: string | null;
+  /** Asking price on the art, when the card marks one of yours as for sale. */
+  ask?: { amount: string; decimals: number; symbol: string } | null;
   /** Position in its grid, for the staggered entrance. */
   index?: number;
   onClick: () => void;
@@ -127,20 +135,25 @@ export function NftCard({
           className="absolute left-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-black/40"
           style={{ background: CHAIN_DOT[chainId] ?? '#fff' }}
         />
+        {ask ? (
+          <span className={`absolute left-5 top-1.5 flex ${badge ? 'right-10' : 'right-1.5'}`}>
+            <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} />
+          </span>
+        ) : null}
         {selected !== undefined ? (
           <span
             aria-hidden="true"
-            className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold"
-            style={selected ? { background: '#fff', color: '#000' } : { background: 'rgba(0,0,0,0.55)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.85)', color: 'transparent' }}
+            className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full"
+            style={selected ? { background: '#fff', color: '#000' } : { background: 'rgba(0,0,0,0.55)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.85)' }}
           >
-            ✓
+            {selected && <Check className="h-3 w-3" strokeWidth={3.5} />}
           </span>
         ) : badge ? (
           <span className="absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold" style={BADGE}>{badge}</span>
         ) : null}
         {compact ? (
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2 pb-1.5 pt-6"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 pb-1.5 ps-2 pt-6 ${menuRoom ? 'pe-9' : 'pe-2'}`}
             style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0))', color: '#fff' }}
           >
             <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>

@@ -111,7 +111,7 @@ export function PersonAvatar({ person, size, ring }: { person: JackpotPerson; si
 const ORNAMENT_RINGS = ['#e5484d', '#3fb77a', GOLD, '#f5f5f5'];
 
 // The countdown ticks four times a second. Only repaint a bauble if its finish changes.
-const GlassBauble = memo(function GlassBauble({ gold, index }: { gold: boolean; index: number }) {
+export const GlassBauble = memo(function GlassBauble({ gold, index }: { gold: boolean; index: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [light, enamel, shade] = gold
     ? ["#fff3af", "#ffba32", "#93430d"]
@@ -176,8 +176,7 @@ const WinterScene = memo(function WinterScene() {
           <path d="M22 0V38 M0 12H45" stroke="#ffd574" strokeWidth="5" />
         </g>)}
       </svg>
-      {!unavailable && <img alt="" draggable={false} referrerPolicy="no-referrer"
-        src="https://raw.githubusercontent.com/Riftn/riftn-web/0bd99139621613d53f57008dc5f952c6153a80bb/public/jackpot-winter.png"
+      {!unavailable && <img alt="" draggable={false} src="/jackpot/winter-v1.webp"
         onError={() => setUnavailable(true)} className="absolute inset-0 size-full" />}
     </div>
   );
@@ -338,7 +337,7 @@ export function JackpotTree({ tree, me, winner, labels, emptyText }: {
         <div className="absolute inset-0 origin-top-left" style={{ fontSize: Math.min(16, 1.5 * diameter), transform: `translate(${view.x * 100}%, ${view.y * 100}%) scale(${zoom})` }}>
           <WinterScene />
           <span aria-hidden className="pointer-events-none absolute left-1/2 top-[8%] aspect-square w-1/4 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-pulse" style={{ background: 'radial-gradient(#fff9be99, transparent 70%)' }} />
-          {!visible.length && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
+          {!visible.length && emptyText && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
           {ornaments}
         </div>
       </div>

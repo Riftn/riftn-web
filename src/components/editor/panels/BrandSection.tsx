@@ -31,7 +31,7 @@ export function BrandSection() {
   return (
     <>
       <PanelHeading className="mt-5">{t('editor.brand.heading')}</PanelHeading>
-      <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="space-y-3 border-t border-white/10 py-3">
         <button
           type="button"
           onClick={async () => {
@@ -42,7 +42,6 @@ export function BrandSection() {
         >
           <Wand2 className="h-3.5 w-3.5" /> {t('editor.brand.dehubApply', { defaultValue: 'Use the Riftn brand' })}
         </button>
-        <p className="text-[10px] text-white/45">{t('editor.brand.dehubHint', { defaultValue: 'Official Riftn colours, Exo and Inter fonts, and the Riftn logo, in one click.' })}</p>
         <BrandPresetLibrary value={kit} onLoad={styles => update(styles)} />
         <div className="flex flex-wrap gap-2">
           <button type="button" className="min-h-9 rounded-lg border border-white/20 px-3 text-xs text-white/80 hover:bg-white/10" onClick={() => { useEditorStore.getState().updateSettings({ brandStyles: normaliseBrandStyles(kit) }); toast.success(t("editor.brand.stylesSaved", { defaultValue: "Brand styles saved with this design" })); }}>{t("editor.brand.saveStyles", { defaultValue: "Save styles with design" })}</button>
@@ -50,7 +49,7 @@ export function BrandSection() {
         </div>
 
         <div>
-          <p className="mb-1.5 text-[10px] uppercase tracking-wide text-white/40">{t('editor.brand.colors')}</p>
+          <p className="mb-1.5 text-xs text-white/55">{t('editor.brand.colors')}</p>
           <div className="flex flex-wrap gap-1.5">
             {kit.colors.map((c) => (
               <span key={c} className="group relative">
@@ -59,7 +58,7 @@ export function BrandSection() {
                   type="button"
                   onClick={() => removeColor(c)}
                   aria-label={t('editor.brand.removeColor', { color: c })}
-                  className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 group-hover:flex"
+                  className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 group-hover:flex [@media(hover:none)]:flex"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -81,16 +80,16 @@ export function BrandSection() {
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] uppercase tracking-wide text-white/40">{t('editor.brand.headingFont')}</p>
+          <p className="text-xs text-white/55">{t('editor.brand.headingFont')}</p>
           <FontPicker value={kit.headingFont ?? 'Inter'} onChange={(css) => update({ headingFont: css })} />
         </div>
         <div className="space-y-1">
-          <p className="text-[10px] uppercase tracking-wide text-white/40">{t('editor.brand.bodyFont')}</p>
+          <p className="text-xs text-white/55">{t('editor.brand.bodyFont')}</p>
           <FontPicker value={kit.bodyFont ?? 'Inter'} onChange={(css) => update({ bodyFont: css })} />
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] uppercase tracking-wide text-white/40">{t('editor.brand.logo')}</p>
+          <p className="text-xs text-white/55">{t('editor.brand.logo')}</p>
           {images.length ? (
             <select
               value={kit.logoMediaId ?? ''}

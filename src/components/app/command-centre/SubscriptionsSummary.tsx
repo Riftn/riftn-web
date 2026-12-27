@@ -1,12 +1,14 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { TrendingUp, Loader2, Star } from 'lucide-react';
+import { TrendingUp, } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMySubscriptions, useCreatorPlans } from '@/hooks/use-subscriptions';
 import { isLiveSubscription, monthlySpend } from '@/lib/api/dehub';
 import { cn } from '@/lib/utils';
 import { useTokenPrices } from '@/hooks/use-token-prices';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const cardClass = "rounded-2xl p-5 max-h-[420px] overflow-y-auto bg-zinc-900 border border-zinc-800";
 const statBoxClass = "rounded-xl bg-zinc-800/50 p-3";
@@ -15,7 +17,7 @@ export function SubscriptionsSummary() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
   const { t } = useTranslation();
-  const { subscriptions, isLoading: subsLoading } = useMySubscriptions();
+  const { subscriptions, isLoading: subsLoading, isError: subsFailed, refetch: refetchSubs } = useMySubscriptions();
   const { plans, isLoading: plansLoading } = useCreatorPlans(walletAddress || undefined);
   const { data: tokenPrices = {} } = useTokenPrices();
 
@@ -36,15 +38,13 @@ export function SubscriptionsSummary() {
     <div data-page-bento className={cardClass}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-white font-semibold">{t('commandCentre.subscriptionsSummary')}</h3>
-        <Button variant="glass" size="sm" className="text-xs h-8 rounded-xl">
-          {t('commandCentre.viewDetails')}
-        </Button>
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-        </div>
+        <>
+          <PageTilesLoading tiles={3} className="mb-4 grid grid-cols-3 gap-2" tile="h-[68px] rounded-xl" />
+          <PageTilesLoading tiles={1} tile="h-24 rounded-xl" />
+        </>
       ) : (
         <>
           {/* Stats Grid */}
@@ -81,9 +81,9 @@ export function SubscriptionsSummary() {
             </div>
           </div>
 
-          {activeSubscriptions.length === 0 && subscriptions.length === 0 && (
+          {subsFailed && !subscriptions.length ? <LoadFailed onRetry={refetchSubs} /> : activeSubscriptions.length === 0 && subscriptions.length === 0 && (
             <div className="flex flex-col items-center justify-center py-4 mt-2">
-              <Star className="w-8 h-8 text-zinc-600 mb-2" />
+              <ThemedIcon icon="subscriptions" alt="" className="h-14 w-14 object-contain mb-2" />
               <p className="text-zinc-500 text-sm">{t('commandCentre.noSubscriptionsYet')}</p>
             </div>
           )}

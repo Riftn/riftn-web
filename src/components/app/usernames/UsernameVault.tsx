@@ -51,6 +51,7 @@ import {
   useUsernameHoldings,
 } from '@/hooks/use-username-market';
 import type { UsernameHolding } from '@/lib/api/dehub/username-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   /**
@@ -63,7 +64,7 @@ interface Props {
 export function UsernameVault({ onSell }: Props) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { data: held, isLoading } = useUsernameHoldings();
+  const { data: held, isLoading, isError, refetch } = useUsernameHoldings();
   const [releasing, setReleasing] = useState<string | null>(null);
 
   if (!isAuthenticated) {
@@ -84,16 +85,15 @@ export function UsernameVault({ onSell }: Props) {
     );
   }
 
+  if (isError && !held) return <LoadFailed onRetry={refetch} size="section" />;
+
   const names = held || [];
   const owned = names.filter(h => h.acquiredVia !== 'original').length;
 
   return (
     <div className="space-y-3">
-      {/* The rule, once, at the top. Nobody reading a list of two names guesses
-          that one of them cost money and the other evaporates. */}
-      <p className="text-[11px] text-zinc-500">
-        {owned > 0 ? t('usernames.vaultExplainer') : t('usernames.vaultExplainerEmpty')}
-      </p>
+      {/* The free one says for itself that switching gives it up. */}
+      {owned === 0 && <p className="text-[13px] text-zinc-500">{t('usernames.vaultExplainerEmpty')}</p>}
 
       {names.map(holding => (
         <VaultRow
@@ -127,7 +127,7 @@ function VaultRow({
   const isFree = holding.acquiredVia === 'original';
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+    <div className="space-y-3 border-t border-white/10 pt-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xl font-bold text-white break-all leading-tight">
@@ -153,7 +153,7 @@ function VaultRow({
         </div>
 
         {listed && (
-          <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] text-white flex items-center gap-1">
+          <span className="shrink-0 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] text-white flex items-center gap-1">
             <Tag className="w-3 h-3" />$
             {holding.listing!.priceUsd.toLocaleString(undefined, {
               minimumFractionDigits: 2,

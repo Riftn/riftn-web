@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { cancelFrame, createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
 
 /**
  * Globally rendered "Osaka" background - a rain-lashed pane of glass with a
@@ -858,7 +858,7 @@ function OsakaScene() {
       mediaFailed = true;
       document.documentElement.dataset.osakaMedia = 'absent';
       renderer.domElement.style.display = 'none';
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) cancelFrame(raf);
       raf = null;
     };
 
@@ -957,7 +957,7 @@ function OsakaScene() {
     const gl = renderer.getContext();
 
     let raf: number | null = null;
-    const start = performance.now();
+    const clock = createSceneClock();
 
     const renderPasses = (time: number, now: number) => {
       compositeUniforms.u_time.value = time;
@@ -1009,9 +1009,9 @@ function OsakaScene() {
         video.pause();
         return;
       }
-      raf = requestAnimationFrame(animate);
-      if (mediaFailed || gl.isContextLost()) return;
-      if (!throttle(now)) return;
+      const due = throttle(now);
+      raf = throttle.next(animate);
+      if (mediaFailed || gl.isContextLost() || !due) return;
 
       // Fade in over ~700ms. The video's first decoded frame can land several
       // hundred ms after mount, and cutting straight from the CSS backdrop to
@@ -1019,7 +1019,7 @@ function OsakaScene() {
       const u = compositeUniforms.u_fade;
       if (u.value < 1) u.value = Math.min(1, u.value + 0.045);
 
-      renderPasses((now - start) / 1000, now);
+      renderPasses(clock.tick(now), now);
     };
 
     if (motionReduced) {
@@ -1049,7 +1049,7 @@ function OsakaScene() {
     const onMotionChange = (e: MediaQueryListEvent) => {
       motionReduced = e.matches;
       if (motionReduced) {
-        if (raf) cancelAnimationFrame(raf);
+        if (raf) cancelFrame(raf);
         raf = null;
         video.pause();
         drawStatic();
@@ -1062,7 +1062,7 @@ function OsakaScene() {
 
     /* ---- teardown -------------------------------------------------------- */
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) cancelFrame(raf);
       gate.destroy();
       motionQuery.removeEventListener('change', onMotionChange);
       window.removeEventListener('resize', onResize);

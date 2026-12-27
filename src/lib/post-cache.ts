@@ -101,6 +101,10 @@ function videoItemToNFT(video: VideoItem): Partial<DeHubNFT> {
           provider: liveSourceFromHlsUrl(video.livePlaybackUrls?.[0])?.provider,
           status: video.liveStatus,
           isActive: video.liveIsActive,
+          // The page opens in the shape the card had.
+          thumbnail: video.thumbnail,
+          frameSize: video.isLiveNow && video.storedAspect ? { w: video.storedAspect, h: 1 } : undefined,
+          ...video.liveReplayRecord,
         }
       : undefined,
     streamInfo: !isLivePost && video.isW2E ? {
@@ -274,4 +278,10 @@ export function cacheImageForNavigation(queryClient: QueryClient, post: ImagePos
  */
 export function cacheTextPostForNavigation(queryClient: QueryClient, post: TextPost): void {
   seedPostCache(queryClient, post.id, applyVoteCache(post.id, textPostToNFT(post)), post.articleSlug);
+}
+
+/** A post already read from the API: opens drawn from what is here, then fills in. */
+export function cacheNftForNavigation(queryClient: QueryClient, post: DeHubNFT): void {
+  const id = String(post.tokenId);
+  seedPostCache(queryClient, id, applyVoteCache(id, post));
 }

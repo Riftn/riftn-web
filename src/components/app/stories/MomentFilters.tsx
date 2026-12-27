@@ -8,6 +8,7 @@
  *   see it live on your photo, save. Saved filters are public and shareable.
  */
 import { useMemo, useRef, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -146,7 +147,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
 
   const save = async () => {
     if (saving) return;
-    if (!isAuthenticated) { toast(t('madeFilters.signIn', { defaultValue: 'Sign in to save and share filters.' })); return; }
+    if (!isAuthenticated) { askSignIn(); return; }
     if (!draft.name.trim()) { toast.error(t('madeFilters.nameFirst', { defaultValue: 'Give your filter a name first.' })); return; }
     setSaving(true);
     try {
@@ -223,7 +224,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
             </button>
           )}
         </div>
-        <span className="text-[12px] text-white/70">{t('madeFilters.frameHint', { defaultValue: 'A tall PNG with a see-through middle works best, like a border with your event or brand name.' })}</span>
+        <span className="text-[12px] text-white/70">{t('madeFilters.frameHint', { defaultValue: 'A tall PNG with a see-through middle works best.' })}</span>
         <input ref={fileRef} type="file" accept="image/png,image/webp,image/gif,image/jpeg" hidden onChange={e => { pickFrame(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       <div className="flex flex-col gap-2">

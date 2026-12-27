@@ -54,8 +54,10 @@ import { myStagesKeys } from '@/hooks/use-my-stages';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { toast } from 'sonner';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { profilePath } from '@/lib/profile-path';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function timeAgo(ended?: string | null): string {
   if (!ended) return '';
@@ -71,18 +73,15 @@ export function PastStagesList({
   spaces,
   isLoading: isLoadingProp,
   emptyTitle,
-  emptyHint,
 }: {
   spaces?: AudioSpace[];
   isLoading?: boolean;
   emptyTitle?: string;
-  emptyHint?: string;
 } = {}) {
   const { t } = useTranslation();
   // Defaulted here rather than in the signature: a default parameter cannot
   // call the hook that translates it.
   const emptyTitleText = emptyTitle ?? t('stages.noRecordedStages');
-  const emptyHintText = emptyHint ?? t('stages.noRecordedStagesHint');
   const { walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
   const navigate = useNavigate();
@@ -112,7 +111,7 @@ export function PastStagesList({
   // Caller-supplied lists switch the fetch off entirely rather than fetching
   // and discarding: `enabled` keeps the global query from running at all on
   // the Hosting tab.
-  const { data: fetched = [], isLoading: isFetching } = useQuery({
+  const { data: fetched = [], isLoading: isFetching, isError, refetch } = useQuery({
     enabled: !spaces,
     queryKey: ['past-stages'],
     queryFn: () => fetchStageRecordings(),
@@ -150,9 +149,8 @@ export function PastStagesList({
     [navigate],
   );
 
-  const handleDelete = useCallback(
+  const deleteStage = useCallback(
     async (space: AudioSpace) => {
-      if (!confirm(t(space.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
       if (playingStageId === space.id) stopStageRecording();
       if (walletAddress) {
         // Everything under the stage's folder, not only the object the URL
@@ -186,6 +184,18 @@ export function PastStagesList({
     [playingStageId, walletAddress, queryClient, t],
   );
 
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
+  const handleDelete = useCallback(
+    (space: AudioSpace) => {
+      askFirst({
+        title: t(space.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'),
+        confirmLabel: t('common.delete'),
+        run: () => { void deleteStage(space); },
+      });
+    },
+    [askFirst, deleteStage, t],
+  );
+
   // Skeleton rows while the first load is in flight — without this the list
   // flashed the "No recorded stages yet" empty state before data arrived.
   if (isLoadingStages) {
@@ -201,18 +211,22 @@ export function PastStagesList({
     );
   }
 
+  if (isError && !fetched.length) {
+    return <div data-page-bento className="bg-zinc-900 rounded-2xl"><LoadFailed onRetry={refetch} size="section" /></div>;
+  }
+
   if (pastStages.length === 0) {
     return (
       <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
         <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50 object-contain" />
         <p className="text-white font-medium">{emptyTitleText}</p>
-        <p className="text-zinc-500 text-sm mt-1">{emptyHintText}</p>
       </div>
     );
   }
 
   return (
     <>
+      {confirmDialog}
       <div className="space-y-2 sm:space-y-3">
         {pastStages.map((space) => {
           // Loaded and playing are different states now: a paused recording
@@ -239,7 +253,7 @@ export function PastStagesList({
             <div
               key={space.id}
               data-page-bento
-              data-recorded-stage
+              data-item-menu={stagePath} data-recorded-stage
               data-stage-card="past"
               style={stageRoomStyle(space.id)}
               // The whole card opens the stage's own page. Anything that does
@@ -311,7 +325,7 @@ export function PastStagesList({
                             {(space.host_username || 'A').charAt(0).toUpperCase()}
                           </span>
                         )}
-                        <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+                        <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
                           @{space.host_username || t('stages.anonymous')}
                         </BadgedName>
                       </button>
@@ -418,7 +432,7 @@ export function PastStagesList({
                     onSeek={space.recording_url ? (pos) => seek(space, pos) : undefined}
                   />
                   {isLoaded && playbackTimeLeft && (
-                    <span className="text-[10px] text-zinc-500 font-mono shrink-0 w-10 text-right">
+                    <span className="text-[11px] text-zinc-400 tabular-nums shrink-0 w-10 text-right">
                       {playbackTimeLeft}
                     </span>
                   )}

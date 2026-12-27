@@ -1,4 +1,5 @@
 import { outsideImage } from '@/lib/outside-image';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -9,23 +10,26 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
-import { Loader2, SmilePlus, CornerDownRight, LogIn } from "lucide-react";
+import { SmilePlus, CornerDownRight, LogIn } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
 
 import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
+import { useSaveGifAction } from '../chat/SavedGifs';
 import { VoiceRecorder } from '../chat/VoiceRecorder';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
@@ -36,7 +40,7 @@ import { AppState } from '@/components/app/AppState';
 import { useEventChat, type EventChatMessage } from '@/hooks/use-event-chat';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
-import { replaceLinksWithEmoji, TranslatableText, SharedTranslationContext } from '../TranslatableText';
+import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub';
@@ -65,7 +69,7 @@ function ChatAvatar({ src, address, name }: { src?: string | null; address?: str
   );
 }
 
-function ChatReactions({
+const ChatReactions = walledRow(function ChatReactions({
   reactions, currentUserAddress, onReact, onRemoveReaction, messageId,
 }: {
   reactions: Record<string, string[]>;
@@ -81,7 +85,7 @@ function ChatReactions({
       {entries.map(([emoji, addresses]) => {
         const mine = currentUserAddress ? addresses.some(a => a.toLowerCase() === currentUserAddress.toLowerCase()) : false;
         return (
-          <button key={emoji} onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
+          <button aria-pressed={mine} key={emoji} onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
             className={`group/reaction inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded-md border transition-colors ${mine ? 'border-white/30 bg-white/10 text-white' : 'border-zinc-700 bg-zinc-800/50 text-zinc-400 hover:border-zinc-600'}`}>
             <span className="text-xs inline-flex items-center"><InlineEmoji value={emoji} className="h-4 m-0" /></span>
             {mine ? (
@@ -95,7 +99,7 @@ function ChatReactions({
       })}
     </div>
   );
-}
+}, (props) => props.reactions, 'ChatReactions');
 
 interface EventChatProps {
   restricted?: boolean;
@@ -140,9 +144,18 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
   }, [messages.length]);
 
   const sendingRef = useRef(false);
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const saveGifAction = useSaveGifAction();
   const handleSend = async () => {
     if (sendingRef.current) return;
     if (!isAuthenticated) { openLoginModal(); return; }
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      await handleGifSelect(gifUrl);
+      return;
+    }
     const trimmed = newMessage.trim();
     if (!trimmed) return;
     const replyToId = replyTo?.id;
@@ -239,18 +252,19 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 ))}
               </div>
             ) : messages.length === 0 ? (
-              <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.c26c60eb4a6c", { defaultValue: "Be the first to chat." })} size="section" className="h-full" />
+              <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
             ) : (
               messages.map((msg) => {
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
                 const name = personName(msg, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
                 const handle = msg.username;
                 const goToProfile = handle ? () => navigate(profilePath(handle)) : undefined;
+                const saveGif = saveGifAction(msg.message_type === 'gif' ? msg.image_url : null);
 
                 return (
                   <div key={msg.id} className="group relative px-3">
                     {msg.reply_to && (
-                      <div className="flex items-center gap-1 text-[10px] text-zinc-500 ml-9 mb-0.5">
+                      <div className="flex items-center gap-1 text-[11px] text-zinc-500 ml-9 mb-0.5">
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
                         <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
@@ -266,9 +280,9 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                             <button onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}
                             </button>
-                            <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
+                            <NameBadge address={msg.wallet_address} badgeBalance={(msg as any).badge_balance} username={msg.username} />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {msg.message_type === 'gif' && msg.image_url ? (
                           <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
@@ -283,7 +297,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                                 if (e.key === 'Enter') { void commitDraftEdit(msg.id); }
                                 else if (e.key === 'Escape') setEditingId(null);
                               }}
-                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none focus:border-white/20" maxLength={500}
+                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none" maxLength={500}
                             />
                             <button onClick={() => { void commitDraftEdit(msg.id); }} className="p-0.5 text-emerald-400 hover:text-emerald-300"><Check className="w-3.5 h-3.5" /></button>
                             <button onClick={() => setEditingId(null)} className="p-0.5 text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>
@@ -296,7 +310,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                         )}
                       </div>
                       {isAuthenticated && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
+                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
                           {walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase() && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -305,6 +319,16 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                                 </button>
                               </TooltipTrigger>
                               <TooltipContent side="top">{t('events.edit')}</TooltipContent>
+                            </Tooltip>
+                          )}
+                          {saveGif && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button onClick={saveGif.onSelect} aria-label={saveGif.label} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded [&>svg]:w-3.5 [&>svg]:h-3.5">
+                                  {saveGif.icon}
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">{saveGif.label}</TooltipContent>
                             </Tooltip>
                           )}
                           <Tooltip>
@@ -362,8 +386,8 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
         <div className="flex items-center gap-1.5 mx-1 mb-1 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3.5 h-3.5 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">{replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}</span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <span className="text-[11px] font-medium text-white">{replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}</span>
+            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
@@ -375,7 +399,8 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
       {isAuthenticated ? (
         <div className="px-2 py-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 relative">
-            <span className="absolute top-2 right-3 text-[10px] text-zinc-600">{newMessage.length}/500</span>
+            <CharCount length={newMessage.length} max={500} className="absolute top-2 right-3 text-[11px] text-zinc-400" />
+            {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
             <Textarea
               ref={textareaRef}
               placeholder={t('events.typeMessage')}
@@ -392,6 +417,10 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 });
               }}
               onKeyDown={handleKeyDown}
+              onPaste={(e) => {
+                const gif = pastedGif(e.clipboardData);
+                if (gif) { e.preventDefault(); setGifUrl(gif); }
+              }}
               maxLength={500}
               className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
               rows={1}
@@ -404,7 +433,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                   onRecordingComplete={handleVoiceRecordingComplete}
                   disabled={!isAuthenticated}
                 />
-                <Button variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim()} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
+                <Button variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim() && !gifUrl} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
                   <Send className="w-5 h-5" />
                 </Button>
               </div>

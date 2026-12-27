@@ -8,6 +8,7 @@ import type { Community } from '@/hooks/use-communities';
 import type { DeHubUser } from '@/lib/api/dehub';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { memberCountLabel } from '@/lib/member-count';
 import { buildAvatarUrl, extractAvatarPath, storageImage, deviceWidth } from '@/lib/media-url';
 import Search from '@/components/ui/cut-icons/search';
 import MessageCircle from '@/components/ui/cut-icons/message-envelope';
@@ -58,9 +59,6 @@ function useCommunitySearch(query: string) {
 /** Same hand-off as the menu search's "search Riftn for …" row. */
 const exploreSearchHref = (q: string) => `/app/explore?q=${encodeURIComponent(q.trim())}`;
 
-const compact = (n: number) =>
-  new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
-
 const GLASS = 'rounded-2xl border border-white/[0.14] bg-white/[0.04] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]';
 
 export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, onNewChat, onNewGroup }: {
@@ -78,7 +76,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
   const nothingAnywhere = !usersLoading && !communitiesLoading && !users.length && !communities.length;
 
   const section = (label: string) => (
-    <p className="px-1 pb-2.5 pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{label}</p>
+    <p className="px-1 pb-2.5 pt-5 text-xs font-semibold text-zinc-500">{label}</p>
   );
 
   return (
@@ -142,7 +140,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => navigate(`/app/communities/${c.slug}?tab=chat`)}
+                    data-item-menu={`/app/communities/${c.slug}`} onClick={() => navigate(`/app/communities/${c.slug}?tab=chat`)}
                     className={`${GLASS} relative flex h-[104px] flex-col justify-between overflow-hidden p-3 text-left transition-colors hover:bg-white/[0.08]`}
                   >
                     {c.banner_url ? (
@@ -161,7 +159,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                     <span className="relative min-w-0">
                       <span className="block truncate text-[14px] font-bold text-white">{c.name}</span>
                       <span className="block truncate text-[12px] text-zinc-400">
-                        {_copy('chatSearch.members', { defaultValue: '{{n}} members', n: compact(c.member_count) })}
+                        {memberCountLabel(_copy, c.member_count)}
                       </span>
                     </span>
                   </button>
@@ -174,16 +172,15 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
       {section(_copy('chatSearch.start', { defaultValue: 'Or start something' }))}
       <div data-chat-search-actions className="grid grid-cols-3 gap-2.5">
         {[
-          { icon: MessageCircle, label: _copy('chatSearch.newChat', { defaultValue: 'New chat' }), sub: _copy('chatSearch.newChatSub', { defaultValue: 'Pick anyone' }), onClick: onNewChat },
-          { icon: Users, label: _copy('chatSearch.newGroup', { defaultValue: 'New group' }), sub: _copy('chatSearch.newGroupSub', { defaultValue: 'Chat together' }), onClick: onNewGroup },
-          { icon: Share, label: _copy('chatSearch.invite', { defaultValue: 'Invite' }), sub: _copy('chatSearch.inviteSub', { defaultValue: 'Share a link' }), onClick: () => navigate('/app/affiliate') },
-        ].map(({ icon: Icon, label, sub, onClick }) => (
+          { icon: MessageCircle, label: _copy('chatSearch.newChat', { defaultValue: 'New chat' }), onClick: onNewChat },
+          { icon: Users, label: _copy('chatSearch.newGroup', { defaultValue: 'New group' }), onClick: onNewGroup },
+          { icon: Share, label: _copy('chatSearch.invite', { defaultValue: 'Invite' }), onClick: () => navigate('/app/affiliate') },
+        ].map(({ icon: Icon, label, onClick }) => (
           <button key={label} type="button" onClick={onClick} className={`${GLASS} p-3 text-left transition-colors hover:bg-white/[0.08]`}>
             <span className="mb-2.5 flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.07]">
               <Icon className="h-4 w-4 text-white" />
             </span>
             <span className="block truncate text-[13px] font-bold text-white">{label}</span>
-            <span className="block truncate text-[11.5px] text-zinc-500">{sub}</span>
           </button>
         ))}
       </div>
@@ -199,9 +196,6 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-bold text-white">
             {_copy('chatSearch.searchAll', { defaultValue: 'Search all of Riftn for "{{q}}"', q })}
-          </span>
-          <span className="block truncate text-[12px] text-zinc-500">
-            {_copy('chatSearch.searchAllSub', { defaultValue: 'Posts, videos, live streams' })}
           </span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anchorFromReadSpot, countFromLine, isLaterSpot, isMarkedSpot, spotBefore, type ReadLine } from '../chat-read-position';
+import { anchorFromReadSpot, countFromLine, isLaterSpot, isMarkedSpot, newestLineOnScreen, spotBefore, type ReadLine } from '../chat-read-position';
 
 const at = (min: number) => new Date(Date.UTC(2026, 10, 18, 12, min)).toISOString();
 const line = (id: string, min: number, own = false, skip = false): ReadLine => ({ id, own, at: at(min), skip });
@@ -77,5 +77,36 @@ describe('mark unread from here', () => {
   it('counts the lines from the picked one on', () => {
     expect(countFromLine(lines, 'c')).toBe(2);
     expect(countFromLine(lines, 'missing')).toBe(1);
+  });
+});
+
+describe('newestLineOnScreen', () => {
+  const view = { getBoundingClientRect: () => ({ top: 100, bottom: 700 }) } as HTMLElement;
+  // Newest first: line 0 starts at `newest`, each older one 50 px higher.
+  const chat = (newest: number, count = 400, missing: (n: number) => boolean = () => false) => {
+    let looks = 0;
+    const ids = Array.from({ length: count }, (_, n) => String(n));
+    const found = newestLineOnScreen(view, ids, (id) => {
+      looks += 1;
+      const top = newest - Number(id) * 50;
+      return missing(Number(id)) ? null : { getBoundingClientRect: () => ({ top, bottom: top + 50, height: 50, width: 300 }) } as unknown as HTMLElement;
+    });
+    return { found, looks };
+  };
+
+  it('finds the newest line that has come on screen, also a long way back', () => {
+    expect(chat(650).found).toBe('0');
+    // Its top has to be 12 px in.
+    expect(chat(690).found).toBe('1');
+    expect(chat(15_000).found).toBe('287');
+    expect(chat(15_000).looks).toBeLessThan(12);
+  });
+  it('passes lines that are not drawn', () => {
+    expect(chat(15_000, 400, (n) => n === 287 || n % 3 === 0).found).toBe('289');
+  });
+  it('says nothing when every line is above or below', () => {
+    expect(chat(20).found).toBeNull();
+    expect(chat(900, 3).found).toBeNull();
+    expect(chat(300, 0).found).toBeNull();
   });
 });

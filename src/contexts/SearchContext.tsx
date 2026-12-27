@@ -179,15 +179,6 @@ const createSearchIndex = (): SearchIndex[] => {
       keywords: ['stake', 'staking', 'rewards', 'validation', 'security', 'apy', 'yield', 'pool', 'dhb', 'tokens']
     },
     {
-      id: 'bridge',
-      title: 'Bridge',
-      content: 'Cross-chain token bridge for Riftn tokens between BASE and BNB networks, token transfer, cross-chain swap',
-      path: '/docs/token/bridge',
-      category: 'Token',
-      type: 'page',
-      keywords: ['bridge', 'cross-chain', 'base', 'bnb', 'token', 'transfer', 'swap', 'network', 'dhb']
-    },
-    {
       id: 'depin',
       title: 'DePIN',
       content: 'Decentralized Physical Infrastructure Network, hardware nodes, network participation, rewards, mining',
@@ -208,7 +199,7 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'advertising',
       title: 'Advertising',
-      content: 'Advertising platform, ad campaigns, monetization, content creators, advertising revenue, CPM, impressions, badge-based targeting',
+      content: 'Advertising platform, ad campaigns, monetization, content creators, advertising revenue, pay per view, picture and video ads, targeting',
       path: '/docs/advertising',
       category: 'Main',
       type: 'page',
@@ -221,7 +212,7 @@ const createSearchIndex = (): SearchIndex[] => {
       path: '/advertise',
       category: 'Main',
       type: 'page',
-      keywords: ['advertise', 'sponsored', 'budget', 'CPM', 'audience', 'planner']
+      keywords: ['advertise', 'sponsored', 'budget', 'price', 'audience', 'planner']
     },
     {
       id: 'advertiser-dashboard',
@@ -434,7 +425,7 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'ad-badge-targeting',
       title: 'Badge-Based Ad Targeting',
-      content: 'Target ads based on user badge tiers, CPM rates per badge, Crab Ghost Lobster Piranha Giant Tortoise King Cobra Octopus Crocodile Dolphin advertising costs',
+      content: 'Every ad costs $10 per 1,000 views, shown to any badge holders you pick',
       path: '/docs/advertising',
       category: 'Main',
       type: 'section',

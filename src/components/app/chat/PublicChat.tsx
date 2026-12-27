@@ -1,7 +1,11 @@
+import { linkWords } from '@/lib/link-words';
 import { useReactionJump } from '@/hooks/use-reaction-jump';
+import { PUBLIC_SHARE_KEY } from '@/lib/shared-in';
+import { outsidePosition } from '@/lib/global-chat-reactions';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, lazy, Suspense, Fragment, type ReactNode } from 'react';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, newestLineOnScreen } from '@/lib/chat-read-position';
@@ -29,6 +33,10 @@ import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { CreateTopicRoomModal } from './CreateTopicRoomModal';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import { GROUP_GIFT_MESSAGE_TYPE, groupGiftId, lineWords } from '@/lib/group-gift';
+import { canPickLine, PublicPickRow, usePublicChatPicking } from './PublicChatPicking';
 import { usePublicChatDelete } from './PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { RoomSettingsModal } from './RoomSettingsModal';
@@ -46,12 +54,12 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { validatePublicChatMedia } from '@/lib/public-chat-media';
 import { useAuth } from '@/contexts/AuthContext';
-import { Skeleton } from '@/components/ui/skeleton';
+import { usePublicTyping } from '@/hooks/use-public-typing';
+import { typingLine } from '@/lib/community-typing';
 import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
 import { BuyAlertCard } from './BuyAlertCard';
-import { AssistantReplyCard } from './AssistantReplyCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { isAssistantAddress } from '@/lib/assistant';
 import { useAssistantReplies, useAssistantReplyEngine } from '@/hooks/use-assistant-replies';
@@ -61,7 +69,9 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
 import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMessage } from '@/lib/chat-message-link';
-import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
+import { useOlderLines } from '@/hooks/use-older-lines';
+import { landOnUnread } from '@/lib/land-on-unread';
+import { followsNewest, useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
 import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
 import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleChatPanes } from './WhaleChatTab';
@@ -73,13 +83,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Code, Phone } from 'lucide-react';
+import { Code, Palette, Phone } from 'lucide-react';
+import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
 import Video from '@/components/ui/cut-icons/video';
 import { CallContext } from '@/contexts/CallContext';
 import Plus from '@/components/ui/cut-icons/add';
 import { CHAT_MENU_CONTENT } from './ChatOptionsMenu';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dehubLinkFor, parseDehubLink } from '@/lib/dehub-links';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
@@ -124,7 +136,9 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     userAvatar: buildAvatarUrl(msg.sender_address || '', msg.sender_avatar_url) || undefined,
     badgeBalance: msg.sender_badge_balance,
     badgeLock: msg.sender_badge_lock,
-    content: msg.content || '',
+    chatColor: msg.sender_chat_color,
+    content: lineWords(msg.content),
+    giftId: groupGiftId(msg),
     timestamp: new Date(msg.created_at),
     type: (msg.message_type as Message['type']) || 'text',
     imageUrl: msg.image_url ? getMediaUrl(msg.image_url) : (msg.message_type === 'gif' && msg.content ? getMediaUrl(msg.content) : undefined),
@@ -138,6 +152,7 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     reactions: msg.reactions,
     downvotes: msg.downvotes,
     downvoted: msg.downvoted,
+    tips: msg.tips,
     replyTo: msg.reply_to ? {
       id: msg.reply_to.id,
       content: msg.reply_to.content,
@@ -164,16 +179,16 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
  */
 const ROOM_MANAGEMENT_ENABLED = false;
 
+const GroupGiftSheet = lazy(() => import('./GroupGiftSheet'));
+
 /**
  * The chat opens on the newest lines and reads further back a page at a time
  * as the reader scrolls up, until the start of the room. Signed out, one page
  * past the opening one, then the sign-in wall.
  */
 /** How close to the top (px) the next older page is fetched. */
-const LOAD_OLDER_AT = 240;
+const LOAD_MORE_AT = 240;
 
-/** Older pages (20 lines each) the room may pull in at open to reach where you left off. */
-const MAX_READ_SPOT_PAGES = 10;
 
 export function PublicChat({ onBack, embedded = false, phoneB = false, headerActions }: PublicChatProps) {
   const { t: _copy } = _useCopy();
@@ -249,6 +264,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // Fetch rooms, use the first available room
   const { rooms, isLoading: roomsLoading, error: roomsError, refetch: refetchRooms } = useLiveChatRooms();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const { typingNames, onTypingActivity } = usePublicTyping(selectedRoomId, walletAddress);
+  const typingText = typingLine(typingNames, t);
   const [replyTo, setReplyTo] = useDraftState<Message | null>(selectedRoomId ? `room:${selectedRoomId}:reply` : null, null);
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -359,7 +376,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       userName: 'assistant',
       content: r.content,
       timestamp: r.timestamp,
-      type: 'assistant_reply' as Message['type'],
+      type: 'text',
       replyTo: r.replyToName ? { id: '', content: '', senderName: r.replyToName } : undefined,
     }));
 
@@ -373,13 +390,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // the server, same on every device) under an "Unread messages" line.
   const readSpot = useChatReadPosition(isAuthenticated && selectedRoomId && /^[a-z0-9_-]{1,40}$/i.test(selectedRoomId) ? `live:${selectedRoomId}` : null);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
+  const hasUnreadMarker = useRef(false);
+  hasUnreadMarker.current = !!unreadAnchor;
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadBelow, setUnreadBelow] = useState(0);
   const [scrolledUp, setScrolledUp] = useState(false);
   const readDecidedRoom = useRef<string | null>(null);
   const unreadPlacedRef = useRef(false);
-  const readSpotPagesRef = useRef(0);
+  const readSpotAskedRef = useRef(false);
   const readTrackingRef = useRef(false);
   const ownAddress = walletAddress?.toLowerCase() ?? null;
   const readLines = useMemo(() => messages.map((m) => ({
@@ -485,6 +504,14 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     copyChatMessageLink({ kind: 'public', roomId: selectedRoomId }, message.id);
   }, [selectedRoomId]);
 
+  // Tip whoever wrote a line. The sheet keeps the line while it closes.
+  const [tipLine, setTipLine] = useState<Message | null>(null);
+  const [tipOpen, setTipOpen] = useState(false);
+  const handleTip = useCallback((message: Message) => {
+    setTipLine(message);
+    setTipOpen(true);
+  }, []);
+
   // Forward a line to someone's DM: it lands there as a quote card.
   const [forwardLine, setForwardLine] = useState<Message | null>(null);
   const handleForwardTo = useCallback((conversationId: string) => {
@@ -517,32 +544,23 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
   }, [isAllTranslated]);
 
-  /**
-   * Where the reader was when an older page was asked for, so the page lands
-   * above them without moving what they were reading.
-   */
-  const olderAnchor = useRef<{ height: number; top: number } | null>(null);
-  const requestOlder = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el || !hasOlder || loadingOlder || signInWall) return;
-    olderAnchor.current = { height: el.scrollHeight, top: el.scrollTop };
-    void loadOlder();
-  }, [hasOlder, loadingOlder, signInWall, loadOlder]);
-  useLayoutEffect(() => {
-    const el = scrollContainerRef.current;
-    const anchor = olderAnchor.current;
-    if (!el || !anchor || loadingOlder) return;
-    olderAnchor.current = null;
-    if (Math.abs(el.scrollTop - anchor.top) > 4) return;
-    el.scrollTop = el.scrollHeight - anchor.height + anchor.top;
-  }, [filteredMessages.length, loadingOlder, signInWall]);
+  const older = useOlderLines(scrollContainerRef, {
+    chat: selectedRoomId,
+    line: '[id^="chat-msg-"]',
+    oldest: filteredMessages[0]?.id,
+    hasOlder: hasOlder && !signInWall,
+    loadingOlder,
+    loadOlder: () => loadOlder(readDecidedRoom.current === selectedRoomId ? undefined : readSpot.opening?.at),
+    near: LOAD_MORE_AT,
+  });
+  const requestOlder = older.ask;
   // A first page too short to scroll can never be scrolled up from: keep
   // reading back until the list fills the panel or the history runs out.
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el || messagesLoading || !filteredMessages.length) return;
     if (el.scrollHeight <= el.clientHeight + 8) requestOlder();
-  }, [filteredMessages.length, messagesLoading, requestOlder]);
+  }, [filteredMessages.length, messagesLoading, hasOlder, loadingOlder, signInWall, requestOlder]);
 
   const followedRoom = useRef<string | null>(null);
   const followLatest = useRef(true);
@@ -558,7 +576,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   }, [filteredMessages.length, selectedRoomId]);
   // Rows keep growing after they land (images, replies, reactions), so stay
   // pinned to the very bottom through those too, not just on new rows.
-  useStickToBottom(scrollContainerRef, () => followLatest.current && !olderAnchor.current);
+  useStickToBottom(scrollContainerRef, () => followLatest.current);
 
   // Decide once per room where it opens: on the "Unread messages" line, or at
   // the newest line as before.
@@ -567,7 +585,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (messagesLoading || !messages.length || !readSpot.ready) return;
     const decide = (anchor: UnreadAnchor | null) => {
       readDecidedRoom.current = selectedRoomId;
-      readSpotPagesRef.current = 0;
+      readSpotAskedRef.current = false;
       unreadPlacedRef.current = false;
       setUnreadMarkerSeen(false);
       setUnreadAnchor(anchor);
@@ -581,11 +599,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (!readSpot.opening || hasNewer || isSearchOpen) { decide(null); return; }
     const found = anchorFromReadSpot(readLines, readSpot.opening, hasOlder && !signInWall);
     if (found.kind === 'older') {
-      if (readSpotPagesRef.current < MAX_READ_SPOT_PAGES) {
-        if (!loadingOlder) {
-          readSpotPagesRef.current += 1;
-          requestOlder();
-        }
+      if (loadingOlder) return;
+      // Everything back to there comes in one go, however far back that is allowed to be.
+      if (!readSpotAskedRef.current && requestOlder()) {
+        readSpotAskedRef.current = true;
         return;
       }
       const theirs = readLines.filter((l) => !l.own && !l.skip);
@@ -616,7 +633,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
     setUnreadBelow(lineIds.length - low);
     setScrolledUp(distance > 40);
-    const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
+    // Looking for a marker that isn't there reads the whole chat, on every frame of a scroll.
+    const marker = hasUnreadMarker.current ? container.querySelector<HTMLElement>('[data-chat-unread-marker]') : null;
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
@@ -642,15 +660,16 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     const container = scrollContainerRef.current;
     if (!container || !container.clientHeight || document.hidden) return 'unknown';
     const row = document.getElementById(chatMessageDomId(id));
-    if (!row || !container.contains(row)) return hasNewer ? 'unknown' : 'above';
+    if (!row || !container.contains(row)) return outsidePosition(id, lineIds[0], lineIds[lineIds.length - 1], hasNewer);
     const box = container.getBoundingClientRect();
     const rect = row.getBoundingClientRect();
     if (rect.bottom <= box.top) return 'above';
     return rect.top >= box.bottom ? 'below' : 'visible';
-  }, [hasNewer]);
+  }, [hasNewer, lineIds]);
+  const awayFromNewest = hasNewer || scrolledUp || unreadBelow > 0;
   const reaction = useReactionJump(isAuthenticated ? walletAddress : null, selectedRoomId,
     !messagesLoading && !isBanned && !whalesOn && !isSearchOpen && !historyError,
-    hiddenLines, reactionPosition, isConnected, id => apiMessages.some(m => m.id === id));
+    hiddenLines, reactionPosition, isConnected, id => apiMessages.some(m => m.id === id), !awayFromNewest);
   useEffect(() => {
     if (!reaction.index || messagesLoading) return;
     for (const m of apiMessages) {
@@ -690,8 +709,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (!container || !marker) return;
     unreadPlacedRef.current = true;
     followLatest.current = false;
-    const offset = marker.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTop = Math.max(0, container.scrollTop + offset - 8);
+    landOnUnread(container, 8);
     const fromEnd = container.scrollHeight - container.clientHeight - container.scrollTop;
     // Few enough unread lines to fit: the clamp left us at the bottom, so follow it.
     followLatest.current = fromEnd <= 4;
@@ -711,8 +729,18 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     const container = scrollContainerRef.current;
     if (!container) return;
     followLatest.current = true;
+    reaction.cancel();
     glideToBottom(container);
-  }, []);
+  }, [reaction.cancel]);
+  const jumpToReaction = () => void reaction.jump(
+    (id, accept) => jumpTo(id, undefined, row => {
+      if (row.room_id !== 'global' || row.isDeleted || !accept(row.sender_address, row.reactions)) return false;
+      followLatest.current = false;
+      return true;
+    }),
+    focusRow,
+    () => toast.error(_copy('chatSearch.gone', { defaultValue: 'That message is no longer here' })),
+  );
 
   const handleReply = useCallback((message: Message) => {
     setReplyTo(message);
@@ -764,10 +792,13 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       return true;
     } catch (err) {
       console.error('[PublicChat] Send failed:', err);
-      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
       return false;
     }
   };
+
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
 
   const handleBanUser = useCallback(async (userId: string, userName: string) => {
     if (!isAuthenticated) {
@@ -781,7 +812,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       refetch();
     } catch (err) {
       console.error('[PublicChat] Ban failed:', err);
-      toast.error(err instanceof Error ? err.message : _copy("copy.d0cae9640dc7", { defaultValue: "Failed to ban user" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.d0cae9640dc7", { defaultValue: "Couldn't ban user" }));
     }
   }, [selectedRoomId, isAuthenticated, refetch, _copy]);
 
@@ -797,7 +828,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       refetch();
     } catch (err) {
       console.error('[PublicChat] Unban failed:', err);
-      toast.error(err instanceof Error ? err.message : _copy("copy.29166786d637", { defaultValue: "Failed to unban user" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.29166786d637", { defaultValue: "Couldn't unban user" }));
     }
   }, [selectedRoomId, isAuthenticated, refetch, _copy]);
 
@@ -879,6 +910,17 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
   }, [debateLine, _copy]);
 
+  // Select, as in private chats: pick several lines, then act on them together.
+  const picking = usePublicChatPicking({
+    lines: filteredMessages,
+    roomId: selectedRoomId,
+    account: walletAddress,
+    canDeleteAny: isModerator,
+    deleteForEveryone: deleteMessage,
+  });
+  const { picked, startPick, togglePick, stopPicking } = picking;
+  useEffect(() => { if (isSearchOpen) stopPicking(); }, [isSearchOpen, stopPicking]);
+
   // Merge list-level room data with the richer single-room details
   const enrichedRoom = roomDetails || selectedRoom;
   const isLoading = (!selectedRoomId || messagesLoading) && apiMessages.length === 0;
@@ -894,7 +936,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // unread marker does. Kept as one memoised list so scroll-driven state
   // (the jump button, unread counts) re-renders the frame, not every line.
   const messageRows = useMemo(() => filteredMessages.map((message) => {
-      const replyTargetId = message.replyTo?.id;
+      // @assistant's lines take reactions, replies and the full menu like any
+      // other. A reply that only exists on this screen can't be acted on.
+      const assistant = isAssistantAddress(message.userId) || message.id.startsWith('assistant-reply-');
+      const saved = !assistant || canPickLine(message);
       const row = (
       message.id.startsWith('buy-alert-') ? (
         buyBotHidden ? null : (
@@ -905,42 +950,39 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onHide={hideBuyBot}
           />
         )
-      ) : isAssistantAddress(message.userId) || message.id.startsWith('assistant-reply-') ? (
-        <AssistantReplyCard
-          key={message.id}
-          rowId={chatMessageDomId(message.id)}
-          content={message.content}
-          timestamp={message.timestamp}
-          replyToName={message.replyTo?.senderName}
-          onReplyPress={replyTargetId ? () => handleReplyPress(replyTargetId) : undefined}
-          onReply={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? () => handleReply(message) : undefined}
-        />
       ) : (
       <ChatMessage
         key={message.clientKey ?? message.id}
         message={message}
-        showActions={isModerator}
+        assistant={assistant}
+        showActions={isModerator && saved}
         moderators={roomDetails?.moderators}
         currentUserAddress={walletAddress || undefined}
-        onBan={canBanSender(message.userId) ? handleBanUser : undefined}
-        onUnban={handleUnbanUser}
+        onBan={!assistant && canBanSender(message.userId) ? handleBanUser : undefined}
+        onUnban={assistant ? undefined : handleUnbanUser}
         onDelete={handleDeleteMessage}
         onEdit={handleEditMessage}
-        onReact={isAuthenticated ? addReaction : promptSignIn}
+        onReact={!saved ? undefined : isAuthenticated ? addReaction : promptSignIn}
         onRemoveReaction={removeReaction}
-        onReply={isAuthenticated ? handleReply : undefined}
-        onReplyPress={handleReplyPress}
+        onReply={isAuthenticated && saved ? handleReply : undefined}
+        onReplyPress={message.replyTo?.id ? handleReplyPress : undefined}
         onRetrySend={retrySend}
         onDiscardSend={discardSend}
-        onSeeMessages={handleSeeMessages}
+        onSeeMessages={saved ? handleSeeMessages : undefined}
         onCopyLink={canLinkMessage(message.id) ? handleCopyLink : undefined}
         onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
+        onSelect={isAuthenticated && canPickLine(message) ? startPick : undefined}
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
-        onMoveToDebate={isModerator && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
+        onMoveToDebate={isModerator && !assistant && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
         isPinned={pinnedMessage?.id === message.id}
-        onDownvote={selectedRoomId === 'global' && !staff.includes(message.userId.toLowerCase())
+        onDownvote={selectedRoomId === 'global' && !assistant && !staff.includes(message.userId.toLowerCase())
           ? (isAuthenticated ? toggleDownvote : promptSignIn)
+          : undefined}
+        lineActions
+        onSignIn={isAuthenticated ? undefined : promptSignIn}
+        onTip={selectedRoomId === 'global' && !assistant && /^[0-9a-f]{24}$/i.test(message.id)
+          ? (isAuthenticated ? handleTip : promptSignIn)
           : undefined}
       />
       )
@@ -950,10 +992,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {unreadAnchor?.id === message.id && readDecidedRoom.current === selectedRoomId && (
             <UnreadMarker count={unreadAnchor.count} />
           )}
-          {row}
+          <PublicPickRow message={message} picked={picked} onToggle={togglePick}>{row}</PublicPickRow>
         </Fragment>
       );
-    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote]);
+    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote, handleTip, picked, startPick, togglePick]);
 
   return (
     <div data-page-bento data-bento-flat data-whale-active={whalesOn ? '' : undefined} className="flex flex-col h-full overflow-hidden overflow-x-hidden">
@@ -969,7 +1011,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           onClose={closeSearch}
         />
       ) : (
-      <div data-chat-header className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
+      <div data-chat-header data-wide-tools={phoneB ? undefined : ''} className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {!embedded && (
           <Button
@@ -987,7 +1029,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <h2 className="font-bold text-white truncate">{roomName}</h2>
             {whalesOn ? (
               <p data-whale-chat-members className="text-xs text-zinc-400 tabular-nums truncate">
-                {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: whale.community?.member_count ?? 0, formattedCount: formatCount(whale.community?.member_count ?? 0) })}
+                {memberCountLabel(t, whale.community?.member_count)}
               </p>
             ) : phoneB ? (
               selectedRoomId ? (
@@ -1052,6 +1094,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
                 {isAllTranslated ? <RotateCcw /> : <Languages />}
                 {isAllTranslated ? _copy("copy.16194a69c43d", { defaultValue: "Show original" }) : _copy("copy.29a7e1c24c92", { defaultValue: "Translate all" })}
               </DropdownMenuItem>
+              <DropdownMenuItem className={PC_ROW} onSelect={() => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID)}>
+                <Palette />{t('chatBubble.publicTitle')}
+              </DropdownMenuItem>
               <DropdownMenuItem className={PC_ROW} onSelect={() => void copyChatEmbedCode(t)}>
                 <Code />{t('postOptions.copyEmbedCode')}
               </DropdownMenuItem>
@@ -1076,6 +1121,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {selectedRoomId && <LiveChatOnlineCount count={onlineCount} />}
           <WhaleChatButton whale={whale} />
           <ChatTextSizeButton />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:bg-transparent" data-chat-colours-open
+                aria-label={t('chatBubble.publicTitle')} onClick={() => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID)}>
+                <Palette className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t('chatBubble.publicTitle')}</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:bg-transparent"
@@ -1165,15 +1219,14 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onClick={() => { void jumpTo(pinnedMessage.id).then((found) => { if (found) focusRow(pinnedMessage.id); }); }}
             className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
           >
-            <span data-chat-pinned-accent className="h-8 w-[3px] shrink-0 rounded-full" />
+            <Pin className="h-4 w-4 shrink-0 opacity-60" />
             <span className="min-w-0 flex-1">
-              <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned Message' })}</span>
+              <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned message' })}</span>
               <span className="block truncate text-[13px] leading-snug opacity-80">
                 {pinnedMessage.userName ? <span className="font-semibold">{pinnedMessage.userName}: </span> : null}
-                {pinnedMessage.content || _copy('copy.2bc85f36b3e4', { defaultValue: '📎 Media' })}
+                {linkWords(pinnedMessage.content || '') || _copy('copy.2bc85f36b3e4', { defaultValue: 'Media' })}
               </span>
             </span>
-            <Pin className="h-4 w-4 shrink-0 opacity-60" />
           </button>
           {isModerator && (
             <button
@@ -1193,25 +1246,25 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       <div className="relative flex-1">
         <div
           ref={scrollContainerRef}
-          data-public-chat-ready={isAuthenticated || roomsError || (!roomsLoading && (!rooms.length || apiMessages.length > 0))
-            ? '' : undefined}
           onScroll={(event) => {
             const el = event.currentTarget;
             const fromEnd = el.scrollHeight - el.clientHeight - el.scrollTop;
             // In old history the end of the list is not the newest line yet.
-              followLatest.current = !hasNewer && fromEnd <= 4;
+            followLatest.current = !hasNewer && followsNewest(el, followLatest.current);
             scheduleScrollWork();
-            if (el.scrollTop < LOAD_OLDER_AT) requestOlder();
-            if (hasNewer && fromEnd < LOAD_OLDER_AT) void loadNewer();
+            older.onScroll();
+            if (hasNewer && fromEnd < LOAD_MORE_AT) void loadNewer();
           }}
             onPointerDown={dismissKeyboard}
             onTouchMove={() => {
               readDecidedRoom.current = selectedRoomId;
               readTrackingRef.current = true;
+              older.onReader();
             }}
             onWheel={() => {
               readDecidedRoom.current = selectedRoomId;
               readTrackingRef.current = true;
+              older.onReader();
             }}
           className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 ${showSearchList ? 'invisible' : ''}`}
         >
@@ -1219,7 +1272,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <AppState
               icon="messages"
               title={_copy("copy.a802859daeb1", { defaultValue: "Chat could not load" })}
-              description={roomsError}
               kind="error"
               size="section"
               className="h-full"
@@ -1228,17 +1280,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           ) : !roomsLoading && rooms.length === 0 ? (
             <AppState icon="messages" title={_copy("copy.979975195132", { defaultValue: "No chat rooms available" })} description={_copy("copy.4449e5c90870", { defaultValue: "Check back later or create a room." })} size="section" className="h-full" />
           ) : isLoading ? (
-            <>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex gap-3 py-2 px-4">
-                  <Skeleton className="w-8 h-8 rounded-avatar bg-zinc-800 flex-shrink-0" />
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <Skeleton className="h-3 w-24 bg-zinc-800" />
-                    <Skeleton className="h-4 w-48 bg-zinc-800" />
-                  </div>
-                </div>
-              ))}
-            </>
+            <ChatLinesLoading />
           ) : historyError && apiMessages.length === 0 ? (
             <AppState
               icon="messages"
@@ -1249,14 +1291,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => void refetch(), icon: <RefreshCw /> }}
             />
           ) : messages.length === 0 ? (
-            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.39e31bf6b245", { defaultValue: "Be the first to say something." })} size="section" className="h-full" />
+            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
           ) : (
             <>
+            {older.shift}
             {signInWall ? (
               <div data-chat-sign-in-wall className="mx-4 my-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
                 <p className="text-sm font-semibold text-white">{_copy("copy.27c26a5a38b3", { defaultValue: "Sign in to see older messages" })}</p>
                 <p className="mt-1 text-xs text-zinc-400">{_copy("copy.674e70bcd915", { defaultValue: "The full chat history is open to everyone with an account." })}</p>
-                <Button size="sm" className="mt-3 rounded-full px-5" onClick={promptSignIn}>
+                <Button size="sm" className="mt-3 rounded-lg px-5" onClick={promptSignIn}>
                   {_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}
                 </Button>
               </div>
@@ -1299,56 +1342,38 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onNewer={() => void openResult(activeHit - 1)}
           />
         )}
-        {!hasNewer && !showSearchList && !isSearchOpen && (() => {
+        {!showSearchList && !isSearchOpen && (() => {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, counting every line still below you.
-          const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const below = unreadBelow;
+          const up = !hasNewer && !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
+          // Resting on the newest line there is nothing below, so the same
+          // button points up at a line of yours with a new reaction. Each tap
+          // steps to the next one up; after the last it goes down again.
+          const toReaction = !up && (!awayFromNewest || reaction.running) && !!reaction.id;
           return (
             <UnreadJumpButton
-              show={up || scrolledUp || below > 0}
-              up={up}
-              count={below}
-              onClick={up ? jumpToUnreadMarker : jumpToNewest}
+              show={up || awayFromNewest || toReaction || reaction.running}
+              up={up || toReaction}
+              reaction={toReaction}
+              count={toReaction || hasNewer ? 0 : unreadBelow}
+              onClick={up ? jumpToUnreadMarker : toReaction ? jumpToReaction : hasNewer ? () => { reaction.cancel(); void goToLatest(); } : jumpToNewest}
               className="absolute bottom-3 right-3 z-10"
             />
           );
         })()}
-        {reaction.id && (
-          <div className="absolute bottom-3 left-3 z-10 flex overflow-hidden rounded-full bg-white text-xs font-semibold text-black shadow-lg">
-            <button type="button" className="min-h-11 px-3" onClick={() => void reaction.jump(
-              (id, accept) => jumpTo(id, undefined, row => {
-                if (row.room_id !== 'global' || row.isDeleted || !accept(row.sender_address, row.reactions)) return false;
-                followLatest.current = false;
-                return true;
-              }),
-              focusRow,
-              () => toast.error(_copy('chatSearch.gone', { defaultValue: 'That message is no longer here' })),
-            )}>
-              ↑ {_copy('liveRecap.reactions', { defaultValue: 'Reactions' })}
-            </button>
-            <button type="button" className="min-h-11 border-l border-black/20 px-3" onClick={() => {
-              reaction.latest();
-              if (hasNewer) void goToLatest();
-              else jumpToNewest();
-            }}>
-              {_copy('filters.latest', { defaultValue: 'Latest' })} ↓
-            </button>
-          </div>
-        )}
-        {hasNewer && !showSearchList && !reaction.id && (
+        {hasNewer && isSearchOpen && !showSearchList && (
           <button
             type="button"
             data-chat-latest
-            onClick={() => void goToLatest()}
-            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-            style={{ bottom: isSearchOpen ? '3.75rem' : '0.75rem' }}
+            onClick={() => { reaction.cancel(); void goToLatest(); }}
+            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-lg bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            style={{ bottom: '3.75rem' }}
           >
             {_copy('chatSearch.latest', { defaultValue: 'Latest' })}
             <ChevronsDown className="h-4 w-4" />
           </button>
         )}
-        {loadingOlder && !showSearchList && (
+        {older.waiting && !showSearchList && (
           <div data-chat-loading-older className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50 backdrop-blur">
               <Loader2 className="h-4 w-4 animate-spin text-white/80" />
@@ -1361,30 +1386,60 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       {/* Input Area */}
       <div className={isSearchOpen ? 'hidden' : 'relative'}>
         {pendingShareId && (!sharedLiveUrl || !selectedRoomId) && (
-          <p role="status" className="px-4 py-2 text-sm text-zinc-400">{t('common.loading')}</p>
+          <p role="status" className="sr-only">{t('common.loading')}</p>
         )}
         {selectedRoomId === 'global' && isCommunityMuted(communityMute) ? (
           <CommunityMuteNotice mute={communityMute} className="m-3" />
         ) : (
+        <>
+        {picking.bar}
+        <div className={picked ? 'hidden' : undefined}>
+        {typingText && (
+          <p role="status" aria-live="polite" data-public-typing className="truncate px-4 pb-1 text-xs text-zinc-400">
+            {typingText}
+          </p>
+        )}
         <ChatInput
         voiceMaxDuration={29}
+          onTypingActivity={onTypingActivity}
           onSendMessage={handleSendMessage}
           canSend={canSendPublic}
           quickPhotos
           allowTimer={false}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}
+          onGiftClick={giftsOn && selectedRoomId === 'global' ? () => { if (!isAuthenticated) { promptSignIn(); return; } setGiftOpen(true); } : undefined}
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}
+          sharedInKey={!embedded && isAuthenticated && selectedRoomId && selectedRoomId === rooms[0]?.id ? PUBLIC_SHARE_KEY : null}
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
           onIncomingLinkApplied={clearSharedLive}
           phoneB={phoneB}
         />
+        </div>
+        </>
         )}
       </div>
       </WhaleChatPanes>
 
       {/* Modals */}
       {deleteDialog}
+      {picking.dialogs}
+      <TipModalLazy
+        open={tipOpen}
+        onOpenChange={setTipOpen}
+        chatMessageId={tipLine?.id}
+        creatorAddress={tipLine?.userId}
+        creatorName={tipLine?.userName}
+      />
+      {giftOpen && walletAddress && (
+        <Suspense fallback={null}>
+          <GroupGiftSheet communityId="global" walletAddress={walletAddress} onClose={() => setGiftOpen(false)}
+            post={async (line) => {
+              if (hasNewer) await goToLatest();
+              await send(line, GROUP_GIFT_MESSAGE_TYPE);
+            }} />
+        </Suspense>
+      )}
       <ForwardMessageDialog
         open={!!forwardLine}
         onOpenChange={(open) => { if (!open) setForwardLine(null); }}

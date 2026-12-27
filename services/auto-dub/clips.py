@@ -32,6 +32,11 @@ import requests
 W, H = 1080, 1920
 FPS = 30
 END_CARD_S = 3.0
+# Shorts fill the screen, and phones are taller than 9:16: a 9:16 clip is zoomed
+# there until its sides are cut, which took the edges off a wide stream. On a
+# 9:20 canvas only the blur above and below is ever cut. 1920 is the tallest
+# file a post keeps without being shrunk.
+TALL_W, TALL_H = 864, 1920
 MAX_RECORDING_BYTES = 500 * 1024 * 1024
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_CLIPS = 3
@@ -64,19 +69,25 @@ def has_video(path: str) -> bool:
     return "video" in out
 
 
-def filter_graph(clip_s: float, video: bool, image: bool, audio: bool = True) -> str:
+def filter_graph(clip_s: float, video: bool, image: bool, audio: bool = True, tall: bool = False) -> str:
     """The filter_complex for one clip. Input 0 is the recording, already cut to
     the window; input 1 is the looped background image when `image`. Output pads
-    are [v] and [a]; the overlay is read from clip.ass in the working directory."""
+    are [v] and [a]; the overlay is read from clip.ass in the working directory.
+    `tall` draws the picture on the canvas of today's longest phones, see TALL_W."""
     total = clip_s + END_CARD_S
+    w, h = (TALL_W, TALL_H) if tall else (W, H)
     fade_at = max(0.0, clip_s - 0.8)
     parts: list[str] = []
     if video:
         parts += [
-            "[0:v]split=2[src_bg][src_fg]",
-            f"[src_bg]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=24:2,eq=brightness=-0.15[bg]",
-            f"[src_fg]scale={W}:{H}:force_original_aspect_ratio=decrease[fg]",
-            f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={FPS}[base]",
+            # Drop to the output rate before any scaling, and blur the backdrop
+            # at a quarter size: a 1080p60 stream otherwise spends minutes
+            # blurring frames that are thrown away.
+            f"[0:v]fps={FPS},split=2[src_bg][src_fg]",
+            f"[src_bg]scale={w // 4}:{h // 4}:force_original_aspect_ratio=increase,crop={w // 4}:{h // 4},"
+            f"boxblur=6:2,eq=brightness=-0.15,scale={w}:{h}[bg]",
+            f"[src_fg]scale={w}:{h}:force_original_aspect_ratio=decrease[fg]",
+            "[bg][fg]overlay=(W-w)/2:(H-h)/2[base]",
             "[0:a]anull[speech]" if audio else f"anullsrc=r=44100:cl=stereo:d={clip_s:.3f}[speech]",
         ]
     else:
@@ -94,22 +105,28 @@ def filter_graph(clip_s: float, video: bool, image: bool, audio: bool = True) ->
             f"[for_wave]showwaves=s={W}x260:mode=cline:rate={FPS}:colors={WAVE_COLOUR},format=rgba,colorkey=black:0.1:0.1[wave]",
             f"[still][wave]overlay=0:1040:shortest=1,fps={FPS}[base]",
         ]
+    overlay = "ass=clip.ass"
+    if tall:
+        # The words are laid out for 9:16: write them on that much of the middle.
+        mid = w * H // W
+        top = (h - mid) // 2
+        overlay = f"split=2[whole][mid];[mid]crop={w}:{mid}:0:{top},ass=clip.ass[words];[whole][words]overlay=0:{top}"
     parts += [
         f"[base]trim=duration={clip_s:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={END_CARD_S},"
-        f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.62:t=fill:enable='gte(t,{clip_s:.3f})',ass=clip.ass,format=yuv420p[v]",
+        f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.62:t=fill:enable='gte(t,{clip_s:.3f})',{overlay},format=yuv420p[v]",
         f"[speech]atrim=duration={clip_s:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.15,afade=t=out:st={fade_at:.3f}:d=0.8,"
         f"apad=whole_dur={total:.3f},aresample=44100[a]",
     ]
     return ";".join(parts)
 
 
-def render_cmd(recording: str, start: float, clip_s: float, video: bool, image: str | None, out: str, *, audio: bool = True) -> list[str]:
+def render_cmd(recording: str, start: float, clip_s: float, video: bool, image: str | None, out: str, *, audio: bool = True, tall: bool = False) -> list[str]:
     total = clip_s + END_CARD_S
     cmd = ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{clip_s:.3f}", "-i", recording]
     if image and not video:
         cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{clip_s:.3f}", "-i", image]
     cmd += [
-        "-filter_complex", filter_graph(clip_s, video, bool(image) and not video, audio),
+        "-filter_complex", filter_graph(clip_s, video, bool(image) and not video, audio, tall),
         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-profile:v", "high", "-r", str(FPS),
         "-c:a", "aac", "-b:a", "128k", "-ac", "2",

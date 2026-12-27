@@ -40,6 +40,8 @@ import { personName, personHandle } from '@/lib/person-name';
 export interface LiveNowItem {
   kind: 'stage' | 'stream';
   id: string;
+  /** The live's post number: its chat, hearts and tips all hang on this, not on `id`. */
+  tokenId?: number;
   title: string;
   wallet: string;
   username: string | null;
@@ -150,6 +152,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
         list.push({
           kind: 'stream',
           id,
+          tokenId: Number((raw as { tokenId?: unknown }).tokenId) || undefined,
           title: stream.title,
           at: raw.startedAt || raw.createdAt || null,
           wallet: String(stream.creatorId ?? ''),
@@ -382,7 +385,7 @@ export function LiveNowList({ items, onOpen }: { items: LiveNowItem[]; onOpen: (
 function NameWithBadge({ item, className }: { item: LiveNowItem; className?: string }) {
   return (
     <BadgedName
-      wrapperClassName={item.kind === 'stream' ? '[&>[data-badge-playing]]:-top-px' : undefined}
+      address={item.wallet}
       badgeBalance={item.badgeBalance ?? undefined}
       badgeLock={item.badgeLock ?? undefined}
       lookupId={item.badgeBalance == null ? item.username || item.wallet : undefined}
@@ -403,7 +406,7 @@ function LiveCount({ item }: { item: LiveNowItem }) {
   const { t } = useTranslation();
   return (
     <span className="flex items-center gap-1.5 shrink-0">
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-foreground">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground">
         <LiveDot />
         {t('stages.liveBadge', { defaultValue: 'LIVE' })}
       </span>

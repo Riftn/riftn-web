@@ -44,6 +44,7 @@ export interface LiveChatMessage {
     followers?: number;
     followings?: number;
     badgeBalance?: number;
+    chatColor?: string | null;
   };
   reactions?: Record<string, unknown>;
   isPinned?: boolean;

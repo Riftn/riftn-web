@@ -53,7 +53,7 @@ export function useProfileGridMove(address: string | undefined, onSaved?: () => 
       ]);
       toast.success(t('profile.arrange.saved', 'Your order is saved'));
     } catch {
-      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Please try again.'));
+      toast.error(t('profile.arrange.saveFailed', 'Could not save your order. Try again.'));
     }
   }, [address, onSaved, queryClient, t]);
   return address ? move : undefined;

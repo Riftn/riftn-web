@@ -9,6 +9,7 @@
 
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { grownPage } from '@/lib/grown-page';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { displayPostTitle } from '@/lib/post-caption';
 import {
@@ -32,7 +33,7 @@ import { BLOCKED_POST_IDS } from '@/constants/post.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { hlsUrlFor, liveProviderOf, liveThumbnailFor, noteLatencyMode } from '@/lib/live-ingest';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect, storedReplayAspect, storedVideoAspect } from '@/lib/video-aspect';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
@@ -148,7 +149,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     nft.mintername ||
     nft.creator?.display_name ||
     nft.creator?.username ||
-    _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" });
+    _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" });
 
   // Build canonical avatar URL using minter address
   const minterAddress = nft.minter || nft.creator?.id || '';
@@ -204,8 +205,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
-    storedAspect: storedVideoAspect(nft.videoInfo),
-    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
+    ...storedPostAspect(nft),
     audioUrl,
     audioDuration: isAudioPost ? (typeof duration === 'number' ? duration : 0) : undefined,
     isAudio: isAudioPost,
@@ -257,7 +257,8 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     // a poster until somebody clicks through.
     isLivePost,
     liveStatus: (nft as any).stream?.status,
-    liveIsActive: (nft as any).stream?.isActive,
+    // The server can leave this flag on after a live has ended.
+    liveIsActive: (nft as any).stream?.isActive && isStreamLive((nft as any).stream),
     livePlaybackId: (nft as any).stream?.playbackId,
     livePlaybackUrl: (nft as any).stream?.playbackUrl,
     livePlaybackUrls: (() => {
@@ -272,6 +273,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
       && (nft as any).stream?.isActive !== false
       && ['live', 'active'].includes(String((nft as any).stream?.status || '').toLowerCase()),
     liveStreamId: (nft as any).stream?._id || (nft as any).stream?.streamId,
+    privateLive: nft.stream?.privateLive,
     soundtrackUrl,
     soundtrackTitle,
     soundtrackCreator,
@@ -403,7 +405,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     nft.mintername ||
     nft.creator?.display_name ||
     nft.creator?.username ||
-    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown Streamer" });
+    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown streamer" });
 
   // Build canonical avatar URL using minter address
   const minterAddress = nft.minter || nft.creator?.id || '';
@@ -427,18 +429,22 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     type: 'live',
     streamer,
     avatar,
-    title: nft.name || nft.title || _translateCopy("copy.7975f2a611d0", { defaultValue: "Live Stream" }),
+    title: nft.name || nft.title || _translateCopy("copy.7975f2a611d0", { defaultValue: "Live stream" }),
     game: category || 'Just Chatting',
     viewers: formatViews(viewCount).replace(' views', ''),
     thumbnail,
     tags: nft.tags || [],
     isLive: isStreamLive(nft.stream, nft.is_live ?? false),
+    frameAspect: storedVideoAspect(nft.stream?.frameSize),
+    replayAspect: storedReplayAspect(nft.stream),
+    capture: getMediaUrl(nft.stream?.thumbnail),
     creatorId,
     creatorUsername,
     creatorBadgeBalance: nft.minterUser?.hideBadgeAndBalance ? 0 : nft.minterUser?.badgeBalance,
     creatorPaymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
     replayUrl: extractReplayUrl(nft.stream),
     replayRecord: replayRecordOf(nft.stream),
+    privateLive: nft.stream?.privateLive,
     replayTruncated: isReplayTruncated(nft.stream),
     // Access, read from the same streamInfo a video post carries. Go Live
     // writes it through the same composer switches, so a stream can be sold or
@@ -462,6 +468,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
+    postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     license: nft.license,
@@ -519,11 +526,12 @@ export function useDeHubFeed(options: UseDeHubFeedOptions = {}) {
     // previous account) is served to the next signer-in for up to gcTime.
     queryKey: ['dehub-feed', { ...searchParams, status }, getFeedViewer()],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, searchParams.unit || 15);
       const response = await searchNFTs({
         ...searchParams,
         status,
-        page: pageParam,
-        unit: searchParams.unit || 15,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
 
       // Handle both response formats: { result: [...] } or { data: [...] }
@@ -533,14 +541,12 @@ export function useDeHubFeed(options: UseDeHubFeedOptions = {}) {
       // Filter out blocked creators and blocked posts
       const data = rawData.filter((nft: DeHubNFT) => !isBlockedCreator(nft, blockedAddresses) && !isBlockedPost(nft));
 
-      const unit = searchParams.unit || 15;
-
       return {
         data,
         page: pageParam,
-        has_more: rawData.length >= unit, // Use raw length to determine pagination
+        has_more: rawData.length >= asked.limit, // Use raw length to determine pagination
         total: response.total || data.length,
-        unit,
+        unit: asked.limit,
       };
     },
     getNextPageParam: (lastPage) => {
@@ -686,7 +692,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
 
   const streamerName = rawAccount?.displayName ||
     rawAccount?.username ||
-    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown Streamer" });
+    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown streamer" });
 
   const avatar = rawAccount
     ? buildAvatarUrl(rawAccount.address, rawAccount.avatarImageUrl || rawAccount.avatarUrl)
@@ -717,6 +723,9 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     thumbnail,
     tags: [],
     isLive: isStreamLive(stream),
+    frameAspect: storedVideoAspect((stream as any).frameSize),
+    replayAspect: storedReplayAspect(stream),
+    capture: rawThumbnail ? thumbnail : undefined,
     liveStatus: stream.status,
     streamId: id,
     externalHls: (stream as any).provider === 'external' ? (stream as any).streamUrl : undefined,
@@ -736,6 +745,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     likeCount,
     replayUrl: extractReplayUrl(stream),
     replayRecord: replayRecordOf(stream),
+    privateLive: (stream as any).privateLive,
     replayTruncated: isReplayTruncated(stream),
     // `id` above is the stream's ObjectId, which every /api/live route wants.
     // A PPV payment is recorded against the POST, so the tokenId is carried

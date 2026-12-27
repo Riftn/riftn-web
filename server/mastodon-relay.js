@@ -78,5 +78,6 @@ export async function handleMastodonRelay(request, target, apiOrigin) {
     if (value) headers.set(name, value);
   }
   if (!headers.has('cache-control')) headers.set('cache-control', 'no-store');
+  headers.set('x-content-type-options', 'nosniff');
   return new Response(upstream.body, { status: upstream.status, headers });
 }

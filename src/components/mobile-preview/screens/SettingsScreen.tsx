@@ -18,7 +18,7 @@ const SETTINGS_SECTIONS = [
   {
     get title() { return _translateCopy("copy.7e1b0d5641f2", { defaultValue: "Account" }); },
     items: [
-      { icon: User, get label() { return _translateCopy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" }); }, get desc() { return _translateCopy("copy.ceaf691ad344", { defaultValue: "Name, bio, avatar" }); } },
+      { icon: User, get label() { return _translateCopy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" }); }, get desc() { return _translateCopy("copy.ceaf691ad344", { defaultValue: "Name, bio, avatar" }); } },
       { icon: Bell, get label() { return _translateCopy("copy.788011833a5a", { defaultValue: "Notifications" }); }, get desc() { return _translateCopy("copy.1194ca96f308", { defaultValue: "Push & email preferences" }); } },
       { icon: Shield, get label() { return _translateCopy("copy.54a57c3147c4", { defaultValue: "Privacy" }); }, get desc() { return _translateCopy("copy.44979ef7a31c", { defaultValue: "Post visibility, followers" }); } },
     ],
@@ -35,7 +35,7 @@ const SETTINGS_SECTIONS = [
   {
     get title() { return _translateCopy("copy.be91940b79f4", { defaultValue: "Support" }); },
     items: [
-      { icon: HelpCircle, get label() { return _translateCopy("copy.a78cebc44214", { defaultValue: "Help Center" }); }, get desc() { return _translateCopy("copy.4c10afc9077a", { defaultValue: "FAQs & guides" }); } },
+      { icon: HelpCircle, get label() { return _translateCopy("copy.a78cebc44214", { defaultValue: "Help center" }); }, get desc() { return _translateCopy("copy.4c10afc9077a", { defaultValue: "FAQs & guides" }); } },
     ],
   },
 ];
@@ -89,7 +89,7 @@ export function SettingsScreen() {
 
         {/* Logout */}
         <button className="w-full flex items-center justify-center gap-2 h-11 rounded-xl border border-white/10 text-zinc-400 text-sm mb-4">
-          <LogOut className="w-4 h-4" />{_copy("copy.0b184bc5d534", { defaultValue: "Sign Out" })}</button>
+          <LogOut className="w-4 h-4" />{_copy("copy.0b184bc5d534", { defaultValue: "Sign out" })}</button>
       </div>
 
       <MobileBottomBar />

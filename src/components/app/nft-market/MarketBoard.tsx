@@ -1,15 +1,19 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { useTranslation } from 'react-i18next';
 import { Check, Heart, Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { formatUnits } from 'ethers';
-import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from '@/lib/market/market';
+import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from '@/lib/market/market-data';
 import { assetKey, quote, type MarketBook } from '@/lib/market/useMarketBook';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { NftArt, formatPrice } from './NftCard';
 import { OrderSeller } from './OrderSeller';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { deviceWidth, isMdUp } from '@/lib/media-url';
 
 const nameOf = (o: MarketOrder) => o.nftName || (o.isCollection ? o.collectionName : null) || '#' + o.tokenId;
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + ' ' + ppvTokenLabel(o.currencySymbol) : '—';
@@ -52,7 +56,7 @@ function Analytics({ book }: { book: MarketBook }) {
             {[6, 41, 76].map(y => <path key={y} d={'M0 ' + y + 'h300'} stroke="currentColor" opacity=".12" />)}
             <polyline points={points} stroke="#438aff" strokeWidth="2" strokeLinejoin="round" fill="none" />
           </svg>
-        ) : <p className="pt-2 text-xs text-zinc-400">{book.sales.isLoading ? '…' : book.sales.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noHistory', { defaultValue: 'Waiting for more sales' })}</p>}
+        ) : <p className="pt-2 text-xs text-zinc-400">{book.sales.isLoading ? <span aria-hidden="true" className="theme-skeleton mt-1 block h-3 w-32 rounded" /> : book.sales.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noHistory', { defaultValue: 'Waiting for more sales' })}</p>}
       </section>
       <section data-page-bento className="rounded-2xl bg-zinc-900 p-4">
         <h3 className="mb-2 text-sm font-semibold">{t('market.depth', { defaultValue: 'Bid depth' })}</h3>
@@ -62,7 +66,7 @@ function Analytics({ book }: { book: MarketBook }) {
             <span className="relative pl-1"><TokenAmount amount={formatPrice(amount, top.currencyDecimals)} currency={top.currencySymbol} /></span>
             <span>{t('market.bidCount', { defaultValue: '{{n}} bids', n: count })}</span>
           </div>
-        )) : <p className="text-xs text-zinc-400">{book.bids.isLoading ? '…' : book.bids.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noBids', { defaultValue: 'No open bids' })}</p>}
+        )) : <p className="text-xs text-zinc-400">{book.bids.isLoading ? <span aria-hidden="true" className="theme-skeleton block h-3 w-28 rounded" /> : book.bids.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noBids', { defaultValue: 'No open bids' })}</p>}
       </section>
     </aside>
   );
@@ -99,7 +103,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
   return (
     <div className="flex min-w-0 flex-col gap-3 text-white">
       <div className={'relative isolate overflow-hidden rounded-2xl bg-zinc-900 ' + (pro ? 'min-h-24' : 'min-h-40 sm:min-h-52')}>
-        {cover && <NftArt src={cover} postTokenId={coverPost} fallback={image} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
+        {cover && <NftArt width={deviceWidth(isMdUp() ? 900 : 390)} src={cover} postTokenId={coverPost} fallback={image} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/95 via-black/50 to-black/5" />
         <div className="flex min-h-[inherit] flex-col items-start justify-center gap-2 p-4 sm:p-6" style={{ color: '#fff' }}>
           <h2 className="line-clamp-2 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
@@ -122,7 +126,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
         onChange={id => onCollection(id === 'all' ? null : collections.find(c => c.chainId + ':' + c.contract === id) ?? null)}
         tabs={[{ id: 'all', label: t('nftMarket.showAll', { defaultValue: 'Show all' }) }, ...collections.map(c => ({
           id: c.chainId + ':' + c.contract,
-          label: <><NftArt src={c.image} alt="" className="h-5 w-5 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span></>,
+          label: <><NftArt width={deviceWidth(20)} src={c.image} alt="" className="h-5 w-5 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span></>,
         }))]} />
       <div className="flex flex-wrap items-center gap-2">
         <label data-search-surface className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2">
@@ -141,7 +145,9 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
       <div className={pro ? 'flex min-w-0 flex-wrap items-start gap-3' : ''}>
         {pro && <div className="min-w-0 flex-[1_1_220px] sm:order-2"><Analytics book={book} /></div>}
         <div data-page-bento={table ? '' : undefined} className={(pro ? 'min-w-0 flex-[3_1_520px]' : 'min-w-0') + (table ? ' rounded-2xl px-3 py-1' : '')}>
-          {loading ? <p className="py-4 text-center">…</p> : book.query?.isError ? <button type="button" onClick={() => book.query?.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button> : null}
+          {loading ? (
+            table ? <PageRowsLoading rows={5} picture="h-9 w-9" className="py-3" /> : <PageTilesLoading tile="aspect-[4/5] rounded-2xl" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4" />
+          ) : book.query?.isError && !visible.length ? <LoadFailed onRetry={book.query.refetch} /> : null}
           {!visible.length && (savedOnly || section !== 'items' || !!book.search || pro) && !loading && !book.query?.isError && <p className="py-4 text-center text-sm text-zinc-400">{t('market.noMatches', { defaultValue: 'No matching orders' })}</p>}
           {table && visible.length > 0 && <div className="flex gap-2 px-1 py-2 text-xs text-zinc-400">
             <span className="flex-1">{t('market.item', { defaultValue: 'Item' })}</span>
@@ -161,7 +167,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                 <div key={o.orderHash} className={'flex items-center gap-2 px-1 py-3 ' + (selected ? 'bg-white/[0.06]' : '')}>
                   {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
-                    <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
+                    <NftArt width={deviceWidth(36)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
                     <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span>{section === 'sales' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : <span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span>}</span>
                   </button>
                   <span className="w-[22%] text-right text-xs font-semibold tabular-nums">{section === 'sales' && o.endPrice && o.endPrice !== o.price ? '—' : price(o)}</span>
@@ -174,10 +180,11 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                   <button type="button" aria-pressed={pick ? selected : undefined} onClick={() => pick ? toggle(o) : onOpen(o)} className="block w-full text-left">
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="aspect-square w-full" />
                     <span className="block truncate px-2.5 pt-2 text-sm font-semibold">{nameOf(o)}</span>
+                    <span className="block truncate px-2.5 text-xs text-zinc-400">{CHAIN_LABEL[o.chainId]}</span>
                     <span className="flex flex-wrap items-center justify-between gap-1 p-2.5 pt-1 text-sm font-bold tabular-nums">{price(o)}
                       {!cartMode && !own && <span data-kit-chip data-size="sm" data-static>{t('nftMarket.buy', { defaultValue: 'Buy' })}</span>}
                     </span>
-                    <span data-on-media data-keep-dark className="absolute left-2 top-2 rounded-md px-1.5 py-1 text-[10px] font-semibold" style={{ color: '#fff', background: 'rgba(0,0,0,0.62)' }}>{CHAIN_LABEL[o.chainId]} {badge}</span>
+                    {badge ? <span data-on-media data-keep-dark className="absolute left-2 top-2 rounded-md px-1.5 py-1 text-[10px] font-semibold" style={{ color: '#fff', background: 'rgba(0,0,0,0.62)' }}>{badge}</span> : null}
                   </button>
                   {cartMode ? selected && <Check className="absolute right-2 top-2 rounded-md bg-white p-0.5 text-black" data-keep-white /> :
                     <button type="button" onClick={() => save(id)} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} aria-pressed={saved.includes(id)} className="absolute right-1 top-1 p-2" style={{ color: '#fff', filter: 'drop-shadow(0 1px 2px #111)' }}><Heart size={19} fill={saved.includes(id) ? 'currentColor' : 'none'} /></button>}
@@ -193,25 +200,18 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
 
 export function SweepReview({ cart, busy, close, buy }: { cart: MarketOrder[]; busy: boolean; close: () => void; buy: () => void }) {
   const { t } = useTranslation();
-  const modal = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = modal.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
   const first = cart[0];
   const amount = (n: bigint) => formatUnits(n, first.currencyDecimals) + ' ' + ppvTokenLabel(first.currencySymbol);
   return (
-    <dialog ref={modal} onCancel={e => { e.preventDefault(); if (!busy) close(); }}
-      className="fixed inset-0 z-[90] m-auto w-[94vw] max-w-md rounded-2xl bg-zinc-950 p-5 text-white backdrop:bg-black/70">
-      <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{t('market.review', { defaultValue: 'Review sweep' })}</h2>
-        <button type="button" aria-label={t('nftMarket.cancel', { defaultValue: 'Cancel' })} disabled={busy} onClick={close}><X size={20} /></button>
-      </div>
+    <Dialog open onOpenChange={(open) => { if (!open && !busy) close(); }}>
+      <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+      <DialogTitle className="mt-4 pr-8 text-lg font-semibold text-white sm:mt-0">{t('market.review', { defaultValue: 'Review sweep' })}</DialogTitle>
       <div className="my-4 max-h-[45vh] overflow-auto">
         {cart.map(o => <div className="flex justify-between gap-2 py-2 text-sm" key={o.orderHash}><span className="min-w-0 break-words">{nameOf(o)} ×{o.amount}{o.items && o.items.length > 1 && <small className="block">{o.items.map(i => '#' + i.tokenId + ' ×' + i.amount).join(', ')}</small>}</span><span>{amount(BigInt(o.price))}</span></div>)}
       </div>
       <p className="mb-4 text-sm">{CHAIN_LABEL[first.chainId]} · {t('market.max', { defaultValue: 'Maximum before gas' })} {amount(cart.reduce((a, o) => a + BigInt(o.price), 0n))}</p>
-      <KitButton disabled={busy} onClick={buy} className="w-full">{busy ? '…' : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
-    </dialog>
+      <KitButton disabled={busy} onClick={buy} className="w-full">{t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
+      </DialogContent>
+    </Dialog>
   );
 }

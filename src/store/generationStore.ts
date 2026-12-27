@@ -12,6 +12,8 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 import { create } from 'zustand';
 import { cacheGeneration, loadCachedGenerations, saveCloudGeneration, loadCloudGenerations, removeCloudGeneration, removeCachedGeneration } from '@/lib/creator/cloudLibrary';
+import { mergeLibrary } from '@/lib/creator/libraryMerge';
+import { RenderRefused } from '@/lib/creator/refusal';
 import { nanoid } from 'nanoid';
 import {
   audioTaskOf,
@@ -66,6 +68,8 @@ export interface GenerationJob {
   hidden?: boolean;
   saveError?: string;
   error?: string;
+  /** The model turned it down for good: asking again gets the same answer. */
+  final?: boolean;
   createdAt: number;
   finishedAt?: number;
   /** Source image for edits and image-to-video, kept so the job can be re-run. */
@@ -119,6 +123,8 @@ type PersistedJob = Pick<
   | 'segments'
   | 'favorite'
   | 'hidden'
+  | 'error'
+  | 'final'
 >;
 
 /**
@@ -203,6 +209,10 @@ const controllers = new Map<string, AbortController>();
  */
 const CLAIM_PREFIX = 'dehub-render-claim:';
 const CLAIM_STALE_MS = 45_000;
+/** How soon a render held by another tab is looked at again. */
+const CLAIM_RECHECK_MS = 10_000;
+/** After this long a render that failed is left alone until its owner asks: its price went back hours ago. */
+const REJOIN_WITHIN_MS = 24 * 60 * 60_000;
 const tabId = nanoid(8);
 
 function claimRender(predictionId: string): boolean {
@@ -249,6 +259,14 @@ function releaseClaim(predictionId: string | undefined) {
   }
 }
 
+// A refresh is a new tab as far as claims go: let go of this one's on the way
+// out, or the page that opens next waits for a tab that is no longer there.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    for (const job of useGenerationStore.getState().jobs) if (controllers.has(job.id)) releaseClaim(job.ticket?.predictionId);
+  });
+}
+
 function loadPersisted(): GenerationJob[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -256,7 +274,9 @@ function loadPersisted(): GenerationJob[] {
     if (!raw) return [];
     const rows = JSON.parse(raw) as PersistedJob[];
     if (!Array.isArray(rows)) return [];
+    // Renders are written first, so the saved order is not the order on screen.
     return rows
+      .sort((a, b) => b.createdAt - a.createdAt)
       .filter(
         (r) => r && (isPersistableUrl(r.url) || !!r.transcript || (r.ticket && r.status !== 'done')),
       )
@@ -266,6 +286,7 @@ function loadPersisted(): GenerationJob[] {
         // render comes back cancelled — with its ticket, so the viewer offers
         // Reconnect — rather than quietly resuming against their decision.
         if (r.status === 'cancelled') return { ...r, status: 'cancelled' as const, stage: '' };
+        if (r.status === 'failed' && (r.final || Date.now() - r.createdAt > REJOIN_WITHIN_MS)) return { ...r, status: 'failed' as const, stage: '' };
         // Anything else with a live ticket comes back as running so it gets
         // rejoined rather than presented as a dead failure.
         return { ...r, status: 'running' as const, stage: _translateCopy("copy.afb118fcb16c", { defaultValue: "Reconnecting" }) };
@@ -276,12 +297,12 @@ function loadPersisted(): GenerationJob[] {
 }
 
 function toPersisted(j: GenerationJob): PersistedJob {
-  const { id, kind, prompt, resolvedPrompt, model, modelName, presetId, aspect, url, posterUrl, exportFormat, createdAt, finishedAt, status, ticket, transcript, segments, favorite, hidden } = j;
+  const { id, kind, prompt, resolvedPrompt, model, modelName, presetId, aspect, url, posterUrl, exportFormat, createdAt, finishedAt, status, ticket, transcript, segments, favorite, hidden, error, final } = j;
   // A blob: URL is dead the moment the tab reloads, and writing one back means
   // a card that renders a player pointed at nothing. Transcripts have no such
   // problem, which is why the row is kept and only the URL is dropped.
   const durableUrl = url?.startsWith('blob:') ? undefined : url;
-  return { id, kind, prompt, resolvedPrompt, model, modelName, presetId, aspect, url: durableUrl, posterUrl, exportFormat, createdAt, finishedAt, status, ticket, transcript, segments, favorite, hidden };
+  return { id, kind, prompt, resolvedPrompt, model, modelName, presetId, aspect, url: durableUrl, posterUrl, exportFormat, createdAt, finishedAt, status, ticket, transcript, segments, favorite, hidden, error, final };
 }
 
 /**
@@ -312,9 +333,9 @@ function pollerFor(kind: JobKind) {
 
 function isStorableResult(j: GenerationJob): boolean {
   if (j.status !== 'done') return false;
-  // Audio results are object URLs that die with the tab, so only a transcript
-  // is worth keeping from an audio job.
-  if (j.kind === 'audio') return !!j.transcript;
+  // A new audio result is an object URL that dies with the tab. Its words, or
+  // its file once the account has it, are worth keeping.
+  if (j.kind === 'audio') return !!j.transcript || !!j.url?.startsWith('http');
   return isPersistableUrl(j.url);
 }
 
@@ -393,6 +414,10 @@ interface GenerationState {
 }
 
 export const useGenerationStore = create<GenerationState>((set, get) => {
+  /** The library read under way, so the page opening twice reads it once. */
+  let syncing: { scope: string; done: Promise<void> } | null = null;
+  let recheck = 0;
+
   /** Insert a running job and return its id. */
   function open(kind: JobKind, model: string, meta: JobMeta, sourceImage?: string, reservedId?: string): string {
     const id = reservedId || crypto.randomUUID();
@@ -449,7 +474,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
         }
         const message = e instanceof Error ? e.message : _translateCopy("copy.78257562583c", { defaultValue: "Generation failed" });
         console.error('[creator] generation failed', e);
-        settle(id, { status: 'failed', error: message });
+        settle(id, { status: 'failed', error: message, final: e instanceof RenderRefused || undefined });
       });
   }
 
@@ -477,20 +502,24 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
       }
     },
 
-    syncLibrary: async () => {
+    syncLibrary: () => {
       const scope = storageKey;
-      const wallet = scope.slice(STORAGE_PREFIX.length + 1);
-      const cached = await loadCachedGenerations(scope).catch(() => []);
-      if (scope !== storageKey) return;
-      const cloud = wallet === 'anon' ? [] : await loadCloudGenerations(wallet).catch(() => []);
-      if (scope !== storageKey) return;
-      const merged = new Map<string, GenerationJob>();
-      for (const job of [...cached, ...cloud, ...get().jobs]) {
-        const previous = merged.get(job.id);
-        merged.set(job.id, previous?.cloudSaved && job.status === 'done' ? previous : job);
-      }
-      set({ jobs: trimJobs([...merged.values()].sort((a,b) => b.createdAt - a.createdAt)) });
-      for (const job of get().jobs) if (job.status === 'done' && !job.cloudSaved) void get().save(job.id);
+      if (syncing?.scope === scope) return syncing.done;
+      const read = async () => {
+        const wallet = scope.slice(STORAGE_PREFIX.length + 1);
+        const [cached, cloud] = await Promise.all([
+          loadCachedGenerations(scope).catch(() => []),
+          wallet === 'anon' ? [] : loadCloudGenerations(wallet).catch(() => []),
+        ]);
+        if (scope !== storageKey) return;
+        set({ jobs: trimJobs(mergeLibrary(cached, cloud, get().jobs), get().focusedId) });
+        // The next visit opens on this very row, not on what this device made.
+        persist(get().jobs);
+        for (const job of get().jobs) if (job.status === 'done' && !job.cloudSaved) void get().save(job.id);
+      };
+      const run = { scope, done: read().finally(() => { if (syncing === run) syncing = null; }) };
+      syncing = run;
+      return run.done;
     },
 
     startImage: (req, meta) => {
@@ -582,11 +611,15 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
     },
 
     resumeInterrupted: () => {
+      window.clearTimeout(recheck);
+      const elsewhere = _translateCopy("copy.ac37261c8711", { defaultValue: "Rendering in another tab" });
       for (const job of get().jobs) {
         if (job.status !== 'running' || !job.ticket || controllers.has(job.id)) continue;
-        // Another tab is already waiting on this render.
+        // Another tab is already waiting on this render. Once that one has its
+        // answer, or is closed, this one asks for itself.
         if (!claimRender(job.ticket.predictionId)) {
-          patch(job.id, { stage: _translateCopy("copy.ac37261c8711", { defaultValue: "Rendering in another tab" }) });
+          if (job.stage !== elsewhere) patch(job.id, { stage: elsewhere });
+          recheck = window.setTimeout(() => get().resumeInterrupted(), CLAIM_RECHECK_MS);
           continue;
         }
         const ctrl = new AbortController();
@@ -660,8 +693,13 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
     },
 
     cancel: (id) => {
-      controllers.get(id)?.abort();
+      const mine = controllers.get(id);
+      mine?.abort();
       controllers.delete(id);
+      // Watched by another tab: nothing here to abort, but it can leave this page.
+      if (!mine && get().jobs.some((j) => j.id === id && j.status === 'running')) {
+        settle(id, { status: 'cancelled', error: _translateCopy("copy.d353a99eb455", { defaultValue: "Cancelled" }) });
+      }
     },
 
     remove: (id) => {

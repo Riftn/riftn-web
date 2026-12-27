@@ -102,3 +102,37 @@ export async function sendERC20Token(
     { context: 'token transfer', chainId }
   );
 }
+
+/**
+ * Send SOL or any SPL coin from the Solana wallet that holds it: Riftn's own
+ * derived one, or the linked Phantom. `from` is the address the balance was
+ * read at, so a different connected wallet is refused instead of spent from.
+ */
+export async function sendSolanaCoin(input: {
+  from: string; to: string; mint: string | null; units: bigint; decimals: number;
+}): Promise<{ hash: string; landed: Promise<boolean | null> }> {
+  const [{ Connection, SendTransactionError }, { solanaRpcUrl }, { buildSolanaSend, solanaSendLanded }, { isSmartWalletSession }, { base58Encode }] = await Promise.all([
+    import('@solana/web3.js'), import('@/lib/chains/solana'), import('@/lib/solana/send'), import('@/lib/connection-source'), import('@/lib/solana/base58'),
+  ]);
+  const embedded = isSmartWalletSession();
+  const wallet = embedded ? await import('@/lib/smart-wallet') : null;
+  const phantom = embedded ? null : await import('@/lib/solana/wallet');
+  const signer = wallet ? await wallet.getDerivedSolanaAddress() : await phantom!.connectSolanaWallet();
+  if (signer !== input.from) {
+    throw new Error(_translateCopy('wallet.solanaOtherWallet', { defaultValue: 'This balance is in a different Solana wallet. Connect that wallet to send it.' }));
+  }
+  const connection = new Connection(solanaRpcUrl(), 'confirmed');
+  const { transaction } = await buildSolanaSend(connection, input);
+  const signed = wallet
+    ? await wallet.signDerivedSolanaTransaction(transaction)
+    : await phantom!.getSolanaProvider()!.signTransaction(transaction);
+  const hash = base58Encode(signed.signature!);
+  try {
+    await connection.sendRawTransaction(signed.serialize(), { preflightCommitment: 'confirmed' });
+  } catch (error) {
+    // Refused by the network: nothing moved. A dropped connection says nothing
+    // either way, so that one is looked up instead of offered as a retry.
+    if (error instanceof SendTransactionError) throw error;
+  }
+  return { hash, landed: solanaSendLanded(connection, hash) };
+}

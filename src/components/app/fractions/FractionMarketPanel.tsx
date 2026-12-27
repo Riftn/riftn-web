@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -46,6 +47,9 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
 import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/fraction-offer-status';
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
+import { PageSection } from '@/components/app/page-kit/PageKit';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -72,7 +76,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
   const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
   const verified = verifiedRows(bids);
   const offers = (fromOffer ? verified : bids.data) ?? [];
-  const { data: trades = [], isLoading: loadingTrades } = useFractionTrades(tokenId);
+  const { data: trades = [], isLoading: loadingTrades, isError: tradesFailed, refetch: refetchTrades } = useFractionTrades(tokenId);
   // Who bought into this post: every paid or settled trade, newest first.
   const buys = trades;
   const { data: balance } = useFractionBalance(tokenId, chainId);
@@ -136,7 +140,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
       <SettlementRail tokenId={tokenId} />
       <WholeSaleBanner tokenId={tokenId} />
 
-      <section className="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
+      <PageSection flush className="overflow-hidden">
         <SellFractionsDrawer
           tokenId={tokenId}
           chainId={chainId}
@@ -191,18 +195,16 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           {/* Asks */}
           <TabsContent value="listings" className="p-4 mt-0">
             {loadingListings ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare className="pb-4" />
             ) : fromOffer && asks.isError ? (
               <p className="text-sm text-white/60">{t('postInfo.unavailable')}</p>
             ) : listings.length === 0 ? (
               <div className="text-center py-8">
-                <Tag className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="fractions" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.nothingForSaleYet')}</p>
               </div>
             ) : (
-              <div className="space-y-3 mb-4">
+              <div className="mb-4 divide-y divide-white/10">
                 {listings.map((listing) => {
                   const isMine =
                     walletAddress?.toLowerCase() === listing.seller_address.toLowerCase();
@@ -211,7 +213,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                   return (
                     <div
                       key={listing.id}
-                      className="bg-white/5 rounded-xl p-3 border border-white/10"
+                      className="py-3 first:pt-0"
                     >
                       <div className="flex items-center justify-between mb-2 gap-2">
                         <span className="text-xs font-mono text-white/60 flex items-center gap-2 min-w-0">
@@ -307,16 +309,14 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           <TabsContent value="offers" className="p-4 mt-0">
             {notice && <p role="status" className="mb-3 text-sm text-white/70">{notice}</p>}
             {loadingOffers ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare className="pb-4" />
             ) : notice && shownOffers.length === 0 ? null : shownOffers.length === 0 ? (
               <div className="text-center py-8">
-                <HandCoins className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="fractions" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noOffersYet')}</p>
               </div>
             ) : (
-              <div className="space-y-3 mb-4">
+              <div className="mb-4 divide-y divide-white/10">
                 {shownOffers.map((offer) => {
                   const isBuyer =
                     walletAddress?.toLowerCase() === offer.buyer_address.toLowerCase();
@@ -331,7 +331,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                   const canFill = holdsFractions && !isBuyer && held >= offer.quantity;
                   const isAccepting = accept.isPending && accept.variables?.id === offer.id;
                   return (
-                    <div key={offer.id} className="bg-white/5 rounded-xl p-3 border border-white/10">
+                    <div key={offer.id} className="py-3 first:pt-0">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-white/60">
                           <PersonName address={offer.buyer_address} />
@@ -341,7 +341,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isBuyer && <span className="text-primary ml-1">{t('fractions.you')}</span>}
                         </span>
                         {offer.target_seller && (
-                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-white/10 text-white/50">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
+                          <span className="px-2 py-0.5 text-[11px] rounded-lg bg-white/10 text-white/70">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-3">
@@ -397,7 +397,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           ) : canDecline ? (
                             <div className="flex items-center gap-2 mt-1 justify-end">
                               {holdsFractions ? (
-                                <span className="text-[10px] text-white/30">
+                                <span className="text-[11px] text-white/55">
                                   {t('fractions.needsYouHold', { needed: offer.quantity, held })}
                                 </span>
                               ) : null}
@@ -416,7 +416,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                             // Holding none of this post: an open offer is for
                             // the people who do. Say so, and let you hide it.
                             <div className="flex items-center gap-2 mt-1 justify-end">
-                              <span className="text-[10px] text-white/30 max-w-[11rem] text-right">
+                              <span className="text-[11px] text-white/55 max-w-[11rem] text-right">
                                 {t('fractions.openToHolders', { defaultValue: 'Open to anyone who holds fractions of this post' })}
                               </span>
                               <Button
@@ -464,16 +464,16 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           {/* Who bought: one row per trade on this post */}
           <TabsContent value="buyers" className="p-4 mt-0">
             {loadingTrades ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare />
+            ) : tradesFailed && !buys.length ? (
+              <LoadFailed onRetry={refetchTrades} />
             ) : buys.length === 0 ? (
               <div className="text-center py-8">
-                <Users className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="accounts" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noBuyersYet', 'No one has bought fractions of this post yet')}</p>
               </div>
             ) : (
-              <div className="space-y-2" data-fraction-buyers>
+              <div className="divide-y divide-white/10" data-fraction-buyers>
                 {buys.map(trade => (
                   <BuyerRow key={trade.id} trade={trade} me={walletAddress} />
                 ))}
@@ -481,7 +481,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
             )}
           </TabsContent>
         </Tabs>
-      </section>
+      </PageSection>
     </div>
   );
 }
@@ -494,7 +494,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
   const settled = trade.status === 'settled';
   const when = new Date(trade.settled_at || trade.created_at);
   return (
-    <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 py-3 first:pt-0">
       <div className="min-w-0">
         <p className="text-xs font-mono text-white/70 truncate">
           <PersonName address={trade.buyer_address} />
@@ -504,7 +504,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
           {t('fractions.fractionCount', { count: trade.quantity })}
           {soldByMe && <span className="text-white/40 text-[11px] font-normal ml-1">{t('fractions.fromYou', 'from you')}</span>}
         </p>
-        <p className="text-[10px] text-white/30 flex items-center gap-1">
+        <p className="text-[11px] text-white/55 flex items-center gap-1">
           <Clock className="w-3 h-3" />
           {when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
         </p>
@@ -518,7 +518,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
         ) : (
           <p className="text-white font-semibold text-sm">{t('fractions.freeBadge')}</p>
         )}
-        <p className={settled ? 'text-[10px] text-emerald-300/80' : trade.status === 'overdue' ? 'text-[10px] text-red-300/80' : 'text-[10px] text-amber-300/80'}>
+        <p className={settled ? 'text-[11px] text-emerald-300/80' : trade.status === 'overdue' ? 'text-[11px] text-red-300/80' : 'text-[11px] text-amber-300/80'}>
           {settled ? t('fractions.statusSettled') : trade.status === 'overdue' ? t('fractions.statusOverdue', 'Late') : t('fractions.statusInProgress', 'In progress')}
         </p>
       </div>

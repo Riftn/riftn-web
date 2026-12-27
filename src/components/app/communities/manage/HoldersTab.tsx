@@ -106,19 +106,12 @@ export function HoldersTab({ community }: HoldersTabProps) {
   };
 
   return (
-    <div className="space-y-3" data-holders-tab>
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-white font-medium text-sm">
-              {t('communities.holderGate.title', { defaultValue: 'Holders only' })}
-            </h3>
-            <p className="text-zinc-500 text-xs mt-1">
-              {t('communities.holderGate.explain', {
-                defaultValue: 'Only wallets holding this token can join and chat. Balances are read from the chain when someone joins.',
-              })}
-            </p>
-          </div>
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0" data-holders-tab>
+      <section>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="min-w-0 text-white font-medium text-sm">
+            {t('communities.holderGate.title', { defaultValue: 'Holders only' })}
+          </h3>
           <Switch checked={enabled} onCheckedChange={toggle} disabled={setGate.isPending} aria-label={t('communities.holderGate.title', { defaultValue: 'Holders only' })} />
         </div>
 
@@ -142,6 +135,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
               <span className="text-zinc-400 text-xs">{t('communities.holderGate.which', { defaultValue: 'Token' })}</span>
               <div className="mt-1 flex flex-wrap gap-2">
                 <button
+                  aria-pressed={useDehub}
                   type="button"
                   onClick={() => setUseDehub(true)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}
@@ -150,6 +144,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
                   {t('communities.holderGate.dehubTokens', { defaultValue: 'Riftn tokens' })}
                 </button>
                 <button
+                  aria-pressed={!useDehub}
                   type="button"
                   onClick={() => setUseDehub(false)}
                   className={`rounded-xl border px-3 py-1.5 text-xs ${!useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}

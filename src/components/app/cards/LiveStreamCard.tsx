@@ -1,12 +1,18 @@
+import { isAutoLiveTitle } from '@/lib/live-title';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { CharCount } from '@/components/ui/CharCount';
+import { usePostMenuContext } from '@/lib/post-menu';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
+import { livePhonePicture } from '@/lib/media-url';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokensWord } from '@/lib/token-label';
 /**
  * Live Stream Card Component
  * ==========================
@@ -14,11 +20,11 @@ import { tokenLabel } from '@/lib/token-label';
  * Wired to Riftn API for likes, gifts, ending streams, and activity logs.
  */
 
-import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo, useLayoutEffect } from 'react';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { fitReplayPoster, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useLiveShape, useMediaAspect } from '@/hooks/use-media-aspect';
+import { fitReplayPoster, rememberLiveAspect, rememberVideoAspect, streamPostAspect, THIN_MIN_RATIO, useLiveShape, useMediaAspect } from '@/hooks/use-media-aspect';
 import { useLiveReplay } from '@/hooks/use-live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useLiveTapGestures, type LiveSeekFlash } from '@/hooks/use-live-tap-gestures';
@@ -41,7 +47,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
 import VideoIcon from "@/components/ui/cut-icons/video";
 import CheckIcon from "@/components/ui/cut-icons/check";
-import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones, Eye, EyeOff } from "lucide-react";
+import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones, Eye, EyeOff, Columns2 } from "lucide-react";
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 import Flag from "@/components/ui/cut-icons/report";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -73,7 +79,10 @@ import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveCover } from '../live/private/PrivateLiveCover';
 import { StreamShopPinnedCard } from '../live/StreamShop';
+import { rememberVisitorMute, useVisitorLiveSound } from '@/hooks/use-visitor-live-sound';
 import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
@@ -82,7 +91,7 @@ import { LiveHoldDrawer, LiveHoldRow } from '../live/LiveHoldDrawer';
 import { usePictureHold } from '@/hooks/use-picture-hold';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { ReplayTransport } from '@/components/app/video/ReplayTransport';
-import { LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
+import { LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import type { ClipMoment } from '@/lib/api/live-clips';
 import { ReactingToChip } from '../remix/LazyReactionChips';
@@ -91,9 +100,9 @@ import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { TipFace, TipPanelLoading } from '@/components/app/tips/TipSheetParts';
+import { TipFlow, type TipStage } from '@/components/app/tips/TipFlow';
+import { BadgedName } from '@/components/app/BadgedName';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -121,18 +130,24 @@ import {
   BIG_EVENT_HLS_CONFIG,
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
-import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
-import { BEHIND_LIVE_SEC, behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
-import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
-import { startOnKeyframe } from '@/lib/live/keyframe-start';
+import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, preferAndroidHls, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
+import { BEHIND_LIVE_SEC, timeForBehind, windowForAge } from '@/lib/live/timeshift';
+import { createTimeshiftControl, freshTimeshift, type TimeshiftControl, type TimeshiftState } from '@/lib/live/timeshift-control';
+import { liveEdgeOf, openLiveAt, seekStartOf } from '@/lib/live/rewind';
+import { dropPiecesAhead, fetchPiecesAhead } from '@/lib/live/pieces-ahead';
+import { holdPicture } from '@/lib/live/hold-picture';
+import { openReadyWhep } from '@/lib/live/whep-ready';
+import { LiveTimelineBar, LiveTimelineTrack } from '@/components/app/live/LiveTimeline';
 import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
 import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
-import { dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
-import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
+import { createLiveHls, dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, peekWarmLiveHls, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
+import { peekLiveSession, snapshot as snapshotLiveFrame, stashLiveSession, takeLastFrame, takeLiveSession } from '@/lib/live-handoff';
+import { canPairLive, offerDuoHandover } from '@/lib/live/duo';
+import { useOtherLives } from '@/hooks/use-other-lives';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
 import { useStreamActions, useStreamActivities } from '@/hooks/use-livestream';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -152,18 +167,19 @@ import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from '@/lib/live-overlay/built-in';
-import { noteSentGift, sentFromHere } from '@/lib/live/sent-gifts';
+import { noteSentGift, openLiveVideoStage, sentFromHere, shownShare } from '@/lib/live/sent-gifts';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
-import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 import { PersonName } from '@/components/app/person/PersonName';
 
-const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
-const GiftSubsDrawer = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsDrawer })));
+const LiveGiftBuyPanel = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyPanel })));
+const GiftSubsPanel = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsPanel })));
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 const EditPostModal = lazy(() => import('@/components/app/modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // The creator's overlay; lazy, most streams have none.
+const LiveDuoPicker = lazy(() => import('@/components/app/live/duo/LiveDuoPicker'));
 const LiveOverlayLayer = lazy(() => import('@/components/app/live/overlay/LiveOverlayLayer'));
 const StreamPetCorner = lazy(() => import('@/components/app/pet/StreamPetCorner'));
 // StreamWich live meter: only on your own live stream.
@@ -171,8 +187,11 @@ const StreamWichMeterChip = lazy(() => import('@/components/app/arcade/StreamWic
 const HypeTrainBar = lazy(() => import('@/components/app/live/overlay/hype-train').then((m) => ({ default: m.HypeTrainBar })));
 const CoStreamViewerLayer = lazy(() => import('@/components/app/live/costream/CoStreamViewerLayer'));
 const CoStreamAskButton = lazy(() => import('@/components/app/live/costream/CoStreamAskButton'));
+const PrivateLiveRequestsButton = lazy(() => import('@/components/app/live/private/PrivateLiveRequests').then((m) => ({ default: m.PrivateLiveRequestsButton })));
 const ReplayOverlayLayer = lazy(() => import('@/components/app/live/overlay/ReplayOverlayLayer'));
 import { speakTipMessage, warmTipTts, setTipTtsEnabled, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
+import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
+import type { SendGiftData } from '@/lib/api/dehub/livestream';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
@@ -183,8 +202,9 @@ import { addTipAmount } from '@/lib/tip-events';
 import { useTipPayment, MIN_TIP_DHB, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { useAppTokens, useAppTokensConfig, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
+import { refused } from '@/lib/chat-token-pay';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { DirectTipToken } from '@/lib/direct-tip-tokens';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
@@ -238,60 +258,12 @@ const WHEP_CONNECT_TIMEOUT_MS = 2000;
 /** Connected: the first picture waits on the broadcast's next keyframe. */
 const WHEP_FRAME_TIMEOUT_MS = 2500;
 
-/** Where "live" is for this element: hls.js's sync point, or the native seekable end. */
-function liveEdgeOf(video: HTMLVideoElement, hls: Hls | null | undefined): number | null {
-  const sync = hls?.liveSyncPosition;
-  if (typeof sync === 'number' && Number.isFinite(sync)) return sync;
-  return nativeLiveEdge(video);
-}
-
-/**
- * The oldest moment that can still be played, i.e. the far left of the
- * timeline: the start of the server's playlist, or of what this player still
- * holds from before it if that reaches further back.
- */
-function seekStartOf(video: HTMLVideoElement, hls?: Hls | null): number {
-  const ranges = video.seekable;
-  let start = ranges && ranges.length ? ranges.start(0) : 0;
-  const windowStart = hls?.latestLevelDetails?.fragmentStart;
-  if (typeof windowStart === 'number' && Number.isFinite(windowStart)) {
-    start = windowStart;
-    const held = video.buffered;
-    for (let i = 0; i < held.length; i++) {
-      if (held.start(i) < start && held.end(i) >= start) start = held.start(i);
-    }
-  }
-  return start;
-}
-
-/**
- * Keep the picture the viewer paused on while the element swaps sources:
- * WebRTC's frame goes with its stream, so draw it into the poster first.
- */
-function holdFrame(video: HTMLVideoElement): void {
-  try {
-    if (!video.videoWidth || !video.videoHeight) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    video.poster = canvas.toDataURL('image/jpeg', 0.8);
-  } catch {
-    /* A frame we may not read: the stream's cover stays the poster. */
-  }
-}
-
 /** What the player overlay says while playback is struggling; worded at render. */
 type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavailable' | 'playFailed';
 
-// Android's HLS path is the one used by the playing feed preview. Keep the
-// post on that path too: WHEP can attach a track without producing a frame.
 const LIVE_SWIPE_HINT_KEY = 'riftn.liveSwipeHint';
 /** Parts of the desktop live page whose wheel is their own: the chat, lists, open sheets and boxes to type in. */
 const LIVE_WHEEL_KEEP = '[data-watch-discussion], [role="dialog"], [role="menu"], [role="listbox"], input, textarea';
-
-const preferAndroidHls = () =>
-  typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 interface LiveStreamCardProps {
   stream: LiveStream;
@@ -326,9 +298,45 @@ interface LiveStreamCardProps {
 
 /** What a gift of `dhb` costs in a dollar stablecoin, at the DHB sale peg. */
 const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) / 1e6;
+/** The live gift ladder, cheapest first. */
+const GIFT_LADDER = [...GIFT_TIERS].reverse();
 
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
+
+/** The shade is drawn this tall, and stretched from there. */
+const SHADE_PX = 96;
+/** How far it reaches above the lines. */
+const SHADE_OVER_PX = 48;
+
+/**
+ * A soft shade exactly as tall as the lines, so chat reads over a bright or
+ * busy picture (a shared screen) and an empty room leaves the picture alone.
+ * It fades out towards the picture's right side. It is stretched to its height:
+ * as a box that grows with every line, it moved half of the screen each time.
+ */
+function ChatShade() {
+  const shade = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const lines = shade.current?.parentElement;
+    if (!lines || typeof ResizeObserver === 'undefined') return;
+    // Before the frame that shows the new line.
+    const sizes = new ResizeObserver(() => {
+      if (shade.current) shade.current.style.transform = `scaleY(${(lines.offsetHeight + SHADE_OVER_PX) / SHADE_PX})`;
+    });
+    sizes.observe(lines);
+    return () => sizes.disconnect();
+  }, []);
+  return (
+    <div
+      ref={shade}
+      aria-hidden
+      data-live-chat-shade
+      style={{ height: SHADE_PX }}
+      className="pointer-events-none absolute -inset-x-3 bottom-0 -z-10 origin-bottom bg-[linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.66)_55%,rgb(0_0_0/0.58)_86%,transparent)] [mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))] [-webkit-mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))]"
+    />
+  );
+}
 
 export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
@@ -386,7 +394,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [fullscreenChat, setFullscreenChat] = useState(false);
   // Phone, cleared screen: the room shown back over the picture on its own.
   const [clearedChat, setClearedChat] = useState(false);
-  const [showGiftSubs, setShowGiftSubs] = useState(false);
+  // Where the newest chat line is drawn while the screen is cleared.
+  const [clearedLineSlot, setClearedLineSlot] = useState<HTMLElement | null>(null);
+  /** Where in the gift sheet the sender is: the gifts, a line to say, the confirmation, or buying tokens and gifting subs. */
+  const [giftStage, setGiftStage] = useState<TipStage>('pick');
+  const [giftSubsBusy, setGiftSubsBusy] = useState(false);
+  useEffect(() => {
+    if (!showGiftDrawer) return;
+    setGiftStage('pick');
+    // The other coins are offered on the last step: fetched as the sheet opens, so they are there when it is reached.
+    void import('@/components/app/tips/TipPayWith');
+  }, [showGiftDrawer]);
   // Offered once the stream API takes gift checkouts; asked when the gift sheet first opens.
   const { data: giftSubsReady } = useQuery({
     queryKey: ['live-hype-supported'],
@@ -395,7 +413,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     staleTime: Infinity,
     retry: false,
   });
-  const [showBuyDrawer, setShowBuyDrawer] = useState(false);
   const [giftBalanceVersion, setGiftBalanceVersion] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   // Starts loading: a live autoplays, so the first thing in the middle is the
@@ -418,6 +435,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // and the first frame.
   const handoffPlaybackId = liveSourceFromHlsUrl(urlsToTry[0])?.playbackId;
   const [handoff, setHandoff] = useState(() => peekLiveSession(handoffPlaybackId));
+  const [lastFrame, setLastFrame] = useState(() => takeLastFrame(handoffPlaybackId));
   // Usually not there yet on the first render: this page renders in the same
   // commit as the route change, and the card only stashes its session in its
   // effect cleanup, which runs after that render. Effect cleanups all run
@@ -430,6 +448,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (handoff) return;
     const late = peekLiveSession(handoffPlaybackId);
     if (late) setHandoff(late);
+    else setLastFrame(takeLastFrame(handoffPlaybackId));
     // Mount only: a session is only ever handed to the page being opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -506,11 +525,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   bigEventRef.current = bigEvent;
   /**
    * Watching behind the live edge on purpose: paused, or moved back along the
-   * timeline. `resume` is where to stand once the HLS copy is loaded (WebRTC
-   * keeps nothing to go back to, so a pause or a rewind there swaps to HLS),
-   * as seconds behind live at a moment in time; the wait since then is added.
+   * timeline. WebRTC keeps nothing to go back to, so either one there swaps
+   * to HLS and carries on from `resume` (lib/live/timeshift-control).
    */
-  const timeshiftRef = useRef<{ active: boolean; fromWhep: boolean; resume: { behind: number; at: number } | null }>({ active: false, fromWhep: false, resume: null });
+  const timeshiftRef = useRef<TimeshiftState>(freshTimeshift());
+  const timeshiftControlRef = useRef<TimeshiftControl | null>(null);
   // If stream.isLive is false, treat as ended immediately — don't try to play a dead HLS URL
   const [streamEnded, setStreamEnded] = useState(!liveNow);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(stream.streamId, isBuffering, liveNow && !streamEnded, stream.liveStatus);
@@ -556,6 +575,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const playbackStatusUp = Boolean(isBuffering || error || broadcastPaused);
   const [giftAmount, setGiftAmount] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftAmount", '', draftIdentity(stream));
   const [giftMessage, setGiftMessage] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftMessage", '', draftIdentity(stream));
+  // The line said by the sender instead of typed. Held here until the gift is paid.
+  const [giftVoice, setGiftVoice] = useState<TipVoiceClip | null>(null);
+  const clearGiftVoice = () => setGiftVoice((clip) => {
+    if (clip) URL.revokeObjectURL(clip.url);
+    return null;
+  });
   // USDC/USDT to pay the gift with, sent straight to the creator. The gift is
   // still picked in DHB tiers; it costs those DHB at the sale peg in dollars.
   const [giftPayWith, setGiftPayWith] = useState<TipFundingSource | null>(null);
@@ -566,10 +591,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [fundingGift, setFundingGift] = useState(false);
   const [dhbBalance, setDhbBalance] = useState<number | null>(null);
   const minimumGift = giftDirect ? Math.max(MIN_TIP_DHB, Math.ceil(MIN_DIRECT_TIP / DHB_PRELISTING_USD)) : MIN_TIP_DHB;
-  const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : dhbBalance;
-  const [balanceLoading, setBalanceLoading] = useState(false);
+  // In-app Tokens: the gift is a tip from the Tokens balance. The server picks
+  // the streamer from the post and moves it; nothing goes on chain.
+  const appTokens = useAppTokensEnabled();
+  const { data: appGiftAccount } = useAppTokens(appTokens && showGiftDrawer);
+  const appGiftBalance = appTokens && appGiftAccount ? Math.floor(Number(appGiftAccount.balance) * 100) / 100 : null;
+  // Until the server says which balance pays, neither is shown: a wallet's 0
+  // stood here for people with Tokens and refused their gift.
+  const payerUnknown = useAppTokensConfig(showGiftDrawer).isLoading;
+  const heldTokens = payerUnknown ? null : appTokens ? appGiftBalance : dhbBalance;
+  const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : heldTokens;
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [portraitLive, setPortraitLive] = useState(false);
   const [liveRatio, setLiveRatio] = useState(0);
   const [soundOnly, setSoundOnly] = useState(false);
   const checkLiveAudio = immersive && liveNow && !streamEnded && isPlaying && !playbackStatusUp && !liveRatio;
@@ -589,11 +621,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [checkLiveAudio, stream.streamId]);
+  // The room opens in the shape already known for the broadcast and follows
+  // the picture from there, so nothing moves when the video starts.
+  const liveShape = useLiveShape(stream, (immersive || (!!postPage && !!chatSlot)) && !!stream.isLive && !streamEnded);
+  const shownRatio = liveRatio || liveShape || 0;
+  const portraitLive = shownRatio > 0 && shownRatio < 1;
   const updatePortrait = useCallback(() => {
     const video = videoRef.current;
-    setPortraitLive(!!video && video.videoWidth > 0 && video.videoHeight > video.videoWidth);
-    setLiveRatio(video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0);
-  }, []);
+    const ratio = video && hasRealPicture(video) ? video.videoWidth / video.videoHeight : 0;
+    if (ratio && stream.streamId) rememberLiveAspect(stream.streamId, ratio);
+    setLiveRatio(ratio);
+  }, [stream.streamId]);
   const setLiveVideoRef = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current?.removeEventListener('resize', updatePortrait);
     videoRef.current = video;
@@ -631,6 +669,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     chromeToggledAt.current = Date.now();
     setChromeHidden(hidden);
   }, []);
+  const clearScreen = useCallback(() => setHidden(true), [setHidden]);
   // A thumb hammering the heart drifts up off the button. A tap in the band
   // just above the action row, or right after a tap on it, is a missed heart,
   // not a request to clear the screen.
@@ -695,7 +734,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
   const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
   const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
-    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey);
+    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, THIN_MIN_RATIO, replayKey, stream.replayAspect);
   const replayRef = useRef<HTMLVideoElement>(null);
   const replayFrameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -767,7 +806,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Clips are keyed by the post's number. On the /api/live path `id` is the
   // stream's own 24-hex id and the number is in `tokenId`.
   const clipTokenId = [stream.tokenId, stream.id].map(String).find(id => /^\d+$/.test(id)) ?? '';
-  const clippable = !!clipTokenId && !externalUrl && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
+  const clippable = !!clipTokenId && !externalUrl && !stream.privateLive && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
   const clipMomentRef = useRef<() => ClipMoment>(() => ({}));
   const liveClip = useLiveClip(clipTokenId, () => clipMomentRef.current());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -789,16 +828,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     )?.focus({ preventScroll: true });
   };
   const caption = stream.title?.trim();
-  const automatic = [stream.creatorUsername, stream.streamer].some(name =>
-    name && caption?.toLowerCase() === name.trim().replace(/^@/, '').toLowerCase() + ' is live'
-  );
-  const liveShape = useLiveShape(stream, watchRoom && !!stream.isLive && !streamEnded);
-  const displayTitle = watchRoom && automatic ? '' : caption;
+  const displayTitle = watchRoom && isAutoLiveTitle(caption, stream.creatorUsername, stream.streamer) ? '' : caption;
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
   // creator decides whether presence runs at all.
-  const { isAuthenticated, walletAddress, openLoginModal, user } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, walletAddress, openLoginModal, user } = useAuth();
   useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const isOwnStream = Boolean(
     walletAddress &&
@@ -937,14 +972,24 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(stream.streamId, (!!stream.isLive && !streamEnded) || (streamEnded && !!stream.replayUrl));
   const [showChatOverlay, setShowChatOverlay] = useState(true);
-  // Desktop has the chat beside the picture. The creator's chat box joins the
-  // picture only in full screen, and not next to the full screen chat column.
-  const chatOnPicture = !desktop || immersive || (isFullscreen && !chatBeside);
+  // The creator's chat box joins the picture only where the live chat is out of
+  // sight: full screen without its chat column. A phone's live room already has
+  // the chat on the picture, and a second copy shows behind it.
+  const chatOnPicture = isFullscreen && !immersive && !chatBeside;
   const canToggleChatOverlay = chatOnPicture && !!stream.isLive && !streamEnded && !!stream.streamId && !!streamOverlay &&
     streamOverlay.version > 0 &&
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === 'chat_box');
   const overlayRef = useRef(streamOverlay);
   overlayRef.current = streamOverlay;
+  const queryClient = useQueryClient();
+  // The total on the picture. A tip is added to what the viewer is looking at,
+  // so it always moves, also when the room's own total is ahead of the records.
+  const { data: tipCount } = usePostTipCount(stream.id, stream.totalTips);
+  const tipCountRef = useRef(tipCount);
+  tipCountRef.current = tipCount;
+  const addToTipTotal = useCallback((amount: number) => {
+    queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(Math.max(Number(old) || 0, tipCountRef.current), amount));
+  }, [queryClient, stream.id]);
   /** Tips waiting to be paid, for a creator who only wants paid ones on screen. */
   const unpaidGifts = useRef(new Map<string, IncomingGift>());
   const playGift = useCallback((gift: IncomingGift, own = false) => {
@@ -952,16 +997,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (!playsGift(overlay, Number(gift.amount) || 0, own)) return;
     enqueueGift(!own && hidesTipMessage(overlay) ? { ...gift, message: undefined } : gift);
   }, [enqueueGift]);
-  /**
-   * The tier the amount currently in the box will play — whether it was
-   * picked from a tile or typed. A custom amount is not a lesser gift; it
-   * still lands on a rung, and the drawer says which one so nobody sends
-   * 499,000 DHB expecting a Golden Screen.
-   */
-  const selectedGiftTier = useMemo(() => {
-    const amt = Number(giftAmount);
-    return Number.isFinite(amt) && amt > 0 ? tierFromAmount(amt) : null;
-  }, [giftAmount]);
+  // A gift to this live paid from somewhere else in the tab (the tip sheet behind the
+  // post's menu) plays on this player, where the room sees it, not over the whole window.
+  useEffect(() => {
+    if (!stream.isLive || streamEnded) return;
+    return openLiveVideoStage(stream.creatorId, {
+      play: (gift) => { addToTipTotal(Number(gift.amount) || 0); playGift(gift, true); },
+      shown: () => shownShare(containerRef.current),
+    });
+  }, [stream.isLive, streamEnded, stream.creatorId, addToTipTotal, playGift]);
   /**
    * Hashes of the gifts this card itself submitted. The broadcast carries
    * the hash back, and that alone says "already played here". Never the
@@ -978,7 +1022,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (isOwnGift(gift)) return;
       // Someone else's gift: the tip counter moves with its celebration,
       // not on the next fetch. The sender's own is added when it is sent.
-      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, Number(gift.amount)));
+      addToTipTotal(Number(gift.amount));
       if (showsPaidTipsOnly(overlayRef.current) && gift.transactionHash) {
         unpaidGifts.current.set(gift.transactionHash, gift);
         return;
@@ -996,7 +1040,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         playGift({ ...waiting, amount: paid.paidAmount, selectedTier: undefined });
       }
       if (streamOverlay?.controls?.readAloudMuted) return;
-      speakTipMessage(paid.message);
+      speakTipMessage(paid.message, paid.voice);
     },
   );
 
@@ -1112,7 +1156,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const whepRouteRef = useRef<WhepRoute>('direct');
   const videoId = `live-${stream.id}`;
 
-  const queryClient = useQueryClient();
   const isStreamOwner = isOwnStream;
   const notifyWhenLive = useNotifyWhenLive();
   const { gift, end, isEnding } = useStreamActions();
@@ -1123,7 +1166,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const { activities, isLoading: activitiesLoading } = useStreamActivities(
     showActivityLog && apiStreamId ? apiStreamId : null
   );
-  const { data: tipCount = 0 } = usePostTipCount(stream.id);
 
   // stream.isLive routinely flips true AFTER mount: LivePostWithStatus merges
   // the Supabase live flag in asynchronously, and the platform marks streams
@@ -1146,12 +1188,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Fetch DHB balance when gift drawer opens
   useEffect(() => {
     setDhbBalance(null);
-    if (!showGiftDrawer || !walletAddress) {
-      setBalanceLoading(false);
-      return;
-    }
+    if (!showGiftDrawer || !walletAddress || payerUnknown || appTokens) return;
     let cancelled = false;
-    setBalanceLoading(true);
     import('@/lib/contracts/stream-controller')
       .then(m => m.getDHBBalance(walletAddress))
       .then((bal) => {
@@ -1162,14 +1200,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       })
       .catch(() => {
         if (!cancelled) setDhbBalance(null);
-      })
-      .finally(() => {
-        if (!cancelled) setBalanceLoading(false);
       });
 
 
   return () => { cancelled = true; };
-  }, [showGiftDrawer, walletAddress, giftBalanceVersion]);
+  }, [showGiftDrawer, walletAddress, giftBalanceVersion, payerUnknown, appTokens]);
 
   /**
    * WebRTC first (about a second behind), HLS second (a few seconds). HLS is
@@ -1402,6 +1437,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     };
     video.addEventListener('resize', onPicture);
     video.addEventListener('loadeddata', onPicture);
+    const stopFollowing = timeshiftControlRef.current?.follow(video);
 
     void open();
 
@@ -1415,6 +1451,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (mediaUnavailableRef.current) dropWarmLiveHls(standbyUrl);
       video.removeEventListener('resize', onPicture);
       video.removeEventListener('loadeddata', onPicture);
+      stopFollowing?.();
       videoPlaybackManager.unregister(videoId);
       if (whepSessionRef.current === session) whepSessionRef.current = null;
       // Minimised: the corner window owns the session now.
@@ -1444,6 +1481,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       const video = videoRef.current;
       return !!video && !video.paused && !video.seeking && video.readyState >= 3 &&
         !timeshiftRef.current.active && !broadcastPausedRef.current && !document.hidden;
+    },
+    () => {
+      const video = videoRef.current;
+      return !!video && playbackWanted && (video.readyState < 2 || !hasRealPicture(video)) && !broadcastPausedRef.current && !document.hidden;
     },
   );
   frozenToLightRef.current = () => {
@@ -1486,6 +1527,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const wanted = () => !disposed && playbackRequestedRef.current && !broadcastPausedRef.current &&
       visualActivity.isLivePlaybackAllowed();
     const canRetry = () => wanted() && navigator.onLine !== false;
+    // A moment the viewer just picked is still downloading. Starting over
+    // after four seconds threw that away, for ever on a slow connection.
+    const stuckCounts = () => canRetry() && !timeshiftRef.current.aim;
     const retry = liveRetry(canRetry);
     const allowWarning = limitLiveWarnings();
     const attachedAt = Date.now();
@@ -1518,12 +1562,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (edge == null) return;
       timeshiftRef.current.resume = null;
       const behind = want.behind + (Date.now() - want.at) / 1000;
-      video.currentTime = timeForBehind(edge, seekStartOf(video, hlsForEdge), behind);
+      const time = timeForBehind(edge, seekStartOf(video, hlsForEdge), behind);
+      const { aim } = timeshiftRef.current;
+      if (aim && !aim.live) aim.time = time;
+      video.currentTime = time;
     };
     video.addEventListener('loadedmetadata', applyResume);
     video.addEventListener('loadeddata', applyResume);
     video.addEventListener('canplay', applyResume);
+    const stopFollowing = timeshiftControlRef.current?.follow(video);
     const stopResumeListeners = () => {
+      stopFollowing?.();
       video.removeEventListener('loadedmetadata', applyResume);
       video.removeEventListener('loadeddata', applyResume);
       video.removeEventListener('canplay', applyResume);
@@ -1570,12 +1619,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         else if (video.error || video.ended || retry.failures) loadCurrent();
       };
       window.addEventListener('online', onOnline);
+      // A viewer who paused or rewound goes back to their own place.
+      const stopSteady = openNativeLiveSteady(video, () => timeshiftRef.current.active);
       const stopWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 8000 : 4000,
         watchInPictureInPicture: true,
         watchWhilePaused: true,
         preferVideoFrames: () => hasRealPicture(video),
-        shouldWatch: canRetry,
+        shouldWatch: stuckCounts,
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
@@ -1601,6 +1652,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         disposed = true;
         retry.cancel();
         stopWatch();
+        stopSteady();
         stopResumeListeners();
         video.removeEventListener('error', onNativeError);
         window.removeEventListener('online', onOnline);
@@ -1626,13 +1678,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const { default: Hls } = warmed ? { default: warmed.Hls } : await import('hls.js');
     if (disposed) return;
     if (Hls.isSupported()) {
-      const hls = warmed?.hls ?? new Hls(startOnKeyframe(Hls, {
+      const hls = warmed?.hls ?? createLiveHls(Hls, {
         ...LIVE_HLS_CONFIG,
         ...(bigEvent ? BIG_EVENT_HLS_CONFIG : {}),
-      }));
+      });
 
       hlsForEdge = hls;
-      hls.on(Hls.Events.LEVEL_LOADED, applyResume);
       const reload = () => {
         if (!canRetry()) return;
         holdPlace();
@@ -1687,15 +1738,27 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         }
       });
       if (!warmed) hls.loadSource(currentUrl());
-      hls.attachMedia(video);
-      resumePlayback();
+      if (timeshiftRef.current.resume) {
+        // Looking back from WebRTC: open on that moment. Opening on live and
+        // stepping back from there downloads two moments to show one.
+        setIsBuffering(playbackRequestedRef.current);
+        openLiveAt(hls, Hls.Events, video, () => timeshiftControlRef.current?.takeMoment(hls) ?? null, () => {
+          if (disposed) return;
+          hls.on(Hls.Events.LEVEL_LOADED, applyResume);
+          resumePlayback();
+        });
+      } else {
+        hls.on(Hls.Events.LEVEL_LOADED, applyResume);
+        hls.attachMedia(video);
+        resumePlayback();
+      }
 
       stopHlsWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 10000 : 4000,
         watchInPictureInPicture: true,
         watchWhilePaused: true,
         preferVideoFrames: () => hasRealPicture(video),
-        shouldWatch: canRetry,
+        shouldWatch: stuckCounts,
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
@@ -1761,10 +1824,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         timeshiftRef.current = {
           active: true,
           fromWhep: onWhep || timeshiftRef.current.fromWhep,
-          resume: onWhep ? { behind: 0, at: Date.now() } : null,
+          // Paused on the way to a place just picked: still headed there.
+          resume: onWhep ? { behind: 0, at: Date.now() } : timeshiftRef.current.resume,
+          aim: onWhep || timeshiftRef.current.aim?.live ? null : timeshiftRef.current.aim,
         };
         if (onWhep) {
-          holdFrame(video);
+          holdPicture(video);
           setTransport('hls');
         }
       }
@@ -1785,74 +1850,99 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   /**
    * Pause, rewind and back-to-live, for the timeline and the LIVE tag. Built
-   * once: the controls poll `snapshot` themselves, so moving along the
+   * once: the controls read `snapshot` themselves, so moving along the
    * timeline never re-renders this card around the playing video.
    */
   const togglePlayRef = useRef(togglePlay);
   togglePlayRef.current = togglePlay;
   const timeshiftLiveRef = useRef(false);
   timeshiftLiveRef.current = !!stream.isLive && !streamEnded && hasPlaybackUrl;
-  const timeshift = useMemo<LiveTimeshift>(() => {
-    const play = (video: HTMLVideoElement) => {
+  const startedAtRef = useRef(stream.startedAt);
+  startedAtRef.current = stream.startedAt;
+  const hlsUrlRef = useRef(urlsToTry[0]);
+  hlsUrlRef.current = urlsToTry[0];
+  const whepProviderRef = useRef(whepSource?.provider);
+  whepProviderRef.current = whepSource?.provider;
+  const timeshift = useMemo(() => createTimeshiftControl({
+    state: timeshiftRef,
+    video: () => (timeshiftLiveRef.current ? videoRef.current : null),
+    hls: () => hlsRef.current,
+    transport: () => transportRef.current,
+    wanted: () => playbackRequestedRef.current,
+    windowSec: () => windowForAge(startedAtRef.current ? (Date.now() - new Date(startedAtRef.current).getTime()) / 1000 : null),
+    toHls: (video) => {
+      holdPicture(video);
+      setTransport('hls');
+    },
+    play: (video) => {
       setPlaybackWanted(true);
       setError(null);
       videoPlaybackManager.play(videoId);
-      void video.play().catch(() => setIsBuffering(false));
-    };
-    return {
-      snapshot: (): TimeshiftSnap | null => {
+      void video.play().catch((error: unknown) => {
+        // Cut short by the next jump, which plays by itself.
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setIsBuffering(false);
+      });
+    },
+    togglePlay: () => togglePlayRef.current(),
+    // On WebRTC there is no HLS yet: its playlists and headers are fetched
+    // while the finger is still on the line.
+    prepare: () => {
+      const url = hlsUrlRef.current;
+      const video = videoRef.current;
+      if (!url || !video?.srcObject || bigEventRef.current) return;
+      if (playsNativeHls(video, url)) {
+        warmNativeLiveHls(url);
+        return;
+      }
+      const known = peekWarmLiveHls(url);
+      warmLiveHls(url, { ...LIVE_HLS_CONFIG, startFragPrefetch: false });
+      if (known) return;
+      void peekWarmLiveHls(url)?.then((standby) => {
+        if (!standby) return;
+        const headers = () => fetchPiecesAhead(standby.hls);
+        standby.hls.once(standby.Hls.Events.LEVEL_LOADED, headers);
+        standby.hls.once(standby.Hls.Events.AUDIO_TRACK_LOADED, headers);
+      });
+    },
+    lookAt: (behind) => {
+      const fetchAt = (hls: Hls) => {
+        const edge = hls.liveSyncPosition;
         const video = videoRef.current;
-        if (!video || !timeshiftLiveRef.current) return null;
-        const paused = video.paused || !playbackRequestedRef.current;
-        const want = timeshiftRef.current.resume;
-        if (want) return liveEdgeSnap(paused, want.behind + (paused ? (Date.now() - want.at) / 1000 : 0));
-        if (video.srcObject) return liveEdgeSnap(paused);
-        const edge = liveEdgeOf(video, hlsRef.current);
-        if (edge == null) return liveEdgeSnap(paused);
-        const snap = timelineSnap(video.currentTime, edge, seekStartOf(video, hlsRef.current), paused);
-        // Caught back up by itself (a short freeze that cleared): live again.
-        if (!paused && snap.behind < 1) timeshiftRef.current.active = false;
-        return snap;
-      },
-      seek: (ratio: number) => {
-        const video = videoRef.current;
-        if (!video || !timeshiftLiveRef.current) return;
-        const edge = video.srcObject ? null : liveEdgeOf(video, hlsRef.current);
-        const windowSec = edge != null ? timelineSnap(video.currentTime, edge, seekStartOf(video, hlsRef.current), video.paused).windowSec : liveEdgeSnap(false).windowSec;
-        const behind = behindForRatio(ratio, windowSec);
-        if (transportRef.current === 'whep' || edge == null) {
-          // Nothing behind the edge here yet: swap to HLS and stand there once it loads.
-          timeshiftRef.current = { active: true, fromWhep: transportRef.current === 'whep' || timeshiftRef.current.fromWhep, resume: { behind, at: Date.now() } };
-          if (transportRef.current === 'whep') {
-            holdFrame(video);
-            setTransport('hls');
-          }
-        } else {
-          timeshiftRef.current.active = true;
-          video.currentTime = timeForBehind(edge, seekStartOf(video, hlsRef.current), behind);
+        if (edge == null || !video) return;
+        const time = timeForBehind(edge, seekStartOf(video, hls), behind);
+        for (let i = 0; i < video.buffered.length; i++) {
+          if (!video.srcObject && video.buffered.start(i) <= time && video.buffered.end(i) > time) return;
         }
-        if (playbackRequestedRef.current || !video.paused) play(video);
-      },
-      goLive: () => {
-        const video = videoRef.current;
-        if (!video) return;
-        const { fromWhep } = timeshiftRef.current;
-        timeshiftRef.current = { active: false, fromWhep: false, resume: null };
-        // Came off WebRTC to look back: go back to it, a second behind live
-        // instead of HLS's few.
-        if (fromWhep && transportRef.current === 'hls' && whepPlaybackIdRef.current && !whepFailedRef.current && !bigEventRef.current && !lightOnRef.current) {
-          setPlaybackWanted(true);
-          setIsBuffering(true);
-          setTransport('whep');
-          return;
-        }
-        const edge = liveEdgeOf(video, hlsRef.current);
-        if (edge != null && !video.srcObject) video.currentTime = edge;
-        play(video);
-      },
-      togglePlay: () => togglePlayRef.current(),
-    };
-  }, [videoId, setPlaybackWanted]);
+        fetchPiecesAhead(hls, time);
+      };
+      if (hlsRef.current) fetchAt(hlsRef.current);
+      else void peekWarmLiveHls(hlsUrlRef.current)?.then((standby) => { if (standby) fetchAt(standby.hls); });
+    },
+    // Back to live from HLS is on screen already. WebRTC, a second behind
+    // instead of a few, takes over once it has a picture of its own.
+    rejoinWhep: async (signal) => {
+      const playbackId = whepPlaybackIdRef.current;
+      const provider = whepProviderRef.current;
+      if (!playbackId || !provider || whepFailedRef.current || bigEventRef.current || lightOnRef.current) return;
+      if (firstWhepRoute(provider === 'mediamtx') !== 'direct') return;
+      const session = await openReadyWhep({ playbackId, provider, signal });
+      if (!session) return;
+      const video = videoRef.current;
+      if (!video || !timeshiftLiveRef.current || timeshiftRef.current.active || transportRef.current !== 'hls' || !playbackRequestedRef.current) {
+        void session.stop();
+        return;
+      }
+      holdPicture(video);
+      stashLiveSession(playbackId, session, video);
+      timeshiftRef.current = freshTimeshift();
+      setTransport('whep');
+    },
+  }), [videoId, setPlaybackWanted]);
+  timeshiftControlRef.current = timeshift;
+  useEffect(() => () => {
+    timeshift.dispose();
+    dropPiecesAhead();
+  }, [timeshift]);
   // A viewer who paused or rewound clips what they are looking at, not the edge.
   clipMomentRef.current = () => {
     if (streamEnded) return replayRef.current ? { at: replayRef.current.currentTime } : {};
@@ -1967,6 +2057,37 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     else navigate('/app');
   }, [canHandOffLive, canMinimise, stream.streamId, stream.tokenId, stream.id, stream.title, stream.creatorUsername, stream.streamer, stream.avatar, isOwnStream, whepPlaybackId, urlsToTry, isFullscreen, toggleFullscreen, navigate, closeSwipeFeed, navigateToAudienceProfile]);
 
+  // A second live next to this one: offered while somebody else is on air.
+  const canPair = !!postPage && canMinimise && !isOwnStream && canPairLive(stream);
+  const { lives: otherLives } = useOtherLives([stream.streamId], { enabled: canPair });
+  const [pickingSecond, setPickingSecond] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!canPair || !stream.streamId) return;
+    return offerDuoHandover(stream.streamId, () => {
+      const video = videoRef.current;
+      if (!video) return { muted: false };
+      const session = transportRef.current === 'whep' ? whepSessionRef.current : null;
+      const poster = snapshotLiveFrame(video);
+      const { left, top, width, height } = video.getBoundingClientRect();
+      const ratio = video.videoWidth / video.videoHeight || width / height;
+      const w = Math.min(width, height * ratio);
+      const h = w / ratio;
+      if (session && whepPlaybackId) {
+        handedToMiniRef.current = session;
+        stashLiveSession(whepPlaybackId, session, video);
+      }
+      return { poster, muted: video.muted || video.volume === 0, rect: { x: left + (width - w) / 2, y: top + (height - h) / 2, w, h } };
+    });
+  }, [canPair, stream.streamId, whepPlaybackId]);
+  const secondLiveRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => canPair && otherLives.length > 0 && (
+    <Item
+      onClick={() => setPickingSecond(true)}
+      className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+    >
+      <Columns2 className="w-4 h-4" /> {t('live.duoOpen', { defaultValue: 'Watch two lives' })}
+    </Item>
+  );
+
   const openAudienceProfile = useCallback((path: string) => {
     void minimiseLive('video', path);
   }, [minimiseLive]);
@@ -2014,6 +2135,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The speaker's own level (the same saved level every video uses). Hover the
   // speaker on a desktop and a slider comes up; click still mutes.
   const volume = useMediaVolume();
+  // Gifts are heard as loud as the stream, and not at all while it is muted.
+  const giftVolumeRef = useRef(0);
+  giftVolumeRef.current = isMuted ? 0 : volume;
+  const giftVolume = useCallback(() => giftVolumeRef.current, []);
   const [volumeOpen, setVolumeOpen] = useState(false);
   useEffect(() => {
     for (const el of [videoRef.current, replayRef.current]) if (el) el.volume = volume;
@@ -2043,7 +2168,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     video.muted = !isMuted;
     setIsMuted(!isMuted);
     videoPlaybackManager.globalMuted = !isMuted;
+    rememberVisitorMute(!isMuted);
   }, [isMuted]);
+
+  // A shared live opened without an account is heard as well as seen.
+  const tapForSound = useVisitorLiveSound(
+    startSurface !== 'card' && !authLoading && !isAuthenticated && !!stream.isLive && !streamEnded && isPlaying && !roomPreview,
+    isMuted,
+    toggleMute,
+  );
 
 
   // Muting the stream mutes the tip readings with it, and cuts one already
@@ -2075,7 +2208,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err;
     }
   }, [postTokenId, walletAddress, openLoginModal, queryClient, _copy]);
@@ -2093,7 +2226,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       sendingGiftToken.current = null;
       // Tiers, celebrations and the stream total are all in DHB.
       const amount = paidToken ? Math.round(paid / DHB_PRELISTING_USD) : paid;
-      if (!paidToken) queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, amount));
+      if (!paidToken) addToTipTotal(amount);
       if (!apiStreamId || !stream.creatorId) return;
       // Play the celebration the sender paid for straight away, before the
       // record round-trips.
@@ -2110,8 +2243,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // The sender hears their own message on the same beat as the celebration
       // they paid for. Their echo off `streamer.tip` is dropped on the wallet
       // address, so this is the only place it is spoken for them.
-      speakTipMessage(spokenMessage);
-      const payload = {
+      const ownVoice = giftVoice;
+      if (!ownVoice) speakTipMessage(spokenMessage);
+      const payload: SendGiftData = {
         transactionHash: txHash,
         tokenId: stream.id,
         amount,
@@ -2143,19 +2277,27 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           }
         });
       };
-      record(1);
+      if (!ownVoice) {
+        record(1);
+        return;
+      }
+      // The payment is already on its way, so a recording that will not
+      // store falls back to the typed line rather than holding the gift.
+      uploadTipVoice(ownVoice.blob)
+        .then((voice) => {
+          payload.voice = voice;
+          speakTipMessage(spokenMessage, voice);
+        })
+        .catch(() => speakTipMessage(spokenMessage))
+        .finally(() => record(1));
     },
     onSuccess: () => {
       setGiftAmount.complete(giftAmount, '');
       setGiftMessage.complete(giftMessage, '');
+      clearGiftVoice();
     },
   });
 
-  // In-app Tokens: the gift is a tip from the Tokens balance. The server picks
-  // the streamer from the post and moves it; nothing goes on chain.
-  const appTokens = useAppTokensEnabled();
-  const { data: appGiftAccount } = useAppTokens(appTokens && showGiftDrawer);
-  const appGiftBalance = appTokens && appGiftAccount ? Math.floor(Number(appGiftAccount.balance) * 100) / 100 : null;
   /** One key per gift attempt, kept across a retry so a gift can't be paid twice. */
   const appGiftKey = useRef<string | null>(null);
   const [sendingAppGift, setSendingAppGift] = useState(false);
@@ -2165,6 +2307,18 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     noteSentGift(appGiftKey.current);
     setSendingAppGift(true);
     try {
+      // The recording is stored before anything is paid: a gift is never
+      // charged for a voice the room then would not hear.
+      let voice: string | undefined;
+      if (giftVoice) {
+        try {
+          voice = await uploadTipVoice(giftVoice.blob);
+        } catch {
+          toast.error(t('liveGift.voiceFailed', 'Your recording was not sent. Try again, or remove it.'));
+          setShowGiftDrawer(true);
+          return;
+        }
+      }
       const res = await tipWithAppTokens({
         tokenId: numericTokenId,
         to: stream.creatorId,
@@ -2172,10 +2326,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         key: appGiftKey.current,
         selectedTier: tierFromAmount(amount).name,
         message: giftMessage.trim().slice(0, MAX_TTS_CHARS) || undefined,
+        voice,
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
-      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => addTipAmount(old, paid));
+      addToTipTotal(paid);
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
       playGift({
@@ -2187,7 +2342,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         faceName: user?.displayName || user?.username,
         message: spokenMessage || undefined,
       }, true);
-      speakTipMessage(spokenMessage);
+      speakTipMessage(spokenMessage, voice);
       toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
       // The server puts a paid tip in the room itself. This second record is
       // for the window where the stream is on air but the server has not
@@ -2202,6 +2357,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           tokenAddress: 'app-dhb',
           selectedTier: tierFromAmount(paid).name,
           message: spokenMessage || undefined,
+          voice,
           timestamp: Date.now(),
         };
         const record = (attempt: number) => {
@@ -2214,11 +2370,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       }
       setGiftAmount.complete(giftAmount, '');
       setGiftMessage.complete(giftMessage, '');
+      clearGiftVoice();
     } catch (err: any) {
       // The server answered (not enough Tokens, tips off...): that attempt is
       // over. A dropped connection keeps the key, so the next tap finishes
       // the same gift instead of paying twice.
-      if (err && !/network|fetch|timed out/i.test(String(err.message))) appGiftKey.current = null;
+      if (refused(err)) appGiftKey.current = null;
       toast.error(err?.message || t('tip.appFailed', 'Your tip was not sent. Try again.'));
     } finally {
       setSendingAppGift(false);
@@ -2240,7 +2397,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
     const amount = Number(giftAmount);
     if (!Number.isFinite(amount) || amount < minimumGift) {
-      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift })));
+      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} tokens", value1: minimumGift })));
       return;
     }
     if (appTokens) {
@@ -2290,7 +2447,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // the backend's own status only transitions once ingest stops and the
     // Livepeer idle webhook fires.
     if (!apiStreamId) {
-      toast.error(_copy("copy.7318cd73d9bd", { defaultValue: "Could not end the stream from here — use the Go Live panel" }));
+      toast.error(_copy("copy.7318cd73d9bd", { defaultValue: "Could not end the stream from here. Use the Go Live panel" }));
       return;
     }
     try {
@@ -2311,7 +2468,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       toast.success(_copy("copy.a5813ef6159a", { defaultValue: "Stream ended" }));
     } catch (err) {
       console.error('[LiveStream] End failed:', err);
-      toast.error(_copy("copy.567c78188a0c", { defaultValue: "Failed to end stream" }));
+      toast.error(_copy("copy.567c78188a0c", { defaultValue: "Couldn't end stream" }));
     }
   }, [stream.id, apiStreamId, isAuthenticated, end, walletAddress, _copy]);
 
@@ -2321,7 +2478,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       case 'alternateSource': return _copy("copy.664926fff019", { defaultValue: "Trying alternate source…" });
       case 'connecting': return _copy("copy.fcdb7e76af21", { defaultValue: "Connecting to stream…" });
       case 'unavailable': return _copy("copy.a018e81b341d", { defaultValue: "Stream unavailable" });
-      case 'playFailed': return _copy("copy.1b8ea5833a26", { defaultValue: "Failed to play stream" });
+      case 'playFailed': return _copy("copy.1b8ea5833a26", { defaultValue: "Couldn't play stream" });
     }
   };
 
@@ -2548,6 +2705,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {optionsTrigger}
       <DropdownMenuContent align="end" className={optionsClassName}>
         {clearScreenRow(DropdownMenuItem)}
+        {secondLiveRow(DropdownMenuItem)}
         {chatOverlayRow(DropdownMenuItem)}
         {lightOption}
         {!walletAddress && (canToggleChatOverlay || lightOption || phoneRoom) ? signInRow(DropdownMenuItem) : optionRows(DropdownMenuItem)}
@@ -2562,13 +2720,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       jumpReplay(direction);
       return true;
     }
-    const snap = timeshift.snapshot();
-    if (!snap || !snap.windowSec) return false;
-    if (direction > 0 && snap.behind <= 0) return false;
-    const behind = snap.behind - direction * SEEK_JUMP_SECONDS;
-    if (behind <= 0) timeshift.goLive();
-    else timeshift.seek(Math.max(0, 1 - behind / snap.windowSec));
-    return true;
+    return timeshift.jump(direction * SEEK_JUMP_SECONDS);
   };
   // No pause or skip buttons on the picture: one tap pauses or plays, a
   // double tap on the left or right of the middle jumps back or forward.
@@ -2615,16 +2767,36 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </span>
   );
 
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(stream.tokenId ?? stream.id),
+    authorId: stream.creatorId,
+    authorName: stream.streamer,
+    authorHandle: stream.creatorUsername,
+    text: displayTitle,
+    title: stream.title,
+    isLivePost: true,
+    onAir: !!stream.isLive && !streamEnded,
+    visibility: stream.visibility,
+  }));
+
   // A contained landscape picture leaves half the spare height below it.
   // Limit the whole conversation, including the composer, to that band.
-  const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : 0) : liveRatio;
-  const coverAspect = watchRoom && replayKey && !pictureRatio ? streamPostAspect(replayKey) : measuredReplayAspect;
+  const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : stream.replayAspect) : shownRatio;
+  const replayMeasured = !!replaySize && replaySize.key === replayKey;
+  const coverAspect = watchRoom && replayKey && !replayMeasured ? streamPostAspect(replayKey, stream.replayAspect) : measuredReplayAspect;
+  const cover = (immersive && stream.thumbnail ? livePhonePicture(stream.thumbnail) : stream.thumbnail) || undefined;
   const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
   const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!displayTitle;
-  const titleRow = (displayTitle || canAskToJoin) && (
+  /** Your own private live, watched back from another screen (an encoder, say). */
+  const privatePill = (className?: string) => stream.privateLive?.status === 'host' && stream.streamId && !streamEnded ? (
+    <Suspense fallback={null}>
+      <PrivateLiveRequestsButton streamId={stream.streamId} className={className} />
+    </Suspense>
+  ) : null;
+  const titleRow = (displayTitle || canAskToJoin || stream.privateLive?.status === 'host') && (
     <div data-live-title className={cn("flex items-start justify-end gap-3", titleFirst ? "mb-2" : "mt-1")}>
       {displayTitle && <h3 className="min-w-0 flex-1 text-white text-sm">{displayTitle}</h3>}
       {canAskToJoin && (
@@ -2632,10 +2804,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <CoStreamAskButton streamId={stream.streamId} owner={stream.creatorId} className="-mt-1.5" />
         </Suspense>
       )}
+      {!immersive && privatePill('-mt-1.5')}
     </div>
   );
   const card = (
     <div
+      onContextMenu={onPostContextMenu}
       style={keyboardFit}
       data-live-frame={immersive ? '' : undefined}
       data-live-card={immersive ? undefined : ''}
@@ -2694,7 +2868,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               }
             // On post pages the picture and chat share the same layout.
             // The feed keeps its independent replay aspect.
-            : watchRoom && replayKey && !pictureRatio && !isFullscreen
+            : watchRoom && replayKey && !replayMeasured && !isFullscreen
               ? { aspectRatio: coverAspect }
             : inlineReplay && replayAspect < 1
               ? { aspectRatio: replayAspect, width: `min(100%, calc(75svh * ${replayAspect}))` }
@@ -2727,11 +2901,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           }}
           preview={stream.thumbnail || undefined}
         >
+        {isPrivateLiveShut(stream.privateLive) && <div className="absolute inset-0 z-30"><PrivateLiveCover view={stream.privateLive} cover={stream.thumbnail || undefined} ended={!stream.isLive} /></div>}
         {externalUrl && trustedUrl !== externalUrl && stream.isLive && !streamEnded && (
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-6 text-center text-white">
             <div className="max-w-xs">
               <p className="text-sm break-words">This video connects directly to {new URL(externalUrl).hostname}. The provider can see your IP address.</p>
-              <button type="button" className="mt-4 rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
+              <button type="button" className="mt-4 rounded-lg bg-white px-5 py-2 text-sm font-semibold text-black"
                 onClick={event => { event.stopPropagation(); setTrustedUrl(externalUrl); }}>Watch stream</button>
             </div>
           </div>
@@ -2764,7 +2939,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                  button could flip `isMuted` all day and the recording would
                  keep playing at whatever it started at. */
               muted={isMuted}
-              poster={stream.thumbnail || undefined}
+              poster={cover}
               /* Never the browser's bar: the card gets the house transport
                  below, full-bleed draws its own scrub line. */
               controls={false}
@@ -2832,11 +3007,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               )}
               title={
                 stream.replayTruncated
-                  ? _copy("copy.da42fb903b0e", { defaultValue: "Only the start of this stream was kept — the replay hit the creator’s daily limit" })
+                  ? _copy("copy.da42fb903b0e", { defaultValue: "Only the start of this stream was kept. The replay hit the creator’s daily limit" })
                   : undefined
               }
             >
-              {stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "PARTIAL REPLAY" }) : _copy("copy.92d23f5381ea", { defaultValue: "REPLAY" })}
+              {stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "Partial replay" }) : _copy("copy.92d23f5381ea", { defaultValue: "Replay" })}
             </span>
           </div>
         ) : streamEnded ? (
@@ -2873,7 +3048,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               playsInline
               {...{"webkit-playsinline": ""}}
               muted={isMuted}
-              poster={handoff?.poster || stream.thumbnail || undefined}
+              poster={handoff?.poster || lastFrame || cover}
               onPlay={(e) => {
                 if (!playbackRequestedRef.current || visualActivity.isPublishingLive() || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(true);
@@ -2908,7 +3083,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 else {
                   watchMeterRef.current?.stalled(performance.now());
                   const video = e.currentTarget;
-                  if (liveNow && !bigEvent && !broadcastPaused && !document.hidden && !timeshiftRef.current.active &&
+                  if (liveNow && !bigEvent && !broadcastPaused && !document.hidden && !timeshiftRef.current.active && !timeshiftRef.current.aim &&
                       playbackWanted && video.currentTime > 0 && video.videoWidth > 0) {
                     autoQuality.stall();
                     const hls = hlsRef.current;
@@ -2933,7 +3108,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* Playback feedback stays visible even when the controls are hidden. */}
             {checkLiveAudio && soundOnly && (
               <div role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-3 rounded-3xl bg-black/65 p-5 text-base font-semibold text-white">
+                <div className="flex flex-col items-center gap-3 rounded-2xl bg-black/65 p-5 text-base font-semibold text-white">
                   <Headphones className="size-10" aria-hidden />
                   {t('liveMini.soundOnly', 'Sound only')}
                 </div>
@@ -2967,11 +3142,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
                 mute to a chrome circle beside it. */}
-            <div data-video-controls className={cn('absolute bottom-0 left-0 right-0 px-2 pb-1.5 pt-8 bg-gradient-to-t from-black/60 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
+            <div data-video-controls className={cn('absolute bottom-0 left-0 right-0 px-2 pt-8 bg-gradient-to-t from-black/60 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
               <div className="flex items-center justify-between">
-                {/* Pause, the LIVE tag and the last few minutes as a timeline:
-                    behind live the tag goes white, and a click on it (or the
-                    red end of the line) is back to live. */}
+                {/* Pause and the LIVE tag: behind live the tag goes white, and
+                    a click on it (or the red end of the line) is back to live. */}
                 {!immersive && <LiveTimelineBar timeshift={timeshift} className="mr-3" />}
                 <div data-video-inline-tools className="flex items-center gap-1">
                   {/* Like (tap again and again, every tap floats one), the
@@ -3015,6 +3189,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       onTip={() => { if (isFullscreen) toggleFullscreen(); setShowGiftDrawer(true); }}
                       nativeShare={{ title: stream.title }}
                       streamMomentTokenId={streamMomentTokenId}
+                      canScreenshot={canScreenshotPost(stream)}
                     />
                   </div>
                   )}
@@ -3076,6 +3251,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   </button>
                 </div>
               </div>
+              {/* The width of the picture, under the buttons, where a recorded
+                  video has its line too. */}
+              {!immersive && <LiveTimelineTrack timeshift={timeshift} className="-mx-2" />}
             </div>
 
             {/* The product the host has put "on air". Sits inside the player
@@ -3100,7 +3278,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             stream the viewer has not unlocked (they can see the room tipping)
             and INSIDE the fullscreen container so it follows the player into
             fullscreen. */}
-        <GiftShow items={giftCelebrations} />
+        <GiftShow items={giftCelebrations} sound={giftVolume} />
         <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (
@@ -3116,7 +3294,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             />
           </Suspense>
         )}
-        {streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === 'app' && streamEnded && stream.replayUrl && stream.streamId && (
+        {streamOverlay && streamOverlay.version > 0 && streamEnded && stream.replayUrl && stream.streamId && (
           <Suspense fallback={null}>
             <ReplayOverlayLayer streamId={stream.streamId} overlay={streamOverlay} videoRef={replayRef} />
           </Suspense>
@@ -3140,9 +3318,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               streamId={stream.streamId}
               own={isOwnStream}
               signedIn={!!isAuthenticated}
+              onSignIn={openLoginModal}
+              clearTop={immersive ? 104 : undefined}
               className={cn(
                 'absolute right-3 z-20 transition-opacity duration-300',
-                immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
+                immersive ? 'bottom-[calc(56%+0.75rem)]' : 'bottom-16',
                 chromeHidden && 'invisible pointer-events-none opacity-0',
               )}
             />
@@ -3155,7 +3335,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <StreamWichMeterChip
               className={cn(
                 'absolute left-3 z-20 transition-opacity duration-300',
-                immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
+                immersive ? 'bottom-[calc(56%+0.75rem)]' : 'bottom-16',
                 chromeHidden && 'invisible pointer-events-none opacity-0',
               )}
             />
@@ -3206,7 +3386,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {...pictureHold.bind}
           />
         )}
-        {immersive && swipeHint && (
+        {tapForSound && (
+          <div data-keep-dark className={cn('pointer-events-none absolute inset-x-0 z-[41] flex justify-center px-6', immersive ? 'top-[30%]' : 'top-4')}>
+            <span role="status" className="flex items-center gap-2 rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
+              <VolumeX className="h-4 w-4 shrink-0" aria-hidden />
+              {t('live.tapForSound')}
+            </span>
+          </div>
+        )}
+        {immersive && swipeHint && !tapForSound && (
           <div data-live-swipe-hint className="pointer-events-none absolute inset-x-0 top-[40%] z-[16] flex justify-center px-6">
             <span className="rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
               {t('live.swipeHint')}
@@ -3227,6 +3415,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             swipeRooms={canSwitchRoom && rotation === 'none'}
           />
         )}
+        {immersive && !roomPreview && chromeHidden && !clearedChat && chatSlot && (
+          <div
+            ref={setClearedLineSlot}
+            className="pointer-events-none absolute left-3 right-16 z-[41] bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))]"
+          />
+        )}
         {immersive && !roomPreview && (
           <div aria-hidden className={cn(
             'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent',
@@ -3241,11 +3435,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             badgeBalance={stream.creatorBadgeBalance}
             avatar={stream.avatar}
             title={stream.title?.trim() || undefined}
+            privateSlot={privatePill('h-7 rounded-[10px] px-2.5')}
             quotedPost={stream.quoteRevoked ? null : stream.quotedPost}
             isLive={!!stream.isLive && !streamEnded}
             isEnded={streamEnded}
             viewers={livePresence}
-            giftTotal={stream.totalTips ?? 0}
+            giftTotal={tipCount}
             tapCount={liveTapCount}
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
@@ -3282,14 +3477,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           style={{ maxHeight: roomLimit }}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
-            keyboardOpen ? 'pb-2' : streamEnded && replayClock
+            // The message box and rewards count towards this, so it is taller
+            // than the 42vh the chat list itself may take.
+            'absolute inset-x-3 bottom-0 z-20 flex max-h-[56%] flex-col justify-end transition-opacity duration-300',
+            keyboardOpen ? 'max-h-[45%] pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',
             (roomPreview || (chromeHidden && !(clearedChat && rotation !== 'css'))) && 'invisible pointer-events-none opacity-0',
             chromeHidden && clearedChat && rotation !== 'css' && 'z-[45] right-16'
           )}
         >
+          <ChatShade />
           <LiveViewerActionsProvider
             value={
               // Chat opened over a cleared screen sits beside the round chat and
@@ -3321,6 +3519,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 onTip={streamEnded ? undefined : () => setShowGiftDrawer(true)}
                 nativeShare={{ title: stream.title }}
                 streamMomentTokenId={streamMomentTokenId}
+                canScreenshot={canScreenshotPost(stream)}
               />
               {canAskToJoin && (
                 <Suspense fallback={null}>
@@ -3332,7 +3531,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             }
           >
             <ReplayChatOverlayContext.Provider value={!!replayKey && !phoneRoom}>
-              {chatSlot}
+              <LiveClearedLineContext.Provider value={clearedLineSlot}>
+                <LiveClearScreenContext.Provider value={chromeHidden || roomPreview ? null : clearScreen}>
+                  {chatSlot}
+                </LiveClearScreenContext.Provider>
+              </LiveClearedLineContext.Provider>
             </ReplayChatOverlayContext.Provider>
           </LiveViewerActionsProvider>
         </div>
@@ -3363,6 +3566,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onTip={() => setShowGiftDrawer(true)}
             nativeShare={{ title: stream.title }}
             streamMomentTokenId={streamMomentTokenId}
+            canScreenshot={canScreenshotPost(stream)}
             utilityDesktopAnchor
             onComment={toggleRoom}
             className="p-0 mb-2"
@@ -3379,7 +3583,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={liveShape} label={t('live.streamChat', 'Stream Chat')}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={streamEnded ? stream.replayAspect : liveShape} label={t('live.streamChat', 'Stream chat')}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>
@@ -3402,6 +3606,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {phoneRoom && (
         <LiveHoldDrawer open={holdMenuOpen} onOpenChange={setHoldMenuOpen} title={t('postOptions.options')}>
           {clearScreenRow(LiveHoldRow)}
+          {secondLiveRow(LiveHoldRow)}
           {swipeFeed?.onFilters && (
             <LiveHoldRow onSelect={swipeFeed.onFilters}>
               <ReelFilter className="w-4 h-4" /> {t('explorePage.filters')}
@@ -3419,176 +3624,132 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         </LiveHoldDrawer>
       )}
 
+      {pickingSecond !== null && stream.streamId && (
+        <Suspense fallback={null}>
+          <LiveDuoPicker current={stream.streamId} open={pickingSecond} onOpenChange={setPickingSecond} />
+        </Suspense>
+      )}
+
       {/* Gift Drawer */}
-      <Drawer open={showGiftDrawer && !showBuyDrawer} onOpenChange={setShowGiftDrawer}>
-        <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
-          <DrawerHeader className="border-b border-white/10 mb-4">
-            <DrawerTitle className="text-white flex items-center gap-2">
-              <Gem className="w-5 h-5 text-white" />{_copy("copy.2ba9ebf4b84b", { defaultValue: "Send a Gift" })}</DrawerTitle>
-          </DrawerHeader>
-          <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
-            {/* Balance display — gifts move real DHB, so show the real balance */}
-            <div className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
-              <span className="text-xs text-zinc-400">{_copy("copy.dc8089593385", { defaultValue: "Your balance" })}</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-medium text-white tabular-nums">
-                  {!giftPayWith && balanceLoading ? '…' : displayedGiftBalance?.toLocaleString(undefined, { maximumFractionDigits: 6 }) ?? '—'}
-                  {' '}{giftPayWith?.symbol ?? tokenLabel()}{!giftPayWith && ' · Base'}
-                </span>
-              </div>
-            </div>
-
-            {/* The ladder. Tapping a tile fills the amount below rather than
-                sending anything — the gift is still one on-chain DHB tip, and
-                the tier is what that amount buys on screen. Cheapest first:
-                the picker opens on what most viewers will actually send. */}
-            <div className="space-y-2">
-              <label className="text-sm text-zinc-400">
-                {t('liveGift.pickTier', 'Pick a celebration')}
-              </label>
-              <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto overscroll-contain pr-1 [touch-action:pan-y]">
-                {minimumGift < BASE_GIFT_TIER.min && (
-                  <button type="button" onClick={() => setGiftAmount(String(minimumGift))}
-                    aria-pressed={Number(giftAmount) === minimumGift}
-                    className="flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white aria-pressed:border-white/60">
-                    {dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift }))}
-                  </button>
-                )}
-                {[...GIFT_TIERS].reverse().map((tier) => {
-                  const selected = Number(giftAmount) === tier.min;
-
-
-  return (
-                    <button
-                      key={tier.key}
-                      type="button"
-                      onClick={() => setGiftAmount(String(tier.min))}
-                      aria-pressed={selected}
-                      className={cn(
-                        'flex items-center gap-2 rounded-xl border p-2 text-left transition-colors',
-                        selected
-                          ? 'border-white/60 bg-white/15'
-                          : 'border-white/10 bg-white/5 hover:bg-white/10'
-                      )}
-                    >
-                      <span aria-hidden className="shrink-0 rounded-xl bg-white/10 p-2">
-                          <span className="block w-4 h-4 text-base leading-4 text-center">{tier.emoji}</span>
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-white">
-                          {t(tier.labelKey, tier.name)}
-                        </span>
-                        <span className="flex items-center gap-1 text-[10px] text-zinc-400">
-                          {tier.min.toLocaleString()}
-                          <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedGiftTier && (
-                <p className="text-[11px] text-zinc-400">
-                  {t(selectedGiftTier.descKey, selectedGiftTier.descFallback)}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm text-zinc-400 flex items-center gap-1.5">{_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}<img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-              </label>
-              <Input
-                type="number"
-                value={giftAmount}
-                onChange={(e) => setGiftAmount(e.target.value)}
-                placeholder={_copy("copy.2d700ab23246", { defaultValue: "Enter amount" })}
-                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
-                min={minimumGift}
-                step="1"
-              />
-              <p className="text-[11px] text-zinc-500">
-                {appTokens
-                  ? t('liveGift.appBalance', 'Paid from your Tokens balance: {{amount}}', { amount: appGiftBalance != null ? appGiftBalance.toLocaleString() : '…' })
-                  : _copy("copy.50413ca0f259", { defaultValue: "Sent on-chain to the streamer's wallet and shown in the stream activity." })}
-              </p>
-              {selectedGiftTier && (
-                <p className="text-[11px] text-zinc-300">
-                  {t('liveGift.plays', 'Plays {{tier}} on the stream', {
-                    tier: t(selectedGiftTier.labelKey, selectedGiftTier.name),
-                  })}
-                </p>
-              )}
-            </div>
-
-            {/* Tip-to-speech. Optional: a gift with an empty box is exactly the
-                gift it was before, and nothing is spoken. The cap is the
-                synthesiser's, not a style choice — past it a single tip holds
-                the stream's audio for too long. */}
-            <div className="space-y-2">
-              <label
-                htmlFor={`gift-tts-${stream.id}`}
-                className="text-sm text-zinc-400 flex items-center gap-1.5"
-              >
-                <Volume2 className="w-4 h-4" />
-                {t('liveGift.ttsLabel', 'Say something out loud')}
-              </label>
-              <div className="relative">
-                <Textarea
-                  id={`gift-tts-${stream.id}`}
-                  value={giftMessage}
-                  onChange={(e) => setGiftMessage(e.target.value.slice(0, MAX_TTS_CHARS))}
-                  placeholder={t('liveGift.ttsPlaceholder', 'Read out to the stream…')}
-                  rows={2}
-                  className="resize-none bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 pr-14"
-                />
-                <span className="absolute right-3 bottom-2 text-[10px] text-zinc-500 pointer-events-none">
-                  {giftMessage.length}/{MAX_TTS_CHARS}
-                </span>
-              </div>
-              <p className="text-[11px] text-zinc-500">
-                {t(
-                  'liveGift.ttsHint',
-                  'Read aloud to everyone watching when your gift lands.',
-                )}
-              </p>
-            </div>
-
-            {showGiftDrawer && walletAddress && !appTokens ? (
-              <Suspense fallback={null}>
-                <TipPayWith
-                  amountDhb={0}
-                  value={giftPayWith}
-                  onChange={setGiftPayWith}
-                  direct
-                  recipientName={stream.streamer || stream.creatorUsername}
-                />
-              </Suspense>
-            ) : null}
-
-            <div className="space-y-2">
-              <Button
-                onClick={handleSendGift}
-                disabled={isSendingGift || fundingGift || sendingAppGift || !giftAmount}
-                className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
-              >
-                {isSendingGift || fundingGift || sendingAppGift ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Gem className="w-4 h-4 mr-2" />}{_copy("copy.1c5ccbd708df", { defaultValue: "Send Gift" })}
-                {giftDirect && Number(giftAmount) > 0 ? <span className="ml-1.5 tabular-nums">· {giftCostIn(Number(giftAmount))} <span>{giftDirect.symbol}</span></span> : null}</Button>
-              {giftSubsReady && stream.creatorId && !isOwnStream && (
-                <Button
-                  variant="glass"
-                  className="w-full py-5 rounded-xl"
-                  onClick={() => {
-                    setShowGiftDrawer(false);
-                    setShowGiftSubs(true);
-                  }}
-                >
-                  <Gift className="w-4 h-4 mr-2" />
-                  {t('liveHype.gift.open')}
-                </Button>
-              )}
-              <Button variant="glass" className="w-full py-5 rounded-xl" onClick={() => setShowBuyDrawer(true)}>{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</Button>
-              <Button variant="glass" className="w-full py-5 rounded-xl" onClick={() => setShowGiftDrawer(false)}>{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-            </div>
+      <Drawer open={showGiftDrawer} onOpenChange={(next) => { if (!giftSubsBusy) setShowGiftDrawer(next); }}>
+        <DrawerContent column glass hideClose scrollable data-tip-sheet className="max-h-[85dvh]">
+          <div className="mx-auto w-full max-w-[520px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <TipFlow
+              stage={giftStage}
+              onStage={setGiftStage}
+              face={(size) => <TipFace name={stream.streamer || stream.creatorUsername} address={stream.creatorId} avatarUrl={stream.avatar} className={size} />}
+              heading={
+                <BadgedName address={stream.creatorId} badgeBalance={stream.creatorBadgeBalance} lookupId={stream.creatorUsername || stream.creatorId} username={stream.creatorUsername} className="text-white">
+                  {t('tip.toCreator', 'Tip {{name}}', { name: stream.streamer || stream.creatorUsername })}
+                </BadgedName>
+              }
+              /* Gifts move real tokens, so the line shows what the sender really holds. */
+              line={displayedGiftBalance != null
+                  ? t('tip.youHave', 'You have {{amount}} {{unit}}', {
+                    amount: displayedGiftBalance.toLocaleString(undefined, { maximumFractionDigits: giftPayWith ? 2 : 0 }),
+                    unit: giftPayWith?.symbol ?? tokensWord(),
+                  })
+                  : undefined}
+              busy={isSendingGift || fundingGift || sendingAppGift || giftSubsBusy}
+              /* The ladder. Tapping a gift picks the amount rather than sending
+                 anything: the gift is still one tip, and the tier is what that
+                 amount buys on screen. Cheapest first: the picker opens on what
+                 most viewers will actually send. */
+              gifts={{
+                tiers: GIFT_LADDER,
+                nameOf: (tier) => t(tier.labelKey, tier.name),
+                amountOf: (tier) => tier.min,
+                tierOf: (value) => tierFromAmount(value),
+                plays: (tier) => t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) }),
+              }}
+              amounts={GIFT_LADDER.map((tier) => tier.min)}
+              amount={giftAmount}
+              onAmount={setGiftAmount}
+              parsed={giftAmount.trim() === '' ? NaN : Number(giftAmount)}
+              min={minimumGift}
+              short={Number(giftAmount) > 0 && (giftDirect
+                ? displayedGiftBalance != null && giftCostIn(Number(giftAmount)) > displayedGiftBalance
+                : !giftPayWith && displayedGiftBalance != null && Number(giftAmount) > displayedGiftBalance)}
+              buyWhenShort={!giftPayWith}
+              unitIcon={dehubCoin}
+              unitWord={tokensWord()}
+              /* Tip-to-speech. Optional: a gift with an empty box is exactly the
+                 gift it was before, and nothing is spoken. The cap is the
+                 synthesiser's, not a style choice: past it a single tip holds
+                 the stream's audio for too long. */
+              note={{
+                id: `gift-tts-${stream.id}`,
+                value: giftMessage,
+                onChange: (next) => setGiftMessage(next.slice(0, MAX_TTS_CHARS)),
+                placeholder: t('liveGift.ttsLabel', 'Say something out loud'),
+                hint: t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.'),
+                maxLength: MAX_TTS_CHARS,
+                voice: { clip: giftVoice, onClip: setGiftVoice, maxSeconds: TIP_VOICE_SECONDS },
+                trailing: giftMessage ? <CharCount length={giftMessage.length} max={MAX_TTS_CHARS} className="text-xs text-white/45" /> : null,
+              }}
+              pay={{
+                busyLabel: t('tip.sending', 'Sending...'),
+                disabled: !(Number(giftAmount) > 0),
+                onClick: handleSendGift,
+                label: Number(giftAmount) > 0
+                  ? giftDirect
+                    ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: giftCostIn(Number(giftAmount)).toLocaleString(), unit: giftDirect.symbol })
+                    : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokensWord() })
+                  : t('tip.send', 'Send'),
+              }}
+              /* The other coins, kept quiet under the button that pays in Tokens. */
+              payWith={showGiftDrawer && walletAddress ? (
+                <Suspense fallback={null}>
+                  <TipPayWith
+                    quiet
+                    amountDhb={0}
+                    value={giftPayWith}
+                    onChange={setGiftPayWith}
+                    direct
+                    recipientName={stream.streamer || stream.creatorUsername}
+                    tokenBalance={appGiftBalance ?? undefined}
+                  />
+                </Suspense>
+              ) : undefined}
+              links={[
+                { key: 'buy', label: _copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" }), stage: 'buy' as const },
+                ...(giftSubsReady && stream.creatorId && !isOwnStream
+                  ? [{ key: 'subs', label: t('liveHype.gift.open'), stage: 'subs' as const }]
+                  : []),
+              ]}
+              panels={{
+                buy: {
+                  title: _copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" }),
+                  body: ({ done }) => (
+                    <Suspense fallback={<TipPanelLoading />}>
+                      <LiveGiftBuyPanel
+                        inFlow
+                        open={showGiftDrawer && giftStage === 'buy'}
+                        onClose={done}
+                        onFunded={() => { setGiftBalanceVersion(v => v + 1); done(); }}
+                      />
+                    </Suspense>
+                  ),
+                },
+                subs: stream.creatorId ? {
+                  title: t('liveHype.gift.title'),
+                  body: ({ go }) => (
+                    <Suspense fallback={<TipPanelLoading />}>
+                      <GiftSubsPanel
+                        inFlow
+                        open={showGiftDrawer && giftStage === 'subs'}
+                        onClose={() => setShowGiftDrawer(false)}
+                        onBusy={setGiftSubsBusy}
+                        onBuyTokens={() => go('buy')}
+                        creatorAddress={stream.creatorId!}
+                        creatorName={stream.streamer || stream.creatorUsername}
+                        streamId={stream.isLive && !streamEnded ? stream.streamId : null}
+                      />
+                    </Suspense>
+                  ),
+                } : undefined,
+              }}
+            />
           </div>
         </DrawerContent>
       </Drawer>
@@ -3607,41 +3768,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         </Suspense>
       )}
 
-      {showGiftSubs && stream.creatorId && (
-        <Suspense fallback={null}>
-          <GiftSubsDrawer
-            open={showGiftSubs}
-            onOpenChange={setShowGiftSubs}
-            creatorAddress={stream.creatorId}
-            creatorName={stream.streamer || stream.creatorUsername}
-            streamId={stream.isLive && !streamEnded ? stream.streamId : null}
-          />
-        </Suspense>
-      )}
-
-      {showBuyDrawer && (
-        <Suspense fallback={null}>
-          <LiveGiftBuyDrawer
-            open={showBuyDrawer}
-            onOpenChange={setShowBuyDrawer}
-            neededDhb={Math.max(1, Number(giftAmount) - (dhbBalance ?? 0))}
-            onFunded={() => { setShowBuyDrawer(false); setGiftBalanceVersion(v => v + 1); }}
-          />
-        </Suspense>
-      )}
-
       {/* Activity Log Drawer */}
       <Drawer open={showActivityLog} onOpenChange={setShowActivityLog}>
         <DrawerContent column glass className="px-4 pb-8 max-h-[70dvh]">
           <DrawerHeader className="border-b border-white/10 mb-4">
             <DrawerTitle className="text-white flex items-center gap-2">
-              <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream Activity" })}</DrawerTitle>
+              <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream activity" })}</DrawerTitle>
           </DrawerHeader>
           <div className="overflow-y-auto space-y-1">
             {activitiesLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : activities.length === 0 ? (
               <AppState icon="live" title={_copy("copy.0a12b92ce789", { defaultValue: "No activity yet" })} size="compact" />
             ) : (

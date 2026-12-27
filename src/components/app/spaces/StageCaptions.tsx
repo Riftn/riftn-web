@@ -105,7 +105,7 @@ export function StageCaptionsOverlay({ spaceId, className, speakers, scope = 'st
           >
             <span
               className={cn(
-                'mr-1.5 text-[10px] sm:text-xs font-medium',
+                'mr-1.5 text-[11px] sm:text-xs font-medium',
                 line.kind === 'ai' ? 'text-white/50 italic' : 'text-white/60',
               )}
             >
@@ -143,7 +143,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
   const send = useSendCaptions();
   const language = useCaptionLanguage();
 
-  const dubbing = useStageDubbing(spaceId, wallet ?? null, setRoomVolume);
+  const dubbing = useStageDubbing(spaceId, wallet ?? null, setRoomVolume, show ? language : null);
   const dubQuote = dubbing.quote;
 
   function selectLanguage(code: string | null) {
@@ -160,7 +160,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
         {renderTrigger ? renderTrigger({ show, code: show && active ? active.code : null, label: t('stages.subtitles') }) : <Button
           size="lg"
           className={cn(
-            'relative rounded-xl w-12 h-12 shrink-0',
+            'relative rounded-[10px] w-11 h-11 p-0 shrink-0',
             show
               ? 'bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30'
               : 'bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white',
@@ -172,7 +172,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           {show ? <Captions className="w-5 h-5" /> : <CaptionsOff className="w-5 h-5" />}
           {/* Which language you are reading, without opening the menu. */}
           {show && active && (
-            <span className="absolute bottom-0.5 inset-x-0 text-[9px] font-semibold uppercase tracking-wide text-white/80">
+            <span className="absolute bottom-0.5 inset-x-0 text-xs font-semibold text-white/80">
               {active.code}
             </span>
           )}
@@ -227,7 +227,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           <DropdownMenuItem onSelect={() => dubbing.stop()}>
             <Volume2 className="w-4 h-4 mr-2 shrink-0 text-primary" />
             <span className="flex-1">{t('stages.stopDubbing')}</span>
-            <span className="ml-2 text-[10px] font-mono text-muted-foreground tabular-nums">
+            <span className="ml-2 text-[11px] text-muted-foreground tabular-nums">
               {t('stages.minutesShort', { count: dubbing.minutes })}
             </span>
           </DropdownMenuItem>
@@ -253,13 +253,13 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
             <Headphones className="w-4 h-4 mr-2 shrink-0" />
             <span className="flex-1">{t('stages.hearItIn', { language: active?.name ?? language })}</span>
             {dubQuote && (
-              <span className="ml-2 text-[10px] font-mono text-muted-foreground tabular-nums">
+              <span className="ml-2 text-[11px] text-muted-foreground tabular-nums">
                 {dubQuote.pricePerMinuteDhb}{_copy("copy.ad17a742ccdb", { defaultValue: "/min" })}</span>
             )}
           </DropdownMenuItem>
         )}
         {dubQuote && !dubQuote.clonedVoice && language && (
-          <DropdownMenuLabel className="text-[10px] font-normal text-muted-foreground pt-0">
+          <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground pt-0">
             {t('stages.stockVoiceNote')}
           </DropdownMenuLabel>
         )}
@@ -270,7 +270,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           timer and never silently — the whole point of running a tab is that
           the charge is a thing the listener does, not a thing that happens. */}
       <AlertDialog open={!!dubbing.bill} onOpenChange={(open) => { if (!open) dubbing.dismissBill(); }}>
-        <AlertDialogContent className={layerClassName}>
+        <AlertDialogContent className={cn('w-[calc(100%-2rem)] max-w-sm', layerClassName)} overlayClassName={layerClassName}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('stages.payForDubbing')}</AlertDialogTitle>
             {/* One sentence, one key. Splitting it around the styled spans put
@@ -282,6 +282,9 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
                 amount: dubbing.bill?.owedDhb,
               })}{' '}
               <DhbCoin />
+              {dubbing.bill && dubbing.bill.spaceId !== spaceId && (
+                <span className="mt-2 block">{t('stages.dubbingBillEarlier')}</span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

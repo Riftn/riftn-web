@@ -9,6 +9,8 @@
  * Styled after the post poll card so a poll reads the same wherever it is.
  */
 
+import { useState } from 'react';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation } from 'react-i18next';
 import Check from '@/components/ui/cut-icons/check';
 import { cn } from '@/lib/utils';
@@ -68,6 +70,7 @@ export function ProposalOptions({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const [cheer, setCheer] = useState(0);
   const options = proposal.options ?? [];
   const tallies = optionTallies(proposal);
   const totalWeight = tallies.reduce((sum, tally) => sum + tally.weight, 0);
@@ -89,7 +92,7 @@ export function ProposalOptions({
         return (
           <Row
             key={i}
-            {...(onVote ? { type: 'button' as const, disabled: !canVote, 'aria-pressed': mine, onClick: () => onVote(i) } : {})}
+            {...(onVote ? { type: 'button' as const, disabled: !canVote, 'aria-pressed': mine, onClick: () => { setCheer(taps => taps + 1); onVote(i); } } : {})}
             data-proposal-option
             className={cn(
               'relative w-full overflow-hidden rounded-lg text-left transition-colors',
@@ -105,7 +108,7 @@ export function ProposalOptions({
                       mine ? 'border-white bg-white' : 'border-white/30',
                     )}
                   >
-                    {mine && <span data-keep-dark className="block h-2 w-2 rounded-full bg-black" />}
+                    {mine && <span data-keep-dark className="text-black"><ConfirmTick cheer={cheer} sparks={false} className="!h-2.5 !w-2.5" /></span>}
                   </span>
                 )}
                 <span className={cn(compact ? 'text-xs' : 'text-sm', 'truncate', mine || won ? 'font-medium text-white' : 'text-zinc-300')}>

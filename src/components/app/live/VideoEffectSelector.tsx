@@ -53,7 +53,6 @@ export function VideoEffectSelector({
                 : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
             )}
           >
-            <span className="mr-1">{look.emoji}</span>
             {t(`videoLooks.${look.id}`)}
           </button>
         ))}

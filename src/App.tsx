@@ -3,12 +3,15 @@ import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { DownloadDockMount } from "@/components/app/downloads/DownloadDockMount";
+import { AskHost } from "@/components/app/ask/AskHost";
 import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
+import { MatureAgePrompt } from "@/components/app/MatureAgePrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
 import { FollowAllOffer } from "@/components/app/FollowAllOffer";
+import { WinterDefaultToast } from "@/components/app/winter/WinterDefaultToast";
 import { HalloweenGhostPrompt } from "@/components/app/halloween/HalloweenGhostPrompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NativeTitleTooltips } from "@/components/app/NativeTitleTooltips";
@@ -16,12 +19,13 @@ import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from 
 import { AuthenticationError } from "@/lib/api/dehub";
 import { WatchDock } from '@/components/app/WatchDock';
 import { ImmersiveStandalone } from '@/components/app/navigation/ImmersiveStandalone';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AppRouter } from "@/components/app/AppRouter";
+import { RoutesHere } from "@/components/app/RoutesHere";
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { OptimisticPostsProvider } from "@/hooks/use-optimistic-posts";
 // Direct import (not the modals barrel) so the barrel's other modals stay out
 // of the entry bundle.
-import { GiveawayPrizeModal } from "@/components/app/GiveawayPrizeModal";
 import { ConnectLinkedWalletModal } from "@/components/app/wallet-setup/ConnectLinkedWalletModal";
 import { SelfBadgeSync } from "@/components/app/SelfBadgeSync";
 import { DefaultChainSync } from "@/components/app/DefaultChainSync";
@@ -30,7 +34,7 @@ import { CoAuthorSheetHost } from "@/components/app/co-authors/CoAuthorSheetHost
 import { ViewingPreferencesSync } from "@/components/app/ViewingPreferencesSync";
 import { AccountLanguageSync } from "@/components/app/AccountLanguageSync";
 import { FeedDefaultsSync } from "@/components/app/FeedDefaultsSync";
-import { useAuth, useLoginSheet } from "@/contexts/AuthContext";
+import { useAuth, useIsConnecting, useLoginSheet } from "@/contexts/AuthContext";
 import { useNotificationClickRouting } from "@/hooks/use-notification-click-routing";
 import { useNotificationRealtime } from "@/hooks/use-notification-realtime";
 import { useLiveListRealtime } from "@/hooks/use-live-list-realtime";
@@ -47,7 +51,7 @@ import { LoginModal } from "@/components/app/LoginModal";
 import { AfterSignIn } from "@/components/app/AfterSignIn";
 import { SignInHandoff } from "@/components/app/login/SignInHandoff";
 import { getTwoFactorPrompt, useTwoFactorPrompt } from "@/lib/two-factor-login";
-import React, { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import i18nInstance from "@/i18n";
 import { HelmetProvider } from "react-helmet-async";
@@ -55,17 +59,20 @@ import { SEOHead } from "@/components/SEOHead";
 import { ClientNavigateBridge } from "@/components/app/ClientNavigateBridge";
 import { HomeShellSkeleton, SeededProfileSkeleton } from "@/components/app/PageSkeletons";
 import { RouteBones, useInAppShell } from "@/components/app/PageBonesLoader";
-import { SkeletonAppear, placeholderSince } from "@/components/app/CopyGate";
+import { CopyGate, SkeletonAppear, placeholderSince } from "@/components/app/CopyGate";
 import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
-import { isReservedUsername } from "@/lib/reserved-usernames";
+import { freshThemeVisit, guestThemePreview } from "@/lib/guest-theme-preview";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
 import { CONSOLIDATED_GUIDES } from "@/lib/blog-redirects.js";
+// Asks before a tap leaves Riftn or saves a stranger's file; loads after first paint.
+const SafetyGate = React.lazy(() => import("@/components/app/safety/SafetyGate"));
 const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
+const BannedApp = lazyWithRetry(() => import("@/components/app/banned/BannedApp"));
 const DesktopNotificationPrompts = lazyWithRetry(() => import("@/components/app/DesktopNotificationPrompts"));
 function NotificationPrompts() {
   const { isAuthenticated } = useAuth();
@@ -85,19 +92,35 @@ const DexPoolPage = React.lazy(() => import("@/pages/app/DexPoolPage"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { isPostPagePath } from "@/lib/post-page-path";
 import { PostPageLoading } from "@/components/app/QuietPostLoading";
-import { InboxRows } from '@/components/app/chat/ChatLoading';
-import { loadPostPage } from "@/lib/preload-post-page";
+import { ChatRoomLoading, InboxRows, opensPublicChat } from '@/components/app/chat/ChatLoading';
+import { SinglePostPage } from "@/lib/preload-post-page";
+import { ProfilePage } from "@/lib/profile-page-code";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
-import { loadAppLayout } from "@/lib/bottom-nav-code";
+import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
+import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
 import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
+import type { PAGES_ALONE } from "@/lib/home-code-route";
+import { wrapUpInApp } from "@/lib/year-wrap";
+import { ACCOUNT_BANNED_EVENT } from "@/lib/account-banned";
 
 const AppLayout = lazyWithRetry(() =>
   loadAppLayout(
     loadLayoutWithSidebar,
     typeof window !== 'undefined' && !window.matchMedia?.('(min-width: 1024px)').matches,
-  ).then(({ AppLayout }) => ({ default: AppLayout })),
+  ).then(({ AppLayout, preloadCachedPage }) => {
+    loadPage = preloadCachedPage;
+    return { default: AppLayout };
+  }),
 );
+let loadPage: ((pathname: string) => Promise<unknown> | undefined) | undefined;
 export const preloadAppLayout = () => AppLayout.preload();
+/** The frame's own page for an address (PersistentPageCache); the frame has to be there first. */
+export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? {
+  preload: () => YearPage.preload().then(() => import("./pages/app/YourYearPage")).then((page) => page.yearHere),
+} : /^\/stages\/\d+\/?$/.test(pathname) ? StageDeepLinkPage
+  : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage
+  : /^\/(?:app\/)?compare\/?$/.test(pathname) ? ComparePage
+  : /^\/converter\/?$/.test(pathname) ? YoutubeImportPage : { preload: () => loadPage?.(pathname) }).preload();
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
@@ -199,6 +222,10 @@ const GlassBackground = React.lazy(() => import('@/components/app/GlassBackgroun
 
 function ThemedBackgrounds({ preview = false }: { preview?: boolean }) {
   const { theme } = useAppTheme();
+  // A preview shows the panels alone. The sky stands in index.html.
+  useLayoutEffect(() => {
+    if (preview) document.getElementById('winter-sky')?.setAttribute('hidden', '');
+  }, [preview]);
   // Self-gating: only a canvas theme mounts a background. It renders on ALL
   // routes including /docs and /guides — the docs surface goes transparent and
   // wraps its content in liquid glass over the canvas (see docs-glass.css). The
@@ -206,20 +233,23 @@ function ThemedBackgrounds({ preview = false }: { preview?: boolean }) {
   // (docs-dark.css), so docs content composites above it and stays readable.
   return (
     <Suspense fallback={null}>
-      {theme === "cosmic" && !preview && <CosmicBackground />}
-      {theme === 'glass' && <GlassBackground />}
-      {theme === "hazy" && <HazyNightsBackground />}
-      {theme === "swarms" && <SwarmsBackground />}
+      {/* The page is up before its scene is, so the scene fades in behind it. Winter's sky is in index.html from the start. */}
+      <div key={theme} data-scene-in>
+        {theme === "cosmic" && !preview && <CosmicBackground />}
+        {theme === 'glass' && <GlassBackground />}
+        {theme === "hazy" && <HazyNightsBackground />}
+        {theme === "swarms" && <SwarmsBackground />}
+        {theme === "lavalamp" && <LavaLampBackground />}
+        {theme === "island" && <IslandBackground />}
+        {theme === "hacker" && <HackerBackground />}
+        {theme === "horror" && <HorrorBackground />}
+        {theme === "war" && <WarBackground />}
+        {theme === "osaka" && <OsakaBackground />}
+        {theme === "jungle" && <JungleBackground />}
+      </div>
       {theme === "winter" && !preview && <WinterSnow />}
-      {theme === "lavalamp" && <LavaLampBackground />}
-      {theme === "island" && <IslandBackground />}
-      {theme === "hacker" && <HackerBackground />}
-      {theme === "horror" && <HorrorBackground />}
-      {theme === "war" && <WarBackground />}
       {theme === "war" && !preview && <WarPreloader />}
       {theme === "war" && !preview && <WarGameLauncher />}
-      {theme === "osaka" && <OsakaBackground />}
-      {theme === "jungle" && <JungleBackground />}
       {theme === "jungle" && !preview && <JungleGameLauncher />}
     </Suspense>
   );
@@ -239,14 +269,13 @@ const CreatorsPage = React.lazy(() => import("./pages/app/CreatorsPage"));
 const SkillPage = React.lazy(() => import("./pages/SkillPage"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const HandlePostRedirect = React.lazy(() => import("./pages/HandlePostRedirect"));
-const YearPage = React.lazy(() => import("./pages/app/YourYearPage"));
+const YearPage = lazyWithRetry(() => import("./pages/app/YourYearPage"));
 // One persistent docs/blog surface for both /docs/* and the canonical
 // /guides/<slug> blog posts — providers + sidebar mount ONCE and stay mounted
 // across the /docs ↔ /guides boundary (see DocsSurface + the shared parent
 // route below), so clicking on and off a blog post never remounts the panels.
 const DocsSurface = lazyWithRetry(() => import("./pages/DocsSurface"));
 export const preloadDocsSurface = () => DocsSurface.preload();
-const ProfilePage = React.lazy(() => import("./pages/app/ProfilePage"));
 const PostInfoPage = React.lazy(() => import("@/lib/preload-post-page").then(module => module.loadPostInfoPage()));
 const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPage"));
 const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
@@ -254,11 +283,9 @@ const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
 const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
-// lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
-// moment for it on a post link) the post is part of the first render instead
-// of a second pass behind a loading state.
-const SinglePostPage = lazyWithRetry(loadPostPage);
-// Resolve the post page's code without rendering it.
+// Resolve the post page's code without rendering it: once it is in hand
+// (main.tsx waits a moment for it on a post link) the post is part of the
+// first render instead of a second pass behind a loading state.
 export const preloadPostPage = (): Promise<unknown> => SinglePostPage.preload();
 const NewPostPage = React.lazy(() => import("./pages/app/NewPostPage"));
 const UploadPage = React.lazy(() => import("./pages/app/UploadPage"));
@@ -270,13 +297,14 @@ const GameStudioPage = React.lazy(() => import("./pages/app/GameStudioPage"));
 const BuilderPage = React.lazy(() => import("./pages/app/BuilderPage"));
 const BuilderPreviewPage = React.lazy(() => import("./pages/app/BuilderPreviewPage"));
 const PairTestPage = React.lazy(() => import("./pages/app/PairTestPage"));
-const StageDeepLinkPage = React.lazy(() => import("./pages/app/StageDeepLinkPage"));
+const StageDeepLinkPage = lazyWithRetry(() => import("./pages/app/StageDeepLinkPage"));
 const ClipPage = React.lazy(() => import("./pages/app/ClipPage"));
 const DuetsPage = React.lazy(() => import("./pages/app/DuetsPage"));
 const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage"));
 const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
 const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
+const BotCheckPage = React.lazy(() => import("./pages/app/BotCheckPage"));
 const MyFilesPage = React.lazy(() => import("./pages/app/MyFilesPage"));
 const BooksPage = React.lazy(() => import("./pages/app/BooksPage"));
 const BookPage = React.lazy(() => import("./pages/app/BookPage"));
@@ -288,13 +316,14 @@ const JackpotPage = React.lazy(() => import("./pages/app/JackpotPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
 const MobilePreview = React.lazy(() => import("./pages/MobilePreview"));
-const GuidePage = React.lazy(() => import("./pages/GuidePage"));
+const GuidePage = lazyWithRetry(() => import("./pages/GuidePage"));
 const BestDecentralizedStreaming = React.lazy(() => import("./pages/BestDecentralizedStreaming"));
-const ComparePage = React.lazy(() => import("./pages/app/ComparePage"));
-const PromptLanding = React.lazy(() => import("./pages/PromptLanding"));
+const ComparePage = lazyWithRetry(() => import("./pages/app/ComparePage"));
+const PromptLanding = lazyWithRetry(() => import("./pages/PromptLanding"));
 const CompanyCareersPage = React.lazy(() => import("./pages/app/CompanyCareersPage"));
+const JobPage = React.lazy(() => import("./pages/app/JobPage"));
 const PostJobPage = React.lazy(() => import("./pages/app/PostJobPage"));
-const CommunityPage = React.lazy(() => import("./pages/app/CommunityPage"));
+const CommunityPage = lazyWithRetry(() => import("./pages/app/CommunityPage"));
 const CommunityInvitePage = React.lazy(() => import("./pages/app/CommunityInvitePage"));
 const StoreDetailPage = React.lazy(() => import("./pages/app/StoreDetailPage"));
 const EventPage = React.lazy(() => import("./pages/EventPage"));
@@ -308,7 +337,7 @@ const WorkEditPage = React.lazy(() => import("./pages/app/WorkEditPage"));
 const WorkDisputesPage = React.lazy(() => import("./pages/app/WorkDisputesPage"));
 const WorkHistoryPage = React.lazy(() => import("./pages/app/WorkHistoryPage"));
 const BountyLegacyRedirect = React.lazy(() => import("./pages/app/BountyLegacyRedirect"));
-const CreatorEditorHost = React.lazy(() => import("./pages/CreatorEditorHost"));
+const CreatorEditorHost = lazyWithRetry(() => import("./pages/CreatorEditorHost").then(async (host) => { await host.preloadSurface(window.location.pathname); return host; }));
 const VideoRemix = React.lazy(() => import("./pages/VideoRemix"));
 // Creator Flow (node canvas) is its own chunk: React Flow and its d3 deps are
 // only worth downloading once someone opens the canvas, not with /creator.
@@ -321,17 +350,34 @@ const MaboroshiPage = React.lazy(() => import("./pages/app/MaboroshiPage"));
 // must paint instantly; it renders outside WalletProviders (see App below) so
 // it never waits on the ~1.5 MB wallet chunk either.
 import ReferralLanding from "./pages/ReferralLanding";
-const PremiumPage = React.lazy(() => import("./pages/Premium"));
-const PricingPage = React.lazy(() => import("./pages/PricingPage"));
+const PremiumPage = lazyWithRetry(() => import("./pages/Premium"));
+const PricingPage = lazyWithRetry(() => import("./pages/PricingPage"));
 const YoutubeImportPage = lazyWithRetry(() => import("./pages/YoutubeImportPage"));
-const DePinPage = React.lazy(() => import("./pages/DePinPage"));
+const DePinPage = lazyWithRetry(() => import("./pages/DePinPage"));
 const CinemaPage = React.lazy(() => import("./pages/CinemaPage"));
-const RafflePage = React.lazy(() => import("./pages/RafflePage"));
-const ConnectPage = React.lazy(() => import("./pages/ConnectPage"));
+const RafflePage = lazyWithRetry(() => import("./pages/RafflePage"));
+const ConnectPage = lazyWithRetry(() => import("./pages/ConnectPage"));
 const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage"));
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
 const AdvertisePage = lazyWithRetry(() => import('./pages/AdvertisePage'));
-const DownloadPage = React.lazy(() => import("./pages/DownloadPage"));
+const DownloadPage = lazyWithRetry(() => import("./pages/DownloadPage"));
+/** Opened by their own address these start with nothing but their own code (PAGES_ALONE). */
+const ALONE: Record<typeof PAGES_ALONE[number], { preload: () => Promise<unknown> }> = {
+  premium: PremiumPage,
+  pricing: PricingPage,
+  advertise: AdvertisePage,
+  download: DownloadPage,
+  apk: DownloadPage,
+  guide: GuidePage,
+  raffle: RafflePage,
+  depin: DePinPage,
+  connect: ConnectPage,
+  feedbuilder: PromptLanding,
+  creator: CreatorEditorHost,
+};
+export const preloadPageAlone = (pathname: string) => ALONE[pathname.split('/')[1] as keyof typeof ALONE]?.preload();
+// The town hall square: a 3D place anyone can walk into, standalone because it owns the viewport.
+const SquarePage = React.lazy(() => import("./pages/square/SquarePage"));
 const FullScreenChatPage = lazyWithRetry(() => import("./pages/app/FullScreenChatPage"));
 export const preloadFullScreenChat = () => FullScreenChatPage.preload();
 const StreamPage = React.lazy(() => import("./pages/StreamPage"));
@@ -368,6 +414,9 @@ const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
 // Chestard: dice-drop arcade game, server-rolled dice and a top 10 (riftn-backend src/games).
 const ArcadeChestardPage = React.lazy(() => import("./pages/ArcadeChestardPage"));
+// The Arcade street alone, for the phone app's own Arcade screen.
+const ArcadeStreetPage = lazyWithRetry(() => import("./pages/ArcadeStreetPage"));
+export const preloadArcadeStreet = () => ArcadeStreetPage.preload();
 const ArcadeSplurgePage = React.lazy(() => import("./pages/ArcadeSplurgePage"));
 // Mini app player: standalone like the arcade player, because the app owns the
 // viewport and dehub draws only its own header above it.
@@ -409,6 +458,28 @@ const PageLoader = () => {
   );
 };
 
+/**
+ * A page that isn't kept alive by PersistentPageCache: its shape shows until the
+ * page's own words have landed, so titles and paragraphs don't pop in one by one
+ * and push everything under them down.
+ */
+const HeldPage = ({ children, loader }: { children: React.ReactNode; loader?: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  const shownAt = useRef(0);
+  const Shape = useCallback(() => <RouteBones pathname={pathname} fallback={PlainPageShapes} />, [pathname]);
+  return (
+    <Suspense fallback={<TimedPageLoader shownAt={shownAt}>{loader ?? <PageLoader />}</TimedPageLoader>}>
+      <CopyGate skeleton={Shape} skeletonShown={shownAt}>{children}</CopyGate>
+    </Suspense>
+  );
+};
+
+const TimedPageLoader = ({ shownAt, children }: { shownAt: React.MutableRefObject<number>; children: React.ReactNode }) => {
+  const [since] = useState(placeholderSince);
+  useLayoutEffect(() => { if (!shownAt.current) shownAt.current = since; }, [shownAt, since]);
+  return <>{children}</>;
+};
+
 // A stalled module request never rejects, so the chunk retry cannot start.
 // Keep the request alive and offer a refresh only while Converter is waiting.
 const ConverterLoader = () => {
@@ -431,14 +502,21 @@ const ConverterLoader = () => {
 };
 
 // riftn.com/chat waits in its own shape: the chat list beside an empty chat.
+// No fill of its own: the moving backgrounds stay in view while the list loads,
+// and on phones so does the bottom bar the list is about to draw.
 const ChatPageLoader = () => {
   const { t: copy } = _useCopy();
+  const phone = useIsTabletOrMobile();
+  const [listFirst] = useState(() => !window.location.search);
+  const [room] = useState(opensPublicChat);
   return (
-    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="fixed inset-0 z-[70] flex h-[100dvh] overflow-hidden bg-background">
-      <div aria-hidden="true" className="flex h-full w-full flex-col md:w-[clamp(18rem,30vw,26.5rem)] md:shrink-0 md:border-r md:border-white/[0.07]">
+    <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="fixed inset-0 z-[70] flex h-[100dvh] overflow-hidden">
+      <div aria-hidden="true" className={`${room ? 'hidden md:flex' : 'flex'} h-full w-full flex-col md:w-[clamp(18rem,30vw,26.5rem)] md:shrink-0 md:border-r md:border-white/[0.07]`}>
         <div className="px-3 pb-2 pt-3"><div className="theme-skeleton h-12 rounded-2xl" /></div>
         <InboxRows count={7} />
       </div>
+      {room && <ChatRoomLoading />}
+      {phone && listFirst && <Suspense fallback={null}><MobileBottomNav /></Suspense>}
     </div>
   );
 };
@@ -504,6 +582,8 @@ function TvApkRedirect() {
 const CURRENT_CACHE_VERSION = '2';
 function migrateStaleCacheOnce() {
   if (typeof window === 'undefined') return;
+  // The phone app brings a fresh sign-in of its own; there is nothing stale to clear.
+  if (wrapUpInApp()) return;
   if (localStorage.getItem('dehub_cache_version') === CURRENT_CACHE_VERSION) return;
 
   ['dehub_token', 'dehub_token_timestamp', 'dehub_wallet', 'dehub_user',
@@ -575,10 +655,16 @@ const queryClient = new QueryClient({
       // tried to refresh by the time it throws AuthenticationError.
       // Nor a "too many requests": asking again a second later only adds to
       // the count that caused it and keeps the limit from clearing.
+      // Without a connection a page asks once, says it couldn't load, and asks
+      // again when the connection is back. Left to wait instead, a list with
+      // nothing in it reads as "nothing here yet".
+      networkMode: 'always',
+      refetchOnReconnect: true,
       retry: (failureCount, error) =>
         !(error instanceof AuthenticationError)
         && (error as { httpStatus?: number } | null)?.httpStatus !== 429
-        && failureCount < 1,
+        && failureCount < 1
+        && navigator.onLine,
     },
   },
 });
@@ -598,13 +684,16 @@ startQueryPersist(queryClient);
 // hook itself, where cached block and mute lists can be applied.
 if (typeof window !== "undefined") {
   const bootPath = window.location.pathname;
-  if ((bootPath === "/" || bootPath === "/app" || bootPath === "/app/") && !getFeedViewer()) {
-    prefetchUnifiedFeed(queryClient, {
-      limit: HOME_FEED_PAGE_SIZE,
-      sortBy: "createdAt",
-      sortOrder: "desc",
-      status: "all",
-    }).catch(() => {});
+  if (bootPath === "/" || bootPath === "/app" || bootPath === "/app/") {
+    if (!getFeedViewer()) {
+      prefetchUnifiedFeed(queryClient, {
+        limit: HOME_FEED_PAGE_SIZE,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+        status: "all",
+      }).catch(() => {});
+    }
+    import("@/lib/boost-warmup").then(({ warmBoost }) => warmBoost(queryClient)).catch(() => {});
   }
 }
 
@@ -615,7 +704,8 @@ if (typeof window !== "undefined") {
  */
 function LoginSheetHost() {
   const { isLoginModalOpen } = useLoginSheet();
-  const { closeLoginModal, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
+  const { closeLoginModal, isProcessingRedirect, requiresUsername } = useAuth();
+  const isConnecting = useIsConnecting();
   const twoFactor = useTwoFactorPrompt();
 
   // The login flow is "active" from the modal opening until any
@@ -664,24 +754,48 @@ function LoginSheetHost() {
  * Only mounted after user has passed the hero (or is a returning user).
  */
 function AppContent() {
-  useSwipeBack();
-  const { t: _copy } = _useCopy();
-  const { user, walletAddress, isAuthenticated, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
-  const queryClient = useQueryClient();
-  // Views are recorded by <PageViewTracker /> above <Routes>; this only
-  // attaches the signed-in address to them.
-  usePageViewAddress(walletAddress);
-  // A pushed notification focuses this tab and posts where it wanted to go.
-  useNotificationClickRouting(walletAddress);
-  // Session-wide, not page-wide: the bell count and the cached notifications
-  // page both go stale while the reader is anywhere else in the app.
-  useNotificationRealtime();
-  // Someone going live (or ending) shows on every live surface at once.
-  useLiveListRealtime();
+  const { isAuthenticated, user, refreshUser } = useAuth();
+  const banned = isAuthenticated && !!user?.isBanned;
 
+  // A ban that lands mid-visit first shows up as a refused request. Read the
+  // account again so the wallet-only screen takes over without a reload.
+  const refresh = useRef(refreshUser);
+  refresh.current = refreshUser;
+  useEffect(() => {
+    if (!isAuthenticated || banned) return;
+    let asked = false;
+    const onBanned = () => {
+      if (asked) return;
+      asked = true;
+      void refresh.current();
+    };
+    window.addEventListener(ACCOUNT_BANNED_EVENT, onBanned);
+    return () => window.removeEventListener(ACCOUNT_BANNED_EVENT, onBanned);
+  }, [isAuthenticated, banned]);
+
+  if (!banned) return <OpenApp />;
+  return (
+    <>
+      <LoginSheetHost />
+      <SignInHandoff />
+      <Suspense fallback={<PageLoader />}><BannedApp Page={HeldPage} /></Suspense>
+    </>
+  );
+}
+
+/** Prompts that make no sense on a banned account, which only has its wallet. */
+function HideWhenBanned({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, user } = useAuth();
+  return isAuthenticated && user?.isBanned ? null : <>{children}</>;
+}
+
+/** Who brought this visitor, and sharing under the right account. On its own because it follows every step of a sign-in, and the page under it doesn't have to. */
+function SignInAttribution() {
+  const { user, walletAddress, isAuthenticated, isProcessingRedirect, requiresUsername } = useAuth();
+  const isConnecting = useIsConnecting();
+  const { search } = useLocation();
   const wallet = walletAddress ?? (user as { walletAddress?: string | null; address?: string | null } | null)?.walletAddress ?? (user as { address?: string | null } | null)?.address ?? null;
   const referralAccountCreatedAt = user?.username ? user.createdAt : undefined;
-  const { search } = useLocation();
 
   // Capture this navigation before trying to attribute its first-touch cookie.
   useEffect(() => {
@@ -731,9 +845,30 @@ function AppContent() {
     if (!wallet || !isAuthenticated) import("@/lib/growth-session").then(m => m.syncGrowthSession(null)).catch(() => undefined);
   }, [wallet, isAuthenticated]);
 
+  return null;
+}
+
+/** The whole app, for everyone who is not banned. */
+function OpenApp() {
+  useSwipeBack();
+  const { t: _copy } = _useCopy();
+  const { walletAddress, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
+  // Views are recorded by <PageViewTracker /> above <Routes>; this only
+  // attaches the signed-in address to them.
+  usePageViewAddress(walletAddress);
+  // A pushed notification focuses this tab and posts where it wanted to go.
+  useNotificationClickRouting(walletAddress);
+  // Session-wide, not page-wide: the bell count and the cached notifications
+  // page both go stale while the reader is anywhere else in the app.
+  useNotificationRealtime();
+  // Someone going live (or ending) shows on every live surface at once.
+  useLiveListRealtime();
+
   return (
     <>
       <WatchDock />
+      <SignInAttribution />
       <SelfBadgeSync />
       <DefaultChainSync />
       <QuickActionsHost />
@@ -745,7 +880,6 @@ function AppContent() {
       <ViewingPreferencesSync />
       <AccountLanguageSync />
       <FeedDefaultsSync />
-      <GiveawayPrizeModal />
       <ConnectLinkedWalletModal />
       <LoginSheetHost />
       <SignInHandoff />
@@ -760,14 +894,14 @@ function AppContent() {
           {(loc) => (
         <>
         <ImmersiveStandalone pathname={loc.pathname} />
-        <Routes location={loc}>
+        <RoutesHere location={loc}>
           {/* On Home the exact root always wins. Skip creating and ranking
               the other routes on each auth update. Use the transition's
               location so a retained page keeps its own route tree. */}
           {loc.pathname !== '/' && <>
           <Route path="/mobile-preview" element={<MobilePreview />} />
         <Route path="/desktop-logo-preview" element={<Suspense fallback={<PageLoader />}><DesktopWordmarkPreview /></Suspense>} />
-          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide" element={<HeldPage><GuidePage /></HeldPage>} />
           {/* Hand-built static guide pages — higher route rank than the
               /guides/* splat below, so they always win. */}
           {/* Two older guides folded into the flagship post on the same query;
@@ -775,6 +909,8 @@ function AppContent() {
           {Object.entries(CONSOLIDATED_GUIDES).map(([from, to]) => (
             <Route key={from} path={`/guides/${from}`} element={<Navigate to={`/guides/${to}`} replace />} />
           ))}
+          {/* The list itself lives in the docs; the bare address was an empty page. */}
+          <Route path="/guides" element={<Navigate to="/docs/blog" replace />} />
           <Route path="/guides/best-decentralized-streaming-apps" element={<Suspense fallback={<DocsLoadingSkeleton pathname={loc.pathname} />}><BestDecentralizedStreaming /></Suspense>} />
 
           {/* Unified docs/blog surface. This pathless parent stays mounted for
@@ -837,7 +973,7 @@ function AppContent() {
             }
           />
 
-          <Route path="/delete-account" element={<DeleteAccount />} />
+          <Route path="/delete-account" element={<HeldPage><DeleteAccount /></HeldPage>} />
           <Route path="/auth/confirm" element={<Suspense fallback={<PageLoader />}><AuthConfirm /></Suspense>} />
           {/* Where oauth.telegram.org is allowed to send people back to. Must
               stay on this exact path — it is registered against the bot, and
@@ -856,41 +992,41 @@ function AppContent() {
             without an equivalent. Nothing links here and nothing should.
           */}
 
-          <Route path="/creators" element={<CreatorsPage />} />
+          <Route path="/creators" element={<HeldPage><CreatorsPage /></HeldPage>} />
           <Route path="/skill.md" element={<SkillPage />} />
           <Route path="/editor" element={<Suspense fallback={<PageLoader />}><CreatorEditorHost /></Suspense>} />
           <Route path="/creator/remix" element={<Suspense fallback={<PageLoader />}><VideoRemix /></Suspense>} />
-          <Route path="/creator" element={<Suspense fallback={<PageLoader />}><CreatorEditorHost /></Suspense>} />
-          <Route path="/creator/gallery" element={<Suspense fallback={<PageLoader />}><CreatorGalleryPage /></Suspense>} />
-          <Route path="/creator/gallery/:id" element={<Suspense fallback={<PageLoader />}><CreatorGalleryPage /></Suspense>} />
-          <Route path="/creator/learn" element={<Suspense fallback={<PageLoader />}><CreatorLearningPage /></Suspense>} />
+          <Route path="/creator" element={<HeldPage><CreatorEditorHost /></HeldPage>} />
+          <Route path="/creator/gallery" element={<HeldPage><CreatorGalleryPage /></HeldPage>} />
+          <Route path="/creator/gallery/:id" element={<HeldPage><CreatorGalleryPage /></HeldPage>} />
+          <Route path="/creator/learn" element={<HeldPage><CreatorLearningPage /></HeldPage>} />
           <Route path="/creator/flow" element={<Suspense fallback={<PageLoader />}><CreatorFlowPage /></Suspense>} />
           <Route path="/creator/remake" element={<Suspense fallback={<PageLoader />}><MaboroshiPage remake /></Suspense>} />
           <Route path="/creator/maboroshi" element={<Suspense fallback={<PageLoader />}><MaboroshiPage /></Suspense>} />
           <Route path="/creator/flow/:id" element={<Suspense fallback={<PageLoader />}><CreatorFlowPublicPage /></Suspense>} />
           {/* /r/:code renders in the top-level Routes (outside WalletProviders) — see App below */}
-          <Route path="/feedbuilder" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          <Route path="/feedbuilder" element={<HeldPage><PromptLanding /></HeldPage>} />
           {/* The Feed Builder's old address; the edge 301s it too. */}
           <Route path="/prompt" element={<FeedBuilderRedirect />} />
           <Route path="/app/prompt" element={<FeedBuilderRedirect />} />
           <Route path="/app/feedbuilder" element={<FeedBuilderRedirect />} />
-          <Route path="/premium" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
-          <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
+          <Route path="/premium" element={<HeldPage><PremiumPage /></HeldPage>} />
+          <Route path="/pricing" element={<HeldPage><PricingPage /></HeldPage>} />
           {/* Where the Android app sends a buyer to pay (?plan=, plus Play's
               ?gpt= token). The app claims /premium and /pricing as verified
               links, exact path only, so checking out on those URLs bounced
               straight back into the app. These paths are not claimed and open
               in the browser. Both pages already canonicalize to the bare URL. */}
-          <Route path="/premium/checkout" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
-          <Route path="/pricing/checkout" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
-          <Route path="/depin" element={<Suspense fallback={<PageLoader />}><DePinPage /></Suspense>} />
+          <Route path="/premium/checkout" element={<HeldPage><PremiumPage /></HeldPage>} />
+          <Route path="/pricing/checkout" element={<HeldPage><PricingPage /></HeldPage>} />
+          <Route path="/depin" element={<HeldPage><DePinPage /></HeldPage>} />
           {/* Prize draws. dehub.net/prize-draw and raffle.dehub.net both 301
               here (CLOUDFLARE_WORKER_SEO.js), so this route is the landing for
               every legacy raffle URL the old domain still holds in the index. */}
-          <Route path="/raffle" element={<Suspense fallback={<PageLoader />}><RafflePage /></Suspense>} />
-          <Route path="/connect" element={<Suspense fallback={<PageLoader />}><ConnectPage /></Suspense>} />
-          <Route path="/connect/chatgpt" element={<Suspense fallback={<PageLoader />}><ConnectChatGPTPage /></Suspense>} />
-          <Route path="/connect/claude" element={<Suspense fallback={<PageLoader />}><ConnectClaudePage /></Suspense>} />
+          <Route path="/raffle" element={<HeldPage><RafflePage /></HeldPage>} />
+          <Route path="/connect" element={<HeldPage><ConnectPage /></HeldPage>} />
+          <Route path="/connect/chatgpt" element={<HeldPage><ConnectChatGPTPage /></HeldPage>} />
+          <Route path="/connect/claude" element={<HeldPage><ConnectClaudePage /></HeldPage>} />
           <Route path="/mcp" element={<Navigate to="/connect" replace />} />
           <Route path="/developers" element={<Navigate to="/docs/developers" replace />} />
           <Route path="/developer" element={<Navigate to="/docs/developers" replace />} />
@@ -911,11 +1047,13 @@ function AppContent() {
               Standalone (no AppLayout): a single non-scrolling screen that owns
               the viewport, reached from outside the app far more often than
               from inside it. */}
-          <Route path="/advertise" element={<Suspense fallback={<PageLoader />}><AdvertisePage /></Suspense>} />
-          <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
+          <Route path="/advertise" element={<HeldPage><AdvertisePage /></HeldPage>} />
+          <Route path="/download" element={<HeldPage><DownloadPage /></HeldPage>} />
+          <Route path="/square" element={<HeldPage><SquarePage /></HeldPage>} />
+          <Route path="/app/square" element={<Navigate to="/square" replace />} />
           <Route path="/app/download" element={<Navigate to="/download" replace />} />
           <Route path="/desktop" element={<Navigate to="/download?for=desktop" replace />} />
-          <Route path="/apk" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
+          <Route path="/apk" element={<HeldPage><DownloadPage /></HeldPage>} />
           {/* Short link typed into the Downloader app on a TV. The edge 302s it to
               the newest TV APK; this only runs after an in-app navigation. */}
           <Route path="/tvapk" element={<TvApkRedirect />} />
@@ -933,7 +1071,7 @@ function AppContent() {
               as /apk — it owns the viewport and is reached from outside the app
               far more often than from inside it. The same document is served to
               moderators at godmode.dehub.io/manual. */}
-          <Route path="/admin-manual" element={<Suspense fallback={<PageLoader />}><AdminManualPage /></Suspense>} />
+          <Route path="/admin-manual" element={<HeldPage><AdminManualPage /></HeldPage>} />
 
           {/* Arcade player. Two segments, so it outranks the /:username
               catch-all inside AppLayout below and never has to be ordered
@@ -953,9 +1091,9 @@ function AppContent() {
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/santa-dash" element={<Suspense fallback={<PageLoader />}><SantaDash /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
-          <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
+          <Route path="/arcade/spend" element={<HeldPage><ArcadeSpendPage /></HeldPage>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
-          <Route path="/arcade/splurge" element={<Suspense fallback={<PageLoader />}><ArcadeSplurgePage /></Suspense>} />
+          <Route path="/arcade/splurge" element={<HeldPage><ArcadeSplurgePage /></HeldPage>} />
           <Route path="/arcade/:slug" element={<Suspense fallback={<PageLoader />}><ArcadeGamePage /></Suspense>} />
 
           {/* Online chess: the King's Gambit lobby and live board. Standalone
@@ -976,27 +1114,28 @@ function AppContent() {
             <Route path="/" element={null} />
             {loc.pathname !== '/' && <>
             <Route path="/jobs" element={null} />
-            <Route path="/jobs/post" element={<Suspense fallback={<PageLoader />}><PostJobPage /></Suspense>} />
+            <Route path="/jobs/post" element={<HeldPage><PostJobPage /></HeldPage>} />
             <Route path="/careers" element={<Navigate to="/jobs" replace />} />
-            <Route path="/careers/:slug" element={<Suspense fallback={<PageLoader />}><CompanyCareersPage /></Suspense>} />
+            <Route path="/careers/:slug" element={<HeldPage><CompanyCareersPage /></HeldPage>} />
+            <Route path="/careers/:slug/:job" element={<HeldPage><JobPage /></HeldPage>} />
             <Route path="/stats" element={null} />
             {/* Revenue & costs was parked here before it joined /stats. */}
             <Route path="/stats/money" element={<Navigate to="/stats" replace />} />
             <Route path="/build" element={null} />
             <Route path="/feedback" element={null} />
-            <Route path="/compare" element={<Suspense fallback={<PageLoader />}><ComparePage /></Suspense>} />
-            <Route path="/app/compare" element={<Suspense fallback={<PageLoader />}><ComparePage /></Suspense>} />
+            <Route path="/compare" element={<HeldPage><ComparePage /></HeldPage>} />
+            <Route path="/app/compare" element={<HeldPage><ComparePage /></HeldPage>} />
             <Route path="/governance" element={null} />
             <Route path="/dao" element={null} />
             <Route path="/stake" element={null} />
             <Route path="/communities" element={null} />
-            <Route path="/communities/join/:code" element={<Suspense fallback={<PageLoader />}><CommunityInvitePage /></Suspense>} />
-            <Route path="/communities/:slug" element={<Suspense fallback={<PageLoader />}><CommunityPage /></Suspense>} />
+            <Route path="/communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
+            <Route path="/communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
 
             {/* Sits inside the layout, not with the marketing pages it used
                 to ship beside — it's a signed-in action, not a landing page,
                 so it gets the sidebar/nav chrome like wallet/profile/etc. */}
-            <Route path="/converter" element={<Suspense fallback={<ConverterLoader />}><YoutubeImportPage /></Suspense>} />
+            <Route path="/converter" element={<HeldPage loader={<ConverterLoader />}><YoutubeImportPage /></HeldPage>} />
 
             {/* Cinema sits INSIDE the layout, unlike the marketing pages it
                 shipped beside. It shares to the feed and it collects reviews,
@@ -1009,13 +1148,13 @@ function AppContent() {
 
             {/* The mini app store and the developer tool. Inside the layout: they
                 are pages you browse, unlike the player at /apps/:slug. */}
-            <Route path="/apps" element={<Suspense fallback={<PageLoader />}><AppsPage /></Suspense>} />
-            <Route path="/apps/dev" element={<Suspense fallback={<PageLoader />}><AppsDevPage /></Suspense>} />
+            <Route path="/apps" element={<HeldPage><AppsPage /></HeldPage>} />
+            <Route path="/apps/dev" element={<HeldPage><AppsDevPage /></HeldPage>} />
             {/* One title. Same page — the open film is URL state so it can be
                 shared, carded and indexed; see the note in CinemaPage. */}
             <Route path="/cinema/:filmType/:filmId" element={<Suspense fallback={<PageLoader />}><CinemaPage /></Suspense>} />
 
-            <Route path="/dex" element={<Suspense fallback={<PageLoader />}><DexPage /></Suspense>} />
+            <Route path="/dex" element={<HeldPage><DexPage /></HeldPage>} />
             <Route path="/dex/:chain/:address" element={<Suspense fallback={<PageLoader />}><DexPoolPage /></Suspense>} />
 
             {/* App routes — cached pages render null, PersistentPageCache manages them */}
@@ -1032,7 +1171,7 @@ function AppContent() {
               <Route path="profile" element={null} />
               {/* The composer as a page, so it has an address to frame — see pages/app/UploadPage. */}
               <Route path="upload" element={<Suspense fallback={null}><UploadPage /></Suspense>} />
-              <Route path="migrate-youtube" element={<Suspense fallback={<PageLoader />}><YoutubeMigratePage /></Suspense>} />
+              <Route path="migrate-youtube" element={<HeldPage><YoutubeMigratePage /></HeldPage>} />
               <Route path="notifications" element={null} />
               <Route path="messages" element={null} />
               <Route path="assistant" element={null} />
@@ -1046,14 +1185,15 @@ function AppContent() {
               <Route path="buy" element={null} />
               <Route path="agents" element={null} />
               <Route path="tv" element={null} />
-              <Route path="tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
-              <Route path="podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
-              <Route path="files" element={<Suspense fallback={<PageLoader />}><MyFilesPage /></Suspense>} />
-              <Route path="books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
-              <Route path="books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
-              <Route path="book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+              <Route path="tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
+              <Route path="podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
+              <Route path="botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
+              <Route path="files" element={<HeldPage><MyFilesPage /></HeldPage>} />
+              <Route path="books" element={<HeldPage><BooksPage /></HeldPage>} />
+              <Route path="books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />
+              <Route path="book/:slug" element={<HeldPage><BookPage /></HeldPage>} />
               <Route path="book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
-              <Route path="moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
+              <Route path="moderation" element={<HeldPage><ModerationPage /></HeldPage>} />
               {/* Invitations sent before the game moved use /app/jackpot. */}
               <Route path="jackpot" element={<Navigate to="/christmasjackpot" replace />} />
               <Route path="christmasjackpot" element={<Navigate to="/christmasjackpot" replace />} />
@@ -1061,79 +1201,79 @@ function AppContent() {
               <Route path="planned" element={null} />
               <Route path="governance" element={null} />
               <Route path="dao" element={null} />
-              <Route path="governance/:proposalId" element={<Suspense fallback={<PageLoader />}><GovernanceProposalPage /></Suspense>} />
-              <Route path="packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
-              <Route path="packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
+              <Route path="governance/:proposalId" element={<HeldPage><GovernanceProposalPage /></HeldPage>} />
+              <Route path="packs" element={<HeldPage><PacksPage /></HeldPage>} />
+              <Route path="packs/:slug" element={<HeldPage><PackPage /></HeldPage>} />
               <Route path="stake" element={null} />
-              <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
-              <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
-              <Route path="week" element={<Suspense fallback={<PageLoader />}><MyWeekPage /></Suspense>} />
-              <Route path="friends" element={<Suspense fallback={<PageLoader />}><FriendsPage /></Suspense>} />
-              <Route path="earnings" element={<Suspense fallback={<PageLoader />}><EarningsPage /></Suspense>} />
-              <Route path="fraction-earnings" element={<Suspense fallback={<PageLoader />}><FractionEarningsPage /></Suspense>} />
-              <Route path="bridge" element={null} />
+              <Route path="superpowers" element={<HeldPage><SuperPowersPage /></HeldPage>} />
+              <Route path="playcoins" element={<HeldPage><PlayCoinsPage /></HeldPage>} />
+              <Route path="week" element={<HeldPage><MyWeekPage /></HeldPage>} />
+              <Route path="friends" element={<HeldPage><FriendsPage /></HeldPage>} />
+              <Route path="earnings" element={<HeldPage><EarningsPage /></HeldPage>} />
+              <Route path="fraction-earnings" element={<HeldPage><FractionEarningsPage /></HeldPage>} />
+              <Route path="bridge" element={<Navigate to="/buy" replace />} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />
               <Route path="glossary" element={null} />
               <Route path="stats" element={null} />
               <Route path="events" element={null} />
-              <Route path="events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
+              <Route path="events/:eventNumber" element={<HeldPage><EventPage /></HeldPage>} />
               <Route path="communities" element={null} />
               <Route path="fractions" element={null} />
               {/* Menu Activity includes payments alongside NFT and fraction trades. */}
               <Route path="activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
               <Route path="stores" element={null} />
-              <Route path="stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
+              <Route path="stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
               <Route path="usernames" element={null} />
               <Route path="nfts" element={<NftsRedirect />} />
               <Route path="accounts" element={null} />
               <Route path="ads" element={null} />
               <Route path="work" element={null} />
-              <Route path="work/post" element={<Suspense fallback={<PageLoader />}><WorkPostPage /></Suspense>} />
-              <Route path="work/disputes" element={<Suspense fallback={<PageLoader />}><WorkDisputesPage /></Suspense>} />
-              <Route path="work/history" element={<Suspense fallback={<PageLoader />}><WorkHistoryPage /></Suspense>} />
+              <Route path="work/post" element={<HeldPage><WorkPostPage /></HeldPage>} />
+              <Route path="work/disputes" element={<HeldPage><WorkDisputesPage /></HeldPage>} />
+              <Route path="work/history" element={<HeldPage><WorkHistoryPage /></HeldPage>} />
               {/* A bounty's own URL is /bounty/<n> (work_jobs.job_number). The
                   /work/<uuid> pair below is the pre-numbers share form and
                   only redirects — see BountyLegacyRedirect. */}
-              <Route path="bounty/:jobKey" element={<Suspense fallback={<PageLoader />}><WorkJobDetailPage /></Suspense>} />
-              <Route path="bounty/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><WorkEditPage /></Suspense>} />
+              <Route path="bounty/:jobKey" element={<HeldPage><WorkJobDetailPage /></HeldPage>} />
+              <Route path="bounty/:jobKey/edit" element={<HeldPage><WorkEditPage /></HeldPage>} />
               <Route path="work/:jobKey" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect /></Suspense>} />
               <Route path="work/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect suffix="/edit" /></Suspense>} />
 
-              <Route path="communities/join/:code" element={<Suspense fallback={<PageLoader />}><CommunityInvitePage /></Suspense>} />
-              <Route path="communities/:slug" element={<Suspense fallback={<PageLoader />}><CommunityPage /></Suspense>} />
+              <Route path="communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
+              <Route path="communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
               <Route path="post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="newpost/:n" element={<Suspense fallback={<PageLoader />}><NewPostPage /></Suspense>} />
               <Route path="clip/:id" element={<Suspense fallback={<PageLoader />}><ClipPage /></Suspense>} />
               <Route path="moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
               <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
-              <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
-              <Route path="debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+              <Route path="filters" element={<HeldPage><FiltersPage /></HeldPage>} />
+              <Route path="debates" element={<HeldPage><DebatesPage /></HeldPage>} />
               <Route path="nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
               {/* Launchpad — hidden, no nav links, reachable by URL only */}
-              <Route path="launchpad" element={<Suspense fallback={<PageLoader />}><LaunchpadPage /></Suspense>}>
-                <Route path="create" element={<Suspense fallback={<PageLoader />}><LaunchpadCreatePage /></Suspense>} />
+              <Route path="launchpad" element={<HeldPage><LaunchpadPage /></HeldPage>}>
+                <Route path="create" element={<HeldPage><LaunchpadCreatePage /></HeldPage>} />
               </Route>
-              <Route path="launchpad/:mintId" element={<Suspense fallback={<PageLoader />}><LaunchpadCoinPage /></Suspense>} />
+              <Route path="launchpad/:mintId" element={<HeldPage><LaunchpadCoinPage /></HeldPage>} />
             </Route>
 
             {/* /work aliases */}
             <Route path="/work" element={null} />
-            <Route path="/work/post" element={<Suspense fallback={<PageLoader />}><WorkPostPage /></Suspense>} />
-            <Route path="/work/disputes" element={<Suspense fallback={<PageLoader />}><WorkDisputesPage /></Suspense>} />
-            <Route path="/work/history" element={<Suspense fallback={<PageLoader />}><WorkHistoryPage /></Suspense>} />
+            <Route path="/work/post" element={<HeldPage><WorkPostPage /></HeldPage>} />
+            <Route path="/work/disputes" element={<HeldPage><WorkDisputesPage /></HeldPage>} />
+            <Route path="/work/history" element={<HeldPage><WorkHistoryPage /></HeldPage>} />
             <Route path="/work/:jobKey" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect /></Suspense>} />
             <Route path="/work/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect suffix="/edit" /></Suspense>} />
 
             {/* Canonical bounty URLs. `bounty` is reserved in
                 src/lib/reserved-usernames.js so no account can claim the
                 handle and shadow this space. */}
-            <Route path="/bounty/:jobKey" element={<Suspense fallback={<PageLoader />}><WorkJobDetailPage /></Suspense>} />
-            <Route path="/bounty/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><WorkEditPage /></Suspense>} />
+            <Route path="/bounty/:jobKey" element={<HeldPage><WorkJobDetailPage /></HeldPage>} />
+            <Route path="/bounty/:jobKey/edit" element={<HeldPage><WorkEditPage /></HeldPage>} />
 
             {/* /affiliate alias (page itself is rendered by PersistentPageCache) */}
             <Route path="/affiliate" element={null} />
@@ -1162,14 +1302,14 @@ function AppContent() {
                 that handle in Feb 2026, and routing the bare path would take
                 their profile away. /app/wallet still works. */}
             <Route path="/stores" element={null} />
-            <Route path="/stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
+            <Route path="/stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
             <Route path="/fractions" element={null} />
-            <Route path="/books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
-            <Route path="/books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
-            <Route path="/book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+            <Route path="/books" element={<HeldPage><BooksPage /></HeldPage>} />
+            <Route path="/books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />
+            <Route path="/book/:slug" element={<HeldPage><BookPage /></HeldPage>} />
             <Route path="/book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
             <Route path="/planned" element={null} />
-            <Route path="/superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
+            <Route path="/superpowers" element={<HeldPage><SuperPowersPage /></HeldPage>} />
             <Route path="/ads" element={null} />
             {/* PersistentPageCache had already been given the `/glossary` alias
                 and the router never got the matching route, so the bare URL
@@ -1180,22 +1320,23 @@ function AppContent() {
             <Route path="/notifications" element={null} />
             <Route path="/messages" element={null} />
             <Route path="/bookmarks" element={null} />
+            <Route path="/files" element={<Navigate to="/app/files" replace />} />
             <Route path="/command-centre" element={null} />
             <Route path="/profile" element={null} />
             <Route path="/upload" element={<Suspense fallback={null}><UploadPage /></Suspense>} />
-            <Route path="/migrate-youtube" element={<Suspense fallback={<PageLoader />}><YoutubeMigratePage /></Suspense>} />
+            <Route path="/migrate-youtube" element={<HeldPage><YoutubeMigratePage /></HeldPage>} />
 
             {/* Detail pages under a section that already had its bare twin but
                 whose children were still /app-only. A share link to one of
                 these is the whole point of the page having an address. */}
-            <Route path="/events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
-            <Route path="/governance/:proposalId" element={<Suspense fallback={<PageLoader />}><GovernanceProposalPage /></Suspense>} />
-            <Route path="/packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
-            <Route path="/packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
+            <Route path="/events/:eventNumber" element={<HeldPage><EventPage /></HeldPage>} />
+            <Route path="/governance/:proposalId" element={<HeldPage><GovernanceProposalPage /></HeldPage>} />
+            <Route path="/packs" element={<HeldPage><PacksPage /></HeldPage>} />
+            <Route path="/packs/:slug" element={<HeldPage><PackPage /></HeldPage>} />
             <Route path="/moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
             <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
-            <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
-            <Route path="/debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+            <Route path="/filters" element={<HeldPage><FiltersPage /></HeldPage>} />
+            <Route path="/debates" element={<HeldPage><DebatesPage /></HeldPage>} />
             <Route path="/nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
@@ -1226,10 +1367,10 @@ function AppContent() {
             <Route path="/posts/:postId/b/:commentId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
 
             {/* Launchpad — public URL alias (hidden, no nav links) */}
-            <Route path="/launchpad" element={<Suspense fallback={<PageLoader />}><LaunchpadPage /></Suspense>}>
-              <Route path="create" element={<Suspense fallback={<PageLoader />}><LaunchpadCreatePage /></Suspense>} />
+            <Route path="/launchpad" element={<HeldPage><LaunchpadPage /></HeldPage>}>
+              <Route path="create" element={<HeldPage><LaunchpadCreatePage /></HeldPage>} />
             </Route>
-            <Route path="/launchpad/:mintId" element={<Suspense fallback={<PageLoader />}><LaunchpadCoinPage /></Suspense>} />
+            <Route path="/launchpad/:mintId" element={<HeldPage><LaunchpadCoinPage /></HeldPage>} />
 
             {/* Clean, indexable section URLs (SEO sitelink targets). /explore
                 renders the Explore page; /videos and /shorts open the home feed
@@ -1254,15 +1395,16 @@ function AppContent() {
             {/* Where the TV app sends people to sign it in ("or visit riftn.com/link"). */}
             <Route path="/link" element={<Suspense fallback={<PageLoader />}><LinkTvPage /></Suspense>} />
             {/* The Riftn TV app: what it is and how to put it on a TV. */}
-            <Route path="/tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
+            <Route path="/tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
             {/* The podcast partner kit: what Riftn gives a show and how to start. */}
-            <Route path="/podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
+            <Route path="/podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
+            <Route path="/botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
             <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
-            <Route path="/moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
+            <Route path="/moderation" element={<HeldPage><ModerationPage /></HeldPage>} />
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}
-            <Route path="/christmasjackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
-            <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
-            <Route path="/bridge" element={null} />
+            <Route path="/christmasjackpot" element={<HeldPage><JackpotPage /></HeldPage>} />
+            <Route path="/music/binary-metal" element={<HeldPage><BinaryMetalPage /></HeldPage>} />
+            <Route path="/bridge" element={<Navigate to="/buy" replace />} />
             <Route path="/agents" element={null} />
             <Route path="/assistant" element={null} />
             <Route path="/top-100" element={null} />
@@ -1283,7 +1425,7 @@ function AppContent() {
           </Route>
 
           <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
-        </Routes>
+        </RoutesHere>
         </>
           )}
         </SurfaceTransition>
@@ -1327,7 +1469,7 @@ const WalletLoader = () => {
  * cover — the providers, AppLayout's own chrome, and the standalone routes that
  * render outside it (/premium, /pricing, /connect, NotFound, …).
  *
- * It has to live INSIDE BrowserRouter for the resetKey: catching unmounts the
+ * It has to live INSIDE the router for the resetKey: catching unmounts the
  * whole <Routes> subtree, so nothing below can navigate, and without a reset on
  * the route the only ways out were a hard refresh or the fallback's Go Home
  * button. With it, Back/Forward recovers too, and the boundary in main.tsx goes
@@ -1338,15 +1480,21 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 
-// A public profile can be previewed in either media layout without changing
-// the visitor's preferences. Account themes always win after sign-in.
+// Guest previews belong to the URL. Account themes always win after sign-in.
 function RouteTheme({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
-  const handle = /^\/([\w.-]+)\/?$/.exec(pathname)?.[1];
-  const choice = !isAuthenticated && !isLoading && handle && search.includes('previewTheme=') && !isReservedUsername(handle)
-    ? new URLSearchParams(search).get('previewTheme') : null;
-  const preview = choice === 'scroller' || choice === 'immersive' ? choice : undefined;
+  const [fresh, setFresh] = React.useState(() => freshThemeVisit(key => window.localStorage.getItem(key)));
+  React.useEffect(() => {
+    if (!fresh) return;
+    if (isAuthenticated) { setFresh(false); return; }
+    const changed = (event: StorageEvent) => {
+      if (event.key === 'dehub.theme' || event.key === 'dehub.defaultTheme') setFresh(false);
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [fresh, isAuthenticated]);
+  const preview = fresh ? guestThemePreview(pathname, search, isAuthenticated, isLoading) : undefined;
   return <ThemeProvider preview={preview}>{children}</ThemeProvider>;
 }
 
@@ -1355,10 +1503,10 @@ const App = () => (
     <I18nextProvider i18n={i18nInstance}>
       <QueryClientProvider client={queryClient}>
         {/*
-         * BrowserRouter is now OUTSIDE WalletProviders so the hero route (/)
+         * The router is OUTSIDE WalletProviders so the hero route (/)
          * can render immediately without waiting for the ~1.5 MB wallet chunk.
          */}
-        <BrowserRouter>
+        <AppRouter>
           {/* Publishes the router's navigate() to lib/client-navigate, so post
               bodies can route without hand-rolling a history push. */}
           <ClientNavigateBridge />
@@ -1367,6 +1515,8 @@ const App = () => (
           <Sonner />
           {/* Video download progress; loads on the first download. */}
           <DownloadDockMount />
+          {/* Asks "are you sure" for the whole site; loads on the first question. */}
+          <AskHost />
           <OfflineConnectionToast />
           {/* Watches /version.json for a newer deploy; renders nothing itself. */}
           <Suspense fallback={null}><NewVersionToast /></Suspense>
@@ -1386,6 +1536,7 @@ const App = () => (
               new visitor's first touch. */}
           <PageViewTracker />
           <ChatLinkCatcher />
+          <React.Suspense fallback={null}><SafetyGate /></React.Suspense>
           <Routes>
             <Route path="/maintenance" element={<Suspense fallback={null}><MaintenancePage /></Suspense>} />
             {/*
@@ -1397,6 +1548,9 @@ const App = () => (
             {/* A creator's stream overlay, as an OBS browser source. index.html
                 makes these pages transparent before the bundle runs. */}
             <Route path="/overlay/:token" element={<Suspense fallback={null}><ObsOverlayPage /></Suspense>} />
+            {/* The Arcade street inside the phone app: by itself, without the
+                wallets and the scenery it would only cover. A browser is sent on to /arcade. */}
+            <Route path="/arcade/street" element={<Suspense fallback={null}><ArcadeStreetPage /></Suspense>} />
             {/* /r/<code>/<any/path> attributes the visit, then redirects to that
                 path — one shareable link that earns and lands somewhere specific. */}
             <Route path="/r/:code/*" element={<ReferralLanding />} />
@@ -1435,20 +1589,28 @@ const App = () => (
                             <ThemedBackgrounds />
                           </ErrorBoundary>
 
-                          {/* Engagement-gated soft-ask for browser
-                              notifications; renders nothing itself. Reads
-                              auth, so it must stay inside WalletProviders. */}
-                          <NotificationPrompts />
-                          <PostReader />
+                          {!wrapUpInApp() && (
+                            <HideWhenBanned>
+                              {/* Engagement-gated soft-ask for browser
+                                  notifications; renders nothing itself. Reads
+                                  auth, so it must stay inside WalletProviders. */}
+                              <NotificationPrompts />
+                              <PostReader />
 
-                          {/* Asks accounts with no profile picture to add one,
-                              a few times at most. Same provider requirement. */}
-                          <AvatarPrompt />
-                          <NonFollowerOffer />
-                          <FollowAllOffer />
+                              {/* Asks accounts with no profile picture to add one,
+                                  a few times at most. Same provider requirement. */}
+                              <AvatarPrompt />
+                              <MatureAgePrompt />
+                              <NonFollowerOffer />
+                              <FollowAllOffer />
 
-                          {/* Halloween 2026 only: once per device while Horror is on. */}
-                          <HalloweenGhostPrompt />
+                              {/* Halloween 2026 only: once per device while Horror is on. */}
+                              <HalloweenGhostPrompt />
+
+                              {/* Once per device: Winter Drops is the default now, with a way back. */}
+                              <WinterDefaultToast />
+                            </HideWhenBanned>
+                          )}
 
                           {/* Swaps the OS's grey `title=` tooltip for our own
                               hover label everywhere. Renders nothing itself. */}
@@ -1466,7 +1628,7 @@ const App = () => (
           </Routes>
           </MaintenanceGate>
           </RouteErrorBoundary>
-        </BrowserRouter>
+        </AppRouter>
       </QueryClientProvider>
     </I18nextProvider>
   </HelmetProvider>

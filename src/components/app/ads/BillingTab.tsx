@@ -22,6 +22,8 @@ import { Input } from '@/components/ui/input';
 import { useAdAccount, useAdPayments, useTopUpCredit } from '@/hooks/use-ads';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
 import { formatCompact, formatUsd } from '@/lib/ads/povr';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const EXPLORERS: Record<string, string> = {
   Base: 'https://basescan.org/tx/',
@@ -32,7 +34,7 @@ export function BillingTab() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
-  const { data: payments = [], isLoading } = useAdPayments();
+  const { data: payments = [], isLoading, isError, refetch } = useAdPayments();
   const topUp = useTopUpCredit();
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [manualHash, setManualHash] = useSurfaceDraft("components/app/ads/BillingTab.tsx:manualHash", '');
@@ -83,7 +85,9 @@ export function BillingTab() {
       <div data-page-bento className="rounded-xl bg-zinc-900 p-4">
         <p className="text-sm font-semibold text-white mb-1">{t('ads.paymentHistory')}</p>
         {isLoading ? (
-          <p className="text-sm text-zinc-400 py-4 text-center">{t('ads.loading')}</p>
+          <PageRowsLoading rows={3} bare label={t('ads.loading')} className="py-3" />
+        ) : isError && !payments.length ? (
+          <LoadFailed onRetry={refetch} />
         ) : payments.length === 0 ? (
           <p className="text-sm text-zinc-400 py-4 text-center">{t('ads.noTopUpsYet')}</p>
         ) : (

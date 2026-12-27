@@ -20,6 +20,7 @@ import { motion, useDragControls } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useStage } from '@/contexts/StageContext';
+import { useStageConfirm } from './StageConfirm';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 
 import { formatCount } from '@/lib/format-count';
@@ -40,8 +41,10 @@ export function StageMiniPlayer() {
   } = useStage();
 
   const dragControls = useDragControls();
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
 
-  if (!currentSpace) return null;
+  // The dialog outlives the player so it can close properly after End.
+  if (!currentSpace) return <>{confirmDialog}</>;
 
   const speakers = participants.filter(p => p.role === 'host' || p.role === 'speaker');
   const totalCount = participants.length;
@@ -50,13 +53,27 @@ export function StageMiniPlayer() {
     if (myRole === 'host') {
       // One tap here took the room off the air for every listener; the full
       // stage view already asks first.
-      if (window.confirm(t('stages.endForEveryone'))) endSpace();
+      askFirst({
+        title: t('stages.endStage'),
+        text: t('stages.endForEveryone'),
+        confirmLabel: t('stages.endStage'),
+        run: () => { endSpace(); },
+      });
+    } else if (myRole === 'speaker') {
+      askFirst({
+        title: _copy("copy.3e06692d4a86", { defaultValue: "Leave the stage?" }),
+        text: _copy("copy.d189c278dc02", { defaultValue: "You give up your speaker seat. To speak again you raise your hand and wait for the host." }),
+        confirmLabel: t('stages.leaveStage'),
+        run: () => { leaveSpace(); },
+      });
     } else {
       leaveSpace();
     }
   };
 
   return (
+    <>
+    {confirmDialog}
     <motion.div
       drag
       dragControls={dragControls}
@@ -96,7 +113,7 @@ export function StageMiniPlayer() {
           {/* Role label - top right */}
           {myRole && (
             <span className={cn(
-              "ml-auto text-[9px] font-medium",
+              "ml-auto text-[11px] font-medium",
               myRole === 'host' ? "text-yellow-400" :
               myRole === 'speaker' ? "text-blue-400" :
               "text-white/50"
@@ -111,7 +128,7 @@ export function StageMiniPlayer() {
         </div>
 
         {/* Stats row */}
-        <div className="flex items-center gap-3 px-3 py-1 text-white/50 text-[10px]">
+        <div className="flex items-center gap-3 px-3 py-1 text-white/50 text-[11px]">
           <span className="flex items-center gap-1">
             <Volume2 className="w-3 h-3" />
             {speakers.length}
@@ -128,7 +145,7 @@ export function StageMiniPlayer() {
               title={
                 screenShare.isLocal
                   ? _copy("copy.f1513000c91e", { defaultValue: "You're sharing your screen" })
-                  : _copy("copy.3e7ecd406fb4", { defaultValue: "A screen is being shared — expand to watch" })
+                  : _copy("copy.3e7ecd406fb4", { defaultValue: "A screen is being shared. Expand to watch" })
               }
             >
               <ScreenShare className="w-3 h-3" />
@@ -155,9 +172,10 @@ export function StageMiniPlayer() {
               onClick={toggleMute}
               className={cn(
                 "w-8 h-8 rounded-xl flex items-center justify-center transition-all",
+                // Same reading as the room's own mic key: red means muted.
                 isMuted
-                  ? "bg-white/10 hover:bg-white/20 text-white/60"
-                  : "bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30"
+                  ? "bg-red-500/80 hover:bg-red-500 text-white"
+                  : "bg-white/15 hover:bg-white/25 text-white"
               )}
               title={isMuted ? t('stages.unmute') : t('stages.mute')}
             >
@@ -185,5 +203,6 @@ export function StageMiniPlayer() {
         </div>
       </div>
     </motion.div>
+    </>
   );
 }

@@ -5,7 +5,7 @@
  * keys. Ink is currentColor from text-white, so every theme's remap applies.
  */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
@@ -25,6 +25,14 @@ const W = 300;
 const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
+/** Room above the line for a pinned 40px picture and its stem. */
+const PAD_PINS = 58;
+
+/** A 40px picture standing on one point of the line. */
+export interface ChartPin { index: number; node: ReactNode }
+
+/** A spike or dip on the line; `note` says so in the hover label. */
+export interface ChartMark { index: number; up: boolean; note: string }
 
 const pctText = (pct: number) => {
   const a = Math.abs(pct);
@@ -46,9 +54,12 @@ export function ChartChange({ now, before, format = formatCount, className }: {
   if (c.pct == null) return now > 0 ? <span className={muted}>{t('earnings.newThisPeriod')}</span> : null;
   if (Math.abs(c.pct) < 0.05) return <span className={muted}>{t('earnings.same')}</span>;
   const up = c.abs > 0;
+  const abs = `${up ? '+' : '−'}${format(Math.abs(c.abs))}`;
+  const pct = pctText(c.pct);
   return (
     <span className={cn('text-[12px] font-semibold tabular-nums', up ? 'text-emerald-400' : 'text-red-400', className)}>
-      {up ? '▲' : '▼'} {t('charts.change', { abs: `${up ? '+' : '−'}${format(Math.abs(c.abs))}`, pct: pctText(c.pct) })}
+      <span className="sr-only">{t('charts.change', { abs, pct })}</span>
+      <span aria-hidden>{up ? '▲' : '▼'} {abs} ({pct}%)</span>
     </span>
   );
 }
@@ -135,6 +146,9 @@ export function TrendChart({
   fitMin = false,
   kind = 'area',
   legend,
+  pins,
+  marks,
+  usual,
   className,
 }: {
   points: TrendPoint[];
@@ -154,6 +168,12 @@ export function TrendChart({
   kind?: 'area' | 'bars';
   /** Show the legend; on by default when there is more than one line. */
   legend?: boolean;
+  /** Pictures standing on points of the line. */
+  pins?: ChartPin[];
+  /** Spikes and dips, as green and red arrows on the line. */
+  marks?: ChartMark[];
+  /** The range a usual point falls in, shaded behind the line. */
+  usual?: readonly [number, number] | null;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -176,6 +196,7 @@ export function TrendChart({
   const n = points.length;
   if (!n) return null;
   const bars = kind === 'bars';
+  const padTop = pins?.length ? PAD_PINS : PAD_TOP;
   const stacked = points.map((p) => p.values.reduce<number[]>((acc, v, i) => [...acc, (acc[i - 1] ?? 0) + (Number.isFinite(v) ? v : 0)], []));
   const depth = Math.max(1, ...stacked.map((s) => s.length));
   const totals = stacked.map((s) => s[s.length - 1] ?? 0);
@@ -186,7 +207,7 @@ export function TrendChart({
   const max = hi > lo ? hi : lo + 1;
   const slot = W / n;
   const X = (i: number) => (bars ? (i + 0.5) * slot : n === 1 ? W / 2 : (i / (n - 1)) * W);
-  const Y = (v: number) => PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
+  const Y = (v: number) => padTop + (height - padTop - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
   const line = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
   const layer = (k: number) => stacked.map((s) => s[Math.min(k, s.length - 1)] ?? 0);
   const area = (k: number) => {
@@ -260,8 +281,11 @@ export function TrendChart({
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75].map((f) => (
-            <line key={f} x1="0" x2={W} y1={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} y2={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} stroke="currentColor" strokeOpacity="0.1" vectorEffect="non-scaling-stroke" />
+            <line key={f} x1="0" x2={W} y1={padTop + (height - padTop - PAD_BOTTOM) * f} y2={padTop + (height - padTop - PAD_BOTTOM) * f} stroke="currentColor" strokeOpacity="0.1" vectorEffect="non-scaling-stroke" />
           ))}
+          {usual ? (
+            <rect x="0" width={W} y={Y(usual[1])} height={Math.max(2, Y(usual[0]) - Y(usual[1]))} fill="currentColor" fillOpacity="0.1" data-chart-usual />
+          ) : null}
           {bars
             ? stacked.map((s, i) => s.map((top, k) => {
                 const base = k ? s[k - 1] : Math.max(lo, 0);
@@ -290,7 +314,28 @@ export function TrendChart({
             <line x1={X(a)} x2={X(a)} y1="0" y2={height} stroke="currentColor" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
           ) : null}
         </svg>
-        {!bars ? (
+        {pins?.filter((p) => p.index >= 0 && p.index < n).map((p) => {
+          const left = (X(p.index) / W) * 100;
+          const top = Y(totals[p.index]);
+          return (
+            <div key={p.index} aria-hidden className={cn('pointer-events-none transition-opacity', a != null && a !== p.index && 'opacity-40')} data-chart-pin>
+              <span className="absolute w-0.5 -translate-x-1/2 bg-current" style={{ left: `${left}%`, top: top - 10, height: 10 }} />
+              <span className="absolute block h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" style={{ left: `${left}%`, top }} />
+              {/* The picture stays inside the chart at both ends; the stem keeps the real spot. */}
+              <span className="absolute block h-10 w-10 -translate-x-1/2 overflow-hidden rounded-[8px] ring-2 ring-current" style={{ left: `clamp(22px, ${left}%, calc(100% - 22px))`, top: top - 50 }}>
+                {p.node}
+              </span>
+            </div>
+          );
+        })}
+        {marks?.filter((m) => m.index >= 0 && m.index < n).map((m) => (
+          <span key={m.index} aria-hidden data-chart-mark={m.up ? 'up' : 'down'}
+            className={cn('pointer-events-none absolute flex h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[9px] font-bold leading-none transition-opacity', a != null && a !== m.index && 'opacity-40')}
+            style={{ left: `clamp(9px, ${(X(m.index) / W) * 100}%, calc(100% - 9px))`, top: Math.min(height - 9, Y(totals[m.index])), background: m.up ? '#34d399' : '#f87171', color: '#08130e' }}>
+            {m.up ? '▲' : '▼'}
+          </span>
+        ))}
+        {!bars && !marks?.some((m) => m.index === (a ?? peak)) ? (
           <span aria-hidden className="pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
             style={{ left: `${(X(a ?? peak) / W) * 100}%`, top: Y(totals[a ?? peak]) }} />
         ) : null}
@@ -325,6 +370,9 @@ export function TrendChart({
                 <span className="font-semibold">{format(totals[a])}</span>{parts[0] ? <span className="opacity-80"> {parts[0]}</span> : null}
               </div>
             )}
+            {marks?.filter((m) => m.index === a).map((m) => (
+              <div key={m.index} className={cn('mt-0.5 text-[12px] font-semibold', m.up ? 'text-emerald-400' : 'text-red-400')}>{m.up ? '▲' : '▼'} {m.note}</div>
+            ))}
             {before != null ? (
               <div className="mt-1 border-t border-[color-mix(in_srgb,currentColor_15%,transparent)] pt-1 text-[12px] tabular-nums">
                 <div className="flex items-center gap-1.5">

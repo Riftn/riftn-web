@@ -1,3 +1,47 @@
+import { searchCopy } from './search-copy.js';
+
+// The versioned marketing translations predate the multi-employer directory.
+// Keep the worker and hydrated schema on the same careers.* copy as the app.
+const JOBS_LABELS = {
+  en: {
+    pageTitle: 'Careers', companiesHiring: 'Companies hiring', careersAt: 'Careers at {{company}}',
+    openRoles: 'Open roles: {{total}}', seeRoles: 'See roles', interviewBody: 'Verified companies only. Never pay to apply.',
+  },
+  ar: {
+    pageTitle: 'الوظائف', companiesHiring: 'شركات توظّف الآن', careersAt: 'الوظائف في {{company}}',
+    openRoles: 'الوظائف المتاحة: {{total}}', seeRoles: 'عرض الوظائف', interviewBody: 'شركات موثّقة فقط. لا تدفع أبدًا مقابل التقديم.',
+  },
+  es: {
+    pageTitle: 'Empleo', companiesHiring: 'Empresas que contratan', careersAt: 'Empleo en {{company}}',
+    openRoles: 'Puestos abiertos: {{total}}', seeRoles: 'Ver puestos', interviewBody: 'Solo empresas verificadas. Nunca pagues por postularte.',
+  },
+  fr: {
+    pageTitle: 'Carrières', companiesHiring: 'Entreprises qui recrutent', careersAt: 'Carrières chez {{company}}',
+    openRoles: 'Postes ouverts : {{total}}', seeRoles: 'Voir les postes', interviewBody: 'Entreprises vérifiées uniquement. Ne payez jamais pour postuler.',
+  },
+  nl: {
+    pageTitle: 'Vacatures', companiesHiring: 'Bedrijven met vacatures', careersAt: 'Werken bij {{company}}',
+    openRoles: 'Open functies: {{total}}', seeRoles: 'Bekijk functies', interviewBody: 'Alleen geverifieerde bedrijven. Betaal nooit om te solliciteren.',
+  },
+  tr: {
+    pageTitle: 'Kariyer', companiesHiring: 'İşe alan şirketler', careersAt: '{{company}} kariyer',
+    openRoles: 'Açık pozisyonlar: {{total}}', seeRoles: 'Pozisyonları gör', interviewBody: 'Yalnızca doğrulanmış şirketler. Başvurmak için asla ödeme yapma.',
+  },
+};
+
+export function jobsDirectoryCopy(lang) {
+  const language = Object.hasOwn(JOBS_LABELS, lang) ? lang : 'en';
+  const labels = JOBS_LABELS[language];
+  const { description } = searchCopy('/jobs', language, '', '');
+  return {
+    ...labels,
+    title: labels.pageTitle,
+    h1: labels.pageTitle,
+    description,
+    body: `<p>${escapeHtml(description)}</p>`,
+  };
+}
+
 const LABELS = {
   pt: ["Abrir Riftn", "Documentação", "Blog", "Explorar", "Feed inicial", "Feed de vídeos", "Shorts", "Música", "Explorar o Riftn", "Mais documentação", "Mais do blog do Riftn", "Todos os artigos do Riftn", "Página inicial do Riftn", "Abrir no Riftn", "Por", "Riftn: mídia de código aberto, controlada pelos usuários e resistente à censura."],
   de: ["Riftn öffnen", "Dokumentation", "Blog", "Entdecken", "Startseite", "Video-Feed", "Kurzvideos", "Musik", "Riftn entdecken", "Weitere Dokumentation", "Mehr aus dem Riftn-Blog", "Alle Riftn-Artikel", "Riftn-Startseite", "In Riftn öffnen", "Von", "Riftn: quelloffene, nutzereigene und zensurresistente Medien."],
@@ -9,6 +53,30 @@ const LABELS = {
   tr: ["Riftn'ı aç", 'Belgeler', 'Blog', 'Keşfet', 'Ana sayfa', 'Videolar', 'Kısa videolar', 'Müzik', "Riftn'ı keşfet", 'Diğer belgeler', 'Riftn blogundan diğer yazılar', 'Tüm Riftn yazıları', 'Riftn ana sayfası', "Riftn'da aç", 'Yazar:', 'Riftn — açık kaynaklı, kullanıcılarına ait ve sansüre dayanıklı medya.'],
 };
 const ENGLISH = ['Open Riftn', 'Docs', 'Blog', 'Explore', 'Home Feed', 'Video Feed', 'Shorts', 'Music', 'Explore Riftn', 'More documentation', 'More from the Riftn Blog', '← All Riftn blog posts', 'dehub.io home', 'Open in Riftn', 'By', 'Riftn — open source, user owned and censorship resistant media.'];
+// Headings and short link names shared by the crawler pages' navigation. A
+// language is listed only where the linked page is served in it.
+const LINK_LABELS = {
+  'Home': { ar: 'الرئيسية', es: 'Inicio', fr: 'Accueil', pt: 'Início', tr: 'Ana sayfa' },
+  'Videos': { ar: 'الفيديوهات', es: 'Vídeos', fr: 'Vidéos', nl: "Video's", pt: 'Vídeos', tr: 'Videolar' },
+  'Images': { ar: 'الصور', es: 'Imágenes', nl: 'Afbeeldingen', pt: 'Imagens', tr: 'Görseller' },
+  'Live': { ar: 'مباشر', es: 'En directo', fr: 'En direct', pt: 'Ao vivo', tr: 'Canlı' },
+  'Glossary': { ar: 'المصطلحات', es: 'Glosario', fr: 'Glossaire', nl: 'Woordenlijst', pt: 'Glossário', tr: 'Sözlük' },
+  'Compare': { ar: 'قارن', es: 'Comparar', fr: 'Comparer', nl: 'Vergelijken', pt: 'Comparar', tr: 'Karşılaştır' },
+  'Download': { ar: 'تنزيل', es: 'Descargar', fr: 'Télécharger', nl: 'Downloaden', pt: 'Baixar', tr: 'İndir' },
+  'Decentralized social media platforms': { ar: 'منصات التواصل الاجتماعي اللامركزية', es: 'Redes sociales descentralizadas', fr: 'Réseaux sociaux décentralisés', nl: 'Gedecentraliseerde sociale media', pt: 'Redes sociais descentralizadas', tr: 'Merkeziyetsiz sosyal medya platformları' },
+  'Alternative social media apps': { ar: 'تطبيقات تواصل اجتماعي بديلة', es: 'Redes sociales alternativas', fr: 'Réseaux sociaux alternatifs', nl: 'Alternatieve sociale media', pt: 'Redes sociais alternativas', tr: 'Alternatif sosyal medya uygulamaları' },
+  'What is decentralized social media?': { ar: 'ما هو التواصل الاجتماعي اللامركزي؟', es: '¿Qué son las redes sociales descentralizadas?', fr: "Qu'est-ce qu'un réseau social décentralisé ?", nl: 'Wat zijn gedecentraliseerde sociale media?', pt: 'O que são redes sociais descentralizadas?', tr: 'Merkeziyetsiz sosyal medya nedir?' },
+  'First user-built social network': { ar: 'أول شبكة اجتماعية يبنيها مستخدموها', es: 'La primera red social creada por sus usuarios', fr: 'Le premier réseau social construit par ses utilisateurs', nl: 'Het eerste sociale netwerk dat gebruikers zelf bouwen', tr: 'Kullanıcılarının inşa ettiği ilk sosyal ağ' },
+  'Top 50 decentralized apps': { ar: 'أفضل 50 تطبيقًا لامركزيًا', es: 'Las 50 mejores apps descentralizadas', fr: 'Top 50 des applis décentralisées', nl: 'Top 50 gedecentraliseerde apps', tr: 'En iyi 50 merkeziyetsiz uygulama' },
+  'More on this topic': { ar: 'المزيد حول هذا الموضوع', es: 'Más sobre este tema', fr: 'Plus sur ce sujet', nl: 'Meer over dit onderwerp', pt: 'Mais sobre este tema', tr: 'Bu konuda daha fazlası' },
+  'Related guides': { ar: 'أدلة ذات صلة', es: 'Guías relacionadas', fr: 'Guides associés', nl: 'Gerelateerde gidsen', pt: 'Guias relacionados', tr: 'İlgili rehberler' },
+  'Recent requests': { ar: 'أحدث الطلبات', es: 'Peticiones recientes', fr: 'Demandes récentes', nl: 'Recente verzoeken', tr: 'Son istekler' },
+  'Public communities': { ar: 'المجتمعات العامة', es: 'Comunidades públicas', fr: 'Communautés publiques', nl: "Openbare community's", tr: 'Herkese açık topluluklar' },
+  'Packs to add': { ar: 'حزم يمكنك إضافتها', es: 'Packs para añadir', fr: 'Packs à ajouter', nl: 'Packs om toe te voegen', tr: 'Ekleyebileceğin paketler' },
+  'Stores on Riftn': { ar: 'المتاجر على Riftn', es: 'Tiendas en Riftn', fr: 'Boutiques sur Riftn', nl: 'Winkels op Riftn', tr: "Riftn'daki mağazalar" },
+};
+/** A shared label in the page's language, or as written. */
+export const chromeLabel = (label, lang) => LINK_LABELS[label]?.[lang] || label;
 const FEED_LABELS = {
   pt: ["Vídeos recentes", "Shorts recentes", "Novidades no Riftn", "Faixas recentes", "visualizações"],
   de: ["Neueste Videos", "Neueste Kurzvideos", "Neu auf Riftn", "Neueste Titel", "Aufrufe"],
@@ -28,6 +96,7 @@ export function localizePublicChrome(html, route, lang, table) {
   const feed = FEED_LABELS[lang] || ['Latest videos', 'Latest shorts', 'Latest on Riftn', 'Latest tracks', 'views'];
   const dictionary = Object.fromEntries(ENGLISH.map((source, i) => [source, labels[i]]));
   dictionary['Riftn home'] = LABELS[lang]?.[12] || 'Riftn home';
+  for (const [source, names] of Object.entries(LINK_LABELS)) if (names[lang]) dictionary[source] = names[lang];
   ['Latest videos', 'Latest shorts', 'Latest on Riftn', 'Latest tracks'].forEach((source, i) => { dictionary[source] = feed[i]; });
   const creatorCopy = [];
   html = html.replace(/<([a-z][\w-]*)\b[^>]*\bdata-creator-copy(?:="[^"]*")?[^>]*>[\s\S]*?<\/\1>/gi, content => {
@@ -38,7 +107,8 @@ export function localizePublicChrome(html, route, lang, table) {
     const translated = dictionary[trimmed];
     return translated ? `>${escapeHtml(translated)}<` : match;
   });
-  out = out.replace(/(<a\b[^>]*class="[^"]*dh-cta[^"]*"[^>]*>)[^<]*(<\/a>)/g, (_, open, close) => `${open}${escapeHtml(labels[13])}${close}`);
+  const cta = route === '/jobs' ? jobsDirectoryCopy(lang).seeRoles : labels[13];
+  out = out.replace(/(<a\b[^>]*class="[^"]*dh-cta[^"]*"[^>]*>)[^<]*(<\/a>)/g, (_, open, close) => `${open}${escapeHtml(cta)}${close}`);
   out = out.replace(/<em>By /g, `<em>${escapeHtml(labels[14])} `);
   out = out.replace(/(<a\b[^>]*href=")(https:\/\/(?:riftn\.com|dehub\.io)[^"#]*)([^"]*"[^>]*>)([^<]*)(<\/a>)/g, (match, before, href, after, text, close) => {
     const url = new URL(decodeHtml(href));
@@ -57,6 +127,7 @@ export function localizePublicChrome(html, route, lang, table) {
 
 /** Keep structured data attached to the localized document, including @graph. */
 export function localizePageJsonLd(value, route, lang, page) {
+  if (route === '/jobs') page = jobsDirectoryCopy(lang);
   const canonical = `https://riftn.com${route}?hl=${lang}`;
       const visit = (value, depth = 0, graphChild = false) => {
         if (Array.isArray(value)) return value.map(item => visit(item, depth, graphChild)).filter(item => item !== null);

@@ -9,9 +9,12 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { AuthContext } from '@/contexts/AuthContext';
 import { searchUsers } from '@/lib/api/dehub/users';
 import { answerCoAuthorInvite, getCoAuthors, inviteCoAuthor, removeCoAuthor } from '@/lib/api/dehub/co-authors';
@@ -21,15 +24,15 @@ import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 const MAX = 3;
 
 function PersonRow({ user, note, action }: { user: CoAuthorUser; note?: string; action?: React.ReactNode }) {
+  const name = coAuthorName(user);
+  const handle = user.username && user.username !== name ? `@${user.username}` : '';
+  const under = [handle, note].filter(Boolean).join(' · ');
   return (
-    <div className="flex items-center gap-3 px-3 py-2 min-w-0">
+    <div className="flex items-center gap-3 py-2 min-w-0">
       <CoAuthorFace user={user} className="w-9 h-9 shrink-0" />
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-white font-semibold truncate">{coAuthorName(user)}</span>
-        <span className="text-zinc-500 text-sm truncate">
-          {user.username ? `@${user.username}` : user.address}
-          {note ? ` · ${note}` : ''}
-        </span>
+        <span className="text-white font-semibold truncate">{name}</span>
+        {under && <span className="text-zinc-500 text-sm truncate">{under}</span>}
       </div>
       {action}
     </div>
@@ -43,20 +46,24 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
   const [loaded, setLoaded] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<CoAuthorUser[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  /** Null while nothing has been looked for; the last answer stays while the next one is on its way. */
+  const [results, setResults] = useState<CoAuthorUser[] | 'failed' | null>(null);
+  const [searchAttempt, setSearchAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
     getCoAuthors(tokenId)
       .then(data => { if (live) { setIsCreator(!!data.pendingCoAuthorUsers); setLoaded(true); } })
-      .catch(() => { if (live) setLoaded(true); });
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [tokenId]);
+  }, [tokenId, attempt]);
 
   useEffect(() => {
     const q = query.trim().replace(/^@/, '');
-    if (!isCreator || q.length < 2) { setResults([]); return; }
+    if (!isCreator || q.length < 2) { setResults(null); return; }
     let live = true;
     const timer = window.setTimeout(() => {
       searchUsers({ q, limit: 8 })
@@ -73,14 +80,13 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
               .filter(u => u.address && u.address !== me),
           );
         })
-        .catch(() => { if (live) setResults([]); });
+        .catch(() => { if (live) setResults('failed'); });
     }, 250);
     return () => { live = false; window.clearTimeout(timer); };
-  }, [query, isCreator, me]);
+  }, [query, isCreator, me, searchAttempt]);
 
   const onPost = useMemo(() => new Set([...state.users, ...(state.pending || [])].map(u => u.address)), [state]);
   const seatsLeft = MAX - onPost.size;
-  const isCoAuthor = state.users.some(u => u.address === me);
 
   const run = async (key: string, work: () => Promise<unknown>, done?: string): Promise<boolean> => {
     if (busy) return false;
@@ -104,40 +110,40 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
 
   const title = !isCreator && state.invited ? t('coAuthors.answerInvite', 'Co-author invite') : t('coAuthors.manage', 'Co-authors');
   const hint = isCreator
-    ? t('coAuthors.creatorHint', 'Make this post together. Once they say yes, it shows on their profile too, with both names.')
+    ? t('coAuthors.creatorNote', 'Once they say yes, the post shows on their profile too.')
     : state.invited
       ? t('coAuthors.inviteHint', "You've been asked to co-author this post. Say yes and it shows on your profile too, with both names.")
-      : isCoAuthor
-        ? t('coAuthors.coAuthorHint', "You're a co-author on this post. It shows on your profile with both names.")
-        : '';
+      : '';
 
   return (
     <Drawer open onOpenChange={open => { if (!open) onClose(); }}>
       <DrawerContent scrollable column glass className="px-4 pb-6" data-co-author-sheet>
-        <DrawerHeader className="pb-2 text-left">
+        <DrawerHeader className="px-0 pb-2 text-left">
           <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
           <DrawerDescription className={hint ? 'text-zinc-400 text-sm' : 'sr-only'}>{hint || title}</DrawerDescription>
         </DrawerHeader>
 
-        {!loaded && <div className="h-24" aria-busy />}
+        {failed && <LoadFailed onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />}
+        {!loaded && !failed && <PageRowsLoading rows={3} round />}
 
         {loaded && !isCreator && state.invited && (
-          <div className="flex gap-2 px-1 pt-2">
-            <Button
+          <div className="flex gap-2 pt-2">
+            <KitButton
+              variant="primary"
               className="flex-1"
               disabled={!!busy}
               onClick={async () => { if (await run('accept', () => answerCoAuthorInvite(tokenId, true), t('coAuthors.accepted', "You're now a co-author"))) onClose(); }}
             >
               {t('coAuthors.accept', 'Accept')}
-            </Button>
-            <Button
-              variant="secondary"
+            </KitButton>
+            <KitButton
+              variant="quiet"
               className="flex-1"
               disabled={!!busy}
               onClick={async () => { if (await run('decline', () => answerCoAuthorInvite(tokenId, false))) onClose(); }}
             >
               {t('coAuthors.decline', 'Decline')}
-            </Button>
+            </KitButton>
           </div>
         )}
 
@@ -155,9 +161,13 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
                 className="h-11 rounded-xl border-zinc-500/30 bg-zinc-500/10 text-white placeholder:text-zinc-500 focus-visible:ring-zinc-400/40"
               />
             ) : (
-              <p className="text-zinc-500 text-sm px-1">{t('coAuthors.full', { count: MAX, defaultValue: 'A post can have up to {{count}} co-authors.' })}</p>
+              <p className="text-zinc-500 text-sm">{t('coAuthors.full', { count: MAX, defaultValue: 'A post can have up to {{count}} co-authors.' })}</p>
             )}
-            {results.length > 0 && (
+            {results === 'failed' && <LoadFailed onRetry={() => setSearchAttempt(n => n + 1)} />}
+            {Array.isArray(results) && !results.length && (
+              <p className="py-3 text-center text-sm text-zinc-500">{t('fractions.giftNoOne', 'No one found')}</p>
+            )}
+            {Array.isArray(results) && results.length > 0 && (
               <div className="flex flex-col">
                 {results.map(user => (
                   <PersonRow
@@ -179,7 +189,7 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
 
         {loaded && (state.users.length > 0 || (isCreator && (state.pending?.length ?? 0) > 0)) && (
           <div className="flex flex-col pt-3">
-            <span className="text-zinc-500 text-xs font-medium uppercase tracking-wide px-3 pb-1">{t('coAuthors.alreadyOn', 'On this post')}</span>
+            <span className="text-zinc-500 text-xs font-medium pb-1">{t('coAuthors.alreadyOn', 'On this post')}</span>
             {state.users.map(user => (
               <PersonRow
                 key={user.address}
@@ -214,8 +224,8 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
           </div>
         )}
 
-        {loaded && !isCreator && !state.invited && !isCoAuthor && (
-          <p className="text-zinc-500 text-sm px-1 pt-2">{t('coAuthors.nothing', 'Nothing to do here.')}</p>
+        {loaded && !isCreator && !state.invited && !state.users.length && (
+          <p className="text-zinc-500 text-sm pt-2">{t('coAuthors.nothing', 'Nothing to do here.')}</p>
         )}
       </DrawerContent>
     </Drawer>

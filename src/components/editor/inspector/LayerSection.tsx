@@ -69,7 +69,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
   const live = (label: string, value: number, min: number, max: number, step: number,
     onChange: (v: number) => void) => (
     <div className="space-y-1">
-      <Label className="text-[10px] uppercase tracking-wide text-white/40">{label}</Label>
+      <Label className="text-xs text-white/55">{label}</Label>
       <div>
         <Slider value={[value]} min={min} max={max} step={step} onValueChange={(v) => onChange(v[0] ?? value)} />
       </div>
@@ -143,7 +143,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
     <div className="space-y-3 pt-2">
       <div className="grid grid-cols-[1fr_auto_auto] items-end gap-1">
         <div className="space-y-1">
-          <Label className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.layer.blend")}</Label>
+          <Label className="text-xs text-white/55">{t("editor.layer.blend")}</Label>
           <select
             value={clip.blend ?? "normal"}
             onChange={(e) => patchClip(clip.id, { blend: e.target.value as BlendMode })}
@@ -162,7 +162,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
           () => patchClip(clip.id, { hidden: !clip.hidden }), !!clip.hidden)}
       </div>
 
-      <p className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.layer.alignToPage")}</p>
+      <p className="text-xs text-white/55">{t("editor.layer.alignToPage")}</p>
       <div className="grid grid-cols-6 gap-1">
         {iconBtn(t("editor.layer.alignLeft"), <AlignStartVertical className="h-3.5 w-3.5" />, () => align("x", "start"))}
         {iconBtn(t("editor.layer.alignCentre"), <AlignCenterVertical className="h-3.5 w-3.5" />, () => align("x", "centre"))}
@@ -185,11 +185,11 @@ export function LayerSection({ clip }: { clip: Clip }) {
           </div>
           {live(t("editor.layer.size", { value: Math.round(tr.scale * 100) }), tr.scale, 0.05, 6, 0.01,
             (v) => patchClipLive(clip.id, placementPatchAt(clip, { scale: v }, now, { record: recording })))}
-          <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{t("editor.shape.style")}</p>
+          <p className="pt-1 text-xs text-white/55">{t("editor.shape.style")}</p>
           {shape.shape !== "line" && shape.shape !== "arrow" && (shape.shape !== "path" || shape.closedPath) && (
             <div className="grid grid-cols-[1fr_auto] items-end gap-2">
               <div className="space-y-1">
-                <Label className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.shape.fill")}</Label>
+                <Label className="text-xs text-white/55">{t("editor.shape.fill")}</Label>
                 <input type="color" value={shape.fill ?? "#7c5cff"} disabled={!shape.fill}
                   onChange={(e) => patchClip(clip.id, { fill: e.target.value })}
                   className="h-7 w-full cursor-pointer rounded-md border border-white/10 bg-white/5 disabled:opacity-40" />
@@ -203,7 +203,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
           )}
           <div className="grid grid-cols-[1fr_auto] items-end gap-2">
             <div className="space-y-1">
-              <Label className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.shape.outline")}</Label>
+              <Label className="text-xs text-white/55">{t("editor.shape.outline")}</Label>
               <input type="color" value={shape.stroke?.color ?? "#ffffff"} disabled={!shape.stroke}
                 onChange={(e) => patchClip(clip.id, { stroke: { ...shape.stroke, width: shape.stroke?.width ?? 6, color: e.target.value } })}
                 className="h-7 w-full cursor-pointer rounded-md border border-white/10 bg-white/5 disabled:opacity-40" />
@@ -220,8 +220,8 @@ export function LayerSection({ clip }: { clip: Clip }) {
             (v) => patchClipLive(clip.id, { stroke: { ...shape.stroke!, width: v } }))}
           <ShapeStrokeEdges value={shape} onChange={patch => patchClip(clip.id, patch)} />
           {shape.stroke && <StrokePattern stroke={shape.stroke} onChange={stroke => patchClip(clip.id, { stroke })} />}
-          {shape.shape === "path" && shape.points && <FreehandPointControls key={shape.id} points={shape.points} closed={!!shape.closedPath} disabled={!!shape.locked} onChange={points => { if (!shape.locked) patchClip(shape.id, { points }); }} />}
-          {shape.shape === "path" && <FreehandShapeControls key={shape.id} value={shape} onChange={patch => { if (!shape.locked) patchClip(shape.id, patch); }} />}
+          {shape.shape === "path" && shape.points && <FreehandPointControls key={`freehand-point:${shape.id}`} points={shape.points} closed={!!shape.closedPath} disabled={!!shape.locked} onChange={points => { if (!shape.locked) patchClip(shape.id, { points }); }} />}
+          {shape.shape === "path" && <FreehandShapeControls key={`freehand-shape:${shape.id}`} value={shape} onChange={patch => { if (!shape.locked) patchClip(shape.id, patch); }} />}
           {shape.shape === "path" && <PenControls refineOnly value={{ color: shape.stroke?.color ?? "#ffffff", width: shape.stroke?.width ?? 8, smoothing: shape.pathSmoothing, cap: shape.strokeCap, join: shape.strokeJoin, closed: shape.closedPath, dash: shape.stroke?.dash }} onChange={value => { if (!clip.locked) patchClip(clip.id, penShapeStyle(value, shape.stroke?.opacity, shape.stroke?.dashOffset)); }} />}
           {shape.shape === "rect" && live(t("editor.layer.cornerRounding", { value: Math.round(shape.radius ?? 0) }), shape.radius ?? 0, 0, 540, 1,
             (v) => patchClipLive(clip.id, { radius: v }))}
@@ -251,11 +251,11 @@ export function LayerSection({ clip }: { clip: Clip }) {
           <button type="button" onClick={dismissBgFailure} className="underline">{t("common.close")}</button>
         </div>
       )}
-      {mediaClip?.kind === "video" && !bgClipId && !mediaClip.videoMatte && <p className="text-[10px] leading-snug text-white/40">{t("editor.videoMatte.hint", { seconds: 600 })}</p>}
+      {mediaClip?.kind === "video" && !bgClipId && !mediaClip.videoMatte && <p className="text-[11px] leading-snug text-white/55">{t("editor.videoMatte.hint", { seconds: 600 })}</p>}
       {mediaClip?.kind === "video" && bgClipId === clip.id && <button type="button" onClick={cancelBgRemoval} className="text-xs text-white/70">{t("editor.videoMatte.cancel")}</button>}
       {mediaClip?.videoMatte && <button type="button" onClick={() => patchClip(clip.id, { videoMatte: null })} className="h-8 w-full rounded-md border border-white/20 text-xs text-white">{t("editor.videoMatte.restore")}</button>}
       {mediaClip?.kind === "image" && !bgClipId && (
-        <p className="-mt-2 text-[10px] leading-snug text-white/40">{t("editor.bgRemove.hint")}</p>
+        <p className="-mt-2 text-[11px] leading-snug text-white/55">{t("editor.bgRemove.hint")}</p>
       )}
 
       {mediaClip && (
@@ -327,7 +327,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
 
       {mediaClip && (
         <>
-          <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{t("editor.layer.crop")}</p>
+          <p className="pt-1 text-xs text-white/55">{t("editor.layer.crop")}</p>
           <CropPresets key={clip.id} clip={mediaClip} source={source?.width && source.height ? { width: source.width, height: source.height } : null} />
           <div className="grid grid-cols-2 gap-2">
             {(["left", "right", "top", "bottom"] as const).map((edge) => (
@@ -344,7 +344,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
 
       {text && (
         <>
-          <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{t("editor.layer.textStyle")}</p>
+          <p className="pt-1 text-xs text-white/55">{t("editor.layer.textStyle")}</p>
           {live(t("editor.paint.fillOpacity", { defaultValue: "Fill opacity: {{value}}%", value: Math.round((text.fillOpacity ?? 1) * 100) }), text.fillOpacity ?? 1, 0, 1, 0.01, value => patchClipLive(clip.id, { fillOpacity: value }))}
           {(text.stroke || text.hollow) && live(t("editor.paint.strokeOpacity", { defaultValue: "Outline opacity: {{value}}%", value: Math.round((text.stroke?.opacity ?? 1) * 100) }), text.stroke?.opacity ?? 1, 0, 1, 0.01, value => patchClipLive(clip.id, { stroke: { color: text.color, width: 3, ...text.stroke, opacity: value } }))}
           {text.stroke && <StrokePattern stroke={text.stroke} onChange={stroke => patchClip(clip.id, { stroke })} />}
@@ -388,7 +388,7 @@ export function LayerSection({ clip }: { clip: Clip }) {
         {shadow && (
           <div className="mt-2 space-y-2">
             <div className="space-y-1">
-              <Label className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.layer.colour")}</Label>
+              <Label className="text-xs text-white/55">{t("editor.layer.colour")}</Label>
               <input type="color" value={shadow.color}
                 onChange={(e) => patchClip(clip.id, { shadow: { ...shadow, color: e.target.value } })}
                 className="h-7 w-full cursor-pointer rounded-md border border-white/10 bg-white/5" />

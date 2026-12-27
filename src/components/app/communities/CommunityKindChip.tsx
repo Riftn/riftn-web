@@ -17,7 +17,7 @@ export function CommunityKindChip({ community }: { community: Community }) {
     ? t('communities.newChat.channel', { defaultValue: 'Channel' })
     : t('communities.newChat.group', { defaultValue: 'Group' });
   return (
-    <p data-community-kind={kind} className="mt-1.5 mr-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
+    <p data-community-kind={kind} className="mt-1.5 mr-1.5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
       <Icon className="w-3.5 h-3.5 shrink-0" />
       {label}
       {price > 0 && (

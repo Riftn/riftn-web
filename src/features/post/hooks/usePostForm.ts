@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { MAX_VIDEO_SET_EXTRAS, moveExtra, readClip, videoSetIds, type ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
 import { mp3Thumbnail } from '../lib/mp3Artwork';
+import { coverFromVideo } from '../lib/video-cover';
 import type { StudioEdits } from '../lib/studioPaint';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { draftIdentity } from '@/hooks/use-surface-draft';
@@ -12,12 +13,14 @@ import { useState, useRef, useCallback, useEffect, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { useNavigate } from 'react-router-dom';
+import { gifFile } from '@/lib/gif-file';
 import { supabase } from '@/integrations/supabase/client';
 import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
 import { DRAFTS_STORAGE_KEY, loadDraftsLocal, saveDraftsLocal, loadDraftsFromDb, saveDraftToDb, deleteDraftFromDb } from '../lib/saved-drafts';
 import { toast } from 'sonner';
 import { QueryClientContext } from '@tanstack/react-query';
 import { APP_TOKENS_QUERY_KEY, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { saveRemixSettings, type RemixPolicy } from '@/lib/remix-links';
 import { buyTokensLabel, dhbText } from '@/lib/dhb-toast';
@@ -59,7 +62,7 @@ import { confirmEvmMint } from '@/lib/api/dehub/solana';
 import { extractAvatarPath, buildAvatarUrl } from '@/lib/media-url';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
 import { useAuth } from '@/contexts/AuthContext';
-import { buildStreamInfo } from '../lib/stream-info';
+import { buildStreamInfo, privateLiveInfo } from '../lib/stream-info';
 import { parsePpvPreviewSeconds } from '../lib/ppv-preview';
 import { attachShopListings } from '@/lib/attach-shop-listings';
 import { crossPost } from '@/lib/multipost';
@@ -70,6 +73,8 @@ import type { Draft } from '../components/DraftsSheet';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
+import { getDefaultVisibility } from '@/lib/post-visibility';
+import type { PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
 import { trackFirstPost } from '@/lib/analytics';
@@ -143,6 +148,8 @@ interface ActiveDraft {
   tokenAmount: string;
   /** Absent on drafts saved before polls were kept. */
   poll?: PollData | null;
+  /** The file the post hands out; absent on older drafts. */
+  postFile?: PostFileDraft | null;
   /** ISO string; absent on drafts saved before schedules were kept. */
   scheduledDate?: string | null;
 }
@@ -202,7 +209,7 @@ interface UsePostFormReturn {
     setShopListingIds: (ids: string[]) => void;
     setTitleText: (text: string) => void;
     insertEmoji: (emoji: string) => void;
-    insertGif: (gifUrl: string) => void;
+    insertGif: (gifUrl: string) => Promise<void>;
     openCameraCapture: () => void;
     closeCameraCapture: () => void;
     handleCameraVideoRecorded: (videoBlob: Blob) => void;
@@ -281,6 +288,8 @@ export function usePostForm(
   const [tokenAmount, setTokenAmount] = useDraftState(draftScope + ":tokenAmount", d?.tokenAmount ?? '');
   const [liveMode, setLiveMode] = useState<LiveMode>(null);
   const [poll, setPoll] = useDraftState<PollData | null>(draftScope + ":poll", d?.poll ?? null);
+  /** A file from My Files the post hands out, free or for tokens. */
+  const [postFile, setPostFile] = useDraftState<PostFileDraft | null>(draftScope + ":postFile", d?.postFile ?? null);
   /** Create Post > Quiz: questions attached to the post once it is out. */
   const [quiz, setQuiz] = useState<QuizDraft | null>(null);
   /** People tagged on the photos, by photo index; saved once the post is out. */
@@ -306,8 +315,10 @@ export function usePostForm(
   const license: PostLicense = licenseChoice ?? getDefaultLicense(user?.customs as Record<string, unknown> | undefined);
   // Who may stitch a video post. null follows the account's setting.
   const [stitchPolicy, setStitchPolicy] = useState<RemixPolicy | null>(null);
-  // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
-  const [visibility, setVisibility] = useState<PostVisibility>('public');
+  // Who may see the post; fixed once posted. null follows the account's default
+  // (Settings > Privacy), read fresh so a change there reaches an open composer.
+  const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
+  const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(user?.customs as Record<string, unknown> | undefined);
   const [isEnhancing, setIsEnhancing] = useState(false);
   // AI menu > Translate: what the draft said before, kept so it can be undone
   // until the post goes out or the writer types over the translation.
@@ -475,9 +486,16 @@ export function usePostForm(
     return () => { cancelled = true; };
   }, [effectiveShouldMint, chainId]);
 
-  const mintFeeLabel = mintFee?.chargeable && mintFee.amount > 0
-    ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}`
-    : null;
+  // Lives and videos also pay their first year of storage, in tokens.
+  const { quote: mintStorage } = useMintStorage(
+    liveMode ? 'live' : media.some(m => m.type === 'video') ? 'video' : null,
+    effectiveShouldMint && composerOpen && !isSolanaChain(chainId),
+  );
+
+  const mintFeeLabel = [
+    mintFee?.chargeable && mintFee.amount > 0 ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` : null,
+    mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(' + ') || null;
 
   /**
    * Today's free posting allowance, and what is left of it.
@@ -567,7 +585,7 @@ export function usePostForm(
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount,
-    poll, scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
+    poll, postFile, scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
   });
   const latestActiveSnapshot = useRef(activeSnapshotJson);
   latestActiveSnapshot.current = activeSnapshotJson;
@@ -580,12 +598,13 @@ export function usePostForm(
         isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
+        postFile,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
       };
       // Only save if there's meaningful content
       const hasContent = text.length || titleText.length ||
         selectedCategory || isPPV || isWatch2Earn || isTokenGated || isSubscribersOnly ||
-        shopLinks.length > 0 || shopListingIds.length > 0 || poll || scheduledDate;
+        shopLinks.length > 0 || shopListingIds.length > 0 || poll || postFile || scheduledDate;
       if (hasContent) {
         saveActiveDraft(activeKey, draft);
       } else {
@@ -601,7 +620,7 @@ export function usePostForm(
   }, [text, titleText, showTitle, isMature, isForKids, shopLinks, shopListingIds,
     selectedCategory, isSubscribersOnly, isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
-    isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, scheduledDate]);
+    isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile, scheduledDate]);
 
   // Page exits do not always unmount React before the browser stops work.
   useEffect(() => {
@@ -651,7 +670,7 @@ export function usePostForm(
   // Enough in the composer to publish or save. Drafts key off this, so running
   // out of posts for the day still leaves the draft path open.
   const quizIsValid = isQuizDraftValid(quiz);
-  const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid) && !isGeneratingThumbnail);
+  const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid || postFile) && !isGeneratingThumbnail);
   // Never post the sound someone just switched off: wait for the silent copy.
   const canPost = hasContent && !media.some((m) => m.soundPending);
 
@@ -716,7 +735,15 @@ export function usePostForm(
     e.target.value = '';
   }, [processImageFiles]);
 
-  const processVideoFile = useCallback(async (file: File, replace = false) => {
+  /** A file goes on a text or photo post: say so instead of quietly dropping it. */
+  const refusedForFile = useCallback(() => {
+    if (!postFile || liveMode || articleMode || isQuoting) return false;
+    toast.error(t('postFile.textOrPhoto', { defaultValue: 'A file goes on a text or photo post. Remove it to add a video or a song.' }));
+    return true;
+  }, [postFile, liveMode, articleMode, isQuoting, t]);
+
+  const processVideoFile = useCallback(async (file: File, replace = false, append = hasVideo) => {
+    if (refusedForFile()) return;
     // Can't add video if there are already images
     if (hasImage && !replace) {
       toast.error(_copy("copy.e38adb0be028", { defaultValue: "Remove images first to add a video" }));
@@ -724,13 +751,13 @@ export function usePostForm(
     }
 
     // A second, third or fourth video rides along as a carousel slide.
-    if (hasVideo && !replace) {
+    if (append && !replace) {
       if (liveMode || isQuoting || extraVideosRef.current.length >= MAX_VIDEO_SET_EXTRAS) {
         toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: MAX_VIDEO_SET_EXTRAS + 1 }));
         return;
       }
       if (file.size > mediaUploadLimit) {
-        toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+        toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
         return;
       }
       const preview = URL.createObjectURL(file);
@@ -748,7 +775,7 @@ export function usePostForm(
     if (file.size > mediaUploadLimit) {
       // Without this an oversized video uploaded for up to 8 minutes and died
       // at the XHR timeout with a generic failure.
-      toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+      toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
       return;
     }
 
@@ -798,35 +825,12 @@ export function usePostForm(
       let thumbnailBlob: Blob | undefined;
 
       try {
-        const seekTime = Math.min(1, duration * 0.1);
-
-        // Timeout for seek — mobile browsers sometimes never fire onseeked
-        await new Promise<void>((resolve) => {
-          const timeout = setTimeout(resolve, 5000); // resolve anyway after 5s
-          video.onseeked = () => { clearTimeout(timeout); resolve(); };
-          video.currentTime = seekTime;
-        });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 360;
-        const ctx = canvas.getContext('2d');
-
-        if (ctx && canvas.width > 0 && canvas.height > 0) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-          const blob = await new Promise<Blob | null>((resolve) => {
-            canvas.toBlob(resolve, 'image/jpeg', 0.85);
-          });
-
-          // Only store if blob is valid and non-empty
-          if (blob && blob.size > 0) {
-            thumbnailBlob = blob;
-            thumbnailUrl = URL.createObjectURL(blob);
-            console.log('[Video] Auto-generated thumbnail:', { width: canvas.width, height: canvas.height, size: blob.size });
-          } else {
-            console.warn('[Video] canvas.toBlob returned empty blob — skipping auto thumbnail');
-          }
+        const blob = await coverFromVideo(video);
+        if (blob) {
+          thumbnailBlob = blob;
+          thumbnailUrl = URL.createObjectURL(blob);
+        } else {
+          console.warn('[Video] No frame could be read — skipping auto thumbnail');
         }
       } catch (err) {
         console.warn('[Video] Failed to generate thumbnail:', err);
@@ -845,7 +849,7 @@ export function usePostForm(
     } finally {
       setIsGeneratingThumbnail(false);
     }
-  }, [hasImage, hasVideo, liveMode, isQuoting, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+  }, [hasImage, hasVideo, liveMode, isQuoting, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, refusedForFile, _copy]);
 
   const removeExtraVideo = useCallback((index: number) => {
     setExtraVideos((prev) => {
@@ -877,12 +881,24 @@ export function usePostForm(
     void processVideoFile(first.file);
   }, [hasVideo, extraVideos, processVideoFile]);
 
+  const processVideoFiles = useCallback(async (files: File[]) => {
+    const limit = liveMode || isQuoting ? 1 : MAX_VIDEO_SET_EXTRAS + 1;
+    const room = limit - (hasVideo ? 1 : 0) - extraVideosRef.current.length;
+    if (files.length > room) {
+      toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: limit }));
+      return;
+    }
+    const oversized = files.find(file => file.size > mediaUploadLimit);
+    if (oversized) return processVideoFile(oversized);
+    // The primary state won't re-render between files in a single selection.
+    await Promise.all(files.map((file, i) => processVideoFile(file, false, hasVideo || i > 0)));
+  }, [hasVideo, liveMode, isQuoting, mediaUploadLimit, processVideoFile]);
+
   const handleVideoSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    await processVideoFile(files[0]);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-  }, [processVideoFile]);
+    if (files.length) await processVideoFiles(files);
+  }, [processVideoFiles]);
 
   const removeMedia = useCallback((index: number) => {
     setMedia(prev => {
@@ -904,8 +920,9 @@ export function usePostForm(
   }, []);
 
   const processAudioFile = useCallback((file: File) => {
+    if (refusedForFile()) return;
     if (file.size > mediaUploadLimit) {
-      toast.error(_copy("copy.7de82e4f914f", { defaultValue: "Audio is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+      toast.error(_copy("copy.7de82e4f914f", { defaultValue: "Audio is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -931,7 +948,7 @@ export function usePostForm(
         // /user_mint reads every file on one as an image, so the old
         // "Audio added to images" parked a blob that vanished at post time.
         URL.revokeObjectURL(url);
-        toast.info(_copy("copy.43fd30914e36", { defaultValue: "Audio can't ride an image post — use the sound picker to attach an existing audio post as its soundtrack." }));
+        toast.info(_copy("copy.43fd30914e36", { defaultValue: "Audio can't ride an image post. Use the sound picker to attach an existing audio post as its soundtrack." }));
       } else {
         // Add the cover with the track so a later custom choice always wins.
         const cover = await mp3Thumbnail(file);
@@ -939,7 +956,7 @@ export function usePostForm(
         toast.success(_copy("copy.8697acaccf6a", { defaultValue: "Audio uploaded" }));
       }
     };
-  }, [hasImage, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, _copy]);
+  }, [hasImage, text, titleText, editorRef, mediaUploadLimit, mediaUploadLimitLabel, mediaUploadTier, setText, setTitleText, refusedForFile, _copy]);
 
   const handleFileDrop = useCallback((files: FileList) => {
     const fileArray = Array.from(files);
@@ -951,7 +968,7 @@ export function usePostForm(
     
     // Process based on what was dropped
     if (videoFiles.length > 0) {
-      processVideoFile(videoFiles[0]);
+      void processVideoFiles(videoFiles);
     } else if (imageFiles.length > 0) {
       processImageFiles(imageFiles);
     }
@@ -963,7 +980,7 @@ export function usePostForm(
     } else if (audioFiles.length > 0 && !hasVideo && !videoFiles.length) {
       processAudioFile(audioFiles[0]);
     }
-  }, [processVideoFile, processImageFiles, processAudioFile, hasImage, hasVideo]);
+  }, [processVideoFiles, processImageFiles, processAudioFile, hasImage, hasVideo]);
 
   const addAudioToMedia = useCallback((index: number, audio: AudioFile) => {
     setMedia(prev => prev.map((m, i) => 
@@ -1074,7 +1091,7 @@ export function usePostForm(
       return;
     }
     if (file.size > MEDIA_LIMITS.MAX_FILE_SIZE) {
-      toast.error(_copy("copy.4482222e374c", { defaultValue: "{{value1}} is too large — images are capped at {{value2}}MB", value1: file.name, value2: Math.round(MEDIA_LIMITS.MAX_FILE_SIZE / (1024 * 1024)) }));
+      toast.error(_copy("copy.4482222e374c", { defaultValue: "{{value1}} is too large. Images are capped at {{value2}}MB", value1: file.name, value2: Math.round(MEDIA_LIMITS.MAX_FILE_SIZE / (1024 * 1024)) }));
       return;
     }
     setMedia(prev => prev.map((m, i) => {
@@ -1134,7 +1151,7 @@ export function usePostForm(
 
       if (error) {
         console.error('Enhancement error:', error);
-        toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Failed to process text" }));
+        toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Couldn't process text" }));
         return;
       }
 
@@ -1173,7 +1190,7 @@ export function usePostForm(
       }
     } catch (err) {
       console.error('Enhancement error:', err);
-      toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Failed to process text" }));
+      toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Couldn't process text" }));
     } finally {
       setIsEnhancing(false);
     }
@@ -1273,12 +1290,15 @@ export function usePostForm(
     if (!document.execCommand('insertText', false, emoji)) setText(prev => prev + emoji);
   }, [setText, setTitleText]);
 
-  const insertGif = useCallback((gifUrl: string) => {
-    // For now, GIFs can be added as media attachments
-    // We'll create a temporary image file from the GIF URL
-    toast.info(_copy("copy.d0f6e501c24e", { defaultValue: "GIF support coming soon!" }));
-    // TODO: Download GIF and add as media
-  }, [_copy]);
+  // A picked GIF joins the post as a picture, the same as one from the device.
+  // Declared before the fetch settles, so it lands on the latest media list.
+  const addImagesRef = useRef(processImageFiles);
+  addImagesRef.current = processImageFiles;
+  const insertGif = useCallback(async (gifUrl: string) => {
+    const file = await gifFile(gifUrl);
+    if (file) addImagesRef.current([file]);
+    else toast.error(t('createPage.gifFailed', { defaultValue: "Couldn't add that GIF. Try another." }));
+  }, [t]);
 
   // Camera modal state
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
@@ -1337,6 +1357,7 @@ export function usePostForm(
     setTokenAmount.complete(tokenAmount, '');
     setLiveMode(null);
     setPoll.complete(poll, null);
+    setPostFile.complete(postFile, null);
     setQuiz(null);
     setPhotoTags([]);
     setContentWarning(null);
@@ -1348,7 +1369,7 @@ export function usePostForm(
     setReplyPolicy('public');
     setLicense(null);
     setStitchPolicy(null);
-    setVisibility('public');
+    setVisibility(null);
     setScheduledDate(null);
     setDripGap(null);
     setTitleText.complete(titleText, '');
@@ -1375,7 +1396,7 @@ export function usePostForm(
     persistDraftRef.current = null;
     // Compare fresh disk state as another tab may have continued this draft.
     if (activeKey && readCurrentDraft(activeKey) === activeSnapshotJson) clearActiveDraft(activeKey);
-  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eViews, shopLinks, tokenSymbol]);
+  }, [activeSnapshotJson, activeKey, setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews, poll, ppvAmount, ppvPreviewSeconds, selectedCategory, text, titleText, tokenAmount, tokenContract, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eViews, shopLinks, tokenSymbol, postFile, setPostFile]);
 
   // Load drafts from DB on mount
   useEffect(() => {
@@ -1417,6 +1438,7 @@ export function usePostForm(
         isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal, w2eCurrency,
         isTokenGated, tokenContract, tokenSymbol, tokenAmount,
         poll,
+        postFile,
         scheduledDate: scheduledDate ? scheduledDate.toISOString() : null,
         chainId,
         shopLinks,
@@ -1452,7 +1474,7 @@ export function usePostForm(
   }, [text, hasImage, hasVideo, hasAudio, drafts, draftsKey, user?.address,
     titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
-    w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll,
+    w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
     scheduledDate, chainId, shopLinks, shopListingIds,
     visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
@@ -1489,6 +1511,7 @@ export function usePostForm(
     if (p.tokenSymbol !== undefined) setTokenSymbol(p.tokenSymbol);
     if (p.tokenAmount !== undefined) setTokenAmount(p.tokenAmount);
     if (p.poll !== undefined) setPoll(p.poll ?? null);
+    if (p.postFile !== undefined) setPostFile(p.postFile ?? null);
     if (p.shopLinks !== undefined) setShopLinks(p.shopLinks as ShopLink[]);
     if (p.shopListingIds !== undefined) setShopListingIds(p.shopListingIds);
     if (p.visibility !== undefined) setVisibility(p.visibility);
@@ -1502,7 +1525,7 @@ export function usePostForm(
       const when = p.scheduledDate ? new Date(p.scheduledDate) : null;
       setScheduledDate(when && !Number.isNaN(when.getTime()) && when.getTime() > Date.now() ? when : null);
     }
-  }, [setPoll, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
+  }, [setPoll, setPostFile, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
 
   const deleteDraft = useCallback((id: string) => {
     const updatedDrafts = drafts.filter(d => d.id !== id);
@@ -1602,7 +1625,7 @@ export function usePostForm(
       if (recordingRequest.current !== request) return;
       resetRecording();
       console.error('Failed to start recording:', err);
-      toast.error(_copy("copy.d82a155e3482", { defaultValue: "Could not access microphone. Please check permissions." }));
+      toast.error(_copy("copy.d82a155e3482", { defaultValue: "Could not access microphone. Check permissions." }));
     } finally {
       if (recordingRequest.current === request) recordingRequest.current = null;
     }
@@ -1615,7 +1638,7 @@ export function usePostForm(
     }
   }, []);
 
-  const handlePost = useCallback(async (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
+  const handlePost = useCallback(async (extra?: { privateLive?: { askNote: boolean }; allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
     if (isPosting) return;
     if (playlistUpload && (!hasAudio || hasVideo || hasImage || liveMode || visibility !== 'public' || extra?.articleBody)) {
       toast.error(_copy('bookmarks.playlist.audioRequired', { defaultValue: 'Choose a public audio post for this playlist.' }));
@@ -1682,7 +1705,7 @@ export function usePostForm(
             coverImageUrl = supabase.storage.from('community-media').getPublicUrl(path).data.publicUrl;
           } catch (err) {
             console.error('[Stage] Cover upload failed:', err);
-            toast.error(_copy("copy.712735778ca2", { defaultValue: "Cover image failed to upload — going live without it" }));
+            toast.error(_copy("copy.712735778ca2", { defaultValue: "Cover image failed to upload. Going live without it" }));
           }
         }
 
@@ -1805,6 +1828,7 @@ export function usePostForm(
       }
 
       const { streamInfo, subscriberPlanIds } = access;
+      if (extra?.privateLive && postType === 'live') Object.assign(streamInfo, privateLiveInfo(extra.privateLive.askNote));
       if (extra?.allowLyricSongs && postType === 'feed-simple' && !isQuoting && !extra.articleBody
         && !isSubscribersOnly && !isTokenGated && !isPPV && !user?.isPrivate
         && visibility === 'public' && quotePolicy === 'public' && text.trim()) {
@@ -1897,26 +1921,7 @@ export function usePostForm(
               video.onloadeddata = () => { clearTimeout(timeout); resolve(); };
               video.onerror = () => { clearTimeout(timeout); reject(new Error('Failed to load video')); };
             });
-            const seekTime = Math.min(1, (video.duration || 0) * 0.1);
-            video.currentTime = seekTime;
-            await new Promise<void>((resolve) => {
-              const timeout = setTimeout(resolve, 4000);
-              video.onseeked = () => { clearTimeout(timeout); resolve(); };
-            });
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 360;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const blob = await new Promise<Blob | null>((resolve) => {
-                canvas.toBlob(resolve, 'image/jpeg', 0.85);
-              });
-              if (blob && blob.size > 0) {
-                thumbnail = blob;
-                console.log('[Mint] Last-resort thumbnail generated:', blob.size);
-              }
-            }
+            thumbnail = await coverFromVideo(video) ?? undefined;
           } catch (err) {
             console.error('[Mint] Last-resort thumbnail generation failed:', err);
           }
@@ -1924,7 +1929,7 @@ export function usePostForm(
 
         // Video posts MUST have a thumbnail; audio posts can optionally have one
         if (!thumbnail && hasVideo) {
-          toast.error(_copy("copy.dc66efe388fe", { defaultValue: "Could not generate thumbnail. Please add a custom thumbnail and try again." }));
+          toast.error(_copy("copy.dc66efe388fe", { defaultValue: "Could not generate thumbnail. Add a custom thumbnail and try again." }));
           setIsPosting(false);
           return;
         }
@@ -2009,6 +2014,14 @@ export function usePostForm(
       const hashtagCategories = Array.from(extractedTags).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       const mergedCategories = normalizeCategoryList([...baseCategories, ...hashtagCategories]);
 
+      // Music can be selected after the initial preview was generated.
+      if (hasVideo && thumbnailSource?.isAutoThumbnail &&
+          (thumbnailSource.isMusicVideo || mergedCategories.some(tag => tag.toLowerCase() === 'music'))) {
+        const first = await readClip(thumbnailSource.preview, true).catch(() => null);
+        if (first?.thumbnailBlob) thumbnail = first.thumbnailBlob;
+        if (first?.thumbnail) URL.revokeObjectURL(first.thumbnail);
+      }
+
       /**
        * Can this account actually pay for the mint?
        *
@@ -2021,6 +2034,17 @@ export function usePostForm(
       let feeForMint: MintFeeQuoteResponse | null = null;
       let mintingThisPost = effectiveShouldMint;
       let shortfall: MintFeeQuoteResponse | null = null;
+
+      // Too few tokens for the year of storage: stop here, before the upload,
+      // so the creator can top up or switch the mint off.
+      if (mintingThisPost && !postingOnSolana && mintStorage && !mintStorage.enough) {
+        toast.error(
+          t('mintStorage.costs', { defaultValue: 'Minting this costs {{amount}} tokens for 1 year of storage.', amount: mintStorage.tokens.toLocaleString() }),
+          { id: 'mint-progress' },
+        );
+        setIsPosting(false);
+        return;
+      }
 
       if (mintingThisPost && !postingOnSolana && isSmartWalletSession()) {
         feeForMint = mintFee ?? (await getMintFee(chainId));
@@ -2039,7 +2063,7 @@ export function usePostForm(
               // A bounty post must mint — downgrading here would publish a
               // post advertising a bounty with no tokens locked behind it.
               toast.error(
-                _copy("copy.a9b0f4f416f0", { defaultValue: "Insufficient {{value1}} for the mint fee — top up to publish this bounty post.", value1: feeForMint.symbol }),
+                _copy("copy.a9b0f4f416f0", { defaultValue: "Insufficient {{value1}} for the mint fee. Top up to publish this bounty post.", value1: feeForMint.symbol }),
                 { id: 'mint-progress' },
               );
               setIsPosting(false);
@@ -2108,9 +2132,17 @@ export function usePostForm(
        * moment it was made. Signing over that would mint a new key on every
        * retry and deduplicate nothing.
        */
+      // A file goes on a text or photo post only.
+      const sentFile = postFile && !isQuoting && !liveMode && !extra?.articleBody && postLayout !== 'comic'
+        && (postType === 'feed-simple' || postType === 'feed-images')
+        ? { fileId: postFile.fileId, price: Number(postFile.price) || 0 } : undefined;
+      const shownFile = sentFile && { name: postFile!.name, size: postFile!.size, mime: postFile!.mime, kind: postFile!.kind, price: sentFile.price };
+
       const attemptSignature = [
         extra?.allowLyricSongs ? 'lyrics' : '',
+        extra?.privateLive ? `private:${extra.privateLive.askNote}` : '',
         extra?.lyricSong ? 'song' : '',
+        sentFile ? `${sentFile.fileId}:${sentFile.price}` : '',
         quotedPost?.tokenId ?? '',
         postType,
         chainId,
@@ -2159,6 +2191,7 @@ export function usePostForm(
         thumbnail,
         minterAddress,
         mintOptOut: !mintingThisPost,
+        storageTokens: mintingThisPost ? mintStorage?.tokens : undefined,
         scheduledAt: !liveMode && scheduledDate ? scheduledDate.toISOString() : undefined,
         scheduledFor: liveMode === 'video' && scheduledDate ? scheduledDate.toISOString() : undefined,
         idempotencyKey: postAttemptRef.current.key,
@@ -2199,6 +2232,7 @@ export function usePostForm(
         replyPolicy,
         // A live has nothing lasting to license.
         license: liveMode ? undefined : license,
+        postFile: sentFile,
         visibility: liveMode ? undefined : visibility,
       };
       const uploadWithFile = (percent: number) => setUploadProgress(Math.round(percent * 0.6)); // XHR bytes map to 0-60%
@@ -2239,7 +2273,7 @@ export function usePostForm(
        * photo has its own key, so tapping Post again after a failure halfway
        * picks up where it stopped instead of posting the first ones twice.
        */
-      if (dripGap && postType === 'feed-images' && !isQuoting && !liveMode && postLayout !== 'comic' && !mintingThisPost && files.length > 1) {
+      if (dripGap && postType === 'feed-images' && !isQuoting && !liveMode && postLayout !== 'comic' && !mintingThisPost && !sentFile && files.length > 1) {
         const times = dripTimes(scheduledDate ?? new Date(), files.length, dripGap);
         const imageMedia = media.filter(m => m.type === 'image');
         const baseKey = postAttemptRef.current.key;
@@ -2396,7 +2430,7 @@ export function usePostForm(
               toast.error(
                 failed === shopListingIds.length
                   ? _copy("copy.d163cccd48f0", { defaultValue: "Your post is up, but its shop items could not be attached. Add them from Edit post." })
-                  : _copy("copy.17027391d32d", { defaultValue: "Your post is up. {{count}} shop items could not be attached — add them from Edit post.", count: failed }),
+                  : _copy("copy.17027391d32d", { defaultValue: "Your post is up. {{count}} shop items could not be attached. Add them from Edit post.", count: failed }),
               );
             }
           });
@@ -2432,7 +2466,7 @@ export function usePostForm(
       if (uploadOnSolana && !isSolanaMint && !alreadyOnChain) {
         throw new PostCopyError(
           mintResponse.isSolana
-            ? _copy("copy.84b7e19c6085", { defaultValue: "Solana mint data incomplete from server. Please try again." })
+            ? _copy("copy.84b7e19c6085", { defaultValue: "Couldn't finish the mint. Try again." })
             : _copy("copy.4a840d259f17", { defaultValue: "Solana minting is not enabled on the server. Contact support or try an EVM chain." }),
         );
       }
@@ -2680,7 +2714,7 @@ export function usePostForm(
           duration: 12000,
         });
       } else {
-        toast.success(_copy("copy.eb1d942a2e5a", { defaultValue: "Posted successfully" }));
+        toast.success(_copy("copy.eb1d942a2e5a", { defaultValue: "Posted" }));
       }
       trackFirstPost(user?.address);
 
@@ -2710,7 +2744,7 @@ export function usePostForm(
           try {
             const { payDhb } = await import('@/lib/dhb-payment');
             const { settleWithRetry } = await import('@/lib/post-quota-settle');
-            toast.loading(dhbText(_copy("copy.468f8a27a4c1", { defaultValue: "Paying {{value1}} DHB", value1: owed.toLocaleString() })), {
+            toast.loading(dhbText(_copy("copy.468f8a27a4c1", { defaultValue: "Paying {{value1}} tokens", value1: owed.toLocaleString() })), {
               id: 'post-quota-pay',
               duration: Infinity,
             });
@@ -2722,7 +2756,7 @@ export function usePostForm(
             });
             const settled = await settleWithRetry(payment.txHash, payment.chainId);
             if (settled) {
-              toast.success(dhbText(_copy("copy.056be4d72f24", { defaultValue: "Paid {{value1}} DHB for this post", value1: owed.toLocaleString() })), {
+              toast.success(dhbText(_copy("copy.056be4d72f24", { defaultValue: "Paid {{value1}} tokens for this post", value1: owed.toLocaleString() })), {
                 id: 'post-quota-pay',
                 duration: 6000,
               });
@@ -2730,7 +2764,7 @@ export function usePostForm(
               // The DHB has left the wallet. Never offer a retry here — the
               // transfer is the part that cannot be repeated safely, and the
               // hash is stashed and re-sent on its own.
-              toast.info(_copy("copy.9b032dc30cbb", { defaultValue: "Payment sent — still confirming" }), {
+              toast.info(_copy("copy.9b032dc30cbb", { defaultValue: "Payment sent, still confirming" }), {
                 id: 'post-quota-pay',
                 description: t('postComposer.paymentConfirmingDescription'),
                 duration: 10000,
@@ -2758,7 +2792,7 @@ export function usePostForm(
       // dialog because the composer closes on success — and because nothing
       // here needs acknowledging.
       if (shortfall) {
-        toast.info(_copy("copy.c94920b1b46e", { defaultValue: "Posted — but not minted" }), {
+        toast.info(_copy("copy.c94920b1b46e", { defaultValue: "Posted, but not minted" }), {
           description: _copy("copy.183a6f2db673", { defaultValue: "Minting costs {{value1}} {{value2}} and your balance is short. Top up and you can mint it from the post's menu any time.", value1: formatFeeAmount(shortfall.amount), value2: shortfall.symbol }),
           action: shortfall.isNative
             ? { label: _copy("copy.79f52e0ce619", { defaultValue: "Top up" }), onClick: () => navigate('/app/wallet') }
@@ -2881,6 +2915,7 @@ export function usePostForm(
           createdAt: new Date().toISOString(),
           isOptimistic: true,
           contentRating: isMature ? 'mature' : undefined,
+          postFile: shownFile,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'image', data: imagePost, createdAt: new Date() });
@@ -2914,6 +2949,7 @@ export function usePostForm(
           } : {}),
           isOptimistic: true,
           contentRating: isMature ? 'mature' : undefined,
+          postFile: shownFile,
           ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'post', data: textPost, createdAt: new Date() });
@@ -3022,7 +3058,10 @@ export function usePostForm(
         errorMsg.includes('can quote this post') || errorMsg.includes('does not allow quotes')
       );
 
-      if (isQuoteRefused) {
+      if ((error as { code?: unknown } | null)?.code === 'WALLET_ACTION_CANCELLED') {
+        // They closed the password sheet themselves: the post is still here
+        // and nothing failed.
+      } else if (isQuoteRefused) {
         toast.error(t('quotePolicy.refused'));
       } else if (error instanceof PaymentRequiredError) {
         // The allowance turned this post down. The server writes this sentence
@@ -3047,7 +3086,7 @@ export function usePostForm(
         const gasName = chainId === 56 ? 'BNB' : 'ETH';
         const chainName = chainId === 56 ? 'BNB' : chainId === 1 ? 'Ethereum' : 'Base';
         toast.error(_copy("copy.ee980688bc72", { defaultValue: "Not enough {{value1}} for gas on {{value2}}", value1: gasName, value2: chainName }), {
-          description: _copy("copy.dc326b074aa2", { defaultValue: "Your draft is still here — top up and press Post again." }),
+          description: _copy("copy.dc326b074aa2", { defaultValue: "Your draft is still here. Top up and press Post again." }),
           action: { label: _copy("copy.e09a7a558dd5", { defaultValue: "Get {{value1}}", value1: gasName }), onClick: () => navigate('/app/buy') },
           duration: 12000,
         });
@@ -3056,7 +3095,7 @@ export function usePostForm(
         // prompt is for, that nothing was lost, and — the part that was missing
         // — give them a way to open it if it did not appear on its own.
         toast.info(_copy("copy.3765b36cd611", { defaultValue: "Unlock your wallet to finish posting" }), {
-          description: _copy("copy.69c3741c70c7", { defaultValue: "Your draft is still here — tap Post again once unlocked." }),
+          description: _copy("copy.69c3741c70c7", { defaultValue: "Your draft is still here. Tap Post again once unlocked." }),
           action: { label: _copy("copy.4ac709aa58bc", { defaultValue: "Unlock" }), onClick: requestWalletUnlock },
           duration: 8000,
         });
@@ -3071,7 +3110,7 @@ export function usePostForm(
         // words the user can act on: the raw provider error that used to land
         // here reads as "you are logged out" to someone whose name and avatar
         // are still on screen, which is how this turned into support tickets.
-        toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Please sign in again to post" }), {
+        toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Sign in again to post" }), {
           description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
           action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
           duration: 10000,
@@ -3080,17 +3119,17 @@ export function usePostForm(
         // The session died while the user was composing. Recover it in place:
         // showing "Post failed: …" here is what forced people to sign out and
         // back in just to publish, and it discards the draft in the process.
-        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired — restoring…" }));
+        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
         const recovered = await refreshSession(true);
         toast.dismiss(toastId);
 
         if (recovered) {
-          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "Session restored — tap Post to try again." }), {
+          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "Session restored. Tap Post to try again." }), {
             description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
             duration: 8000,
           });
         } else {
-          toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Please sign in again to post" }), {
+          toast.error(_copy("copy.24b68dfa4df2", { defaultValue: "Sign in again to post" }), {
             description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
             duration: 10000,
@@ -3103,7 +3142,7 @@ export function usePostForm(
         const readsEnglish = language === 'en' || language.startsWith('en-');
         toast.error(error instanceof PostCopyError || readsEnglish
           ? _copy("copy.209e2e6fd656", { defaultValue: "Post failed: {{value1}}", value1: errorMsg })
-          : _copy("copy.06bcf36e88e7", { defaultValue: "Post failed. Please try again." }));
+          : _copy("copy.06bcf36e88e7", { defaultValue: "Post failed. Try again." }));
       }
     } finally {
       setIsPosting(false);
@@ -3124,13 +3163,13 @@ export function usePostForm(
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount, liveMode, scheduledDate, dripGap,
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
-    showTitle, titleText, connectionSource, poll, pollIsValid, quiz, quizIsValid, photoTags, chainId,
+    showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
-    effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
+    effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
     isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
-    , _copy
+    _copy,
   ]);
 
   /**
@@ -3167,6 +3206,7 @@ export function usePostForm(
       tokenAmount,
       liveMode,
       poll,
+      postFile,
       quiz,
       photoTags,
       contentWarning,
@@ -3224,6 +3264,7 @@ export function usePostForm(
       setLiveMode,
       setPoll,
       setQuiz,
+      setPostFile,
       setPhotoTags,
       setContentWarning,
       setHideAssetCards,
@@ -3308,6 +3349,7 @@ export function usePostForm(
       canPost,
       hasContent,
       mintFeeLabel,
+      mintPaysStorage: !!mintStorage,
       mintRequired,
       postQuota,
     },

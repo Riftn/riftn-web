@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export type DaoProposalKind = 'spend' | 'buy';
 export type DaoProposalStatus =
@@ -146,7 +147,7 @@ export function useDaoProposals() {
       return ((data ?? []) as Record<string, unknown>[]).map(normaliseProposal);
     },
     staleTime: 15_000,
-    refetchInterval: active ? 30_000 : false,
+    refetchInterval: pollLoaded(active ? 30_000 : false),
   });
 
   const myVotes = useQuery({
@@ -240,15 +241,54 @@ export function useCreateDaoProposal() {
   });
 }
 
+type OwnDaoVotes = Record<string, { type: 1 | -1; weight: number }>;
+
 export function useVoteDaoProposal() {
   const queryClient = useQueryClient();
   const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  const votesKey = ['dao-proposal-votes', wallet];
   return useMutation({
-    mutationFn: ({ proposalId, voteType }: { proposalId: string; voteType: 1 | -1 | 0 }) =>
-      callDao<{ action: 'voted' | 'removed'; weight: number }>({ action: 'vote', proposalId, voteType }),
-    onSuccess: () => {
+    mutationFn: async ({ proposalId, voteType: tapped }: { proposalId: string; voteType: 1 | -1 | 0 }) => {
+      if (!wallet) throw new Error('Not authenticated');
+      // The voter signs exactly what happens. `onMutate` has settled the tap
+      // against the cache: votes loaded and none left means it took one back.
+      const votes = queryClient.getQueryData<OwnDaoVotes>(votesKey);
+      const voteType = votes && !votes[proposalId] ? 0 : tapped;
+      const { signVote } = await import('@/lib/vote-signature');
+      const signed = await signVote({ board: 'dao', proposalId, voteType, wallet });
+      return callDao<{ action: 'voted' | 'removed'; weight: number }>({ action: 'vote', proposalId, voteType, ...signed });
+    },
+    // The side and the bar move on the tap. The weight is only for drawing: the server counts its own.
+    onMutate: async ({ proposalId, voteType }) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: DAO_PROPOSALS_KEY }),
+        queryClient.cancelQueries({ queryKey: votesKey }),
+      ]);
+      const proposals = queryClient.getQueryData<DaoProposal[]>(DAO_PROPOSALS_KEY);
+      const votes = queryClient.getQueryData<OwnDaoVotes>(votesKey);
+      const weight = queryClient.getQueryData<Record<string, number>>(['dao-proposal-eligibility', wallet])?.[proposalId] ?? 0;
+      const before = votes?.[proposalId];
+      const next = voteType === 0 || before?.type === voteType ? undefined : { type: voteType, weight };
+      if (votes) {
+        const { [proposalId]: _old, ...others } = votes;
+        queryClient.setQueryData<OwnDaoVotes>(votesKey, next ? { ...others, [proposalId]: next } : others);
+        const on = (vote: OwnDaoVotes[string] | undefined, side: 1 | -1) => (vote?.type === side ? vote.weight : 0);
+        queryClient.setQueryData<DaoProposal[]>(DAO_PROPOSALS_KEY, rows => rows?.map(row => row.id === proposalId ? {
+          ...row,
+          accept_dhb: Math.max(0, row.accept_dhb + on(next, 1) - on(before, 1)),
+          reject_dhb: Math.max(0, row.reject_dhb + on(next, -1) - on(before, -1)),
+        } : row));
+      }
+      return { proposals, votes };
+    },
+    onError: (_error, _vote, before) => {
+      if (before?.votes) queryClient.setQueryData(votesKey, before.votes);
+      if (before?.proposals) queryClient.setQueryData(DAO_PROPOSALS_KEY, before.proposals);
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: DAO_PROPOSALS_KEY });
-      queryClient.invalidateQueries({ queryKey: ['dao-proposal-votes', walletAddress?.toLowerCase() ?? null] });
+      queryClient.invalidateQueries({ queryKey: votesKey });
     },
   });
 }

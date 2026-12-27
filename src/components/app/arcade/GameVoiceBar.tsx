@@ -178,7 +178,7 @@ export function GameVoiceBar({ className, onSignIn }: { className?: string; onSi
           <button
             type="button"
             onClick={() => gameVoice.resume()}
-            className="flex h-10 items-center rounded-[10px] bg-white px-3 text-[13px] font-semibold text-[#111114] transition-transform active:scale-[0.97]"
+            className="flex h-10 items-center rounded-[10px] bg-white px-3 text-[13px] font-semibold text-zinc-950 transition-transform active:scale-[0.97]"
           >
             {t('arcade.voice.tapToHear', { defaultValue: 'Tap to hear voices' })}
           </button>
@@ -197,7 +197,7 @@ export function GameVoiceBar({ className, onSignIn }: { className?: string; onSi
             onContextMenu={(e) => e.preventDefault()}
             className={cn(
               'flex h-8 w-8 touch-none select-none items-center justify-center rounded-lg transition-[transform,box-shadow] active:scale-[0.97]',
-              v.live ? 'bg-white text-[#111114]' : 'text-white [@media(hover:hover)]:hover:bg-white/[0.1]',
+              v.live ? 'bg-white text-zinc-950' : 'text-white [@media(hover:hover)]:hover:bg-white/[0.1]',
               v.live && v.speaking && 'shadow-[0_0_0_2px_rgb(52,211,153)]',
               !ready && v.phase !== 'connecting' && 'opacity-60',
             )}
@@ -251,7 +251,7 @@ export function GameVoiceBar({ className, onSignIn }: { className?: string; onSi
             <button
               type="button"
               onClick={onSignIn}
-              className="mt-3 h-10 w-full rounded-[10px] bg-white text-[13px] font-semibold text-[#111114] transition-transform active:scale-[0.97]"
+              className="mt-3 h-10 w-full rounded-[10px] bg-white text-[13px] font-semibold text-zinc-950 transition-transform active:scale-[0.97]"
             >
               {t('arcade.voice.signInButton', { defaultValue: 'Sign in' })}
             </button>

@@ -179,6 +179,61 @@ async function mayPublish(channelName: string, wallet: string, uid: number): Pro
 }
 
 /**
+ * Rooms that belong to the people in them: a one-to-one call, a group's call
+ * and a co-stream. Nobody outside the room is handed a token for one, whatever
+ * role they ask for, so the party check below covers listening as well as
+ * talking. Stages are the opposite case — open to listen by design.
+ */
+const PRIVATE_ROOM = /^(dm-call|group-call|costream)-/;
+
+/** The uid a member talks under in their group's call (src/lib/group-call.ts). */
+function groupCallUid(wallet: string): number {
+  return (parseInt(wallet.slice(2, 10), 16) >>> 1) || 1;
+}
+
+/** The uid a member's shared screen joins under (src/lib/calls/screen-share.ts). */
+function callScreenUid(wallet: string): number {
+  return (groupCallUid(wallet) | 0x80000000) >>> 0;
+}
+
+/**
+ * A stage seat's uid is chosen here, not by the caller, and every stage token
+ * is tied to that one uid. A client that needs a second token for the seat it
+ * already holds (a listener invited up to speak) sends the uid back with the
+ * proof it was issued alongside it.
+ */
+async function seatProof(certificate: string, channelName: string, uid: number): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(certificate),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`seat:${channelName}:${uid}`));
+  return Array.from(new Uint8Array(mac).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function stageSeatUid(
+  certificate: string,
+  channelName: string,
+  requestedUid: number,
+  proof: unknown,
+): Promise<number> {
+  if (requestedUid > 0 && typeof proof === "string" && proof) {
+    if (sameText(proof, await seatProof(certificate, channelName, requestedUid))) return requestedUid;
+  }
+  return (crypto.getRandomValues(new Uint32Array(1))[0] >>> 1) || 1;
+}
+
+/**
  * The Agora uid an account talks under in an arcade game room. First four
  * bytes of SHA-256 of the lowercased wallet, read the way Uint32Array reads
  * them. riftn-backend's voiceUid (src/games/game-voice.ts) computes the same
@@ -224,7 +279,7 @@ serve(async (req) => {
       });
     }
 
-    const { channelName, uid, role: requestedRole } = await req.json();
+    const { channelName, uid, uidProof, role: requestedRole } = await req.json();
 
     if (typeof channelName !== "string" || !channelName) {
       return new Response(JSON.stringify({ error: "channelName is required" }), {
@@ -233,8 +288,10 @@ serve(async (req) => {
       });
     }
 
-    const userUid = uid ?? 0;
+    const askedUid = Number(uid);
+    let userUid = Number.isInteger(askedUid) && askedUid > 0 && askedUid <= 0xffffffff ? askedUid : 0;
     const wantsPublisher = requestedRole === "publisher";
+    const privateRoom = PRIVATE_ROOM.test(channelName);
     const rtcRole = wantsPublisher ? RtcRole.PUBLISHER : RtcRole.SUBSCRIBER;
 
     let verified: ReturnType<typeof requireDeHubAuth> | undefined;
@@ -273,7 +330,9 @@ serve(async (req) => {
       );
     }
 
-    if (/^(stage_|radio_)/.test(channelName)) {
+    // Everything that is not a game room or a private room is a stage, and a
+    // stage has a row. A name with no row behind it gets no token.
+    if (!privateRoom) {
       const db = serviceClient();
       const { data: stage, error } = await db
         .from("audio_spaces")
@@ -306,7 +365,8 @@ serve(async (req) => {
       }
     }
 
-    if (wantsPublisher) {
+    const party: { wallet: string | null } = { wallet: null };
+    if (wantsPublisher || privateRoom) {
       const mode = gateMode();
       let refusal: string | null = null;
 
@@ -322,9 +382,10 @@ serve(async (req) => {
         const gateCheck = (async (): Promise<string | null> => {
           const auth = await verify();
           if (!auth.ok) return "no valid Riftn token";
-          if (!(await mayPublish(channelName, auth.wallet, Number(userUid)))) {
+          if (!(await mayPublish(channelName, auth.wallet, userUid))) {
             return `wallet ${auth.wallet} is not a party to this channel`;
           }
+          party.wallet = auth.wallet;
           return null;
         })();
         refusal = await Promise.race([
@@ -339,18 +400,28 @@ serve(async (req) => {
 
       if (refusal) {
         if (mode === "enforce") {
-          console.warn(`[agora-token] refused publisher for ${channelName}: ${refusal}`);
+          console.warn(`[agora-token] refused ${wantsPublisher ? "publisher" : "subscriber"} for ${channelName}: ${refusal}`);
           return new Response(
-            JSON.stringify({ error: "Not entitled to publish to this channel." }),
+            JSON.stringify({ error: wantsPublisher ? "Not entitled to publish to this channel." : "Not entitled to join this channel." }),
             { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
           );
         }
         // Report-only (AGORA_PUBLISHER_GATE=report): this is what enforcing
         // would have blocked.
         console.warn(
-          `[agora-token] would refuse publisher for ${channelName}: ${refusal} (gate=report)`,
+          `[agora-token] would refuse ${wantsPublisher ? "publisher" : "subscriber"} for ${channelName}: ${refusal} (gate=report)`,
         );
       }
+    }
+
+    // Which uid the token is good for. A stage seat's is chosen here; a group
+    // call member's is their own (or their screen's), never another member's.
+    let proof: string | undefined;
+    if (!privateRoom) {
+      userUid = await stageSeatUid(AGORA_APP_CERTIFICATE.trim(), channelName, userUid, uidProof);
+      proof = await seatProof(AGORA_APP_CERTIFICATE.trim(), channelName, userUid);
+    } else if (party.wallet && channelName.startsWith("group-call-")) {
+      userUid = userUid === callScreenUid(party.wallet) ? userUid : groupCallUid(party.wallet);
     }
 
     const expirationTimeInSeconds = 86400;
@@ -378,6 +449,7 @@ serve(async (req) => {
         appId: AGORA_APP_ID.trim(),
         channel: channelName,
         uid: userUid,
+        ...(proof ? { uidProof: proof } : {}),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

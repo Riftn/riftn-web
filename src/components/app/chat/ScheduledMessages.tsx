@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { formatMessageTime } from '@/i18n/date-locale';
 /**
  * Scheduled messages for one direct chat: the strip above the composer that
@@ -27,6 +28,7 @@ import { onScheduledDmUpdate } from '@/lib/api/dehub/dm-socket';
 import { decryptFromPeer, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { messagesKeys } from '@/hooks/use-messages';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 export const scheduledDmKey = (dmId: string) => ['dm-scheduled', dmId] as const;
 
@@ -200,7 +202,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && !moving} onOpenChange={onOpenChange}>
         <DrawerContent glass hideHandle column scrollable className="max-h-[88dvh] px-4 pb-4" data-scheduled-drawer>
           <DrawerHeader className="relative mx-auto w-full max-w-[520px] px-0 pb-3">
             <div className="flex items-center justify-between">
@@ -216,12 +218,12 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
 
           <div className="mx-auto w-full max-w-[520px] space-y-2.5">
             {isLoading && (
-              <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
+              <PageRowsLoading rows={4} />
             )}
 
             {!isLoading && items.length === 0 && (
               <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-                <Clock className="h-9 w-9 text-white/45" />
+                <ThemedIcon icon="messages" alt="" className="h-14 w-14 object-contain" />
                 <p className="text-sm font-semibold text-white">{t('dmSchedule.emptyTitle', { defaultValue: 'Nothing scheduled' })}</p>
                 <p className="text-xs leading-relaxed text-white/60">
                   {t('dmSchedule.emptyBody', { defaultValue: 'Write a message, then tap the clock to pick when it is sent.' })}
@@ -234,7 +236,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
               const editing = editingId === row._id;
               const failed = row.status === 'failed';
               return (
-                <div key={row._id} data-scheduled-row className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                <div key={row._id} data-scheduled-row className="border-t border-white/10 py-3 first:border-t-0">
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
                     <Clock className={cn('h-3.5 w-3.5', failed ? 'text-amber-400' : 'text-white/70')} />
                     <span className={failed ? 'text-amber-400' : 'text-white'}>
@@ -255,7 +257,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
                         maxLength={5000}
                         autoFocus
                         aria-label={t('dmSchedule.editLabel', { defaultValue: 'Edit message' })}
-                        className="w-full resize-none rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-base text-white outline-none placeholder:text-white/40 focus:border-white/30 md:text-sm"
+                        className="w-full resize-none rounded-xl border border-white/15 bg-black/20 px-3 py-2 text-base text-white outline-none placeholder:text-white/40 md:text-sm"
                       />
                       <div className="flex gap-2">
                         <button type="button" data-kit-button="quiet" className="flex-1" onClick={() => setEditingId(null)}>

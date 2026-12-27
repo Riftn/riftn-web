@@ -86,7 +86,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         }}
       >
         <DrawerHeader className="pb-2">
-          <DrawerTitle className="text-white text-lg">{_copy("copy.2d8f9954cb33", { defaultValue: "Select Language" })}</DrawerTitle>
+          <DrawerTitle className="text-white text-lg">{_copy("copy.2d8f9954cb33", { defaultValue: "Select language" })}</DrawerTitle>
           <div className="relative mt-3">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
             <input
@@ -94,7 +94,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
               placeholder={_copy("copy.7858b9baa709", { defaultValue: "Search languages..." })}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-white placeholder:text-white/40 border border-white/15 focus:outline-none focus:border-white/30 transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-white placeholder:text-white/40 border border-white/15 focus:outline-none transition-colors"
               style={{
                 background: 'rgba(255, 255, 255, 0.08)',
               }}

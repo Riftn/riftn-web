@@ -219,7 +219,7 @@ export async function mintSellPosition(input: SellInput, progress: (stage: Order
   if (signer) {
     const accounts = await readWithTimeout(signer.request({ method: 'eth_accounts' }) as Promise<string[]>, 'Wallet account');
     if (!accounts[0] || accounts[0].toLowerCase() !== input.walletAddress.toLowerCase()) {
-      throw new Error(_translateCopy("copy.f3809982d30a", { defaultValue: "The connected signing wallet does not match this token address" }));
+      throw new Error(_translateCopy("copy.f3809982d30a", { defaultValue: "The connected signing wallet does not match this wallet address" }));
     }
   }
   if (!signer && getAccount(wagmiConfig).address?.toLowerCase() !== input.walletAddress.toLowerCase()) {

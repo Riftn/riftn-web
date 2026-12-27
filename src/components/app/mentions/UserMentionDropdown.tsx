@@ -20,6 +20,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { supabase } from '@/integrations/supabase/client';
 import { escapeFilterValue } from '@/lib/postgrest-filter';
 import { storageImage } from '@/lib/media-url';
+import { memberCountLabel } from '@/lib/member-count';
 import { mentionLinkFor } from '@/lib/dehub-links';
 import { filterNavItems } from '@/components/app/navigation/nav-search';
 import { LINKABLE_PAGE_ROWS, appPageLabel } from '@/components/app/navigation/app-page-rows';
@@ -203,7 +204,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
   return (
               <div>
               {showHeading && (
-                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/35">
+                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-xs font-semibold text-white/55">
                   {heading}
                 </p>
               )}
@@ -261,6 +262,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                       <div className="flex items-center gap-1.5">
                         <BadgedName
+                          address={user.id}
                           verified={user.isVerified}
                           badgeBalance={user.badgeBalance}
                           badgeLock={user.badgeLock}
@@ -270,12 +272,12 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           {user.displayName || user.username}
                         </BadgedName>
                         {user.isAssistant && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
                             AI
                           </span>
                         )}
                         {user.followsYou && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.08] text-[10px] font-medium text-white/60 leading-none flex-shrink-0">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.08] text-[11px] font-medium text-white/70 leading-none flex-shrink-0">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[15px] text-white/35 truncate">
@@ -312,8 +314,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           <>
                             <span className="text-white/20">·</span>
                             <span className="flex-shrink-0">
-                              <span className="text-white/55 font-medium">{formatCount(user.memberCount)}</span>
-                              {_copy('mentionLinks.members', { defaultValue: ' members' })}
+                              {memberCountLabel(_copy, user.memberCount)}
                             </span>
                           </>
                         )}
@@ -540,7 +541,7 @@ export function UserMentionDropdown({
               placeholder={includeLinks
                 ? _copy('mentionLinks.placeholder', { defaultValue: 'Search people, communities, pages...' })
                 : _copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/25 outline-none focus:border-white/20 focus:bg-white/[0.08] transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08] transition-all"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}

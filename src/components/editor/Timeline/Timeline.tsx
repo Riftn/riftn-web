@@ -672,7 +672,7 @@ function ClipBlock({ clip, track, zoom, selected, tracks, onSelect, onMove, onTr
           onPointerDown={onPointerDown}
           onContextMenu={() => onSelect(false)}
           className={cn(
-            "absolute top-1.5 cursor-grab touch-none overflow-hidden rounded-md border text-[10px] text-white shadow-sm transition select-none",
+            "absolute top-1.5 cursor-grab touch-none overflow-hidden rounded-md border text-[11px] text-white shadow-sm transition select-none",
             bg,
             selected && "outline outline-2 outline-white/80",
           )}
@@ -921,11 +921,11 @@ function TransitionHandle({ clip }: { clip: Clip }) {
       >
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-white/70">{_copy("copy.2fe70464aadf", { defaultValue: "Transition" })}</span>
+            <span className="text-xs font-semibold text-white/70">{_copy("copy.2fe70464aadf", { defaultValue: "Transition" })}</span>
             {tr && (
               <button
                 onClick={() => setClipTransition(clip.id, null)}
-                className="text-[10px] text-white/50 hover:text-white"
+                className="text-[11px] text-white/50 hover:text-white"
               >{_copy("copy.c3812fc4acb8", { defaultValue: "Remove" })}</button>
             )}
           </div>
@@ -951,7 +951,7 @@ function TransitionHandle({ clip }: { clip: Clip }) {
             ))}
           </div>
           <div className="pt-1">
-            <div className="mb-1 flex items-center justify-between text-[10px] text-white/60">
+            <div className="mb-1 flex items-center justify-between text-[11px] text-white/60">
               <span>{_copy("copy.4fc52a3c4c55", { defaultValue: "Duration" })}</span>
               <span className="tabular-nums">{value.duration.toFixed(2)}s</span>
             </div>
@@ -967,7 +967,7 @@ function TransitionHandle({ clip }: { clip: Clip }) {
                 })
               }
             />
-            <p className="pt-1 text-[10px] text-white/40">{_copy("copy.5b5a1b63dc02", { defaultValue: "Overlaps the next clip for the chosen duration." })}</p>
+            <p className="pt-1 text-[11px] text-white/55">{_copy("copy.5b5a1b63dc02", { defaultValue: "Overlaps the next clip for the chosen duration." })}</p>
           </div>
         </div>
       </PopoverContent>

@@ -1,12 +1,11 @@
 import { useWheelSideways } from '@/hooks/use-wheel-sideways';
 import { notificationKeys } from '@/hooks/use-notifications';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
-﻿import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { useState, useRef, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { useState, useRef, useEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
@@ -14,11 +13,11 @@ import { IslandAction, PageBody, PageIsland, usePhonePill } from '@/components/a
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
-import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown } from "lucide-react";
+import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronRight } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
+import ReplyIcon from "@/components/ui/cut-icons/reply";
 import SettingsCog from "@/components/ui/cut-icons/settings-cog";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Camera from "@/components/ui/cut-icons/camera";
@@ -35,7 +34,6 @@ import { FEED_TABS } from "@/constants/app.constants";
 import { FEED_DEFAULTS_CHANGED_EVENT, hasFeedToggles, parseDefaultFeedTab, readDefaultFeedTab, resetFeedToggles, setDefaultFeedTab, type FeedTabValue } from "@/lib/feed-defaults";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import Sparkles from "@/components/ui/cut-icons/assistant";
-import MapPin from "@/components/ui/cut-icons/location";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import PieChart from "@/components/ui/cut-icons/fractions";
@@ -51,21 +49,19 @@ import Ban from "@/components/ui/cut-icons/blocked";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import Radio from "@/components/ui/cut-icons/live";
 import ListeningIcon from "@/components/ui/cut-icons/music";
+import LiveTvIcon from "@/components/ui/cut-icons/live-tv";
 import LastSeenIcon from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pause from "@/components/ui/cut-icons/pause";
 
-import SettingsIcon from "@/components/ui/cut-icons/settings";
 import User from "@/components/ui/cut-icons/profile";
 import Bell from "@/components/ui/cut-icons/alerts";
 import { setShowMessagesCount, setShowNotificationCount, useShowMessagesCount, useShowNotificationCount } from "@/lib/notification-count-pref";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import MessageCircle from "@/components/ui/cut-icons/messages";
-import Repeat2 from "@/components/ui/cut-icons/repost";
 import Play from "@/components/ui/cut-icons/play";
 import Gem from "@/components/ui/cut-icons/diamond";
 import X from "@/components/ui/cut-icons/close";
-import Download from "@/components/ui/cut-icons/download";
 
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -76,6 +72,7 @@ import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting
 import { ProfileSongSetting } from '@/components/app/settings/ProfileSongSetting';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
@@ -86,13 +83,7 @@ import { usePostingChain } from '@/hooks/use-posting-chain';
 import { useTipNetwork, type TipNetworkOption } from '@/hooks/use-tip-network';
 import { setSmartRepliesEnabled, useSmartRepliesEnabled } from '@/hooks/use-smart-replies-enabled';
 import { setCoachEnabled, useCoachEnabled } from '@/hooks/use-coach-enabled';
-import {
-  SettingsRow,
-  SETTINGS_CONTROL_CLASS,
-  SETTINGS_FIELD_CLASS,
-  SETTINGS_HEADING_CLASS,
-  SETTINGS_LABEL_CLASS,
-} from '@/components/app/settings/SettingsRow';
+import { SettingsFieldLabel, SettingsFold, SettingsGroup, SettingsRow, SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS } from '@/components/app/settings/SettingsRow';
 import { TwoFactorSettings } from '@/components/app/settings/TwoFactorSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGate } from '@/components/app/AuthGate';
@@ -104,7 +95,7 @@ import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { apiCall } from '@/lib/api/dehub/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { updateProfile, getAccountInfo, type UpdateProfileData, type DeHubUser } from '@/lib/api/dehub';
+import { updateProfile, getAccountInfo, type UpdateProfileData } from '@/lib/api/dehub';
 import { previewProfileImages } from '@/lib/profile-cache-seed';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { useProfileImageMenu } from '@/components/app/profile/useProfileImageMenu';
@@ -116,11 +107,16 @@ import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
 import { setTodayBarHidden, useTodayBarHidden } from '@/lib/today-bar';
 import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
+import { useMatureWarning } from '@/lib/mature-warning-pref';
 import { useKidsMode } from '@/hooks/use-kids-mode';
+import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
+import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
+import { MatureAgeSheet } from '@/components/app/MatureAgeSheet';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone } from 'lucide-react';
+import { ShieldAlert, Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
+import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
@@ -134,7 +130,6 @@ import { UsernameVault } from '@/components/app/usernames/UsernameVault';
 import { DataPortability } from '@/components/app/settings/DataPortability';
 import { normaliseAdLoad, useAdLoad, writeAdLoad } from '@/lib/ad-load';
 import { useSkipSegments, writeSkipSegments } from '@/lib/skip-segments';
-import { API_ORIGIN } from '@/lib/api/api-origin';
 import { useVideoGlitch, writeVideoGlitch } from '@/lib/video-glitch';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { getCreatorPlaybackRateCount, clearCreatorPlaybackRates } from '@/lib/video-preferences';
@@ -142,11 +137,12 @@ import { normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from 
 import { MENU_LAYOUT_PREF_KEY, normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { isWideVideoMode, useWideVideoMode, writeWideVideoMode } from '@/lib/wide-video-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { useCoinPlacement } from '@/hooks/use-coin-placement';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useNewMemberSelf } from '@/hooks/use-new-members';
 import { useWalletUnlockInterval, type WalletUnlockIntervalOption } from '@/hooks/use-wallet-unlock-interval';
 import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryTools';
+import { ColdWalletSettings } from '@/components/app/settings/cold-wallet/ColdWalletSettings';
+import { LinkedWalletsSettings } from '@/components/app/settings/cold-wallet/LinkedWalletsSettings';
 import { ResetWalletSettings } from '@/components/app/settings/ResetWalletSettings';
 import { BiometricUnlockSettings } from '@/components/app/settings/BiometricUnlockSettings';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
@@ -158,7 +154,6 @@ import { StreamKeySettings } from '@/components/app/settings/StreamKeySettings';
 import { TwitchMirrorSettings } from '@/components/app/settings/TwitchMirrorSettings';
 import { ActiveSessions } from '@/components/app/settings/ActiveSessions';
 import { ProfilesSection } from '@/components/app/settings/ProfilesSection';
-import { CollapsibleStack } from '@/components/app/settings/CollapsibleStack';
 import { GettingStartedSetting } from '@/components/app/settings/GettingStartedSetting';
 import { DesktopAppSetting, DesktopSaveAsSetting } from '@/components/app/settings/DesktopAppSetting';
 import { TvAppSetting } from '@/components/app/settings/TvAppSetting';
@@ -169,7 +164,7 @@ import { GithubLinkSetting } from '@/components/app/settings/GithubLinkSetting';
 import { getInAppPref, type NotificationKey } from '@/lib/api/dehub';
 import { getQuietHours, QH_ENABLED_KEY, QH_START_KEY, QH_END_KEY } from '@/lib/quiet-hours';
 import { PROFILE_TAB_OPTIONS } from '@/components/app/profile/ProfileConstants';
-import { useDmSettings, type WhoCanCall, type WhoCanMessage } from '@/hooks/use-dm-settings';
+import { useDmSettings, type WhoCanMessage } from '@/hooks/use-dm-settings';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { useAutoplay } from '@/contexts/AutoplayContext';
 import { useConnectionQuality, setLiteModePref } from '@/hooks/use-connection-quality';
@@ -183,16 +178,16 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
-import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
+import { ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
-import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
+import { NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavIconsSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
 import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReactionStyleSetting';
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
-import { WalletMenuContent } from '@/components/app/CoinBalanceMenu';
+import { WalletMenuContent } from '@/components/app/WalletMenuContent';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
 import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDrawer';
@@ -205,7 +200,8 @@ import { TapVibrationSetting } from '@/components/app/settings/TapVibrationSetti
 import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const TAB_KEYS: Record<string, string> = {
   profile: 'settings.profile',
@@ -215,8 +211,7 @@ const TAB_KEYS: Record<string, string> = {
   content: 'settings.content',
   messages: 'settings.messages',
   assets: 'settings.assets',
-  skills: 'settings.skills',
-  characters: 'settings.characters',
+  skills: 'skills.skills',
   support: 'settings.support',
 };
 
@@ -225,17 +220,10 @@ const TAB_KEYS: Record<string, string> = {
  * drift. Mirrors mobile's three-state DM model (`DMSettingsSection`): open,
  * existing-threads-only, and fully disabled.
  */
-const CALL_ACCESS_OPTIONS = (t: TFunction) => [
-  { value: 'everyone', label: t('settings.everyone', 'Everyone'), description: t('settings.callsEveryoneHelp', 'Anyone can call you') },
-  { value: 'following', label: t('settings.callsFollowing', 'People I follow'), description: t('settings.callsFollowingHelp', 'Only people you follow can call you') },
-  { value: 'nobody', label: t('settings.callsNobody', 'Nobody'), description: t('settings.callsNobodyHelp', 'Nobody can call you') },
-];
-
 const DM_ACCESS_OPTIONS = (t: TFunction) => [
   {
     value: 'everyone',
     label: t('settings.everyone', 'Everyone'),
-    description: t('settings.dmEveryoneHelp', 'Anyone on the platform can message you'),
   },
   {
     value: 'no-new',
@@ -244,8 +232,7 @@ const DM_ACCESS_OPTIONS = (t: TFunction) => [
   },
   {
     value: 'none',
-    label: t('settings.noOneClosed', 'No one'),
-    description: t('settings.noOneClosedDesc', 'Disable all incoming messages'),
+    label: t('settings.noOneClosed', 'No one (closed)'),
   },
 ];
 
@@ -272,7 +259,7 @@ function MessageFeeControl() {
         inputMode="decimal"
         min={0}
         placeholder="0"
-        aria-label={t('settings.messageFee', 'Message fee')}
+        aria-label={t('settings.messageFee', 'Minimum tip to message me')}
         value={feeInput !== '' ? feeInput : (messageFee > 0 ? String(messageFee) : '')}
         onChange={(e) => setFeeInput(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
@@ -306,14 +293,12 @@ const tabs = [
   { icon: TeamIcon, value: 'team', label: "teamAccess.title" },
   { icon: Wallet, value: 'assets', label: "settings.assets" },
   { icon: Share2, value: 'multipost', label: "multiPost.tab" },
-  { icon: Sparkles, value: 'skills', get label() { return _translateCopy("copy.626facc50d5a", { defaultValue: "settings.skills" }); } },
-  { icon: Users, value: 'characters', get label() { return _translateCopy("copy.0b202be8ae82", { defaultValue: "settings.characters" }); } },
+  { icon: Sparkles, value: 'skills', label: "skills.skills" },
   { icon: LifeBuoy, value: 'support', label: "settings.support" },
 ];
 
 import { SkillsLibrary } from '@/components/app/skills/SkillsLibrary';
 import { MultiPostSettings } from '@/components/app/settings/MultiPostSettings';
-import { CharactersLibrary } from '@/components/app/characters/CharactersLibrary';
 
 import { SEOHead } from '@/components/SEOHead';
 import {
@@ -346,6 +331,8 @@ import { ConnectedAppsSetting } from '@/components/app/settings/ConnectedAppsSet
 import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 /** `initialTab` opens a tab directly (the full-screen chat opens Messages). */
 export default function SettingsPage({ initialTab }: { initialTab?: string } = {}) {
   const { t: _copy } = _useCopy();
@@ -366,11 +353,26 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   const settingsIsDraggingRef = useRef(false);
   const { layerRef: settingsTabLayerRef, setRef: setSettingsTabRef, rect: settingsTabRect, onScroll: onSettingsTabScroll } = useTabIndicator(activeTab, undefined, settingsIsDraggingRef);
 
+  // Eleven tabs do not fit a phone: a link to a late one has to bring it into view.
+  useEffect(() => {
+    const tab = settingsTabPositions.current[activeTab];
+    const strip = tab?.parentElement;
+    if (tab && strip) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+  }, [activeTab]);
+
   const { theme, themeChoice, setTheme } = useAppTheme();
   const mode = useThemeToggle();
   const immersiveSettings = useImmersivePage() && !initialTab;
   const settingsLocation = useLocation();
   const goToSettings = useNavigate();
+  // Characters moved to the Creator page; old links still land on them.
+  useEffect(() => {
+    if (initialTab) return;
+    const params = new URLSearchParams(settingsLocation.search);
+    if (/^(\/app)?\/settings\/?$/.test(settingsLocation.pathname) && (params.get('tab') === 'characters' || params.get('highlight') === 'characters')) {
+      goToSettings('/creator?tab=characters', { replace: true });
+    }
+  }, [initialTab, goToSettings, settingsLocation.pathname, settingsLocation.search]);
   const selectCategory = useCallback((value: string, anchor?: string) => {
     setActiveTab(value);
     if (!immersiveSettings) return;
@@ -415,7 +417,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
     if (!immersiveSettings) revealSettingAnchor(result.anchor);
   }, [immersiveSettings, selectCategory, setSettingsSearch, settingsSearch]);
 
-  // `?highlight=geo-blocking` opens one specific setting — the same jump
+  // `?highlight=muted-words` opens one specific setting — the same jump
   // search makes, reusable from a toast or a support reply. The tab it lives
   // in is looked up above, so the link only needs the one parameter.
   // Settings can stay mounted between visits, so a later link (Edit Profile
@@ -514,6 +516,24 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
       </div>
     </>
   );
+
+  // The tab lights up right away, its settings follow a frame later.
+  const shownTab = useDeferredValue(activeTab);
+  const section = useMemo(() => (
+    <>
+      {shownTab === 'profile' && <ProfileSettings />}
+      {shownTab === 'notifications' && <NotificationSettings />}
+      {shownTab === 'privacy' && <PrivacySettings />}
+      {shownTab === 'appearance' && <AppearanceSettings theme={theme} themeChoice={themeChoice} setTheme={setTheme} />}
+      {shownTab === 'content' && <ContentSettings />}
+      {shownTab === 'messages' && <MessagesSettings />}
+      {shownTab === 'team' && <TeamSettings />}
+      {shownTab === 'assets' && <AssetsSettings />}
+      {shownTab === 'multipost' && <MultiPostSettings />}
+      {shownTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
+      {shownTab === 'support' && <SupportSettings />}
+    </>
+  ), [shownTab, theme, themeChoice, setTheme]);
 
   // Block access for unauthenticated users (AuthGate handles loading state internally)
   if (!isAuthenticated) {
@@ -655,18 +675,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
       )}
       <PageBody>
       <div data-page-bento data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-        {activeTab === 'profile' && <ProfileSettings />}
-        {activeTab === 'notifications' && <NotificationSettings />}
-        {activeTab === 'privacy' && <PrivacySettings />}
-        {activeTab === 'appearance' && <AppearanceSettings theme={theme} themeChoice={themeChoice} setTheme={setTheme} />}
-        {activeTab === 'content' && <ContentSettings />}
-        {activeTab === 'messages' && <MessagesSettings />}
-        {activeTab === 'team' && <TeamSettings />}
-        {activeTab === 'assets' && <AssetsSettings />}
-        {activeTab === 'multipost' && <MultiPostSettings />}
-        {activeTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
-        {activeTab === 'characters' && <div data-setting-anchor="characters"><CharactersLibrary /></div>}
-        {activeTab === 'support' && <SupportSettings />}
+        {section}
       </div>
       </PageBody>
       </div>
@@ -1242,16 +1251,13 @@ function ProfileSettings() {
           />
           {avatarMenu.menu}
         </div>
-        <div>
-          <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
-          <p className="text-zinc-500 text-sm">{t('settings.clickCameraUpload')}</p>
-        </div>
+        <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
       </div>
 
       {/* Display Name & Username */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div data-setting-anchor="display-name">
-          <label htmlFor="settings-display-name" className={SETTINGS_LABEL_CLASS}>{t('settings.displayName')}</label>
+          <SettingsFieldLabel htmlFor="settings-display-name">{t('settings.displayName')}</SettingsFieldLabel>
           <Input
             id="settings-display-name"
             placeholder={t('settings.enterDisplayName')}
@@ -1261,19 +1267,9 @@ function ProfileSettings() {
           />
         </div>
         <div data-setting-anchor="username">
-          <label htmlFor="settings-username" className={SETTINGS_LABEL_CLASS}>{t('settings.username')}</label>
-          <Input
-            id="settings-username"
-            placeholder={t('settings.usernamePlaceholder')}
-            value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-            aria-invalid={usernameAvailable === false || undefined}
-            className={cn(
-              SETTINGS_FIELD_CLASS,
-              usernameAvailable === false ? 'border-red-500' : usernameAvailable === true ? 'border-green-500' : '',
-            )}
-          />
-          <div className="mt-1 flex items-center gap-1 min-h-[18px]">
+          <SettingsFieldLabel
+            htmlFor="settings-username"
+            status={<>
             {isCheckingUsername && (
               <>
                 <Loader2 className="w-3 h-3 text-zinc-400 animate-spin" />
@@ -1296,16 +1292,28 @@ function ProfileSettings() {
                 </span>
               </>
             )}
-            {!isCheckingUsername && usernameAvailable === null && (
-              <span className="text-zinc-500 text-xs">{t('settings.usernameHint')}</span>
+            </>}
+          >
+            {t('settings.username')}
+          </SettingsFieldLabel>
+          <Input
+            id="settings-username"
+            placeholder={t('settings.usernamePlaceholder')}
+            value={username}
+            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+            maxLength={30}
+            aria-invalid={usernameAvailable === false || undefined}
+            className={cn(
+              SETTINGS_FIELD_CLASS,
+              usernameAvailable === false ? 'border-red-500' : usernameAvailable === true ? 'border-green-500' : '',
             )}
-          </div>
+          />
         </div>
       </div>
 
       {/* Bio */}
       <div data-setting-anchor="bio">
-        <label htmlFor="settings-bio" className={SETTINGS_LABEL_CLASS}>{t('settings.bio')}</label>
+        <SettingsFieldLabel htmlFor="settings-bio">{t('settings.bio')}</SettingsFieldLabel>
         <Textarea
           id="settings-bio"
           placeholder={t('settings.bioPlaceholder')}
@@ -1315,58 +1323,20 @@ function ProfileSettings() {
         />
       </div>
 
-      {/* Profile song — one song under the bio; saves on its own */}
-      <ProfileSongSetting />
-
-      {/* Profile fields — label/value lines under the bio, links verified by rel="me" */}
-      <ProfileFieldsSetting />
-
-      {/* Experience — jobs with company logos, shown as a strip under the bio */}
-      <ProfileExperienceSetting />
-
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <label htmlFor="settings-public-timezone" className={SETTINGS_LABEL_CLASS}>
-            {t('profile.shareLocalTime', { defaultValue: 'Show my local time' })}
-          </label>
-          <p className="text-sm text-zinc-400">
-            {t('profile.shareLocalTimeHint', { defaultValue: 'Show your timezone and local time on your public profile and in chat.' })}
-          </p>
-        </div>
-        <Switch
-          id="settings-public-timezone"
-          checked={!!publicTimeZone}
-          disabled={!deviceTimeZone && !publicTimeZone}
-          onCheckedChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || '' : '')}
-        />
-      </div>
-
-      {/* Badge Museum: off by default, so this is its home until it is
-          switched on for the profile. Saves on its own. */}
-      <BadgeMuseumSetting />
-
-      {/* Personal, Creator or Business: a category under the name, a Contact button */}
-      <AccountTypeSetting />
-
-      {/* Fediverse — the @username@riftn.com address Mastodon can follow */}
-      <FediverseHandleSetting />
-
-      {/* Your follows, on chain — signed by the wallet, stamped on Base daily */}
-      <SignedFollowsSetting />
-
-      {/* Connected apps — Mastodon apps signed in to this account */}
-      <ConnectedAppsSetting />
-
-      {/* Links */}
-      <div className="space-y-6">
-        {/* Only the social rows collapse — there are seven of them and most
-            people fill in one. The identity rows below are one apiece and
-            hiding them is what made them impossible to find in the first
-            place. */}
+      {/* What the profile shows: each row is one short line, the reasons sit behind its "i". */}
+      <SettingsGroup title={t('settings.groupOnProfile')}>
+        <ProfileSongSetting />
+        <ProfileFieldsSetting />
+        <ProfileExperienceSetting />
         <div data-setting-anchor="social-links">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.socialLinks')}</h3>
-          <p className="-mt-2 mb-4 text-xs text-zinc-500">{t('settings.socialConnectHint')}</p>
-          <CollapsibleStack>
+          <SettingsFold
+            icon={<Link2 />}
+            title={t('settings.socialLinks')}
+            description={[
+              twitterLink && 'X', instagramLink && 'Instagram', tiktokLink && 'TikTok', youtubeLink && 'YouTube',
+              discordLink && 'Discord', telegramLink && 'Telegram', facebookLink && 'Facebook',
+            ].filter(Boolean).join(', ') || null}
+          >
             <SocialLinkInput 
               label={_copy("copy.89c9b65356e3", { defaultValue: "X (Twitter)" })} 
               placeholder="https://x.com/username"
@@ -1450,49 +1420,63 @@ function ProfileSettings() {
                 </svg>
               }
             />
-          </CollapsibleStack>
-          {/* Outside the stack so it is never folded away: a verified GitHub
-              is proven by signing in, not typed, which is the point of it. */}
-          <div className="mt-6">
-            <GithubLinkSetting />
-          </div>
+          </SettingsFold>
         </div>
+        {/* Outside the fold: a verified GitHub is proven by signing in, not typed. */}
+        <GithubLinkSetting />
+        <FediverseHandleSetting />
+        <AccountTypeSetting />
+        <SettingsRow
+          icon={<Clock />}
+          title={t('profile.shareLocalTime', { defaultValue: 'Show my local time' })}
+          htmlFor="settings-public-timezone"
+          action={
+            <Switch
+              id="settings-public-timezone"
+              checked={!!publicTimeZone}
+              disabled={!deviceTimeZone && !publicTimeZone}
+              onCheckedChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || '' : '')}
+            />
+          }
+        />
+        <BadgeMuseumSetting />
+      </SettingsGroup>
 
-        {/* How you get back in. */}
-        <div data-setting-anchor="sign-in">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.signInWays.title')}</h3>
-          <SignInMethods />
-        </div>
-
+      {/* How you get back in. */}
+      <SettingsGroup title={t('settings.signInWays.title')} anchor="sign-in">
+        <SignInMethods />
         {/* An ENS name is an alias for the profile URL, not a rename. */}
         <div data-setting-anchor="ens">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.ensSection', 'ENS')}</h3>
           <EnsHandleSettings />
         </div>
+      </SettingsGroup>
 
-        {/* Permanent encoder credentials -- set OBS, a capture app or a
-            console up once and never re-key it again. */}
-        <div data-setting-anchor="stream-key">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.streamKey.section', 'Stream key')}</h3>
+      <SettingsGroup title={t('settings.groupStreaming')}>
+        {/* Permanent encoder credentials: set OBS, a capture app or a console
+            up once and never re-key it again. */}
+        <div data-setting-anchor="stream-key" className="empty:hidden">
           <StreamKeySettings />
         </div>
-        <div data-setting-anchor="twitch-mirror" id="twitch-mirror">
-          <h3 className={SETTINGS_HEADING_CLASS}>{t('twitchMirror.title')}</h3>
+        <div data-setting-anchor="twitch-mirror" id="twitch-mirror" className="empty:hidden">
           <TwitchMirrorSettings />
         </div>
+        <SettingsRow
+          as="button"
+          icon={<BellRing />}
+          title={t('liveStudio.settingsLinkTitle')}
+          onClick={() => navigate('/live-studio')}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
+        />
+      </SettingsGroup>
 
-        {/* Badge delegation — a badge is a profile-facing thing (who holds
-            what tier, who lent it), so it lives here rather than in Assets. */}
-        <div data-setting-anchor="badge-delegation">
+      <SettingsGroup title={t('settings.groupApps')}>
+        <SignedFollowsSetting />
+        <ConnectedAppsSetting />
+        {/* A badge is a profile-facing thing (who holds what tier, who lent
+            it), so lending lives here rather than in Assets. */}
+        <div data-setting-anchor="badge-delegation" className="empty:hidden">
           <BadgeDelegationSection />
         </div>
-
-        {/* Other accounts saved on this browser, and the control that adds one
-            — last, because adding a profile leaves this page. */}
-        <div data-setting-anchor="profiles">
-          <ProfilesSection />
-        </div>
-
         {/* Creators' own provider keys: Creator tools run on their account. */}
         <OwnAiKeysSetting />
 
@@ -1503,9 +1487,8 @@ function ProfileSettings() {
           anchor="creator"
           icon={<CreatorIcon />}
           title={t('commandCentre.creator', 'Creator')}
-          description={t('creator.heroSubtitle', 'Images, video, music and 3D. Pay per creation in tokens.')}
           onClick={() => navigate('/creator')}
-          action={<ExternalLink className="size-4 text-zinc-500" />}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
 
         {/* Use the account (and the agents you own) from an AI assistant over MCP. */}
@@ -1514,10 +1497,15 @@ function ProfileSettings() {
           anchor="connect-ai"
           icon={<ConnectIcon />}
           title={t('nav.connectAi', 'Connect AI')}
-          description={t('mcpKeys.settingsBody')}
           onClick={() => navigate('/connect')}
-          action={<ExternalLink className="size-4 text-zinc-500" />}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
+      </SettingsGroup>
+
+      {/* Other accounts saved on this browser, and the control that adds one:
+          last, because adding a profile leaves this page. */}
+      <div data-setting-anchor="profiles" className="border-t border-zinc-800 pt-5 empty:hidden">
+        <ProfilesSection />
       </div>
 
     </div>
@@ -1535,8 +1523,6 @@ function ProfileSettings() {
 function SupportSettings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user: authUser } = useAuthContext();
-  const username = authUser?.username || 'Anonymous';
 
   // Same row as every other tab — these were zinc cards with a
   // hover:bg-zinc-750 that is not a Tailwind colour, so they never lit up.
@@ -1554,8 +1540,7 @@ function SupportSettings() {
           as="button"
           anchor="report-bug"
           icon={<Bug />}
-          title={t('settings.reportBug', 'Report a Bug')}
-          description={t('settings.reportBugDesc', 'Help us fix issues by reporting bugs')}
+          title={t('settings.reportBug', 'Report a bug')}
           onClick={() => navigate('/build?report=bug')}
           action={arrow}
         />
@@ -1651,6 +1636,7 @@ function NotificationSettings() {
   });
 
   const updatePrefMutation = useMutation({
+    mutationKey: ['notification-pref'],
     // Turning a type back on also turns its push back on, so a type muted
     // from a notification (in-app + push) comes fully back from here.
     mutationFn: ({ key, value }: { key: NotificationKey; value: boolean }) => value
@@ -1669,7 +1655,9 @@ function NotificationSettings() {
       if (context?.prev) queryClient.setQueryData(prefsKey, context.prev);
       toast.error(t('settings.failedUpdateProfile'));
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: prefsKey }),
+    // After the last one only, or an older answer flicks a later switch back.
+    onSettled: () => queryClient.isMutating({ mutationKey: ['notification-pref'] }) > 1
+      ? undefined : queryClient.invalidateQueries({ queryKey: prefsKey }),
   });
 
   const handleToggle = (key: NotificationKey) => (checked: boolean) => {
@@ -1691,7 +1679,8 @@ function NotificationSettings() {
     onError: () => toast.error(t('settings.failedUpdateProfile')),
   });
 
-  const isDisabled = prefsLoading || updatePrefMutation.isPending;
+  // Never locked while one is saving: the whole page faded at every tap.
+  const isDisabled = prefsLoading;
 
   return (
     <div className="space-y-6">
@@ -1743,7 +1732,6 @@ function NotificationSettings() {
             icon={Heart}
             anchor="notify-likes"
             title={t('settings.likes')}
-            description={t('settings.likesDesc')}
             defaultChecked={getInAppPref(notifPrefs, 'likes')}
             onCheckedChange={handleToggle('likes')}
             disabled={isDisabled}
@@ -1762,7 +1750,6 @@ function NotificationSettings() {
             icon={MessageSquare}
             anchor="notify-comments"
             title={t('settings.comments')}
-            description={t('settings.commentsDesc')}
             defaultChecked={getInAppPref(notifPrefs, 'comments')}
             onCheckedChange={handleToggle('comments')}
             disabled={isDisabled}
@@ -1774,7 +1761,6 @@ function NotificationSettings() {
             icon={Users}
             anchor="notify-new-followers"
             title={t('settings.newFollowers')}
-            description={t('settings.newFollowersDesc')}
             defaultChecked={getInAppPref(notifPrefs, 'newFollowers')}
             onCheckedChange={handleToggle('newFollowers')}
             disabled={isDisabled}
@@ -1783,7 +1769,6 @@ function NotificationSettings() {
             icon={MessageSquare}
             anchor="private-message-push-only"
             title={t('settings.privateMessagePushOnly', 'Private messages: push only')}
-            description={t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
             defaultChecked={notifPrefs?.privateMessagePushOnly === true}
             onCheckedChange={value => privateMessagePushOnlyMutation.mutate(value)}
             disabled={!notifPrefs || privateMessagePushOnlyMutation.isPending}
@@ -1791,8 +1776,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={MessageSquare}
             anchor="notify-comment-replies"
-            title={_copy("copy.68be60ea70c8", { defaultValue: "Comment Replies" })}
-            description={_copy("copy.e58201630b42", { defaultValue: "When someone replies to your comment" })}
+            title={_copy("copy.68be60ea70c8", { defaultValue: "Comment replies" })}
             defaultChecked={getInAppPref(notifPrefs, 'commentReplies')}
             onCheckedChange={handleToggle('commentReplies')}
             disabled={isDisabled}
@@ -1801,7 +1785,6 @@ function NotificationSettings() {
             icon={AtSign}
             anchor="notify-mentions"
             title={_copy("copy.6f32e692ede0", { defaultValue: "Mentions" })}
-            description={_copy("copy.9d301c77ae49", { defaultValue: "When someone mentions you in a post or comment" })}
             defaultChecked={getInAppPref(notifPrefs, 'mentions')}
             onCheckedChange={handleToggle('mentions')}
             disabled={isDisabled}
@@ -1816,8 +1799,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Coins}
             anchor="notify-tips"
-            title={_copy("copy.b9c1fb1d8de8", { defaultValue: "Tips Received" })}
-            description={t('settings.notifyTipsDesc')}
+            title={_copy("copy.b9c1fb1d8de8", { defaultValue: "Tips received" })}
             defaultChecked={getInAppPref(notifPrefs, 'tips')}
             onCheckedChange={handleToggle('tips')}
             disabled={isDisabled}
@@ -1825,8 +1807,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Handshake}
             anchor="notify-subscribers"
-            title={_copy("copy.a0ce07fbc726", { defaultValue: "New Subscribers" })}
-            description={_copy("copy.bdfdedebdafa", { defaultValue: "When someone subscribes to your plan" })}
+            title={_copy("copy.a0ce07fbc726", { defaultValue: "New subscribers" })}
             defaultChecked={getInAppPref(notifPrefs, 'subscriptions')}
             onCheckedChange={handleToggle('subscriptions')}
             disabled={isDisabled}
@@ -1834,8 +1815,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Coins}
             anchor="notify-ppv"
-            title={_copy("copy.dbc6e9280cb5", { defaultValue: "PPV Purchases" })}
-            description={_copy("copy.12874f91ea76", { defaultValue: "When someone purchases your pay-per-view content" })}
+            title={_copy("copy.dbc6e9280cb5", { defaultValue: "PPV purchases" })}
             defaultChecked={getInAppPref(notifPrefs, 'ppvPurchases')}
             onCheckedChange={handleToggle('ppvPurchases')}
             disabled={isDisabled}
@@ -1845,13 +1825,12 @@ function NotificationSettings() {
 
       {/* Content & Platform */}
       <div>
-        <h3 className="font-medium text-zinc-400 text-sm mb-4">{_copy("copy.d56c1dff8692", { defaultValue: "Content & Platform" })}</h3>
+        <h3 className="font-medium text-zinc-400 text-sm mb-4">{_copy("copy.d56c1dff8692", { defaultValue: "Content & platform" })}</h3>
         <div className="space-y-4">
           <SettingToggle
             icon={Play}
             anchor="notify-livestream"
-            title={_copy("copy.36389cced6a5", { defaultValue: "Livestream Start" })}
-            description={_copy("copy.73bcd1190b63", { defaultValue: "When someone you follow starts a livestream" })}
+            title={_copy("copy.36389cced6a5", { defaultValue: "Livestream start" })}
             defaultChecked={getInAppPref(notifPrefs, 'livestreamStart')}
             onCheckedChange={handleToggle('livestreamStart')}
             disabled={isDisabled}
@@ -1860,7 +1839,6 @@ function NotificationSettings() {
             icon={Sparkles}
             anchor="notify-milestones"
             title={_copy("copy.39c33dc2375f", { defaultValue: "Milestones" })}
-            description={_copy("copy.236a62b1e534", { defaultValue: "When you reach a follower or engagement milestone" })}
             defaultChecked={getInAppPref(notifPrefs, 'milestones')}
             onCheckedChange={handleToggle('milestones')}
             disabled={isDisabled}
@@ -1869,8 +1847,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Shield}
             anchor="notify-account-alerts"
-            title={_copy("copy.1d3358ba19cc", { defaultValue: "Account Alerts" })}
-            description={_copy("copy.9fe70131f0db", { defaultValue: "Security and account activity you should know about" })}
+            title={_copy("copy.1d3358ba19cc", { defaultValue: "Account alerts" })}
             defaultChecked={getInAppPref(notifPrefs, 'accountAlerts')}
             onCheckedChange={handleToggle('accountAlerts')}
             disabled={isDisabled}
@@ -1879,7 +1856,6 @@ function NotificationSettings() {
             icon={Bell}
             anchor="notify-announcements"
             title={_copy("copy.fe02680f2479", { defaultValue: "Announcements" })}
-            description={_copy("copy.b71d244c89db", { defaultValue: "Platform updates and important announcements" })}
             defaultChecked={getInAppPref(notifPrefs, 'announcements')}
             onCheckedChange={handleToggle('announcements')}
             disabled={isDisabled}
@@ -1922,7 +1898,6 @@ function QuietHoursSection() {
   const handleToggle = (checked: boolean) => {
     setEnabled(checked);
     try { localStorage.setItem(QH_ENABLED_KEY, String(checked)); } catch {}
-    toast.success(checked ? 'Quiet hours enabled' : 'Quiet hours disabled');
   };
 
   const handleStartChange = (h: number) => {
@@ -1969,7 +1944,6 @@ function QuietHoursSection() {
                 options={HOUR_OPTIONS}
               />
             </div>
-            <p className="mt-2 text-xs text-zinc-500">{_copy("copy.07ab6f23cc93", { defaultValue: "Push notifications will be silenced during these hours." })}</p>
           </div>
         )}
       </div>
@@ -2005,7 +1979,7 @@ function ActivityPrivacyToggle() {
       icon={EyeOff}
       anchor="private-activity"
       title={t('settings.activityPrivacy', 'Hide transactions from Activity')}
-      description={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
+      info={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
       defaultChecked={preference.data.hidden}
       onCheckedChange={(hidden) => save.mutate(hidden)}
       disabled={save.isPending || preference.isFetching}
@@ -2016,13 +1990,12 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, tvTips, showDislikes, showLikes, showVisits, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
-  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
   const [followRequestsOpen, setFollowRequestsOpen] = useState(false);
   const [goPublicModalOpen, setGoPublicModalOpen] = useState(false);
-  const [goPublicBusy, setGoPublicBusy] = useState(false);
+  const [goPublicBusy, setGoPublicBusy] = useState<'accept' | 'decline' | null>(null);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const {
     isNewMember,
@@ -2035,9 +2008,8 @@ function PrivacySettings() {
   const handleNewMemberToggle = useCallback(async (checked: boolean) => {
     try {
       await setNewMemberOptedOut(!checked);
-      toast.success(checked ? 'Showing as a new member' : 'Hidden from new members');
     } catch {
-      toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Failed to update" }));
+      toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Couldn't update" }));
     }
   }, [setNewMemberOptedOut, _copy]);
 
@@ -2060,7 +2032,7 @@ function PrivacySettings() {
   }, [isPrivate, updateSettings]);
 
   const handleAcceptAllAndGoPublic = useCallback(async () => {
-    setGoPublicBusy(true);
+    setGoPublicBusy('accept');
     try {
       const { acceptAllFollowRequests } = await import('@/lib/api/dehub/social');
       await acceptAllFollowRequests();
@@ -2068,14 +2040,14 @@ function PrivacySettings() {
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.b7380bf75280", { defaultValue: "All requests accepted. Account is now public." }));
     } catch {
-      toast.error(_copy("copy.6064f2a6586f", { defaultValue: "Failed to accept requests" }));
+      toast.error(_copy("copy.6064f2a6586f", { defaultValue: "Couldn't accept requests" }));
     } finally {
-      setGoPublicBusy(false);
+      setGoPublicBusy(null);
     }
   }, [updateSettings, _copy]);
 
   const handleDeclineAllAndGoPublic = useCallback(async () => {
-    setGoPublicBusy(true);
+    setGoPublicBusy('decline');
     try {
       const { rejectAllFollowRequests } = await import('@/lib/api/dehub/social');
       await rejectAllFollowRequests();
@@ -2083,53 +2055,19 @@ function PrivacySettings() {
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.dd2a6b92f9c0", { defaultValue: "All requests declined. Account is now public." }));
     } catch {
-      toast.error(_copy("copy.05a9b84aa310", { defaultValue: "Failed to decline requests" }));
+      toast.error(_copy("copy.05a9b84aa310", { defaultValue: "Couldn't decline requests" }));
     } finally {
-      setGoPublicBusy(false);
+      setGoPublicBusy(null);
     }
   }, [updateSettings, _copy]);
   
-  const handlePostVisibilityChange = async (newVisibility: 'public' | 'private') => {
+  // Only new posts start with this. A post's audience is fixed once it is out.
+  const handlePostVisibilityChange = (newVisibility: 'public' | 'private') => {
     if (!user?.address) {
-      toast.error(t('settings.connectWalletFirst'));
+      toast.error(t('settings.solanaNeedsSignIn'));
       return;
     }
-    
-    setIsUpdatingVisibility(true);
-    
-    try {
-      updateSettings({ default_post_visibility: newVisibility });
-      
-      const { getAuthToken } = await import('@/lib/api/dehub');
-      const token = getAuthToken();
-      if (token) {
-        const response = await fetch(`${API_ORIGIN}/api/batch_token_visibility`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            visibility: newVisibility === 'private' ? 'private' : 'public',
-          }),
-        });
-        
-        if (!response.ok) {
-          console.warn('Batch visibility update not supported, posts will use new default going forward');
-        }
-      }
-      
-      toast.success(
-        newVisibility === 'private' 
-          ? t('settings.allPostsPrivate')
-          : t('settings.allPostsPublic')
-      );
-    } catch (error) {
-      console.error('Failed to update visibility:', error);
-      toast.error(t('settings.failedUpdateVisibility'));
-    } finally {
-      setIsUpdatingVisibility(false);
-    }
+    updateSettings({ default_post_visibility: newVisibility });
   };
   
   return (
@@ -2150,7 +2088,7 @@ function PrivacySettings() {
             description={t('settings.privateAccountDesc')}
             defaultChecked={isPrivate}
             onCheckedChange={handlePrivateToggle}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={EyeOff}
@@ -2159,15 +2097,15 @@ function PrivacySettings() {
             description={_copy("copy.72bb78fb365d", { defaultValue: "Hides your badge, token balances, and tip history from public view. Riftn will also disable sends and tips to you." })}
             defaultChecked={hideBadgeAndBalance}
             onCheckedChange={(checked) => updateSettings({ hide_badge_and_balance: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <ActivityPrivacyToggle />
           {hideBadgeAndBalance && !isLoading && (
-            <div role="status" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium leading-relaxed text-zinc-200">
+            <div role="status" className="px-3 text-xs leading-relaxed text-red-400">
               {t('settings.tipsOffNote', 'Tips and sends to you are off while this is on. Turn it off to get tipped again.')}
             </div>
           )}
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs leading-relaxed text-zinc-300">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
+          <div className="px-3 text-xs leading-relaxed text-zinc-400">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
           {isPrivate && (
             <div className="pl-8">
               <Button
@@ -2187,65 +2125,108 @@ function PrivacySettings() {
             icon={Radio}
             anchor="show-online"
             title={t('settings.showOnline')}
-            description={t('settings.showOnlineDesc')}
             defaultChecked={showOnline}
             onCheckedChange={(checked) => updateSettings({ show_online: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={LastSeenIcon}
             anchor="show-last-seen"
             title={t('settings.showLastSeen')}
-            description={t('settings.showLastSeenDesc')}
             defaultChecked={showLastSeen}
             onCheckedChange={(checked) => updateSettings({ show_last_seen: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ListeningIcon}
             anchor="show-listening"
             title={t('settings.showListening')}
-            description={t('settings.showListeningDesc')}
             defaultChecked={showListening}
             onCheckedChange={(checked) => updateSettings({ show_listening: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={ListTree}
+            anchor="auto-chapters"
+            title={t('settings.autoChapters')}
+            defaultChecked={autoChapters}
+            onCheckedChange={(checked) => updateSettings({ auto_chapters: checked })}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Heart}
             anchor="show-likes"
             title={t('settings.showLikes')}
-            description={t('settings.showLikesDesc')}
             defaultChecked={showLikes}
             onCheckedChange={(checked) => updateSettings({ show_likes: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={Eye}
+            anchor="show-visits"
+            title={t('settings.showVisits', 'Show my name when I visit a profile')}
+            defaultChecked={showVisits}
+            onCheckedChange={(checked) => updateSettings({ show_visits: checked })}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={Coins}
+            anchor="tip-name"
+            title={t('settings.showTipName')}
+            info={t('settings.showTipNameDesc')}
+            defaultChecked={showTipName}
+            onCheckedChange={(checked) => updateSettings({ show_tip_name: checked })}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={LiveTvIcon}
+            anchor="tv-tips"
+            title={t('settings.tvTips')}
+            info={t('settings.tvTipsDesc')}
+            defaultChecked={tvTips}
+            onCheckedChange={(checked) => updateSettings({ tv_tips: checked })}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={ThumbsDown}
             anchor="show-dislikes"
             title={t('settings.showDislikes')}
-            description={t('settings.showDislikesDesc')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={ReplyIcon}
+            anchor="show-replies"
+            title={t('settings.showReplies')}
+            defaultChecked={showReplies}
+            onCheckedChange={(checked) => updateSettings({ show_replies: checked })}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Gem}
             anchor="show-collected"
             title={t('collected.settingsTitle', { defaultValue: 'Show my NFTs on my profile' })}
-            description={t('collected.settingsDesc', { defaultValue: 'Your Collected tab lists the NFTs your wallet holds on every chain.' })}
             defaultChecked={showCollected}
             onCheckedChange={(checked) => updateSettings({ show_collected: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           {/* Stream cards under your own profile (Requests c131a094). */}
           <SettingToggle
             icon={Radio}
             anchor="show-streamer-level"
             title={t('profileCards.level')}
-            description={t('profileCards.levelHint')}
             defaultChecked={showStreamerLevel}
             onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
+          />
+          <SettingToggle
+            icon={BookOpen}
+            anchor="show-books"
+            title={t('profileCards.books')}
+            defaultChecked={showBooks}
+            onCheckedChange={(checked) => updateSettings({ show_books: checked })}
+            disabled={isLoading}
           />
           <StreamPetProfileToggle />
           {/* Only rendered while it still does something. Outside the 30-day
@@ -2256,10 +2237,6 @@ function PrivacySettings() {
               icon={Sparkles}
               anchor="new-member"
               title={t('settings.showAsNewMember', 'Show me as a new member')}
-              description={t(
-                'settings.showAsNewMemberDesc',
-                'Lets other members see you just joined so they can welcome you. Ends automatically 30 days after you signed up.',
-              )}
               defaultChecked={!newMemberOptedOut}
               onCheckedChange={handleNewMemberToggle}
               disabled={isNewMemberUpdating || isNewMemberLoading}
@@ -2269,28 +2246,25 @@ function PrivacySettings() {
             icon={Users}
             anchor="show-followers-list"
             title={t('settings.showFollowersList')}
-            description={t('settings.showFollowersListDesc')}
             defaultChecked={showFollowersList}
             onCheckedChange={(checked) => updateSettings({ show_followers_list: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={UserCheck}
             anchor="show-following-list"
             title={t('settings.showFollowingList')}
-            description={t('settings.showFollowingListDesc')}
             defaultChecked={showFollowingList}
             onCheckedChange={(checked) => updateSettings({ show_following_list: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
           <SettingToggle
             icon={Hash}
             anchor="follow-visibility"
             title={t('settings.showFollowCounts')}
-            description={t('settings.showFollowCountsDesc')}
             defaultChecked={!hideFollowerCounts}
             onCheckedChange={(checked) => updateSettings({ show_follower_counts: checked })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
         </div>
       </div>
@@ -2303,15 +2277,14 @@ function PrivacySettings() {
             icon={<Eye />}
             anchor="default-post-visibility"
             title={t('settings.defaultPostVisibility')}
-            description={t('settings.defaultPostVisibilityDesc')}
             action={<SettingDrawerSelect
               value={defaultPostVisibility}
               onValueChange={(value) => handlePostVisibilityChange(value as 'public' | 'private')}
-              disabled={isUpdating || isLoading || isUpdatingVisibility}
+              disabled={isLoading}
               title={t('settings.defaultPostVisibility')}
               options={[
-                { value: 'public', label: t('settings.public'), description: t('settings.publicDesc') },
-                { value: 'private', label: t('settings.private'), description: t('settings.privateDesc') },
+                { value: 'public', label: t('settings.public') },
+                { value: 'private', label: t('postVisibility.followers') },
               ]}
             />}
           />
@@ -2319,11 +2292,10 @@ function PrivacySettings() {
             icon={<CreativeCommons />}
             anchor="default-license"
             title={t('postLicense.default', 'Default license')}
-            description={t('postLicense.defaultDesc', 'New posts start with this. You can change it on each post.')}
             action={<SettingDrawerSelect
               value={defaultLicense}
               onValueChange={(value) => updateSettings({ default_license: value as PostLicense })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('postLicense.default', 'Default license')}
               options={POST_LICENSES.map((id) => ({
                 value: id,
@@ -2332,9 +2304,6 @@ function PrivacySettings() {
               }))}
             />}
           />
-          <div className="rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4 text-sm text-zinc-400">
-            <p><strong className="text-white">{t('settings.note')}:</strong> {t('settings.postVisibilityNote')}</p>
-          </div>
         </div>
       </div>
 
@@ -2349,7 +2318,7 @@ function PrivacySettings() {
             description={aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
             defaultChecked={aiScraping === 'allow'}
             onCheckedChange={(checked) => updateSettings({ ai_scraping: checked ? 'allow' : 'deny' })}
-            disabled={isUpdating || isLoading}
+            disabled={isLoading}
           />
         </div>
       </div>
@@ -2377,7 +2346,7 @@ function PrivacySettings() {
             anchor="wallet-unlock"
             wrapAction
             title={t('settings.walletUnlockInterval', 'Wallet unlock prompt')}
-            description={t('settings.walletUnlockIntervalDesc', 'How long your wallet stays unlocked for posting, tipping and transfers before we ask for your password again. Survives refreshes; logging out always locks it.')}
+            description={t('settings.walletUnlockIntervalDesc', 'How long your wallet stays unlocked before we ask for your password again. Logging out locks it.')}
             action={<SettingDrawerSelect
               value={walletUnlockInterval}
               wrapLabel
@@ -2397,6 +2366,12 @@ function PrivacySettings() {
           </div>
           <div data-setting-anchor="wallet-recovery">
             <WalletRecoveryTools />
+          </div>
+          <div data-setting-anchor="cold-wallet">
+            <ColdWalletSettings />
+          </div>
+          <div data-setting-anchor="linked-wallets">
+            <LinkedWalletsSettings />
           </div>
           <div data-setting-anchor="reset-wallet">
             <ResetWalletSettings />
@@ -2425,59 +2400,40 @@ function PrivacySettings() {
         <KeywordFiltersSection />
       </div>
 
-      {/* Geo-Blocking */}
-      <div data-setting-anchor="geo-blocking">
-        <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.geoBlocking')}</h3>
-        <p className="text-foreground text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
-        <GeoBlockingSelector />
-      </div>
-
-      {/* Go Public Security Gate Modal — monochrome glass like every other
-          dialog; the blue/red pair it shipped with is not in the palette. */}
-      {goPublicModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="go-public-title" className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-zinc-950/90 p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-white/10 bg-white/10">
-              <Users className="size-7 text-white" />
-            </div>
-            <h3 id="go-public-title" className="text-white font-bold text-lg text-center">{_copy("copy.e186aeeede46", { defaultValue: "Switch to Public?" })}</h3>
-            <p className="text-zinc-300 text-sm text-center">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
-            <div className="space-y-2 pt-1">
-              <Button
-                type="button"
-                onClick={handleAcceptAllAndGoPublic}
-                loading={goPublicBusy}
-                className="h-11 w-full font-semibold"
-              >{_copy("copy.49a212b67b4d", { defaultValue: "Accept All & Go Public" })}</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleDeclineAllAndGoPublic}
-                loading={goPublicBusy}
-                className={cn(SETTINGS_CONTROL_CLASS, 'h-11 w-full font-semibold')}
-              >{_copy("copy.4be2a1270a46", { defaultValue: "Decline All & Go Public" })}</Button>
-              <button
-                type="button"
-                onClick={() => setGoPublicModalOpen(false)}
-                disabled={goPublicBusy}
-                className="w-full py-3 rounded-xl text-zinc-400 hover:text-white text-sm transition-colors"
-              >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
-            </div>
+      <Dialog open={goPublicModalOpen} onOpenChange={(open) => { if (!open && !goPublicBusy) setGoPublicModalOpen(false); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
+          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</DialogTitle>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-300">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
+          <div className="mt-4 space-y-2">
+            <Button
+              type="button"
+              onClick={handleAcceptAllAndGoPublic}
+              loading={goPublicBusy === 'accept'}
+              disabled={!!goPublicBusy}
+              className="h-11 w-full font-semibold"
+            >{_copy("copy.49a212b67b4d", { defaultValue: "Accept all & go public" })}</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDeclineAllAndGoPublic}
+              loading={goPublicBusy === 'decline'}
+              disabled={!!goPublicBusy}
+              className={cn(SETTINGS_CONTROL_CLASS, 'h-11 w-full font-semibold')}
+            >{_copy("copy.4be2a1270a46", { defaultValue: "Decline all & go public" })}</Button>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 function BlockedUsersSection() {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuthContext();
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
 
-  const { data: blockData, isLoading } = useQuery({
+  const { data: blockData, isLoading, isError, refetch } = useQuery({
     queryKey: ['block-list-settings'],
     queryFn: () => getBlockListPaginated(1, 50),
     enabled: isAuthenticated,
@@ -2491,11 +2447,10 @@ function BlockedUsersSection() {
     setUnblockingId(user.address);
     try {
       await apiUnblockUser(user.address);
-      toast.success(`Unblocked ${personName(user)}`);
       queryClient.invalidateQueries({ queryKey: ['block-list-settings'] });
       queryClient.invalidateQueries({ queryKey: ['block-list'] });
     } catch {
-      toast.error(_copy("copy.91509428edaa", { defaultValue: "Failed to unblock user" }));
+      toast.error(_copy("copy.91509428edaa", { defaultValue: "Couldn't unblock user" }));
     } finally {
       setUnblockingId(null);
     }
@@ -2504,26 +2459,29 @@ function BlockedUsersSection() {
   return (
     <div>
       <h3 className={SETTINGS_HEADING_CLASS}>
-        <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked Users" })}</h3>
+        <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked users" })}</h3>
       {isLoading ? (
-        <div className="flex items-center gap-2 text-zinc-500 text-sm py-4">
-          <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })}</div>
+        <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })} className="py-3" />
+      ) : isError && !blockData ? (
+        <LoadFailed onRetry={refetch} />
       ) : items.length === 0 ? (
         <p className="text-zinc-500 text-sm py-2">{_copy("copy.3aac05abe9c2", { defaultValue: "You haven't blocked anyone." })}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {items.map((user) => (
             <div
               key={user.blockId || user.address}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+              className="flex items-center justify-between gap-3 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <Avatar className="size-9">
-                  <AvatarImage src={user.avatarImageUrl} />
-                  <AvatarFallback className="bg-zinc-700 text-white text-xs">
-                    {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
-                  </AvatarFallback>
-                </Avatar>
+                <ProfileFaceLink person={user} name={personName(user)}>
+                  <Avatar className="size-9">
+                    <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} />
+                    <AvatarFallback className="bg-zinc-700 text-white text-xs">
+                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                </ProfileFaceLink>
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium truncate">
                     {personName(user)}
@@ -2566,8 +2524,7 @@ function DimLightsToggle() {
         as="label"
         className="cursor-pointer"
         icon={<Lamp />}
-        title={t('settings.dimLights', 'Dim Lights')}
-        description={t('settings.dimLightsDesc', 'Reduce blue light exposure')}
+        title={t('settings.dimLights', 'Dim lights')}
         action={<Switch checked={dimLights} onCheckedChange={setDimLights} />}
       />
 
@@ -2611,7 +2568,6 @@ function AutoPlayToggle() {
       icon={<Play />}
       anchor="autoplay"
       title={t('settings.autoPlay')}
-      description={t('settings.autoPlayDesc')}
       action={<Switch checked={autoplayEnabled} onCheckedChange={setAutoplayEnabled} />}
     />
   );
@@ -2628,7 +2584,6 @@ function AutoPlayMutedToggle() {
       icon={<VolumeX />}
       anchor="autoplay-muted"
       title={t('settings.autoPlayMuted')}
-      description={t('settings.autoPlayMutedDesc')}
       action={<Switch checked={autoplayMuted} onCheckedChange={setAutoplayMuted} />}
     />
   );
@@ -2643,8 +2598,7 @@ function DataSaverToggle() {
       className="cursor-pointer"
       icon={<Gauge />}
       anchor="data-saver"
-      title={t('settings.dataSaver', 'Data Saver')}
-      description={t('settings.dataSaverDesc', 'Stop videos autoplaying and preloading to save data. Turns on automatically on slow connections.')}
+      title={t('settings.dataSaver', 'Data saver')}
       action={<Switch
         checked={pref === 'on'}
         onCheckedChange={(v) => setLiteModePref(v ? 'on' : 'auto')}
@@ -2663,7 +2617,6 @@ function ShowAnimationsToggle() {
       icon={<Sparkles />}
       anchor="show-animations"
       title={t('settings.showAnimations')}
-      description={t('settings.showAnimationsDesc')}
       action={<Switch checked={animationsEnabled} onCheckedChange={setAnimationsEnabled} />}
     />
   );
@@ -2679,7 +2632,6 @@ function LeftHandedToggle() {
       icon={<Hand />}
       anchor="left-handed"
       title={t('settings.leftHanded')}
-      description={t('settings.leftHandedDesc')}
       action={<Switch checked={leftHanded} onCheckedChange={setLeftHanded} />}
     />
   );
@@ -2694,8 +2646,7 @@ function ShortsEnabledToggle() {
       className="cursor-pointer"
       icon={<Film />}
       anchor="shorts"
-      title={t('settings.shortsEnabled', 'Shorts')}
-      description={t('settings.shortsEnabledDesc', 'Show the Shorts feed tab and Shorts carousels on Home.')}
+      title={t('settings.shortsEnabled', 'Show Shorts')}
       action={<Switch checked={shortsEnabled} onCheckedChange={setShortsEnabled} />}
     />
   );
@@ -2861,11 +2812,10 @@ function ThemeColorPicker({ theme }: { theme: string }) {
   ];
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4">
+    <div className="mt-4 space-y-4 border-t border-white/10 pt-4">
       <SettingsRow
         icon={<Paintbrush />}
-        title={t('settings.themeColor', 'Theme Color')}
-        description={t('settings.themeColorDesc', 'Pick a custom color for this theme')}
+        title={t('settings.themeColor', 'Theme color')}
         action={value !== defaultValue ? (
           <button
             type="button"
@@ -2939,7 +2889,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
           max={359}
           value={sliderHue}
           data-hue-slider
-          aria-label={t('settings.themeColor', 'Theme Color')}
+          aria-label={t('settings.themeColor', 'Theme color')}
           onChange={(e) => {
             setThemeHue(theme, Number(e.target.value));
             setHexDraft(null);
@@ -2997,7 +2947,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
   const { isCollapsed, setCollapsed } = useSidebarCollapse();
   const navigate = useNavigate();
   const [feedLayout, setFeedLayout] = useState('comfortable');
-  const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isLoading } = usePrivacySettings();
   return (
     <div className="space-y-6">
       <div data-settings-row="" className="flex items-center gap-3 mb-6">
@@ -3034,7 +2984,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             <SettingsRow
               icon={<JungleMoodIcon />}
               title={t('jungleMood.title')}
-              description={t('jungleMood.desc')}
               action={<JungleMoodToggle />}
             />
           </div>
@@ -3056,7 +3005,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <SettingsRow
             icon={<Globe />}
             title={t('settings.language')}
-            description={t('settings.languageDesc')}
             action={<LanguageSelector />}
           />
           <AutoTranslateSetting />
@@ -3075,14 +3023,13 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="feed-layout"
             title={t('settings.feedLayout')}
-            description={t('settings.feedLayoutDesc')}
             action={<SettingDrawerSelect
               value={isCollapsed ? 'compact' : 'comfortable'}
               onValueChange={(val) => setCollapsed(val === 'compact')}
               title={t('settings.feedLayout')}
               options={[
-                { value: 'comfortable', label: t('settings.comfortable'), description: t('settings.comfortableDesc') },
-                { value: 'compact', label: t('settings.compact'), description: t('settings.compactDesc') },
+                { value: 'comfortable', label: t('settings.comfortable') },
+                { value: 'compact', label: t('settings.compact') },
               ]}
             />}
           />
@@ -3092,6 +3039,8 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
+          <NavIconsSetting />
+          <NavFivesSetting />
           <NavShrinkSetting />
           <TapVibrationSetting />
           <MenuLayoutRow />
@@ -3099,6 +3048,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedTogglesSetting />
           <PostLandingSetting />
           <ChatTextSizeSetting />
+          <ChatPeopleColoursSetting />
           <ChatOwnBubbleSetting />
           <MessagesPillsSetting />
           <ChatDeleteChoiceSetting />
@@ -3107,11 +3057,10 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="default-profile-tab"
             title={t('settings.defaultProfileTab', 'Default profile tab')}
-            description={t('settings.defaultProfileTabDesc', 'Choose which tab visitors see first on your profile')}
             action={<SettingDrawerSelect
               value={defaultProfileTab}
               onValueChange={(value) => updateSettings({ default_profile_tab: value })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.defaultProfileTab', 'Default profile tab')}
               options={PROFILE_TAB_OPTIONS.map((o) => ({
                 value: o.value,
@@ -3123,11 +3072,10 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="default-profile-view"
             title={t('settings.defaultProfileView', 'Profile posts layout')}
-            description={t('settings.defaultProfileViewDesc', 'Show your posts as a grid or a list when people open your profile')}
             action={<SettingDrawerSelect
               value={defaultProfileView}
               onValueChange={(value) => updateSettings({ default_profile_view: value === 'list' ? 'list' : 'grid' })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.defaultProfileView', 'Profile posts layout')}
               options={[
                 { value: 'grid', label: t('profile.viewGrid', 'Grid view') },
@@ -3139,11 +3087,10 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="reader-profile-view"
             title={t('settings.readerProfileView', 'Open other profiles as')}
-            description={t('settings.readerProfileViewDesc', 'Pick grid or list for every profile you open, or keep each person\'s own choice')}
             action={<SettingDrawerSelect
               value={readerProfileView}
               onValueChange={(value) => updateSettings({ reader_profile_view: value === 'grid' || value === 'list' ? value : 'owner' })}
-              disabled={isUpdating || isLoading}
+              disabled={isLoading}
               title={t('settings.readerProfileView', 'Open other profiles as')}
               options={[
                 { value: 'owner', label: t('settings.readerProfileViewOwner', 'Each person\'s choice') },
@@ -3184,7 +3131,6 @@ function DefaultFeedSetting() {
       icon={<HomeCutIcon />}
       anchor="default-feed"
       title={t('settings.defaultFeed', 'Default feed')}
-      description={t('settings.defaultFeedDesc', 'Choose which feed opens every time you open Riftn')}
       action={<SettingDrawerSelect
         value={tab}
         onValueChange={(value) => {
@@ -3215,8 +3161,7 @@ function FeedTogglesSetting() {
     <SettingsRow
       icon={<FilterCutIcon />}
       anchor="feed-toggles"
-      title={t('settings.feedToggles', 'Reset feed toggles')}
-      description={t('settings.feedTogglesDesc', 'Filters you turn on in a feed stay on as your defaults until you reset them')}
+      title={t('settings.feedToggles', 'Reset feed filters')}
       action={
         <Button
           variant="outline"
@@ -3245,8 +3190,8 @@ function LanguageSelector() {
       searchable
       options={SUPPORTED_LANGUAGES.map(l => ({
         value: l.code,
-        label: `${l.nativeName}`,
-        description: l.name,
+        label: l.nativeName,
+        description: l.name === l.nativeName ? undefined : l.name,
       }))}
     />
   );
@@ -3307,7 +3252,6 @@ function ContentSettings() {
             icon={Eye}
             anchor="show-stories"
             title={t('settings.showStories', 'Show Stories on Home')}
-            description={t('settings.showStoriesDesc', 'Live broadcasts stay visible when Stories are off.')}
             defaultChecked={storiesEnabled}
             onCheckedChange={setStoriesEnabled}
             disabled={!canChange}
@@ -3316,12 +3260,12 @@ function ContentSettings() {
             icon={Eye}
             anchor="today-bar"
             title={t('settings.todayBar', 'Show What’s on today?')}
-            description={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
             defaultChecked={!todayHidden}
             onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
           <HideWatchedToggle />
           <ShortsPhotosToggle />
+          <ShortsWholeToggle />
           <SkipSegmentsToggle />
           <VideoGlitchToggle />
           <ChannelSpeedRow />
@@ -3388,8 +3332,8 @@ function FreeAccessListSection() {
       ? t('settings.freeDmGranted', 'Free access granted')
       : _copy('copy.dbadc4f1e698', { defaultValue: 'Free access revoked' })),
     onError: (_, { grant }) => toast.error(grant
-      ? t('settings.freeDmGrantFailed', 'Failed to grant access')
-      : _copy('copy.d461cbfcf242', { defaultValue: 'Failed to revoke access' })),
+      ? t('settings.freeDmGrantFailed', "Couldn't grant access")
+      : _copy('copy.d461cbfcf242', { defaultValue: "Couldn't revoke access" })),
   });
 
   const freeAccessUsers = list.data ?? [];
@@ -3403,9 +3347,8 @@ function FreeAccessListSection() {
     <div data-setting-anchor="free-dm-access">
       <h3 className={SETTINGS_HEADING_CLASS}>
         <Gift className="size-4" />
-        {t('settings.freeAccessList', 'Free DM Access List')}
+        {t('settings.freeAccessList', 'Free DM access list')}
       </h3>
-      <p className="text-zinc-500 text-sm mb-4">{t('settings.freeAccessListDesc', 'Users who can message you for free, bypassing your message fee.')}</p>
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
         <Input
@@ -3420,12 +3363,10 @@ function FreeAccessListSection() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-        </div>
+        <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : failedQuery ? (
         <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-500">
-          {t('common.failedToLoad', 'Failed to load')}
+          {t('common.failedToLoad', "Couldn't load")}
           <Button type="button" variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => void failedQuery.refetch()}>
             {t('common.retry', 'Retry')}
           </Button>
@@ -3437,7 +3378,7 @@ function FreeAccessListSection() {
               : t('settings.freeDmNoMatches', 'No matching users.')}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {users.map((u) => {
             const name = personName(u);
             const avatarUrl = u.avatarImageUrl
@@ -3446,19 +3387,21 @@ function FreeAccessListSection() {
             const selected = searching && granted.has(u.address.toLowerCase());
             const busy = changeAccess.isPending && changeAccess.variables?.user.address === u.address;
             return (
-              <div key={u.address} className={cn('flex items-center justify-between gap-3 rounded-xl border p-3', selected ? 'border-primary/30 bg-primary/10' : 'border-zinc-700/50 bg-zinc-800/50')}>
+              <div key={u.address} className="flex min-h-14 items-center justify-between gap-3 py-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-9">
-                    {avatarUrl && <AvatarImage src={avatarUrl} />}
-                    <AvatarFallback className="bg-zinc-700 text-white text-sm">{name.charAt(0).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink person={u} name={name}>
+                    <Avatar className="size-9">
+                      {avatarUrl && <AvatarImage src={avatarUrl} />}
+                      <AvatarFallback className="bg-zinc-700 text-white text-sm">{initialOf(name)}</AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                   <div className="min-w-0">
                     <p className="text-white text-sm font-medium truncate">{name}</p>
                     {u.username && <p className="text-zinc-500 text-xs truncate">@{u.username}</p>}
                   </div>
                 </div>
                 {selected ? (
-                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-primary/15 px-3 text-xs font-semibold text-primary">
+                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 text-xs font-semibold text-white">
                     <Check className="size-3.5" aria-hidden="true" />
                     {t('settings.freeDmSelected', 'Selected')}
                   </span>
@@ -3495,7 +3438,6 @@ function StreamPetProfileToggle() {
     onSuccess: (next) => {
       if (next) qc.setQueryData(['my-stream-pet'], (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
       void qc.invalidateQueries({ queryKey: ['creator-pet'] });
-      toast.success(next?.showOnProfile === false ? t('profileCards.hidden') : t('profileCards.shown'));
     },
     onError: () => toast.error(t('streamPet.errors.failed')),
   });
@@ -3506,7 +3448,6 @@ function StreamPetProfileToggle() {
       icon={PawPrint}
       anchor="show-stream-pet"
       title={t('profileCards.pet')}
-      description={t('profileCards.petHint')}
       defaultChecked={pet.showOnProfile}
       onCheckedChange={(checked) => save.mutate(checked)}
       disabled={save.isPending || isLoading}
@@ -3518,52 +3459,40 @@ function SettingToggle({
   icon: Icon, 
   title, 
   description, 
+  info,
   defaultChecked = false,
   onCheckedChange,
   disabled = false,
-  comingSoon = false,
   anchor,
 }: { 
   icon: any; 
   title: string; 
+  /** What is true right now, or what a switch costs. */
   description?: string;
+  /** An "i" beside the title: money, privacy or account safety only. */
+  info?: string;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
-  comingSoon?: boolean;
   /** Search anchor — see src/lib/settings-search.ts. */
   anchor?: string;
 }) {
-  const { t } = useTranslation();
-  // A switch that only ever toasts used to look exactly like one that works.
-  // Say so on the row, and dim the control, so nobody flips it three times
-  // wondering why nothing sticks.
-  const soon = t('settings.comingSoon', 'Coming soon');
   return (
     <SettingsRow
       as="label"
       anchor={anchor}
       icon={<Icon />}
-      title={
-        comingSoon ? (
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{title}</span>
-            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-4 tracking-wide text-zinc-300">
-              {soon}
-            </span>
-          </span>
-        ) : title
-      }
+      title={title}
       description={description}
+      info={info}
       className={disabled ? undefined : 'cursor-pointer'}
       disabled={disabled}
       action={<Switch
         defaultChecked={defaultChecked}
         checked={onCheckedChange ? defaultChecked : undefined}
-        onCheckedChange={comingSoon ? () => toast.info(soon) : onCheckedChange}
+        onCheckedChange={onCheckedChange}
         disabled={disabled}
         aria-label={typeof title === 'string' ? title : undefined}
-        className={comingSoon ? 'opacity-50' : undefined}
       />}
     />
   );
@@ -3584,21 +3513,38 @@ function SettingToggle({
 function MatureContentToggle() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuthContext();
-  const { showMatureContent, setShowMatureContent, isSaving } = useMatureContent();
+  const { showMatureContent, turnOffMatureContent, isSaving } = useMatureContent();
+  const [ageOpen, setAgeOpen] = useState(false);
+  const [warnFirst, setWarnFirst] = useMatureWarning();
 
   return (
+    <>
     <SettingToggle
       icon={EyeOff}
       anchor="mature-content"
-      title={t('settings.matureContent', 'Show Mature Content')}
+      title={t('settings.matureContent', 'Show mature content')}
       description={t(
         'settings.matureContentDesc',
         'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
       )}
       defaultChecked={showMatureContent}
-      onCheckedChange={setShowMatureContent}
+      // The switch moves once the date of birth is confirmed, not on the tap that asks for it.
+      onCheckedChange={(on) => (on ? setAgeOpen(true) : turnOffMatureContent())}
       disabled={!isAuthenticated || isSaving}
     />
+    <MatureAgeSheet open={ageOpen} onOpenChange={setAgeOpen} />
+    {/* Only means something once mature posts are let in. */}
+    {isAuthenticated && showMatureContent && (
+      <SettingToggle
+        icon={ShieldAlert}
+        anchor="mature-warning"
+        title={t('settings.matureWarning', 'Warn me before mature posts')}
+        description={t('settings.matureWarningDesc', 'Keep mature posts in your feeds, but cover each one until you tap to see it.')}
+        defaultChecked={warnFirst}
+        onCheckedChange={setWarnFirst}
+      />
+    )}
+    </>
   );
 }
 
@@ -3673,10 +3619,6 @@ function HideWatchedToggle() {
       icon={EyeOff}
       anchor="hide-watched"
       title={t('settings.hideWatched', 'Hide watched videos')}
-      description={t(
-        'settings.hideWatchedDesc',
-        'Keep videos you have already played out of your feeds. Watched videos stay marked either way. Off by default.',
-      )}
       defaultChecked={hideWatched}
       onCheckedChange={setHideWatched}
       disabled={!isAuthenticated}
@@ -3693,7 +3635,21 @@ function ShortsPhotosToggle() {
       icon={Images}
       anchor="shorts-photos"
       title={t('settings.shortsPhotos', 'Photos with music in Shorts')}
-      description={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
+      defaultChecked={on}
+      onCheckedChange={setOn}
+    />
+  );
+}
+
+/** Upright Shorts fill the phone by default; on shows the whole picture. */
+function ShortsWholeToggle() {
+  const { t } = useTranslation();
+  const [on, setOn] = useShortsWhole();
+  return (
+    <SettingToggle
+      icon={Maximize}
+      anchor="shorts-whole"
+      title={t('settings.shortsWhole', 'Show the whole video in Shorts')}
       defaultChecked={on}
       onCheckedChange={setOn}
     />
@@ -3717,7 +3673,6 @@ function NotificationCountRow() {
       icon={Bell}
       anchor="notify-show-count"
       title={t('settings.notificationShowCount', 'Show the number on the bell')}
-      description={t('settings.notificationShowCountDesc', 'See how many notifications are unread instead of just the glow')}
       defaultChecked={on}
       onCheckedChange={setShowNotificationCount}
     />
@@ -3733,7 +3688,6 @@ function MessagesCountRow() {
       icon={MessageSquare}
       anchor="messages-show-count"
       title={t('settings.messagesShowCount', 'Show the number on Messages')}
-      description={t('settings.messagesShowCountDesc', 'See how many messages are unread instead of just the glow')}
       defaultChecked={on}
       onCheckedChange={setShowMessagesCount}
     />
@@ -3759,7 +3713,7 @@ function ChannelSpeedRow() {
       description={
         count === 0
           ? t('settings.channelSpeedNone', 'Change the speed while watching someone and it stays that way for their videos.')
-          : t('settings.channelSpeedCount', '{{count}} channel(s) play at their own speed.', { count })
+          : t('settings.channelSpeedCount', 'Channels with their own speed: {{count}}', { count })
       }
       action={
         <Button
@@ -3803,10 +3757,6 @@ function SkipSegmentsToggle() {
       icon={FastForward}
       anchor="skip-segments"
       title={t('settings.skipSegments', 'Skip sponsors and intros')}
-      description={t(
-        'settings.skipSegmentsDesc',
-        'Jump past sections other viewers have marked as sponsor reads, intros or outros. Every skip can be undone. Off by default.',
-      )}
       defaultChecked={skipSegments}
       onCheckedChange={(checked) => {
         writeSkipSegments(checked);
@@ -3831,10 +3781,6 @@ function VideoGlitchToggle() {
       icon={Radio}
       anchor="video-glitch"
       title={t('settings.videoGlitch', 'Glitch effect while videos load')}
-      description={t(
-        'settings.videoGlitchDesc',
-        'Play an RGB-split TV-static animation over the first frame while a video loads. Off by default.',
-      )}
       defaultChecked={videoGlitch}
       onCheckedChange={(checked) => {
         writeVideoGlitch(checked);
@@ -3854,13 +3800,12 @@ function WideVideoModeRow() {
   const mode = useWideVideoMode();
   const isDesktop = useIsDesktopViewport();
   if (!isDesktop) return null;
-  const title = t('settings.wideMediaMode', 'Long form media on wide screens');
+  const title = t('settings.wideMediaMode', 'Beside tall videos and photos');
   return (
     <SettingsRow
       icon={<RectangleHorizontal />}
       anchor="wide-video-mode"
       title={title}
-      description={t('settings.wideMediaModeDesc', 'What fills the space beside tall and square videos and photos on a computer')}
       action={<SettingDrawerSelect
         value={mode}
         onValueChange={(value) => { if (isWideVideoMode(value)) writeWideVideoMode(value); }}
@@ -3888,7 +3833,6 @@ function MenuLayoutRow() {
       icon={<LayoutGrid />}
       anchor="menu-layout"
       title={t('settings.menuLayout', 'Menu layout')}
-      description={t('settings.menuLayoutDesc', 'How the menu groups its pages')}
       action={<SettingDrawerSelect
         value={layout}
         onValueChange={(value) => {
@@ -3898,9 +3842,9 @@ function MenuLayoutRow() {
         }}
         title={t('settings.menuLayout', 'Menu layout')}
         options={[
-          { value: 'tabs', label: t('settings.menuLayoutTabs', 'Tabs'), description: t('settings.menuLayoutTabsDesc', 'One group at a time, with big icons') },
-          { value: 'sections', label: t('settings.menuLayoutSections', 'Sections'), description: t('settings.menuLayoutSectionsDesc', 'Every page at once, under group headers') },
-          { value: 'folders', label: t('settings.menuLayoutFolders', 'Folders'), description: t('settings.menuLayoutFoldersDesc', 'Your main pages, then a folder for each group') },
+          { value: 'tabs', label: t('settings.menuLayoutTabs', 'Tabs') },
+          { value: 'sections', label: t('settings.menuLayoutSections', 'Sections') },
+          { value: 'folders', label: t('settings.menuLayoutFolders', 'Folders') },
         ]}
       />}
     />
@@ -3917,7 +3861,6 @@ function FeedVideoShapeRow() {
       icon={<RectangleHorizontal />}
       anchor="feed-video-shape"
       title={t('settings.feedVideoShape', 'Video size in your feed')}
-      description={t('settings.feedVideoShapeDesc', 'Keep tall vertical videos from filling the screen while you scroll. Tap a video to see it full size.')}
       action={<SettingDrawerSelect
         value={shape}
         onValueChange={(value) => {
@@ -3927,9 +3870,9 @@ function FeedVideoShapeRow() {
         }}
         title={t('settings.feedVideoShape', 'Video size in your feed')}
         options={[
-          { value: 'original', label: t('settings.feedVideoShapeOriginal', 'Original'), description: t('settings.feedVideoShapeOriginalDesc', 'Every video keeps its own shape') },
-          { value: 'square', label: t('settings.feedVideoShapeSquare', 'Square'), description: t('settings.feedVideoShapeSquareDesc', 'Tall videos fit inside a square') },
-          { value: 'wide', label: t('settings.feedVideoShapeWide', 'Widescreen'), description: t('settings.feedVideoShapeWideDesc', 'Every video fits a 16:9 frame') },
+          { value: 'original', label: t('settings.feedVideoShapeOriginal', 'Original') },
+          { value: 'square', label: t('settings.feedVideoShapeSquare', 'Square') },
+          { value: 'wide', label: t('settings.feedVideoShapeWide', 'Widescreen') },
         ]}
       />}
     />
@@ -3948,7 +3891,6 @@ function AdLoadRow() {
       icon={<Megaphone />}
       anchor="ad-load"
       title={t('settings.adLoad', 'Ads in your feed')}
-      description={t('settings.adLoadDesc', 'Ads pay the creators you watch. Fewer means half as many in the feed.')}
       action={<SettingDrawerSelect
         value={adLoad}
         onValueChange={(value) => {
@@ -3972,8 +3914,7 @@ function BuyBotToggle() {
   return (
     <SettingToggle
       icon={Bot}
-      title={_copy("copy.62bdeec861d8", { defaultValue: "Buy Bot Alerts" })}
-      description={_copy("copy.654e331e74b2", { defaultValue: "Show buy bot transaction alerts in chat" })}
+      title={_copy("copy.62bdeec861d8", { defaultValue: "Buy bot alerts" })}
       defaultChecked={!isHidden}
       onCheckedChange={(checked) => (checked ? show() : hide())}
     />
@@ -3998,14 +3939,14 @@ function SocialLinkInput({
 }) {
   return (
     <div>
-      <label className={SETTINGS_LABEL_CLASS}>{label}</label>
-      {/* Icon column matches SettingsRow (20px + 12px gap) so the field's
+      {/* The mark names the row; the words are there for screen readers. Icon column matches SettingsRow (20px + 12px gap) so the field's
           left edge lines up with every title on the page. */}
       <div className="flex items-center gap-3">
         <div className="flex size-5 shrink-0 items-center justify-center [&_svg]:size-5">
           {icon}
         </div>
         <Input
+          aria-label={label}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
@@ -4013,10 +3954,7 @@ function SocialLinkInput({
         />
       </div>
       {connect && (
-        <div className="mt-2 flex min-w-0 items-center gap-3">
-          <div className="size-5 shrink-0" />
-          {connect}
-        </div>
+        <div className="mt-2 flex min-w-0 items-center ps-8 empty:hidden">{connect}</div>
       )}
     </div>
   );
@@ -4032,11 +3970,9 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
   const [limit, setLimit] = useState(5);
   if (unavailable) return <p>{t('postInfo.unavailable')}</p>;
   if (query.isError) return (
-    <p>{t('common.somethingWentWrong')}{' '}
-      <button type="button" className="underline" onClick={() => query.refetch()}>{t('common.retry')}</button>
-    </p>
+    <LoadFailed onRetry={query.refetch} />
   );
-  if (!rows) return <p role="status">{t('common.loading')}</p>;
+  if (!rows) return <PageRowsLoading rows={2} bare oneLine label={t('common.loading')} className="mt-2 gap-3 py-1" />;
   if (!rows.length) return <>{empty}</>;
   return (
     <div className="mt-2 text-sm">
@@ -4079,7 +4015,8 @@ function AssetsSettings() {
   const coinBalance = appTokensOn
     ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
     : chainBalance;
-  const balanceLoading = appTokensOn ? appLoading : chainLoading;
+  // Failed counts too: an unread balance is not a balance of 0.
+  const balanceUnknown = appTokensOn ? appLoading || !appTokens : chainLoading;
 
   const truncatedAddress = walletAddress 
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
@@ -4121,7 +4058,7 @@ function AssetsSettings() {
           as="button"
           anchor="dhb-balance"
           icon={<img src={dehubCoin} alt={tokenLabel()} />}
-          title={balanceLoading && !coinBalance ? '—' : Math.floor(coinBalance).toLocaleString()}
+          title={balanceUnknown && !coinBalance ? '—' : Math.floor(coinBalance).toLocaleString()}
           description={t('settings.dhbBalanceIncludesStaked')}
           onClick={() => setWalletDrawerOpen(true)}
           action={<span className="text-sm text-zinc-500">{t('settings.manage')}</span>}
@@ -4136,7 +4073,7 @@ function AssetsSettings() {
           description={
             heldUsernames?.length
               ? t('settings.usernamesCount', { count: heldUsernames.length })
-              : t('settings.usernamesDesc')
+              : undefined
           }
           onClick={() => setUsernamesDrawerOpen(true)}
           action={<span className="text-sm text-zinc-500">{t('settings.manage')}</span>}
@@ -4153,20 +4090,14 @@ function AssetsSettings() {
         />
 
         {/* Gas Sponsorship */}
-        <SettingsRow
-          anchor="gas-fees"
-          icon={<Coins />}
-          title={_copy("copy.70f5f804b634", { defaultValue: "Gas Fees" })}
-          description={isGasSponsored
-            ? _copy("copy.ec917e978281", { defaultValue: "Transaction gas fees are sponsored" })
-            : _copy("copy.4a367cdb8047", { defaultValue: "You pay gas fees via your external wallet" })}
-          action={<span className={cn(
-            'rounded-full px-2.5 py-1 text-xs font-semibold',
-            isGasSponsored ? 'border border-white/20 bg-white/10 text-white' : 'border border-zinc-700 bg-zinc-800 text-zinc-400',
-          )}>
-            {isGasSponsored ? _copy("copy.c01d19506818", { defaultValue: "Sponsored" }) : _copy("copy.8fd493e5689e", { defaultValue: "Self-paid" })}
-          </span>}
-        />
+        {!isGasSponsored && (
+          <SettingsRow
+            anchor="gas-fees"
+            icon={<Coins />}
+            title={_copy("copy.70f5f804b634", { defaultValue: "Gas fees" })}
+            description={_copy("copy.4a367cdb8047", { defaultValue: "You pay gas fees via your external wallet" })}
+          />
+        )}
 
         {/* Where Solana money arrives. Sits with Tip network because both answer
             "how does value move", and an account without this simply cannot be
@@ -4180,7 +4111,6 @@ function AssetsSettings() {
           anchor="tip-network"
           icon={<Gem />}
           title={_copy("copy.39ea78d27b31", { defaultValue: "Tip network" })}
-          description={_copy("copy.faa60ebb3539", { defaultValue: "Which chain your tips are paid from. Automatic uses whichever holds enough, Base first." })}
           action={<SettingDrawerSelect
             value={tipNetwork}
             onValueChange={value => setTipNetwork(value as TipNetworkOption)}
@@ -4242,27 +4172,6 @@ function AssetsSettings() {
         />
       </div>
 
-      {/* Owned Usernames */}
-      <div data-setting-anchor="owned-usernames">
-        <h3 className={SETTINGS_HEADING_CLASS}>
-          <AtSign className="size-4" />
-          {t('settings.usernamesOwn')}
-        </h3>
-        <OwnershipList
-          query={holdings}
-          rows={holdings.data?.map(holding => ({
-            key: holding.username,
-            label: `@${holding.username}`,
-          }))}
-          empty={
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-              <p className="text-zinc-500">{t('settings.noUsernames')}</p>
-            </div>
-          }
-        />
-      </div>
-
       {/* Offers Made */}
       <div data-setting-anchor="offers-made">
         <h3 className={SETTINGS_HEADING_CLASS}>
@@ -4310,7 +4219,6 @@ function CoachSuggestionsToggle() {
       icon={<Sparkles />}
       anchor="coach-suggestions"
       title={t('conversation.coach.settingLabel')}
-      description={t('conversation.coach.settingHint')}
       action={<Switch checked={enabled} onCheckedChange={setCoachEnabled} />}
     />
   );
@@ -4326,7 +4234,6 @@ function SmartRepliesToggle() {
       icon={<Wand2 />}
       anchor="smart-replies"
       title={t('settings.smartReplies', 'Suggested replies')}
-      description={t('settings.smartRepliesDesc', 'Draft two replies you can tap in a chat. The × on the suggestions turns this off.')}
       action={<Switch checked={enabled} onCheckedChange={setSmartRepliesEnabled} />}
     />
   );
@@ -4335,7 +4242,7 @@ function SmartRepliesToggle() {
 function MessagesSettings() {
   const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
-  const { whoCanMessage, whoCanCall, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateWhoCanCall, updateDoNotDisturb } = useDmSettings();
+  const { whoCanMessage, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateDoNotDisturb } = useDmSettings();
 
   return (
     <div className="space-y-6">
@@ -4352,7 +4259,6 @@ function MessagesSettings() {
             icon={<MessageCircle />}
             anchor="allow-dms"
             title={t('settings.allowDirectMessages', 'Allow direct messages')}
-            description={t('settings.controlDMs', 'Control who can send you DMs')}
             action={<SettingDrawerSelect
               value={whoCanMessage}
               onValueChange={(value) => updateWhoCanMessage(value as WhoCanMessage)}
@@ -4366,22 +4272,21 @@ function MessagesSettings() {
             icon={<Phone />}
             anchor="who-can-call"
             title={t('settings.whoCanCall', 'Who can call me')}
-            description={t('settings.whoCanCallDesc', 'Choose who can ring you for voice and video calls')}
-            action={<SettingDrawerSelect
-              value={whoCanCall}
-              onValueChange={(value) => updateWhoCanCall(value as WhoCanCall)}
-              disabled={isDmUpdating}
-              title={t('settings.whoCanCall', 'Who can call me')}
-              options={CALL_ACCESS_OPTIONS(t)}
-            />}
+            action={<CallAccessSetting />}
+          />
+
+          <SettingsRow
+            icon={<BellRing />}
+            anchor="ringtone"
+            title={t('ringtone.title', 'Call ringtone')}
+            action={<RingtoneSetting />}
           />
 
           {/* Message Fee */}
           <SettingsRow
             icon={<img src={dehubCoin} alt="" />}
             anchor="message-fee"
-            title={t('settings.messageFee', 'Message fee')}
-            description={t('settings.messageFeeDesc')}
+            title={t('settings.messageFee', 'Minimum tip to message me')}
             action={<MessageFeeControl />}
           />
 
@@ -4390,19 +4295,10 @@ function MessagesSettings() {
             icon={Ban}
             anchor="do-not-disturb"
             title={t('settings.doNotDisturb', 'Do not disturb')}
-            description={t('settings.doNotDisturbDesc', 'Mute message alerts while the app is open')}
             defaultChecked={doNotDisturb}
             onCheckedChange={(checked) => updateDoNotDisturb(checked)}
             disabled={isDmUpdating}
           />
-
-          <div className="rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4 text-sm text-zinc-400">
-            {/* One line per state the API actually supports — "Followers" was
-                listed here but has never been a selectable option. */}
-            <p className="mb-2"><strong className="text-white">{t('settings.everyone', 'Everyone')}:</strong> {t('settings.dmEveryoneHelp', 'Anyone on the platform can message you')}</p>
-            <p className="mb-2"><strong className="text-white">{t('settings.noNewMessages', 'No new conversations')}:</strong> {t('settings.dmNoNewHelp', 'Existing threads keep working; nobody new can start one')}</p>
-            <p><strong className="text-white">{t('settings.noOneClosed', 'No one')}:</strong> {t('settings.dmClosedHelp', 'All incoming messages are disabled')}</p>
-          </div>
         </div>
       </div>
 
@@ -4426,193 +4322,10 @@ function MessagesSettings() {
             icon={<Lock />}
             anchor="e2e-encryption"
             title={t('settings.e2eEncryption')}
-            description={t('settings.e2eEncryptionDesc')}
             action={<span className="text-sm font-medium text-zinc-300">{t('settings.automatic', "Automatic")}</span>}
           />
         </div>
       </div>
-    </div>
-  );
-}
-
-const COUNTRIES = [
-  { code: 'US', name: 'United States' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'ES', name: 'Spain' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'BE', name: 'Belgium' },
-  { code: 'CH', name: 'Switzerland' },
-  { code: 'AT', name: 'Austria' },
-  { code: 'SE', name: 'Sweden' },
-  { code: 'NO', name: 'Norway' },
-  { code: 'DK', name: 'Denmark' },
-  { code: 'FI', name: 'Finland' },
-  { code: 'PL', name: 'Poland' },
-  { code: 'PT', name: 'Portugal' },
-  { code: 'IE', name: 'Ireland' },
-  { code: 'GR', name: 'Greece' },
-  { code: 'CZ', name: 'Czech Republic' },
-  { code: 'RO', name: 'Romania' },
-  { code: 'HU', name: 'Hungary' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'KR', name: 'South Korea' },
-  { code: 'CN', name: 'China' },
-  { code: 'IN', name: 'India' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'HK', name: 'Hong Kong' },
-  { code: 'TW', name: 'Taiwan' },
-  { code: 'TH', name: 'Thailand' },
-  { code: 'MY', name: 'Malaysia' },
-  { code: 'ID', name: 'Indonesia' },
-  { code: 'PH', name: 'Philippines' },
-  { code: 'VN', name: 'Vietnam' },
-  { code: 'NZ', name: 'New Zealand' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'MX', name: 'Mexico' },
-  { code: 'AR', name: 'Argentina' },
-  { code: 'CL', name: 'Chile' },
-  { code: 'CO', name: 'Colombia' },
-  { code: 'PE', name: 'Peru' },
-  { code: 'ZA', name: 'South Africa' },
-  { code: 'EG', name: 'Egypt' },
-  { code: 'NG', name: 'Nigeria' },
-  { code: 'KE', name: 'Kenya' },
-  { code: 'AE', name: 'United Arab Emirates' },
-  { code: 'SA', name: 'Saudi Arabia' },
-  { code: 'IL', name: 'Israel' },
-  { code: 'TR', name: 'Turkey' },
-  { code: 'RU', name: 'Russia' },
-  { code: 'UA', name: 'Ukraine' },
-];
-
-function GeoBlockingSelector() {
-  const { t } = useTranslation();
-  const [blockedCountries, setBlockedCountries] = useState<string[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useSurfaceDraft("pages/app/SettingsPage.tsx:search", '');
-
-  const filteredCountries = COUNTRIES.filter(c => 
-    c.name.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const toggleCountry = (code: string) => {
-    setBlockedCountries(prev => 
-      prev.includes(code) 
-        ? prev.filter(c => c !== code)
-        : [...prev, code]
-    );
-  };
-
-  const removeCountry = (code: string) => {
-    setBlockedCountries(prev => prev.filter(c => c !== code));
-  };
-
-  return (
-    <div className="space-y-3">
-      {/* Selected Countries */}
-      {blockedCountries.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {blockedCountries.map(code => {
-            const country = COUNTRIES.find(c => c.code === code);
-            return (
-              <span
-                key={code}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 pl-2.5 pr-1.5 text-sm text-white"
-              >
-                <MapPin className="size-3.5 text-zinc-400" />
-                {country?.name}
-                <button
-                  type="button"
-                  onClick={() => removeCountry(code)}
-                  aria-label={`${country?.name}: ×`}
-                  className="flex size-5 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <X className="size-3.5" />
-                </button>
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-card-foreground hover:bg-accent"
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-current" />
-          <span className="truncate text-current">
-            {blockedCountries.length === 0
-              ? t('settings.selectCountries')
-              : `${blockedCountries.length} ${blockedCountries.length === 1 ? t('settings.countryBlocked') : t('settings.countriesBlocked')}`}
-          </span>
-        </span>
-        <ChevronDown className="size-4 shrink-0 text-current" aria-hidden="true" />
-      </button>
-
-      {/* Drawer */}
-      <Drawer open={isOpen} onOpenChange={setIsOpen}>
-        <DrawerContent column glass data-country-block-drawer className="max-h-[70dvh]">
-          <DrawerHeader className="border-b border-white/10">
-            <DrawerTitle className="text-white">{t('settings.blockCountries')}</DrawerTitle>
-          </DrawerHeader>
-          
-          {/* Search input */}
-          <div className="p-4 border-b border-white/10">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-              <input
-                type="text"
-                placeholder={t('settings.searchCountries')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch.complete(search, '')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-white transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-          
-          {/* Country List */}
-          <div className="flex-1 overflow-y-auto max-h-[50vh] pb-safe">
-            {filteredCountries.length > 0 ? (
-              filteredCountries.map(country => (
-                <button
-                  key={country.code}
-                  onClick={() => toggleCountry(country.code)}
-                  className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left"
-                >
-                  <span className="text-white text-sm">{country.name}</span>
-                  {blockedCountries.includes(country.code) && (
-                    <span className="flex size-5 items-center justify-center rounded-md bg-white">
-                      <Check className="size-3 text-black" />
-                    </span>
-                  )}
-                </button>
-              ))
-            ) : (
-              <div className="px-4 py-8 text-center text-sm text-zinc-500">
-                {t('settings.noCountriesFound')}
-              </div>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
     </div>
   );
 }

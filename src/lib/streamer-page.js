@@ -14,8 +14,8 @@ const APP_URL = 'https://riftn.com';
 
 export const STREAM_LINKS = {
   start: `${APP_URL}/app`,
-  migrate: `${APP_URL}/app/migrate-youtube`,
-  affiliate: `${APP_URL}/app/affiliate`,
+  migrate: `${APP_URL}/migrate-youtube`,
+  affiliate: `${APP_URL}/affiliate`,
   liveGuide: `${APP_URL}/guides/web3-live-streaming-decentralised-twitch-alternative`,
   tiktokGuide: `${APP_URL}/guides/uk-creators-guide-leaving-tiktok`,
 };

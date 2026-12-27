@@ -103,7 +103,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       setStatus('quoted');
     } catch (err: any) {
       console.error('[SwapCard] Quote error:', err);
-      setError(err?.message || _copy("copy.37bcfc8af381", { defaultValue: "Failed to get quote" }));
+      setError(err?.message || _copy("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" }));
       setStatus('error');
     }
   }, [action, _copy]);
@@ -144,7 +144,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       {/* Header */}
       <div className="flex items-center gap-2 text-sm font-medium text-white/80">
         <ArrowRightLeft className="w-4 h-4" />
-        <span>{_copy("copy.c772e8fc6314", { defaultValue: "Token Swap" })}</span>
+        <span>{_copy("copy.c772e8fc6314", { defaultValue: "Token swap" })}</span>
       </div>
 
       {/* Swap details */}
@@ -212,13 +212,13 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
         {status === 'idle' && (
           <Button
             onClick={handleGetQuote}
-            className="w-full rounded-full text-sm"
+            className="w-full rounded-lg text-sm"
             size="sm"
-          >{_copy("copy.85249a6f8dd5", { defaultValue: "Get Quote" })}</Button>
+          >{_copy("copy.85249a6f8dd5", { defaultValue: "Get quote" })}</Button>
         )}
 
         {status === 'quoting' && (
-          <Button disabled className="w-full rounded-full text-sm" size="sm">
+          <Button disabled className="w-full rounded-lg text-sm" size="sm">
             <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.2eef6c9af0ae", { defaultValue: "Getting quote..." })}</Button>
         )}
 
@@ -227,19 +227,19 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
             <Button
               variant="outline"
               onClick={handleGetQuote}
-              className="flex-1 rounded-full text-sm border-white/20"
+              className="flex-1 rounded-lg text-sm border-white/20"
               size="sm"
             >{_copy("copy.0e9161011702", { defaultValue: "Refresh" })}</Button>
             <Button
               onClick={handleConfirmSwap}
-              className="flex-1 rounded-full text-sm"
+              className="flex-1 rounded-lg text-sm"
               size="sm"
-            >{_copy("copy.220277ae54c6", { defaultValue: "Confirm Swap" })}</Button>
+            >{_copy("copy.220277ae54c6", { defaultValue: "Confirm swap" })}</Button>
           </>
         )}
 
         {status === 'swapping' && (
-          <Button disabled className="w-full rounded-full text-sm" size="sm">
+          <Button disabled className="w-full rounded-lg text-sm" size="sm">
             <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.24df132b16d3", { defaultValue: "Swapping..." })}</Button>
         )}
 
@@ -247,9 +247,9 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
           <Button
             onClick={handleGetQuote}
             variant="outline"
-            className="w-full rounded-full text-sm border-white/20"
+            className="w-full rounded-lg text-sm border-white/20"
             size="sm"
-          >{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+          >{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
         )}
       </div>
     </div>

@@ -210,17 +210,31 @@ export interface WeekDay {
 
 export type WeekTotals = Omit<WeekDay, 'date'>;
 
-export interface MyWeek {
-  timeZone: string;
-  /** The last 7 days, oldest first, today last. */
-  days: WeekDay[];
+export type ActivityMetric = 'views' | 'likes' | 'tips';
+export interface ActivityPost {
+  tokenId: number;
+  name: string;
+  postType: string | null;
+  views: number;
+  likes: number;
+  tips: number;
+}
+export interface MyActivity {
+  range: { from: string; to: string };
+  previousRange: { from: string; to: string };
+  days: Array<WeekDay & { top: Partial<Record<ActivityMetric, number>> }>;
+  previousDays: WeekDay[];
   totals: WeekTotals;
-  lastWeek: WeekTotals;
+  previous: WeekTotals;
+  /** Views per local hour (24). */
+  viewHours: number[];
+  posts: ActivityPost[];
 }
 
-/** Money > Earnings: views, likes and tips on your posts per day this week. */
-export async function getMyWeek(timeZone: string): Promise<MyWeek> {
-  const res = await apiCall<{ result: MyWeek }>(`/api/post-stats/week?tz=${encodeURIComponent(timeZone)}`, { requiresAuth: true });
+/** Views, likes and tips per local day (92 days at most), with the posts behind them. */
+export async function getMyActivity(range: { from: string; to: string }, timeZone: string): Promise<MyActivity> {
+  const qs = new URLSearchParams({ from: range.from, to: range.to, tz: timeZone });
+  const res = await apiCall<{ result: MyActivity }>(`/api/post-stats/activity?${qs.toString()}`, { requiresAuth: true });
   return res.result;
 }
 

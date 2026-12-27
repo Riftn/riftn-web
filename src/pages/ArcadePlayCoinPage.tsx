@@ -13,6 +13,7 @@
  * Look: a dark cabinet lit in the coin's own colours (from its generated
  * picture), the same in every theme, like every Arcade game.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -29,7 +30,9 @@ import {
   SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -84,8 +87,8 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
-      <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-200">{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
+      <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-200">{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -250,7 +253,7 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
     kind, level: 0, cost: SILLY_UPGRADES[kind].base, maxed: false, perTap: SILLY_UPGRADES[kind].perTap, perSecond: SILLY_UPGRADES[kind].perSecond,
   }))).filter((u) => u.kind in UPGRADE_ICONS);
 
-  const inputClass = 'rounded-lg bg-black/50 px-3 py-2 text-base text-white outline-none ring-1 ring-white/15 placeholder:text-zinc-500 focus:ring-2 focus:ring-white/40 sm:text-sm';
+  const inputClass = 'rounded-lg bg-black/50 px-3 py-2 text-base text-white outline-none ring-1 ring-white/15 placeholder:text-zinc-500 sm:text-sm';
 
   return (
     <div className="flex flex-col gap-3">
@@ -379,7 +382,9 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
               {data.leaderboard.map((row) => (
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'bg-white/10' : ''}`}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
-                  <PlayerAvatar player={row.player} />
+                  <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                    <PlayerAvatar player={row.player} />
+                  </ProfileFaceLink>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
                   ) : (
@@ -390,7 +395,7 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
               ))}
             </ol>
           ) : (
-            <p className="text-xs text-zinc-400">{t('games.playcoins.holdersEmpty', { defaultValue: 'Nobody holds any yet. Be the first.' })}</p>
+            <p className="text-xs text-zinc-400">{t('games.playcoins.holdersEmpty', { defaultValue: 'Nobody holds any yet.' })}</p>
           )}
         </Section>
       </div>
@@ -447,7 +452,7 @@ export default function ArcadePlayCoinPage() {
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading />
         ) : !data || error ? (
           <div data-keep-dark className="rounded-2xl bg-zinc-900 px-4 py-12 text-center">
             <p className="text-sm font-semibold text-white">{t('games.playcoins.notFound', { defaultValue: 'No PlayCoin called {{symbol}}', symbol })}</p>
@@ -457,7 +462,7 @@ export default function ArcadePlayCoinPage() {
           <CoinGame key={`${symbol}-${wallet ?? 'guest'}`} symbol={symbol} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}
 
-        <p data-keep-dark className="mt-4 rounded-xl bg-white/5 px-4 py-3 text-center text-xs leading-relaxed text-zinc-300 ring-1 ring-white/10">
+        <p className="mt-4 px-4 text-center text-xs leading-relaxed text-zinc-400">
           {t('games.playcoins.disclaimer', { defaultValue: 'PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
         </p>
       </div>

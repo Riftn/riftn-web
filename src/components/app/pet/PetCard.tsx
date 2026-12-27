@@ -57,13 +57,11 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
       className={cn('relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4', className)}
     >
       <div className="relative flex items-center gap-4">
-        <div className="flex h-24 w-24 flex-none items-end justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={88} title={pet.name} />
-        </div>
+        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive title={pet.name} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-base font-semibold text-white">{pet.name}</span>
-            <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/80">
+            <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/80">
               {t(`streamPet.stage.${pet.stage}`)}
             </span>
             {onHide && (
@@ -88,17 +86,17 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
               </>
             )}
           </p>
-          {postLine && (
+          {own && postLine && (
             <p data-pet-post={pet.postMealToday ? 'fed' : 'hint'} className={cn('mt-0.5 text-[11px]', pet.postMealToday ? 'text-white/75' : 'text-white/45')}>
               {postLine}
             </p>
           )}
-          {requestLine && (
+          {own && requestLine && (
             <p data-pet-requests className="mt-0.5 text-[11px] text-white/45">
               {requestLine}
             </p>
           )}
-          {(own || pet.chatFoodToday > 0) && pet.mood !== 'egg' && (
+          {own && pet.mood !== 'egg' && (
             <p data-pet-chat className="mt-0.5 text-[11px] text-white/45">
               {t('streamPet.chatToday', {
                 defaultValue: 'Chat snacks today: {{done}} of {{cap}}',

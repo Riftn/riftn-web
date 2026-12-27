@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -56,13 +57,18 @@ function writePacks(source, client, expectedVersion, sourcePolicyText = policyTe
   return manifest.version;
 }
 
+// The server answers 503 for a while when it is busy, so each try waits longer:
+// 3, 6 and 12 seconds.
 async function fetchText(url, headers = {}) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     try {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
-      if (!response.ok) throw new Error(`Language source HTTP ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`Language source HTTP ${response.status}`), { final: [401, 403, 404].includes(response.status) });
       return (await response.text()).replace(/\r\n/g, '\n');
-    } catch (error) { if (attempt === 2) throw error; }
+    } catch (error) {
+      if (attempt === 3 || error.final) throw error;
+      await new Promise(done => setTimeout(done, 3000 * 2 ** attempt));
+    }
   }
 }
 
@@ -90,13 +96,42 @@ async function mobileSourceFrom(fileUrl, headers = {}) {
   return { source, version: manifest.version, sourcePolicyText };
 }
 
-async function mobileSourceAt(ref) {
-  return mobileSourceFrom(file => `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/${file}`);
+const PUBLIC_COPY = 'https://github.com/Riftn/riftn-mobile.git';
+
+/** All files of one commit in one download. Slower than one by one, but another server, so it works when that one is busy. */
+function clonedMobileSource(ref) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'app-languages-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', timeout: 180_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  try {
+    git('init', '-q');
+    git('config', 'gc.auto', '0');
+    git('remote', 'add', 'origin', PUBLIC_COPY);
+    git('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', ref);
+    git('checkout', '-q', ref, '--', 'i18n/locale-manifest.json', 'i18n/locales', 'scripts/locale-policy.json');
+    return folderMobileSource(root);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
 
-// The app's code lives on Riftn Git now; GitHub's copy stopped at the move.
+async function mobileSourceAt(ref) {
+  let found;
+  try {
+    found = await mobileSourceFrom(file => `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/${file}`);
+  } catch (error) {
+    console.warn(`mobile: reading the files one by one did not work (${error.message}), taking them in one download`);
+    found = clonedMobileSource(ref);
+  }
+  return { ...found, ref };
+}
+
+async function publicMobileSource() {
+  const ref = execFileSync('git', ['ls-remote', PUBLIC_COPY, 'refs/heads/main'], { encoding: 'utf8', timeout: 30_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).slice(0, 40);
+  if (!/^[a-f0-9]{40}$/.test(ref)) throw new Error('The public copy returned no mobile commit');
+  return mobileSourceAt(ref);
+}
+
 // Every file is read from the one commit main points at. The repository is
-// private, so the build needs RIFTN_GIT_TOKEN (read access is enough).
+// private, so this needs RIFTN_GIT_TOKEN (read access is enough). A build
+// without one reads the public copy, which every app update is built from.
 async function riftnGitMobileSource(branch = 'main') {
   const api = 'https://git.riftn.com/api/v1/repos/Riftn/riftn-mobile';
   const token = process.env.RIFTN_GIT_TOKEN;
@@ -179,7 +214,8 @@ if (isWeb && !process.argv.includes('--metadata-only')) {
     // networks (mainland China without a VPN) cannot reach: the app stayed in
     // English. Also publish the app's current main, best effort.
     try {
-      const latest = process.env.APP_LOCALES_DIR ? folderMobileSource(process.env.APP_LOCALES_DIR) : await riftnGitMobileSource();
+      const latest = process.env.APP_LOCALES_DIR ? folderMobileSource(process.env.APP_LOCALES_DIR)
+        : process.env.RIFTN_GIT_TOKEN ? await riftnGitMobileSource() : await publicMobileSource();
       console.log(`mobile: latest language source ${latest.ref}`);
       // App updates rebuild their manifest on install, so they ask for the
       // version hashed from the copy itself, not the one committed in the

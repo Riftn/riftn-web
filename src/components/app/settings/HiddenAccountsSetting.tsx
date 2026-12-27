@@ -21,7 +21,6 @@ export function HiddenAccountsSetting({ blocked }: { blocked: ReactNode }) {
         anchor="hidden-accounts"
         icon={<EyeOff />}
         title={t('hiddenAccounts.title', 'Muted, blocked and not interested')}
-        description={t('hiddenAccounts.desc', "People you've muted or blocked, and those you see fewer posts from")}
         onClick={() => setOpen(true)}
         action={<ChevronRight className="size-5 text-zinc-500" />}
       />

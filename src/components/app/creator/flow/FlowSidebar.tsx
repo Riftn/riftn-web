@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Creator Flow — the flows list.
@@ -61,10 +62,10 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
     setRenaming(null);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const flow = flows.find((f) => f.id === id);
     if (!flow) return;
-    if (flow.nodes.length > 0 && !window.confirm(t('creatorFlow.deleteFlowConfirm', { name: flow.name }))) return;
+    if (flow.nodes.length > 0 && !(await askConfirm(t('creatorFlow.deleteFlowConfirm', { name: flow.name }), { action: t('creatorFlow.delete'), danger: true }))) return;
     deleteFlow(id);
     if (signedIn) removeFlow(id).catch(() => undefined);
   };
@@ -85,7 +86,7 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
   return (
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{t('creatorFlow.flows')}</span>
+        <span className="text-xs font-semibold text-white/55">{t('creatorFlow.flows')}</span>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => createFlow()} title={t('creatorFlow.newFlow')} aria-label={t('creatorFlow.newFlow')} className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
             <Plus size={14} />
@@ -117,12 +118,12 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
                 <button type="button" onClick={() => switchFlow(f.id)} className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left">
                   {f.isPublic && <Globe size={11} className="shrink-0 text-white/60" />}
                   <span className={cn('truncate text-[13px]', active ? 'text-white' : 'text-white/70')}>{f.name}</span>
-                  <span className="ml-auto shrink-0 text-[10px] tabular-nums text-white/30">{f.nodes.length}</span>
+                  <span className="ml-auto shrink-0 text-[11px] tabular-nums text-white/55">{f.nodes.length}</span>
                 </button>
               )}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/40 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100 data-[state=open]:opacity-100">
+                  <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/40 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100 [@media(hover:none)]:opacity-100 data-[state=open]:opacity-100">
                     <MoreHorizontal size={13} />
                   </button>
                 </DropdownMenuTrigger>

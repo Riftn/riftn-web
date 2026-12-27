@@ -12,7 +12,6 @@
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import X from "@/components/ui/cut-icons/close";
 
@@ -72,11 +71,10 @@ export function CoachSuggestions({ status, flags, onDismiss, onClear, onPostAnyw
         <div
           key={`${flag.kind}-${index}`}
           data-coach-flag={flag.kind}
-          className="flex items-start gap-2.5 rounded-xl border border-amber-400/20 bg-amber-500/[0.06] px-3 py-2.5"
+          className="flex items-start gap-2.5 py-1.5"
         >
-          <Sparkles className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-200" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">
+            <p className="text-xs font-semibold text-white">
               {t(`conversation.coach.kind.${flag.kind}`)}
             </p>
             {flag.quote && (

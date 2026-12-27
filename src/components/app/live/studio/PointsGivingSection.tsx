@@ -6,10 +6,10 @@
  * limit set here, so points can't be farmed onto one account. The log below
  * shows who gave what.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,8 @@ import {
   type PointsGiving,
 } from '@/lib/api/dehub/live-rewards';
 import { PointsIcon } from '../points/PointsIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export function PointsGivingSection() {
   const { t } = useTranslation();
@@ -50,10 +52,10 @@ export function PointsGivingSection() {
     queryKey: ['my-points-gifts'],
     queryFn: getMyGifts,
     enabled: !!draft?.enabled || !!saved.data?.enabled,
-    refetchInterval: 15_000,
+    refetchInterval: pollLoaded(15_000),
   });
 
-  if (saved.isLoading || !saved.data || !draft) return <Loader2 className="mt-5 h-4 w-4 animate-spin text-zinc-400" />;
+  if (saved.isLoading || !saved.data || !draft) return <PageRowsLoading rows={2} bare className="mt-5" label={t('common.loading')} />;
   const capValid = draft.dailyCap >= 1 && draft.dailyCap <= GIVING_CAP_MAX;
   const capDirty = saved.data.dailyCap !== draft.dailyCap;
   const savedCap = saved.data.dailyCap;
@@ -62,7 +64,7 @@ export function PointsGivingSection() {
     <div className="mt-5" data-points-giving>
       <h4 className="mb-1 text-sm font-semibold text-white">{t('livePoints.give.studio.title')}</h4>
       <p className="mb-3 text-xs text-zinc-500">{t('livePoints.give.studio.intro')}</p>
-      <div className="space-y-3 rounded-xl border border-zinc-800 p-3">
+      <div className="space-y-3">
         <label className="flex items-center justify-between gap-3 text-sm text-white">
           <span>{t('livePoints.give.studio.switch')}</span>
           <Switch
@@ -97,13 +99,15 @@ export function PointsGivingSection() {
         <>
           <h4 className="mb-2 mt-4 text-sm font-semibold text-white">{t('livePoints.give.studio.log')}</h4>
           {gifts.isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+            <PageRowsLoading rows={3} bare label={t('common.loading')} />
+          ) : gifts.isLoadingError ? (
+            <LoadFailed onRetry={gifts.refetch} />
           ) : !gifts.data?.length ? (
             <p className="text-sm text-zinc-500">{t('livePoints.give.studio.logEmpty')}</p>
           ) : (
-            <ul className="space-y-2" data-points-gift-log>
+            <ul className="divide-y divide-white/10" data-points-gift-log>
               {gifts.data.slice(0, 20).map((g) => (
-                <li key={g.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 p-2.5 text-sm">
+                <li key={g.id} className="flex items-center gap-3 py-2.5 text-sm">
                   <img
                     src={buildAvatarUrl(g.from.address, g.from.avatarImageUrl)}
                     alt=""

@@ -2,6 +2,7 @@ import { useRouteVisible } from './use-route-visible';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export type LaunchpadToken = {
   id: string;
@@ -121,7 +122,7 @@ export function useLaunchpadToken(id?: string) {
       return data as unknown as LaunchpadToken;
     },
     staleTime: 5_000,
-    refetchInterval: active ? 60_000 : false,
+    refetchInterval: pollLoaded(active ? 60_000 : false),
     refetchIntervalInBackground: false,
   });
 }

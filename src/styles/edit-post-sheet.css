@@ -82,7 +82,6 @@ html[data-theme] [data-edit-post-sheet] [data-ep-bar] > [data-kit-button='primar
   color: var(--kit-chip-ink);
 }
 /* Switch rows read as their own title; the small heading above is dropped. */
-[data-edit-post-sheet] [data-ep-switch] > label { display: none; }
 
 /* Inputs sit on the sheet: no box, 16px so iPhone Safari does not zoom. */
 html[data-theme] [data-edit-post-sheet] [data-ep-field] :is(input:not([type='file']), textarea):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {

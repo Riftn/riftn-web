@@ -3,6 +3,7 @@ import { frameSpeechPcm } from '../../supabase/functions/_shared/speech-audio';
 vi.mock('../../supabase/functions/_shared/auth.ts', () => ({
   requireDeHubAuth: vi.fn(async () => ({ ok: true, wallet: 'owner' })),
   checkRateLimit: vi.fn(async () => ({ allowed: true })), serviceClient: vi.fn(() => ({})),
+  callerIp: vi.fn(() => '203.0.113.7'), jsonResponse: vi.fn(),
 }));
 vi.mock('../../supabase/functions/_shared/voice-ownership.ts', () => ({ refuseForeignVoice: vi.fn(async () => null) }));
 vi.mock('../../supabase/functions/_shared/chirp-tts.ts', () => ({ isChirpVoice: vi.fn(() => false), synthesizeChirp: vi.fn() }));
@@ -35,4 +36,13 @@ it('preserves legacy MP3 requests and refuses mislabeled bytes without another p
   upstream.mockResolvedValueOnce(new Response('{"error":"bad"}', { headers: { 'Content-Type': 'audio/wav' } }));
   expect((await handler(request('wav_24000'))).status).toBe(502);
   expect(upstream).toHaveBeenCalledTimes(2);
+});
+it('says which models it has, and sends v4 only the settings it takes', async () => {
+  const { models } = await (await handler(new Request('https://backend.test/tts'))).json();
+  expect(models).toContain('eleven_v4');
+  expect(upstream).not.toHaveBeenCalled();
+  upstream.mockResolvedValue(new Response(new Uint8Array([255, 251, 144, 0]), { headers: { 'Content-Type': 'audio/mpeg' } }));
+  await handler(new Request('https://backend.test/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Hello', voiceId: 'stock', modelId: 'eleven_v4', voiceSettings: { stability: 0.5, similarity: 0.75, style: 0.4, speed: 1.1 } }) }));
+  expect(JSON.parse(upstream.mock.calls[0][1].body)).toMatchObject({ model_id: 'eleven_v4', voice_settings: { stability: 0.5, similarity_boost: 0.75 } });
+  expect(Object.keys(JSON.parse(upstream.mock.calls[0][1].body).voice_settings)).toHaveLength(2);
 });

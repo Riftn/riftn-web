@@ -39,7 +39,6 @@ import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 import { cn } from '@/lib/utils';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
-import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth, SCROLL_TOP_FIRST_PX } from '@/lib/document-scroll';
 import { setImagesFeedScrollView, IMAGES_BACK_TO_COLLAGE_EVENT } from '@/lib/images-feed-mode';
 import { setTabSwitchTime } from '@/lib/gesture-state';
@@ -47,7 +46,7 @@ import { getLiteMode } from '@/hooks/use-connection-quality';
 import { clearPrefetchState } from '@/hooks/use-feed-prefetch';
 import { refreshFeedQueries } from '@/lib/feed-refresh-queries';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
-import { useSystemFeedHeaderMotion } from '@/hooks/use-system-feed-header-motion';
+import { HomeTabsFrame } from '@/components/app/feeds/HomeTabsFrame';
 import { clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { readFeedToggles } from '@/lib/feed-defaults';
 import { SORT_OPTIONS } from '@/lib/feed-utils';
@@ -57,23 +56,25 @@ import { HUB_ROUTE_META } from '@/lib/seo/route-meta';
 import { HomeIntro } from '@/components/app/HomeIntro';
 import { useGlobalFeedNav } from '@/contexts/GlobalFeedNavContext';
 import { preloadRoute } from '@/lib/route-preload';
-import { warmPostPage } from '@/lib/preload-post-page';
+import { SinglePostPage, warmComments, warmPostPage } from '@/lib/preload-post-page';
+import { ProfilePage } from '@/lib/profile-page-code';
+import { useNextPages } from '@/hooks/use-next-pages';
 
 
 // Keep the cards behind the same boundary as the covered feed. The page,
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
-import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { ImagesFeed, ShortsFeed, VideosFeed } from '@/lib/feed-tabs-code';
+import { isPhoneWelcome, supportsPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
+import { TabFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
 import { FeedSearchLens, useFeedSearchLens } from '@/components/app/navigation/FeedSearchLens';
 import { activeFeedSearchQuery, closeFeedSearch, getFeedSearchState, isFeedSearchTab, openFeedSearch, useFeedSearch } from '@/lib/feed-search';
+import { touchedHere } from '@/lib/portal-touch';
 
-const loadVideosFeed = () => import('@/components/app/feeds/VideosFeed').then(m => ({ default: m.VideosFeed }));
-const loadImagesFeed = () => import('@/components/app/feeds/ImagesFeed').then(m => ({ default: m.ImagesFeed }));
-const loadShortsFeed = () => import('@/components/app/feeds/ShortsFeed').then(m => ({ default: m.ShortsFeed }));
 const loadLiveFeed   = () => import('@/components/app/feeds/LiveFeed').then(m => ({ default: m.LiveFeed }));
 const loadTextFeed   = () => import('@/components/app/feeds/TextFeed').then(m => ({ default: m.TextFeed }));
 const loadMusicFeed  = () => import('@/components/app/feeds/MusicFeed').then(m => ({ default: m.MusicFeed }));
@@ -81,7 +82,7 @@ const loadPPVFeed    = () => import('@/components/app/feeds/PPVFeed').then(m => 
 const loadW2EFeed    = () => import('@/components/app/feeds/W2EFeed').then(m => ({ default: m.W2EFeed }));
 
 const feedLoaders: Record<string, () => Promise<unknown>> = {
-  videos: loadVideosFeed, images: loadImagesFeed, shorts: loadShortsFeed, text: loadTextFeed,
+  videos: VideosFeed.preload, images: ImagesFeed.preload, shorts: ShortsFeed.preload, text: loadTextFeed,
   live: loadLiveFeed, music: loadMusicFeed, ppv: loadPPVFeed, w2e: loadW2EFeed,
 };
 let warmingFeed: Promise<unknown> | undefined;
@@ -104,10 +105,10 @@ const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.
 const FeedSearchResults = lazy(() => import('@/components/app/feeds/FeedSearchResults').then((m) => ({ default: m.FeedSearchResults })));
-const MemoVideosFeed  = memo(lazy(loadVideosFeed));
+const MemoVideosFeed  = memo(VideosFeed);
 const MemoTextFeed    = memo(lazy(loadTextFeed));
-const MemoImagesFeed  = memo(lazy(loadImagesFeed));
-const MemoShortsFeed  = memo(lazy(loadShortsFeed));
+const MemoImagesFeed  = memo(ImagesFeed);
+const MemoShortsFeed  = memo(ShortsFeed);
 const MemoLiveFeed    = memo(lazy(loadLiveFeed));
 const MemoMusicFeed   = memo(lazy(loadMusicFeed));
 const MemoPPVFeed     = memo(lazy(loadPPVFeed));
@@ -168,7 +169,6 @@ export default function HomePage() {
   // dialog/sheet z-50), which otherwise leaves it floating crisp above the
   // sheet's dimmed backdrop. Mobile slides it away; desktop drops it below
   // z-50 so every scrim dims it with the rest of the page.
-  const anyOverlayOpen = useAnyOverlayOpen();
   const [narrow, setIsMobile] = useState(() => window.innerWidth < 1024);
   const isMobile = islandTopBar ? !immersive : narrow;
   useEffect(() => {
@@ -181,9 +181,9 @@ export default function HomePage() {
   // the feed sits idle, so the first tap shows the page at once instead of
   // waiting on a chunk download after the click.
   //
-  // Reserve this broad warm-up for desktop pointer movement. On touch screens
-  // the first scroll should stay responsive; a press on a card can warm just
-  // its destination.
+  // A computer starts with the first move of the mouse. On a touch screen the
+  // first swipe has to stay smooth, so it waits until the feed rests.
+  useNextPages(ProfilePage.warm, SinglePostPage.warm, warmComments);
   const [pointerSeen, setPointerSeen] = useState(false);
   useEffect(() => {
     if (pointerSeen || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -371,7 +371,7 @@ export default function HomePage() {
   const [phoneIntro] = useState(isPhoneWelcome);
   const [postsReady, setPostsReady] = useState(false);
   const resumePosts = useCallback(() => setPostsReady(true), []);
-  const momentsAbove = phoneIntro && theme === 'system' && isPhoneWidth &&
+  const momentsAbove = phoneIntro && supportsPhoneWelcome(theme) && isPhoneWidth &&
     location.pathname === '/' && !pinnedPostId && activeTab === 'home';
   const waitForPosts = momentsAbove && !postsReady && !showHomeFilters && !refreshKey;
   useEffect(() => {
@@ -698,10 +698,8 @@ export default function HomePage() {
   // the feed. The pill only comes down to hold an open filter panel.
   const islandFiltersOpen = ({ home: showHomeFilters, live: showLiveFilters, shorts: showShortsFilters, images: showImagesFilters, videos: showVideosFilters, music: showMusicFilters } as Record<string, boolean>)[activeTab] ?? false;
 
-  const homeNavRef = useRef<HTMLDivElement>(null);
-  const hideHomeNav = isMobile && (anyOverlayOpen || ((islandTopBar ? !islandFiltersOpen : !navVisible) && !isPostOverlayActive && !(showHomeFilters && deferredTab === 'home')));
+  const homeNavAway = (islandTopBar ? !islandFiltersOpen : !navVisible) && !isPostOverlayActive && !(showHomeFilters && deferredTab === 'home');
   const linkedSystemHeader = theme === 'system' && isMobile;
-  useSystemFeedHeaderMotion(homeNavRef, linkedSystemHeader && pageActive, hideHomeNav);
 
   const handleTabClick = useCallback((tabValue: string) => {
     if (theme === 'immersive' && tabValue === 'shorts') {
@@ -963,7 +961,8 @@ export default function HomePage() {
     touchEndX.current = null;
     touchEndY.current = null;
     const target = e.target as HTMLElement;
-    touchInsideNoSwipe.current = !!target.closest('[data-no-swipe], input[type="range"], [role="slider"]');
+    // A drawer over the feed (tips, comments, menus) keeps its own sideways scroll.
+    touchInsideNoSwipe.current = !touchedHere(e) || !!target.closest('[data-no-swipe], input[type="range"], [role="slider"]');
     if (touchInsideNoSwipe.current || e.touches.length !== 1) return;
 
     touchStartX.current = e.touches[0].clientX;
@@ -1051,7 +1050,7 @@ export default function HomePage() {
     
     // Skip if wheel originated inside a no-swipe zone (filter panel)
     const target = e.target as HTMLElement;
-    if (target.closest('[data-no-swipe]')) return;
+    if (!touchedHere(e) || target.closest('[data-no-swipe]')) return;
     
     const absDeltaX = Math.abs(e.deltaX);
     const absDeltaY = Math.abs(e.deltaY);
@@ -1167,20 +1166,14 @@ export default function HomePage() {
         </>
       )}
       {/* The Immersive watch view owns its back control during cached navigation. */}
-      {!(islandTopBar && (isPostOverlayActive || viewerOpen)) && <div
-        ref={homeNavRef}
-        data-feed-nav-outer
-        data-home-tabs
+      {!(islandTopBar && (isPostOverlayActive || viewerOpen)) && <HomeTabsFrame
         hidden={islandTopBar && isMobile && !islandFiltersOpen && !showNavBack && !meltOpen}
-        className={cn("sticky top-11 lg:top-0 bg-black px-2 sm:px-3 pt-1 pb-3 sm:pt-1 sm:pb-3 lg:px-3 lg:pt-2 lg:mt-0 transition-transform duration-300 ease-in-out", anyOverlayOpen ? "z-[40]" : "z-[110]", isCollapsed && "lg:pl-2 lg:pr-0", isCollapsed && "lg:hidden")}
-        style={{
-          transform: linkedSystemHeader ? 'translateY(var(--system-feed-header-offset, 0px))' : hideHomeNav ? 'translateY(calc(-100% - 3rem))' : 'translateY(0)',
-          willChange: 'transform',
-          // Island mode: the pill drops in under the capsule rather than at the very top.
-          // Fixed, not sticky, so it takes no room in the page: posts run to
-          // the very top of the screen with no band above the first one.
-          ...(islandTopBar && isMobile && !isPostOverlayActive ? { position: 'fixed', left: 0, right: 0, top: 'calc(env(safe-area-inset-top, 0px) + 96px)' } : null),
-        }}
+        away={homeNavAway}
+        phone={isMobile}
+        linked={linkedSystemHeader}
+        active={pageActive}
+        collapsed={isCollapsed}
+        floating={islandTopBar && isMobile && !isPostOverlayActive}
       >
         <FeedFilterAnchor behindNav={theme === 'system'}>
         <div data-feed-nav className="flex flex-col bg-zinc-900 overflow-visible rounded-xl relative" style={theme === 'system' ? { zIndex: 10 } : undefined}>
@@ -1340,7 +1333,7 @@ export default function HomePage() {
         {/* Active-filter chips — a sibling of the pill, not a row inside it.
             Still within the sticky chrome, so they travel with the nav. */}
         <div ref={homeChipsRef} className="contents" />
-      </div>}
+      </HomeTabsFrame>}
 
       {/* Signed-out only: the prose the "dehub" brand term has to land on.
           dehub.net 301s into this URL, and a 301 only carries a ranking if the
@@ -1415,7 +1408,7 @@ export default function HomePage() {
         {shouldMountFeed('videos') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'videos' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'videos'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="videos" />}>
               <MemoVideosFeed topicsHost={activeTab === 'videos' ? topicsHost : null} showFilters={showVideosFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'videos' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1424,7 +1417,7 @@ export default function HomePage() {
         {shouldMountFeed('text') && (
           <div style={{ display: deferredTab === 'text' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'text'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<FeedBodySkeleton words />}>
               <MemoTextFeed refreshKey={refreshKey} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1440,7 +1433,7 @@ export default function HomePage() {
         {shouldMountFeed('images') && (
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'images' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'images'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="images" />}>
               <MemoImagesFeed
                 showCollage={showImagesCollage}
                 showFilters={showImagesFilters}
@@ -1457,7 +1450,7 @@ export default function HomePage() {
         {theme !== 'immersive' && shouldMountFeed('shorts') && (
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="shorts" />}>
               <MemoShortsFeed topicsHost={activeTab === 'shorts' ? topicsHost : null} showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={shortsRefreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1466,7 +1459,7 @@ export default function HomePage() {
         {shouldMountFeed('live') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'live' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'live'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="live" />}>
               <MemoLiveFeed isRefreshing={isRefreshing} showFilters={showLiveFilters} />
             </Suspense>
             </CachedPageActiveContext.Provider>
@@ -1475,7 +1468,7 @@ export default function HomePage() {
         {shouldMountFeed('music') && (
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'music' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'music'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<TabFeedSkeleton tab="music" />}>
               <MemoMusicFeed showFilters={showMusicFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'music' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>

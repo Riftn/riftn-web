@@ -185,7 +185,7 @@ export function useCreatePoll() {
       queryClient.invalidateQueries({ queryKey: [POLLS_KEY] });
       toast.success(_copy("copy.05ea13855698", { defaultValue: "Poll created" }));
     },
-    onError: (err: any) => toast.error(err?.message || _copy("copy.c653104b4b35", { defaultValue: "Failed to create poll" })),
+    onError: (err: any) => toast.error(err?.message || _copy("copy.c653104b4b35", { defaultValue: "Couldn't create poll" })),
   });
 }
 
@@ -232,7 +232,7 @@ export function useVoteOnPoll() {
       queryClient.invalidateQueries({ queryKey: [POLLS_KEY, variables.tokenId] });
       if (err?.errorCode === 'POLL_DEVICE_USED') toast.error(t('liveOverlay.poll.deviceUsed'));
       else if (err?.errorCode === 'POLL_DEVICE_REQUIRED') toast.error(t('liveOverlay.poll.deviceRequired'));
-      else toast.error(err?.message || _translateCopy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
+      else toast.error(err?.message || _translateCopy("copy.b1ae867aaa75", { defaultValue: "Couldn't vote" }));
     },
   });
 }
@@ -270,7 +270,7 @@ export function useRemovePollVote() {
       if (context?.previous !== undefined) {
         queryClient.setQueryData(context.queryKey, context.previous);
       }
-      toast.error(_copy("copy.d088f437ef49", { defaultValue: "Failed to remove vote" }));
+      toast.error(_copy("copy.d088f437ef49", { defaultValue: "Couldn't remove vote" }));
     },
   });
 }
@@ -285,7 +285,7 @@ export function useClosePoll() {
       queryClient.invalidateQueries({ queryKey: [POLLS_KEY, tokenId] });
       toast.success(_copy("copy.6611b6805965", { defaultValue: "Poll closed" }));
     },
-    onError: () => toast.error(_copy("copy.bc3baadc3fc7", { defaultValue: "Failed to close poll" })),
+    onError: () => toast.error(_copy("copy.bc3baadc3fc7", { defaultValue: "Couldn't close poll" })),
   });
 }
 

@@ -1,9 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
 import { Shield, Key, CheckCircle, XCircle, AlertTriangle, Clock, QrCode, Smartphone } from "lucide-react";
-import Lock from "@/components/ui/cut-icons/privacy";
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const E2EEncryption = () => {
@@ -20,15 +19,13 @@ const E2EEncryption = () => {
       {/* How Riftn's E2EE Works */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl flex items-center gap-3">
-            <Lock className="w-7 h-7" />
+          <CardTitle>
             {t('e2ee.howWorksTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="docs-glass p-6 rounded-xl">
-            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Shield className="w-5 h-5" />
+          <div>
+            <h3 className="text-lg font-semibold text-foreground mb-3">
               {t('e2ee.militaryGrade')}
             </h3>
             <p className="text-muted-foreground">{t('e2ee.militaryGradeDesc')}</p>
@@ -39,8 +36,7 @@ const E2EEncryption = () => {
       {/* What Makes Our E2EE Secure */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl flex items-center gap-3">
-            <Shield className="w-7 h-7" />
+          <CardTitle>
             {t('e2ee.whatSecureTitle')}
           </CardTitle>
         </CardHeader>
@@ -58,7 +54,7 @@ const E2EEncryption = () => {
           <div>
             <h3 className="text-xl font-semibold text-foreground mb-4">{t('e2ee.battleTested')}</h3>
             <div className="space-y-4">
-              <div className="docs-glass p-5 rounded-xl">
+              <div>
                 <h4 className="text-lg font-semibold text-foreground mb-2">{t('e2ee.xchachaTitle')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                   <li>{t('e2ee.xchacha1')}</li>
@@ -66,7 +62,7 @@ const E2EEncryption = () => {
                   <li>{t('e2ee.xchacha3')}</li>
                 </ul>
               </div>
-              <div className="docs-glass p-5 rounded-xl">
+              <div>
                 <h4 className="text-lg font-semibold text-foreground mb-2">{t('e2ee.x25519Title')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                   <li>{t('e2ee.x255191')}</li>
@@ -74,7 +70,7 @@ const E2EEncryption = () => {
                   <li>{t('e2ee.x255193')}</li>
                 </ul>
               </div>
-              <div className="docs-glass p-5 rounded-xl">
+              <div>
                 <h4 className="text-lg font-semibold text-foreground mb-2">{t('e2ee.hkdfTitle')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                   <li>{t('e2ee.hkdf1')}</li>
@@ -90,8 +86,7 @@ const E2EEncryption = () => {
       {/* Complete Flow */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl flex items-center gap-3">
-            <Key className="w-7 h-7" />
+          <CardTitle>
             {t('e2ee.completeFlowTitle')}
           </CardTitle>
         </CardHeader>
@@ -101,7 +96,7 @@ const E2EEncryption = () => {
             <h3 className="text-xl font-semibold text-foreground mb-4">{t('e2ee.phase1Title')}</h3>
             <p className="text-muted-foreground mb-4">{t('e2ee.phase1Desc')}</p>
             <div className="space-y-4">
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.walletSignature')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                   <li>{t('e2ee.walletSig1')}</li>
@@ -109,7 +104,7 @@ const E2EEncryption = () => {
                   <li>{t('e2ee.walletSig3')}</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.privateKeyGen')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`${t('e2ee.flowWalletSignature')}
@@ -124,7 +119,7 @@ ${t('e2ee.flowYourPrivateKey')}`}
                   <li>{t('e2ee.privateKey3')}</li>
                 </ul>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.publicKeyCreation')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`${t('e2ee.flowPrivateKey')}
@@ -139,7 +134,7 @@ ${t('e2ee.flowUploaded')}`}
                   <li>{t('e2ee.publicKey3')}</li>
                 </ul>
               </div>
-              <div className="docs-glass p-4 rounded-lg">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.whatStored')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                   <li><strong>{t('e2ee.storedDevice')}</strong> {t('e2ee.storedDeviceDesc')}</li>
@@ -162,7 +157,7 @@ ${t('e2ee.flowSharedSecret')}
     ↓ [${t('e2ee.flowHkdfContext')}]
 ${t('e2ee.flowSessionKey32')}`}
             </pre>
-            <div className="docs-glass p-4 rounded-lg mt-4">
+            <div className="mt-4">
               <h4 className="font-semibold text-foreground mb-2">{t('e2ee.keyFeatures')}</h4>
               <ul className="text-muted-foreground space-y-1 ml-4 list-disc text-sm">
                 <li><strong>{t('e2ee.pfs')}</strong> - {t('e2ee.pfsDesc')}</li>
@@ -177,7 +172,7 @@ ${t('e2ee.flowSessionKey32')}`}
             <h3 className="text-xl font-semibold text-foreground mb-4">{t('e2ee.phase3Title')}</h3>
             <p className="text-muted-foreground mb-4">{t('e2ee.phase3Desc')}</p>
             <div className="space-y-4">
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.msgPrep')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`"Hello, world!"
@@ -185,7 +180,7 @@ ${t('e2ee.flowSessionKey32')}`}
 ${t('e2ee.flowPlaintextBytes')}: [72, 101, 108, 108, 111, ...]`}
                 </pre>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.encryption')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`${t('e2ee.flowPlaintextBytes')}
@@ -199,7 +194,7 @@ ${t('e2ee.flowCiphertextTag16')}
 ${t('e2ee.flowReadyForServers')}`}
                 </pre>
               </div>
-              <div className="docs-glass p-4 rounded-lg">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.storage')}</h4>
                 <p className="text-muted-foreground mb-2 text-sm">{t('e2ee.storageDesc')}</p>
                 <ul className="text-muted-foreground space-y-1 ml-4 text-sm">
@@ -210,7 +205,7 @@ ${t('e2ee.flowReadyForServers')}`}
                   <li className="flex items-center gap-2"><XCircle className="w-4 h-4" />{t('e2ee.storeUnreadable')}</li>
                 </ul>
               </div>
-              <div className="docs-glass p-4 rounded-lg">
+              <div>
                 <AlertTriangle className="w-5 h-5 text-foreground mb-2" />
                 <p className="text-foreground text-sm">
                   <strong>{t('e2ee.whatDehubSees')}</strong> {t('e2ee.whatDehubSeesDesc')}
@@ -224,11 +219,11 @@ ${t('e2ee.flowReadyForServers')}`}
             <h3 className="text-xl font-semibold text-foreground mb-4">{t('e2ee.phase4Title')}</h3>
             <p className="text-muted-foreground mb-4">{t('e2ee.phase4Desc')}</p>
             <div className="space-y-4">
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.fetchDb')}</h4>
                 <p className="text-muted-foreground text-sm">{t('e2ee.fetchDbDesc')}</p>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.sessionKeyRetrieval')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`${t('e2ee.flowCheckCache')} → ${t('e2ee.flowIfFound')}
@@ -236,7 +231,7 @@ ${t('e2ee.flowReadyForServers')}`}
 ${t('e2ee.flowDeriveFresh')}`}
                 </pre>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg border">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.decryption')}</h4>
                 <pre className="bg-muted text-foreground p-4 rounded-lg text-xs overflow-x-auto font-mono">
                 {`${t('e2ee.flowCiphertextTag')}
@@ -250,7 +245,7 @@ ${t('e2ee.flowPlaintextVerified')}
 ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
                 </pre>
               </div>
-              <div className="docs-glass p-4 rounded-lg">
+              <div>
                 <h4 className="font-semibold text-foreground mb-2">{t('e2ee.securityVerification')}</h4>
                 <ul className="text-muted-foreground space-y-1 ml-4 text-sm">
                   <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /><strong>{t('e2ee.authVerified')}</strong> - {t('e2ee.authVerifiedDesc')}</li>
@@ -266,13 +261,12 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
       {/* What E2EE Protects */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{t('e2ee.protectsTitle')}</CardTitle>
+          <CardTitle>{t('e2ee.protectsTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="docs-glass p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5" />
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-4">
                 {t('e2ee.fullyProtected')}
               </h3>
               <ul className="space-y-2">
@@ -291,9 +285,8 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
               </ul>
             </div>
 
-            <div className="docs-glass p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5" />
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-4">
                 {t('e2ee.metadataTitle')}
               </h3>
               <p className="text-muted-foreground text-sm mb-3">{t('e2ee.metadataDesc')}</p>
@@ -316,13 +309,12 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
       {/* Current Status & Roadmap */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{t('e2ee.statusTitle')}</CardTitle>
+          <CardTitle>{t('e2ee.statusTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="docs-glass p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5" />
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-4">
                 {t('e2ee.liveNow')}
               </h3>
               <ul className="space-y-2">
@@ -335,9 +327,8 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
               </ul>
             </div>
 
-            <div className="docs-glass p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5" />
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-4">
                 {t('e2ee.comingSoon')}
               </h3>
               <ul className="space-y-2">
@@ -361,10 +352,10 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
       {/* Why This Matters */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{t('e2ee.whyMattersTitle')}</CardTitle>
+          <CardTitle>{t('e2ee.whyMattersTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="docs-glass p-6 rounded-xl mb-6">
+          <div className="mb-6">
             <h3 className="text-lg font-semibold text-foreground mb-3">{t('e2ee.dehubNever')}</h3>
             <ul className="space-y-2">
               {[t('e2ee.never1'), t('e2ee.never2'), t('e2ee.never3'), t('e2ee.never4')].map((item, i) => (
@@ -376,7 +367,7 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
             </ul>
           </div>
 
-          <div className="docs-glass p-6 rounded-xl">
+          <div>
             <h3 className="text-lg font-semibold text-foreground mb-3">{t('e2ee.evenIf')}</h3>
             <ul className="space-y-2">
               {[t('e2ee.evenIf1'), t('e2ee.evenIf2'), t('e2ee.evenIf3')].map((item, i) => (
@@ -394,10 +385,10 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
       {/* Riftn's Commitment */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{t('e2ee.commitmentTitle')}</CardTitle>
+          <CardTitle>{t('e2ee.commitmentTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="docs-glass p-6 rounded-xl">
+          <div>
             <p className="text-foreground leading-relaxed">{t('e2ee.commitmentDesc')}</p>
             <p className="text-foreground font-semibold mt-4 text-center text-lg">{t('e2ee.commitmentSlogan')}</p>
           </div>

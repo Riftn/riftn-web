@@ -52,7 +52,7 @@ function countReplies(comments: BuilderCommentRow[], authors: Map<string, string
 }
 
 /** Team accounts that never appear on the board. */
-const TEAM_ACCOUNTS = new Set([
+export const TEAM_ACCOUNTS = new Set([
   ASSISTANT_ADDRESS,
   '0xec4e2c7417f781b35d830671f013b3b91f29ba64',
   // Historical team activity also uses these identifiers.
@@ -104,23 +104,6 @@ export interface TopBuilder {
 export type BuilderPeriod = 'month' | 'all';
 
 const SHIPPED = new Set(['shipped', 'completed']);
-const BUILDER_PAGE_SIZE = 1000;
-
-/** Read past the API row limit in primary-key order. */
-export async function fetchBuilderRows<T extends { id: string }>(
-  fetchPage: (limit: number, afterId: string | null) => PromiseLike<{ data: T[] | null; error: unknown }>,
-): Promise<T[]> {
-  const rows: T[] = [];
-  let afterId: string | null = null;
-  while (true) {
-    const { data, error } = await fetchPage(BUILDER_PAGE_SIZE, afterId);
-    if (error) throw error;
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < BUILDER_PAGE_SIZE) return rows;
-    afterId = page[page.length - 1].id;
-  }
-}
 
 export function periodStart(period: BuilderPeriod, now: Date = new Date()): number {
   if (period === 'all') return 0;

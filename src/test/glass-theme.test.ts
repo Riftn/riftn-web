@@ -35,4 +35,21 @@ describe('Glass coverage', () => {
     expect(scene).toContain('subscribeBackgroundPaused');
     expect(scene).toContain("removeEventListener('visibilitychange'");
   });
+  it('puts lists that have no panes of their own on one quiet pane', () => {
+    const css = source('src/styles/glass.css');
+    expect(css).toContain("html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))");
+    expect(css).toContain("html[data-theme='glass'] [data-music-sections] [data-listening-desk]");
+    expect(source('src/styles/page-kit.css')).toContain('[data-music-sections] [data-listening-desk] { padding: 12px; }');
+    const kit = source('src/styles/page-kit.css');
+    expect(kit).toContain('.show-page .show-hero { margin-inline: 0; border-radius: 16px; }');
+    // Panes take the shared glass, never a fill of their own.
+    expect(kit).toContain('background: var(--scene-glass);');
+    expect(css).not.toContain('rgb(var(--glass-tint) / .58)');
+    expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');
+  });
+  it('frosts the phone bottom bar so page text does not read through it', () => {
+    const css = source('src/styles/glass.css');
+    expect(css).toContain("html[data-theme='glass'] [data-bottom-nav] > nav:not(#_):not(#_):not(#_)");
+    expect(css).toContain('backdrop-filter: blur(14px) saturate(1.35) !important;');
+  });
 });

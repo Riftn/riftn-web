@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
+import { isSceneResting, subscribeSceneRest } from '@/lib/scene-rest';
 
 export interface SceneSetup {
   scene: THREE.Scene;
@@ -73,8 +74,8 @@ export const capPixelRatio = (
 };
 
 /**
- * A pause gate for animation loops: stops rendering when the tab is hidden or
- * the target element scrolls out of view, and calls `onResume` when it becomes
+ * A pause gate for animation loops: stops rendering when the tab is hidden, a
+ * finger scrolls the page or the target element scrolls out of view, and calls `onResume` when it becomes
  * active again. The animate loop early-returns on `!isActive()`; `onResume`
  * restarts it. Prevents heavy shader/particle loops from burning GPU/CPU while
  * off-screen. (Full-screen `fixed` backgrounds stay intersecting, so for those
@@ -88,8 +89,9 @@ export const createRenderGate = (
   let inView = true;
   let visible = document.visibilityState === 'visible';
   let unpaused = !isBackgroundPaused();
+  let resting = isSceneResting();
 
-  const active = () => inView && visible && unpaused;
+  const active = () => inView && visible && unpaused && !resting;
 
   const io = new IntersectionObserver(([entry]) => {
     const next = entry?.isIntersecting ?? true;
@@ -114,12 +116,20 @@ export const createRenderGate = (
     if (!wasActive && active()) onResume();
   });
 
+  // And while a finger scrolls the page.
+  const unsubscribeRest = subscribeSceneRest((next) => {
+    const wasActive = active();
+    resting = next;
+    if (!wasActive && active()) onResume();
+  });
+
   return {
     isActive: active,
     destroy: () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       unsubscribePause();
+      unsubscribeRest();
     },
   };
 };

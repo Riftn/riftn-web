@@ -34,6 +34,7 @@ export function useStitchSource(tokenId: string | number | null | undefined, ena
     enabled: enabled && !!id,
     staleTime: STALE,
     retry: false,
+    placeholderData: null,
   }).data ?? null;
 }
 
@@ -46,6 +47,7 @@ export function useStitchCount(tokenId: string | number | null | undefined, enab
     enabled: enabled && !!id,
     staleTime: STALE,
     retry: false,
+    placeholderData: 0,
   }).data ?? 0;
 }
 

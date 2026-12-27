@@ -26,7 +26,7 @@ vi.mock('@/hooks/use-link-copy-count', () => ({
   useLinkCopyFloor: () => 0,
   useTrackPostLinkCopy: () => vi.fn(),
 }));
-vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false }));
+vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false, usePostTopGifts: () => [] }));
 vi.mock('@/hooks/use-bookmarks', () => ({
   useBookmarkPost: () => ({ isBookmarked: false, isLoading: false, toggleBookmark: vi.fn() }),
 }));
@@ -202,7 +202,7 @@ describe('feed and desktop bars', () => {
 });
 
 describe('the stage page shell', () => {
-  it('hides the app chrome while mounted and docks the composer above the screen edge', () => {
+  it('hides the app chrome while mounted', () => {
     const { unmount } = render(wrap(
       <PostStagePhone value={stageValue()} kind="video" title="Sunset" subtitle="Mal · 1h" comments={<div>comments</div>}>
         <div data-media-full />
@@ -217,10 +217,9 @@ describe('the stage page shell', () => {
     expect(document.body.hasAttribute(POST_STAGE_BODY_MARK)).toBe(false);
   });
 
-  it('hides the bottom nav on phones only, and docks the composer as glass rather than solid', () => {
+  it('hides the bottom nav on phones only', () => {
     const css = postcss.parse(readFileSync('src/styles/post-stage.css', 'utf8'));
     let hidesNav = false;
-    let composerGlass = false;
     css.walkAtRules('media', (at) => {
       if (!at.params.includes('max-width: 639px')) return;
       at.walkRules((rule) => {
@@ -229,18 +228,7 @@ describe('the stage page shell', () => {
         }
       });
     });
-    css.walkRules((rule) => {
-      if (!/\[data-stage-composer\](:not\(#_\))*$/.test(rule.selector)) return;
-      let blur = false;
-      let tint = false;
-      rule.walkDecls((d) => {
-        if (d.prop === 'backdrop-filter' && /--float-glass-blur/.test(d.value)) blur = true;
-        if (d.prop === 'background' && /color-mix\(.*72%, transparent\)/.test(d.value)) tint = true;
-      });
-      if (blur && tint) composerGlass = true;
-    });
     expect(hidesNav).toBe(true);
-    expect(composerGlass).toBe(true);
     // Hand-written -webkit- prefixes make the minifier drop the standard one.
     expect(readFileSync('src/styles/post-stage.css', 'utf8')).not.toMatch(/-webkit-backdrop-filter/);
   });
@@ -253,16 +241,13 @@ describe('the stage page shell', () => {
     expect(src).not.toContain('StageMediaChrome');
   });
 
-  it('docks the stage composer to the screen in the comments section', () => {
-    const src = readFileSync('src/components/app/cards/CommentsSection.tsx', 'utf8');
-    expect(src).toMatch(/data-stage-composer=\{stage \|\| undefined\}/);
-    expect(src).toContain('? "fixed inset-x-0 bottom-0');
-    // Portalled, so a theme's filtered page frame cannot re-anchor `fixed`.
-    expect(src).toContain('createPortal(el, document.body)');
-    expect(src).not.toContain('<div data-stage-composer-fade');
-    // Put away until Comment or Reply is pressed; hidden, not unmounted.
-    expect(src).toContain('stageComposerHidden && "hidden"');
-    expect(src).toContain('window.addEventListener(POST_STAGE_COMPOSE_EVENT, open)');
+  it('opens the comments and their lists in the drawer, never on the page', () => {
+    const page = readFileSync('src/pages/app/SinglePostPage.tsx', 'utf8');
+    for (const [name, tab] of [['openComments', 'replies'], ['openQuotes', 'quotes'], ['openReposts', 'reposts']]) {
+      expect(page).toContain(`${name}: () => openPageComments('${tab}')`);
+    }
+    // No typing box docked over the post any more.
+    expect(readFileSync('src/components/app/cards/CommentsSection.tsx', 'utf8')).not.toContain('data-stage-composer');
   });
 
   it('keeps image post options beside Follow and Back in the pinned strip', () => {
@@ -276,13 +261,5 @@ describe('the stage page shell', () => {
     const creator = readFileSync('src/components/app/post-stage/StageCreatorRow.tsx', 'utf8');
     expect(creator.indexOf('data-stage-options')).toBeGreaterThan(creator.indexOf("data-stage-follow="));
     expect(creator).toContain('usePostStage()?.openOptions');
-    const css = postcss.parse(readFileSync('src/styles/post-stage.css', 'utf8'));
-    for (const marker of ['[data-stage-composer]:', '[data-comment-field]:']) {
-      const rules: string[] = [];
-      css.walkRules(rule => {
-        if (rule.selector.includes(marker)) rule.walkDecls('border', declaration => { rules.push(declaration.value); });
-      });
-      expect(rules).toContain('0');
-    }
   });
 });

@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Smile, Loader2 } from "lucide-react";
+import { Smile } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 
 import { cn } from '@/lib/utils';
@@ -11,7 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
 import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '@/components/app/packs/PackPickerParts';
+import { SavedGifsPanel } from './SavedGifs';
+import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // GIPHY public beta key (intended for client-side use)
 const GIPHY_API_KEY = 'GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
@@ -25,23 +28,26 @@ interface GiphyGif {
   title: string;
 }
 
-async function fetchTrendingGifs(): Promise<string[]> {
+/** Null when they could not load, which is not the same as none. */
+async function fetchTrendingGifs(): Promise<string[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=20&rating=pg-13`);
+    if (!res.ok) return null;
     const data = await res.json();
     return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
   } catch {
-    return [];
+    return null;
   }
 }
 
-async function searchGifs(query: string): Promise<string[]> {
+async function searchGifs(query: string): Promise<string[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(query)}&limit=20&rating=pg-13`);
+    if (!res.ok) return null;
     const data = await res.json();
     return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -79,22 +85,28 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
   };
   const [activeTab, setActiveTab] = useState<'emoji' | 'sticker' | 'gif'>('emoji');
   const gifPacks = useGifPacks();
+  const { isAuthenticated } = useAuth();
+  const [savedOpen, setSavedOpen] = useState(false);
+  const showSaved = savedOpen && isAuthenticated;
   // Kids Mode: creator packs are unreviewed uploads, the same reason custom
   // emoji are hidden there — no Stickers tab and no GIF packs, GIPHY only.
   const kids = useKidsModeLock();
   const [gifSearchQuery, setGifSearchQuery] = useSurfaceDraft("components/app/chat/EmojiGifPicker.tsx:gifSearchQuery", '');
   const [gifs, setGifs] = useState<string[]>([]);
   const [loadingGifs, setLoadingGifs] = useState(false);
+  const [gifsFailed, setGifsFailed] = useState(false);
+  const showGifs = (results: string[] | null) => {
+    setGifs(results ?? []);
+    setGifsFailed(results === null);
+    setLoadingGifs(false);
+  };
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load trending GIFs when GIF tab opens
   useEffect(() => {
     if (open && activeTab === 'gif' && gifs.length === 0 && !gifSearchQuery) {
       setLoadingGifs(true);
-      fetchTrendingGifs().then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void fetchTrendingGifs().then(showGifs);
     }
   }, [open, activeTab]);
 
@@ -103,18 +115,12 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!query.trim()) {
       setLoadingGifs(true);
-      fetchTrendingGifs().then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void fetchTrendingGifs().then(showGifs);
       return;
     }
     setLoadingGifs(true);
     debounceRef.current = setTimeout(() => {
-      searchGifs(query).then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void searchGifs(query).then(showGifs);
     }, 500);
   }, []);
 
@@ -194,8 +200,10 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
           <StickerPanel onSelect={handleGifClick} />
         ) : (
           <>
-            {!kids && <PackStrip kind="gif" packs={gifPacks.packs} active={gifPacks.active} onChange={gifPacks.setActive} leading="GIPHY" />}
-            {!kids && gifPacks.items ? (
+            {!kids && <PackStrip kind="gif" packs={gifPacks.packs} active={gifPacks.active} onChange={(id) => { setSavedOpen(false); gifPacks.setActive(id); }} leading="GIPHY" saved={isAuthenticated ? { on: showSaved, onOpen: () => setSavedOpen(true) } : undefined} />}
+            {!kids && showSaved ? (
+              <SavedGifsPanel onSelect={handleGifClick} />
+            ) : !kids && gifPacks.items ? (
               <div className="max-h-72 overflow-y-auto">
                 <PackGrid kind="gif" items={gifPacks.items} onSelect={handleGifClick} />
               </div>
@@ -222,9 +230,11 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             {/* GIF grid */}
             <div className="p-2 pt-0 max-h-64 overflow-y-auto">
               {loadingGifs ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+                <div aria-hidden className="grid grid-cols-2 gap-2">
+                  {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="theme-skeleton aspect-video rounded-lg" />)}
                 </div>
+              ) : gifsFailed ? (
+                <LoadFailed onRetry={() => debouncedSearch(gifSearchQuery)} />
               ) : gifs.length === 0 ? (
                 <AppState icon="search" title={t('emojiPicker.noGifs')} kind="search-empty" size="compact" />
               ) : (
@@ -248,7 +258,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             </div>
             
             <div className="p-2 border-t border-white/10 text-center">
-              <span className="text-[10px] text-zinc-500">{t('emojiPicker.poweredByGiphy')}</span>
+              <span className="text-[11px] text-zinc-500">{t('emojiPicker.poweredByGiphy')}</span>
             </div>
             </>
             )}

@@ -16,10 +16,11 @@ export function VoiceEffectSelector({ activeEffect, onSelect }: VoiceEffectSelec
   const { t: _copy } = _useCopy();
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">{_copy("copy.8743415c7005", { defaultValue: "🎭 Voice Effect" })}</h3>
+      <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">{_copy("copy.8743415c7005", { defaultValue: "Voice effect" })}</h3>
       <div className="flex flex-wrap gap-1.5">
         {VOICE_EFFECTS.map((effect) => (
           <button
+            aria-pressed={activeEffect === effect.id}
             key={effect.id}
             onClick={() => onSelect(effect.id)}
             className={cn(
@@ -31,7 +32,6 @@ export function VoiceEffectSelector({ activeEffect, onSelect }: VoiceEffectSelec
             )}
             title={effect.description}
           >
-            <span className="mr-1">{effect.emoji}</span>
             {effect.name}
           </button>
         ))}

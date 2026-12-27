@@ -12,6 +12,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronDown, Loader2 } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -32,7 +33,8 @@ import {
 import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from '@/lib/creator-packs/limits';
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { PackLocked, packErrorMessage } from '@/components/app/packs/PackGate';
-import { KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function usePopularPacks(kind: PackKind) {
   return useQuery({
@@ -55,11 +57,10 @@ function usePopularPacks(kind: PackKind) {
 
 function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
   const { t } = useTranslation();
-  const material = 'rounded-xl border border-white/[0.12] bg-white/[0.03] p-3';
   const details = (
     <Link
       to={`/packs/${pack.slug}`}
-      className={cn('flex items-center gap-3', action ? 'min-w-0 flex-1' : `${material} hover:bg-white/[0.07] transition-colors`)}
+      className={cn('flex items-center gap-3', action ? 'min-w-0 flex-1' : `-mx-3 rounded-xl p-3 [@media(hover:hover)]:hover:bg-white/[0.07] transition-colors`)}
     >
       <div className="w-12 h-12 rounded-lg bg-white/5 overflow-hidden flex-shrink-0 p-1">
         <PackCover pack={pack} className="w-full h-full" />
@@ -67,20 +68,20 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
       <div className="min-w-0">
         <p className="text-sm font-medium text-white truncate">{pack.name}</p>
         <p className="text-[11px] text-zinc-400">
-          {t('creatorPacks.itemCount', { count: pack.item_count })} · {t('creatorPacks.saveCount', { count: pack.save_count })}
+          {t('creatorPacks.itemCount', { count: pack.item_count })}{pack.save_count > 0 ? ` · ${t('creatorPacks.saveCount', { count: pack.save_count })}` : ''}
         </p>
       </div>
     </Link>
   );
   if (!action) return details;
-  return <div className={cn(material, 'flex flex-wrap items-center gap-2')}>{details}{action}</div>;
+  return <div className={"flex flex-wrap items-center gap-2 py-3"}>{details}{action}</div>;
 }
 
 function TierTable() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <div data-kit-section className="border border-white/[0.12] bg-white/[0.03]">
+    <PageSection as="div" flush>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -119,7 +120,7 @@ function TierTable() {
           <p className="px-2 pt-2 text-[11px] text-zinc-500">{t('creatorPacks.tierTableHint')}</p>
         </div>
       )}
-    </div>
+    </PageSection>
   );
 }
 
@@ -202,50 +203,36 @@ export default function PacksPage() {
       />
 
       <PageBody measure className="mx-auto">
-      <p className="text-sm text-zinc-400">{t('creatorPacks.subtitle')}</p>
-
-      {isAuthenticated && status.data && (
-        status.data.limits.packs === 0 ? (
-          <div data-kit-section className="border border-white/[0.12] bg-white/[0.03]"><PackLocked /></div>
-        ) : (
-          <div data-kit-section className="border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
-            {t('creatorPacks.yourTier', {
-              tier: status.data.tier,
-              packs: status.data.limits.packs,
-              emoji: status.data.limits.items.emoji,
-              stickers: status.data.limits.items.sticker,
-              gifs: status.data.limits.items.gif,
-            })}
-          </div>
-        )
-      )}
+      {isAuthenticated && status.data?.limits.packs === 0 ? <PageSection as="div" flush><PackLocked /></PageSection> : null}
       <TierTable />
 
       {!isAuthenticated ? (
-        <div data-kit-section>
+        <PageSection as="div">
           <KitButton variant="primary" onClick={() => openLoginModal()} className="w-full">
             {t('creatorPacks.signInToCreate')}
           </KitButton>
-        </div>
+        </PageSection>
       ) : (
-        <section data-kit-section className="flex flex-col gap-2">
+        <PageSection className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-white">
             {t('creatorPacks.yourPacks')}
             {limits && limits.packs > 0 && <span className="text-zinc-500 font-normal"> · {mine.length}/{limits.packs}</span>}
           </h2>
           {owned.isLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+            <div className="grid sm:grid-cols-2 gap-2" aria-hidden="true"><Skeleton className="h-[62px] rounded-xl" /></div>
+          ) : owned.isLoadingError ? (
+            <LoadFailed onRetry={owned.refetch} />
           ) : (
             <div className="grid sm:grid-cols-2 gap-2">
               {mine.map((p) => <PackCard key={p.id} pack={p} />)}
               {canCreate && (
-                <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 p-3">
+                <div className="flex items-center gap-2 py-3">
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value.slice(0, 64))}
                     onKeyDown={(e) => e.key === 'Enter' && create()}
                     placeholder={t('creatorPacks.packNamePlaceholder')}
-                    className="flex-1 min-w-0 h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/30"
+                    className="flex-1 min-w-0 h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none"
                   />
                   <button
                     type="button"
@@ -271,13 +258,15 @@ export default function PacksPage() {
               <div className="grid sm:grid-cols-2 gap-2">{added.map((p) => <PackCard key={p.id} pack={p} />)}</div>
             </>
           )}
-        </section>
+        </PageSection>
       )}
 
-      <section data-kit-section className="flex flex-col gap-2">
+      <PageSection className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-white">{t('creatorPacks.popular')}</h2>
         {popular.isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+          <div data-skeleton-group aria-hidden="true" className="grid sm:grid-cols-2 gap-2">
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
+          </div>
         ) : popular.data?.length ? (
           <div className="grid sm:grid-cols-2 gap-2">
             {popular.data.map((pack) => (
@@ -300,16 +289,11 @@ export default function PacksPage() {
             ))}
           </div>
         ) : popular.isError ? (
-          <>
-            <p className="text-xs text-zinc-500">{t('creatorPacks.errors.generic')}</p>
-            <KitButton variant="quiet" disabled={popular.isFetching} onClick={() => void popular.refetch()}>
-              {t('common.retry')}
-            </KitButton>
-          </>
+          <LoadFailed onRetry={popular.refetch} busy={popular.isFetching} />
         ) : (
           <p className="text-xs text-zinc-500">{t('creatorPacks.noneYet')}</p>
         )}
-      </section>
+      </PageSection>
       </PageBody>
     </div>
   );

@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
       actionType: 'elevenlabs-clone-voice',
       rateLimit: { limit: 5, windowMs: 60 * 60 * 1000 },
       free: true,
+      freePerDay: 10,
     });
     if (!charged.ok) return charged.response;
     const walletAddress = charged.wallet;

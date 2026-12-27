@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Profile from '@/components/ui/cut-icons/profile';
 import X from '@/components/ui/cut-icons/close';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatCount } from '@/lib/format-count';
 import type { FeatureRequest } from '@/hooks/use-feature-requests';
@@ -12,13 +13,17 @@ type Person = { wallet: string; username: string | null };
 
 /**
  * Build page "By person" chip: pick one poster and every tab shows only their
- * prompts. People come from the rows already loaded (Queued and Shipped hold
- * the whole board), most prompts first, with a search box.
+ * prompts. People come from the board's rows (Queued and Shipped hold nearly
+ * all of it), most prompts first, with a search box.
  */
-export function BuildPersonPicker({ person, onPick, rows }: {
+export function BuildPersonPicker({ person, onPick, onOpen, rows, loading = false }: {
   person: Person | null;
   onPick: (person: Person | null) => void;
+  /** The rows of the whole board are wanted now. */
+  onOpen?: () => void;
   rows: FeatureRequest[];
+  /** Part of the board is still on its way: the counts and their order would change. */
+  loading?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -48,7 +53,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
         data-chip="by-person"
         onClick={() => onPick(null)}
         aria-label={t('features.clearPerson', 'Show everyone')}
-        className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
+        className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-white/[0.1] px-3 py-1.5 text-sm font-medium text-white"
       >
         <span className="truncate">{label(person)}</span>
         <X className="size-3.5 shrink-0" aria-hidden="true" />
@@ -57,7 +62,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
   }
 
   return (
-    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(''); }}>
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) onOpen?.(); else setQuery(''); }}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -68,7 +73,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
           <span className="truncate">{t('features.byPerson', 'By person')}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] bg-popover p-2 text-popover-foreground">
+      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] p-2">
         <Input
           autoFocus
           value={query}
@@ -78,7 +83,13 @@ export function BuildPersonPicker({ person, onPick, rows }: {
           className="mb-2 h-9 rounded-lg text-foreground"
         />
         <ul className="max-h-72 overflow-y-auto">
-          {shown.map(p => (
+          {loading && ['w-28', 'w-20', 'w-32', 'w-24', 'w-28', 'w-16'].map((width, index) => (
+            <li key={index} className="flex h-9 items-center justify-between px-2" aria-hidden="true">
+              <Skeleton className={`h-3.5 ${width}`} />
+              <Skeleton className="h-3 w-6" />
+            </li>
+          ))}
+          {!loading && shown.map(p => (
             <li key={p.wallet}>
               <button
                 type="button"
@@ -90,7 +101,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
               </button>
             </li>
           ))}
-          {shown.length === 0 && (
+          {!loading && shown.length === 0 && (
             <li className="px-2 py-3 text-sm text-muted-foreground">{t('features.noPeople', 'Nobody found')}</li>
           )}
         </ul>

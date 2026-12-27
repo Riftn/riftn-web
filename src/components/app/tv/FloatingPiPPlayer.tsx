@@ -18,7 +18,8 @@ import { cn } from '@/lib/utils';
 import Hls from 'hls.js';
 import type { PiPChannel } from '@/contexts/PiPContext';
 import { usePictureInPicture } from '@/hooks/use-picture-in-picture';
-import { canPictureInPicture, togglePictureInPicture } from '@/lib/live-background';
+import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture } from '@/lib/live-background';
+import { visualActivity } from '@/lib/visual-activity';
 import {
   claimMediaSession,
   releaseMediaSession,
@@ -152,6 +153,14 @@ export function FloatingPiPPlayer({ channel, index, onClose }: FloatingPiPPlayer
       }
     };
   }, [channel.streamUrl, channel.id, initHls, playWithUnmuteAttempt, onClose]);
+
+  // Back on the tab: live again, and playing.
+  useEffect(() => onReturnToTab(() => {
+    const video = videoRef.current;
+    if (!video || !visualActivity.isLivePlaybackAllowed()) return;
+    catchUpToLiveEdge(video, hlsRef.current);
+    if (video.paused) void video.play().catch(() => {});
+  }), []);
 
   // Keep muted state in sync
   useEffect(() => {

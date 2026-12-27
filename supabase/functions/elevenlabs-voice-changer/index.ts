@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
     actionType: 'elevenlabs-voice-changer',
     rateLimit: { limit: 15, windowMs: 60 * 60 * 1000 },
     free: true,
+    freePerDay: 60,
   });
   if (!charged.ok) return charged.response;
 

@@ -6,9 +6,9 @@ import X from "@/components/ui/cut-icons/close";
 import { LinkPreviewCard } from './LinkPreviewCard';
 import { fetchLinkPreview, extractUrlsFromText, type LinkPreviewData } from '@/lib/api/link-preview';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DehubLinkEmbed, MAX_EMBEDS_PER_MESSAGE } from '@/components/app/cards/DehubLinkEmbed';
+import { DehubLinkEmbed } from './on-use';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
-import { findDehubLinks, parseDehubLink } from '@/lib/dehub-links';
+import { MAX_EMBEDS_PER_MESSAGE, findDehubLinks, parseDehubLink } from '@/lib/dehub-links';
 
 interface LinkPreviewsProps {
   text: string;

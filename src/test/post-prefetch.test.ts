@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
+import { initialPostSlug, takePrefetchedLive, takePrefetchedPost } from '@/lib/post-prefetch';
 
 type W = Window & { __postPrefetch?: unknown };
 
@@ -46,6 +46,19 @@ describe('post link prefetch', () => {
     prefetch('1', { result: { tokenId: 1 } });
     expect(await takePrefetchedPost('1')).toBeNull();
   });
+});
+
+it('hands over a live asked for by its stream id, once, and never an answer without a stream', async () => {
+  localStorage.clear();
+  const w = window as W & { __livePrefetch?: unknown };
+  const id = '6b3010253f6ac3994db0050a';
+  const sent = (body: unknown) => { w.__livePrefetch = { id, at: Date.now(), signedIn: false, p: Promise.resolve(body) }; };
+  sent({ _id: id, tokenId: 11562 });
+  expect(await takePrefetchedLive('6b3021da42562827015976d7')).toBeNull();
+  expect(await takePrefetchedLive(id.toUpperCase())).toMatchObject({ tokenId: 11562 });
+  expect(await takePrefetchedLive(id)).toBeNull();
+  sent({ statusCode: 404 });
+  expect(await takePrefetchedLive(id)).toBeNull();
 });
 
 describe('post link prefetch that never answers', () => {

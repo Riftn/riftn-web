@@ -12,13 +12,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { apiCall } from '@/lib/api/dehub/core';
 import { detectHighlights, dismissLiveClip, listLiveClips, type LiveClip } from '@/lib/api/live-clips';
 import { ClipEditorSheet } from '../ClipEditorSheet';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 interface Props {
   address: string | null | undefined;
@@ -65,7 +66,7 @@ export function HighlightsPanel({ address }: Props) {
     queryFn: () => currentStream(address!),
     enabled: !!address,
     staleTime: 60_000,
-    refetchInterval: 60_000,
+    refetchInterval: pollLoaded(60_000),
   });
   const tokenId = target.data?.tokenId ?? null;
   const live = !!target.data?.live;
@@ -74,7 +75,7 @@ export function HighlightsPanel({ address }: Props) {
     queryKey: ['live-clips', tokenId],
     queryFn: () => listLiveClips(tokenId!, true),
     enabled: !!tokenId,
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
 
   // On air: look for a spike every minute. Ended: one pass over the replay.
@@ -133,7 +134,7 @@ export function HighlightsPanel({ address }: Props) {
       {!tokenId ? (
         <p className="text-sm text-zinc-500">{t('liveClips.noStream', 'Go live to start collecting highlights.')}</p>
       ) : clips.isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageTilesLoading tiles={3} tile="aspect-video rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3" />
       ) : (
         <div className="space-y-4">
           {highlights.length === 0 ? (
@@ -163,7 +164,7 @@ export function HighlightsPanel({ address }: Props) {
 
           {posted.length > 0 && (
             <div>
-              <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
+              <div className="mb-2 text-xs font-medium text-zinc-500">
                 {t('liveClips.postedCount', '{{count}} clips posted', { count: posted.length })}
               </div>
               <ul className="space-y-1.5">

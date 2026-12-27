@@ -1,9 +1,14 @@
 import { apiCall, authedUpload } from './core';
+import { sendAgainWhenLost } from './send-again';
 import { ResumableUnsupportedError, resumableUpload } from './resumable-upload';
 import type { ContentRating, PostVisibility, QuotePolicy, ReplyPolicy, ShopLink } from './types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { isMissing } from '@/lib/missing';
 
 export interface StreamInfo {
+  /** A live only the people its streamer lets in can watch. */
+  isPrivateLive?: boolean;
+  askJoinNote?: boolean;
   isLockContent?: boolean;
   lockContentContractAddress?: string;
   lockContentTokenSymbol?: string;
@@ -68,6 +73,8 @@ export interface MintPostParams {
    * call returns and the client skips the contract step entirely.
    */
   mintOptOut?: boolean;
+  /** The storage price the creator agreed to, from getMintStorage. */
+  storageTokens?: number;
   /**
    * ISO date. A future date parks the token at status 'scheduled' — the server
    * answers `scheduled: true` and the cron publishes it later; the client must
@@ -158,6 +165,8 @@ export interface MintPostParams {
   replyPolicy?: ReplyPolicy;
   /** How others may reuse it (lib/post-license). Only sent when it is not all rights reserved. */
   license?: string;
+  /** A file from My Files on a text or photo post. `price` is whole tokens, 0 is free. */
+  postFile?: { fileId: string; price: number };
   /** Who may see it. Only sent when it is not the default, everyone. Fixed once posted. */
   visibility?: PostVisibility;
 }
@@ -245,6 +254,8 @@ export interface MintResponse {
 export interface EditionChoice {
   supply?: number;
   royalties?: { address: string; bps: number }[];
+  /** The storage price shown in the mint sheet. */
+  storageTokens?: number;
 }
 
 export async function mintPost(
@@ -273,6 +284,8 @@ export async function mintPost(
 
   if (params.mintOptOut) {
     formData.append('mintOptOut', 'true');
+  } else if (params.storageTokens) {
+    formData.append('storageTokens', String(params.storageTokens));
   }
   if (params.videoSlide) formData.append('videoSlide', 'true');
   if (params.videoSet?.length) formData.append('videoSet', JSON.stringify(params.videoSet));
@@ -371,6 +384,10 @@ export async function mintPost(
     formData.append('license', params.license);
   }
 
+  if (params.postFile) {
+    formData.append('postFile', JSON.stringify(params.postFile));
+  }
+
   if (params.visibility && params.visibility !== 'public') {
     formData.append('visibility', params.visibility);
   }
@@ -419,12 +436,13 @@ export async function mintPost(
     formData.append('quotedTokenId', String(params.quotedTokenId));
   }
 
-  return authedUpload<MintResponse>('/api/user_mint', formData, {
+  const send = () => authedUpload<MintResponse>('/api/user_mint', formData, {
     onProgress,
     // 8-minute timeout for large video files on slow mobile connections
     timeoutMs: 8 * 60 * 1000,
     unwrapResult: true,
   });
+  return params.idempotencyKey ? sendAgainWhenLost(send) : send();
 }
 
 export interface MintFeeQuoteResponse {
@@ -464,6 +482,43 @@ export async function getMintFee(chainId: number): Promise<MintFeeQuoteResponse 
   }
 }
 
+export interface MintStorageQuote {
+  chargeable: boolean;
+  /** Whole tokens for the first year. */
+  tokens: number;
+  averageBytes: number;
+  days: number;
+  /** Whether the balance covers it. */
+  enough: boolean;
+}
+
+/** This person's price for a minted live or video, from their own average over the last year. */
+export async function getMintStorage(postType: string): Promise<MintStorageQuote | null> {
+  try {
+    const res = await apiCall<any>('/api/mint_storage', { params: { postType }, requiresAuth: true });
+    return res && typeof res.tokens === 'number' ? (res as MintStorageQuote) : null;
+  } catch (err) {
+    console.warn('[MintStorage] Could not price storage:', err);
+    return null;
+  }
+}
+
+export interface StorageBill {
+  /** Whole tokens due for another year, 0 when nothing is. */
+  tokens: number;
+  posts: number;
+  dueAt: string | null;
+  /** New posts are paused until this is paid. */
+  paused: boolean;
+  premium: boolean;
+  enough: boolean;
+}
+
+export const getStorageBill = (): Promise<StorageBill> => apiCall('/api/mint_storage/bill', { requiresAuth: true });
+
+export const payStorageBill = (tokens: number): Promise<StorageBill> =>
+  apiCall('/api/mint_storage/pay', { method: 'POST', body: { tokens }, requiresAuth: true });
+
 export interface NewPostResolution {
   tokenId: number;
   newPostId: number;
@@ -488,8 +543,9 @@ export async function resolveArticleSlug(slug: string): Promise<ArticleSlugResol
   try {
     const res = await apiCall<any>(`/api/article/${encodeURIComponent(slug)}`);
     return res && typeof res.tokenId === 'number' ? (res as ArticleSlugResolution) : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
   }
 }
 
@@ -508,8 +564,9 @@ export async function resolveNewPost(n: number | string): Promise<NewPostResolut
   try {
     const res = await apiCall<any>(`/api/newpost/${encodeURIComponent(String(n))}`);
     return res && typeof res.tokenId === 'number' ? (res as NewPostResolution) : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
   }
 }
 
@@ -525,6 +582,7 @@ export async function mintExistingPost(tokenId: number | string, chainId?: numbe
     body: {
       tokenId: Number(tokenId),
       ...(chainId ? { chainId } : {}),
+      ...(edition?.storageTokens ? { storageTokens: String(edition.storageTokens) } : {}),
       ...(edition?.supply ? { supply: edition.supply } : {}),
       ...(edition?.royalties?.length ? { royalties: edition.royalties } : {}),
     },

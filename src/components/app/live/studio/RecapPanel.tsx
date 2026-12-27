@@ -9,15 +9,19 @@ import { tokenLabel } from '@/lib/token-label';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { formatDuration, getLastEndedStreamId, getStreamRecap, type StreamRecap } from '@/lib/api/dehub/stream-recap';
 
 import { formatCount } from '@/lib/format-count';
 import { BroadcasterViewersSheet } from '../BroadcasterViewersSheet';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Props {
   /** The creator's address, to find their last finished stream. */
   address: string | null | undefined;
@@ -100,9 +104,9 @@ export function RecapPanel({ address, streamId }: Props) {
         }
       >
         {target.isLoading || recap.isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+          <PageTilesLoading tiles={6} tile="h-14 rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3" />
         ) : recap.isError || !r ? (
-          <p className="text-sm text-zinc-400">{t('liveRecap.loadFailed')}</p>
+          <LoadFailed onRetry={recap.refetch} busy={recap.isFetching} />
         ) : (
           <div className="space-y-4">
             <div>
@@ -132,13 +136,15 @@ export function RecapPanel({ address, streamId }: Props) {
 
             {r.topTippers.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('liveRecap.topSupporters')}</h3>
+                <h3 className="mb-2 text-xs font-semibold text-zinc-400">{t('liveRecap.topSupporters')}</h3>
                 <ol className="space-y-1.5">
                   {r.topTippers.map((p, i) => (
                     <li key={p.address} className="flex items-center gap-3 text-sm">
                       <span className="w-4 text-center text-zinc-500">{i + 1}</span>
-                      <img src={buildAvatarUrl(p.address, p.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
-                      <span className="min-w-0 flex-1 truncate text-white">{p.displayName || p.username || `${p.address.slice(0, 6)}…`}</span>
+                      <ProfileFaceLink person={p} name={personName(p)}>
+                        <img src={buildAvatarUrl(p.address, p.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
+                      </ProfileFaceLink>
+                      <span className="min-w-0 flex-1 truncate text-white">{personName(p)}</span>
                       <span className="tabular-nums text-zinc-300">{`${whole(p.total)} ${tokenLabel()}`}</span>
                     </li>
                   ))}
@@ -148,7 +154,7 @@ export function RecapPanel({ address, streamId }: Props) {
 
             {r.polls.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('liveRecap.polls')}</h3>
+                <h3 className="mb-2 text-xs font-semibold text-zinc-400">{t('liveRecap.polls')}</h3>
                 <ul className="space-y-3">
                   {r.polls.map((p, i) => {
                     const top = Math.max(0, ...p.options.map((o) => o.votes));
@@ -157,7 +163,7 @@ export function RecapPanel({ address, streamId }: Props) {
                         <p className="mb-1 text-sm text-white">{p.question}</p>
                         <p className="text-xs text-zinc-400">
                           {p.options.map((o) => `${o.text} ${formatCount(o.votes)}`).join(' · ')}
-                          {top > 0 && ` — ${t('liveRecap.pollWinner', { option: p.options.find((o) => o.votes === top)?.text })}`}
+                          {top > 0 && `: ${t('liveRecap.pollWinner', { option: p.options.find((o) => o.votes === top)?.text })}`}
                         </p>
                       </li>
                     );

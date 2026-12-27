@@ -3,9 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
-import { Loader2, Star, Clock, FileText } from "lucide-react";
-import Gift from "@/components/ui/cut-icons/gifts";
+import { Loader2, Star } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import Plus from "@/components/ui/cut-icons/add";
@@ -202,7 +200,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
                         {available ? (
                           option.chainId === chainId && <Check className="w-4 h-4" />
                         ) : (
-                          <span className="text-[10px] uppercase tracking-wide text-zinc-500">{_copy("copy.cf0ee3547a4e", { defaultValue: "Soon" })}</span>
+                          <span className="text-xs text-zinc-500">{_copy("copy.cf0ee3547a4e", { defaultValue: "Soon" })}</span>
                         )}
                       </DropdownMenuItem>
                     );
@@ -234,10 +232,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
 
           {/* Description */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5" />
-              {t('subscriptions.descriptionOptional')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.descriptionOptional')}</label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -273,13 +268,11 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
 
           {/* Duration */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {t('subscriptions.duration')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.duration')}</label>
             <div className="grid grid-cols-3 gap-2">
               {DURATION_PRESETS.map((preset) => (
                 <button
+                  aria-pressed={duration === preset.months}
                   key={preset.months}
                   onClick={() => { setDuration(preset.months); setTier(preset.tier); }}
                   className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
@@ -299,10 +292,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
 
           {/* Benefits */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <Gift className="w-3.5 h-3.5" />
-              {t('subscriptions.benefitsOptional')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.benefitsOptional')}</label>
             <div className="space-y-2">
               {benefits.map((benefit, index) => (
                 <div key={index} className="flex gap-2">
@@ -337,26 +327,16 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
           </div>
 
           {/* Submit */}
-          <button
-            onClick={handleSubmit}
-            disabled={!isValid || busy}
-            className="relative group w-full overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] px-4 py-3 text-white font-semibold text-sm transition-all hover:from-white/25 hover:via-white/15 hover:to-white/10 disabled:opacity-40 disabled:pointer-events-none"
-          >
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 pointer-events-none" />
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              {busy ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {createPlanMutation.stageLabel || t('subscriptions.creating')}
-                </>
-              ) : (
-                <>
-                  <Star className="w-4 h-4" />
-                  {t('subscriptions.createAndPublish')}
-                </>
-              )}
-            </span>
-          </button>
+          <Button onClick={handleSubmit} disabled={!isValid || busy} className="w-full">
+            {busy ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {createPlanMutation.stageLabel || t('subscriptions.creating')}
+              </>
+            ) : (
+              t('subscriptions.createAndPublish')
+            )}
+          </Button>
           <p className="text-xs text-zinc-500 text-center">
             {t('subscriptions.publishingIsOnChain')}
           </p>

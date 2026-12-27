@@ -97,7 +97,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
             {t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
           </DrawerTitle>
           <DrawerDescription className="mt-2 max-w-[55ch] pr-9 text-sm leading-6 notification-drawer-secondary sm:pr-12">
-            {t('notifications.catchUp.scope', { defaultValue: 'Ask about your 30 most recent unread notifications. Your question and notification previews are used to generate the answer.' })}
+            {t('notifications.catchUp.scope', { defaultValue: 'Reads your last 30 unread notifications to answer.' })}
           </DrawerDescription>
         </header>
         <div data-drawer-scroll className="min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y]">
@@ -143,7 +143,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
                       const item = state.items[index];
                       return (
                         <button key={index} type="button" disabled={disabled} onClick={() => { onOpenChange(false); onOpenNotification(item.source); }}
-                          className="block w-full notification-drawer-field rounded-xl border p-3 text-left text-sm leading-6">
+                          className="block w-full py-2 text-left text-sm leading-6">
                           {item.sender && <span className="block font-semibold">{item.sender}</span>}
                           <span className="block break-words">{item.preview}</span>
                           <span className="mt-1 block notification-drawer-secondary">{reason}</span>
@@ -156,7 +156,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
                   <section className="space-y-2">
                     <h3 className="text-sm font-semibold">{t('notifications.catchUp.drafts', { defaultValue: 'Review replies' })}</h3>
                     {state.drafts.map(draft => (
-                      <div key={draft.index} className="space-y-2 rounded-xl border [border-color:var(--notification-drawer-line)] p-3">
+                      <div key={draft.index} className="space-y-2 py-1">
                         <div className="flex items-baseline justify-between gap-2 text-sm">
                           <span>{state.items[draft.index].sender}</span>
                           <button type="button" disabled={disabled} className="notification-drawer-secondary min-h-11 px-2 hover:underline" onClick={() => state.removeDraft(draft.index)}>
@@ -179,7 +179,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
                   <section className="space-y-2">
                     <h3 className="text-sm font-semibold">{t('notifications.catchUp.preview', { defaultValue: 'Cleanup preview' })}</h3>
                     {state.result.cleanup.length ? state.result.cleanup.map(index => (
-                      <label key={index} className="flex items-start gap-3 rounded-xl border [border-color:var(--notification-drawer-line)] p-3 text-sm">
+                      <label key={index} className="flex min-h-11 items-start gap-3 py-2 text-sm">
                         <input type="checkbox" className="mt-1 size-4 shrink-0 accent-current" disabled={disabled} checked={state.checked.includes(index)} onChange={() => state.toggle(index)} />
                         <span className="break-words">{state.items[index].sender && <strong>{state.items[index].sender} </strong>}{state.items[index].preview}</span>
                       </label>

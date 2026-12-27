@@ -10,13 +10,18 @@ const NO_FILTERS: KeywordFilter[] = [];
  * the page; the settings section invalidates it after each change.
  */
 export function useKeywordFilters(): KeywordFilter[] {
+  return useKeywordFilterList().filters;
+}
+
+/** The same list with how its loading went, for the page that manages it. */
+export function useKeywordFilterList() {
   const { isAuthenticated } = useAuth();
-  const { data } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: KEYWORD_FILTERS_QUERY_KEY,
     queryFn: async () => (await import('@/lib/api/dehub/keyword-filters')).getKeywordFilters(),
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
-  return isAuthenticated && data ? data : NO_FILTERS;
+  return { filters: isAuthenticated && data ? data : NO_FILTERS, isLoading, failed: isLoadingError, refetch };
 }

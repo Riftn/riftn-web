@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FractionPostNumber } from './FractionPostNumber';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -13,7 +14,7 @@ import { tokenLabel } from '@/lib/token-label';
  * report, so it is checked twice on purpose.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -36,6 +37,8 @@ interface SellFractionsDrawerProps {
   tokenId: string;
   chainId?: number;
   post?: PostSnapshot;
+  /** How many the list it was opened from says you hold, so the sheet opens complete. */
+  held?: number;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onSuccess?: () => void;
@@ -45,6 +48,7 @@ export function SellFractionsDrawer({
   tokenId,
   chainId = 8453,
   post,
+  held: known,
   open,
   onOpenChange,
   onSuccess,
@@ -61,7 +65,7 @@ export function SellFractionsDrawer({
   // Gift straight to one person instead of listing a free claim for anyone.
   const [sendOpen, setSendOpen] = useState(false);
 
-  const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId);
+  const { data: balance, isLoading: loadingBalance } = useFractionBalance(tokenId, chainId, undefined, known);
   const { data: listings = [] } = useFractionListings(tokenId);
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
@@ -128,101 +132,113 @@ export function SellFractionsDrawer({
     }
   };
 
-  return (
+  const layout = (fields: ReactNode, action?: ReactNode) => (
     <>
-    <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="px-4 pb-8">
-        <DrawerHeader className="px-0">
+      <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto overscroll-contain pb-3 [touch-action:pan-y] [overflow-wrap:anywhere]">
+        <DrawerHeader className="pl-0 pr-8">
           <DrawerTitle className="text-white text-lg">{t('fractions.sellFractions')}</DrawerTitle>
-          <p className="truncate text-sm text-white/60">{post?.title?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
+          <p className="break-words text-sm text-white/60">{post?.title?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
           <FractionPostNumber title={post?.title} tokenId={tokenId} />
         </DrawerHeader>
 
-        <div className="space-y-5">
-          {loadingBalance ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-            </div>
-          ) : balance === null ? (
+        <div className="space-y-5">{fields}</div>
+      </div>
+      {action && <div className="shrink-0 pt-2">{action}</div>}
+    </>
+  );
+
+  const choices = (
+    <>
+      {/* Quantity */}
+      {!whole && (
+        <FractionQuantityPicker
+          value={quantity}
+          max={sellable}
+          onChange={setQuantity}
+          note={<>
+            {t('fractions.availableCount', { count: sellable })}
+            {alreadyListed > 0 && t('fractions.alsoAlreadyListed', { count: alreadyListed })}
+          </>}
+        />
+      )}
+
+      {/* Sell, give away, or sell the whole post */}
+      <div className={cn('grid gap-1 p-1 rounded-xl bg-white/5 border border-white/10', canWhole ? 'grid-cols-3' : 'grid-cols-2')} role="tablist">
+        {[false, true].map((isFree) => (
+          <button
+            key={String(isFree)}
+            type="button"
+            role="tab"
+            aria-selected={!whole && free === isFree}
+            onClick={() => { setWhole(false); setFree(isFree); }}
+            className={cn(
+              'min-h-12 py-2 px-1 flex-wrap [overflow-wrap:anywhere] rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
+              !whole && free === isFree ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
+            )}
+          >
+            {isFree ? <Gift className="w-4 h-4" /> : <Tag className="w-4 h-4" />}
+            {isFree ? t('fractions.modeFree') : t('fractions.modeSell')}
+          </button>
+        ))}
+        {canWhole && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={whole}
+            onClick={() => { setWhole(true); setFree(false); }}
+            className={cn(
+              'min-h-12 py-2 px-1 flex-wrap [overflow-wrap:anywhere] rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
+              whole ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
+            )}
+          >
+            <Gavel className="w-4 h-4" />
+            {t('wholeSale.tab', 'Whole post')}
+          </button>
+        )}
+      </div>
+
+      {!whole && sellable > 0 && (
+        <button type="button" onClick={() => setSendOpen(true)}
+          className="w-full min-h-12 py-2 rounded-xl text-sm text-white/70 hover:text-white flex items-center justify-center gap-1.5">
+          <Send className="w-4 h-4" />
+          {t('fractions.giftTitle', 'Send fractions')}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <>
+    <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
+      <DrawerContent column glass className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {loadingBalance ? layout(
+            <PageRowsLoading rows={3} className="py-3" />
+          ) : balance === null ? layout(
             <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-200/80">
                 {t('fractions.balanceReadFailed')}
               </p>
             </div>
-          ) : sellable === 0 ? (
+          ) : sellable === 0 ? layout(
             <p className="text-sm text-white/50 text-center py-6">
               {held === 0
                 ? t('fractions.dontHoldAnyOfPost')
                 : t('fractions.allAlreadyListed', { count: held })}
             </p>
-          ) : (
+          ) : whole ? (
+            <WholeSaleForm
+              tokenId={tokenId} chainId={chainId} post={post}
+              onDone={() => { onOpenChange(false); onSuccess?.(); }}
+              layout={(fields, action) => layout(<>{choices}{fields}</>, action)}
+            />
+          ) : layout(
             <>
-              {/* Quantity */}
-              {!whole && (
-                <FractionQuantityPicker
-                  value={quantity}
-                  max={sellable}
-                  onChange={setQuantity}
-                  note={<>
-                    {t('fractions.availableCount', { count: sellable })}
-                    {alreadyListed > 0 && t('fractions.alsoAlreadyListed', { count: alreadyListed })}
-                  </>}
-                />
-              )}
-
-              {/* Sell, give away, or sell the whole post */}
-              <div className={cn('grid gap-1 p-1 rounded-xl bg-white/5 border border-white/10', canWhole ? 'grid-cols-3' : 'grid-cols-2')} role="tablist">
-                {[false, true].map((isFree) => (
-                  <button
-                    key={String(isFree)}
-                    type="button"
-                    role="tab"
-                    aria-selected={!whole && free === isFree}
-                    onClick={() => { setWhole(false); setFree(isFree); }}
-                    className={cn(
-                      'h-9 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
-                      !whole && free === isFree ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
-                    )}
-                  >
-                    {isFree ? <Gift className="w-4 h-4" /> : <Tag className="w-4 h-4" />}
-                    {isFree ? t('fractions.modeFree') : t('fractions.modeSell')}
-                  </button>
-                ))}
-                {canWhole && (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={whole}
-                    onClick={() => { setWhole(true); setFree(false); }}
-                    className={cn(
-                      'h-9 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors',
-                      whole ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80',
-                    )}
-                  >
-                    <Gavel className="w-4 h-4" />
-                    {t('wholeSale.tab', 'Whole post')}
-                  </button>
-                )}
-              </div>
-
-              {!whole && sellable > 0 && (
-                <button type="button" onClick={() => setSendOpen(true)}
-                  className="w-full h-9 rounded-xl text-sm text-white/70 hover:text-white flex items-center justify-center gap-1.5">
-                  <Send className="w-4 h-4" />
-                  {t('fractions.giftTitle', 'Send fractions')}
-                </button>
-              )}
-
-              {whole ? (
-                <WholeSaleForm tokenId={tokenId} chainId={chainId} post={post} onDone={() => { onOpenChange(false); onSuccess?.(); }} />
-              ) : (
-              <>
-
+              {choices}
               {/* Price */}
               {!free && (
               <div>
-                <div className="flex items-baseline justify-between mb-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-1 mb-1.5">
                   <label className="text-sm text-white/60">{t('fractions.pricePerFraction')}</label>
                   {floorPrice !== null && (
                     <button
@@ -241,7 +257,7 @@ export function SellFractionsDrawer({
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-16 text-white placeholder:text-white/30 outline-none focus:border-white/30 transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-16 text-white placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 text-sm">
                     <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
@@ -252,11 +268,11 @@ export function SellFractionsDrawer({
 
               {/* Summary */}
               <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex flex-wrap justify-between gap-1 text-sm">
                   <span className="text-white/60">{t('fractions.shareOfPost')}</span>
                   <span className="text-white">{sharePct.toFixed(1)}%</span>
                 </div>
-                <div className="flex justify-between text-sm border-t border-white/10 pt-2">
+                <div className="flex flex-wrap justify-between gap-1 text-sm border-t border-white/10 pt-2">
                   <span className="text-white font-medium">{t('fractions.youReceive')}</span>
                   {free ? (
                     <span className="text-white font-bold">{t('fractions.freeBadge')}</span>
@@ -277,25 +293,21 @@ export function SellFractionsDrawer({
               <p className="text-xs text-white/40 text-center">
                 {free ? t('fractions.freeListNote') : t('fractions.listingFreeNote')}
               </p>
-
-              <Button
-                onClick={handleSubmit}
-                disabled={!isValid || createListing.isPending}
-                className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40"
-              >
-                {createListing.isPending ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('fractions.listingInProgress')}</>
-                ) : (
-                  free
-                    ? <><Gift className="w-4 h-4 mr-2" />{t('fractions.giveNFree', { count: quantity })}</>
-                    : <><Tag className="w-4 h-4 mr-2" />{t('fractions.listNFractions', { count: quantity })}</>
-                )}
-              </Button>
-              </>
+            </>,
+            <Button
+              onClick={handleSubmit}
+              disabled={!isValid || createListing.isPending}
+              className="w-full min-h-12 h-auto whitespace-normal bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40"
+            >
+              {createListing.isPending ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('fractions.listingInProgress')}</>
+              ) : (
+                free
+                  ? <><Gift className="w-4 h-4 mr-2" />{t('fractions.giveNFree', { count: quantity })}</>
+                  : <><Tag className="w-4 h-4 mr-2" />{t('fractions.listNFractions', { count: quantity })}</>
               )}
-            </>
+            </Button>,
           )}
-        </div>
       </DrawerContent>
     </Drawer>
     <SendFractionsDrawer tokenId={tokenId} chainId={chainId} post={post} open={sendOpen}

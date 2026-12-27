@@ -56,7 +56,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
                 }}
                 aria-label={post.mediaDescriptions?.[0] || post.description || post.caption || _copy('profileImage.view', { defaultValue: 'View photo' })}
                 className={cn(
-                  'group relative block min-w-0 overflow-hidden bg-card p-0 text-card-foreground active:opacity-80',
+                  'group relative block min-w-0 overflow-hidden bg-white/[0.06] p-0 text-card-foreground active:opacity-80',
                   'focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0',
                   'focus-visible:after:rounded-[inherit] focus-visible:after:border-2 focus-visible:after:border-white focus-visible:after:shadow-[inset_0_0_0_2px_black]',
                 )}
@@ -73,7 +73,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
                 />
                 {/* PPV overlay */}
                 {post.isPPV && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                  <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/30">
                     <div className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10">
                       <Ticket className="h-5 w-5 text-white" />
                     </div>

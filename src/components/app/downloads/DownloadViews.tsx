@@ -51,6 +51,11 @@ function useTimeLeft() {
   };
 }
 
+/** A saved video opens from anywhere on its row; the Open button stays for keyboards. */
+function openRow(item: DownloadItem, onOpen?: (item: DownloadItem) => void) {
+  return item.openUrl && onOpen ? { onClick: () => onOpen(item), style: { cursor: 'pointer' } } : {};
+}
+
 function Thumb({ src, size }: { src?: string | null; size: 24 | 48 }) {
   const cls = `dl-thumb dl-thumb-${size}`;
   return src
@@ -101,7 +106,7 @@ export const DownloadTray = forwardRef<HTMLDivElement, DownloadViewProps>(functi
         const percent = shownPercent(item);
         if (item.state === 'done') {
           return (
-            <div key={item.id} className="dl-row" data-download-row="done">
+            <div key={item.id} className="dl-row" data-download-row="done" {...openRow(item, onOpen)}>
               <Thumb src={item.thumb} size={48} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="dl-row-title dl-ink dl-ell">{item.title}</div>
@@ -109,13 +114,13 @@ export const DownloadTray = forwardRef<HTMLDivElement, DownloadViewProps>(functi
                   <Check className="dl-ink" width={13} height={13} strokeWidth={2.4} aria-hidden="true" />
                   <span className="dl-ell">
                     {item.bytes
-                      ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to Downloads · {{size}} MB' })
-                      : t('downloads.savedTo', { defaultValue: 'Saved to Downloads' })}
+                      ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to downloads · {{size}} MB' })
+                      : t('downloads.savedTo', { defaultValue: 'Saved to downloads' })}
                   </span>
                 </div>
               </div>
               {item.openUrl && onOpen && (
-                <button type="button" className="dl-quiet" onClick={() => onOpen(item)}>{t('downloads.open', { defaultValue: 'Open' })}</button>
+                <button type="button" className="dl-quiet" onClick={(e) => { e.stopPropagation(); onOpen(item); }}>{t('downloads.open', { defaultValue: 'Open' })}</button>
               )}
             </div>
           );
@@ -250,7 +255,7 @@ export const DownloadStrip = forwardRef<HTMLDivElement, DownloadViewProps>(funct
     content = (
       <>
         <Check className="dl-ink" width={15} height={15} strokeWidth={2.4} aria-hidden="true" style={{ position: 'relative', marginLeft: 6, flexShrink: 0 }} />
-        <div className="dl-strip-text dl-ink dl-ell">{t('downloads.savedTo', { defaultValue: 'Saved to Downloads' })}</div>
+        <div className="dl-strip-text dl-ink dl-ell">{t('downloads.savedTo', { defaultValue: 'Saved to downloads' })}</div>
         {openable && onOpen && (
           <button type="button" className="dl-quiet" onClick={() => onOpen(openable)}>{t('downloads.open', { defaultValue: 'Open' })}</button>
         )}
@@ -306,7 +311,7 @@ export function DownloadSheetList({ items, onCancel, onRetry, onOpen }: Pick<Dow
         const at = toPercent(item.failedAt ?? 0);
         const left = timeLeft(item);
         const sub = item.state === 'done'
-          ? (item.bytes ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to Downloads · {{size}} MB' }) : t('downloads.savedTo', { defaultValue: 'Saved to Downloads' }))
+          ? (item.bytes ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to downloads · {{size}} MB' }) : t('downloads.savedTo', { defaultValue: 'Saved to downloads' }))
           : item.state === 'failed'
             ? (at > 0 ? t('downloads.lostAt', { percent: at, defaultValue: 'Connection lost at {{percent}}%' }) : t('downloads.failed', { defaultValue: 'Couldn’t save the video' }))
             : item.state === 'waiting'
@@ -315,7 +320,7 @@ export function DownloadSheetList({ items, onCancel, onRetry, onOpen }: Pick<Dow
                 ? t('downloads.sizeOf', { received: formatMb(item.received), total: formatMb(item.total), defaultValue: '{{received}} of {{total}} MB' }) + (left ? ` · ${left}` : '')
                 : t('downloads.preparing', { defaultValue: 'Getting it ready' });
         return (
-          <div key={item.id} className="dl-sheet-row">
+          <div key={item.id} className="dl-sheet-row" {...(item.state === 'done' ? openRow(item, onOpen) : {})}>
             <Thumb src={item.thumb} size={48} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
@@ -339,7 +344,7 @@ export function DownloadSheetList({ items, onCancel, onRetry, onOpen }: Pick<Dow
               </button>
             )}
             {item.state === 'done' && item.openUrl && onOpen && (
-              <button type="button" className="dl-quiet" onClick={() => onOpen(item)}>{t('downloads.open', { defaultValue: 'Open' })}</button>
+              <button type="button" className="dl-quiet" onClick={(e) => { e.stopPropagation(); onOpen(item); }}>{t('downloads.open', { defaultValue: 'Open' })}</button>
             )}
             {isActiveDownload(item) && onCancel && (
               <button type="button" className="dl-icon-btn" onClick={() => onCancel(item.id)} aria-label={t('downloads.cancel', { defaultValue: 'Cancel download' })}>

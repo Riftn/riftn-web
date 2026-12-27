@@ -71,7 +71,7 @@ export function ProposalVerdictLabel({
   const { t } = useTranslation();
 
   return (
-    <span className={cn('shrink-0 whitespace-nowrap text-white text-[10px] font-semibold', className)}>
+    <span className={cn('shrink-0 whitespace-nowrap text-white text-[11px] font-semibold', className)}>
       {verdict === 'passed' ? t('governance.passed') : t('governance.rejected')}
     </span>
   );

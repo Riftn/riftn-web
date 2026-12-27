@@ -5,7 +5,6 @@
  */
 [data-welcome-flow] {
   background: rgb(0 0 0 / 0.62);
-  -webkit-backdrop-filter: blur(36px) saturate(150%);
   backdrop-filter: blur(36px) saturate(150%);
   color: #fff;
 }
@@ -19,7 +18,7 @@
    they are filled (photo, topic artwork, chips, follow count). */
 [data-welcome-body][data-dir="fwd"] { animation: welcome-in-fwd 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 [data-welcome-body][data-dir="back"] { animation: welcome-in-back 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-[data-welcome-pop] { animation: welcome-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+[data-welcome-pop] { animation: welcome-pop 300ms cubic-bezier(0.22, 1, 0.36, 1); }
 [data-welcome-card] { transition: transform 300ms ease; }
 [data-welcome-flow] button:active { transform: scale(0.97); }
 [data-welcome-flow] button { transition: transform 120ms ease, background-color 160ms ease, color 160ms ease, opacity 160ms ease; }
@@ -56,6 +55,8 @@ html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :i
   border-color: #0b0b0d !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="on"] { background: #0b0b0d; }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="past"] { background: rgb(0 0 0 / 0.5); }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-dot="next"] { background: rgb(0 0 0 / 0.18); }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :is(.border-white\/15, .border-white\/20, .border-white\/12) {
   border-color: rgb(0 0 0 / 0.14) !important;
 }
@@ -63,3 +64,14 @@ html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :i
   background: rgb(0 0 0 / 0.05) !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-caret] { background: #0b0b0d; }
+
+/* Your look: the three families share the row, so none of them hides past its edge. */
+[data-welcome-themes] [data-theme-families] {
+  gap: 0.5rem;
+}
+[data-welcome-themes] [data-theme-families] > button {
+  width: calc((100% - 1rem) / 3);
+}
+[data-welcome-themes] [data-theme-families] > button > [data-theme-option] {
+  width: 100%;
+}

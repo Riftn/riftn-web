@@ -1,4 +1,6 @@
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '@/i18n/stage-room-copy';
+import { walledRow } from '@/components/ErrorBoundary';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -38,10 +40,12 @@ import { dehubLinkFor } from '@/lib/dehub-links';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
-import { useStage } from '@/contexts/StageContext';
+import { useLiveSpacesFailed, useSpacesLoading, useStage } from '@/contexts/StageContext';
+import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
+import { SquareDoor } from '@/components/app/stages/SquareDoor';
 import { PastStagesList } from '@/components/app/stages/PastStagesList';
 import { PastStageCard } from '@/components/app/stages/PastStageCard';
 import { StageHostLink } from '@/components/app/stages/StageHostLink';
@@ -60,6 +64,8 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatCount } from '@/lib/format-count';
 import { isRadioShow } from '@/lib/stage-radio-show';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 type StagesTab = 'live' | 'upcoming' | 'recorded' | 'hosting';
 
 type StagesTabDef = { icon: typeof Radio; labelKey: string; value: StagesTab };
@@ -86,7 +92,7 @@ const HOSTING_TAB: StagesTabDef = { icon: Mic, labelKey: 'stages.tabHosting', va
  * StageCoverArt) in a consistent 16:9 frame. Without a cover the card shows
  * the stage's generated poster (GeneratedStageCover).
  */
-function ScheduledStageCard({
+const ScheduledStageCard = walledRow(function ScheduledStageCard({
   space,
   isHost,
   isBusy,
@@ -112,7 +118,8 @@ function ScheduledStageCard({
     buildAvatarCdnFallbackUrl(space.host_wallet_address || '');
   const { isAuthenticated } = useAuth();
   // The host starts the stage; a reminder is for everyone waiting on them.
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(space.id);
+  const { hasReminder, toggleReminder } = useStageReminder(space.id);
+  const [cheer, setCheer] = useState(0);
 
   return (
     <div
@@ -134,8 +141,7 @@ function ScheduledStageCard({
           <div className="flex items-center gap-1">
             {isAuthenticated && !isHost && (
               <button
-                onClick={toggleReminder}
-                disabled={isToggling}
+                onClick={() => { if (!hasReminder) setCheer(taps => taps + 1); toggleReminder(); }}
                 title={hasReminder ? t('stages.removeReminder') : t('stages.remindMe')}
                 aria-label={hasReminder ? t('stages.removeReminder') : t('stages.remindMe')}
                 aria-pressed={hasReminder}
@@ -149,7 +155,7 @@ function ScheduledStageCard({
                     : 'from-white/20 via-white/10 to-white/5 border-white/30 text-white/70 hover:text-white hover:from-white/30 hover:via-white/15 hover:to-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)]',
                 )}
               >
-                {hasReminder ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                {hasReminder ? cheer > 0 ? <ConfirmTick cheer={cheer} /> : <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
               </button>
             )}
             <button
@@ -177,8 +183,9 @@ function ScheduledStageCard({
               className="w-10 h-10 rounded-lg ring-2 ring-white/20 text-sm"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-zinc-500 text-[10px]">{t('stages.hostedBy')}</p>
+              <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
               <BadgedName
+                address={space.host_wallet_address}
                 lookupId={space.host_username || space.host_wallet_address}
                 className="text-white text-xs font-medium group-hover/host:underline"
               >
@@ -226,7 +233,7 @@ function ScheduledStageCard({
       </div>
     </div>
   );
-}
+}, (props) => props.space, 'ScheduledStageCard');
 
 function ColourfulLiveArt() {
   const id = useId();
@@ -262,7 +269,7 @@ function ColourfulLiveArt() {
   );
 }
 
-function LiveStageCard({
+const LiveStageCard = walledRow(function LiveStageCard({
   space,
   isCurrent,
   isLoading,
@@ -369,7 +376,7 @@ function LiveStageCard({
         <StageHostLink space={space} avatarUrl={buildAvatarUrl(space.host_wallet_address, space.host_avatar) || undefined} className="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <StageAvatar address={space.host_wallet_address} avatar={space.host_avatar} name={host} size={20}
             className="h-5 w-5 shrink-0 rounded-full text-[9px]" />
-          <BadgedName lookupId={space.host_username || space.host_wallet_address} className="truncate">@{host}</BadgedName>
+          <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address} className="truncate">@{host}</BadgedName>
         </StageHostLink>
         {space.description && <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{space.description}</p>}
       </div>
@@ -400,7 +407,7 @@ function LiveStageCard({
       )}
     </article>
   );
-}
+}, (props) => props.space, 'LiveStageCard');
 
 export default function StagesPage() {
   const { t: _copy } = _useCopy();
@@ -413,13 +420,17 @@ export default function StagesPage() {
     liveSpaces,
     scheduledSpaces,
     currentSpace,
+    refreshSpaces,
     joinSpace,
     openModal,
     startScheduledSpace,
     cancelScheduledSpace,
     endStageById,
   } = useStage();
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
   const { isAuthenticated, walletAddress } = useAuth();
+  const listsLoading = useSpacesLoading();
+  const liveFailed = useLiveSpacesFailed();
   const queryClient = useQueryClient();
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [busyScheduledId, setBusyScheduledId] = useState<string | null>(null);
@@ -501,13 +512,21 @@ export default function StagesPage() {
     space.host_wallet_address?.toLowerCase() === walletAddress.toLowerCase() &&
     currentSpace?.id !== space.id;
 
-  const handleEndLive = async (space: AudioSpace) => {
-    if (!confirm(_copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }))) return;
-    // The Hosting tab is its own query, so the context's own refresh does not
-    // reach it — the row would sit there still labelled LIVE.
-    if (await endStageById(space.id)) {
-      await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
-    }
+  const handleEndLive = (space: AudioSpace) => {
+    askFirst({
+      title: t('stages.endStage'),
+      text: _copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }),
+      confirmLabel: t('stages.endStage'),
+      run: () => {
+        void (async () => {
+          // The Hosting tab is its own query, so the context's own refresh does
+          // not reach it — the row would sit there still labelled LIVE.
+          if (await endStageById(space.id)) {
+            await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+          }
+        })();
+      },
+    });
   };
 
   /**
@@ -532,15 +551,24 @@ export default function StagesPage() {
     }
   };
 
-  const handleCancelScheduled = async (space: AudioSpace) => {
-    if (!confirm(_copy("copy.becca700f302", { defaultValue: "Cancel \"{{value1}}\"? The link stops working.", value1: space.title }))) return;
-    setBusyScheduledId(space.id);
-    try {
-      await cancelScheduledSpace(space.id);
-    } finally {
-      setBusyScheduledId(null);
-      await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
-    }
+  const handleCancelScheduled = (space: AudioSpace) => {
+    askFirst({
+      title: _copy("copy.3f84a1d2d692", { defaultValue: "Cancel stage" }),
+      text: _copy("copy.becca700f302", { defaultValue: "Cancel \"{{value1}}\"? The link stops working.", value1: space.title }),
+      confirmLabel: _copy("copy.3f84a1d2d692", { defaultValue: "Cancel stage" }),
+      cancelLabel: _copy("copy.fdce5da2cec2", { defaultValue: "Keep it" }),
+      run: () => {
+        void (async () => {
+          setBusyScheduledId(space.id);
+          try {
+            await cancelScheduledSpace(space.id);
+          } finally {
+            setBusyScheduledId(null);
+            await queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+          }
+        })();
+      },
+    });
   };
 
   const renderUpcoming = () => {
@@ -549,7 +577,6 @@ export default function StagesPage() {
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 text-center">
           <BrandIcon src={stagesMicIcon} alt="" className="w-14 h-14 mx-auto mb-4 opacity-60 object-contain" />
           <h2 className="text-white font-semibold">{t('stages.nothingScheduled')}</h2>
-          <p className="text-zinc-500 text-sm mt-1 max-w-[320px] mx-auto">{_copy("copy.69c2b5bc0840", { defaultValue: "Announce a stage ahead of time and it shows up here — with a card people can share before you go live." })}</p>
           <KitButton onClick={() => openModal('create')} className="mt-4 inline-flex items-center gap-2">
             <CalendarDays className="w-4 h-4" />
             {t('stages.scheduleAStage')}
@@ -580,7 +607,7 @@ export default function StagesPage() {
 
   const recentRecordings = recentPastStages.length > 0 && (
     <div>
-      <div className="flex items-center justify-between px-1 mb-2">
+      <div data-scene-pane className="flex items-center justify-between px-1 mb-2">
         <h3 className={cn('text-white font-semibold text-sm', colourful && 'flex items-center gap-2')}>
           {colourful && <History size={17} className="shrink-0 text-violet-400" aria-hidden="true" />}
           {t('stages.pastStages')}
@@ -606,6 +633,11 @@ export default function StagesPage() {
       currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id) ? currentSpace : null;
     const hasAny = liveSpaces.length > 0 || !!resume;
 
+    if (!hasAny && listsLoading) return <PageRowsLoading rows={4} />;
+    if (!hasAny && liveFailed) {
+      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
+    }
+
     if (!hasAny) {
       // Nothing live is the common case, so don't dead-end here: offer the
       // create CTA and then fall back to recorded stages, which are always
@@ -615,7 +647,6 @@ export default function StagesPage() {
           <div data-page-bento data-kit-section className="bg-zinc-900 p-8 text-center">
             <BrandIcon src={stagesMicIcon} alt="" className="w-14 h-14 mx-auto mb-4 opacity-60 object-contain" />
             <h2 className="text-white font-semibold">{t('stages.noLiveStages')}</h2>
-            <p className="text-zinc-500 text-sm mt-1 max-w-[320px] mx-auto">{_copy("copy.945bf05a81a4", { defaultValue: "Start a stage and go live with your audience, or listen back to a recorded one below." })}</p>
             <KitButton onClick={() => openModal('create')} className="mt-4 inline-flex items-center gap-2">
               <Plus className="w-4 h-4" />
               {t('stages.startAStageButton')}
@@ -750,7 +781,6 @@ export default function StagesPage() {
           <PastStagesList
             spaces={mine.ended}
             emptyTitle={t('stages.hostingEmptyTitle')}
-            emptyHint={t('stages.hostingEmptyHint')}
           />
         </div>
       </div>
@@ -814,6 +844,7 @@ export default function StagesPage() {
       />
 
       <PageBody>
+        {activeTab === 'live' && <SquareDoor />}
         {activeTab === 'live'
           ? renderLive()
           : activeTab === 'upcoming'
@@ -830,6 +861,7 @@ export default function StagesPage() {
         url={shareSpace ? dehubLinkFor.stage(shareSpace) : ''}
         shareTitle={shareSpace?.title}
       />
+      {confirmDialog}
     </div>
   );
 }

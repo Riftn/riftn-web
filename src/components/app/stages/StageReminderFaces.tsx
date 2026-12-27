@@ -23,6 +23,7 @@
  */
 
 import Bell from "@/components/ui/cut-icons/alerts";
+import { personMenu } from '@/lib/item-menu';
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -31,6 +32,8 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { StageAvatar } from './StageAvatar';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { RollingCount } from '@/components/ui/rolling-count';
+import { formatCount } from '@/lib/format-count';
 
 export function StageReminderFaces({
   spaceId,
@@ -76,7 +79,7 @@ export function StageReminderFaces({
                 tabIndex={0}
                 aria-label={_copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: handle ? `@${handle}` : someone() })}
                 title={handle ? `@${handle}` : undefined}
-                onClick={openProfile}
+                {...personMenu(handle, face.address)} onClick={openProfile}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') openProfile(e);
                 }}
@@ -99,7 +102,7 @@ export function StageReminderFaces({
       )}
       <span className="flex items-center gap-1 text-zinc-400 text-[11px] font-medium">
         <Bell className="w-3 h-3 shrink-0" />
-        {hidden > 0 ? `+${hidden}` : total}
+        {hidden > 0 ? <span>+<RollingCount value={hidden} format={formatCount} /></span> : <RollingCount value={total} format={formatCount} />}
       </span>
     </div>
   );

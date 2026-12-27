@@ -1,5 +1,5 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
-import { TranslationText } from '@/components/TranslationText';
+import { personName, shortWallet } from '@/lib/person-name';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -49,6 +49,7 @@ import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
 import { LIVE_GAMES, streamMatchesGame } from '@/constants/live-games';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 // Only a stored game id or "all" is a valid saved category; ids from the old
 // placeholder list fall back to all.
 const CATEGORY_FILTER_VALUES: (string | null)[] = [null, ...LIVE_GAMES.map(g => g.id)];
@@ -120,19 +121,10 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
   const isLoading = isApiLoading || isRefreshing || isAutoRetrying;
 
   // Empty state component
-  const EmptyState = () => (
+  const EmptyState = () => isError ? <LoadFailed icon="live" size="section" onRetry={refetch} /> : (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <ThemedIcon icon="live" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
-      <h3 className="text-white font-semibold text-lg mb-2"><TranslationText name="copy.d8c1b1fc3a37" fallback={"No Live Streams"} /></h3>
-      <p className="text-zinc-400 text-sm max-w-xs mb-4">
-        {isError 
-          ? _copy("copy.c9eebd6e986b", { defaultValue: "Unable to load streams. {{value1}}", value1: error?.message || _copy("copy.eea4fb33efd3", { defaultValue: "Please try again." }) })
-          : _copy("copy.b0fa8ed37810", { defaultValue: "No one is streaming right now. Check back later!" })}
-      </p>
-      <button 
-        onClick={() => refetch()}
-        className="px-4 py-2 rounded-xl bg-white/10 text-white text-sm hover:bg-white/20 transition-colors"
-      ><TranslationText name="copy.0e9161011702" fallback={"Refresh"} /></button>
+      <h3 className="text-white font-semibold text-lg">{_copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })}</h3>
     </div>
   );
 
@@ -163,7 +155,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
             className="overflow-hidden"
           >
             <div data-no-swipe data-feed-filter-panel className="relative rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-2 sm:px-3 py-3">
-              <span className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</span>
+              <span className="text-xs text-zinc-500 mb-2 block">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</span>
               <GlassFilterRow
                 items={categoryItems}
                 activeKey={selectedCategory || 'all'}
@@ -180,12 +172,12 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
       ) : (
         <>
           {/* Streams */}
-          <div className="space-y-3">
+          <div data-scene-pane data-live-row className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-bold text-white flex items-center gap-2">
                 {shownStreams.some(s => s.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}{game ? game.name : _copy("copy.bfd297afbf9e", { defaultValue: "Streams" })}</h2>
               {game && (
-                <button onClick={() => setSelectedCategory(null)} className="text-red-400 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show All" })}</button>
+                <button onClick={() => setSelectedCategory(null)} className="text-red-400 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}</button>
               )}
             </div>
 
@@ -218,11 +210,13 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
           </div>
 
           {/* Stages Carousel - between Streams and TV */}
-          <StagesCarousel onOpenStages={() => openStageModal('browse')} />
+          <div data-scene-pane data-live-row>
+            <StagesCarousel onOpenStages={() => openStageModal('browse')} />
+          </div>
 
           {/* TV Carousel */}
           {tvChannels.length > 0 && (
-            <div className="space-y-3">
+            <div data-scene-pane data-live-row className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h2 className="font-bold text-white flex items-center gap-2">
                   <Tv className="w-4 h-4" />
@@ -231,7 +225,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
                 <button 
                   onClick={() => navigate('/app/tv')}
                   className="text-zinc-400 text-sm hover:text-white transition-colors flex items-center gap-1"
-                >{_copy("copy.e1c32645f2f8", { defaultValue: "Show All" })}<ChevronRight className="w-4 h-4" />
+                >{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}<ChevronRight className="w-4 h-4" />
                 </button>
               </div>
               
@@ -248,7 +242,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
           )}
 
           {/* Categories Carousel - at bottom */}
-          <div className="space-y-3">
+          <div data-scene-pane data-live-row className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-bold text-white">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</h2>
             </div>
@@ -308,15 +302,15 @@ function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
     <div className="space-y-3">
       <div className="flex items-center gap-2 px-1">
         <span className="w-2 h-2 bg-white/40 rounded-full" />
-        <h2 className="font-bold text-white">{_copy("copy.154370bd2e98", { defaultValue: "Past Stages" })}</h2>
+        <h2 className="font-bold text-white">{_copy("copy.b1700068ccf2", { defaultValue: "Past stages" })}</h2>
       </div>
-      <div className="space-y-2">
+      <div className="divide-y divide-white/10">
         {stages.map(stage => {
           const isLoaded = loadedId === stage.id;
           const isPlaying = isLoaded && !playbackPaused;
 
           return (
-            <div key={stage.id} className="p-3 bg-white/5 rounded-xl border border-white/10">
+            <div key={stage.id} className="py-3">
               <div className="flex items-center gap-3">
                 {/* Play button if recording exists */}
                 {stage.recording_url ? (
@@ -343,7 +337,7 @@ function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-white font-medium text-sm truncate">{stage.title}</p>
                   <p className="text-white/50 text-xs mt-0.5">
-                    {stage.host_username || _copy("copy.e7a8aa2df7e5", { defaultValue: "Anonymous" })} · {formatCount(stage.speaker_count || 0)}{_copy("copy.a2010905262a", { defaultValue: " speakers" })}{stage.ended_at && ` · ${new Date(stage.ended_at).toLocaleDateString()}`}
+                    {personName({ username: stage.host_username }, shortWallet(stage.host_wallet_address))} · {formatCount(stage.speaker_count || 0)}{_copy("copy.a2010905262a", { defaultValue: " speakers" })}{stage.ended_at && ` · ${new Date(stage.ended_at).toLocaleDateString()}`}
                   </p>
                   {!stage.recording_url && (
                     <p className="text-white/25 text-xs mt-0.5">{_copy("copy.da849530a46b", { defaultValue: "No recording" })}</p>

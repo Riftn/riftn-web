@@ -17,6 +17,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import Music from '@/components/ui/cut-icons/music';
 import Shorts from '@/components/ui/cut-icons/shorts';
 import Video from '@/components/ui/cut-icons/video';
+import Upload from '@/components/ui/cut-icons/upload';
 import X from '@/components/ui/cut-icons/close';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { BannedAccountNotice } from '@/components/app/BannedAccountNotice';
@@ -211,7 +212,7 @@ function DraftShelf({ drafts, onOpen, onLoad }: { drafts: Draft[]; onOpen: () =>
 function Work({ type, onType, quoting, form, drafts, onOpenDrafts, onLoadDraft, devices, onDevices, onAir, comicLimit, scheduledLives }: CreatePageProps) {
   const { t } = useTranslation();
   const { state, actions } = form;
-  const { pickFiles, authorName } = useComposerActions();
+  const { pickFiles, addFile, authorName } = useComposerActions();
   const { user, walletAddress } = useAuth();
   const quoted = quoting && <SlotHost name="quoted" className="cp-quoted" />;
   const extras = <><SlotHost name="links" /><SlotHost name="notes" /></>;
@@ -266,16 +267,18 @@ function Work({ type, onType, quoting, form, drafts, onOpenDrafts, onLoadDraft, 
         { id: 'video', icon: <Video />, label: t('createPage.type.video', { defaultValue: 'Video' }), onClick: () => pickFiles('video') },
         { id: 'song', icon: <Music />, label: t('createPage.type.song', { defaultValue: 'Song' }), onClick: () => pickFiles('audio') },
         { id: 'poll', icon: <BarChart2 />, label: t('createPage.type.poll', { defaultValue: 'Poll' }), onClick: () => onType('poll') },
+        ...(addFile ? [{ id: 'file', icon: <Upload />, label: t('postFile.tile', { defaultValue: 'File' }), onClick: addFile }] : []),
       ];
       return (
         <>
           <Who />
           {state.showTitle && <SlotHost name="title" />}
           <div className="cp-write" data-size="l"><SlotHost name="words" /></div>
+          {state.postFile && <SlotHost name="media" />}
           {quoted}
           {extras}
           <SlotHost name="tools" />
-          <div className="cp-add-row" data-quoting={quoting || undefined}>
+          {!state.postFile && <div className="cp-add-row" data-quoting={quoting || undefined}>
             {add.map((a) => <button key={a.id} type="button" className="cp-drop" onClick={a.onClick}>{a.icon}{a.label}</button>)}
             <div className="cp-drop cp-add-gif">
               <EmojiGifPicker
@@ -288,8 +291,8 @@ function Work({ type, onType, quoting, form, drafts, onOpenDrafts, onLoadDraft, 
               />
               {t('createPage.gifHint', { defaultValue: 'Find a GIF' })}
             </div>
-          </div>
-          {!quoting && <DraftShelf drafts={drafts} onOpen={onOpenDrafts} onLoad={onLoadDraft} />}
+          </div>}
+          {!quoting && !state.postFile && <DraftShelf drafts={drafts} onOpen={onOpenDrafts} onLoad={onLoadDraft} />}
         </>
       );
     }

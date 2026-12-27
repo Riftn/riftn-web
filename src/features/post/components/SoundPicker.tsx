@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -132,23 +133,31 @@ async function fetchOutside(source: 'audius' | 'commons', q: string, offset: num
   };
 }
 
-async function fetchRiftn(q: string, page: number) {
+/** A music video longer than this is a show or a set, not a song. */
+const MUSIC_VIDEO_MAX_SECONDS = 15 * 60;
+
+/** Songs on Riftn. `musicVideos` adds the ones posted as videos, open to everyone. */
+export async function fetchRiftn(q: string, page: number, musicVideos = false) {
   const searchParams = { page, unit: PAGE, sortMode: 'popular' as const, status: 'all' as const, ...(q ? { search: q } : {}) };
   type Row = DeHubNFT & Record<string, unknown> & { audioUrl?: string; audioDuration?: number; media_url?: string; token_id?: string | number; minterDisplayName?: string; mintername?: string };
   const empty = { data: [] as DeHubNFT[], has_more: false };
-  const [audioRes, feedAudioRes] = await Promise.all([
+  const [audioRes, feedAudioRes, videoRes] = await Promise.all([
     searchNFTs({ ...searchParams, postType: 'audio' }).catch(() => empty),
     searchNFTs({ ...searchParams, postType: 'feed-audio' }).catch(() => empty),
+    musicVideos ? searchNFTs({ ...searchParams, postType: 'video', category: 'music' }).catch(() => empty) : empty,
   ]);
+  const videos = new Set(videoRes.data);
   const seen = new Set<string>();
-  const items = ([...audioRes.data, ...feedAudioRes.data] as Row[]).flatMap((nft): SoundCandidate[] => {
+  const items = ([...audioRes.data, ...feedAudioRes.data, ...videoRes.data] as Row[]).flatMap((nft): SoundCandidate[] => {
     const tokenId = String(nft.tokenId || nft.id || nft.token_id);
     if (seen.has(tokenId)) return [];
     seen.add(tokenId);
+    const isVideo = videos.has(nft);
+    if (isVideo && (nft.streamInfo?.isPayPerView || nft.streamInfo?.isLockContent || Number(nft.videoDuration || nft.duration || 0) > MUSIC_VIDEO_MAX_SECONDS)) return [];
     const raw = nft.audioUrl || nft.videoUrl || nft.media_url;
     return [{
       key: `riftn:${tokenId}`, library: 'riftn', tokenId,
-      url: getMediaUrl(raw) ?? `${DEHUB_CDN_BASE}feed-audio/${tokenId}-audio.mp3`,
+      url: isVideo ? `${DEHUB_CDN_BASE}videos/${tokenId}.mp4` : getMediaUrl(raw) ?? `${DEHUB_CDN_BASE}feed-audio/${tokenId}-audio.mp3`,
       title: nft.name?.trim() || nft.title?.trim() || nft.description?.split('\n')[0]?.trim() || 'Untitled',
       creator: nft.minterUsername || nft.minterDisplayName || nft.mintername || 'Unknown',
       // The song's own cover photo when the post has one, else the uploader's photo.
@@ -156,7 +165,7 @@ async function fetchRiftn(q: string, page: number) {
       duration: nft.audioDuration || nft.videoDuration || nft.duration,
     }];
   });
-  return { items, next: audioRes.has_more || feedAudioRes.has_more ? page + 1 : undefined };
+  return { items, next: audioRes.has_more || feedAudioRes.has_more || videoRes.has_more ? page + 1 : undefined };
 }
 
 /** Where each library's next page starts; a library with nothing left is absent. */
@@ -191,7 +200,7 @@ async function fetchAll(q: string, cursor: Cursor) {
 }
 
 /** Stable bar heights per song, so the same song always draws the same wave. */
-function waveFor(seed: string, count: number): number[] {
+export function waveFor(seed: string, count: number): number[] {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   return Array.from({ length: count }, (_, i) => {
@@ -408,7 +417,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                 <Back className="h-5 w-5" />
               </button>
             ) : <Music className="w-5 h-5" />}
-            {picked ? _copy("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : _copy("copy.76d311c4cef6", { defaultValue: "Add Sound" })}
+            {picked ? _copy("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : _copy("copy.76d311c4cef6", { defaultValue: "Add sound" })}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -488,11 +497,12 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               <div className="flex gap-2">
                 {LENGTHS.map(seconds => (
                   <button
+                    aria-pressed={length === seconds}
                     key={seconds}
                     type="button"
                     onClick={() => { setLength(seconds); if (duration) setStart(s => Math.min(s, Math.max(0, duration - seconds))); }}
                     className={cn(
-                      'h-9 flex-1 rounded-full text-sm font-medium transition-colors',
+                      'h-9 flex-1 rounded-lg text-sm font-medium transition-colors',
                       length === seconds ? 'bg-white/25 text-white font-semibold ring-1 ring-inset ring-white/60' : 'bg-white/[0.06] text-white/60 hover:bg-white/10',
                     )}
                   >
@@ -509,7 +519,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               onClick={confirm}
               disabled={uploading}
               aria-busy={uploading || undefined}
-              className="h-12 w-full rounded-full bg-white text-base font-semibold text-black transition-opacity hover:opacity-90"
+              className="h-12 w-full rounded-[10px] bg-white text-base font-semibold text-black transition-opacity hover:opacity-90"
             >
               {uploading ? t('profileSong.uploading', 'Uploading song…') : _copy("copy.0418db35eb35", { defaultValue: "Use this sound" })}
             </button>
@@ -573,9 +583,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
             {/* Track list */}
             <div className="flex-1 overflow-y-auto max-h-[50vh] pb-4">
               {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 text-white/40 animate-spin" />
-                </div>
+                <PageRowsLoading rows={7} noTail picture="h-11 w-11" className="gap-5 px-4 py-2.5" />
               ) : tracks.length === 0 ? (
                 <AppState
                   icon={debouncedSearch ? 'search' : 'audio'}
@@ -606,7 +614,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                           className="relative flex-shrink-0 w-11 h-11 overflow-hidden rounded-lg bg-white/10"
                         >
                           <SoundArt bare src={track.artwork} className="absolute inset-0 h-full w-full" />
-                          <span className={cn('absolute inset-0 grid place-items-center bg-black/35 text-white', track.artwork ? '' : 'bg-transparent')}>
+                          <span data-keep-dark="" className={cn('absolute inset-0 grid place-items-center bg-black/35 text-white', track.artwork ? '' : 'bg-transparent')}>
                             {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 ml-0.5 fill-current" />}
                           </span>
                         </button>

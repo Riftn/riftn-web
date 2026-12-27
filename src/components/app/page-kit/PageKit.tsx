@@ -1,6 +1,7 @@
 import { followSelection as watchStrip } from '@/lib/immersive-rail';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useImmersivePage } from '../navigation/ImmersiveSearch';
 /**
@@ -21,7 +22,7 @@ import { useImmersivePage } from '../navigation/ImmersiveSearch';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -37,6 +38,7 @@ import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
 import { formatCount } from '@/lib/format-count';
+import { asHeading } from '@/lib/heading';
 /**
  * Phones (below lg) draw every page's island as the home feed's top pill:
  * same glass capsule, same icon tabs, same sliding glass indicator. Only what
@@ -44,7 +46,7 @@ import { formatCount } from '@/lib/format-count';
  */
 export const usePhonePill = useIsTabletOrMobile;
 
-/** Main dock pages: on phones these are where you go back to, so no arrow. */
+/** Main dock pages: these are where you go back to, so no arrow. */
 const PHONE_ROOT_PATHS = new Set(['/', '/app', '/app/explore', '/app/messages', '/chat', '/app/assistant']);
 export const isPhoneRootPath = (pathname: string) => PHONE_ROOT_PATHS.has(pathname.replace(/\/+$/, '') || '/');
 
@@ -71,9 +73,9 @@ export interface PageIslandProps {
   subtitle?: ReactNode;
   /** A theme icon key (drawn in every theme's style) or a custom node. */
   icon?: IconKey | ReactNode;
-  /** Show the back arrow. On computers it defaults to off. On phones every
-   *  page shows it except the main dock pages (not every phone has a system
-   *  back button, iPhones especially); pass false to hide it. */
+  /** Show the back arrow. Every page shows it, phones and computers alike,
+   *  so titles always start in the same place; only the main dock pages leave
+   *  it out. Pass false to hide it. */
   back?: boolean;
   /** Where back goes when there is no history (direct link). */
   backFallback?: string;
@@ -156,7 +158,7 @@ export function PageIsland({
   };
 
   const phone = usePhonePill();
-  const showBack = back ?? (phone && !isPhoneRootPath(location.pathname));
+  const showBack = back ?? !isPhoneRootPath(location.pathname);
   const immersive = useImmersivePage();
   const { theme } = useAppTheme();
   // Scroller: a plain heading on the page itself. Computers get a large title
@@ -329,7 +331,7 @@ export function PageIsland({
     <div data-feed-nav-outer data-kit-island-outer className={cn('sticky top-11 lg:top-0 z-50', className)}>
       <div data-page-bento data-kit-island className="rounded-[22px] bg-zinc-900 px-3 pt-3 pb-2.5">
         <span data-nav-glass-backdrop aria-hidden="true" />
-        <div className="flex min-h-9 items-center gap-2.5">
+        <div data-kit-two-lines={subtitle ? '' : undefined} className="flex min-h-9 items-center gap-2.5">
           {showBack && (
             <button type="button" data-kit-square data-swipe-back onClick={handleBack} aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })} className="-ml-0.5">
               <ArrowLeft className="h-[18px] w-[18px]" />
@@ -439,6 +441,12 @@ interface PageTabsProps<T extends string> {
   variant?: 'chip' | 'underline' | 'glass';
 }
 
+/** False when the tab's word is only read out, so its icon has to stay. */
+function hasVisibleWord(label: ReactNode) {
+  if (isValidElement<{ className?: string }>(label)) return !/\bsr-only\b/.test(label.props.className ?? '');
+  return label != null && label !== '' && typeof label !== 'boolean';
+}
+
 export function PageTabs<T extends string>(props: PageTabsProps<T>) {
   const immersive = useImmersivePage();
   return immersive ? <ImmersiveTabs {...props} /> : <DefaultTabs {...props} />;
@@ -511,15 +519,20 @@ function DefaultTabs<T extends string>({
     el.addEventListener('scroll', check, { passive: true });
     return () => { ro.disconnect(); el.removeEventListener('scroll', check); };
   }, [inPill, tabs.length, onScroll]);
+  // Opens in place. A row that slides by itself on opening also ends the
+  // browser's own page timing, as if the reader had scrolled.
+  const placed = useRef(false);
   useEffect(() => {
     const row = scrollRef.current;
+    const opening = !placed.current;
+    placed.current = true;
     if (!followSelection || !inPill || !row || row.scrollWidth <= row.clientWidth + 1) return;
     const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (!tab) return;
     const rowBox = row.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
     const left = (tabBox.left + tabBox.right - rowBox.left - rowBox.right) / 2;
-    row.scrollBy({ left, behavior: reduceMotion ? 'instant' : 'smooth' });
+    row.scrollBy({ left, behavior: opening || reduceMotion ? 'instant' : 'smooth' });
   }, [followSelection, inPill, reduceMotion, value]);
   // A row first laid out while the page is still hidden (boot, fonts) measures
   // as nothing and no resize follows, so keep trying briefly until it lands.
@@ -639,6 +652,7 @@ function DefaultTabs<T extends string>({
               role="tab"
               aria-selected={active}
               data-kit-chip={variant === 'glass' ? undefined : true}
+              data-kit-worded={hasVisibleWord(tab.label) ? '' : undefined}
               title={tab.hint}
               data-size={size}
               data-active={active ? 'true' : undefined}
@@ -708,8 +722,9 @@ export function PageBody({
   return (
     <div data-feed-swallow-bounds className="w-full">
       <div {...bodyProps} ref={ref} data-kit-body className={cn('w-full pb-28 pt-3', measure && 'max-w-2xl', className)}>
-      <FeedSwallowMotion>
+      <FeedSwallowMotion data-kit-pane="">
       {children}
+      <CardFrost pane />
       </FeedSwallowMotion>
     </div>
     </div>
@@ -724,6 +739,7 @@ export function PageSection({
   className,
   flush,
   as: Tag = 'section',
+  ...rest
 }: {
   title?: ReactNode;
   eyebrow?: ReactNode;
@@ -733,10 +749,10 @@ export function PageSection({
   /** No inner padding (lists that draw their own rows edge to edge). */
   flush?: boolean;
   as?: 'section' | 'div';
-}) {
+} & Omit<HTMLAttributes<HTMLElement>, 'title'>) {
   if (useImmersivePage()) {
     return (
-      <Tag data-im-section data-flush={flush || undefined} className={className}>
+      <Tag {...rest} data-im-section data-flush={flush || undefined} className={className}>
         {(title || eyebrow || action) && (
           <header>
             <div className="min-w-0">
@@ -751,11 +767,11 @@ export function PageSection({
     );
   }
   return (
-    <Tag data-page-bento data-kit-section className={cn('rounded-xl bg-zinc-900', !flush && 'p-4', className)}>
+    <Tag {...rest} data-page-bento data-kit-section data-flush={flush || undefined} className={cn('rounded-xl bg-zinc-900', !flush && 'p-4', className)}>
       {title || eyebrow || action ? (
         <header className={cn('mb-3 flex items-end justify-between gap-3', flush && 'px-4 pt-4')}>
           <div className="min-w-0">
-            {eyebrow ? <p data-kit-eyebrow className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{eyebrow}</p> : null}
+            {eyebrow ? <p data-kit-eyebrow className="text-xs font-semibold text-zinc-500">{eyebrow}</p> : null}
             {title ? <h2 className="truncate text-[15px] font-semibold text-white">{title}</h2> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
@@ -766,23 +782,15 @@ export function PageSection({
   );
 }
 
-/** Rows on their way: a page's own list while it loads, the size of the rows it becomes. */
-export function PageRowsLoading({ rows = 6 }: { rows?: number }) {
-  return (
-    <div data-page-loading aria-hidden="true" className="flex w-full flex-col gap-4">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <div className="theme-skeleton h-10 w-10 shrink-0 rounded-lg" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="theme-skeleton h-3 rounded" style={{ width: `${[56, 42, 64, 48][i % 4]}%` }} />
-            <div className="theme-skeleton h-2.5 rounded" style={{ width: `${[34, 28, 38, 24][i % 4]}%` }} />
-          </div>
-          <div className="theme-skeleton h-3 w-12 shrink-0 rounded" />
-        </div>
-      ))}
-    </div>
-  );
+/**
+ * Marks a page as still waiting for the first data that decides its shape, so
+ * its route placeholder stays up (CopyGate) instead of opening on a gap.
+ */
+export function PageBusy() {
+  return <div data-page-loading aria-hidden="true" className="h-px w-full -mb-px" />;
 }
+
+export { PageRowsLoading } from './PageRowsLoading';
 
 export function PageEmpty({
   icon,
@@ -797,11 +805,12 @@ export function PageEmpty({
   action?: ReactNode;
   className?: string;
 }) {
+  const heading = typeof title === 'string' ? asHeading(title) : title;
   if (useImmersivePage()) {
     return (
       <div data-im-empty className={className}>
         <div>
-          <h2>{title}</h2>
+          <h2>{heading}</h2>
           {body && <p>{body}</p>}
         </div>
         {action}
@@ -819,7 +828,7 @@ export function PageEmpty({
           )}
         </span>
       ) : null}
-      <p className="text-[15px] font-semibold text-white">{title}</p>
+      <p className="text-[15px] font-semibold text-white">{heading}</p>
       {body ? <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-zinc-500">{body}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>

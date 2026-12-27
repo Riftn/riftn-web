@@ -21,7 +21,7 @@ export function LyricSongs({ tokenId, viewer, onMakeSong }: {
   ) ?? [];
   return (
     <div className="mt-3 space-y-2" onClick={event => event.stopPropagation()}>
-      <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black" onClick={onMakeSong}>
+      <button type="button" className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black" onClick={onMakeSong}>
         {t('lyricSongs.make', { defaultValue: 'Make a song' })}
       </button>
       {songs.length > 0 && (

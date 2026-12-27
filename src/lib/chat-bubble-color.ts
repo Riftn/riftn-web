@@ -7,7 +7,11 @@ import type { CSSProperties } from 'react';
  * (`riftn.chatBubbleColor.*`). Default leaves the theme's own bubble. The app stores the same choice under the same key.
  */
 
-export const CHAT_BUBBLE_COLORS = ['violet', 'blue', 'teal', 'green', 'pink', 'orange'] as const;
+export const CHAT_BUBBLE_BASE = ['violet', 'blue', 'teal', 'green', 'pink', 'orange'] as const;
+export type ChatBubbleBase = (typeof CHAT_BUBBLE_BASE)[number];
+/** The same six in a pale shade. */
+export const CHAT_BUBBLE_LIGHT = ['violet-light', 'blue-light', 'teal-light', 'green-light', 'pink-light', 'orange-light'] as const;
+export const CHAT_BUBBLE_COLORS = [...CHAT_BUBBLE_BASE, ...CHAT_BUBBLE_LIGHT] as const;
 export type ChatBubbleColor = (typeof CHAT_BUBBLE_COLORS)[number];
 
 export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
@@ -17,6 +21,12 @@ export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
   green: '#15803d',
   pink: '#db2777',
   orange: '#c2410c',
+  'violet-light': '#c4b5fd',
+  'blue-light': '#93c5fd',
+  'teal-light': '#5eead4',
+  'green-light': '#86efac',
+  'pink-light': '#f9a8d4',
+  'orange-light': '#fdba74',
 };
 
 const PREFIX = 'riftn.chatBubbleColor.';
@@ -93,6 +103,12 @@ export function mirrorPublicBubble(): void {
 if (typeof window !== 'undefined') {
   mirrorPublicBubble();
   window.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith(PREFIX)) mirrorPublicBubble(); });
+}
+
+/** Opens the colour picker from a message's own menu (ChatBubbleColorHost listens). */
+export const BUBBLE_PICKER_EVENT = 'riftn:bubble-picker';
+export function openBubblePicker(chatId: string): void {
+  window.dispatchEvent(new CustomEvent(BUBBLE_PICKER_EVENT, { detail: chatId }));
 }
 
 function subscribe(fn: () => void) {

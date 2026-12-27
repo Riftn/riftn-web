@@ -12,6 +12,8 @@ import Search from "@/components/ui/cut-icons/search";
 import { poolPath, POOL_CHAIN_INFO, type DexPool } from '@/lib/dex/pools';
 import dhbCoinImage from '@/assets/dehub-coin.png';
 import { AddPoolDialog } from './AddPoolDialog';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function PoolAvatar({ pool, size = 38 }: { pool: Pick<DexPool, 'image_url' | 'symbol'> | null; size?: number }) {
   if (!pool) return <img src={dhbCoinImage} alt={tokenLabel()} width={size} height={size} />;
@@ -29,7 +31,7 @@ export function PoolPicker({ current }: { current: DexPool | null }) {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useSurfaceDraft("components/app/dex/PoolPicker.tsx:query", '');
   const root = useRef<HTMLDivElement>(null);
-  const { data: pools = [], isLoading } = usePools();
+  const { data: pools = [], isLoading, isError, refetch } = usePools();
 
   useEffect(() => {
     if (!open) return;
@@ -64,8 +66,8 @@ export function PoolPicker({ current }: { current: DexPool | null }) {
         {filtered.map((pool) => <button type="button" role="option" key={pool.id} aria-selected={current?.id === pool.id} className="dex-pool-item" onClick={() => go(poolPath(pool))}>
           <PoolAvatar pool={pool} size={26} /><span><b>{pool.symbol}{_copy("copy.3d1d43659027", { defaultValue: " / USD" })}</b><small>{pool.name} · {POOL_CHAIN_INFO[pool.chain].name}</small></span>
         </button>)}
-        {isLoading && <div className="dex-pool-note">{t('dex.pools.loading')}</div>}
-        {!isLoading && query && !filtered.length && <div className="dex-pool-note">{t('dex.pools.noMatch')}</div>}
+        {isLoading && <PageRowsLoading rows={3} round noTail picture="h-6 w-6" label={t('dex.pools.loading')} className="p-3" />}
+        {isError && !pools.length ? <LoadFailed onRetry={refetch} /> : !isLoading && query && !filtered.length && <div className="dex-pool-note">{t('dex.pools.noMatch')}</div>}
       </div>
       <button type="button" className="dex-pool-add" onClick={() => { setOpen(false); setAdding(true); }}><Plus size={14} />{t('dex.pools.add')}</button>
     </div>}

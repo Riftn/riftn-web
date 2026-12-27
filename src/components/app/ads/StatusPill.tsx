@@ -13,7 +13,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 export function StatusPill({ status }: { status: AdCampaign['status'] }) {
   return (
-    <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-medium', STATUS_STYLES[status] || STATUS_STYLES.draft)}>
+    <span className={cn('px-2 py-0.5 rounded-lg text-[11px] font-medium', STATUS_STYLES[status] || STATUS_STYLES.draft)}>
       {CAMPAIGN_STATUS_LABELS[status] ?? status}
     </span>
   );

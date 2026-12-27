@@ -16,17 +16,22 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
  * mobile-first, and stretching one to 1400px is how they look broken.
  */
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, BadgeCheck, Loader2, ShieldAlert, Wrench } from "lucide-react";
+import { BadgeCheck, ShieldAlert, Wrench } from "lucide-react";
+import Blocks from "@/components/ui/cut-icons/apps";
 import X from "@/components/ui/cut-icons/close";
 
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { Button } from '@/components/ui/button';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { AppState } from '@/components/app/AppState';
+import { onAccent } from '@/lib/scroller-colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMiniAppHost, type PaymentResult } from '@/lib/miniapp/host-bridge';
 import { payDhb } from '@/lib/dhb-payment';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { launchUrl, parseAppUrl, type LaunchSource, type MiniAppContext } from '@/lib/miniapp/protocol';
 import { useFarcasterHost } from '@/lib/miniapp/farcaster-host';
 import { addApp, fetchAddedApps, fetchAppBySlug, recordOpen, recordPayment, recordTestPayment, type MiniAppListing } from '@/lib/miniapp/registry';
@@ -217,6 +222,9 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
     addApp: slug ? addAppFlow : undefined,
   });
 
+  // The app picks this colour, so its name takes whichever ink reads on it.
+  const splashInk = onAccent(app.splashBackground);
+
   return (
     <div className="fixed inset-0 z-[100] flex justify-center bg-black">
       <div className="flex h-full w-full max-w-[480px] flex-col md:border-x md:border-white/10">
@@ -225,7 +233,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
             type="button"
             onClick={close}
             aria-label={t('miniApps.host.close')}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>
@@ -233,19 +241,18 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
             <img src={app.iconUrl} alt="" className="h-6 w-6 rounded-md object-cover" />
           ) : null}
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-sm font-semibold text-white">{app.name}</p>
+            <p className="flex items-center gap-1 text-sm font-semibold text-white">
+              <span className="truncate">{app.name}</span>
+              {app.badge === 'verified' && <BadgeCheck className="h-3.5 w-3.5 shrink-0" role="img" aria-label={t('miniApps.badge.verified')} />}
+            </p>
             <p className="truncate font-mono text-[11px] text-zinc-400">{app.url.host}</p>
           </div>
-          {app.badge === 'verified' ? (
-            <span className="flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
-              <BadgeCheck className="h-3 w-3" /> {t('miniApps.badge.verified')}
-            </span>
-          ) : app.badge === 'unreviewed' ? (
-            <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+          {app.badge === 'unreviewed' ? (
+            <span className="flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
               <ShieldAlert className="h-3 w-3" /> {t('miniApps.badge.unreviewed')}
             </span>
           ) : app.badge === 'dev' ? (
-            <span className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-300">
+            <span className="flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
               <Wrench className="h-3 w-3" /> {t('miniApps.badge.dev')}
             </span>
           ) : null}
@@ -269,97 +276,41 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
               {app.iconUrl ? (
                 <img src={app.iconUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" />
               ) : (
-                <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+                <Blocks className="h-12 w-12" style={{ color: splashInk }} />
               )}
-              <p className="text-sm font-medium text-white/90">{app.name}</p>
+              <p className="text-sm font-medium" style={{ color: splashInk }}>{app.name}</p>
             </div>
           ) : null}
         </div>
       </div>
 
-      {signInAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
-            <p className="text-base font-semibold text-white">{t('miniApps.signIn.title', { name: app.name })}</p>
-            <p className="mt-1 font-mono text-xs text-zinc-400">{signInAsk.domain}</p>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-300">{t('miniApps.signIn.body')}</p>
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => answerSignIn(false)}
-                className="flex-1 rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
-              >
-                {t('miniApps.signIn.cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={() => answerSignIn(true)}
-                className="flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:opacity-90"
-              >
-                {t('miniApps.signIn.confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {addAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
-            <p className="text-base font-semibold text-white">{t('miniApps.add.title', { name: app.name })}</p>
-            <p className="mt-1 font-mono text-xs text-zinc-400">{app.url.host}</p>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-300">{t('miniApps.add.body')}</p>
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => answer(addAsk, () => setAddAsk(null), false)}
-                className="flex-1 rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
-              >
-                {t('miniApps.signIn.cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={() => answer(addAsk, () => setAddAsk(null), true)}
-                className="flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:opacity-90"
-              >
-                {t('miniApps.add.confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-      {payAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
-            {testMode ? (
-              <p className="mb-2 inline-block rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{t('miniApps.pay.testBadge')}</p>
-            ) : null}
-            <p className="text-base font-semibold text-white">{t('miniApps.pay.title', { name: app.name })}</p>
-            <p className="mt-1 font-mono text-xs text-zinc-400">{app.url.host}</p>
-            <p className="mt-4 text-3xl font-bold tabular-nums text-white">{payAsk?.amount.toLocaleString()} {tokenLabel()}</p>
-            {payAsk?.memo ? <p className="mt-1 text-sm text-zinc-300">{payAsk.memo}</p> : null}
-            <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-              {testMode ? t('miniApps.pay.testBody') : t('miniApps.pay.body', { wallet: `${app.ownerWallet?.slice(0, 6)}…${app.ownerWallet?.slice(-4)}` })}
-            </p>
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => answer(payAsk, () => setPayAsk(null), false)}
-                className="flex-1 rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
-              >
-                {t('miniApps.signIn.cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={() => answer(payAsk, () => setPayAsk(null), true)}
-                className="flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:opacity-90"
-              >
-                {t('miniApps.pay.confirm', { amount: payAsk?.amount.toLocaleString() })}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <AskSheet
+        open={!!signInAsk}
+        title={t('miniApps.signIn.title', { name: app.name })}
+        host={signInAsk?.domain}
+        body={t('miniApps.signIn.body')}
+        confirm={t('miniApps.signIn.confirm')}
+        onAnswer={answerSignIn}
+      />
+      <AskSheet
+        open={!!addAsk}
+        title={t('miniApps.add.title', { name: app.name })}
+        host={app.url.host}
+        body={t('miniApps.add.body')}
+        confirm={t('miniApps.add.confirm')}
+        onAnswer={(allowed) => addAsk && answer(addAsk, () => setAddAsk(null), allowed)}
+      />
+      <AskSheet
+        open={!!payAsk}
+        title={t('miniApps.pay.title', { name: app.name })}
+        host={app.url.host}
+        badge={testMode ? t('miniApps.pay.testBadge') : undefined}
+        amount={payAsk ? `${payAsk.amount.toLocaleString()} ${tokenLabel()}` : undefined}
+        memo={payAsk?.memo}
+        body={testMode ? t('miniApps.pay.testBody') : t('miniApps.pay.body', { wallet: `${app.ownerWallet?.slice(0, 6)}…${app.ownerWallet?.slice(-4)}` })}
+        confirm={t('miniApps.pay.confirm', { amount: payAsk?.amount.toLocaleString() })}
+        onAnswer={(allowed) => payAsk && answer(payAsk, () => setPayAsk(null), allowed)}
+      />
       {composerMounted ? (
         <Suspense fallback={null}>
           <PostModal isOpen={draft !== null} onClose={() => setDraft(null)} initialText={draft ?? undefined} />
@@ -369,16 +320,49 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
   );
 }
 
+interface AskProps {
+  title: string;
+  /** Who is asking: always the app's real address. */
+  host?: string;
+  badge?: string;
+  amount?: string;
+  memo?: string | null;
+  body: string;
+  confirm: string;
+}
+
+/** Riftn's own question over a running app. Closing it any way means no. */
+function AskSheet({ open, onAnswer, ...asked }: AskProps & { open: boolean; onAnswer: (allowed: boolean) => void }) {
+  const { t } = useTranslation();
+  // The words stay while the sheet slides away.
+  const held = useRef<AskProps>(asked);
+  if (open) held.current = asked;
+  const ask = held.current;
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onAnswer(false); }}>
+      <DialogContent hideCloseButton overlayClassName="z-[120]" className="z-[121] gap-0 sm:max-w-sm" aria-describedby={undefined}>
+        {ask.badge && <p className="mb-2 w-fit rounded-lg bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{ask.badge}</p>}
+        <DialogTitle className="text-base leading-snug text-white">{ask.title}</DialogTitle>
+        <p className="mt-1 break-all font-mono text-xs text-zinc-400">{ask.host}</p>
+        {ask.amount && <p className="mt-4 text-3xl font-bold tabular-nums text-white">{ask.amount}</p>}
+        {ask.memo && <p className="mt-1 text-sm text-zinc-300">{ask.memo}</p>}
+        <p className="mt-3 text-sm leading-relaxed text-zinc-300">{ask.body}</p>
+        <div className="mt-5 flex gap-2">
+          <KitButton variant="quiet" className="flex-1" onClick={() => onAnswer(false)}>{t('miniApps.signIn.cancel')}</KitButton>
+          <KitButton className="flex-1" onClick={() => onAnswer(true)}>{ask.confirm}</KitButton>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function Unavailable({ message }: { message: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
-    <div data-theme-page-surface className="relative z-[1] flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+    <div data-theme-page-surface data-empty-panes className="relative z-[1] flex min-h-screen items-center justify-center bg-background px-3 text-foreground">
       <SEOHead title={`${t('miniApps.store.title')} | Riftn`} noindex />
-      <AlertTriangle className="h-8 w-8 text-zinc-600" />
-      <p className="max-w-sm text-sm text-zinc-400">{message}</p>
-      <Button asChild size="sm" className="rounded-full text-xs">
-        <Link to="/apps">{t('miniApps.host.backToStore')}</Link>
-      </Button>
+      <AppState icon="stores" size="page" title={message} primaryAction={{ label: t('miniApps.host.backToStore'), onClick: () => navigate('/apps') }} />
     </div>
   );
 }
@@ -412,22 +396,41 @@ export default function MiniAppPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const [listing, setListing] = useState<MiniAppListing | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     setListing(undefined);
-    fetchAppBySlug(slug).then((row) => {
-      if (live) setListing(row);
-    });
+    setFailed(false);
+    fetchAppBySlug(slug).then(
+      (row) => {
+        if (live) setListing(row);
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
     return () => {
       live = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
+
+  if (failed) return (
+    <div data-theme-page-surface data-empty-panes className="relative z-[1] flex min-h-screen items-center justify-center bg-background px-3 text-foreground">
+      <LoadFailed size="page" onRetry={() => setAttempt((n) => n + 1)} />
+    </div>
+  );
 
   if (listing === undefined) {
     return (
-      <div data-theme-page-surface className="relative z-[1] flex min-h-screen items-center justify-center bg-background text-foreground">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
+      <div aria-hidden data-page-loading data-keep-dark className="fixed inset-0 z-[100] flex justify-center bg-black">
+        <div className="flex h-full w-full max-w-[480px] flex-col md:border-x md:border-white/10">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-zinc-950 pl-12 pr-2">
+            <div className="h-6 w-6 rounded-md bg-white/10" />
+            <div className="h-3 w-28 rounded bg-white/10" />
+          </div>
+        </div>
       </div>
     );
   }

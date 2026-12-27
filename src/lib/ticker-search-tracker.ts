@@ -3,6 +3,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 
 export type TickerPeriod = '1d' | '1w' | '1m' | '1y' | 'all';
 
@@ -24,6 +25,17 @@ export function recordTickerSearch(symbol: string) {
     .then(() => {});
 }
 
+/** Searches for the old token name count under RIFT, so it is listed once. */
+function mergeRift(rows: { symbol: string; search_count: number }[]) {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const symbol = isDhbSymbol(row.symbol) ? 'RIFT' : row.symbol;
+    counts.set(symbol, (counts.get(symbol) || 0) + row.search_count);
+  }
+  return Array.from(counts, ([symbol, search_count]) => ({ symbol, search_count }))
+    .sort((a, b) => b.search_count - a.search_count);
+}
+
 /**
  * Get top N most-searched tickers, optionally filtered by time period.
  */
@@ -40,7 +52,7 @@ export async function getTopTickers(
       .limit(n);
     
     if (error || !data) return [];
-    return data;
+    return mergeRift(data);
   }
 
   // For time-period queries, aggregate from the event log
@@ -59,10 +71,7 @@ export async function getTopTickers(
     counts.set(row.symbol, (counts.get(row.symbol) || 0) + 1);
   }
 
-  return Array.from(counts.entries())
-    .map(([symbol, search_count]) => ({ symbol, search_count }))
-    .sort((a, b) => b.search_count - a.search_count)
-    .slice(0, n);
+  return mergeRift(Array.from(counts, ([symbol, search_count]) => ({ symbol, search_count }))).slice(0, n);
 }
 
 function getPeriodCutoff(period: TickerPeriod): string {

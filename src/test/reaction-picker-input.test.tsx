@@ -106,13 +106,13 @@ describe('one tray for every reaction', () => {
     render(
       <ReactionPicker open current="dislike" counts={{ like: 19, love: 1, dislike: 2 }} onSelect={() => {}} onClose={() => {}} />,
     );
-    const dislike = screen.getByRole('menuitemradio', { name: 'Dislike — 2 reactions' });
+    const dislike = screen.getByRole('menuitemradio', { name: 'Dislike: 2 reactions' });
     expect(dislike).toHaveAttribute('aria-checked', 'true');
     const count = dislike.querySelector('[data-reaction-count]')!;
     expect(count.textContent).toBe('2');
     // Under the emoji, in the flow of the button — not pinned to a corner.
     expect(count.className).not.toMatch(/\babsolute\b/);
-    const hot = screen.getByRole('menuitemradio', { name: 'Hot — 0 reactions' });
+    const hot = screen.getByRole('menuitemradio', { name: 'Hot: 0 reactions' });
     expect(hot.querySelector('[data-reaction-count]')).toHaveAttribute('data-zero', 'true');
   });
 

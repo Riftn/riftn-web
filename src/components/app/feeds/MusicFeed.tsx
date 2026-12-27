@@ -1,6 +1,10 @@
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation, useTranslation as _useCopy } from 'react-i18next';
@@ -28,7 +32,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
-import { MusicFeedSkeleton, MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
+import { MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
@@ -39,12 +43,13 @@ import { RadioSection } from '@/components/app/radio/RadioSection';
 import { StagesChart } from '@/components/app/music/StagesCarousel';
 import { ChartDesk, type ChartDeskRow } from '@/components/app/music/ChartDesk';
 import { useChartSearch } from '@/hooks/use-chart-search';
-import { CinematicMusic } from '@/components/app/music/CinematicMusic';
-import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
+import { ImmersiveMusic } from '@/components/app/music/ImmersiveMusic';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { openStageModal } from '@/contexts/StageContext';
 
 import { RadioStage } from '@/components/app/music/RadioStage';
 import { RadioFavoritesRow } from '@/components/app/radio/RadioFavorites';
+import { getCustomLogo } from '@/components/app/radio/radio-logos';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { searchNFTs, getBlockList, type DeHubNFT } from '@/lib/api/dehub';
@@ -63,6 +68,7 @@ import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKi
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, type FeedViewMode } from '@/lib/feed-view-mode';
 import { MusicVideoModeSwitch } from '@/components/app/music/MusicVideoModeSwitch';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -87,6 +93,7 @@ const VIDEOS_PAGE_SIZE = 10; // Page size for videos tab - small for fast initia
 // render up front and the rest are revealed on horizontal scroll, so fetching
 // 50 rows per carousel only cost mount latency.
 const CAROUSEL_PAGE_SIZE = 12;
+const IMMERSIVE_SONGS = 50;
 
 // ============================================================================
 // HELPERS
@@ -108,7 +115,6 @@ function EmptyState({ type }: { type: string }) {
           : type === 'podcasts'
             ? _copy("copy.729584c56940", { defaultValue: "No podcasts yet" })
             : _copy("copy.7ccec0972ee2", { defaultValue: "No music content yet" })}
-      description={_copy("copy.b5d53e302645", { defaultValue: "Music content will appear here once creators start uploading." })}
       size="section"
     />
   );
@@ -148,7 +154,7 @@ function videoRows(items: VideoItem[], withViews: boolean): ChartDeskRow[] {
   }));
 }
 
-function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoItem[]; total?: number; isLoading: boolean; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
+function AudioChart({ items, total, isLoading, onRetry, sort, onSort }: { items: VideoItem[]; total?: number; isLoading: boolean; onRetry?: () => unknown; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
   const { t: _copy } = _useCopy();
   const scroller = useAppTheme().theme === 'scroller';
   const [search, setSearch] = useState('');
@@ -157,8 +163,9 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
   return (
     <ChartDesk
       compact
-      searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })}
-      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })} count={Math.max(total ?? 0, items.length)} />}
+      minimise
+      searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })}
+      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })} count={Math.max(total ?? 0, items.length)} />}
       sorts={[
         { value: 'trending', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },
         { value: 'popular', label: _copy('music.mostLiked', { defaultValue: 'Most liked' }) },
@@ -170,17 +177,18 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
       rows={videoRows(items, false)}
       thumbs={scroller ? 'square' : undefined}
       isLoading={isLoading}
+      onRetry={onRetry}
       empty={{ icon: 'audio', title: _copy("copy.cccec0619e2d", { defaultValue: "No audio uploads yet" }) }}
       search={search}
       onSearchChange={setSearch}
       moreRows={videoRows(found.items, false)}
       isSearchingMore={found.isSearching}
-      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions playAudioInline /> : null; }}
+      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions /> : null; }}
     />
   );
 }
 
-function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[]; isLoading: boolean; sort: MusicVideoChartSort; onSort: (sort: MusicVideoChartSort) => void }) {
+function MusicVideoChart({ items, isLoading, onRetry, sort, onSort }: { items: VideoItem[]; isLoading: boolean; onRetry?: () => unknown; sort: MusicVideoChartSort; onSort: (sort: MusicVideoChartSort) => void }) {
   const { t: _copy } = _useCopy();
   const [search, setSearch] = useState('');
   const found = useChartSearch('music-videos', search, searchMusicVideos);
@@ -188,14 +196,15 @@ function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[
   return (
     <ChartDesk
       compact
-      searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })}
-      header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })} />}
+      searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music videos" })}
+      header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music videos" })} />}
       sorts={MUSIC_VIDEO_CHART_SORTS}
       sort={sort}
       onSort={onSort}
       sortLabel={_copy('music.videoChartOrder', { defaultValue: 'Music video chart order' })}
       rows={videoRows(items, true)}
       isLoading={isLoading}
+      onRetry={onRetry}
       thumbs="wide"
       empty={{ icon: 'videos', title: _copy("copy.26be785e21b7", { defaultValue: "No music videos yet" }) }}
       search={search}
@@ -211,7 +220,7 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
   const { t: _copy } = _useCopy();
   const { currentStation, isPlaying, play } = useRadioPlayer();
   const [sort, setSort] = useState<RadioChartSort>('picks');
-  const { data: top = [], isLoading } = useQuery({
+  const { data: top = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['radio-chart-top'],
     queryFn: () => getTopStations(RADIO_CHART_SIZE),
     enabled: sort !== 'picks',
@@ -234,12 +243,12 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
     id: station.stationuuid,
     title: station.name,
     subtitle: [getPrimaryTags(station.tags).join(', '), station.countrycode].filter(Boolean).join(' · '),
-    thumb: station.favicon || undefined,
+    thumb: getCustomLogo(station.name) || station.favicon || undefined,
   });
   return (
     <ChartDesk
-      searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })}
-      header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })} />}
+      searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })}
+      header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })} />}
       sorts={[
         { value: 'picks', label: _copy('music.radioPicks', { defaultValue: 'Our picks' }) },
         { value: 'played', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },
@@ -255,8 +264,9 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
       moreRows={found.items.map(stationRow)}
       isSearchingMore={found.isSearching}
       isLoading={sort === 'picks' ? picks.length === 0 : isLoading}
+      onRetry={sort !== 'picks' && isError ? refetch : undefined}
       thumbs="square"
-      empty={{ icon: 'audio', title: _copy("copy.7c14e8607c11", { defaultValue: "Loading stations..." }) }}
+      empty={{ icon: 'audio', title: _copy('stages.noStationsAvailable', { defaultValue: 'No stations available right now.' }) }}
       renderSelected={(id, { next }) => {
         const index = stations.findIndex(s => s.stationuuid === id);
         if (index < 0) return null;
@@ -275,27 +285,22 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
 // All Section with all subsections
 function AllSection({
   radioStations,
-  isLoading,
   audioChart,
   videoChart,
   onOpenStages,
   wide = false,
 }: {
   radioStations: RadioStation[];
-  isLoading: boolean;
   audioChart: React.ReactNode;
   videoChart: React.ReactNode;
   onOpenStages: () => void;
   /** Wide feed: the four charts sit two by two across the width. */
   wide?: boolean;
 }) {
-  // Show full skeleton on initial load (no chart loaded yet and still fetching)
-  if (isLoading) {
-    return <MusicFeedSkeleton />;
-  }
-
+  // Every chart shows its own placeholder under its real title, so the page
+  // keeps its shape while the songs load.
   return (
-    <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-10 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-10 pb-32"}>
+    <div data-music-sections data-music-wide={wide ? '' : undefined} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
       {audioChart}
       {videoChart}
       <div>
@@ -309,8 +314,6 @@ function AllSection({
 
 // Music Videos Section - Full list with infinite scroll
 function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddress: string | null; viewMode?: FeedViewMode }) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
   
   const {
     data,
@@ -318,6 +321,8 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    isError,
+    refetch,
   } = useInfiniteQuery({
     queryKey: ['music-videos-infinite', walletAddress],
     queryFn: async ({ pageParam = 1 }) => {
@@ -349,27 +354,8 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     );
   }, [data, publicPost]);
 
-  // Infinite scroll observer
-  useEffect(() => {
-    const el = loadMoreRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting && hasNextPage && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPage().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, fetchNextPage]);
+  const holdPlace = useHoldFeedPlace();
+  const loadMoreRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 200 });
 
   if (isLoading) {
     return (
@@ -382,6 +368,8 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
       </div>
     );
   }
+
+  if (isError && videos.length === 0) return <LoadFailed icon="audio" size="section" onRetry={refetch} />;
 
   if (videos.length === 0) {
     return <EmptyState type="music videos" />;
@@ -426,15 +414,16 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
   }
 
   return (
-    <div data-feed-root className="space-y-3 pb-32">
+    <div ref={holdPlace} data-feed-root className="space-y-3 pb-32">
       {videos.map((video, index) => (
         <WindowedFeedItem
           key={video.id}
           data-feed-item
           className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"
-          eager={index < 3} estimatedHeight={520}
+          eager={index < 3} estimatedHeight={isPhoneFeed() ? estimatePhoneRow({ type: 'video', data: video }) : 520}
           vanishOnDislike={video.id}
         >
+          <CardFrost />
           <VideoCard video={video} />
         </WindowedFeedItem>
       ))}
@@ -490,10 +479,13 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   const { layerRef: musicSubTabLayerRef, setRef: setMusicSubTabRef, rect: musicSubTabRect, onScroll: onMusicSubTabScroll } = useTabIndicator(activeSubTab, undefined, musicSubIsDraggingRef);
 
   const { walletAddress, isAuthenticated } = useAuth();
-  const cinematic = useCinematicPhone();
+  const isPhone = useIsMobile();
   // The feed's View pick: Wide/Grid spread the charts and the videos across the width.
   const viewMode = useFeedViewMode();
   const { theme } = useAppTheme();
+  const immersive = theme === 'immersive';
+  // The Immersive chart lists every song it can; the other themes show a page.
+  const songPage = immersive ? IMMERSIVE_SONGS : CAROUSEL_PAGE_SIZE;
   const { t } = useTranslation();
 
   // Fetch dynamic block list for authenticated users
@@ -520,18 +512,22 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
 
 
   // Fetch audio uploads for carousel (try both postType values)
-  const { data: audioUploadsData, isLoading: isLoadingAudio } = useQuery({
-    queryKey: ['music-audio-uploads', walletAddress, chartSort],
+  const { data: audioUploadsData, isLoading: isLoadingAudio, isError: audioFailed, refetch: refetchAudio } = useQuery({
+    queryKey: ['music-audio-uploads', walletAddress, chartSort, songPage],
     queryFn: async () => {
-      const [audioRes, feedAudioRes] = await Promise.all([
-        searchNFTs({ postType: 'audio', unit: CAROUSEL_PAGE_SIZE, sortMode: chartSort }).catch(() => ({ data: [] })),
-        searchNFTs({ postType: 'feed-audio', unit: CAROUSEL_PAGE_SIZE, sortMode: chartSort }).catch(() => ({ data: [] })),
+      const none: { data: DeHubNFT[]; total?: number } = { data: [] };
+      const reads = await Promise.allSettled([
+        searchNFTs({ postType: 'audio', unit: songPage, sortMode: chartSort }),
+        searchNFTs({ postType: 'feed-audio', unit: songPage, sortMode: chartSort }),
       ]);
+      // One type is enough for a chart. Neither is a failure, not an empty chart.
+      if (reads.every(read => read.status === 'rejected')) throw (reads[0] as PromiseRejectedResult).reason;
+      const [audioRes, feedAudioRes] = reads.map(read => (read.status === 'fulfilled' ? read.value : none));
       // Merge and dedupe by tokenId. Blocked creators are filtered on render.
       const seen = new Set<string | number>();
       const merged: DeHubNFT[] = [];
       // The chart shows one page; the heading counts every upload of both types.
-      const total = ('total' in audioRes ? audioRes.total || 0 : 0) + ('total' in feedAudioRes ? feedAudioRes.total || 0 : 0);
+      const total = (audioRes.total || 0) + (feedAudioRes.total || 0);
       for (const nft of [...(audioRes.data || []), ...(feedAudioRes.data || [])]) {
         const tid = nft.tokenId || nft.id || nft.token_id;
         if (seen.has(tid)) continue;
@@ -554,12 +550,12 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       .filter(nft => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses))
       .map((nft, index) => {
         const item = mapNFTToVideoItem(nft, index);
-        return { ...item, isAudio: true };
+        return { ...item, isAudio: true, isLiked: nft.isLiked, isDisliked: nft.isDisliked, likeCount: resolveLikeCount(nft) };
       });
   }, [audioUploadsData, blockedAddresses, publicPost]);
 
   // Music video charts, ranked on the server.
-  const { data: videoChartData, isLoading: isLoadingVideoChart } = useQuery({
+  const { data: videoChartData, isLoading: isLoadingVideoChart, isError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
     queryKey: ['music-video-chart', walletAddress, videoChartSort],
     queryFn: () => fetchMusicVideoChart(videoChartSort),
     staleTime: 5 * 60 * 1000,
@@ -584,12 +580,22 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   });
 
 
-  // System theme on phones: radio hero and a chart instead of carousels.
-  if (cinematic) {
+  // Immersive: the turntable leads, with the charts and shelves around it.
+  if (immersive && !searchQuery) {
     return (
-      <div className="px-2">
-        <CinematicMusic radioStations={radioStations} blockedAddresses={blockedAddresses} showFilters={showFilters} />
-      </div>
+      <ImmersiveMusic
+        tab={activeSubTab}
+        onTab={setActiveSubTab}
+        tabs={MUSIC_SUB_TABS}
+        songs={{ items: audioUploads, isLoading: isLoadingAudio, onRetry: audioFailed ? refetchAudio : undefined, sort: chartSort, onSort: setChartSort }}
+        videos={{ items: videoChart, isLoading: isLoadingVideoChart, onRetry: videoChartFailed ? refetchVideoChart : undefined, sort: videoChartSort, onSort: setVideoChartSort }}
+        stations={radioStations}
+        radio={isPhone
+          ? <section><RadioFavoritesRow className="pb-3" /><RadioChart picks={radioStations} /></section>
+          : <section><RadioSection showFilters={showFilters} /></section>}
+        stages={<section><StagesChart onOpenStages={() => openStageModal('browse')} /></section>}
+        moreVideos={<MusicVideosSection walletAddress={walletAddress} viewMode="list" />}
+      />
     );
   }
 
@@ -599,9 +605,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         return (
           <AllSection
             radioStations={radioStations}
-            isLoading={isLoadingAudio && isLoadingVideoChart}
-            audioChart={<AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} sort={chartSort} onSort={setChartSort} />}
-            videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} sort={videoChartSort} onSort={setVideoChartSort} />}
+            audioChart={<AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />}
+            videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} onRetry={videoChartFailed ? refetchVideoChart : undefined} sort={videoChartSort} onSort={setVideoChartSort} />}
             onOpenStages={() => openStageModal('browse')}
             wide={viewMode !== 'posts'}
           />
@@ -620,7 +625,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       default:
         return (
           <div className="pb-32">
-            <AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} sort={chartSort} onSort={setChartSort} />
+            <AudioChart items={audioUploads} total={audioUploadsData?.total} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />
           </div>
         );
     }

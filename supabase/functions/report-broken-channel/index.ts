@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerIp, checkRateLimit } from "../_shared/auth.ts";
+import { reportsNeeded } from "./threshold.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +8,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-wallet-address, x-dehub-token, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-request-id, prefer",
 };
 
-const BROKEN_THRESHOLD = 3; // auto-disable after this many reports
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     // Get current channel
     const { data: channel, error: fetchError } = await supabase
       .from("tv_channels_verified")
-      .select("id, broken_reports, is_active, name")
+      .select("id, broken_reports, is_active, name, check_status, last_checked_at")
       .eq("id", channel_id)
       .single();
 
@@ -52,8 +52,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Three reports switch a channel off for everyone, so one visitor must not
-    // be able to supply all three. Each address counts once a day per channel,
+    // A few reports switch a channel off for everyone, so one visitor must not
+    // be able to supply them all. Each address counts once a day per channel,
     // and only a handful of channels an hour. A repeat is answered as if it
     // had been taken, with the count unchanged, so a player that reports on
     // every failed load sees nothing different.
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     }
 
     const newReportCount = (channel.broken_reports || 0) + 1;
-    const shouldDeactivate = newReportCount >= BROKEN_THRESHOLD;
+    const shouldDeactivate = newReportCount >= reportsNeeded(channel);
 
     const { error: updateError } = await supabase
       .from("tv_channels_verified")

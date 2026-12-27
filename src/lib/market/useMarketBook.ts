@@ -71,7 +71,7 @@ export function useMarketBook(
   riftnOnly: boolean, enabled: boolean, viewer: string,
 ) {
   const { t } = useTranslation();
-  const postsName = t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" });
+  const postsName = t("nftMarket.dehubPostsName", { defaultValue: "Riftn posts" });
   const [pro, setPro] = useState(false);
   const [section, setSection] = useState<BookTab>("items");
   const [search, setSearch] = useState("");

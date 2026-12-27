@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Check from "@/components/ui/cut-icons/check";
 
-import ArrowLeft from "@/components/ui/cut-icons/back";
+import { KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { useCreateJob } from '@/features/work/hooks/use-work';
 import { bountyPath } from '@/features/work/seo';
@@ -111,26 +111,13 @@ export default function WorkPostPage() {
   };
 
   return (
-    <div data-work-surface className="max-w-2xl mx-auto px-4 py-6">
+    <div data-work-surface className="max-w-2xl mx-auto pb-6">
       <SEOHead title={_copy("copy.c7be7197af61", { defaultValue: "Post a Bounty | Riftn Bounties" })} description={_copy("copy.69cdce44d541", { defaultValue: "Post a bounty on Riftn: social media tasks, clipping bounties, or fixed-price contracts paid in tokens or USDC." })} url="https://riftn.com/work/post" />
-      <button
-        onClick={() => navigate('/work')}
-        className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-4"
-      >
-        <ArrowLeft className="w-4 h-4" /> {t('work.backToBounties')}
-      </button>
-
-      <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
-        <div className="mb-6 flex items-center gap-3">
-          <ThemedIcon icon="bounties" alt="" className="w-12 h-12 shrink-0 object-contain" />
-          <div>
-            <h1 className="text-xl font-bold text-white">{t('work.postBounty')}</h1>
-            <p className="text-sm text-white/60">{t('work.stepOf', { step })}</p>
-          </div>
-        </div>
-
+      <PageIsland back icon="bounties" onBack={() => navigate('/work')} title={t('work.postBounty')} />
+      <PageBody measure>
+      <PageSection as="div" title={t('work.stepOf', { step })}>
         {step === 1 && (
-          <div className="space-y-3">
+          <div>
             {TYPE_OPTIONS.map((opt) => {
               const active = jobType === opt.id;
               return (
@@ -139,16 +126,11 @@ export default function WorkPostPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setJobType(opt.id)}
-                  className={`relative w-full text-left p-4 rounded-xl border transition-colors ${
-                    active ? 'bg-white/10 border-white/30' : 'bg-white/5 border-white/10 hover:bg-white/8'
-                  }`}
+                  className="w-full border-t border-white/10 py-3 text-left first:border-t-0"
                 >
-                  {active && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-current" />}
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
-                      <ThemedIcon icon={opt.icon} alt="" className="w-8 h-8 object-contain" />
-                    </div>
-                    <div className="flex-1">
+                    <ThemedIcon icon={opt.icon} alt="" className="h-8 w-8 shrink-0 object-contain" />
+                    <div className="min-w-0 flex-1">
                       <div className="font-semibold text-white">{t(opt.labelKey)}</div>
                       <div className="text-xs text-white/60">{t(opt.descKey)}</div>
                     </div>
@@ -159,12 +141,7 @@ export default function WorkPostPage() {
                 </button>
               );
             })}
-            <button
-              onClick={() => setStep(2)}
-              className="w-full mt-4 px-4 py-3 rounded-2xl bg-white text-black font-semibold"
-            >
-              {t('work.continue')}
-            </button>
+            <KitButton onClick={() => setStep(2)} className="mt-3 w-full">{t('work.continue')}</KitButton>
           </div>
         )}
 
@@ -189,14 +166,10 @@ export default function WorkPostPage() {
               </>
             )}
             <div className="flex gap-2">
-              <button data-swipe-back onClick={() => setStep(1)} className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white">{t('work.back')}</button>
-              <button
-                onClick={() => setStep(3)}
-                disabled={!title.trim() || !description.trim()}
-                className="flex-1 px-4 py-3 rounded-2xl bg-white text-black font-semibold disabled:opacity-40"
-              >
+              <KitButton variant="quiet" data-swipe-back onClick={() => setStep(1)} className="flex-1">{t('work.back')}</KitButton>
+              <KitButton onClick={() => setStep(3)} disabled={!title.trim() || !description.trim()} className="flex-1">
                 {t('work.continue')}
-              </button>
+              </KitButton>
             </div>
           </div>
         )}
@@ -207,6 +180,7 @@ export default function WorkPostPage() {
               <div className="flex gap-2">
                 {(['DHB', 'USDC'] as WorkCurrency[]).map((c) => (
                   <button
+                    aria-pressed={currency === c}
                     key={c}
                     onClick={() => setCurrency(c)}
                     className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium ${currency === c ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}
@@ -238,7 +212,7 @@ export default function WorkPostPage() {
                         setDeadlineHours(p.hours);
                         setDeadline(toDateInput(new Date(Date.now() + p.hours * 3600000)));
                       }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${active ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}
                     >
                       {t(p.labelKey)}
                     </button>
@@ -248,7 +222,7 @@ export default function WorkPostPage() {
               <input type="date" value={deadline} onChange={(e) => { setDeadlineHours(null); setDeadline(e.target.value); }} className={inputCls} />
             </Field>
 
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div className="border-t border-white/10 pt-3">
               <div className="flex items-center justify-between text-sm text-white/70 mb-1">
                 <span>{t('work.integrity.totalBudget')}</span>
                 <span className="text-white font-semibold tabular-nums">{total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}</span>
@@ -259,23 +233,20 @@ export default function WorkPostPage() {
             </div>
 
             <div className="flex gap-2">
-              <button data-swipe-back onClick={() => setStep(2)} className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white">{t('work.back')}</button>
-              <button
-                onClick={handleSubmit}
-                disabled={createJob.isPending || total <= 0}
-                className="flex-1 px-4 py-3 rounded-2xl bg-white text-black font-semibold disabled:opacity-40"
-              >
+              <KitButton variant="quiet" data-swipe-back onClick={() => setStep(2)} className="flex-1">{t('work.back')}</KitButton>
+              <KitButton onClick={handleSubmit} disabled={createJob.isPending || total <= 0} className="flex-1">
                 {createJob.isPending ? t('work.posting') : t('work.postBounty')}
-              </button>
+              </KitButton>
             </div>
           </div>
         )}
-      </div>
+      </PageSection>
+      </PageBody>
     </div>
   );
 }
 
-const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30';
+const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -16,7 +16,7 @@ const mockTransactions = (t: TFunction) => [
   { id: '1', type: 'received', user: 'bob_dev', amount: t('mobilePreview.tokenAmount', { amount: '+50' }), time: t("copy.51452941c07c", { defaultValue: "{{value1}}h ago", value1: 2 }) },
   { id: '2', type: 'sent', user: 'crypto_sarah', amount: t('mobilePreview.tokenAmount', { amount: '-25' }), time: t("copy.51452941c07c", { defaultValue: "{{value1}}h ago", value1: 5 }) },
   { id: '3', type: 'received', user: 'defi_whale', amount: t('mobilePreview.tokenAmount', { amount: '+100' }), time: t("copy.0dc906eaa41d", { defaultValue: "{{value1}}d ago", value1: 1 }) },
-  { id: '4', type: 'staking', user: t("copy.fcf8ba37dae3", { defaultValue: "Staking Reward" }), amount: t('mobilePreview.tokenAmount', { amount: '+12.4' }), time: t("copy.0dc906eaa41d", { defaultValue: "{{value1}}d ago", value1: 1 }) },
+  { id: '4', type: 'staking', user: t("copy.fcf8ba37dae3", { defaultValue: "Staking reward" }), amount: t('mobilePreview.tokenAmount', { amount: '+12.4' }), time: t("copy.0dc906eaa41d", { defaultValue: "{{value1}}d ago", value1: 1 }) },
   { id: '5', type: 'sent', user: 'nft_artist', amount: t('mobilePreview.tokenAmount', { amount: '-200' }), time: t("copy.0dc906eaa41d", { defaultValue: "{{value1}}d ago", value1: 3 }) },
 ];
 
@@ -30,7 +30,7 @@ export function WalletScreen() {
 
       {/* Balance card */}
       <div className="mx-4 my-3 p-5 rounded-2xl border border-white/[0.1] bg-white/[0.03] backdrop-blur-xl">
-        <p className="text-zinc-500 text-xs mb-1">{_copy("copy.41238b965aa9", { defaultValue: "Total Balance" })}</p>
+        <p className="text-zinc-500 text-xs mb-1">{_copy("copy.41238b965aa9", { defaultValue: "Total balance" })}</p>
         <h2 className="text-white text-3xl font-bold">4,250.00 <span className="text-lg text-zinc-400"><DhbCoin /></span></h2>
         <p className="text-zinc-500 text-sm mt-0.5">{_copy("copy.7bfe33be8737", { defaultValue: "≈ $1,275.00 USD" })}</p>
 
@@ -76,7 +76,7 @@ export function WalletScreen() {
 
       {/* Recent transactions */}
       <div className="px-4 flex-1">
-        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.9ef7d438ce5b", { defaultValue: "Recent Activity" })}</h3>
+        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.9ef7d438ce5b", { defaultValue: "Recent activity" })}</h3>
         <div className="space-y-2">
           {mockTransactions(t).map((tx) => (
             <div key={tx.id} className="flex items-center gap-3 py-2">

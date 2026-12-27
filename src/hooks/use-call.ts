@@ -179,6 +179,17 @@ const CALL_RING_MS = 40_000;
 const CALL_STATUS_POLL_MS = 1500;
 const PEER_LOST_GRACE_MS = 30_000;
 
+function stopCameraEffects(media: CallMedia) {
+  // The camera track was sending the effect's canvas, so closing it left the real camera on.
+  const fx = media.fx;
+  media.fx = null;
+  if (fx) {
+    try { fx.face?.stop(); } catch {}
+    try { fx.bg?.stop(); } catch {}
+    try { fx.raw.stop(); } catch {}
+  }
+}
+
 export const useCall = (): UseCallReturn => {
   const { t: _copy } = _useCopy();
   const [isCallActive, setIsCallActive] = useState(false);
@@ -254,6 +265,8 @@ export const useCall = (): UseCallReturn => {
   const mediaRef = useRef<CallMedia | null>(null);
   const localVideoTrack = useRef<any>(null);
   const callMessageHandlerRef = useRef<((content: string) => void) | null>(null);
+  /** The chat this call was placed from. Its notes go there even if that chat is closed, or another one is open, by the end. */
+  const callNoteRef = useRef<((content: string) => void) | null>(null);
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const localVideoRef = useRef<HTMLDivElement>(null);
@@ -309,14 +322,7 @@ export const useCall = (): UseCallReturn => {
         try { track?.stop(); } catch {}
         try { track?.close(); } catch {}
       }
-      // The camera track was sending the effect's canvas, so closing it left the real camera on.
-      const fx = media.fx;
-      media.fx = null;
-      if (fx) {
-        try { fx.face?.stop(); } catch {}
-        try { fx.bg?.stop(); } catch {}
-        try { fx.raw.stop(); } catch {}
-      }
+      stopCameraEffects(media);
       for (const track of [media.remoteAudio, media.remoteVideo, media.peerScreen, ...(media.groupScreens?.values() ?? [])]) { try { track?.stop(); } catch {} }
       media.peerScreen = null;
       media.groupScreens?.clear();
@@ -359,10 +365,12 @@ export const useCall = (): UseCallReturn => {
     moderationRef.current = NO_CALL_MODERATION; setGroupModeration(NO_CALL_MODERATION);
     modMutedRef.current = false; setModMuted(false);
     visualActivity.setCall(false, false);
-    // The chat note handler belongs to whichever direct chat is open, so a
-    // group call never writes into it.
+    // Only the person who placed the call writes the note, into the chat they
+    // placed it from. A group call never has one.
+    const writeNote = callNoteRef.current;
+    callNoteRef.current = null;
     if (call && startedAt != null && !call.group_id) {
-      callMessageHandlerRef.current?.(`📞 ${call.call_type === 'video' ? 'Video' : 'Voice'} call ended · ${formatCallDuration(startedAt)}`);
+      writeNote?.(`📞 ${call.call_type === 'video' ? 'Video' : 'Voice'} call ended · ${formatCallDuration(startedAt)}`);
     }
     const outcome: CallOutcome | null = startedAt != null ? 'ended' : reason ?? null;
     if (call && outcome) {
@@ -392,7 +400,7 @@ export const useCall = (): UseCallReturn => {
     }
     if (startedAtRef.current != null || call.status !== 'ringing' || joiningRef.current) { void finishCall(); return; }
     if (call.caller_address.toLowerCase() === userAddress?.toLowerCase()) {
-      callMessageHandlerRef.current?.(call.call_type === 'video' ? '📵 Video call declined' : '📵 Voice call declined');
+      callNoteRef.current?.(call.call_type === 'video' ? '📵 Video call declined' : '📵 Voice call declined');
       void finishCall('declined');
     } else void finishCall('missed');
   }, [finishCall, userAddress]);
@@ -880,17 +888,12 @@ export const useCall = (): UseCallReturn => {
         modMutedRef.current = true; setModMuted(true);
         setIsMuted(true);
       }
-      if (groupId && call.call_type === 'video') {
+      if (groupId && call.call_type === 'video' && !startCameraOffRef.current) {
         const video = await AgoraRTC.createCameraVideoTrack();
         if (!current() || media.closed) { video.close(); await disposeMedia(media); return false; }
         media.video = video;
         localVideoTrack.current = video;
-        // Every camera slot is taken: you are in, heard and seeing everyone, with yours off.
-        if (groupId && startCameraOffRef.current) {
-          await video.setMuted(true);
-          setIsCameraOff(true);
-        }
-        media.camOn = !(groupId && startCameraOffRef.current);
+        media.camOn = true;
         media.announce?.();
         setMediaRevision(revision => revision + 1);
       }
@@ -952,6 +955,7 @@ export const useCall = (): UseCallReturn => {
     dismissCallSummary();
     const generation = ++generationRef.current;
     startCameraOffRef.current = cameraOff;
+    setIsCameraOff(cameraOff);
     camerasFullRef.current = load.camerasFull; setGroupCamerasFull(load.camerasFull);
     const call: CallSession = {
       id: `group:${group.id}:${Date.now()}`, caller_address: me, recipient_address: me,
@@ -1049,7 +1053,8 @@ export const useCall = (): UseCallReturn => {
         return apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId: call.id, walletSession: session.token }, requiresAuth: true });
       })
         .catch(error => console.warn('Call ring push failed', error));
-      callMessageHandlerRef.current?.(callType === 'video' ? '📹 Video call' : '📞 Voice call');
+      callNoteRef.current = callMessageHandlerRef.current;
+      callNoteRef.current?.(callType === 'video' ? '📹 Video call' : '📞 Voice call');
       const joined = await joinAgoraChannel(call, generation);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
@@ -1057,7 +1062,7 @@ export const useCall = (): UseCallReturn => {
       const finishUnanswered = () => {
         if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== 'ringing') return;
         setCallFailureReason('user_offline'); setIsUserOffline(true);
-        callMessageHandlerRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
+        callNoteRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
         void finishCall('no_answer');
       };
       let checking = false;
@@ -1442,25 +1447,47 @@ export const useCall = (): UseCallReturn => {
     const media = mediaRef.current;
     if (!media || media.closed) return;
     const live = currentCallRef.current;
-    if (!media.video && live && !live.group_id) {
-      // A voice call turning into a video call, while it rings or once
-      // answered: start the camera and send it. The other side switches to
-      // the video screen when the picture arrives.
+    const on = !media.video || media.camOn === false;
+    // A group call with every camera slot taken: say why instead of doing nothing.
+    if (on && media.announce && camerasFullRef.current) {
+      toast(_copy('calls.camerasFull', { defaultValue: 'Cameras full' }), {
+        description: _copy('calls.camerasFullHint', { defaultValue: 'You can turn yours on when someone turns theirs off.' }),
+      });
+      return;
+    }
+    const delayedCamera = live?.group_id && live.call_type === 'video' && media.audioReady && startCameraOffRef.current;
+    if (!media.video && live && (!live.group_id || delayedCamera)) {
+      // A camera-off room join and a direct audio call both need their first camera track.
       try {
         const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
+        if (mediaRef.current !== media || media.closed || media.video || (delayedCamera && camerasFullRef.current)) return;
         const video = await AgoraRTC.createCameraVideoTrack();
-        if (mediaRef.current !== media || media.closed || media.video) { video.close(); return; }
+        if (mediaRef.current !== media || media.closed || media.video || (delayedCamera && camerasFullRef.current)) { video.close(); return; }
         media.video = video;
         localVideoTrack.current = video;
         media.camOn = true;
         setIsCameraOff(false);
         // Joined already: publish now. Otherwise the join publishes it with the microphone.
         if (media.audioReady) {
-          if (callBackgroundRef.current?.id !== 'none') {
+          if (callBackgroundRef.current?.id !== 'none' || (delayedCamera && (callFaceFilterRef.current !== 'none' || callMadeLookRef.current))) {
             await applyEffects(media);
             if (mediaRef.current !== media || media.closed || media.video !== video) return;
           }
-          await media.client.publish([video]);
+          try {
+            if (delayedCamera && camerasFullRef.current) throw new Error('Camera slots full');
+            await media.client.publish([video]);
+          } catch (error) {
+            if (delayedCamera && media.video === video && !media.closed) {
+              stopCameraEffects(media);
+              video.close();
+              media.video = localVideoTrack.current = null;
+              media.camOn = false;
+              setIsCameraOff(true);
+            }
+            throw error;
+          }
+          if (media.closed || mediaRef.current !== media) return;
+          media.announce?.();
         }
         const now = currentCallRef.current;
         if (now && now.call_type === 'audio' && !now.group_id) publishCall({ ...now, call_type: 'video' });
@@ -1470,14 +1497,6 @@ export const useCall = (): UseCallReturn => {
     }
     const video = media.video;
     if (!video) return;
-    const on = !(media.camOn ?? true);
-    // A group call with every camera slot taken: say why instead of doing nothing.
-    if (on && media.announce && camerasFullRef.current) {
-      toast(_copy('calls.camerasFull', { defaultValue: 'Cameras full' }), {
-        description: _copy('calls.camerasFullHint', { defaultValue: 'You can turn yours on when someone turns theirs off.' }),
-      });
-      return;
-    }
     media.camOn = on;
     setIsCameraOff(!on);
     void video.setMuted(!on);

@@ -19,16 +19,14 @@ import { TranslatedDraftNote } from './components/TranslatedDraftNote';
 import { PostCharCounter } from './components/PostCharCounter';
 import { PostAccessToggles } from './components/PostAccessToggles';
 import { PostActionBar } from './components/PostActionBar';
-import { ArticleComposer } from './components/ArticleComposer';
-import { ComicPagesEditor } from './components/ComicPagesEditor';
+import { ArticleComposer, CameraCaptureModal, ComicPagesEditor, SoundPicker, useWarmParts } from './components/on-use';
 import { ComicBorderPicker } from './components/ComicBorderPicker';
 import { getComicImageLimitForBadge } from '@/lib/post-image-allowance';
 import { useAuth } from '@/contexts/AuthContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { postFilesReady } from '@/lib/api/dehub/post-files';
 import { preloadGoLive } from '@/lib/go-live-preload';
 import { CrossPostPicker } from './components/CrossPostPicker';
-import { CameraCaptureModal } from './components/CameraCaptureModal';
-import { SoundPicker } from './components/SoundPicker';
 import { soundMix, withSoundMix } from '@/lib/sound-window';
 import { cn } from '@/lib/utils';
 import { useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
@@ -54,6 +52,7 @@ const PostPreviewSheet = lazy(() => import('./components/PostPreviewSheet').then
 
 /** Closing with more words than this saves the post to Drafts. */
 const AUTO_DRAFT_MIN_WORDS = 3;
+const DEVICES_OFF: LiveDevices = { camera: false, mic: false };
 const stripTags = (html: string) => html.replace(/<[^>]*>/g, ' ');
 const countWords = (value: string) => value.split(/\s+/).filter(Boolean).length;
 
@@ -66,6 +65,8 @@ const ScheduledLivestreams = lazy(() => import('./components/ScheduledLivestream
 const PaintingStudio = lazy(() => import('./components/PaintingStudio'));
 const CreatePage = lazy(() => import('./page/CreatePage').then((m) => ({ default: m.CreatePage })));
 const FreeImagesSheet = lazy(() => import('./components/FreeImagesSheet'));
+const PostFilePicker = lazy(() => import('./components/PostFilePicker'));
+const PostFileEditor = lazy(() => import('./components/PostFileEditor').then((m) => ({ default: m.PostFileEditor })));
 
 interface PostModalProps {
   isOpen: boolean;
@@ -100,8 +101,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // Where a live post goes once its mint has provisioned the stream. Held here
   // rather than in the action bar so it survives the bar's own re-renders, and
   // cleared on close so reopening the composer never reopens a dead broadcast.
-  const [liveDevices, setLiveDevices] = useState<LiveDevices>({ camera: true, mic: true });
+  const [liveDevices, setLiveDevices] = useState<LiveDevices>(DEVICES_OFF);
   const { liveStream, goOnAir, openLiveStream, clearLiveStream } = useLiveHandoff(isOpen, liveDevices);
+  // Off again for every new live: last time's choice must not put anyone on air.
+  useEffect(() => { if (!liveStream) setLiveDevices(DEVICES_OFF); }, [isOpen, liveStream]);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ':articleMode', false);
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);
@@ -143,9 +146,15 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     }
   }
   const [paintingOpen, setPaintingOpen] = useState(false);
+  const [filePickerOpen, setFilePickerOpen] = useState(false);
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
   const [allowLyricSongs, setAllowLyricSongs] = useState(false);
+  // Off again with every new live: nobody should find their next one private by surprise, or the reverse.
+  const [isPrivateLive, setIsPrivateLive] = useState(false);
+  const [askJoinNote, setAskJoinNote] = useState(false);
+  const choosingLive = isOpen && state.liveMode === 'video' && !isQuoting;
+  useEffect(() => { if (!choosingLive) { setIsPrivateLive(false); setAskJoinNote(false); } }, [choosingLive]);
   const canOfferLyrics = isOpen && !articleMode && !attachedSound && !isQuoting && !state.liveMode && !state.media.length
     && !state.poll && !state.quiz && !state.isSubscribersOnly && !state.isPPV && !state.isTokenGated
     && !state.isMature && !state.contentWarning && !authUser?.isPrivate
@@ -331,9 +340,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     }
   }, [isOpen, initialPoll]);
 
-  // Process initial files when modal opens with pending files
+  // Process initial files when modal opens with pending files. Each list once:
+  // the handler changes with the media it adds, and running again added the
+  // same picture until the limit.
+  const takenFiles = useRef<FileList | null>(null);
   useEffect(() => {
-    if (isOpen && initialFiles && initialFiles.length > 0) {
+    if (!isOpen) takenFiles.current = null;
+    else if (initialFiles && initialFiles.length > 0 && takenFiles.current !== initialFiles) {
+      takenFiles.current = initialFiles;
       actions.handleFileDrop(initialFiles);
       onFilesProcessed?.();
     }
@@ -377,6 +391,15 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   };
 
   const comicMode = !articleMode && state.liveMode === null && state.postLayout === 'comic';
+  // A file goes on a text or photo post of your own.
+  const { data: filesReady = false } = useQuery({
+    queryKey: ['post-files-ready'],
+    queryFn: postFilesReady,
+    enabled: isOpen,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const takesFile = filesReady && !articleMode && state.liveMode === null && !comicMode && !isQuoting && !computed.hasVideo && !computed.hasAudio;
   const comicLimit = getComicImageLimitForBadge(authUser?.badgeBalance, authUser?.username, authUser?.badgeLock);
 
   const selectPostMode = () => {
@@ -503,6 +526,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setShowTitle={actions.setShowTitlePref}
         isMature={state.isMature}
         setIsMature={actions.setIsMature}
+        isPrivateLive={isPrivateLive}
+        setIsPrivateLive={choosingLive ? setIsPrivateLive : undefined}
+        askJoinNote={askJoinNote}
+        setAskJoinNote={choosingLive ? setAskJoinNote : undefined}
         allowLyricSongs={allowLyricSongs}
         setAllowLyricSongs={canOfferLyrics ? setAllowLyricSongs : undefined}
         quotePolicy={state.quotePolicy}
@@ -526,9 +553,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         hasVideoOrAudio={computed.hasVideo || computed.hasAudio}
         categoryDrawerOpen={categoryDrawerOpen}
         setCategoryDrawerOpen={setCategoryDrawerOpen}
+        photoEditorRef={computed.hasImage ? refs.editorRef : undefined}
         shouldMint={state.shouldMint}
         setShouldMint={actions.setShouldMint}
         mintFeeLabel={computed.mintFeeLabel}
+        mintPaysStorage={computed.mintPaysStorage}
         mintRequired={computed.mintRequired}
         onCreatePlan={() => setPlanDrawerOpen(true)}
         quoteMode={isQuoting}
@@ -541,6 +570,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const { theme } = useAppTheme();
   const immersiveDesktop = useImmersiveShellDesktop(theme === 'immersive');
   const asPage = immersiveDesktop && isOpen && !!document.querySelector('[data-im-guide]');
+  useWarmParts(isOpen && !isBanned, asPage);
   const { pathname, search, state: routeState } = useLocation();
   const navigate = useNavigate();
   // At its own address the page follows ?type=, and picking a type updates it.
@@ -573,6 +603,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const pageActions: ComposerActions = {
     authorName: authUser?.displayName || authUser?.username || '',
     pickFiles: (kind) => (kind === 'image' ? refs.imageInputRef : kind === 'video' ? refs.videoInputRef : refs.audioInputRef).current?.click(),
+    addFile: takesFile ? () => setFilePickerOpen(true) : undefined,
     record: () => { void actions.startRecording(); },
     camera: actions.openCameraCapture,
     tagPeople: computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined,
@@ -668,7 +699,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onFileDrop={actions.handleFileDrop}
         scheduledDate={state.scheduledDate}
         onSchedule={actions.setScheduledDate}
-        dripCount={!isQuoting && !comicMode && state.liveMode === null && !computed.hasVideo && !computed.hasAudio ? state.media.filter(m => m.type === 'image').length : 0}
+        dripCount={!isQuoting && !comicMode && !state.postFile && state.liveMode === null && !computed.hasVideo && !computed.hasAudio ? state.media.filter(m => m.type === 'image').length : 0}
         dripGap={state.dripGap}
         onDripChange={actions.setDripGap}
         drafts={quotedPost ? state.drafts.filter(d => Number(d.payload?.quotedTokenId) === Number(quotedPost.tokenId)) : state.drafts}
@@ -721,6 +752,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
               title={state.titleText}
             />
           </div>
+        ) : takesFile && state.postFile ? (
+          <Suspense fallback={<div className="mt-3 h-[156px]" />}>
+            <PostFileEditor
+              file={state.postFile}
+              onChange={actions.setPostFile}
+              media={state.media}
+              onAddImages={actions.addImageFiles}
+              onReplaceImage={actions.replaceImageFile}
+              onRemoveMedia={actions.removeMedia}
+            />
+          </Suspense>
         ) : undefined}
       />
       {/* Under the editor, not above it: if it arrives late it takes room
@@ -770,6 +812,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
           actions.handlePost({
             soundtrackTag,
+            privateLive: choosingLive && isPrivateLive ? { askNote: askJoinNote } : undefined,
             allowLyricSongs: canOfferLyrics && allowLyricSongs,
             lyricSong: !!lyricSongFile && state.media.some(item => item.file === lyricSongFile),
           });
@@ -799,7 +842,9 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         hasQuiz={!!state.quiz}
         onTagPeople={computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined}
         tagCount={state.photoTags.length}
-        onToggleComic={() => (comicMode ? exitComicMode() : selectComicMode())}
+        onAddFile={takesFile ? () => setFilePickerOpen(true) : undefined}
+        hasFile={!!state.postFile}
+        onToggleComic={state.postFile && !comicMode ? undefined : () => (comicMode ? exitComicMode() : selectComicMode())}
         isComic={comicMode}
         onTextImage={state.text.trim() && !state.media.length && !state.liveMode && !state.poll && !state.quiz && !articleMode && !state.isPosting ? attachTextImage : undefined}
         onOpenPainting={() => setPaintingOpen(true)}
@@ -807,6 +852,18 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onToggleContentWarning={() => actions.setContentWarning(state.contentWarning === null ? '' : null)}
         hasContentWarning={state.contentWarning !== null}
       />
+      {isOpen && filePickerOpen && (
+        <Suspense fallback={null}>
+          <PostFilePicker
+            onClose={() => setFilePickerOpen(false)}
+            onPick={(file) => {
+              setFilePickerOpen(false);
+              // Another file keeps the price already typed.
+              actions.setPostFile((was) => ({ ...file, price: was?.price ?? '' }));
+            }}
+          />
+        </Suspense>
+      )}
       {paintingOpen && (
         <Suspense fallback={null}>
           <PaintingStudio
@@ -835,6 +892,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         text={state.text}
         title={state.titleText}
         media={state.media}
+        file={takesFile ? state.postFile : null}
         quotedPost={quotedPost}
       />
       </Suspense>
@@ -883,6 +941,34 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       closeKeepingDraft();
     });
   };
+  const sheet = {
+    content: modalContent,
+    hasMedia: mediaRoom || undefined,
+    comic: (comicMode && mediaRoom) || undefined,
+    className: cn(
+      "max-h-[90dvh] overflow-y-auto overscroll-contain",
+      composeSheet && "post-compose-sheet",
+      // The article writer is its own page, so it takes the full sheet.
+      articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
+      // Setting up a live: one height from the first frame, so toggles,
+      // the schedule and anything that loads late change what is inside
+      // the sheet, never the sheet.
+      !articleMode && state.liveMode && "h-[min(90dvh,46rem)]",
+      state.isCameraModalOpen && "invisible pointer-events-none"
+    ),
+  };
+  // Sending a post empties the form and closes the sheet in one go. While the
+  // sheet slides away it stays as it was: emptied, it first dropped to half
+  // its height in front of the reader.
+  const lastSheet = useRef<typeof sheet | null>(null);
+  if (isOpen) lastSheet.current = sheet;
+  const shownSheet = isOpen ? sheet : lastSheet.current ?? sheet;
+  useEffect(() => {
+    if (isOpen) return;
+    const timer = setTimeout(() => { lastSheet.current = null; }, 1000);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   // A pull that is still moving down when let go closes in one motion.
   const flick = useSheetFlickClose(() => handleDrawerChange(false), canDismiss);
 
@@ -934,8 +1020,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           hideClose={!articleMode && !isBanned}
           ref={composerRef}
           data-post-modal
-          data-has-media={mediaRoom || undefined}
-          data-comic={(comicMode && mediaRoom) || undefined}
+          data-has-media={shownSheet.hasMedia}
+          data-comic={shownSheet.comic}
           data-no-navigate
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}
@@ -944,22 +1030,12 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           // takes that column rather than the whole viewport — see `column` in
           // ui/drawer.
           column
-          className={cn(
-            "max-h-[90dvh] overflow-y-auto overscroll-contain",
-            composeSheet && "post-compose-sheet",
-            // The article writer is its own page, so it takes the full sheet.
-            articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
-            // Setting up a live: one height from the first frame, so toggles,
-            // the schedule and anything that loads late change what is inside
-            // the sheet, never the sheet.
-            !articleMode && state.liveMode && "h-[min(90dvh,46rem)]",
-            state.isCameraModalOpen && "invisible pointer-events-none"
-          )}
+          className={shownSheet.className}
         >
           <VisuallyHidden>
             <DrawerTitle>{isQuoting ? _copy("copy.6570c039b004", { defaultValue: "Quote post" }) : _copy("copy.2530702b87b0", { defaultValue: "Create a post" })}</DrawerTitle>
           </VisuallyHidden>
-          {modalContent}
+          {shownSheet.content}
         </DrawerContent>
       </Drawer>
       )}

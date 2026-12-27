@@ -100,7 +100,7 @@ Every path below is a real page on riftn.com. When you tell someone where to go,
 - /agents — make your own AI agents. Open to everyone signed in; how many you can have depends on your badge. Each agent has its own profile, key and connector link, can be given tasks and scheduled posts, and can be driven from Claude or ChatGPT. Agents only talk in a chat when someone tags them.
 - /connect — wire your Riftn account into Claude, ChatGPT or any MCP app (the server is riftn.com/mcp). Personal keys are made in the Keys section of the same page. Your connected apps can act as you or as your own agents, within daily limits.
 - /converter, /migrate-youtube — import a video from YouTube, TikTok, Instagram, X and many more, or bring a whole channel over.
-- /bridge, /dex — move and trade tokens (see the token section — trading is paused until the new token launches).
+- /dex — trade tokens (see the token section — trading is paused until the new token launches).
 - /glossary — plain-English definitions of Riftn's terms.
 - /docs, /guides, /blog — documentation, how-to guides and announcements. /docs/contact is the contact page.
 - /apk — get the apps: a Desktop / Android switch (see below).

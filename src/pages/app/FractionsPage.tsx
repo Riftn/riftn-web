@@ -27,7 +27,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import PieChart from "@/components/ui/cut-icons/fractions";
@@ -94,7 +93,15 @@ const FRACTIONS_JSON_LD = {
   url: 'https://riftn.com/fractions?tab=fractions',
 };
 
-const spinner = <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>;
+/** The shape every tab lands in: a row of filters over a grid of cards. */
+const loadingTab = (
+  <div aria-hidden="true" className="flex flex-col gap-3 pt-3">
+    <div className="flex gap-2">{[72, 84, 72, 96].map((width, i) => <div key={i} className="theme-skeleton h-8 rounded-lg" style={{ width }} />)}</div>
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+      {Array.from({ length: 8 }, (_, i) => <div key={i} className="theme-skeleton aspect-[4/5] rounded-xl" />)}
+    </div>
+  </div>
+);
 
 export default function FractionsPage() {
   const { t } = useTranslation();
@@ -257,12 +264,12 @@ export default function FractionsPage() {
       <PageBody className={wide ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}>
         {phone ? controls : null}
         {view === 'nfts' && (
-          <Suspense fallback={spinner}>
+          <Suspense fallback={loadingTab}>
             <NftMarket key={nftKey} embedded controlSlot={slot} searchSlot={searchSlot} />
           </Suspense>
         )}
         {view === 'fractions' && (
-          <Suspense fallback={spinner}>
+          <Suspense fallback={loadingTab}>
             <FractionsMarket controlSlot={slot} searchSlot={searchSlot} onOpenNft={openNft} />
           </Suspense>
         )}

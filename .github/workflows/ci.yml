@@ -335,7 +335,7 @@ jobs:
       - name: Run tests
         run: |
           node --test scripts/security-dependencies.test.cjs
-          node --test scripts/class-attr-selectors.test.mjs
+          node --test scripts/class-attr-selectors.test.mjs scripts/index-is-selectors.test.mjs
           node --test scripts/theme-gated-rules.test.mjs scripts/wide-utilities.test.mjs
 
       - name: Render text post share cards
@@ -441,6 +441,9 @@ jobs:
         run: node --experimental-strip-types --test supabase/functions/_shared/whisper.test.ts
       - name: Bank cash-out partner
         run: node --experimental-strip-types --test supabase/functions/_shared/transak.test.ts
+
+      - name: A refused render settles at once
+        run: node --experimental-strip-types --test supabase/functions/_shared/fal-queue.test.ts
 
       - name: Bounded visual highlight requests
         run: node --experimental-strip-types --test supabase/functions/editor-visual-highlights/handler.test.ts supabase/functions/editor-visual-highlights/completion.test.ts

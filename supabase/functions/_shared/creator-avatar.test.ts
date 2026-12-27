@@ -31,7 +31,7 @@ Deno.test('avatar prepares exact whole-second PCM input and quotes only those pr
   const prepared = Uint8Array.from(atob(result.input.audio_url.split(',')[1]),c=>c.charCodeAt(0));
   assert(pcmSpeechSamples(prepared.buffer,24000).durationSeconds===6);
   assert(prepared[44]===123 && prepared.slice(44+5.25*48000).every(byte=>byte===0));
-  assert(quotePriceDhb('video','kling-avatar-v2',{durationSeconds:result.durationSeconds})===405);
+  assert(quotePriceDhb('video','kling-avatar-v2',{durationSeconds:result.durationSeconds})===450);
   assert(AVATAR_ENDPOINT==='fal-ai/kling-video/ai-avatar/v2/standard');
   assert(Object.keys(result.input).sort().join(',')==='audio_url,enable_safety_checker,image_url,prompt');
   assert(result.input.enable_safety_checker===true);

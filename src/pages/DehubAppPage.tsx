@@ -65,14 +65,15 @@ export default function DehubAppPage() {
 
       <Link
         to="/"
-        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 text-xs text-white/50 transition-colors hover:text-white sm:left-6 sm:top-6 sm:text-sm"
+        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white sm:left-6 sm:top-6 sm:text-sm"
       >
         <ArrowLeft className="h-4 w-4" />
         Riftn
       </Link>
 
-      <main className="mx-auto flex max-w-2xl flex-col px-5 pb-20 pt-20 sm:pt-24">
-        <img src={riftnWordmark} alt="Riftn" width={27} height={8} className="h-7 w-auto self-start object-contain opacity-90" />
+      <main data-scene-stack className="mx-auto max-w-2xl px-3 pb-20 pt-16 sm:px-5 sm:pt-24">
+        <div data-scene-pane="roomy" className="px-2 sm:px-0">
+        <img src={riftnWordmark} alt="Riftn" width={27} height={8} className="h-7 w-auto object-contain opacity-90" />
 
         <h1 className="mt-8 text-4xl font-black italic leading-[0.95] tracking-tight sm:text-5xl">
           {t("dehubAppPage.heading")}
@@ -80,7 +81,7 @@ export default function DehubAppPage() {
 
         <p className="mt-5 text-base leading-relaxed text-white/85">{guide.lookup}</p>
 
-        <h2 className="mt-12 text-xl font-bold">{t("dehubAppPage.downloadTitle")}</h2>
+        <h2 className="mt-10 text-xl font-bold">{t("dehubAppPage.downloadTitle")}</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {STORES.map((s) => (
             <a
@@ -93,7 +94,7 @@ export default function DehubAppPage() {
               <Download className="h-5 w-5 shrink-0" />
               <span className="flex flex-col">
                 <span>{t(s.labelKey)}</span>
-                <span className="text-xs font-normal text-white/50">{t(s.noteKey)}</span>
+                <span className="text-xs font-normal text-white/70">{t(s.noteKey)}</span>
               </span>
             </a>
           ))}
@@ -107,21 +108,23 @@ export default function DehubAppPage() {
           </Link>
         </div>
 
-        <section className="mt-10">
+        </div>
+
+        <section data-scene-pane="roomy" className="mt-10 px-2 sm:px-0">
           <h2 className="text-xl font-bold">{guide.question}</h2>
           <p className="mt-3 text-base leading-relaxed text-white/75">{guide.answer}</p>
+          {intro.map((p) => (
+            <p key={p} className="mt-5 text-base leading-relaxed text-white/75">
+              {p}
+            </p>
+          ))}
         </section>
 
-        {intro.map((p) => (
-          <p key={p} className="mt-5 text-base leading-relaxed text-white/70">
-            {p}
-          </p>
-        ))}
-
-        <h2 className="mt-14 text-xl font-bold">{t("dehubAppPage.faqTitle")}</h2>
+        <section data-scene-pane="roomy" className="mt-10 px-2 sm:px-0">
+        <h2 className="text-xl font-bold">{t("dehubAppPage.faqTitle")}</h2>
         <div className="mt-2 divide-y divide-white/10">
-          {faq.map(({ q, a }) => (
-            <div key={q} className="py-5">
+          {faq.map(({ q, a }, i) => (
+            <div key={i} className="py-5">
               <h3 className="font-semibold">{q}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/65">{a}</p>
             </div>
@@ -136,6 +139,7 @@ export default function DehubAppPage() {
             }}
           />
         </p>
+        </section>
       </main>
     </div>
   );

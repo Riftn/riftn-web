@@ -6,13 +6,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useGovernanceProposal } from '@/hooks/use-governance-proposal';
-import {
-  useGovernanceUserVotes,
-  useVoteGovernanceProposal,
-  useSelfVoteWeight,
-  useExplainCannotVote,
-  type GovernanceProposal,
-} from '@/hooks/use-governance';
+import { useGovernanceUserVotes, useVoteGovernanceProposal, useSelfVoteWeight, useExplainCannotVote } from '@/hooks/use-governance';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -32,6 +26,8 @@ import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/P
 import { useProposalRepost } from '@/hooks/use-proposal-repost';
 import { dehubLinkFor, proposalPath } from '@/lib/dehub-links';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 
 // Quoting a proposal is posting its link: the composer cards it up, and the
 // post carries the proposal card into followers' feeds.
@@ -63,7 +59,7 @@ export default function GovernanceProposalPage() {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
 
-  const { data: proposal, isLoading } = useGovernanceProposal(proposalKey);
+  const { data: proposal, isLoading, isError, error, refetch } = useGovernanceProposal(proposalKey);
   // Votes, discussion and caches are all keyed by the uuid, whichever form
   // the address bar holds.
   const proposalId = proposal?.id;
@@ -89,7 +85,7 @@ export default function GovernanceProposalPage() {
       return Promise.reject(new Error(_copy("copy.c779b3f5f490", { defaultValue: "Sign in to repost" })));
     }
     return repost.toggle().catch((error: unknown) => {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw error;
     });
   }, [isAuthenticated, openLoginModal, repost, _copy]);
@@ -154,13 +150,13 @@ export default function GovernanceProposalPage() {
           icon="governance"
           title={t('governance.title', 'Governance')}
         />
-        <PageEmpty
+        {isError && !isMissing(error) ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
           icon="governance"
           title={_copy("copy.01d2c83f38c6", { defaultValue: "Proposal not found" })}
           action={
-            <KitButton variant="quiet" onClick={() => navigate('/app/governance')}>{_copy("copy.ff18b6454a3b", { defaultValue: "Back to Governance" })}</KitButton>
+            <KitButton variant="quiet" onClick={() => navigate('/app/governance')}>{_copy("copy.ff18b6454a3b", { defaultValue: "Back to governance" })}</KitButton>
           }
-        />
+        />}
       </div>
     );
   }
@@ -180,7 +176,7 @@ export default function GovernanceProposalPage() {
 
   return (
     <div className="min-h-screen max-w-2xl mx-auto">
-      <SEOHead title={_copy("copy.c1cd85f576ed", { defaultValue: "{{value1}} | Riftn Governance", value1: proposal.title })} description={(proposal.description || _copy("copy.2f33a51e3171", { defaultValue: "Riftn governance proposal, vote and discuss." })).slice(0, 155)} url={`https://riftn.com${proposalPath(proposal)}`} type="article" {...(proposal.media_type === 'image' && proposal.media_url ? { image: proposal.media_url } : {})} />
+      <SEOHead title={_copy("copy.c1cd85f576ed", { defaultValue: "{{value1}} | Riftn Governance", value1: proposal.title })} description={(proposal.description || _copy("copy.2f33a51e3171", { defaultValue: "Riftn governance proposal: vote and discuss." })).slice(0, 155)} url={`https://riftn.com${proposalPath(proposal)}`} type="article" {...(proposal.media_type === 'image' && proposal.media_url ? { image: proposal.media_url } : {})} />
       <PageIsland
         back
         onBack={() => navigate('/app/governance')}
@@ -190,7 +186,7 @@ export default function GovernanceProposalPage() {
 
       <PageBody measure>
       {/* Proposal card */}
-      <div data-kit-section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-4">
+      <div data-kit-section className="bg-zinc-900 p-4">
         <div className="flex items-start justify-between mb-3">
           <CardHeader
             username={displayName}
@@ -206,16 +202,16 @@ export default function GovernanceProposalPage() {
             {verdict && (
               <>
                 <ProposalVerdictLabel verdict={verdict} />
-                <span className="text-zinc-500 text-[10px]">·</span>
+                <span className="text-zinc-500 text-[11px]">·</span>
               </>
             )}
             {timeLeft && (
               <>
-                <span className="text-white text-[10px] font-semibold">{timeLeft}</span>
-                <span className="text-zinc-500 text-[10px]">·</span>
+                <span className="text-white text-[11px] font-semibold">{timeLeft}</span>
+                <span className="text-zinc-500 text-[11px]">·</span>
               </>
             )}
-            <span className="text-zinc-500 text-[10px]">{formatTimeAgo(proposal.created_at, t)}</span>
+            <span className="text-zinc-500 text-[11px]">{formatTimeAgo(proposal.created_at, t)}</span>
           </div>
         </div>
 
@@ -234,7 +230,7 @@ export default function GovernanceProposalPage() {
           />
         ) : (
         <div className="space-y-1 mb-3">
-          <div className="flex justify-between text-[10px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-emerald-400 font-medium">{forPct}% {t('governance.forLabel')}</span>
             <span className="text-red-400 font-medium">{againstPct}% {t('governance.againstLabel')}</span>
           </div>
@@ -274,9 +270,8 @@ export default function GovernanceProposalPage() {
       </div>
 
       {/* Discussion — always visible: the place to ask before you vote */}
-      <div ref={discussionRef} data-kit-section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-4 scroll-mt-24">
+      <div ref={discussionRef} data-kit-section className="bg-zinc-900 p-4 scroll-mt-24">
         <h3 className="text-white text-sm font-semibold">{t('governance.discussion.title')}</h3>
-        <p className="text-zinc-500 text-xs mb-2">{t('governance.discussion.intro')}</p>
         <ProposalDiscussion
           proposalId={proposal.id}
           proposalAuthorAddress={proposal.author_wallet_address}

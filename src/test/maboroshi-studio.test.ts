@@ -7,7 +7,7 @@ const script = readFileSync('services/maboroshi/static/studio.js', 'utf8');
 const presetsScript = readFileSync('services/maboroshi/static/presets.js', 'utf8');
 it('permits the registered Riftn source route through the hosted studio policy without provider credits', () => {
   const server = readFileSync('services/maboroshi/server.py', 'utf8');
-  expect(server).toContain("connect-src 'self' https://dehub.io;");
+  expect(server).toContain("connect-src 'self' https://riftn.com;");
   expect(server).toContain("media-src 'self' blob:;");
   expect(html).not.toContain('Processing uses');
 });
@@ -98,7 +98,7 @@ describe('Maboroshi creator journey', () => {
   it('imports a library source into a new project without sending a paid request or credentials to the media host', async () => {
     await connected();
     el('new-project').click(); await vi.waitFor(() => expect(el('project').hidden).toBe(true));
-    const source = 'https://dehub.io/api/creator-motion-source?id=' + '1'.repeat(20);
+    const source = 'https://riftn.com/api/creator-motion-source?id=' + '1'.repeat(20);
     const originalFetch = fetcher.getMockImplementation();
     fetcher.mockImplementation(async (path, options) => path === source ? {
       ok: true, headers: { get: () => '5' }, blob: async () => new w.Blob(['video'], { type: 'video/mp4' }),

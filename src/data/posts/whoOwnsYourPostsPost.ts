@@ -116,7 +116,7 @@ Yes. X's terms effective 9 October 2026 say the licence includes training machin
 You do. Riftn takes a licence to host and distribute your content in order to run the service, with no right to sub-license or transfer it.
 
 This guide is not legal advice. We read each terms page on 8 December 2026 as served in our region. Terms change, and versions differ by country.`,
-  bannerImage: '/media/who-owns-your-posts-instagram-tiktok-youtube-banner-r2.jpg',
+  bannerImage: '/media/who-owns-your-posts-instagram-tiktok-youtube-card.jpg',
   bannerImageAlt: 'Who owns your posts on Instagram, TikTok, YouTube and X: the terms compared line by line',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T00:00:00.000Z',

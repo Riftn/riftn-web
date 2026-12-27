@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapApiLiveStreamToLocal, watchingNowOf } from '@/hooks/use-dehub-feed';
+import { mapApiLiveStreamToLocal, mapNFTToVideoItem, watchingNowOf } from '@/hooks/use-dehub-feed';
 
 /**
  * The Live now row showed 32 beside LIVE for a room of 8: it read totalViews,
@@ -24,5 +24,14 @@ describe('watching now on live badges', () => {
     expect(stream.watching).toBe('8');
     const unknown = mapApiLiveStreamToLocal({ _id: 'b', status: 'LIVE', totalViews: 32 } as never, 1);
     expect(unknown.watching).toBe('');
+  });
+});
+
+describe('a finished live on a profile', () => {
+  const post = (stream: object) => mapNFTToVideoItem({ tokenId: 1, postType: 'live', stream } as never, 0);
+
+  it('is a replay even when the server left its active flag on', () => {
+    expect(post({ status: 'ENDED', isActive: true }).liveIsActive).toBe(false);
+    expect(post({ status: 'LIVE', isActive: true }).liveIsActive).toBe(true);
   });
 });

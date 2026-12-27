@@ -10,6 +10,14 @@ describe('3D preview page route', () => {
     expect(response.status).toBe(200);
   });
 
+  it.each(['/binary-metal/render', '/tv-lite/screen'])('never asks the API about our own page %s', async (path) => {
+    const api = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const fetch = vi.fn().mockResolvedValue(new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
+    await worker.fetch(new Request(`https://riftn.com${path}`), { ASSETS: { fetch } });
+    expect(api.mock.calls.filter(([url]) => String(url).includes('/article/'))).toEqual([]);
+    api.mockRestore();
+  });
+
   it.each(['/binary-metal/render.html', '/binary-metal/render'])('serves the Binary Metal renderer %s straight from assets', async (path) => {
     const fetch = vi.fn().mockResolvedValue(new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
     const response = await worker.fetch(new Request(`https://riftn.com${path}`), { ASSETS: { fetch } });

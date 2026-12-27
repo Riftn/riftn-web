@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
@@ -39,23 +40,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Crown, Loader2, Swords } from "lucide-react";
-import Plus from "@/components/ui/cut-icons/add";
-import X from "@/components/ui/cut-icons/close";
+import { ChevronRight, Crown, Loader2 } from "lucide-react";
 
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
+import { usePersonName } from '@/hooks/use-person-name';
 import { profileAvatar, profileName, useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import type { DeHubUser } from '@/lib/api/dehub/types';
 import { setBackgroundPaused, scheduleBackgroundResume } from '@/lib/background-gate';
 import { ARCADE_SANDBOX } from '@/config/arcade-games';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/crown.html';
 /** `#online` holds the game's own menu back — the lobby out here is the menu. */
@@ -213,55 +215,38 @@ function ChallengeRow({
   onCancel: (match: ChessMatch) => void;
 }) {
   const { t: _copy } = _useCopy();
+  const { t } = useTranslation();
   const minutes = Math.round(match.clock_initial_ms / 60_000);
-  const name = profileName(profile, match.created_by);
+  const name = usePersonName(match.created_by, profile);
   const avatarUrl = profileAvatar(profile, match.created_by);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06]">
-      <div className="flex min-w-0 items-center gap-3">
-        <Avatar className="h-10 w-10 shrink-0">
-          {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
-          <AvatarFallback className="bg-zinc-800 text-sm font-medium text-white">
-            {name.charAt(0).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-white">
-            <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
-              {name}
-              <BadgeIcon
-                badgeBalance={profile?.badgeBalance}
-                username={profile?.username}
-                className="h-[1em] w-[1em]"
-              />
-            </span>
-            {mine ? <span className="shrink-0 text-[10px] font-normal text-zinc-500">{_copy("copy.d1eb47c77576", { defaultValue: "(you)" })}</span> : null}
-          </p>
-          <p className="truncate text-xs text-zinc-500">
-            {profile?.username ? `@${profile.username} · ` : ''}
-            {recordLine(record)}
-          </p>
-          <p className="text-xs text-zinc-500">
-            {minutes}{_copy("copy.46e2a1c0fa99", { defaultValue: " min · " })}{match.start_fen ? _copy("copy.d8548d6fc0b9", { defaultValue: "King's Gambit opening" }) : _copy("copy.ef6691545d2c", { defaultValue: "Standard" })}
-          </p>
-        </div>
+    <div className="flex items-center gap-3 py-3">
+      <Avatar className="h-10 w-10 shrink-0">
+        {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
+        <AvatarFallback className="bg-zinc-800 text-sm font-medium text-white">
+          {name.charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+          <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
+            {name}
+            <NameBadge address={match.created_by} badgeBalance={profile?.badgeBalance} username={profile?.username} />
+          </span>
+          {mine ? <span className="shrink-0 text-xs font-normal text-zinc-400">{_copy("copy.d1eb47c77576", { defaultValue: "(you)" })}</span> : null}
+        </p>
+        <p className="text-xs text-zinc-400">
+          {minutes}{_copy("copy.46e2a1c0fa99", { defaultValue: " min · " })}{match.start_fen ? _copy("copy.d8548d6fc0b9", { defaultValue: "King's Gambit opening" }) : _copy("copy.ef6691545d2c", { defaultValue: "Standard" })} · {recordLine(record)}
+        </p>
       </div>
       {mine ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onCancel(match)}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:bg-zinc-700 disabled:opacity-50"
-        >
-          <X className="h-3.5 w-3.5" />{_copy("copy.36fa4d4f60f5", { defaultValue: " Withdraw" })}</button>
+        <button type="button" data-kit-chip data-size="sm" className="shrink-0" disabled={busy} onClick={() => onCancel(match)}>
+          {_copy("copy.164546a9c548", { defaultValue: "Withdraw" })}
+        </button>
       ) : (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onJoin(match)}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          <Swords className="h-3.5 w-3.5" />{_copy("copy.b50104341b2b", { defaultValue: " Accept" })}</button>
+        <button type="button" data-kit-chip data-size="sm" className="shrink-0" disabled={busy} onClick={() => onJoin(match)}>
+          {t('arcade.chessAccept')}
+        </button>
       )}
     </div>
   );
@@ -295,7 +280,7 @@ export default function ArcadeChessOnlinePage() {
   const inMatch = match !== null && match.status !== 'cancelled';
 
   // ------------------------------------------------------------- lobby data
-  const { data: openChallenges = [], isLoading: lobbyLoading } = useQuery({
+  const { data: openChallenges = [], isLoading: lobbyLoading, isError: lobbyFailed, refetch: refetchLobby } = useQuery({
     queryKey: [OPEN_QUERY_KEY],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -650,7 +635,7 @@ export default function ArcadeChessOnlinePage() {
         <iframe
           ref={frameRef}
           src={FRAME_URL}
-          title={"Crownfall — online match"}
+          title={"Crownfall: online match"}
           className="h-full w-full border-0"
           allow="fullscreen; autoplay"
           sandbox={ARCADE_SANDBOX}
@@ -660,31 +645,28 @@ export default function ArcadeChessOnlinePage() {
             it. A second bar on top was the thing being loaded twice. */}
         {waiting ? (
           <div className="absolute inset-x-0 bottom-8 z-20 flex justify-center">
-            <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-zinc-900/95 py-2 pl-5 pr-2 ring-1 ring-white/10">
-              <span className="flex items-center gap-2 text-xs text-zinc-300">
+            <div data-keep-dark className="pointer-events-auto flex items-center gap-4 rounded-xl bg-zinc-900/95 py-2 pl-4 pr-2 ring-1 ring-white/10">
+              <span className="flex items-center gap-2 text-[13px] text-zinc-200">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />{_copy("copy.732d77e12c28", { defaultValue: " Waiting for an opponent…" })}</span>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void cancelChallenge(match)}
-                className="rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
+                className="rounded-lg bg-zinc-800 px-3 py-2 text-[13px] font-semibold text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
               >{_copy("copy.164546a9c548", { defaultValue: "Withdraw" })}</button>
             </div>
           </div>
         ) : null}
         {finished ? (
           <div className="absolute inset-x-0 bottom-8 z-20 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setMatch(null)}
-              className="pointer-events-auto rounded-full bg-white px-5 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90"
-            >{_copy("copy.5a398d82529e", { defaultValue: "Back to the lobby" })}</button>
+            <KitButton className="pointer-events-auto" onClick={() => setMatch(null)}>{_copy("copy.5a398d82529e", { defaultValue: "Back to the lobby" })}</KitButton>
           </div>
         ) : null}
       </div>
     );
   }
 
+  const rival = myLiveMatch ? otherPlayer(myLiveMatch, wallet) : null;
   return (
     <div data-glass-page data-theme-page-surface className="relative z-[1] min-h-screen bg-black">
       <SEOHead
@@ -692,117 +674,115 @@ export default function ArcadeChessOnlinePage() {
         description={_copy("copy.f627491c1ceb", { defaultValue: "Challenge another player to cinematic 3D chess. Open a challenge or accept one from the lobby." })}
         noindex
       />
-      <div className="mx-auto max-w-2xl px-4 pb-24 pt-8">
-        <div className="mb-6 flex min-h-40 items-end justify-between gap-4 rounded-2xl bg-cover bg-center p-5"
-          style={{ backgroundImage: "linear-gradient(transparent, #030712 98%), url('/arcade/crownfall.svg')" }}>
-          <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-              <Crown className="h-5 w-5" />{" Crownfall online"}</h1>
-            <p className="mt-1 text-xs text-zinc-300">{t('arcade.chessOnlineIntro')}</p>
+      <div className="mx-auto max-w-2xl px-3 pt-3">
+        <PageIsland title="Crownfall" icon={<Crown />} backFallback="/arcade/kings-gambit" className="top-0" />
+        <PageBody>
+          <div data-keep-dark className="relative mb-3 flex min-h-40 items-end overflow-hidden rounded-2xl p-3">
+            <img src="/arcade/crownfall.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(transparent, #030712 98%)' }} />
+            <Link to="/arcade/kings-gambit" data-on-media className="relative flex min-h-11 items-center text-[13px] font-medium text-white underline-offset-2 hover:underline">{_copy("copy.c1cb588cc55c", { defaultValue: "Play the computer instead" })}</Link>
           </div>
-          <Link to="/arcade/kings-gambit" className="text-xs text-zinc-400 underline-offset-2 hover:text-white hover:underline">{_copy("copy.c1cb588cc55c", { defaultValue: "Play the computer instead" })}</Link>
-        </div>
 
-        {!wallet ? (
-          <div className="rounded-2xl bg-zinc-900 px-5 py-8 text-center ring-1 ring-white/[0.06]">
-            <p className="text-sm text-zinc-300">{_copy("copy.c3f04ec9417c", { defaultValue: "Sign in to challenge another player." })}</p>
-            <p className="mt-1 text-xs text-zinc-300">{_copy("copy.3538df545e54", { defaultValue: "The lobby needs to know whose banner you fly." })}</p>
-          </div>
-        ) : (
-          <>
-            {myLiveMatch ? (
-              <button
-                type="button"
-                onClick={() => enterMatch(myLiveMatch)}
-                className="mb-4 flex w-full items-center justify-between rounded-2xl bg-amber-500/10 px-5 py-4 text-left ring-1 ring-amber-500/30 transition-colors hover:bg-amber-500/15"
-              >
-                <span className="text-sm font-medium text-amber-200">
-                  {myLiveMatch.status === 'active'
-                    ? _copy("copy.65bc4474f7ea", { defaultValue: "Your battle with {{value1}} is under way", value1: profileName(
-                        profiles[otherPlayer(myLiveMatch, wallet) ?? ''],
-                        otherPlayer(myLiveMatch, wallet),
-                      ) })
-                    : _copy("copy.1700ca3eae6a", { defaultValue: "Your challenge is still open" })}
-                </span>
-                <span className="text-xs font-semibold text-amber-400">{_copy("copy.963e89830f1e", { defaultValue: "Return to the board →" })}</span>
-              </button>
-            ) : null}
-
-            <div className="rounded-2xl bg-zinc-900 p-5 ring-1 ring-white/[0.06]">
-              <h2 className="text-sm font-semibold text-white">{_copy("copy.626282c72046", { defaultValue: "Open a challenge" })}</h2>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {CLOCK_CHOICES.map((choice) => (
-                  <button
-                    key={choice.ms}
-                    type="button"
-                    onClick={() => setClockMs(choice.ms)}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                      clockMs === choice.ms ? 'bg-white text-black' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-                    }`}
-                  >
-                    {choice.label}
+          {!wallet ? (
+            <PageSection>
+              <PageEmpty
+                icon="arcade"
+                title={t('arcade.chessSignIn')}
+                action={<KitButton onClick={() => askSignIn({ path: `/arcade/kings-gambit/online${window.location.search}` })}>{t('games.signIn', { defaultValue: 'Sign in' })}</KitButton>}
+              />
+            </PageSection>
+          ) : (
+            <>
+              {myLiveMatch ? (
+                <PageSection>
+                  <button type="button" onClick={() => enterMatch(myLiveMatch)} className="flex w-full items-center gap-3 text-left">
+                    <span className="min-w-0 flex-1 text-sm font-medium text-white">
+                      {myLiveMatch.status === 'active'
+                        ? _copy("copy.65bc4474f7ea", { defaultValue: "Your battle with {{value1}} is under way", value1: profileName(profiles[rival ?? ''], rival) })
+                        : _copy("copy.1700ca3eae6a", { defaultValue: "Your challenge is still open" })}
+                    </span>
+                    <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-zinc-400 rtl:rotate-180" />
                   </button>
-                ))}
-                <span className="mx-1 h-5 w-px bg-white/10" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => setVariant(variant === 'kings-gambit' ? 'standard' : 'kings-gambit')}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                    variant === 'kings-gambit' ? 'bg-white text-black' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-                  }`}
-                  title={_copy("copy.c72fc4eba330", { defaultValue: "Start with 1.e4 e5 2.f4" })}
-                >{_copy("copy.d8548d6fc0b9", { defaultValue: "King's Gambit opening" })}</button>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void createChallenge()}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}{_copy("copy.63dc6f25690d", { defaultValue: "Open the challenge" })}</button>
-            </div>
+                </PageSection>
+              ) : null}
 
-            <div className="mt-6">
-              <h2 className="mb-3 text-sm font-semibold text-white">{_copy("copy.ed0a60f493af", { defaultValue: "Open challenges" })}</h2>
-              {lobbyLoading ? (
-                <p className="text-xs text-zinc-500">{_copy("copy.e27e62232360", { defaultValue: "Reading the notice board…" })}</p>
-              ) : openChallenges.length === 0 ? (
-                <p className="text-xs text-zinc-500">{_copy("copy.d663e7f748c1", { defaultValue: "No one is waiting. Open a challenge and hold the board." })}</p>
-              ) : (
-                // Local provider: this route lives outside AppLayout, so the
-                // app-level TooltipProvider never wraps it, and BadgeIcon's
-                // tooltip needs one.
-                <TooltipProvider>
-                  <div className="space-y-2">
-                    {openChallenges.map((challenge) => (
-                      <ChallengeRow
-                        key={challenge.id}
-                        match={challenge}
-                        profile={profiles[challenge.created_by]}
-                        record={records[challenge.created_by]}
-                        mine={challenge.created_by === wallet}
-                        busy={busy}
-                        onJoin={(target) => void joinChallenge(target)}
-                        onCancel={(target) => void cancelChallenge(target)}
-                      />
-                    ))}
-                  </div>
-                </TooltipProvider>
-              )}
-            </div>
-          </>
-        )}
+              <PageSection title={_copy("copy.626282c72046", { defaultValue: "Open a challenge" })}>
+                <div className="flex flex-wrap gap-2">
+                  {CLOCK_CHOICES.map((choice) => (
+                    <button
+                      key={choice.ms}
+                      type="button"
+                      data-kit-chip
+                      data-size="sm"
+                      data-active={clockMs === choice.ms || undefined}
+                      aria-pressed={clockMs === choice.ms}
+                      onClick={() => setClockMs(choice.ms)}
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    data-kit-chip
+                    data-size="sm"
+                    data-active={variant === 'kings-gambit' || undefined}
+                    aria-pressed={variant === 'kings-gambit'}
+                    onClick={() => setVariant(variant === 'kings-gambit' ? 'standard' : 'kings-gambit')}
+                    title={_copy("copy.c72fc4eba330", { defaultValue: "Start with 1.e4 e5 2.f4" })}
+                  >
+                    {_copy("copy.d8548d6fc0b9", { defaultValue: "King's Gambit opening" })}
+                  </button>
+                </div>
+                <KitButton className="mt-3 w-full" disabled={busy} onClick={() => void createChallenge()}>
+                  {t('arcade.chessChallenge')}
+                </KitButton>
+              </PageSection>
 
-        {/* The ladder, and deliberately OUTSIDE the sign-in gate above: it is
-            the best argument this page has for signing in, and hiding it from
-            the people who have not yet is hiding the reason to.
+              <PageSection title={_copy("copy.ed0a60f493af", { defaultValue: "Open challenges" })}>
+                {lobbyLoading ? (
+                  <PageRowsLoading rows={3} bare />
+                ) : lobbyFailed && !openChallenges.length ? (
+                  <LoadFailed onRetry={refetchLobby} />
+                ) : openChallenges.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-zinc-300">{t('arcade.chessNoOne')}</p>
+                ) : (
+                  // Local provider: this route lives outside AppLayout, so the
+                  // app-level TooltipProvider never wraps it, and BadgeIcon's
+                  // tooltip needs one.
+                  <TooltipProvider>
+                    <div className="divide-y divide-white/10">
+                      {openChallenges.map((challenge) => (
+                        <ChallengeRow
+                          key={challenge.id}
+                          match={challenge}
+                          profile={profiles[challenge.created_by]}
+                          record={records[challenge.created_by]}
+                          mine={challenge.created_by === wallet}
+                          busy={busy}
+                          onJoin={(target) => void joinChallenge(target)}
+                          onCancel={(target) => void cancelChallenge(target)}
+                        />
+                      ))}
+                    </div>
+                  </TooltipProvider>
+                )}
+              </PageSection>
+            </>
+          )}
 
-            Its own TooltipProvider for the same reason the challenge list has
-            one — this route lives outside AppLayout, so nothing above it
-            supplies the context BadgeIcon's tooltip needs. */}
-        <TooltipProvider>
-          <ArcadeLeaderboard slug="kings-gambit" wallet={wallet} limit={10} className="mt-8" />
-        </TooltipProvider>
+          {/* The ladder, and deliberately OUTSIDE the sign-in gate above: it is
+              the best argument this page has for signing in, and hiding it from
+              the people who have not yet is hiding the reason to.
+
+              Its own TooltipProvider for the same reason the challenge list has
+              one: this route lives outside AppLayout, so nothing above it
+              supplies the context BadgeIcon's tooltip needs. */}
+          <PageSection>
+            <TooltipProvider>
+              <ArcadeLeaderboard slug="kings-gambit" wallet={wallet} limit={10} />
+            </TooltipProvider>
+          </PageSection>
+        </PageBody>
       </div>
     </div>
   );

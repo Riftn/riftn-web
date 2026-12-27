@@ -1,3 +1,6 @@
+import { askConfirm } from '@/lib/ask';
+import { downloadMedia } from '@/lib/download-media';
+import { saveWithCare } from '@/lib/file-safety';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -102,6 +105,7 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
   };
 
   const removeFile = async (file: UnlockableFile) => {
+    if (!await askConfirm(t('collect.removeFileAsk', { defaultValue: 'Remove this file?' }), { action: t('common.remove'), danger: true })) return;
     try {
       setData(await removeUnlockableFile(tokenId, file.id));
     } catch (e) {
@@ -113,28 +117,16 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
   const showExtras = isCreator || !!data?.has;
   if (supply == null && !showExtras && !(auction && auction.status === 'live')) return null;
 
+  const facts = [
+    supply == null ? null : supply === 1
+      ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
+      : t('collect.copiesPill', { defaultValue: '{{copies}} copies', copies: formatCount(supply) }),
+    royaltyBps > 0 ? t('collect.royaltyPill', { defaultValue: '{{pct}} to the creator on resales', pct: bpsLabel(royaltyBps) }) : null,
+  ].filter(Boolean).join(' · ');
+
   return (
-    <section className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-4" data-collector-panel>
-      <div className="flex flex-wrap gap-2">
-        {supply != null && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white" data-edition-pill>
-            {supply === 1
-              ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
-              : t('collect.copiesPill', { defaultValue: '{{copies}} copies', copies: formatCount(supply) })}
-          </span>
-        )}
-        {royaltyBps > 0 && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white">
-            {t('collect.royaltyPill', { defaultValue: '{{pct}} to the creator on resales', pct: bpsLabel(royaltyBps) })}
-          </span>
-        )}
-        {data?.has && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-400/15 text-amber-200 inline-flex items-center gap-1">
-            <Lock className="w-3 h-3" />
-            {t('collect.ownerExtrasPill', { defaultValue: 'Owner extras' })}
-          </span>
-        )}
-      </div>
+    <section className="space-y-4" data-collector-panel>
+      {facts && <p className="text-sm text-white/70" data-edition-pill>{facts}</p>}
 
       {auction && auction.status === 'live' && (
         <Link
@@ -179,7 +171,7 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
                 onChange={(e) => setDraft(e.target.value.slice(0, 5000))}
                 rows={3}
                 placeholder={t('collect.notePlaceholder', { defaultValue: 'A note, link or code only owners see' })}
-                className="w-full box-border rounded-lg bg-black/30 border border-white/15 p-3 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-white/40"
+                className="w-full box-border rounded-lg bg-black/30 border border-white/15 p-3 text-white text-sm placeholder:text-white/30 focus:outline-none"
               />
               {draft != null && draft !== (data.text ?? '') && (
                 <button
@@ -218,6 +210,11 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
                         target="_blank"
                         rel="noopener noreferrer"
                         download={f.name}
+                        onClick={isCreator ? undefined : (e) => {
+                          e.preventDefault();
+                          const url = f.url!;
+                          saveWithCare({ name: f.name, url, reportTarget: url, save: () => { void downloadMedia(url, f.name).catch(() => window.open(url, '_blank', 'noopener,noreferrer')); } });
+                        }}
                         className="p-2 text-white/70 hover:text-white"
                         aria-label={t('collect.download', { defaultValue: 'Download' })}
                       >

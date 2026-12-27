@@ -166,7 +166,7 @@ export function ShippingAddressForm({ onChange }: Props) {
                     <span className="flex items-center gap-1.5 text-foreground">
                       {a.is_default && <MapPin className="w-3.5 h-3.5 text-foreground shrink-0" />}
                       <span className="font-medium text-foreground">{a.label}</span>
-                      <span className="text-foreground/70">— {a.full_name}, {a.address_line1}, {a.city}</span>
+                      <span className="text-foreground/70">{a.full_name}, {a.address_line1}, {a.city}</span>
                     </span>
                   </SelectItem>
                 ))}
@@ -226,7 +226,7 @@ export function ShippingAddressForm({ onChange }: Props) {
 
       {/* Save address — only for new/edited addresses */}
       {selectedId === 'new' && (
-        <div className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+        <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Checkbox id="save-addr" className={checkboxClass} checked={wantSave} onCheckedChange={v => setWantSave(!!v)} />
             <label htmlFor="save-addr" className="text-sm text-foreground cursor-pointer">{t('stores.saveAddressForNextTime')}</label>

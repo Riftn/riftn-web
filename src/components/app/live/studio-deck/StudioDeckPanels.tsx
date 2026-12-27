@@ -33,6 +33,15 @@ import {
   type SourceSize,
 } from '@/lib/studio/sources';
 import { DESK_CHANNELS, MAX_VOLUME, type AudioDesk, type DeskChannel, type GateStrength } from '@/lib/studio/audio-desk';
+import {
+  AMBER_TOP_DB,
+  GREEN_TOP_DB,
+  SOUND_MODES,
+  keptInGreen,
+  meterPosition,
+  meterPositionOf,
+  type SoundMode,
+} from '@/lib/studio/sound-modes';
 import type { StudioSources } from './use-studio-sources';
 import type { BackgroundMode, BackgroundOptions } from '@/lib/studio/background';
 import { getNFTInfo } from '@/lib/api/dehub';
@@ -51,7 +60,7 @@ function Section({ title, children, action }: { title: string; children: ReactNo
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{title}</p>
+        <p className="text-xs font-semibold text-white/60">{title}</p>
         {action}
       </div>
       {children}
@@ -124,7 +133,7 @@ export function ScenesPanel({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {SCENE_IDS.filter((id) => SCENES[id].kind === 'card').map((id) => (
-            <button key={id} type="button" className={chip(editing === id)} onClick={() => setEditing(editing === id ? null : id)}>
+            <button key={id} type="button" aria-pressed={editing === id} className={chip(editing === id)} onClick={() => setEditing(editing === id ? null : id)}>
               {t('studioDeck.scenes.edit', { name: customs[id]?.title?.trim() || t(`studioDeck.scenes.names.${id}`) })}
             </button>
           ))}
@@ -132,7 +141,7 @@ export function ScenesPanel({
       </Section>
 
       {editable && (
-        <div className="space-y-2 rounded-xl border border-white/10 p-3">
+        <div className="space-y-2">
           <input
             className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40"
             maxLength={60}
@@ -154,11 +163,12 @@ export function ScenesPanel({
                 type="button"
                 aria-label={c}
                 onClick={() => onCustomize(editable, { background: c })}
+                aria-pressed={(custom.background ?? SCENE_BACKGROUNDS[0]) === c}
                 className={cn('h-7 w-7 rounded-full border-2', (custom.background ?? SCENE_BACKGROUNDS[0]) === c ? 'border-white' : 'border-transparent')}
                 style={{ background: c }}
               />
             ))}
-            <button type="button" className={chip(Boolean(custom.image))} onClick={() => fileRef.current?.click()}>
+            <button type="button" aria-pressed={Boolean(custom.image)} className={chip(Boolean(custom.image))} onClick={() => fileRef.current?.click()}>
               <ImageIcon className="mr-1 inline h-3.5 w-3.5" />
               {t('studioDeck.scenes.picture')}
             </button>
@@ -381,7 +391,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
             <Film className="mr-1 inline h-3.5 w-3.5" />
             {t('studioDeck.sources.addClip')}
           </button>
-          <button type="button" disabled={full} className={chip(reactLink !== null)} onClick={() => setReactLink(reactLink === null ? '' : null)}>
+          <button type="button" disabled={full} aria-pressed={reactLink !== null} className={chip(reactLink !== null)} onClick={() => setReactLink(reactLink === null ? '' : null)}>
             <MonitorPlay className="mr-1 inline h-3.5 w-3.5" />
             {t('studioDeck.sources.addReaction', 'React to a video')}
           </button>
@@ -410,7 +420,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
           {sources.configs.map((c) => {
             const { position, size } = describeRect(c.rect);
             return (
-              <li key={c.id} className="space-y-2 rounded-xl border border-white/10 p-2.5">
+              <li key={c.id} className="space-y-2 py-2.5">
                 <div className="flex items-center gap-2">
                   {c.kind === 'image' ? <ImageIcon className="h-4 w-4 text-white/60" /> : c.kind === 'camera' ? <Camera className="h-4 w-4 text-white/60" /> : <Film className="h-4 w-4 text-white/60" />}
                   <span className="min-w-0 flex-1 truncate text-sm text-white">{c.name}</span>
@@ -431,20 +441,20 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {SOURCE_POSITIONS.map((p) => (
-                    <button key={p} type="button" className={chip(position === p)} onClick={() => move(c, p, size)}>
+                    <button key={p} type="button" aria-pressed={position === p} className={chip(position === p)} onClick={() => move(c, p, size)}>
                       {t(`studioDeck.sources.positions.${p}`)}
                     </button>
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {SOURCE_SIZES.map((s) => (
-                    <button key={s} type="button" className={chip(size === s)} onClick={() => move(c, position, s)}>
+                    <button key={s} type="button" aria-pressed={size === s} className={chip(size === s)} onClick={() => move(c, position, s)}>
                       {t(`studioDeck.sources.sizes.${s}`)}
                     </button>
                   ))}
                   {c.kind === 'camera' &&
                     (['circle', 'rounded', 'rect'] as const).map((shape) => (
-                      <button key={shape} type="button" className={chip(c.shape === shape)} onClick={() => sources.update(c.id, { shape, rect: placeSource(position, size, shape === 'circle' ? 1 : 16 / 9, frameAspect) })}>
+                      <button key={shape} type="button" aria-pressed={c.shape === shape} className={chip(c.shape === shape)} onClick={() => sources.update(c.id, { shape, rect: placeSource(position, size, shape === 'circle' ? 1 : 16 / 9, frameAspect) })}>
                         {t(`studioDeck.sources.shapes.${shape}`)}
                       </button>
                     ))}
@@ -466,7 +476,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                     </select>
                   )}
                   {c.kind === 'video' && (
-                    <button type="button" className={chip(c.loop !== false)} onClick={() => sources.update(c.id, { loop: c.loop === false })}>
+                    <button type="button" aria-pressed={c.loop !== false} className={chip(c.loop !== false)} onClick={() => sources.update(c.id, { loop: c.loop === false })}>
                       {t('studioDeck.sources.loop')}
                     </button>
                   )}
@@ -476,20 +486,26 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
           })}
         </ul>
       )}
-      <p className="text-[11px] text-white/40">{t('studioDeck.sources.hint')}</p>
     </div>
   );
 }
 
 /* ───────────────────────── Audio ───────────────────────── */
 
+const GREEN_END = `${meterPosition(GREEN_TOP_DB) * 100}%`;
+const AMBER_END = `${meterPosition(AMBER_TOP_DB) * 100}%`;
+/** The colours sit still on the bar, so green only ever means quiet enough. */
+const METER_ZONES = `linear-gradient(90deg, #34d399 ${GREEN_END}, #fbbf24 ${GREEN_END} ${AMBER_END}, #ef4444 ${AMBER_END})`;
+
 function Meter({ desk, channel }: { desk: AudioDesk; channel: DeskChannel }) {
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0;
+    let shown = 0;
     const tick = () => {
-      const level = desk.level(channel);
-      if (barRef.current) barRef.current.style.width = `${Math.round(Math.min(1, level * 1.4) * 100)}%`;
+      // Up at once, down smoothly, so a short peak can be seen.
+      shown = Math.max(meterPositionOf(desk.level(channel)), shown - 0.02);
+      if (barRef.current) barRef.current.style.clipPath = `inset(0 ${((1 - shown) * 100).toFixed(1)}% 0 0 round 999px)`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -497,7 +513,7 @@ function Meter({ desk, channel }: { desk: AudioDesk; channel: DeskChannel }) {
   }, [desk, channel]);
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-      <div ref={barRef} className="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-500" />
+      <div ref={barRef} className="h-full w-full" style={{ background: METER_ZONES, clipPath: 'inset(0 100% 0 0)' }} />
     </div>
   );
 }
@@ -527,11 +543,14 @@ export interface DeskState {
   volume: Record<DeskChannel, number>;
   muted: Record<DeskChannel, boolean>;
   gate: GateStrength;
+  /** The sound mode last picked, or null before the first pick. */
+  mode: SoundMode | null;
 }
 
 export function AudioPanel({
   desk,
   state,
+  onMode,
   onVolume,
   onMute,
   onGate,
@@ -544,6 +563,7 @@ export function AudioPanel({
 }: {
   desk: AudioDesk | null;
   state: DeskState;
+  onMode: (mode: SoundMode) => void;
   onVolume: (channel: DeskChannel, volume: number) => void;
   onMute: (channel: DeskChannel, muted: boolean) => void;
   onGate: (gate: GateStrength) => void;
@@ -557,13 +577,35 @@ export function AudioPanel({
 }) {
   const { t } = useTranslation();
   if (!desk) return <p className="text-sm text-white/60">{t('studioDeck.audio.unavailable')}</p>;
+  // In Music mode the shared sound is the music, so it comes first.
+  const music = state.mode === 'music';
+  const channels: readonly DeskChannel[] = music && desk.hasInput('game') ? ['game', 'mic', 'clip'] : DESK_CHANNELS;
+  const green = (channel: DeskChannel) => keptInGreen(state.mode, channel, state.volume[channel], micMusic);
   return (
     <div className="space-y-4">
+      <div className="space-y-2">
+        <div role="group" aria-label={t('studioDeck.audio.modes.title')} className="grid grid-cols-3 gap-2">
+          {SOUND_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={state.mode === mode}
+              disabled={changingMic}
+              onClick={() => onMode(mode)}
+              className={cn(chip(state.mode === mode), 'min-h-11 min-w-0 truncate text-sm font-semibold')}
+            >
+              {t(`studioDeck.audio.modes.${mode}`)}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-white/60">{t(`studioDeck.audio.modes.${state.mode ?? 'title'}Hint`)}</p>
+      </div>
       <Section title={t('studioDeck.audio.title')}>
         <div className="space-y-3">
-          {DESK_CHANNELS.map((channel) => {
+          {channels.map((channel) => {
             const present = desk.hasInput(channel);
             const muted = state.muted[channel];
+            const name = music && channel === 'game' ? t('studioDeck.audio.modes.music') : t(`studioDeck.audio.channels.${channel}`);
             return (
               <div key={channel} className={cn('space-y-1.5', !present && 'opacity-50')}>
                 <div className="flex items-center gap-2">
@@ -575,7 +617,7 @@ export function AudioPanel({
                   >
                     {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                   </button>
-                  <span className="w-24 text-sm text-white">{t(`studioDeck.audio.channels.${channel}`)}</span>
+                  <span className="w-24 text-sm text-white">{name}</span>
                   <input
                     type="range"
                     min={0}
@@ -584,11 +626,14 @@ export function AudioPanel({
                     value={Math.round(state.volume[channel] * 100)}
                     onChange={(e) => onVolume(channel, Number(e.target.value) / 100)}
                     className="flex-1 accent-white"
-                    aria-label={t(`studioDeck.audio.channels.${channel}`)}
+                    aria-label={name}
                   />
                   <span className="w-10 text-right text-xs tabular-nums text-white/60">{Math.round(state.volume[channel] * 100)}%</span>
                 </div>
                 <Meter desk={desk} channel={channel} />
+                {present && green(channel) && (
+                  <p className="text-xs text-white/60">{t('studioDeck.audio.keptInGreen')}</p>
+                )}
                 {!present && <p className="text-[11px] text-white/40">{t(`studioDeck.audio.absent.${channel}`)}</p>}
                 {present && channel === 'game' && !sharedTabPlaysHere && (
                   <p className="text-[11px] text-white/50">{t('studioDeck.audio.gameViewersOnly')}</p>
@@ -610,7 +655,7 @@ export function AudioPanel({
         <Section title={t('studioDeck.audio.gate')}>
           <div className="flex gap-1.5">
             {(['off', 'low', 'high'] as const).map((g) => (
-              <button key={g} type="button" className={chip(state.gate === g)} onClick={() => onGate(g)}>
+              <button key={g} type="button" aria-pressed={state.gate === g} className={chip(state.gate === g)} onClick={() => onGate(g)}>
                 {t(`studioDeck.audio.gateLevels.${g}`)}
               </button>
             ))}
@@ -648,14 +693,14 @@ export function BackgroundPicker({
 
   return (
     <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{t('studioDeck.background.title')}</p>
+      <p className="text-xs font-semibold text-white/60">{t('studioDeck.background.title')}</p>
       <div className="flex flex-wrap gap-1.5">
         {(['none', 'blur', 'color'] as const).map((m) => (
-          <button key={m} type="button" className={chip(mode === m)} onClick={() => onChange(m, m === 'color' ? { color } : undefined)}>
+          <button key={m} type="button" aria-pressed={mode === m} className={chip(mode === m)} onClick={() => onChange(m, m === 'color' ? { color } : undefined)}>
             {t(`studioDeck.background.modes.${m}`)}
           </button>
         ))}
-        <button type="button" className={chip(mode === 'image')} onClick={() => fileRef.current?.click()}>
+        <button type="button" aria-pressed={mode === 'image'} className={chip(mode === 'image')} onClick={() => fileRef.current?.click()}>
           {t('studioDeck.background.modes.image')}
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void pickImage(e.target.files?.[0])} />
@@ -668,6 +713,7 @@ export function BackgroundPicker({
               type="button"
               aria-label={c}
               onClick={() => onChange('color', { color: c })}
+              aria-pressed={color === c}
               className={cn('h-7 w-7 rounded-full border-2', color === c ? 'border-white' : 'border-white/20')}
               style={{ background: c }}
             />

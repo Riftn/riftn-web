@@ -25,7 +25,7 @@ export function ApplicationComments({ application, comments, canReply }: {
             <div key={comment.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <WorkUser address={comment.author_address} />
-                <time dateTime={comment.created_at} className="text-[10px] text-white/40">
+                <time dateTime={comment.created_at} className="text-[11px] text-white/70">
                   {new Date(comment.created_at).toLocaleString()}
                 </time>
               </div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { storageImage } from '../media-url';
+import { DEHUB_CDN_BASE } from '@/lib/api/dehub/core';
+import { fitImage, storageImage } from '../media-url';
 
 const STORAGE = 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1';
 const BANNER = `${STORAGE}/object/public/community-media/dehub-debates/banner.png`;
@@ -29,5 +30,18 @@ describe('storageImage', () => {
     // Another project's storage may not have transformations enabled.
     const foreign = 'https://otherproject.supabase.co/storage/v1/object/public/a/b.png';
     expect(storageImage(foreign, 96)).toBe(foreign);
+  });
+});
+
+describe('fitImage', () => {
+  it('asks for the size the place needs, whichever store the picture is in', () => {
+    const cdn = fitImage(`${DEHUB_CDN_BASE}/statics/avatars/0x1.png`, 32);
+    expect(cdn).not.toBe(`${DEHUB_CDN_BASE}/statics/avatars/0x1.png`);
+    expect(fitImage('https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/covers/a.png', 32)).toContain('/render/image/public/covers/a.png');
+  });
+
+  it('leaves other pictures as they are, and nothing as nothing', () => {
+    expect(fitImage('https://example.com/a.png', 32)).toBe('https://example.com/a.png');
+    expect(fitImage(null, 32)).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, RotateCcw, User, Users } from 'lucide-react';
+import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, SwitchCamera, User, Users } from 'lucide-react';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Mic from '@/components/ui/cut-icons/mic';
 import Video from '@/components/ui/cut-icons/video';
@@ -23,6 +23,7 @@ import {
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
 import { CallBackgroundPanel, CallFxButton, useCallBackgroundAvailable } from './CallBackgroundPicker';
 import { TownHall } from './TownHall';
+import { RoomWindowControls } from './RoomWindowControls';
 import { GroupScreenShot, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
 
 const CallRoomChat = React.lazy(() => import('./CallRoomChat').then(m => ({ default: m.CallRoomChat })));
@@ -170,6 +171,7 @@ const GroupCallModal: React.FC = () => {
       >
         <MessageCircle className="h-[18px] w-[18px]" />
       </button>
+      {isVideo || groupScreen ? <RoomWindowControls /> : null}
       <ScreenShareBar />
       <div className="call-stage__top">
         <div className="call-stage__chip">
@@ -243,7 +245,7 @@ const GroupCallModal: React.FC = () => {
                 active={isCameraOff}
                 dimmed={isCameraOff && groupCamerasFull}
               />
-              <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
+              <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
           <ScreenShareControl />
@@ -275,7 +277,7 @@ function GroupTile({ participant, attach, onModerate }: {
       {participant.video ? <div ref={attach} className="group-call-tile__video" /> : <TileFace name={peer.name} avatarUrl={peer.avatarUrl} />}
       <span className="group-call-tile__name">
         {!participant.audio ? <MicOff className="h-3 w-3" /> : null}
-        <span>{participant.wallet ? peer.name : '…'}</span>
+        <span>{participant.wallet ? peer.name : ''}</span>
       </span>
       {onModerate && wallet ? (
         <CallModMenu className="group-call-tile__mod" name={peer.name} modMuted={!!participant.modMuted} onModerate={action => onModerate(wallet, action)} />

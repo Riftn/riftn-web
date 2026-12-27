@@ -15,6 +15,7 @@
  * The page wears the skin you picked in every Riftn theme, so its colours are
  * set inline from `streamwich-skins`.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,11 @@ import {
   type GamePlayer, type StreamWichMe, type StreamWichSkin, type StreamWichState, type StreamWichUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { getMyPet } from '@/lib/api/dehub/stream-pet';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/streamwich';
 const OG_IMAGE = 'https://riftn.com/og/arcade-streamwich.jpg';
@@ -92,13 +97,13 @@ function PlayerAvatar({ player, skin }: { player: GamePlayer; skin: SwSkin }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
-      <AvatarFallback className="text-[11px]" style={{ background: skin.field, color: skin.ink }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
+      <AvatarFallback className="text-[11px]" style={{ background: skin.field, color: skin.ink }}>{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
 
-function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; data: StreamWichState | undefined; onSignIn: () => void }) {
+function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | null; data: StreamWichState | undefined; /** Set once the game could not load. */ retry?: () => unknown; onSignIn: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const signedIn = !!wallet;
@@ -114,7 +119,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
   const now = useNow(!!live?.earning);
   const btn: CSSProperties = { background: skin.buttonBg, color: skin.buttonInk, boxShadow: skin.id === 'neon' || skin.id === 'synthwave' ? skin.glow : undefined };
 
-  const { data: myPet } = useQuery({
+  const { data: myPet, isLoading: petLoading, isError: petFailed, refetch: refetchPet } = useQuery({
     queryKey: ['stream-pet', 'mine', wallet],
     queryFn: getMyPet,
     enabled: signedIn,
@@ -223,7 +228,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
 
         <p
           data-streamwich-status={live ? live.reason : 'offline'}
-          className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+          className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold"
           style={{ background: skin.field, color: skin.ink, boxShadow: `0 0 0 1px ${skin.panelEdge}` }}
         >
           <span className="h-2 w-2 flex-none rounded-full" style={{ background: live?.earning ? '#ff3b3b' : skin.faint }} />
@@ -234,12 +239,12 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
             {t('games.streamwich.thisStream', { defaultValue: 'This stream: {{coins}} coins · {{viewers}} watching', coins: short(live.coins), viewers: short(live.viewers) })}
           </p>
         ) : signedIn ? (
-          <Link to="/live-studio" className="mt-3 inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold" style={btn}>
+          <Link to="/live-studio" className="mt-3 inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold" data-own-ink style={btn}>
             <Radio className="h-4 w-4" />
             {t('games.streamwich.goLive', { defaultValue: 'Go live' })}
           </Link>
         ) : (
-          <button type="button" onClick={onSignIn} className="mt-3 rounded-[10px] px-4 py-2 text-sm font-bold" style={btn}>
+          <button type="button" onClick={onSignIn} className="mt-3 rounded-[10px] px-4 py-2 text-sm font-bold" data-own-ink style={btn}>
             {t('games.signIn', { defaultValue: 'Sign in' })}
           </button>
         )}
@@ -273,7 +278,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
                   disabled={!canBuy}
                   onClick={() => void run(u.kind, () => streamWichUpgrade(u.kind), t('games.streamwich.bought', { defaultValue: '{{name}} bought', name: t(`games.streamwich.upgrade.${u.kind}`, { defaultValue: UPGRADE_NAMES[u.kind] }) }))}
                   className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold tabular-nums disabled:opacity-45"
-                  style={btn}
+                  data-own-ink style={btn}
                 >
                   {busy === u.kind ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                   {u.maxed ? t('games.streamwich.maxed', { defaultValue: 'Max' }) : short(u.cost ?? 0)}
@@ -297,6 +302,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
                 key={s.id}
                 type="button"
                 data-streamwich-skin-tile={s.id}
+                data-own-ink
                 aria-pressed={wearing}
                 onMouseEnter={() => setPreview(s.id)}
                 onMouseLeave={() => setPreview(null)}
@@ -326,9 +332,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
         <Panel skin={skin} title={t('games.streamwich.petTitle', { defaultValue: 'Feed your pet' })}>
           {myPet?.pet ? (
             <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 flex-none items-end justify-center rounded-xl" style={{ background: skin.field, boxShadow: `0 0 0 1px ${skin.panelEdge}` }}>
-                <PetSprite color={myPet.pet.color} stage={myPet.pet.stage} mood={myPet.pet.mood} size={60} title={myPet.pet.name} />
-              </div>
+              <PetSprite look={myPet.pet.look} color={myPet.pet.color} stage={myPet.pet.stage} mood={myPet.pet.mood} size={72} alive title={myPet.pet.name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold" style={{ color: skin.ink }}>{myPet.pet.name}</p>
                 <p className="text-xs" style={{ color: skin.dim }}>
@@ -344,12 +348,16 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
                   return res;
                 }, t('games.streamwich.petFed', { defaultValue: '{{pet}} ate a snack', pet: myPet.pet!.name }))}
                 className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold tabular-nums disabled:opacity-45"
-                style={btn}
+                data-own-ink style={btn}
               >
                 {busy === 'pet' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                 {t('games.streamwich.petButton', { defaultValue: 'Snack · {{n}}', n: short(me?.pet.cost ?? 300) })}
               </button>
             </div>
+          ) : petLoading ? (
+            <PageRowsLoading rows={1} picture="h-[72px] w-[72px]" />
+          ) : petFailed ? (
+            <LoadFailed onRetry={refetchPet} />
           ) : (
             <p className="text-sm" style={{ color: skin.dim }}>
               {t('games.streamwich.petNone', { defaultValue: 'Hatch a stream pet in Live Studio, then buy it snacks here any time.' })}{' '}
@@ -363,7 +371,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
             <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={t('games.streamwich.toPlaceholder', { defaultValue: '@username' })} autoCapitalize="none" autoCorrect="off" spellCheck={false} className={inputClass} style={inputStyle} />
             <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t('games.streamwich.amountPlaceholder', { defaultValue: 'How many' })} className={inputClass} style={inputStyle} />
             <input value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} placeholder={t('games.streamwich.notePlaceholder', { defaultValue: 'Note (optional)' })} maxLength={NOTE_MAX} className={inputClass} style={inputStyle} />
-            <button type="button" disabled={busy === 'send'} onClick={() => void send()} className="mt-1 flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold disabled:opacity-45" style={btn}>
+            <button type="button" disabled={busy === 'send'} onClick={() => void send()} className="mt-1 flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold disabled:opacity-45" data-own-ink style={btn}>
               {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {t('games.streamwich.sendButton', { defaultValue: 'Send' })}
             </button>
@@ -406,7 +414,9 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
             {board.map((row) => (
               <li key={row.player.address} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5" style={row.player.address === wallet ? { background: skin.field, boxShadow: `0 0 0 1px ${skin.accent}` } : undefined}>
                 <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums" style={{ color: skin.faint }}>{row.rank}</span>
-                <PlayerAvatar player={row.player} skin={skin} />
+                <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                  <PlayerAvatar player={row.player} skin={skin} />
+                </ProfileFaceLink>
                 {row.player.username ? (
                   <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm hover:underline" style={{ color: skin.ink }}>{nameOf(row.player)}</Link>
                 ) : (
@@ -416,8 +426,10 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
               </li>
             ))}
           </ol>
+        ) : !data ? (
+          retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
         ) : (
-          <p className="text-xs" style={{ color: skin.faint }}>{t('games.streamwich.boardEmpty', { defaultValue: 'Nobody has earned yet. Go live and be the first.' })}</p>
+          <p className="text-xs" style={{ color: skin.faint }}>{t('games.streamwich.boardEmpty', { defaultValue: 'Nobody has earned yet.' })}</p>
         )}
       </Panel>
 
@@ -437,7 +449,7 @@ export default function ArcadeStreamWichPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['streamwich', wallet],
     queryFn: () => streamWichState(!!wallet),
     staleTime: 10_000,
@@ -474,15 +486,14 @@ export default function ArcadeStreamWichPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.streamwich.intro', { defaultValue: 'Stream to earn coins, boost, send to friends.' })}</p>
           </div>
           <ArcadeShareMenu slug="streamwich" title={title} />
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading />
         ) : (
-          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
+          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} />
         )}
       </div>
     </div>

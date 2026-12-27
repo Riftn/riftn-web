@@ -9,7 +9,7 @@ import Play from "@/components/ui/cut-icons/play";
 import { motion, AnimatePresence } from 'framer-motion';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { FilterPresetCard } from './FilterPresetCard';
 import { FilterSlider } from './FilterSlider';
 import { generateFilterCSS, getDefaultSettings } from '@/lib/filters';
@@ -116,7 +116,7 @@ export function FilterEditor({
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent column hideHandle className="bg-zinc-950 border-zinc-800 max-h-[90dvh] overflow-hidden flex flex-col">
-        <DrawerTitle className="sr-only">{_copy("copy.386dc14d9056", { defaultValue: "Filter Editor" })}</DrawerTitle>
+        <DrawerTitle className="sr-only">{_copy("copy.386dc14d9056", { defaultValue: "Filter editor" })}</DrawerTitle>
         
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 shrink-0">
@@ -126,10 +126,10 @@ export function FilterEditor({
           >
             <X className="w-5 h-5 text-zinc-400" />
           </button>
-          <span className="text-white font-semibold">{_copy("copy.47d552834bb7", { defaultValue: "Edit Filter" })}</span>
+          <span className="text-white font-semibold">{_copy("copy.47d552834bb7", { defaultValue: "Edit filter" })}</span>
           <button
             onClick={handleApply}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-medium transition-all duration-300 hover:scale-105
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-colors duration-150
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >
@@ -162,7 +162,7 @@ export function FilterEditor({
                     className="max-w-full max-h-[30vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
                     style={{ filter: filterCSS }}
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-lg">
+                  <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-lg">
                     <div className="w-12 h-12 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
                       <Play className="w-6 h-6 text-white fill-white ml-0.5" />
                     </div>
@@ -204,7 +204,7 @@ export function FilterEditor({
             onClick={() => setShowAdvanced(!showAdvanced)}
             className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors"
           >
-            <span className="text-sm text-zinc-300 font-medium">{_copy("copy.ae294e3ee830", { defaultValue: "Manual Adjustments" })}</span>
+            <span className="text-sm text-zinc-300 font-medium">{_copy("copy.ae294e3ee830", { defaultValue: "Manual adjustments" })}</span>
             <div className="flex items-center gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>

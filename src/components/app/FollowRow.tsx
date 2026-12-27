@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Follow Row
  * ==========
@@ -45,6 +46,7 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
       data-followed={followed || undefined}
       role="button"
       tabIndex={0}
+      {...personMenu(user.username, user.address)}
       onClick={() => onOpen(user)}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(user); }}
       className="flex w-full cursor-pointer items-center gap-3 py-2 text-left"
@@ -57,6 +59,7 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
       </Avatar>
       <span className="min-w-0 flex-1">
         <BadgedName
+          address={user.address}
           badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance}
           badgeLock={user.hideBadgeAndBalance ? null : user.badgeLock}
           username={user.username}

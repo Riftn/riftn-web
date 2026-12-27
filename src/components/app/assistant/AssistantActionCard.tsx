@@ -211,8 +211,8 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
               : t('assistantCards.planMany', { count, defaultValue: 'Plan {{count}} posts' })
             : kind === 'post_spacing'
             ? preview.gapMinutes
-              ? t('assistantCards.spacingOn', { gap: gapLabel(preview.gapMinutes, t), defaultValue: 'Space my posts: {{gap}} apart' })
-              : t('assistantCards.spacingOff', { defaultValue: 'Turn off Space my posts?' })
+              ? t('assistantCards.spacingOn', { gap: gapLabel(preview.gapMinutes, t), defaultValue: 'Space out my posts: {{gap}} apart' })
+              : t('assistantCards.spacingOff', { defaultValue: 'Stop spacing out my posts?' })
             : preview.allow
             ? t('assistantCards.allowChats', { defaultValue: 'Let the assistant read your chats?' })
             : t('assistantCards.stopChats', { defaultValue: 'Stop the assistant reading your chats?' });
@@ -339,8 +339,8 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
               ? t('assistantCards.doneReact', { count: result?.added ?? 0, defaultValue: 'Reacted to {{count}} posts' })
               : kind === 'post_spacing'
                 ? result?.gapMinutes
-                  ? t('assistantCards.doneSpacingOn', { defaultValue: 'Space my posts is on' })
-                  : t('assistantCards.doneSpacingOff', { defaultValue: 'Space my posts is off' })
+                  ? t('assistantCards.doneSpacingOn', { defaultValue: 'Your posts are now spaced out' })
+                  : t('assistantCards.doneSpacingOff', { defaultValue: 'Your posts go out right away again' })
               : kind === 'chat_access'
                 ? result?.allowed
                   ? t('assistantCards.doneAllow', { defaultValue: 'Allowed. Ask your question again.' })
@@ -372,7 +372,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={confirm}
             disabled={busy}
-            className="flex-1 h-9 rounded-full bg-white text-black text-sm font-medium disabled:opacity-60"
+            className="flex-1 h-9 rounded-lg bg-white text-black text-sm font-medium disabled:opacity-60"
           >
             {confirmLabel}
           </button>
@@ -380,7 +380,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={cancel}
             disabled={busy}
-            className="h-9 px-4 rounded-full border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
+            className="h-9 px-4 rounded-lg border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
           >
             {t('assistantCards.cancel', { defaultValue: 'Not now' })}
           </button>

@@ -73,3 +73,19 @@ export function dismissRecordingToast(): void {
   toast.dismiss(`${TOAST_ID}-saved`);
   toast.dismiss(`${TOAST_ID}-failed`);
 }
+
+/** The replay file was narrated from the transcript because the live capture was lost. */
+export function isNarratedRecording(url: string | null | undefined): boolean {
+  return /\/narration[^/]*$/.test((url ?? '').split('?')[0]);
+}
+
+/** Opening a stage whose live recording was lost: say so before anyone presses play. */
+export function showNarratedRecordingNotice(stageId: string): void {
+  toast.message(_translateCopy('copy.cbf281a03837', { defaultValue: 'The recording failed due to a file type error' }), {
+    id: `stage-narrated-${stageId}`,
+    duration: 10_000,
+    closeButton: true,
+    ...corner(),
+    description: _translateCopy('copy.27182f865039', { defaultValue: "You're listening to a version generated from the transcript." }),
+  });
+}

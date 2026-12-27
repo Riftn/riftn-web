@@ -23,6 +23,7 @@ const AudioSpacesModalBody = lazy(() => import('./AudioSpacesModalBody'));
 
 /** Events that mean a real person is here, rather than a crawler or a bounce. */
 const INTENT_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const;
+const AFTER_INPUT_MS = 5000;
 
 /**
  * Fetch the sheet once the visitor touches the page at all, so opening Stages
@@ -37,6 +38,7 @@ function useWarmSheetOnFirstInput() {
     const idle = (cb: () => void) =>
       'requestIdleCallback' in window ? requestIdleCallback(cb) : setTimeout(cb, 2000);
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = () => {
       for (const type of INTENT_EVENTS) window.removeEventListener(type, warm);
     };
@@ -45,16 +47,17 @@ function useWarmSheetOnFirstInput() {
       if (warmed.current) return;
       warmed.current = true;
       stop();
-      // Idle so the chunk never competes with the interaction that asked for it.
-      idle(() => {
+      // Well after the first touch: that touch usually opens something of its
+      // own, and on a slow line this sheet's forty files came in ahead of it.
+      timer = setTimeout(() => idle(() => {
         import('./AudioSpacesModalBody').catch(() => {});
-      });
+      }), AFTER_INPUT_MS);
     }
 
     for (const type of INTENT_EVENTS) {
       window.addEventListener(type, warm, { passive: true });
     }
-    return stop;
+    return () => { stop(); clearTimeout(timer); };
   }, []);
 }
 

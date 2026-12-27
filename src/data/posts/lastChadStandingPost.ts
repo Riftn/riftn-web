@@ -77,7 +77,7 @@ Earlier plans referenced DHB on Base. Check the event rules for the network of a
 
 Check the event rules, the credited amount and any withdrawal receipt separately. A score or a balance alone cannot prove a cash payout.
 `,
-  bannerImage: '/media/last-chad-standing-mma-battle-royale-play-to-earn-banner-manrope.jpg',
+  bannerImage: '/media/last-chad-standing-mma-battle-royale-play-to-earn-card.jpg',
   bannerImageAlt: 'Last Chad Standing, the Riftn MMA battle-royale play-to-earn game with licensed fighters',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-04-03T10:15:00.000Z',

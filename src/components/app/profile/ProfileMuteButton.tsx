@@ -46,9 +46,9 @@ export function ProfileMuteButton({ address }: { address: string }) {
         if (typeof status.data === 'boolean') toggle.mutate(status.data);
         else void refetch();
       }}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-left disabled:opacity-50"
+      className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white font-medium disabled:opacity-50"
     >
-      <span className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center"><Icon className="w-4 h-4" /></span>
+      <span className="w-8 h-8 flex items-center justify-center"><Icon className="w-4 h-4" /></span>
       {status.isError ? t('common.tryAgain') : status.data ? t('keywordFilters.remove') : t('keywordFilters.add')}
     </button>
   );

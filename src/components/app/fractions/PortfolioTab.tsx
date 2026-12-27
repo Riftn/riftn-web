@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FractionPostNumber } from './FractionPostNumber';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -11,18 +12,21 @@ import { tokenLabel } from '@/lib/token-label';
  * did not mean to take.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, ImageIcon, HandCoins } from "lucide-react";
+import { HandCoins } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
-import { PageEmpty } from '@/components/app/page-kit/PageKit';
+import { PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { OwnedFractions } from './OwnedFractions';
+import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
+import { DEHUB_CONTRACTS } from '@/lib/api/token-holders';
+import { postAsks } from '@/lib/market/my-asks';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasDeletedPosition } from '@/lib/fraction-post-status';
 import { useFractionPortfolio, livePositions, wholeDeletedPositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -91,6 +95,8 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
     refetch: refetchPositions,
   } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated && held });
   const { data: listings = [] } = useMyListings(walletAddress);
+  const { asks } = useMyNftAsks(String(walletAddress ?? '').toLowerCase(), isAuthenticated && !!walletAddress && held);
+  const nftPrices = useMemo(() => postAsks(asks, DEHUB_CONTRACTS), [asks]);
   const { data: offers } = useMyOffers(walletAddress);
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
@@ -129,6 +135,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
             imageUrl: selling.imageUrl || undefined,
             type: selling.postType || undefined,
           }}
+          held={selling.balance}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
         />
@@ -153,7 +160,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
       {/* Holdings */}
       {held && (
       <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
+        <div data-on-scene className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.yourFractions')}</h2>
           {totalHeld > 0 && (
             <span className="text-xs text-white/30">
@@ -163,32 +170,25 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-          </div>
+          <PageRowsLoading rows={5} className="py-3" />
         ) : positionsFailed && allPositions.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-white/5">
+          <PageSection as="div" flush>
             <AppState
               kind="error"
               size="compact"
               title={t('common.failedToLoad')}
               primaryAction={{ label: t('common.retry'), onClick: () => void refetchPositions(), loading: positionsFetching }}
             />
-          </div>
+          </PageSection>
         ) : positions.length + deletedPosts.length === 0 ? (
-          <div className="text-center py-12 rounded-xl border border-white/10 bg-white/5">
-            <ImageIcon className="w-8 h-8 text-white/15 mx-auto mb-2" />
-            <p className="text-white/40 text-sm">{t('fractions.noneHeldYet')}</p>
-            <p className="text-white/25 text-xs mt-1">
-              {t('fractions.noneHeldHint')}
-            </p>
-          </div>
+          <PageEmpty icon="stores" title={t('fractions.noneHeldYet')} body={t('fractions.noneHeldHint')} />
         ) : (
           <OwnedFractions
             wallet={walletAddress}
             positions={positions}
             deletedPosts={deletedPosts}
             listings={activeListings}
+            nftPrices={nftPrices}
             onSell={setSelling}
             onSend={setSending}
             onOpen={(position) => navigate(`/app/post/${position.tokenId}/info`)}
@@ -199,15 +199,14 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
 
       {/* Your asks */}
       {showListed && activeListings.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium text-white/60">{t('fractions.listedForSale')}</h2>
-          <div className="space-y-2">
+        <PageSection flush title={t('fractions.listedForSale')}>
+          <div className="divide-y divide-white/10">
             {activeListings.map((listing) => {
               const available = listing.quantity - listing.filled_quantity;
               return (
                 <div
                   key={listing.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3"
+                  className="flex items-center justify-between gap-3 px-4 py-3"
                 >
                   <div className="min-w-0">
                     <p className="text-sm text-white truncate">
@@ -244,18 +243,17 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
               );
             })}
           </div>
-        </section>
+        </PageSection>
       )}
 
       {/* Your bids */}
       {showOffers && !!offers?.made.length && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium text-white/60">{t('fractions.offersYouMade')}</h2>
-          <div className="space-y-2">
+        <PageSection flush title={t('fractions.offersYouMade')}>
+          <div className="divide-y divide-white/10">
             {offers.made.map((offer) => (
               <div
                 key={offer.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3"
+                className="flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0">
                   <p className="text-sm text-white truncate">{t('fractions.postNumber', { id: offer.token_id })}</p>
@@ -288,19 +286,18 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
               </div>
             ))}
           </div>
-        </section>
+        </PageSection>
       )}
 
       {/* Bids aimed at you */}
       {showOffers && !!receivedOffers.length && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium text-white/60">{t('fractions.offersForYourFractions')}</h2>
-          <div className="space-y-2">
+        <PageSection flush title={t('fractions.offersForYourFractions')}>
+          <div className="divide-y divide-white/10">
             {receivedOffers.map((offer) => (
               <button
                 key={offer.id}
                 onClick={() => navigate(`/app/post/${offer.token_id}/info`)}
-                className="w-full flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left hover:border-white/20 transition-colors"
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
               >
                 <div className="min-w-0">
                   <p className="text-sm text-white truncate">{t('fractions.postNumber', { id: offer.token_id })}</p>
@@ -317,7 +314,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
               </button>
             ))}
           </div>
-        </section>
+        </PageSection>
       )}
 
       {part === 'orders' && !activeListings.length && !offers?.made.length && !receivedOffers.length ? (

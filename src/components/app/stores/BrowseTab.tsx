@@ -25,6 +25,7 @@ import { StoreFront } from './StoreFront';
 import { StoreListingCard } from './StoreListingCard';
 import { ListingDetailDrawer } from './ListingDetailDrawer';
 import Search from '@/components/ui/cut-icons/search';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CATEGORIES = [
   { value: 'all', labelKey: 'stores.catAll' },
@@ -132,10 +133,11 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
         <PopoverContent className="w-72 bg-black/80 backdrop-blur-2xl border-white/10 p-4 space-y-4" align="end">
           {/* Sort */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.sortBy')}</p>
+            <p className="text-xs font-semibold text-zinc-400">{t('stores.sortBy')}</p>
             <div className="flex flex-wrap gap-1.5">
               {SORT_OPTIONS.map(o => (
                 <button
+                  aria-pressed={sort === o.value}
                   key={o.value}
                   onClick={() => setSort(o.value)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
@@ -152,13 +154,14 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
 
           {/* Price range */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.priceRange')}</p>
+            <p className="text-xs font-semibold text-zinc-400">{t('stores.priceRange')}</p>
             <div className="flex flex-wrap gap-1.5">
               {PRICE_PRESETS.map(p => (
                 <button
+                  aria-pressed={minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))}
                   key={p.labelKey}
                   onClick={() => applyPreset(p)}
-                  className={`px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
                     minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))
                       ? 'bg-white/15 text-white'
                       : 'bg-white/5 text-muted-foreground hover:bg-white/10'
@@ -172,7 +175,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             {/* Custom inputs */}
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                <Label className="text-[10px] text-zinc-400">{t('stores.min')}</Label>
+                <Label className="text-[11px] text-zinc-400">{t('stores.min')}</Label>
                 <Input
                   type="number"
                   placeholder="0"
@@ -183,7 +186,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
               </div>
               <span className="text-zinc-500 mt-4">–</span>
               <div className="flex-1">
-                <Label className="text-[10px] text-zinc-400">{t('stores.max')}</Label>
+                <Label className="text-[11px] text-zinc-400">{t('stores.max')}</Label>
                 <Input
                   type="number"
                   placeholder={t('stores.anyPlaceholder')}
@@ -225,7 +228,9 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
   return (
     <>
       {searching && searchBox}
-      {front && !isLoading && <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />}
+      {front && (isLoading
+        ? <section className="show-hero" data-waiting aria-hidden="true" />
+        : <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />)}
       {controls}
 
       {isLoading ? (
@@ -240,6 +245,8 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             </div>
           ))}
         </div>
+      ) : isError && !listings.length ? (
+        <LoadFailed icon="stores" onRetry={refetch} size="section" />
       ) : filteredListings.length === 0 ? (
         // The large picture already says it when there is nothing at all.
         !front && <PageEmpty icon="stores" title={hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')} />
@@ -260,7 +267,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
         <div className="store-grid">{filteredListings.map(card)}</div>
       )}
 
-      {isError && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}
+      {isError && listings.length > 0 && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}
       {hasNextPage && <KitButton variant="quiet" disabled={isFetching} onClick={() => fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</KitButton>}
 
       <ListingDetailDrawer

@@ -87,7 +87,7 @@ describe('appearance reset on sign-out', () => {
     serverPrefs = null;
   });
 
-  it('restores the default system theme on sign-out and brings the saved look back on sign-in', async () => {
+  it('restores the default theme on sign-out and brings the saved look back on sign-in', async () => {
     // The wallet has a saved look; the browser is already wearing it.
     serverPrefs = { theme: 'hazy', dimLights: true, themeHues: { cosmic: 200 } };
     localStorage.setItem('dehub.theme', 'hazy');
@@ -99,7 +99,7 @@ describe('appearance reset on sign-out', () => {
     expect(screen.getByTestId('dim').textContent).toBe('on');
     expect(screen.getByTestId('hue').textContent).toBe('200');
 
-    // Sign out → stock system look, and the local keys the pre-React inline
+    // Sign out → the default look, and the local keys the pre-React inline
     // script in index.html reads are rewritten too.
     signOut();
     rerender(
@@ -109,10 +109,10 @@ describe('appearance reset on sign-out', () => {
         </ThemeProvider>
       </UserPreferencesProvider>,
     );
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
     expect(screen.getByTestId('dim').textContent).toBe('off');
     expect(screen.getByTestId('hue').textContent).toBe('-1');
-    expect(localStorage.getItem('dehub.theme')).toBe('system');
+    expect(localStorage.getItem('dehub.theme')).toBeNull();
     expect(localStorage.getItem('dehub.dimLights')).toBe('0');
 
     // The account's own copy is untouched, so the look is not lost.
@@ -134,8 +134,14 @@ describe('appearance reset on sign-out', () => {
   it('resets an appearance context that mounts while signed out', async () => {
     localStorage.setItem('dehub.theme', 'war');
     renderApp();
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
+    expect(localStorage.getItem('dehub.theme')).toBeNull();
+  });
+
+  it('keeps System for a signed-out visitor who turned Winter off', async () => {
+    localStorage.setItem('dehub.defaultTheme', 'system');
+    renderApp();
     await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
-    expect(localStorage.getItem('dehub.theme')).toBe('system');
   });
 
   it('leaves the look alone while auth is still resolving', async () => {
@@ -149,7 +155,23 @@ describe('appearance reset on sign-out', () => {
   it('does not reset non-appearance preferences such as language', async () => {
     localStorage.setItem('user-preferred-language', 'es');
     renderApp();
-    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('system'));
+    await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
     expect(localStorage.getItem('user-preferred-language')).toBe('es');
+  });
+
+  it('draws nothing again when a visitor turns out to be signed out with the usual look', async () => {
+    let draws = 0;
+    const Count = () => { useAppTheme(); draws++; return null; };
+    authState.walletAddress = null;
+    authState.isAuthenticated = false;
+    authState.isLoading = true;
+    const page = () => <UserPreferencesProvider><ThemeProvider><Count /></ThemeProvider></UserPreferencesProvider>;
+    const view = render(page());
+    const child = draws;
+    authState.isLoading = false;
+    // Its parent draws again here, which is one draw; the reset must not add another.
+    view.rerender(page());
+    await waitFor(() => expect(localStorage.getItem('dehub:theme-hues') ?? '{}').toBe('{}'));
+    expect(draws - child).toBe(1);
   });
 });

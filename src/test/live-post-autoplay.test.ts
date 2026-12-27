@@ -30,7 +30,7 @@ describe('live post HLS startup', () => {
     expect(source).toContain("onClick={(e) => { e.stopPropagation(); cardTaps.onClick(e); }}");
     expect(source).toContain('{pausedLook && pausedGlyph}');
     // Blocked autoplay clears buffering, so the Play mark is what shows.
-    expect(source).toContain("void video.play().catch(() => setIsBuffering(false));");
+    expect(source).toMatch(/void video\.play\(\)\.catch\(\(error: unknown\) => \{[\s\S]{0,220}setIsBuffering\(false\);/);
   });
 
   it('never draws the Play mark over the loading spinner', () => {

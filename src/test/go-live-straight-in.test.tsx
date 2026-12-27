@@ -14,12 +14,12 @@ vi.mock('react-i18next', async (load) => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('@/components/app/modals/GoLiveBroadcaster', () => ({
-  GoLiveBroadcaster: ({ cameraEnabled, micEnabled, onLive, onEnd }: { cameraEnabled: boolean; micEnabled: boolean; onLive: () => void; onEnd: () => void }) =>
-    <div data-testid="on-air" onClick={onLive} onDoubleClick={onEnd}>{`${cameraEnabled}:${micEnabled}`}</div>,
+  GoLiveBroadcaster: ({ cameraEnabled, cameraSide, micEnabled, onLive, onEnd }: { cameraEnabled: boolean; cameraSide: string; micEnabled: boolean; onLive: () => void; onEnd: () => void }) =>
+    <div data-testid="on-air" data-side={cameraSide} onClick={onLive} onDoubleClick={onEnd}>{`${cameraEnabled}:${micEnabled}`}</div>,
 }));
-const api = vi.hoisted(() => ({ endStreamNow: vi.fn(), endLiveStream: vi.fn(() => Promise.resolve({ result: true })), deletePost: vi.fn(() => Promise.resolve({ result: true })) }));
+const api = vi.hoisted(() => ({ getLiveStream: vi.fn(async () => ({ result: { address: '0xabc' } as { address: string; startedAt?: string } })), endStreamNow: vi.fn(), endLiveStream: vi.fn(() => Promise.resolve({ result: true })), deletePost: vi.fn(() => Promise.resolve({ result: true })) }));
 vi.mock('@/lib/api/dehub/stream-presence', async (load) => ({ ...(await load<object>()), endStreamNow: api.endStreamNow }));
-vi.mock('@/lib/api/dehub/livestream', async (load) => ({ ...(await load<object>()), endLiveStream: api.endLiveStream }));
+vi.mock('@/lib/api/dehub/livestream', async (load) => ({ ...(await load<object>()), endLiveStream: api.endLiveStream, getLiveStream: api.getLiveStream }));
 vi.mock('@/lib/api/dehub/content', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
 vi.mock('@/lib/api/dehub', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
 vi.mock('@/components/app/cards/LivePostChat', () => ({ LivePostChat: () => null }));
@@ -27,7 +27,7 @@ vi.mock('@/components/app/cards/LivePostChat', () => ({ LivePostChat: () => null
 const stream = {
   tokenId: '1', streamId: 's1', streamKey: 'k', ingestUrl: 'https://i.example', playbackUrl: 'https://p.example', provider: 'mediamtx',
 };
-const open = (devices?: { camera: boolean; mic: boolean }) => render(
+const open = (devices?: { camera: boolean; mic: boolean; side?: 'front' | 'back' }) => render(
   <QueryClientProvider client={new QueryClient()}>
     <MemoryRouter><GoLiveModal isOpen onClose={() => undefined} initialStream={{ ...stream, devices }} /></MemoryRouter>
   </QueryClientProvider>,
@@ -39,6 +39,14 @@ it('goes straight on air with the devices picked in the composer', async () => {
   open({ camera: false, mic: true });
   expect(await screen.findByTestId('on-air')).toHaveTextContent('false:true');
   expect(screen.queryByText('goLive.devices')).toBeNull();
+});
+
+it('opens on the camera picked in the composer, the front one unless told otherwise', async () => {
+  open({ camera: true, mic: true, side: 'back' });
+  expect(await screen.findByTestId('on-air')).toHaveAttribute('data-side', 'back');
+  cleanup();
+  open({ camera: true, mic: true });
+  expect(await screen.findByTestId('on-air')).toHaveAttribute('data-side', 'front');
 });
 
 const marks = () => invoke.mock.calls.filter(([name]: unknown[]) => name === 'mark-stream-live');
@@ -68,14 +76,42 @@ it('takes the post down when it never got on air', async () => {
   expect(api.endStreamNow).not.toHaveBeenCalled();
 });
 
+it('keeps the post when the server saw it on air, whatever this screen thinks', async () => {
+  api.getLiveStream.mockResolvedValueOnce({ result: { address: '0xabc', startedAt: '2026-12-26T15:08:00Z' } });
+  open({ camera: true, mic: true });
+  fireEvent.doubleClick(await screen.findByTestId('on-air'));
+  await waitFor(() => expect(api.endStreamNow).toHaveBeenCalledWith('s1'));
+  expect(api.deletePost).not.toHaveBeenCalled();
+});
+
+it('keeps the post of a live continued after a refresh, even if it never gets back on air', async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <GoLiveModal isOpen onClose={() => undefined} initialStream={{ ...stream, devices: { camera: false, mic: false }, resume: { screen: { getTracks: () => [] } as unknown as MediaStream, capture: false, startedAt: 1 } }} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  fireEvent.doubleClick(await screen.findByTestId('on-air'));
+  await waitFor(() => expect(api.endLiveStream).toHaveBeenCalledWith('s1'));
+  expect(api.deletePost).not.toHaveBeenCalled();
+});
+
 it('still asks first when no devices were picked (a scheduled stream)', async () => {
   open();
   expect(await screen.findByText('goLive.devices')).toBeInTheDocument();
   expect(screen.queryByTestId('on-air')).toBeNull();
   expect(invoke).not.toHaveBeenCalled();
+  // Nothing is on until it is tapped, and Go Live waits for it.
+  const go = () => screen.getAllByText('goLive.goLive').at(-1)!;
+  expect(screen.getByLabelText('goLive.sourceCamera')).not.toBeChecked();
+  expect(screen.getByLabelText('goLive.microphone')).not.toBeChecked();
+  fireEvent.click(go());
+  expect(screen.queryByTestId('on-air')).toBeNull();
+  fireEvent.click(screen.getByLabelText('goLive.microphone'));
   // The footer button comes last; the title above it carries the same words.
-  fireEvent.click(screen.getAllByText('goLive.goLive').at(-1)!);
-  await waitFor(() => expect(screen.getByTestId('on-air')).toHaveTextContent('true:true'));
+  fireEvent.click(go());
+  await waitFor(() => expect(screen.getByTestId('on-air')).toHaveTextContent('false:true'));
 });
 
 it('asks first when both devices were off', async () => {

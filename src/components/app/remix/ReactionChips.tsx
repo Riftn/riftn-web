@@ -22,13 +22,14 @@ function useSummary(tokenId: string | number | undefined) {
   useEffect(() => {
     let live = true;
     setSummary(null);
-    if (tokenId) void reactionSummary(tokenId).then((s) => { if (live) setSummary(s); });
+    // Nearly every post answers "none", which draws the same nothing.
+    if (tokenId) void reactionSummary(tokenId).then((s) => { if (live && (s.reactionOf || s.reactions)) setSummary(s); });
     return () => { live = false; };
   }, [tokenId]);
   return summary;
 }
 
-const chipClass = 'inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md hover:bg-black/70';
+const chipClass = 'inline-flex max-w-full items-center gap-1.5 truncate rounded-lg bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md hover:bg-black/70';
 
 function OriginalLink({ tokenId, username, label, className }: { tokenId: number; username: string | null; label: string; className?: string }) {
   // The tracker is typed for the feed's divs; it only observes the element.

@@ -7,10 +7,11 @@
  */
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 
 interface PublicClip {
@@ -44,16 +45,36 @@ async function loadClip(n: string): Promise<PublicClip | null> {
 export default function ClipPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
-  const { data: clip, isLoading } = useQuery({ queryKey: ['live-clip-page', id], queryFn: () => loadClip(id) });
+  const navigate = useNavigate();
+  const { data: clip, isLoading, isLoadingError, isFetching, refetch } = useQuery({ queryKey: ['live-clip-page', id], queryFn: () => loadClip(id) });
 
-  if (isLoading) return <DeHubPageLoader />;
+  if (isLoading) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col gap-3 px-3 py-4" role="status" aria-label={t('common.loading')}>
+        <Skeleton className="mx-auto aspect-[9/16] max-h-[70vh] w-full rounded-xl" />
+        <div data-scene-pane className="space-y-2">
+          <Skeleton className="h-5 w-2/3 rounded-lg" />
+          <Skeleton className="h-4 w-1/2 rounded-lg" />
+          <Skeleton className="!mt-3 h-10 w-full rounded-lg" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingError) {
+    return <div data-empty-panes className="px-3 py-4"><LoadFailed size="page" onRetry={refetch} busy={isFetching} /></div>;
+  }
 
   if (!clip) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center text-white">
+      <div data-empty-panes className="px-3 py-4">
         <SEOHead title={t('liveClips.notFoundTitle', 'Clip not found | Riftn')} noindex noCanonical />
-        <p className="text-sm text-zinc-400">{t('liveClips.notFound', 'This clip is not available.')}</p>
-        <Button asChild variant="secondary"><Link to="/shorts">{t('liveClips.browseShorts', 'Browse Shorts')}</Link></Button>
+        <AppState
+          icon="videos"
+          size="page"
+          title={t('liveClips.notFound', 'Clip not available')}
+          primaryAction={{ label: t('liveClips.browseShorts', 'Browse Shorts'), onClick: () => navigate('/shorts') }}
+        />
       </div>
     );
   }
@@ -65,7 +86,7 @@ export default function ClipPage() {
     : t('liveClips.seoDescription', 'A clip from {{streamer}}\'s live stream on Riftn.', { streamer });
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4 px-4 py-6 text-white">
+    <div className="mx-auto flex max-w-md flex-col gap-3 px-3 py-4 text-white">
       <SEOHead
         title={`${title}: ${t('liveClips.seoSuffix', 'Clip on Riftn')}`}
         description={description}
@@ -87,7 +108,7 @@ export default function ClipPage() {
         <video
           src={clip.video_url}
           poster={clip.poster_url ?? undefined}
-          className="mx-auto aspect-[9/16] max-h-[70vh] w-full rounded-xl bg-black object-contain"
+          className="mx-auto aspect-[9/16] max-h-[70vh] w-full rounded-xl bg-black object-cover"
           playsInline
           autoPlay
           muted
@@ -95,21 +116,21 @@ export default function ClipPage() {
           controls
         />
       )}
-      <div>
-        <h1 className="text-lg font-semibold">{title}</h1>
-        <p className="text-sm text-zinc-400">
-          {clip.kind === 'viewer' && clip.clipper_username
-            ? t('liveClips.creditBy', 'From {{streamer}}\'s live · clipped by @{{clipper}}', { streamer, clipper: clip.clipper_username })
-            : t('liveClips.credit', 'From {{streamer}}\'s live', { streamer })}
-        </p>
-      </div>
-      <div className="flex gap-2">
-        {clip.post_token_id != null && (
-          <Button asChild className="flex-1"><Link to={`/post/${clip.post_token_id}`}>{t('liveClips.viewShort', 'View Short')}</Link></Button>
-        )}
-        <Button asChild variant="secondary" className="flex-1">
-          <Link to={`/post/${clip.stream_token_id}`}>{t('liveClips.watchStream', 'Watch the stream')}</Link>
-        </Button>
+      <div data-scene-pane className="space-y-3">
+        <div>
+          <h1 className="text-lg font-semibold">{title}</h1>
+          <p className="text-sm text-zinc-400">
+            {clip.kind === 'viewer' && clip.clipper_username
+              ? t('liveClips.creditBy', 'From {{streamer}}\'s live · clipped by @{{clipper}}', { streamer, clipper: clip.clipper_username })
+              : t('liveClips.credit', 'From {{streamer}}\'s live', { streamer })}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          {clip.post_token_id != null && (
+            <Link data-kit-button="primary" className="flex-1" to={`/post/${clip.post_token_id}`}>{t('liveClips.viewShort', 'View Short')}</Link>
+          )}
+          <Link data-kit-button="quiet" className="flex-1" to={`/post/${clip.stream_token_id}`}>{t('liveClips.watchStream', 'Watch the stream')}</Link>
+        </div>
       </div>
     </div>
   );

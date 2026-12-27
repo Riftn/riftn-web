@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 
 afterEach(() => {
+  (document.scrollingElement || document.documentElement).scrollTop = 0;
   cleanup(); document.body.innerHTML = ''; delete document.documentElement.dataset.theme; vi.unstubAllGlobals();
 });
 
@@ -75,6 +76,47 @@ it('applies the fallback before the first paint and has no idle frame tail', () 
   expect(callbacks).toHaveLength(1);
   act(() => callbacks[0](0));
   expect(callbacks).toHaveLength(1);
+});
+
+it('keeps the page as long as its posts while the fallback follows the scroll', () => {
+  // The shifted layer's bottom edge sinks below the page by the scroll
+  // distance. Unclipped, the document grew just as fast and a flick went on
+  // past the last post into an empty screen.
+  const { content, hook } = fixture();
+  expect(content.style.overflowY).toBe('clip');
+  // Sideways stays open: the desktop post page hangs a little over its edges.
+  expect(content.style.overflowX).toBe('');
+  hook.unmount();
+  expect(content.style.overflowY).toBe('');
+});
+
+it('opens the cut ahead of a page on its way back up, and closes it at rest', () => {
+  // The page does not wait for this frame, so without the head start the next
+  // post showed as a gap under the pill, as high as the page was fast.
+  const { callbacks, cutLayer } = fixture();
+  const root = document.scrollingElement || document.documentElement;
+  // The layer carries its own shift, as it does on a page.
+  cutLayer.getBoundingClientRect = () => ({ top: -100 + parseFloat(cutLayer.style.translate.split(' ')[1] || '0') } as DOMRect);
+  const scrollTo = (top: number) => {
+    root.scrollTop = top;
+    act(() => window.dispatchEvent(new Event('scroll')));
+    act(() => callbacks[callbacks.length - 1](0));
+  };
+  scrollTo(400);
+  expect(cutLayer.style.translate).toBe('0 112.00px');
+  scrollTo(370);
+  expect(cutLayer.style.translate).toBe('0 52.00px');
+  // Nothing moved since: the frame it asked for puts the cut back.
+  act(() => callbacks[callbacks.length - 1](0));
+  expect(cutLayer.style.translate).toBe('0 112.00px');
+  const frames = callbacks.length;
+  act(() => callbacks[callbacks.length - 1](0));
+  expect(callbacks).toHaveLength(frames);
+});
+
+it('does not close the page off while the cut lifts the layer up', () => {
+  const { content } = fixture(false, 500);
+  expect(content.style.overflowY).toBe('');
 });
 
 it('does not wake the cut for an unrelated chat scroller', () => {

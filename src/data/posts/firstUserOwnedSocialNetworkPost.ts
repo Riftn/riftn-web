@@ -139,7 +139,7 @@ On Mastodon you can run your own server and change the code, but you must build,
 Yes. Creators keep up to 99% of tips and sales at the Megalodon tier, depositors share platform revenue through the profit share pool, and inviters earn from the revenue their invites generate. There is no set return.
 
 Build board figures come from Riftn's public builder directory, 22 February to 14 December 2026. Mastodon figures come from the joinmastodon.org statistics API on 16 December 2026, and Bluesky figures from its 2025 transparency report.`,
-  bannerImage: '/media/first-user-owned-social-network-banner-r2.jpg',
+  bannerImage: '/media/first-user-owned-social-network-card.jpg',
   bannerImageAlt: 'Owned by its users: why Riftn is the first truly user-owned social network',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-16T14:00:00.000Z',

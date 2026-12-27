@@ -15,12 +15,11 @@
  *
  * GET  ?view=rewards
  *   → weeks: every unpaid reward plus the last 8 weeks, with app and owner wallet
- * POST { action: 'markPaid', weekStart, appId, txHash }   (ADMIN / SUPER_ADMIN)
- *   The admin hub's "Pay rewards" button sends each DHB transfer from the
- *   admin's own wallet on BNB Chain, then calls this. The transfer is checked
- *   on chain (succeeded, DHB, to the owner wallet, at least the amount) before
- *   the reward is marked paid, and the developer is notified. No key is kept
- *   on the server.
+ * POST { action: 'payReward', weekStart, appId }   (ADMIN / SUPER_ADMIN)
+ *   Pays one reward into the developer's Tokens balance. api.dehub.io does the
+ *   crediting with the admin's own sign-in: it reads the amount and the owner
+ *   itself and pays each week and app once, so a retry is safe. The reward is
+ *   then marked paid with that receipt and the developer is notified.
  *
  * Every decision lands in the developer's notifications (type 'miniapp', so a
  * tap opens /apps/<slug>). Callers are checked against api.dehub.io
@@ -34,9 +33,6 @@ const DEHUB_API_BASE = 'https://api.dehub.io';
 const REVIEW_ROLES = new Set(['SUPER_ADMIN', 'ADMIN', 'MODERATOR']);
 const PAY_ROLES = new Set(['SUPER_ADMIN', 'ADMIN']);
 const ZERO = '0x0000000000000000000000000000000000000000';
-const DHB_BNB = '0x680d3113caf77b61b510f332d5ef4cf5b41a761d';
-const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
-const BNB_RPCS = ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.binance.org'];
 
 const COLUMNS =
   'id, slug, domain, home_url, name, subtitle, description, icon_url, splash_image_url, category, tags, permissions, ' +
@@ -158,71 +154,48 @@ async function rewards(db: Db) {
     .map(([weekStart, list]) => ({ weekStart, rewards: list }));
 }
 
-/** DHB amount (decimal string, 18 decimals) as base units. */
-function toUnits(amount: string | number): bigint {
-  const [whole, frac = ''] = String(amount).split('.');
-  return BigInt(whole || '0') * 10n ** 18n + BigInt((frac + '0'.repeat(18)).slice(0, 18));
-}
-
-async function rpcReceipt(txHash: string) {
-  for (const url of BNB_RPCS) {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [txHash] }),
-        signal: AbortSignal.timeout(8000),
-      });
-      const json = await res.json();
-      if (json?.result !== undefined) return json.result;
-    } catch { /* try the next node */ }
-  }
-  throw new Error('Could not reach BNB Chain. Try again in a minute.');
-}
-
-async function markPaid(db: Db, who: Reviewer, weekStart: string, appId: string, txHash: string) {
+async function payReward(db: Db, who: Reviewer, authHeader: string, weekStart: string, appId: string) {
   if (!who.canPay) return { status: 403, body: { error: 'Only admins can pay rewards.' } };
-  if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return { status: 400, body: { error: 'That is not a transaction hash.' } };
   const { data: row } = await db
     .from('miniapp_rewards')
-    .select('week_start, app_id, owner_wallet, amount_dhb, paid_at, miniapp_apps(slug, name, icon_url)')
+    .select('week_start, app_id, owner_wallet, paid_at, miniapp_apps(slug, name, icon_url)')
     .eq('week_start', weekStart).eq('app_id', appId).maybeSingle();
   if (!row) return { status: 404, body: { error: 'No such reward.' } };
   if (row.paid_at) return { status: 409, body: { error: 'Already paid.' } };
-  const { data: reused } = await db.from('miniapp_rewards').select('app_id').eq('paid_tx', txHash.toLowerCase()).limit(1);
-  if (reused?.length) return { status: 409, body: { error: 'That transaction already paid another reward.' } };
 
-  const receipt = await rpcReceipt(txHash);
-  if (!receipt) return { status: 202, body: { error: 'Not confirmed yet.', pending: true } };
-  if (receipt.status !== '0x1') return { status: 400, body: { error: 'That transaction failed on chain.' } };
-  const to = String(row.owner_wallet).toLowerCase().replace(/^0x/, '').padStart(64, '0');
-  const sent = (receipt.logs ?? [])
-    .filter((l: { address: string; topics: string[] }) =>
-      l.address?.toLowerCase() === DHB_BNB && l.topics?.[0] === TRANSFER_TOPIC && l.topics?.[2]?.toLowerCase() === `0x${to}`)
-    .reduce((sum: bigint, l: { data: string }) => sum + BigInt(l.data), 0n);
-  if (sent < toUnits(row.amount_dhb)) {
-    return { status: 400, body: { error: 'That transaction does not send this reward\'s tokens to the owner wallet.' } };
+  const res = await fetch(`${DEHUB_API_BASE}/api/admin/miniapp-rewards/pay`, {
+    method: 'POST',
+    headers: { Authorization: authHeader, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ weekStart, appId }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const paid = await res.json().catch(() => ({}));
+  if (!res.ok || !paid?.receipt) {
+    return { status: res.ok ? 502 : res.status, body: { error: paid?.message ?? 'The payment did not go through. Try again.' } };
   }
 
   const now = new Date().toISOString();
-  const { error } = await db.from('miniapp_rewards')
-    .update({ paid_tx: txHash.toLowerCase(), paid_at: now })
-    .eq('week_start', weekStart).eq('app_id', appId).is('paid_at', null);
+  const { data: marked, error } = await db.from('miniapp_rewards')
+    .update({ paid_tx: paid.receipt, paid_at: now })
+    .eq('week_start', weekStart).eq('app_id', appId).is('paid_at', null)
+    .select('app_id');
   if (error) throw error;
+  // Someone else recorded it in the meantime: paid once, told once.
+  if (!marked?.length) return { status: 200, body: { ok: true, paidAt: now } };
 
-  const amount = Number(row.amount_dhb).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const amount = Number(paid.amount).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const { error: notifyError } = await db.from('custom_notifications').insert({
     recipient_address: row.owner_wallet,
     actor_address: ZERO,
     actor_username: 'Riftn Apps',
     actor_avatar: row.miniapp_apps?.icon_url ?? null,
     type: 'miniapp',
-    content: `${row.miniapp_apps?.name ?? 'Your app'} earned ${amount} tokens in app rewards for the week of ${weekStart}. It is in your wallet.`,
+    content: `${row.miniapp_apps?.name ?? 'Your app'} earned ${amount} Tokens in app rewards for the week of ${weekStart}. They are in your balance.`,
     reference_id: row.miniapp_apps?.slug ?? null,
-    reference_title: `https://bscscan.com/tx/${txHash}`,
+    reference_title: 'https://riftn.com/apps/dev',
   });
   if (notifyError) console.error('miniapp-admin reward notify failed', notifyError.message);
-  console.log('miniapp reward paid', JSON.stringify({ weekStart, appId, txHash, by: who.name }));
+  console.log('miniapp reward paid', JSON.stringify({ weekStart, appId, receipt: paid.receipt, by: who.name }));
   return { status: 200, body: { ok: true, paidAt: now } };
 }
 
@@ -240,8 +213,8 @@ Deno.serve(async (req) => {
     }
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({}));
-      if (body.action === 'markPaid') {
-        const out = await markPaid(db, who, String(body.weekStart ?? ''), String(body.appId ?? ''), String(body.txHash ?? ''));
+      if (body.action === 'payReward') {
+        const out = await payReward(db, who, req.headers.get('Authorization') ?? '', String(body.weekStart ?? ''), String(body.appId ?? ''));
         return jsonResponse(out.body, out.status);
       }
       const slug = typeof body.slug === 'string' ? body.slug : '';

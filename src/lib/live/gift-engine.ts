@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=5';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=16';
 
 export interface GiftDrawOptions {
   name?: string;
@@ -15,6 +15,8 @@ export interface GiftDrawOptions {
   boxed?: boolean;
   /** One still picture that fades in and out, instead of the gift playing in full. */
   calm?: boolean;
+  /** Called with the first frame that is drawn: the moment the gift's sound starts. */
+  onStart?: () => void;
 }
 
 export interface GiftShowEngine {
@@ -23,6 +25,10 @@ export interface GiftShowEngine {
   drawGift(ctx: CanvasRenderingContext2D, key: string, seconds: number, w: number, h: number, opts?: GiftDrawOptions): void;
   /** `seconds` is how long this one plays: the gift's own length, or the shorter still picture. */
   playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftDrawOptions): { done: Promise<void>; stop(): void; seconds: number };
+  /** Sends a small gift (100 to 900) up from the heart button, beside any already in the air. */
+  flySmall(canvas: HTMLCanvasElement, key: string, opts?: { from?: { x: number; y: number } }): { done: Promise<void>; stop(): void; seconds: number };
+  /** Sends any gift up from a post's tip button and down into its diamond's place. */
+  flyInto(canvas: HTMLCanvasElement, key: string, opts: { target: () => DOMRect | null; light?: boolean; onLand?: () => void }): { done: Promise<void>; stop(): void };
 }
 
 let engine: Promise<GiftShowEngine | null> | null = null;

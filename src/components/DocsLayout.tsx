@@ -1,12 +1,12 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { DocsSEO } from '@/components/DocsSEO';
 import { docsAsideVariants, docsContentVariants, useIsDesktop } from '@/lib/surface-motion';
-import { Book, FileText, Code, Database, Shield, Zap, ChevronDown, Github, Phone, Monitor, Tv, Tag, Newspaper, Scale, Heart } from "lucide-react";
+import { FileText, Code, ChevronDown, Phone, Monitor, Tv, Tag, Newspaper, Scale, Heart } from "lucide-react";
 import Users from "@/components/ui/cut-icons/communities";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Coins from "@/components/ui/cut-icons/coins";
@@ -21,7 +21,6 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import Menu from "@/components/ui/cut-icons/menu";
 import X from "@/components/ui/cut-icons/close";
 import Search from "@/components/ui/cut-icons/search";
-import Settings from "@/components/ui/cut-icons/settings";
 import Home from "@/components/ui/cut-icons/home";
 
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -232,9 +231,6 @@ const getMenuItems = (t: (key: string) => string) => [{
     }, {
       title: t('nav.tokenStake'),
       path: '/docs/token/stake'
-    }, {
-      title: t('nav.tokenBridge'),
-      path: '/docs/token/bridge'
     }]
   }, {
     title: t('nav.advertising'),
@@ -257,7 +253,7 @@ const getMenuItems = (t: (key: string) => string) => [{
     path: '/docs/brand-assets',
     iconComponent: Tag
   }, {
-    get title() { return _translateCopy("copy.dbc2def4603a", { defaultValue: "Featured In" }); },
+    get title() { return _translateCopy("copy.dbc2def4603a", { defaultValue: "Featured in" }); },
     path: '/docs/featured-in',
     iconComponent: Newspaper
   }, {
@@ -416,7 +412,7 @@ const DocsLayoutContent = () => {
   };
 
   const logo = <Link to="/app" className="flex items-center gap-2 shrink-0 text-foreground">
-      <img src="/media/bca432dc-7ef2-4a07-99b6-fac376265184.png" alt={_copy("copy.148ca13e91cd", { defaultValue: "Riftn Logo" })} className="w-6 h-6 dark:invert" />
+      <img src="/media/bca432dc-7ef2-4a07-99b6-fac376265184.png" alt={_copy("copy.148ca13e91cd", { defaultValue: "Riftn logo" })} className="w-6 h-6 dark:invert" />
       <span className="text-[15px] font-semibold tracking-tight">{_copy("nav.docs", { defaultValue: "Docs" })}</span>
     </Link>;
 
@@ -444,6 +440,7 @@ const DocsLayoutContent = () => {
             it is the hamburger drawer and opens above the top bar. */}
         <motion.aside
           id="docs-navigation"
+          ref={node => { if (node) node.inert = imDocs && !sidebarOpen; }}
           data-docs-sidebar
           aria-hidden={(!isDesktop || imDocs) && !sidebarOpen} data-im-open={imDocs && sidebarOpen || undefined}
           variants={asideVariants}
@@ -469,7 +466,7 @@ const DocsLayoutContent = () => {
               <div className="pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+6rem)] lg:pb-8">
                 <nav className="px-3 space-y-6">
                   {menuItems.map(section => <div key={section.titleKey || section.title}>
-                      {section.titleKey !== 'Main' && section.title && <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                      {section.titleKey !== 'Main' && section.title && <h3 className="text-sm font-semibold text-muted-foreground mb-3">
                           {section.title}
                         </h3>}
                       <ul className="space-y-1">
@@ -524,12 +521,13 @@ const DocsLayoutContent = () => {
         </motion.aside>
 
         {/* Overlay for mobile */}
-        {sidebarOpen && <div data-im-scrim className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
+        {(imDocs || sidebarOpen) && <div data-im-scrim data-im-open={sidebarOpen || undefined}
+          aria-hidden="true" className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden" onClick={closeSidebar} />}
 
         {/* Main content — soft fade-up as the docs surface arrives. */}
         <main className="flex-1 min-w-0">
           <DocsSEO />
-          <motion.div variants={docsContentVariants} className="max-w-4xl mx-auto px-6 py-8">
+          <motion.div variants={docsContentVariants} data-docs-page className="max-w-4xl mx-auto px-6 py-8">
             <Outlet />
           </motion.div>
         </main>

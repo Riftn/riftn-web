@@ -14,6 +14,7 @@ import { useUserSkills, type UserSkill } from '@/hooks/use-user-skills';
 import { SkillCard } from './SkillCard';
 import { SkillCreateModal } from './SkillCreateModal';
 import { SkillDetailDrawer } from './SkillDetailDrawer';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Filter = 'all' | 'featured' | 'mine';
 
@@ -31,7 +32,7 @@ export function SkillsLibrary() {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
-  const { data: skills = [], isLoading } = useUserSkills();
+  const { data: skills = [], isLoading, isError, refetch } = useUserSkills();
   const [query, setQuery] = useSurfaceDraft("components/app/skills/SkillsLibrary.tsx:query", '');
   const [filter, setFilter] = useState<Filter>('all');
   const [createOpen, setCreateOpen] = useState(false);
@@ -66,12 +67,9 @@ export function SkillsLibrary() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4" /> {t('skills.skills')}
-          </h2>
-          <p className="text-xs text-zinc-500">{t('skills.librarySubtitle')}</p>
-        </div>
+        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+          <Sparkles className="w-4 h-4" /> {t('skills.skills')}
+        </h2>
         <LiquidGlassBubble2
           onClick={() => { setEditing(null); setCreateOpen(true); }}
           disabled={!walletAddress}
@@ -87,7 +85,7 @@ export function SkillsLibrary() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('skills.searchPlaceholder')}
+          placeholder={t('common.search')}
           className="pl-9 bg-white/5 border-white/10"
         />
       </div>
@@ -110,7 +108,7 @@ export function SkillsLibrary() {
               }`}
             >
               {t(FILTER_KEYS[f])}
-              <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-white/5 text-zinc-500'}`}>
+              <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-white/5 text-zinc-400'}`}>
                 {counts[f]}
               </span>
             </button>
@@ -124,8 +122,10 @@ export function SkillsLibrary() {
             <div key={i} className="aspect-[4/3] rounded-2xl theme-skeleton border border-white/5 animate-pulse" />
           ))}
         </div>
+      ) : isError && !skills.length ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white/[0.02] border border-white/5 p-10 text-center text-zinc-500 text-sm">
+        <div className="p-10 text-center text-zinc-500 text-sm">
           {query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')}
         </div>
       ) : (

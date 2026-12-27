@@ -10,13 +10,16 @@
  * related feed takes its place.
  */
 
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useDeHubUserContent, separateUserContent } from '@/hooks/use-dehub-profile';
 import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { VideoCard } from '@/components/app/cards/VideoCard';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import {
   ProfileFeedOriginContext,
   type ProfileFeedOrigin,
@@ -31,11 +34,13 @@ function tokenIdOf(item: UnifiedFeedItem): string {
   return String(raw.tokenId ?? raw.id ?? '');
 }
 
-function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
+/** Kept while its post is the same, so a new page leaves the cards already there alone. */
+const FeedEntry = memo(function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   const { posts, images, videos, lives } = separateUserContent([item]);
   if (posts[0]) {
     return (
       <div data-feed-item data-cinematic="post" className="rounded-xl bg-white/[0.03] p-3">
+        <CardFrost flush />
         <PostCard post={posts[0]} />
       </div>
     );
@@ -43,6 +48,7 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   if (images[0]) {
     return (
       <div data-feed-item data-cinematic="image" className="rounded-xl bg-white/[0.03] p-3">
+        <CardFrost flush />
         <ImageCard post={images[0]} />
       </div>
     );
@@ -51,10 +57,11 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   if (!video) return null;
   return (
     <div data-feed-item data-cinematic="video" className="rounded-xl bg-white/[0.03] p-3">
+      <CardFrost flush />
       <VideoCard video={video} disableAutoplay aboveFold={index < 2} />
     </div>
   );
-}
+});
 
 export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
   origin: ProfileFeedOrigin;
@@ -99,27 +106,13 @@ export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
   const source = useRef<ProfileFeedSource>({ current: origin });
   source.current.current = origin;
 
-  const sentinel = useRef<HTMLDivElement>(null);
-  const pagingState = useRef({ hasNextPage, isFetchingNextPage, fetchNextPage });
-  pagingState.current = { hasNextPage, isFetchingNextPage, fetchNextPage };
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || index < 0 || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      const s = pagingState.current;
-      if (entries[0].isIntersecting && s.hasNextPage && !s.isFetchingNextPage) s.fetchNextPage();
-    }, { rootMargin: '800px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [index, hasNextPage, isFetchingNextPage]);
+  const sentinel = useNextPageAhead({ hasNextPage: index >= 0 && hasNextPage, isFetchingNextPage, fetchNextPage, near: 800 });
 
   if (isError || (!!data && index < 0 && !stillSearching && !isFetchingNextPage)) return <>{fallback ?? null}</>;
 
   if (index < 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <FeedCardSkeletonList count={2} />
     );
   }
 
@@ -129,8 +122,8 @@ export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
         {after.map((item, i) => (
           <FeedEntry key={tokenIdOf(item)} item={item} index={i} />
         ))}
-        <div ref={sentinel} className="h-20 flex items-center justify-center">
-          {isFetchingNextPage && <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />}
+        <div ref={sentinel} className="min-h-20">
+          {isFetchingNextPage && <FeedCardSkeleton />}
         </div>
       </div>
     </ProfileFeedOriginContext.Provider>

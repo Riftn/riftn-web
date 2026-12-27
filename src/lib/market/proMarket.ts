@@ -24,6 +24,7 @@ import {
 import { quote } from '@/lib/market/useMarketBook';
 import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 import type { MarketActivityEvent } from '@/hooks/use-market-activity';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export type ProBoard = 'trending' | 'volume' | 'gainers' | 'losers' | 'floor' | 'saved';
 export type ProPeriod = '1h' | '24h' | '7d' | '30d';
@@ -84,6 +85,8 @@ export function priceText(v: number | null | undefined): string {
 }
 export const unitText = (u?: string | null) => (!u ? '' : isDhbSymbol(u) ? tokensWord() : u);
 export const changeText = (v?: number | null) => (v == null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1)}%`);
+/** Green for up, red for down, neither for a price that did not move. */
+export const moveOf = (v?: number | null): 'up' | 'down' | 'muted2' => (v == null || Math.abs(v) < 0.05 ? 'muted2' : v > 0 ? 'up' : 'down');
 
 /**
  * The cheapest `n` buyable lots, in one chain and one coin (one wallet
@@ -176,9 +179,11 @@ export function useRankings(board: ProBoard, period: ProPeriod, chain: ProChain,
     queryFn: () => discover<{ rows: Ranked[] }>({ mode, period: window, chain, rich: '1', ...(mode === 'search' ? { search } : {}) }),
     enabled: active && mode !== 'saved',
     staleTime: 60_000,
-    refetchInterval: active ? 90_000 : false,
+    refetchInterval: pollLoaded(active ? 90_000 : false),
     refetchOnWindowFocus: false,
-    placeholderData: (prev) => prev,
+    // Typing keeps the last results. Another board or window is another list:
+    // the old one stood there for seconds as if nothing had been picked.
+    placeholderData: (prev, asked) => (mode === 'search' && asked?.queryKey[2] === 'search' ? prev : undefined),
   });
 }
 
@@ -191,8 +196,7 @@ export function useRiftnRow(active: boolean) {
     const per = showcase.data?.collections ?? [];
     const cheapest = dehub.filter((c) => c.floor).sort((a, b) => b.listed - a.listed)[0];
     return {
-      loading: collections.isLoading,
-      image: showcase.data?.items?.[0]?.image ?? per[0]?.image ?? dehub[0]?.image ?? null,
+      loading: collections.isLoading || showcase.isLoading,
       floor: cheapest?.floor ? Number(formatUnits(BigInt(cheapest.floor.amount), cheapest.floor.decimals)) : null,
       unit: unitText(cheapest?.floor?.symbol),
       listed: dehub.reduce((s, c) => s + (c.listed || 0), 0),
@@ -201,13 +205,14 @@ export function useRiftnRow(active: boolean) {
       chains: [...new Set([...dehub.map((c) => c.chainId), ...per.map((c) => c.chainId)])].filter(Boolean),
       busiestChain: [...dehub].sort((a, b) => b.listed - a.listed)[0]?.chainId ?? per[0]?.chainId ?? 56,
     };
-  }, [collections.data, collections.isLoading, showcase.data]);
+  }, [collections.data, collections.isLoading, showcase.data, showcase.isLoading]);
 }
 
 export interface Desk {
   lots: Lot[];
   loading: boolean;
   error: boolean;
+  refetch: () => unknown;
   book: OfferBook | null;
   /** OpenSea collections: name and picture from the collection itself. */
   head: { name: string; image: string | null; verified?: boolean } | null;
@@ -235,7 +240,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
     },
     enabled: active && !!slug,
     staleTime: 15_000,
-    refetchInterval: active ? 30_000 : false,
+    refetchInterval: pollLoaded(active ? 30_000 : false),
     refetchOnWindowFocus: false,
   });
   const offers = useQuery({
@@ -245,7 +250,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
       : (await discover<{ book: OfferBook }>({ mode: 'offers', slug })).book,
     enabled: active && !!slug,
     staleTime: 30_000,
-    refetchInterval: active ? 45_000 : false,
+    refetchInterval: pollLoaded(active ? 45_000 : false),
     refetchOnWindowFocus: false,
   });
   const history = useQuery({
@@ -268,7 +273,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
   }, [os, history.data, lots]);
   const c = history.data?.collection;
   const head = c ? { name: c.name, image: c.image, verified: c.verified } : null;
-  return { lots, loading: listings.isLoading, error: listings.isError, book: offers.data ?? null, head, stats };
+  return { lots, loading: listings.isLoading, error: listings.isError, refetch: listings.refetch, book: offers.data ?? null, head, stats };
 }
 
 /** The live tape: Riftn's own market (sales, listings, offers, mints, shares). */
@@ -286,7 +291,7 @@ export function useTape(active: boolean) {
     queryFn: () => apiCall<{ items: MarketActivityEvent[] }>('/api/market/activity', { params: { limit: 40 } }),
     enabled: active,
     staleTime: 10_000,
-    refetchInterval: active ? 15_000 : false,
+    refetchInterval: pollLoaded(active ? 15_000 : false),
     refetchOnWindowFocus: false,
   });
 }

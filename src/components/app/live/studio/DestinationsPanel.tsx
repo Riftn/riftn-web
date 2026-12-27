@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,8 @@ import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { askConfirm } from '@/lib/ask';
 import { cn } from '@/lib/utils';
 import {
   DESTINATION_PLATFORMS,
@@ -31,6 +33,8 @@ import {
   type DestinationState,
   type StreamDestination,
 } from '@/lib/api/dehub/live-destinations';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const QUERY_KEY = ['live-destinations'];
 
@@ -55,11 +59,11 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading, isError } = useQuery({
+  const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled: !!address,
-    refetchInterval: 5_000,
+    refetchInterval: pollLoaded(5_000),
   });
 
   const replaceRow = (row: StreamDestination) =>
@@ -92,8 +96,6 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
         )
       }
     >
-      <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.destinations.intro')}</p>
-
       {adding && (
         <AddDestination
           onCancel={() => setAdding(false)}
@@ -105,9 +107,9 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
       )}
 
       {isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={2} label={t('common.loading')} />
       ) : isError ? (
-        <p role="alert" className="text-sm text-red-400">{t('common.failedToLoad')}</p>
+        <LoadFailed onRetry={refetch} />
       ) : rows.length === 0 ? (
         !adding && <p className="text-sm text-zinc-500">{t('liveStudio.destinations.empty')}</p>
       ) : (
@@ -131,7 +133,10 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
                 aria-label={t('liveStudio.destinations.toggle')}
               />
               <button
-                onClick={() => remove.mutate(row.id)}
+                onClick={async () => {
+                  const name = row.label || DESTINATION_PRESETS[row.platform]?.name || row.platform;
+                  if (await askConfirm(t('skills.deleteConfirm', { name: name }), { action: t('common.delete'), danger: true })) remove.mutate(row.id);
+                }}
                 aria-label={t('liveStudio.remove')}
                 className="rounded-md p-1 text-zinc-500 hover:bg-zinc-700 hover:text-white"
               >
@@ -169,7 +174,7 @@ function AddDestination({ onCancel, onAdded }: { onCancel: () => void; onAdded: 
 
   return (
     <form
-      className="mb-4 space-y-3 rounded-lg border border-zinc-700 p-3"
+      className="mb-4 space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();

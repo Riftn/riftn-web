@@ -154,7 +154,7 @@ describe('edge-rendered pages', () => {
     network({});
     const { body } = await crawl('/docs/overview');
     const article = jsonLd(body).find((b) => b['@type'] === 'TechArticle')!;
-    expect(article.image).toBe('https://riftn.com/og/docs-overview.jpg?v=5');
+    expect(article.image).toBe('https://riftn.com/og/docs-overview.jpg?v=7');
     expect(article.author).toMatchObject({ '@type': 'Organization', name: 'Riftn' });
     expectValidTrail(body, 'https://riftn.com/docs/overview');
     expect(breadcrumb(body)!.itemListElement.map((i) => i.name)).toEqual(['Riftn', 'Docs', 'Riftn Abstract: The Social Media Protocol You Own'.replace(/ (?:—|\|) Riftn( Docs)?$/, '')]);
@@ -164,7 +164,7 @@ describe('edge-rendered pages', () => {
     network({});
     const { body } = await crawl('/guides/best-decentralized-streaming-apps');
     const article = jsonLd(body).find((b) => b['@type'] === 'Article')!;
-    expect(article.image).toBe('https://riftn.com/og/guides-best-decentralized-streaming-apps.jpg?v=5');
+    expect(article.image).toBe('https://riftn.com/og/guides-best-decentralized-streaming-apps.jpg?v=7');
     expect(article.author).toMatchObject({ '@type': 'Organization' });
     expectValidTrail(body, 'https://riftn.com/guides/best-decentralized-streaming-apps');
   });
@@ -190,7 +190,7 @@ describe('edge-rendered pages', () => {
     expect(trail['@type']).toBe('BreadcrumbList');
     const image = meta(body, 'og:image')!.replace(/&amp;/g, '&');
     // The post's own banner, served under the canonical site host.
-    expect(image).toBe('https://riftn.com/_og/blog-card/' + slug + '.jpg');
+    expect(image).toBe('https://riftn.com/_og/blog-card/' + slug + '.jpg?v=2');
     expect(meta(body, 'og:image:width')).toBe('1200');
   });
 
@@ -201,7 +201,7 @@ describe('edge-rendered pages', () => {
     expect(body).toContain('<link rel="canonical" href="https://riftn.com/stream">');
     expect(meta(body, 'og:title')).toContain('Stream on Riftn');
     expect(meta(body, 'twitter:title')).toBe(meta(body, 'og:title'));
-    expect(meta(body, 'og:image')).toBe('https://riftn.com/og/creators.jpg?v=5');
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/og/creators.jpg?v=7');
     expect(meta(body, 'twitter:card')).toBe('summary_large_image');
     for (const t of APP_TYPES) expect(types(body)).not.toContain(t);
     const faq = nodes(jsonLd(body)).find((n) => n['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
@@ -210,7 +210,7 @@ describe('edge-rendered pages', () => {
       expect(body).toContain(`<h3>${q.name}</h3>`);
       expect(body).toContain(`<p>${q.acceptedAnswer.text}</p>`);
     }
-    for (const href of ['https://riftn.com/app', 'https://riftn.com/app/migrate-youtube', 'https://riftn.com/app/affiliate']) {
+    for (const href of ['https://riftn.com/app', 'https://riftn.com/migrate-youtube', 'https://riftn.com/affiliate']) {
       expect(body).toContain(`href="${href}"`);
     }
     expectValidTrail(body, 'https://riftn.com/stream');
@@ -287,7 +287,7 @@ describe('entity pages', () => {
     const { res, body } = await crawl('/app/post/6127/duets');
     expect(res.status).toBe(200);
     expect(meta(body, 'og:title')).toBe('Duets of Dance by @mal | Riftn');
-    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v8/6127.png');
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v10/6127.png');
     expect(body).toContain('<link rel="canonical" href="https://riftn.com/app/post/6127/duets">');
     expect(types(body)).toContain('CollectionPage');
   });
@@ -297,7 +297,7 @@ describe('entity pages', () => {
     const { res, body } = await crawl('/app/post/6127/reactions');
     expect(res.status).toBe(200);
     expect(meta(body, 'og:title')).toBe('Reactions to Dance by @mal | Riftn');
-    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v8/6127.png');
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v10/6127.png');
     expect(body).toContain('<link rel="canonical" href="https://riftn.com/app/post/6127/reactions">');
     expect(types(body)).toContain('CollectionPage');
   });
@@ -382,7 +382,7 @@ describe('entity pages', () => {
     expect(body).toContain('<meta name="robots" content="noindex, follow">');
     expect(meta(body, 'og:title')).toBe('Tip Jar &amp; Co: Built with Riftn Builder');
     expect(meta(body, 'og:description')).toBe('Collect tips.');
-    expect(meta(body, 'og:image')).toBe('https://riftn.com/og/builder.jpg?v=5');
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/og/builder.jpg?v=7');
     expect(meta(body, 'og:image:width')).toBe('1200');
   });
 
@@ -445,7 +445,8 @@ describe('proxied pages', () => {
       ] } }),
     });
     const { body } = await crawl('/app/post/6126');
-    const [post] = jsonLd(body);
+    // The video leads, as its own item: nested in the post it was an attachment.
+    const [video, post] = jsonLd(body)[0]['@graph'] as Ld[];
     expect(post['@type']).toBe('SocialMediaPosting');
     expect(post.author).toEqual({ '@type': 'Person', name: 'Jesse Cochran', url: 'https://riftn.com/jesse' });
     expect(post.text).toBe('Monopoly night with the crew');
@@ -455,11 +456,16 @@ describe('proxied pages', () => {
       url: 'https://riftn.com/app/post/6126?c=13#comment-13',
     }] }]);
     expect(body).toContain('id="comment-13"');
+    expect(body).toContain('<a href="#comment-13">Permalink</a>');
+    expect(body).not.toMatch(/<a [^>]*href="[^"]*\?c=/);
     expect(body).toContain('?replies=1');
     expect(body).not.toContain('Hidden draft');
     expect(post.commentCount).toBe(2);
-    expect((post.video as Ld)['@type']).toBe('VideoObject');
-    expect((post.video as Ld).contentUrl).toBe(`${CDN}/videos/6126.mp4`);
+    expect(video['@type']).toBe('VideoObject');
+    expect(video.contentUrl).toBe(`${CDN}/videos/6126.mp4`);
+    expect(video.mainEntityOfPage).toMatch(/^https:\/\/riftn\.com\/app\/post\//);
+    expect(post.video).toEqual({ '@id': video['@id'] });
+    expect(post.mainEntity).toEqual({ '@id': video['@id'] });
     expect(types(body)).not.toContain('Article');
 
     expect(body).not.toContain('twitter:player');
@@ -484,8 +490,8 @@ describe('proxied pages', () => {
     const record = { tokenId: 6127, mintername: 'jesse', description: 'Clip night', postType: 'video', videoUrl: 'videos/6127.mp4', thumbnail_url: 'images/6127.jpg' };
     network({ [FN]: html(page), 'https://api.dehub.io/api/nft_info/6127': json({ result: record }) });
     let { body } = await crawl('/app/post/6127');
-    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v8/6127.png');
-    expect(meta(body, 'twitter:image')).toBe('https://riftn.com/_og/post/v8/6127.png');
+    expect(meta(body, 'og:image')).toBe('https://riftn.com/_og/post/v10/6127.png');
+    expect(meta(body, 'twitter:image')).toBe('https://riftn.com/_og/post/v10/6127.png');
     expect(meta(body, 'twitter:card')).toBe('summary_large_image');
     expect(meta(body, 'og:image:width')).toBe('1200');
     expect(meta(body, 'og:image:height')).toBe('630');
@@ -541,6 +547,24 @@ describe('proxied pages', () => {
     expect(meta(body, 'twitter:card')).toBe('summary_large_image');
   });
 
+  it('shares a public community as its own card, and leaves a private one alone', async () => {
+    const page = (image: string) => html(`<!DOCTYPE html><html><head><title>Debates</title>
+<meta property="og:image" content="${image}">
+<meta name="twitter:image" content="${image}">
+</head><body><h1>Debates</h1></body></html>`);
+    const row = (is_private: boolean) => json([{ name: 'Debates', description: 'Talk it out.', avatar_url: null, banner_url: null, is_private }]);
+    const communities = 'https://aigxuutjaqsywioxjefr.supabase.co/rest/v1/communities';
+    // With no avatar the page arrives with the old logo on it.
+    network({ [FN]: () => page(`${STORAGE}/logo/new_logo_Dehub.jpg`)(), [communities]: row(false) });
+    const open = (await crawl('/communities/debates')).body;
+    expect(meta(open, 'og:image')).toBe('https://riftn.com/_og/community/v3/debates.png');
+    expect(meta(open, 'twitter:image')).toBe('https://riftn.com/_og/community/v3/debates.png');
+    expect(meta(open, 'og:image:width')).toBe('1200');
+    network({ [FN]: () => page(`${STORAGE}/logo/new_logo_Dehub.jpg`)(), [communities]: row(true) });
+    const closed = (await crawl('/communities/closed-debates')).body;
+    expect(closed).not.toContain('/_og/community/');
+  });
+
   it('drops the retired SearchAction from the homepage and squares the logo', async () => {
     network({
       [FN]: html(`<!DOCTYPE html><html><head><title>Riftn — Open Source, User Owned &amp; Censorship Resistant Media</title>
@@ -573,6 +597,8 @@ describe('proxied pages', () => {
       'dehub-vs-cheelee-theta-xcad-watch-to-earn',
       'web3-live-streaming-decentralised-twitch-alternative',
       'best-decentralised-social-media-platforms-2026',
+      'top-10-alternative-social-media-apps-2026',
+      'top-50-decentralized-social-apps-2026',
     ]) {
       expect(links).toContain(`https://riftn.com/guides/${slug}`);
       expect(readFileSync(resolve(ROOT, `public/blog-content/${slug}.json`), 'utf8'), slug).toBeTruthy();

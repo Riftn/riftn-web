@@ -23,6 +23,29 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   color: #fff;
 }
 
+/* A community's pinned row covers the chat on purpose, in the scene's own dark
+   tone. The plain card colour was a black strip across it. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is([data-community-pin-bar], [data-pin-return]) {
+  background-color: var(--tint-mix, rgb(10 22 40));
+  border-color: rgb(255 255 255 / .12);
+  color: #fff;
+}
+
+/* Boxes on a standalone page (Okey, chess by post, Spend): the scene's glass,
+   not a black slab over it. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-theme-page-surface] :is(.bg-zinc-900, .bg-card):is(.rounded-xl, .rounded-2xl):not([data-keep-dark], [data-keep-dark] *, [role='dialog'] *) {
+  background: var(--scene-glass);
+  border-color: transparent;
+  box-shadow: var(--glass-edge-flat);
+  backdrop-filter: var(--tint-glass-blur);
+}
+@media (min-width: 768px) and (not (pointer: coarse)) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-theme-page-surface] :is(.bg-zinc-900, .bg-card):is(.rounded-xl, .rounded-2xl):not([data-keep-dark], [data-keep-dark] *, [role='dialog'] *) {
+    background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(var(--tint-bento, .46) * 100%), transparent);
+  }
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is([data-theme-page-surface], [data-theme-overlay], [data-vaul-drawer]) :is(input, select, textarea).bg-background { background: rgb(0 0 0 / .28); border-color: rgb(255 255 255 / .12); }
+
 /* Shared and handwritten controls use the same finish within each theme. */
 /* Media tiles own their clipping; a button rim must never frame the picture. */
 [data-media-tile] {
@@ -208,7 +231,6 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
    after a tab or scroll transition. Keep the themed fill and rim, with one
    backdrop sample owned by the bar on desktop and phone alike. */
 html[data-theme] :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] > [data-page-bento]) [data-theme-control-surface]:not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -216,7 +238,6 @@ html[data-theme] :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] >
    hover and pressed layers keep their fill and rim without another sample. */
 html[data-theme][data-theme] [data-side-panel]
   :is(button, a, [data-theme-control-surface], [data-sidebar-active-indicator]):not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -224,7 +245,6 @@ html[data-theme][data-theme] [data-side-panel]
    clear pane. A thin tint with no blur read as a see-through window. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
   [data-side-panel] [data-view-all] [data-theme-control-surface]:not(#_):not(#_):not(#_) {
-  -webkit-backdrop-filter: blur(20px) saturate(1.8) !important;
   backdrop-filter: blur(20px) saturate(1.8) !important;
 }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
@@ -254,7 +274,6 @@ html[data-theme='system']:not([data-system-tone='light'])
    panels already own the frost; a second backdrop layer on each action can
    retain an empty compositor surface when the cached page becomes visible. */
 html[data-theme][data-theme] [data-requests-page] [data-theme-button]:not(#_):not(#_) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -263,7 +282,6 @@ html[data-theme][data-theme] [data-requests-page] [data-theme-button]:not(#_):no
 html[data-theme][data-theme] :is([data-chat-header], [data-drop-attach]:has([data-chat-composer-input]))
   [data-theme-button]:not(#_):not(#_),
 html[data-theme] :is([data-chat-jump], [data-chat-day-pill] > span, [data-chat-unread-marker] > span:not([data-unread-hairline])) {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
@@ -348,23 +366,58 @@ html:is([data-theme='light'], [data-system-tone='light'])
 }
 
 
-/* Poll duration chips and the composer's song / video sound quick picks: the
+/* The shared material above paints every key the same, so a picked one lost
+   its brighter fill and nobody could tell what was chosen. In these themes a
+   picked key gets a raised fill and a solid rim in the theme's own ink; one
+   written as a solid white chip stays solid. */
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'])
+  :is(#app-root, [data-theme-page-surface], [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
+  :is([data-theme-button], :is(button, a[role='button']):is([class^='bg-'], [class*=' bg-white'], [class*=' bg-black'], [class*=' bg-zinc-'], [class*=' from-white/'])):is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-video-bare], [data-video-topbar] *, [data-video-inline-tools] *, [data-audio-player] *, [role='tab'], [role='switch'], [data-switch-track], .bg-white, :empty):not(#_):not(#_) {
+  --pick-ink: var(--theme-control-foreground, var(--control-ink));
+  background: var(--control-raised, var(--theme-control-raised)) !important;
+  border-color: var(--pick-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--pick-ink) !important;
+}
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='war']):not([data-system-tone='light'])
+  :is(#app-root, [data-theme-page-surface], [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
+  :is(button, a[role='button']).bg-white:is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-audio-player] *, [role='switch'], [data-switch-track], :empty):not(#_):not(#_) {
+  background: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+  color: #09090b !important;
+}
+/* The live-background themes glaze every key the same way, so there a picked
+   one takes the accent its page tabs use, solid or as a tint with a rim. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
+  :is(button, a[role='button']):is([class^='bg-'], [class*=' bg-white'], [class*=' bg-black'], [class*=' bg-zinc-'], [class*=' from-white/']):is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-video-bare], [data-video-topbar] *, [data-video-inline-tools] *, [data-audio-player] *, [role='tab'], [role='switch'], [data-switch-track], [data-kit-chip], .bg-white, :empty):not(#_):not(#_) {
+  background: color-mix(in srgb, var(--tint-accent) 28%, transparent) !important;
+  box-shadow: inset 0 0 0 1.5px var(--tint-accent) !important;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
+  :is(button, a[role='button']).bg-white:is([aria-pressed='true'], [aria-checked='true'], [role='tab'][aria-selected='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-audio-player] *, [role='switch'], [data-switch-track], [data-kit-chip], :empty):not(#_):not(#_):not(#_) {
+  background: var(--kit-chip-active-bg) !important;
+  box-shadow: none !important;
+  color: var(--kit-chip-active-ink) !important;
+}
+
+/* Poll duration chips, gifted subscription picks and the composer's song / video sound quick picks: the
    picked one must read as picked in every theme, so it stays a solid chip
    (white on dark and glass themes, ink on light) instead of the shared
    control material. Three extra ids beat that material. */
-html :is([data-poll-duration], [data-mix-pick])[aria-pressed='true']:not(#_):not(#_):not(#_) {
+html :is([data-poll-duration], [data-mix-pick], [data-gift-pick])[aria-pressed='true']:not(#_):not(#_):not(#_) {
   background: #fff !important;
   border: 1px solid #fff !important;
   box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 14px rgba(255,255,255,0.3) !important;
   color: #09090b !important;
   backdrop-filter: none !important;
 }
-html:is([data-theme='light'], [data-system-tone='light']) :is([data-poll-duration], [data-mix-pick])[aria-pressed='true']:not(#_):not(#_):not(#_) {
+html:is([data-theme='light'], [data-system-tone='light']) :is([data-poll-duration], [data-mix-pick], [data-gift-pick])[aria-pressed='true']:not(#_):not(#_):not(#_) {
   background: #111114 !important;
   border-color: #111114 !important;
   box-shadow: none !important;
   color: #fff !important;
 }
+html [data-gift-pick][aria-pressed='true']:not(#_):not(#_):not(#_) span { color: inherit !important; }
 html [data-poll-duration][aria-pressed='true']:not(#_):not(#_):not(#_) svg {
   color: inherit !important;
   stroke: currentColor !important;
@@ -391,7 +444,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-fraction-quantit
    alt text is saved. The control material would otherwise repaint both. */
 html [data-alt-text]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   border-radius: 0.5rem !important;
 }
 html [data-alt-text='empty']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
@@ -409,4 +461,34 @@ html [data-alt-text='set']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#
 html [data-alt-text='set']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(svg, svg *) {
   color: #09090b !important;
   stroke: currentColor !important;
+}
+
+/* The main button on a page outside the app (invite, connect, sign up): the
+   light themes' ink key, not a white one lifted off a white page by its shadow. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
+  [data-glass-page]:not(#app-root *, [data-creator-page], [data-builder-surface], [data-theme-page-surface]) [data-theme-button]:is([data-button-variant='default'], [data-button-variant='glass']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-on-media] *) {
+  background: var(--kit-primary-bg) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--kit-primary-ink) !important;
+  backdrop-filter: none !important;
+}
+
+/* A part that stays dark on a light theme (a game's own panel, a video's
+   covers) keeps dark controls too: ink on its dark fill could not be read. */
+html:is([data-theme='light'], [data-system-tone='light']) :where([data-keep-dark]:not(button, a, input, textarea, [role='button'])) {
+  --control-fill: rgba(255,255,255,0.12);
+  --control-raised: rgba(255,255,255,0.24);
+  --control-edge: rgba(255,255,255,0.24);
+  --control-ink: #fff;
+  --kit-hairline: rgb(255 255 255 / 0.12);
+  --kit-chip-bg: rgb(255 255 255 / 0.1);
+  --kit-chip-ink: rgb(255 255 255 / 0.85);
+  --kit-chip-active-bg: rgb(255 255 255 / 0.26);
+  --kit-chip-active-ink: #fff;
+  --kit-square-bg: rgb(255 255 255 / 0.1);
+}
+html:is([data-theme='light'], [data-system-tone='light']):not([data-theme='scroller']) :where([data-keep-dark]:not(button, a, input, textarea, [role='button'])) {
+  --kit-primary-bg: rgb(255 255 255 / 0.22);
+  --kit-primary-ink: #fff;
 }

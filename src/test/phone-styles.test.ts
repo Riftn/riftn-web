@@ -20,21 +20,22 @@ it('preserves the original CSS exactly and cuts only between complete rules', ()
 
 afterEach(() => { vi.useRealTimers(); });
 
-function setup(phone: boolean) {
+function setup(phone: boolean, theme = 'winter') {
   vi.useFakeTimers();
   const doc = document.implementation.createHTMLDocument();
   Object.defineProperty(doc, 'hidden', { value: false });
   doc.head.innerHTML = '<style data-critical></style><style data-wide-utilities></style>';
   const target: { __mainCss?: (prepare?: (links: HTMLLinkElement[]) => Promise<void>) => Promise<void> } = {};
   const loader = new Function('d', 's', 'window', 'navigator',
-    'var p,h="/assets/index.css";' + activateStyles + phoneStyleLoader(files));
-  loader(doc, { phoneWelcome: phone ? 'on' : undefined }, target, {});
+    'var p,h="/assets/index.css";' + activateStyles + phoneStyleLoader({ winter: files, system: [] }));
+  loader(doc, { theme, phoneWelcome: phone ? 'on' : undefined }, target, {});
   const links = () => Array.from(doc.head.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]:not([disabled])'));
   return { doc, target, links };
 }
 
 it('keeps desktop on its normal loader and activates the phone sheets in order as a unit', async () => {
   expect(setup(false).target.__mainCss).toBeUndefined();
+  expect(setup(true, 'system').target.__mainCss).toBeUndefined();
   const { doc, target, links } = setup(true);
   expect(doc.querySelectorAll('link')).toHaveLength(0);
   const done = target.__mainCss!();
@@ -47,7 +48,7 @@ it('keeps desktop on its normal loader and activates the phone sheets in order a
     const active = links();
     const link = active[active.length - 1];
     expect(link.getAttribute('href')).toBe('/assets/' + file);
-    expect(active.every(node => node.media === 'not all')).toBe(true);
+    expect(active.every(node => node.media === 'not all' && node.dataset.sheetLook === 'winter')).toBe(true);
     link.dispatchEvent(new Event('load'));
   }
   await done;
@@ -86,4 +87,14 @@ it('discards partial sheets and waits for the full stylesheet on a failed part',
   expect(links()[0]).toBe(fallback);
   links()[0].dispatchEvent(new Event('load'));
   await done;
+});
+
+it('switches the first-frame copy off once every sheet applies, and keeps it when one is missing', () => {
+  const retire = new Function('document', activateStyles + 'return retire;');
+  for (const [sheets, media] of [[[{}, {}], 'not all'], [[{}, null], ''], [[], '']] as const) {
+    const doc = document.implementation.createHTMLDocument();
+    doc.head.innerHTML = '<style data-critical></style>';
+    retire(doc)(sheets.map(sheet => ({ sheet })));
+    expect(doc.querySelector<HTMLStyleElement>('[data-critical]')!.media).toBe(media);
+  }
 });

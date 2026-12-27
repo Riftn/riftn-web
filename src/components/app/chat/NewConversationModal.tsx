@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -57,6 +58,7 @@ import { settleChatPayment } from '@/lib/chat-token-pay';
 import { sendTip } from '@/lib/contracts/stream-controller';
 import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
 import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** One payment opens one chat, however many tries that takes. */
 const startRef = (address?: string) => `start:${(address ?? '').toLowerCase()}`;
@@ -127,6 +129,7 @@ function UserSearchResult({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <BadgedName
+            address={user.address}
             verified={isVerified}
             badgeBalance={badgeBalance}
             badgeLock={(user as any).badgeLock}
@@ -220,11 +223,11 @@ function FeePaymentStep({
 
   const handlePay = async (amount: number) => {
     if (Number.isNaN(amount) || amount < fee) {
-      toast.error(dhbText(_copy("copy.9fd0c1b98d0a", { defaultValue: "Minimum tip is {{value1}} DHB", value1: fee.toLocaleString() })));
+      toast.error(dhbText(_copy("copy.9fd0c1b98d0a", { defaultValue: "Minimum tip is {{value1}} tokens", value1: fee.toLocaleString() })));
       return;
     }
     if (!messageText.trim()) {
-      toast.error(_copy("copy.bcc015afda01", { defaultValue: "Please enter a message" }));
+      toast.error(_copy("copy.bcc015afda01", { defaultValue: "Enter a message" }));
       return;
     }
 
@@ -233,7 +236,7 @@ function FeePaymentStep({
       try {
         toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
         const receipt = await inApp.pay({ ref: startRef(user.address), to: user.address!, amount });
-        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} DHB — opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat!", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
         try {
           localStorage.setItem(DM_FEE_WARNING_SEEN_KEY, '1');
         } catch {
@@ -273,7 +276,7 @@ function FeePaymentStep({
       });
       const txHash = tipResult.hash;
 
-      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} DHB — opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat!", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
       // Paying to unlock DMs already makes the per-message cost explicit —
       // don't make them click through the same warning again in the thread.
       try {
@@ -301,7 +304,7 @@ function FeePaymentStep({
         <ArrowLeft className="w-4 h-4" />{_copy("copy.22252a139c6a", { defaultValue: "Back to search" })}</button>
 
       {/* User info */}
-      <div className="flex items-center gap-3 p-3 rounded-xl bg-zinc-800/50">
+      <div className="flex items-center gap-3">
         <Avatar className="w-12 h-12">
           {avatarUrl && <AvatarImage src={avatarUrl} />}
           <AvatarFallback className="bg-zinc-700 text-white font-medium">
@@ -315,12 +318,12 @@ function FeePaymentStep({
       </div>
 
       {/* Fee info */}
-      <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+      <div className="flex items-center gap-3 rounded-[10px] px-2 py-2">
         <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
           <BrandIcon src={padlockImg} alt={_copy("copy.db44b8db4f05", { defaultValue: "Lock" })} className="w-8 h-8 object-contain" />
         </div>
         <div>
-          <h3 className="text-white font-semibold text-sm">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to Message" })}</h3>
+          <h3 className="text-white font-semibold text-sm">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to message" })}</h3>
           <p className="text-zinc-400 text-xs leading-relaxed">
             <Trans
               i18nKey="copy.253ffa81cd88"
@@ -338,7 +341,7 @@ function FeePaymentStep({
           {t('messages.checkingTokenBalance')}
         </div>
       ) : balanceInfo.checked && !balanceInfo.sufficient ? (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-white/5 border border-white/10">
+        <div className="flex items-center justify-center gap-2 py-1">
           <AlertCircle className="w-4 h-4 text-zinc-400 flex-shrink-0" />
           <p className="text-xs text-zinc-300">
             <Trans
@@ -385,14 +388,14 @@ function FeePaymentStep({
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing..." })}</>
         ) : (
           <>
-            <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4 mr-2" />{_copy("copy.052503ac5a38", { defaultValue: "Pay {{value1}} & Start Chat", value1: fee.toLocaleString() })}</>
+            <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4 mr-2" />{_copy("copy.052503ac5a38", { defaultValue: "Pay {{value1}} & start chat", value1: fee.toLocaleString() })}</>
         )}
       </Button>
 
       {/* Divider */}
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-white/10" />
-        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">{_copy("copy.20064a284635", { defaultValue: "or tip more to rank higher" })}</span>
+        <span className="text-xs text-zinc-500">{_copy("copy.20064a284635", { defaultValue: "or tip more to rank higher" })}</span>
         <div className="flex-1 h-px bg-white/10" />
       </div>
 
@@ -426,10 +429,10 @@ function FeePaymentStep({
       </div>
 
       {customAmount && isValidAmount && tipAmount > fee && (
-        <p className="text-[10px] text-zinc-400 text-center">
+        <p className="text-[11px] text-zinc-400 text-center">
           <Trans
             i18nKey="copy.0f8f49bd32e6"
-            defaults="🔥 Tipping {{value1}} <coin></coin> will rank you higher in {{value2}}'s inbox"
+            defaults="Tipping {{value1}} <coin></coin> will rank you higher in {{value2}}'s inbox"
             values={{ value1: tipAmount.toLocaleString(), value2: displayName }}
             components={{ coin: <DhbCoin /> }}
           />
@@ -460,7 +463,7 @@ export function NewConversationModal({
     }
   }, [open, initialFeeUser]);
   
-  const { data: searchResults, isLoading: isSearching } = useUserSearchForDM(searchQuery);
+  const { data: searchResults, isLoading: isSearching, isError: searchFailed, refetch: searchAgain } = useUserSearchForDM(searchQuery);
   const savedLabel = _copy('dm.savedMessages', { defaultValue: 'Saved messages' });
   const term = searchQuery.trim().replace(/^@/, '').toLowerCase();
   const showSaved = !!myAddress && !!onSaved && (!term || [myAddress, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(term)));
@@ -470,7 +473,7 @@ export function NewConversationModal({
     const userAddress = user.address || user._id;
     const userSocketId = user._id || user.id;
     if (!userAddress) {
-      toast.error(_copy("copy.3c53e332cf13", { defaultValue: "Unable to start conversation with this user" }));
+      toast.error(_copy("copy.3c53e332cf13", { defaultValue: "Couldn't start conversation with this user" }));
       return;
     }
 
@@ -515,7 +518,7 @@ export function NewConversationModal({
       setSearchQuery.complete(searchQuery, '');
       setFeeUser(null);
     } catch (error: any) {
-      toast.error(error.message || _copy("copy.6ba48fbb4e23", { defaultValue: "Failed to start conversation" }));
+      toast.error(error.message || _copy("copy.6ba48fbb4e23", { defaultValue: "Couldn't start conversation" }));
     } finally {
       setSelectedUserId(null);
     }
@@ -546,7 +549,7 @@ export function NewConversationModal({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-white">{title || _copy("copy.8e51a80a4d7d", { defaultValue: "New Message" })}</DialogTitle>
+          <DialogTitle className="text-white">{title || _copy("copy.8e51a80a4d7d", { defaultValue: "New message" })}</DialogTitle>
         </DialogHeader>
 
         {feeUser ? (
@@ -585,9 +588,9 @@ export function NewConversationModal({
                   <p>{_copy("copy.66708e5f5479", { defaultValue: "Enter at least 2 characters to search" })}</p>
                 </div>
               ) : isSearching ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
-                </div>
+                <PageRowsLoading rows={3} round className="py-3" />
+              ) : searchFailed && !searchResults ? (
+                <LoadFailed onRetry={searchAgain} />
               ) : !showSaved && searchResults?.items?.length === 0 ? (
                 <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} description={_copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." })} kind="search-empty" size="compact" />
               ) : (

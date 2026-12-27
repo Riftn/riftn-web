@@ -1,9 +1,8 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { TranslationText } from '@/components/TranslationText';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { badgeImage } from '@/lib/staking-badges';
 import { formatCount } from '@/lib/format-count';
 
@@ -80,15 +79,15 @@ const MintsPerDay = ({ value }: { value: number }) => {
 };
 
 const PostingAllowanceChart = () => (
-  <Card className="w-full">
+  <Card>
     <CardHeader>
-      <CardTitle className="text-center font-exo"><TranslationText name="copy.bfec166eea05" fallback={"Daily home feed allowance by badge"} /></CardTitle>
+      <CardTitle className="font-exo"><TranslationText name="copy.bfec166eea05" fallback={"Daily home feed allowance by badge"} /></CardTitle>
       <p className="text-center text-sm text-muted-foreground font-exo"><TranslationText name="copy.23c4bdbfc9f8" fallback={"Post as much as you like. The bar is the data that reaches the home feed each day; past it, posts go to your profile."} /></p>
     </CardHeader>
     <CardContent>
       <div className="grid gap-2">
         {TIERS.map((tier) => (
-          <div key={tier.name} className="p-3 rounded-lg docs-glass">
+          <div key={tier.name}>
             <div className="flex items-center gap-3">
               {tier.image ? (
                 <img
@@ -106,7 +105,7 @@ const PostingAllowanceChart = () => (
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-medium text-foreground font-exo truncate">{tier.name}</span>
-                  <span className="text-xs text-muted-foreground font-mono flex-shrink-0">
+                  <span className="text-xs text-muted-foreground tabular-nums flex-shrink-0">
                     {tier.threshold} <DhbCoin />
                   </span>
                 </div>

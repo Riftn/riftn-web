@@ -123,7 +123,7 @@ export async function readFunctionError(error: unknown, data?: unknown): Promise
   // soft failures like a safety block — is already readable.
   const inline = (data as { error?: string } | null)?.error;
   if (inline) return isImageProviderUnavailable(inline, (data as { code?: string })?.code)
-    ? i18next.t('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }) : inline;
+    ? i18next.t('assistant.errorGeneric', { defaultValue: 'That didn\'t work. Try again.' }) : inline;
 
   const context = (error as { context?: unknown })?.context;
   if (context instanceof Response) {
@@ -131,7 +131,7 @@ export async function readFunctionError(error: unknown, data?: unknown): Promise
       const body = await context.clone().json();
       const message = (body as { error?: string })?.error;
       if (message) return isImageProviderUnavailable(message, body?.code)
-        ? i18next.t('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }) : message;
+        ? i18next.t('assistant.errorGeneric', { defaultValue: 'That didn\'t work. Try again.' }) : message;
     } catch {
       // Not JSON, or already consumed. Fall through to the generic message.
     }

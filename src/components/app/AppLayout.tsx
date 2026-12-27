@@ -20,7 +20,7 @@ import { useImmersiveShellDesktop, useIsDesktopViewport } from '@/hooks/use-is-d
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
-import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, supportsPhoneWelcome, isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
@@ -56,13 +56,18 @@ function DesktopRightRail() {
   const isDesktop = useIsDesktopViewport();
   // Reserve the column immediately on widening, even while React is
   // preparing the desktop rail in the background.
-  if (!isDesktop) return <div aria-hidden="true" className="hidden lg:block w-72 xl:w-80 shrink-0" />;
+  const emptyRail = <div aria-hidden="true" className="hidden lg:block w-72 xl:w-80 shrink-0" />;
+  if (!isDesktop) return emptyRail;
   if (waiting && pathname === '/') return <RailPlaceholder />;
+  // The rail sits beside every page and draws the public chat, outside the
+  // pages' own boundaries: a fault in it leaves this column empty, not the site.
   return (
-    <Suspense fallback={<RailPlaceholder />}>
-      <ProfileRimColors />
-      <RightSidebar />
-    </Suspense>
+    <ErrorBoundary label="RightRail" resetKey={pathname} fallback={emptyRail}>
+      <Suspense fallback={<RailPlaceholder />}>
+        <ProfileRimColors />
+        <RightSidebar />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 import { StickyNavHideSync } from './StickyNavHideSync';
@@ -111,9 +116,10 @@ const PostProcessingDock = React.lazy(() => import('@/components/app/PostProcess
 const LiveMiniPlayer = React.lazy(() => import('@/components/app/live/LiveMiniPlayer'));
 import { useLiveMini } from '@/lib/live-mini';
 import { StageMiniPlayer } from '@/components/app/spaces/StageMiniPlayer';
+import { StoriesHost } from '@/components/app/stories/lazy-viewer';
 import { StageRecordingMiniPlayer } from '@/components/app/stages/StageRecordingMiniPlayer';
 import { useAudioPostPoppedOut } from '@/lib/audio-post-popout';
-import { loadPostPage } from '@/lib/preload-post-page';
+import { SinglePostPage } from '@/lib/preload-post-page';
 
 // Mounted app-wide so a popped-out track survives navigation, but it renders
 // nothing until somebody pops one out — and until then its panel and waveform
@@ -137,6 +143,8 @@ import { MinimizedAIChats } from '@/components/app/MinimizedAIChats';
 import { DmDockMount } from '@/components/app/chat/DmDockMount';
 
 import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
+// Asked for beside this frame when the site opens on one of these pages (App.tsx).
+export { preloadCachedPage } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { immersiveShortsEntry } from '@/lib/immersive-shorts';
@@ -144,6 +152,7 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { useFeedWide, ImmersiveDesktopContext, ImmersiveTabletContext, useWidthColumns, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+import { compactGuide, readCompact } from '@/lib/immersive-guide';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { useQueryClient } from '@tanstack/react-query';
@@ -166,9 +175,6 @@ import { cn } from '@/lib/utils';
 import { KidsModeGate } from '@/components/app/KidsModeGate';
 import { ChristmasIntroGate } from '@/components/app/christmas/ChristmasIntroGate';
 import { XmasSnowGate } from '@/components/app/christmas/xmas-decor-lazy';
-// Lazy: only rendered as the post overlay when a post is opened from home —
-// a whole page's worth of code that shouldn't ride in the entry bundle.
-const SinglePostPage = React.lazy(loadPostPage);
 // "Show when I'm online" presence — mounted for the whole session so the
 // green dot on Messages is right wherever this person is. Lazy: nothing on
 // first paint needs it.
@@ -177,11 +183,16 @@ const OnlinePresenceHost = React.lazy(() => import('@/components/app/OnlinePrese
 // and mounted only from the first swipe on: the viewer and its five feed
 // queries are nothing to anyone who never makes the gesture.
 const BrainrotFeedHost = React.lazy(() => import('@/components/app/BrainrotFeedHost'));
-const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHost'));
 // Only while a team member is helping run someone's account (lib/team-session.ts).
+// Only after a refresh in the middle of a live.
+const LiveResumeHost = React.lazy(() => import('@/components/app/live/LiveResumeHost'));
+const liveWasLeft = (() => { try { return !!sessionStorage.getItem('riftn.live-resume'); } catch { return false; } })();
+// Something shared from another app into the installed site (lib/shared-in).
+const SharedInHost = React.lazy(() => import('@/components/app/SharedInHost'));
 const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
 const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
+import { wrapUpInApp } from '@/lib/year-wrap';
 import { InAppShellContext } from './PageBonesLoader';
 
 
@@ -275,6 +286,13 @@ function RetainedPostOverlay({ entry }: { entry: RetainedPostEntry }) {
   </>;
 }
 
+// Reserve the same space as the saved guide before its lazy chunk arrives.
+function ImmersiveGuideSpace() {
+  const { pathname, search } = useLocation();
+  const compact = compactGuide(readCompact(), window.innerWidth < 1312, immersivePath(pathname), search);
+  return <div aria-hidden="true" className={compact ? 'w-[72px] shrink-0' : 'w-[240px] shrink-0'} />;
+}
+
 // Menu visibility is local to the sidebar. Keep its urgent updates out of
 // the layout that owns the active route, retained pages and post overlays.
 const SidebarHost = React.memo(function SidebarHost() {
@@ -290,8 +308,9 @@ const SidebarHost = React.memo(function SidebarHost() {
   if (viewerOpen && theme === 'immersive') return null;
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
-      theme === 'system' && themeChoice !== 'colourful') return header;
-  const fallback = desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
+      supportsPhoneWelcome(theme) && themeChoice !== 'colourful') return header;
+  const fallback = desktop && theme === 'immersive' ? <ImmersiveGuideSpace /> :
+    desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
     ? <div aria-hidden="true" className={isCollapsed ? 'w-[68px] shrink-0' : 'w-[231px] shrink-0'} />
     : header;
   return <Suspense fallback={fallback}><AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} /></Suspense>;
@@ -379,11 +398,14 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // follow it — they keep the column every other page has, centred where the
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
+  const sharedInWaiting = /[?&]sharedIn=/.test(location.search);
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
   // Books supplies its own right rail inside the standard shell.
   const isBooksRoute = /^\/(?:app\/)?(?:books|book\/[^/]+)\/?$/.test(location.pathname);
   // Stores, Ads and Careers use the whole width, with no right rail.
   const isShowroomRoute = /^\/(?:app\/)?(?:stores|ads|jobs|careers)(?:\/|$)/.test(location.pathname);
+  // The Arcade street runs from the menu to the far edge of the screen.
+  const isArcadeRoute = /^\/(?:app\/)?arcade\/?$/.test(location.pathname);
   // Avoid inheriting resize-driven variables through every feed card. One
   // rule also covers portals and overlays opened after the last resize.
   const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
@@ -427,7 +449,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const videoMatch = useMatch('/app/video/:tokenId');
   const shortPost = useMatch('/post/:postId');
   const shortVideo = useMatch('/video/:tokenId');
-  const isPostRoute = !!(postMatch || videoMatch || (destination && (shortPost || shortVideo || /^\/posts\/[^/]+$/.test(imPath))));
+  // A shared link starts on a short address (/post/1) and only becomes /app/post/…
+  // once the post is there. Its pill belongs on the page from the start, or it
+  // pushes the post down when the address changes.
+  const isPostRoute = !!(postMatch || videoMatch || shortPost || shortVideo || /^\/posts\/[^/]+$/.test(location.pathname));
   
   // Detect if this post was opened from the feed (overlay mode)
   const routeState = location.state as { fromFeed?: boolean } | null;
@@ -573,7 +598,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const scrollerShell = useImmersiveShellDesktop(theme === 'scroller');
   const feedWideShell = !!immersive || scrollerShell || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
-  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || isShowroomRoute || feedWideShell;
+  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || isShowroomRoute || isArcadeRoute || feedWideShell;
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.
@@ -661,7 +686,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const isDynamicRoute = !shortsEntry && !isCached && !showHomePagePersisted;
 
   return (
-    <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
+    <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip">
       <ImmersiveDesktopContext.Provider value={immersive}>
       <ImmersiveTabletContext.Provider value={tablet}>
       <ImmersiveSearchProvider path={desktop && destination && !onHomeFeed ? imPath : undefined}>
@@ -687,7 +712,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           // second — during the navigation that most needs to feel immediate.
           // `will-change` could not help either, since the property is not
           // compositable. The width now changes on the same frame as the route.
-          maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
+          maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || isArcadeRoute || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
         {!shortsEntry && <SidebarHost />}
@@ -867,6 +892,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       <SignedInSession>
         <OnlinePresenceHost />
       </SignedInSession>
+      {liveWasLeft && (
+        <Suspense fallback={null}>
+          <LiveResumeHost />
+        </Suspense>
+      )}
       {teamSessionLive && (
         <Suspense fallback={null}>
           <TeamSessionPill />
@@ -883,6 +913,12 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         </Suspense>
       )}
       
+      {sharedInWaiting && (
+        <Suspense fallback={null}>
+          <SharedInHost />
+        </Suspense>
+      )}
+
       {postModalMounted && (
         <Suspense fallback={null}>
           <PostModal
@@ -931,13 +967,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                       </KidsModeGate>
                       <FloatingPiPOverlay />
                       <FloatingChartPiPOverlay />
-                      <SignedInSession>
+                      {!wrapUpInApp() && <SignedInSession>
                         <UserFeedbackSurvey />
-                      </SignedInSession>
+                      </SignedInSession>}
                       <NewMemberRegistrar />
-                      <SignedInSession>
+                      {!wrapUpInApp() && <SignedInSession>
                         <ShippedFeatureNotificationModal />
-                      </SignedInSession>
+                      </SignedInSession>}
                       {/* December: a short snowy intro, once per person. */}
                       <ChristmasIntroGate />
                       <XmasSnowGate />

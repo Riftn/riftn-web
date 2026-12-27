@@ -53,7 +53,7 @@ export function RichLinkCard({ preview, onRemove }: { preview: RichPreview; onRe
           {(data.totalChoices || 0) > data.choices.length && <span className="text-xs text-white/60">+{data.totalChoices! - data.choices.length}</span>}
         </div>}
         {data.endsAt && <div className="mt-2 flex items-center gap-1.5 text-[11px] text-white/65"><CalendarClock className="h-3 w-3" /><span>{new Date(data.endsAt).toLocaleString(i18n.language)}</span></div>}
-        <div className="mt-3 flex items-center gap-1.5 text-[10px] text-white/55"><Clock className="h-3 w-3" /><span>{data.fetchedAt ? new Date(data.fetchedAt).toLocaleString(i18n.language) : t('common.failedToLoad')}</span></div>
+        <div className="mt-3 flex items-center gap-1.5 text-[11px] text-white/70"><Clock className="h-3 w-3" /><span>{data.fetchedAt ? new Date(data.fetchedAt).toLocaleString(i18n.language) : t('common.failedToLoad')}</span></div>
       </a>
       {data.audioUrl && <ShareAudio key={data.audioUrl} url={data.audioUrl} title={preview.title} />}
       {onRemove && <button type="button" aria-label={t('common.close')} onClick={e => { e.stopPropagation(); onRemove(); }} className="absolute right-2 top-2 rounded-md bg-black/40 p-1.5 text-white"><X className="h-3.5 w-3.5" /></button>}

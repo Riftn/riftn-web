@@ -90,7 +90,7 @@ export default function BuilderPreviewPage() {
       {!live && (
         <div className="w-full h-full grid place-items-center">
           {view.kind === 'unavailable' ? (
-            <p className="text-[#949499] text-sm px-6 text-center">{_copy("copy.5dafc5f5d31b", { defaultValue: "This app is not available yet — it may still be building." })}</p>
+            <p className="text-[#949499] text-sm px-6 text-center">{_copy("copy.5dafc5f5d31b", { defaultValue: "This app is not available yet. It may still be building." })}</p>
           ) : (
             <DeHubPageLoader minHeight="0" />
           )}

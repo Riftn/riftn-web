@@ -80,7 +80,7 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
     <div className="mt-3 mb-1 rounded-2xl border border-white/10 bg-white/[0.04] overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
-        <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">{_copy("copy.d54f7d124c7d", { defaultValue: "Poll" })}</span>
+        <span className="text-xs font-semibold text-white/70">{_copy("copy.d54f7d124c7d", { defaultValue: "Poll" })}</span>
         <button
           type="button"
           onClick={onRemove}

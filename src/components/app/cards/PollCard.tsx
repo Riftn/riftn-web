@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { pollHasEnded, pollVotePercent, pollOptionWins } from '@/lib/poll-results';
 import { useEffect, useRef, useState } from 'react';
 import { formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
@@ -64,6 +65,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
   const closePollMutation = useClosePoll();
   const translatedPoll = usePollTranslation(poll?.question, poll?.options, autoTranslate && !!poll, postTranslated);
 
+  const [cheer, setCheer] = useState(0);
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const hasPoll = !isLoading && nearViewport ? !!poll : null;
   useEffect(() => {
@@ -103,6 +105,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   const handleOptionClick = (idx: number) => {
     if (hasVoted || isEnded || voteMutation.isPending) return;
+    if (!poll.isMultipleChoice) setCheer(taps => taps + 1);
     if (poll.isMultipleChoice) {
       setSelectedIndexes(prev =>
         prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
@@ -114,6 +117,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   const handleMultipleChoiceVote = () => {
     if (selectedIndexes.length === 0) return;
+    setCheer(taps => taps + 1);
     voteMutation.mutate({ tokenId, optionIndexes: selectedIndexes });
     setSelectedIndexes([]);
   };
@@ -126,7 +130,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   return (
     <div data-poll-card data-poll-variant={variant} className={shorts ? 'space-y-2.5' : 'rounded-xl bg-white/5 border border-white/10 p-4 space-y-3 mt-2'} data-no-navigate onClick={e => e.stopPropagation()}>
-      {shorts && <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-60">{_copy('shorts.pollKicker', { defaultValue: 'Poll' })}</p>}
+      {shorts && <p className="text-xs font-bold opacity-60">{_copy('shorts.pollKicker', { defaultValue: 'Poll' })}</p>}
       <div className={cn('flex items-start justify-between gap-2', shorts && 'pb-1.5')}>
         <p className={shorts ? 'text-[26px] font-extrabold leading-[1.18] tracking-[-0.02em] [text-wrap:balance]' : 'text-white font-medium text-sm leading-snug'}>
           {translatedPoll?.question ?? poll.question}
@@ -139,7 +143,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
             onClick={() => closePollMutation.mutate(tokenId)}
             disabled={closePollMutation.isPending}
             className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors shrink-0 disabled:opacity-50"
-          >{_copy("copy.4ec3bcbd2739", { defaultValue: "Close Poll" })}</button>
+          >{_copy("copy.4ec3bcbd2739", { defaultValue: "Close poll" })}</button>
         )}
       </div>
 
@@ -186,7 +190,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
                   {won && <Check className="w-3.5 h-3.5 shrink-0 text-white" aria-label={_copy("copy.105dc74a45e3", { defaultValue: "Winner" })} />}
                 </div>
                 {showResults && (
-                  <span data-poll-percent className={cn('shrink-0 tabular-nums', shorts ? 'flex items-center gap-1 text-[15px] font-semibold text-white' : cn('text-xs font-medium', won ? 'text-white' : 'text-zinc-300'))}>{shorts && isVoted && <Check className="h-3.5 w-3.5" />}{pct}%</span>
+                  <span data-poll-percent className={cn('flex shrink-0 items-center gap-1 tabular-nums', shorts ? 'text-[15px] font-semibold text-white' : cn('text-xs font-medium', won ? 'text-white' : 'text-zinc-300'))}>{isVoted && !won && <ConfirmTick cheer={cheer} sparks={false} className="!h-3.5 !w-3.5" />}{pct}%</span>
                 )}
               </div>
               <div className={cn('absolute inset-0', shorts ? 'bg-white/[0.06]' : 'rounded-lg bg-white/10')} />
@@ -208,7 +212,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
         <button
           onClick={handleMultipleChoiceVote}
           disabled={voteMutation.isPending}
-          className={cn('w-full text-white font-medium transition-colors disabled:opacity-50', shorts ? 'h-[42px] rounded-[10px] bg-white text-[#111114] text-sm font-semibold' : 'py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm')}
+          className={cn('w-full text-white font-medium transition-colors disabled:opacity-50', shorts ? 'h-[42px] rounded-[10px] bg-white text-zinc-950 text-sm font-semibold' : 'py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm')}
         >
           {voteMutation.isPending ? _copy("copy.41795881c984", { defaultValue: "Voting..." }) : _copy("copy.cd5588db6fc6", { defaultValue: "Vote" })}
         </button>

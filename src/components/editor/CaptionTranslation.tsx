@@ -66,17 +66,19 @@ export function CaptionTranslation({ disabled, onBusyChange }: { disabled: boole
       if (active.current === job) { active.current = null; if (mounted.current) { setProgress(null); onBusyChange(false); } }
     }
   };
+  // No captions, nothing to translate.
+  if (!captions.length) return null;
   return <div className="space-y-2 border-t border-white/10 pt-3">
     <label className="block text-[11px] text-white/70">
       {t("editor.captions.targetLanguage", { defaultValue: "Caption language" })}
       <select aria-label={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} value={language} disabled={disabled || !!progress} onChange={event => setLanguage(event.target.value)} className="mt-1 h-8 w-full rounded border border-white/10 bg-black px-2 text-xs text-white">
-        {SUPPORTED_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.nativeName} · {item.name}</option>)}
+        {SUPPORTED_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.nativeName === item.name ? item.name : `${item.nativeName} · ${item.name}`}</option>)}
       </select>
     </label>
     <Button size="sm" variant="ghost" disabled={disabled || !count || !!progress} onClick={() => { void start(); }} className="h-8 w-full border border-white/10 text-[11px]">
       {t("editor.captions.translateCount", { defaultValue: "Translate {{count}} captions", count })}
     </Button>
-    {captions.some(clip => clip.locked) && <p className="text-[10px] text-white/50">{t("editor.captions.lockedTranslation", { defaultValue: "Unlock locked captions to include them." })}</p>}
+    {captions.some(clip => clip.locked) && <p className="text-[11px] text-white/50">{t("editor.captions.lockedTranslation", { defaultValue: "Unlock locked captions to include them." })}</p>}
     {progress && <div className="flex items-center justify-between gap-2">
       <span role="status" className="text-[11px] text-white/70">{progress.done} / {progress.total}</span>
       <Button size="sm" variant="ghost" onClick={cancel} className="h-7 text-[11px]">{t("common.cancel")}</Button>

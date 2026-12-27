@@ -77,7 +77,7 @@ export function WidgetSettings({ widget, onChange }: Props) {
     case 'tip_alert':
       body = (
         <>
-          <Field label={t('liveStudio.fields.style')}>
+          <Field label={t('liveStudio.fields.style')} hint={setting(s, 'style', 'celebration') === 'banner' ? undefined : t('liveStudio.fields.styleHint')}>
             {(id) => (
               <select id={id} className={selectClass} value={setting(s, 'style', 'celebration')} onChange={(e) => set('style', e.target.value)}>
                 <option value="celebration">{t('liveStudio.fields.celebration')}</option>
@@ -313,7 +313,7 @@ export function WidgetSettings({ widget, onChange }: Props) {
     case 'subathon_timer':
       body = (
         <>
-          <p className="text-xs text-zinc-500">{t('liveStudio.subathon.widgetHint')}</p>
+          
           <Field label={t('liveStudio.fields.label')}>
             {(id) => (
               <Input
@@ -438,7 +438,7 @@ export function WidgetSettings({ widget, onChange }: Props) {
     case 'poll':
       body = (
         <>
-          <p className="text-xs text-zinc-500">{t('liveStudio.polls.widgetHint', { command: '!vote' })}</p>
+          
           {accentField}
         </>
       );

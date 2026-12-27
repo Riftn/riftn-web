@@ -31,7 +31,7 @@ export function MusicScreen() {
       <div className="flex gap-2 px-4 py-3.5 overflow-x-auto scrollbar-hide">
         {[
           _copy("copy.a52ace420f21", { defaultValue: "All" }),
-          _copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" }),
+          _copy("copy.ab4d6796dbbe", { defaultValue: "Music videos" }),
           _copy("copy.2a7dfeb2f2b0", { defaultValue: "Radio" }),
           _copy("copy.88980154513d", { defaultValue: "Tracks" }),
           _copy("copy.6ac749b31f9a", { defaultValue: "Podcasts" }),
@@ -52,7 +52,7 @@ export function MusicScreen() {
       <div className="mx-4 mb-5 p-4 rounded-2xl border border-white/[0.1] bg-white/[0.03]">
         <div className="flex items-center gap-2 mb-4">
           <Radio className="w-3.5 h-3.5 text-white" />
-          <span className="text-[10px] text-zinc-400 uppercase tracking-wider">{_copy("copy.8b2ae991573c", { defaultValue: "Now Playing" })}</span>
+          <span className="text-[10px] text-zinc-400 uppercase tracking-wider">{_copy("copy.8b2ae991573c", { defaultValue: "Now playing" })}</span>
         </div>
         <div className="aspect-square rounded-xl bg-zinc-900 mb-4 flex items-center justify-center">
           <div className="w-16 h-16 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
@@ -90,7 +90,7 @@ export function MusicScreen() {
       {/* Up next */}
       <div className="px-4 flex-1">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-white text-sm font-semibold">{_copy("copy.f9730ea7776a", { defaultValue: "Up Next" })}</h3>
+          <h3 className="text-white text-sm font-semibold">{_copy("copy.f9730ea7776a", { defaultValue: "Up next" })}</h3>
           <ListMusic className="w-4 h-4 text-zinc-500" />
         </div>
         <div className="space-y-2">

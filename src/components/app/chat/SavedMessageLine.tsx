@@ -13,7 +13,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 
@@ -157,12 +157,12 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
         {!mine && (
           <Avatar className="h-8 w-8 shrink-0">
             {sender?.address && <AvatarImage src={buildAvatarUrl(sender.address, sender.avatarImageUrl)} alt="" />}
-            <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">{(name || '?').charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">{initialOf(name || '?')}</AvatarFallback>
           </Avatar>
         )}
         <div className={cn('flex min-w-0 max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
           <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
-            <span className="truncate font-semibold text-zinc-200">{name}</span>
+            <span className="truncate text-[14px] font-bold text-white">{name}</span>
             <span className="shrink-0">{sentAt}</span>
             {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
           </span>

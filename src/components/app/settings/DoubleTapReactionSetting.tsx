@@ -24,7 +24,6 @@ export function DoubleTapReactionSetting() {
       icon={<Heart />}
       anchor="double-tap-reaction"
       title={title}
-      description={t('settings.doubleTapReactionDesc')}
       action={
         <SettingDrawerSelect
           value={value}

@@ -325,7 +325,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
           <button
             onClick={handleApply}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-medium transition-all duration-300 hover:scale-105 disabled:opacity-50
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-colors duration-150 disabled:opacity-50
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >
@@ -385,6 +385,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               <button
+                aria-pressed={tool === 'draw'}
                 type="button"
                 onClick={() => { setPendingText(null); setTool('draw'); }}
                 aria-label={_copy("copy.61517c08b3bf", { defaultValue: "Draw" })}
@@ -398,6 +399,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                 <Pencil className="w-4 h-4" />
               </button>
               <button
+                aria-pressed={tool === 'text'}
                 type="button"
                 onClick={() => setTool('text')}
                 aria-label={_copy("copy.1b4d10038c32", { defaultValue: "Add text" })}
@@ -415,6 +417,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
             <div className="flex items-center gap-1.5">
               {sizeDots.map((dot, i) => (
                 <button
+                  aria-pressed={sizeStep === i}
                   key={i}
                   type="button"
                   onClick={() => setSizeStep(i)}
@@ -463,6 +466,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                 type="button"
                 onClick={() => setColor(c)}
                 aria-label={_copy("copy.17b433022c57", { defaultValue: "Colour {{value1}}", value1: c })}
+                aria-pressed={color === c}
                 className={cn(
                   'w-7 h-7 shrink-0 rounded-full border-2 transition-transform',
                   color === c ? 'border-white scale-110' : 'border-white/20 hover:scale-105',

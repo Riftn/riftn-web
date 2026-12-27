@@ -39,7 +39,7 @@ export function NamedFeedsRow({
   }, [value]);
   return (
     <div data-named-feeds className={cn('flex flex-col gap-2', className)}>
-      <span className="text-xs uppercase tracking-wider text-zinc-500">{t('filters.namedFeeds', 'Feeds')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.namedFeeds', 'Feeds')}</span>
       <div className="relative overflow-x-clip">
       <div
         ref={scrollRef}

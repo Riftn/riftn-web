@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Loader2, Trash2 } from 'lucide-react';
+import { ChevronDown, Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { cn } from '@/lib/utils';
 import { getMyRules, saveMyRules, testRule, type MyRules } from '@/lib/api/dehub/live-overlay';
@@ -38,6 +39,7 @@ import {
   type RulePreset,
   type RuleTriggerType,
 } from '@/lib/live-overlay/rules';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const myRulesKey = ['my-overlay-rules'] as const;
 
@@ -64,7 +66,7 @@ interface Props {
 export function RulesPanel({ hasAlertWidget }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+  const { data, isLoading, isError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
   const [rules, setRules] = useState<LiveRule[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -139,11 +141,10 @@ export function RulesPanel({ hasAlertWidget }: Props) {
         </DropdownMenu>
       }
     >
-      <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.rules.intro')}</p>
       {isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={2} bare label={t('common.loading')} />
       ) : isError ? (
-        <p className="text-sm text-zinc-400">{t('liveStudio.rules.loadFailed')}</p>
+        <LoadFailed onRetry={refetch} />
       ) : rules.length === 0 ? (
         <p className="text-sm text-zinc-500">{t('liveStudio.rules.empty')}</p>
       ) : (
@@ -381,7 +382,7 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
           {rule.actions.map((action, i) => (
             <li key={i} className="rounded-lg bg-zinc-800/50 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t(`liveStudio.rules.actionTypes.${action.type}`)}</span>
+                <span className="text-xs font-semibold text-zinc-400">{t(`liveStudio.rules.actionTypes.${action.type}`)}</span>
                 <button
                   onClick={() => removeAction(i)}
                   aria-label={t('liveStudio.rules.removeAction')}

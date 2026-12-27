@@ -1,10 +1,12 @@
-import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
-import { useQuery } from '@tanstack/react-query';
-import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
-import { ppvTokenLabel } from '@/lib/token-label';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
+import { TokenAmount } from '@/components/app/DhbAmount';
+import { personMenu } from '@/lib/item-menu';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { TokenEntryDrawer } from '@/components/app/token-entry/TokenEntryDrawer';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,9 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format, isSameDay } from 'date-fns';
-import { Flame, CheckCircle2, Globe, Clock, UserCheck, UserX } from "lucide-react";
-import MapPin from "@/components/ui/cut-icons/location";
-import Calendar from "@/components/ui/cut-icons/events";
+import { Flame, CheckCircle2, Clock, UserCheck, UserX, Loader2 } from "lucide-react";
 import Users from "@/components/ui/cut-icons/communities";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -30,7 +30,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import X from "@/components/ui/cut-icons/close";
 
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
+import { RsvpButtons } from './RsvpButtons';
 import { cn } from '@/lib/utils';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -42,8 +42,8 @@ import { useHasPaidGate, useEventGatePayment } from '@/hooks/use-event-gate-paym
 import { toast } from 'sonner';
 import { EventChat } from './EventChat';
 import { EventAttendeesDrawer } from './EventAttendeesDrawer';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { NameBadge } from '@/components/app/NameBadge';
+import { buildAvatarUrl, fitImage, isMdUp } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { GeneratedEventCover } from './GeneratedEventCover';
@@ -54,7 +54,7 @@ import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { calendarEntry } from '@/lib/community-calendar';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
 
 function CreatorInfo({ event }: { event: CommunityEvent }) {
@@ -66,20 +66,17 @@ function CreatorInfo({ event }: { event: CommunityEvent }) {
 
   return (
     <button
-      onClick={() => navigate(profilePath(handle || event.creator_wallet_address))}
+      {...personMenu(handle, event.creator_wallet_address)} onClick={() => navigate(profilePath(handle || event.creator_wallet_address))}
       className="flex items-center gap-2 group"
     >
       <Avatar className="w-6 h-6">
         <AvatarImage src={avatarUrl} />
-        <AvatarFallback className="bg-zinc-700 text-white text-[9px]">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-white text-[9px]">{initialOf(displayName)}</AvatarFallback>
       </Avatar>
       <span className="inline-flex items-baseline gap-1 shrink min-w-0">
         <span className="text-xs text-zinc-400 group-hover:text-white transition-colors">{_copy("copy.b2742e6cae24", { defaultValue: "Created by " })}<span className="font-medium text-zinc-300 group-hover:text-white">{displayName}</span>
         </span>
-        <BadgeIcon
-          lookupId={handle || event.creator_wallet_address}
-          className="w-[1em] h-[1em]"
-        />
+        <NameBadge address={event.creator_wallet_address} lookupId={handle || event.creator_wallet_address} />
       </span>
     </button>
   );
@@ -149,11 +146,12 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
   const { data: hasPaid = false, isLoading: checkingPayment } = useHasPaidGate(hasGateFee ? event?.id : undefined);
   const isGated = hasGateFee && !isCreator && !hasPaid;
   const showBalance = open && isGated && !!walletAddress;
-  const creditsEnabled = useAppTokensConfig(showBalance).data?.enabled === true;
-  const { data: credits } = useAppTokens(showBalance && creditsEnabled);
+  const tokenPay = useTokenCheckout(event?.gate_fee ?? 0, showBalance, 'markets');
+  const [payOpen, setPayOpen] = useState(false);
+  const queryClient = useQueryClient();
   const walletBalance = useQuery({
     queryKey: ['event-entry-base-balance', walletAddress],
-    enabled: showBalance,
+    enabled: showBalance && !tokenPay.on,
     staleTime: 0,
     retry: 1,
     queryFn: async () => {
@@ -205,11 +203,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
       toast.info(t('events.youreApproved'));
       return;
     }
-    if (myRsvp?.status === status) {
-      toggleRsvp.mutate({ eventId: event.id, status: 'remove' });
-    } else {
-      toggleRsvp.mutate({ eventId: event.id, status });
-    }
+    if (toggleRsvp.isPending) return;
+    toggleRsvp.mutate({ eventId: event.id, status: myRsvp?.status === status ? 'remove' : status, open: !isPrivate && !hasGateFee });
   };
 
   const handleRequestAccess = () => {
@@ -238,7 +233,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      {/* One sheet at a time: this one steps aside and comes back when the other closes. */}
+      <Drawer open={open && !showEditDrawer && !attendeesType && !showShareDrawer} onOpenChange={onOpenChange}>
         <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[92dvh]')}>
           <DrawerHeader className="sr-only">
             <DrawerTitle>{event.title}</DrawerTitle>
@@ -249,7 +245,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
             <div className="h-48 lg:h-56 bg-gradient-to-br from-white/5 to-white/10 relative">
               {event.cover_image_url ? (
                 <img
-                  src={event.cover_image_url}
+                  src={fitImage(event.cover_image_url, isMdUp() ? 640 : 390)}
                   alt={event.title}
                   className="w-full h-48 lg:h-56 object-cover cursor-pointer"
                   onClick={() => setShowFullImage(true)}
@@ -272,7 +268,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {isPrivate && (
                 <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-sm">
                   <Lock className="w-3 h-3 text-zinc-300" />
-                  <span className="text-[10px] font-medium text-zinc-300">{t('events.private')}</span>
+                  <span className="text-[11px] font-medium text-zinc-300">{t('events.private')}</span>
                 </div>
               )}
             </div>
@@ -281,14 +277,13 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {/* Date/time + share */}
               <div className="flex items-start gap-3">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-center shrink-0">
-                  <div className="text-xs font-bold text-white/70 uppercase">{format(startDate, 'MMM')}</div>
+                  <div className="text-xs font-bold text-white/70">{format(startDate, 'MMM')}</div>
                   <div className="text-xl font-bold text-white">{format(startDate, 'd')}</div>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg font-bold text-white">{translation.title}</h2>
                   <EventTranslateControl translation={translation} className="mt-0.5" />
-                  <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <p className="mt-0.5 text-sm text-zinc-400">
                     {format(startDate, 'EEEE, MMMM d · h:mm a')}
                     {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
                   </p>
@@ -300,20 +295,21 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     </a>
                   )}
                   {event.location && (
-                    <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
-                      <MapPin className="w-3.5 h-3.5" />
+                    <p className="mt-0.5 break-words text-sm text-zinc-400">
                       {event.location}
                     </p>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
+                    aria-label={t('postOptions.share')}
                     onClick={() => setShowShareDrawer(true)}
                     className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>
                   <button
+                    aria-label={t('common.close')}
                     onClick={() => onOpenChange(false)}
                     className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
                   >
@@ -324,12 +320,12 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Gate Fee Banner */}
               {hasGateFee && (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />
                       <span className="text-sm font-medium text-white">
-                        {t('events.entryFeeCoins', { count: event.gate_fee })}
+                        {t('tokenEntry.fee')} · {event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}
                       </span>
                     </div>
                     {isCreator ? (
@@ -340,12 +336,12 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     ) : (
                       <Button
                         size="sm"
-                        onClick={payGateFee}
+                        onClick={() => (tokenPay.on && walletAddress ? setPayOpen(true) : payGateFee())}
                         disabled={isPaying || checkingPayment || Boolean(isPrivateBlocked && walletAddress)}
                         className="rounded-xl gap-1.5"
                       >
                         {isPaying ? (
-                          <span className="animate-spin">⏳</span>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
                           <Lock className="w-3.5 h-3.5" />
                         )}
@@ -353,7 +349,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                       </Button>
                     )}
                   </div>
-                  {showBalance && (
+                  {showBalance && !tokenPay.on && (
                     <div className="mt-2 space-y-1 text-xs text-foreground" aria-live="polite">
                       <p>{t('mintChain.paidFromWalletPlain')} · Base</p>
                       {walletBalance.isError ? (
@@ -361,7 +357,6 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                           {t('nearBuy.balanceUnknown')} · {t('common.retry')}
                         </button>
                       ) : <p><TokenAmount amount={walletBalance.data ?? '…'} /></p>}
-                      {creditsEnabled && credits && <p>{t('appTokens.rowHint')} · <TokenAmount amount={credits.balance} /></p>}
                     </div>
                   )}
                 </div>
@@ -369,16 +364,11 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Private Event: Request Access */}
               {isPrivate && !isCreator && (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Lock className="w-4 h-4 text-zinc-400" />
-                      <div>
-                        <span className="text-sm font-medium text-white">{t('events.privateEvent')}</span>
-                        <p className="text-xs text-zinc-500">
-                          {t(isApproved ? 'events.youreApproved' : isPending ? 'events.requestPending' : isDenied ? 'events.requestDenied' : 'events.requestAccessToAttend')}
-                        </p>
-                      </div>
+                      <span className="text-sm font-medium text-white">{t('events.privateEvent')}</span>
                     </div>
                     {isApproved ? (
                       <span className="text-xs text-green-400 flex items-center gap-1">
@@ -413,9 +403,9 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Creator: Pending Requests */}
               {isCreator && isPrivate && pendingList.length > 0 && (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3">
-                  <h3 className="text-sm font-medium text-white mb-2 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-amber-400" />{_copy("copy.513ee42263bc", { defaultValue: "Pending Requests (" })}{pendingList.length})
+                <div className="border-t border-white/10 pt-4">
+                  <h3 className="text-sm font-medium text-white mb-2">
+                    {_copy("copy.513ee42263bc", { defaultValue: "Pending requests (" })}{pendingList.length})
                   </h3>
                   <div className="divide-y divide-white/[0.06]">
                     {pendingList.map((rsvp) => (
@@ -431,34 +421,14 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               )}
 
               {/* RSVP Buttons */}
-              <div className="flex gap-2">
-                <LiquidGlassBubble2
-                  label={t('events.goingWithCount', { count: goingList.length })}
-                  icon={<CheckCircle2 className="w-4 h-4" />}
-                  onClick={() => handleRsvp('going')}
-                  disabled={toggleRsvp.isPending || !canInteract}
-                  width="100%"
-                  height="42px"
-                  className={cn(
-                    'flex-1',
-                    !canInteract && 'opacity-50',
-                    (myRsvp?.status === 'going' || holdsPrivatePlace) && 'opacity-100 [&>div]:!border [&>div]:!border-white/30'
-                  )}
-                />
-                <LiquidGlassBubble2
-                  label={t('events.interestedWithCount', { count: interestedList.length })}
-                  icon={<Flame className="w-4 h-4" />}
-                  onClick={() => handleRsvp('interested')}
-                  disabled={toggleRsvp.isPending || !canInteract}
-                  width="100%"
-                  height="42px"
-                  className={cn(
-                    'flex-1',
-                    !canInteract && 'opacity-50',
-                    myRsvp?.status === 'interested' && !holdsPrivatePlace && 'opacity-100 [&>div]:!border [&>div]:!border-white/30'
-                  )}
-                />
-              </div>
+              {canInteract && <RsvpButtons
+                mine={myRsvp?.status === 'going' || holdsPrivatePlace ? 'going' : myRsvp?.status === 'interested' ? 'interested' : null}
+                labels={{
+                  going: t('events.going'),
+                  interested: t('events.interested'),
+                }}
+                onAnswer={handleRsvp}
+              />}
 
               {/* Description */}
               {event.description && (
@@ -476,54 +446,31 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     <FriendsAtEvent eventId={event.id} mode="inline" />
                   </div>
                   <div className="flex gap-4 text-xs text-zinc-400">
-                    <button
+                    {goingList.length > 0 && <button
                       onClick={() => setAttendeesType('going')}
                       className="flex items-center gap-1 hover:text-white transition-colors"
                     >
                       <Users className="w-3.5 h-3.5" />
                       {t('events.goingCount', { count: goingList.length })}
-                    </button>
-                    <button
+                    </button>}
+                    {interestedList.length > 0 && <button
                       onClick={() => setAttendeesType('interested')}
                       className="flex items-center gap-1 hover:text-white transition-colors"
                     >
                       <Flame className="w-3.5 h-3.5" />
                       {t('events.interestedCount', { count: interestedList.length })}
-                    </button>
+                    </button>}
                   </div>
                 </div>
               )}
 
               {/* Inline Chat — hidden behind gate or private block */}
               {showChat && canInteract && (
-                <div className="border border-white/[0.08] rounded-xl overflow-hidden">
+                <div className="-mx-4 border-t border-white/[0.08]">
                   <EventChat eventId={event.id} restricted={isPrivate || hasGateFee} />
                 </div>
               )}
 
-              {(isGated || isPrivateBlocked) && (
-                <div className="text-center py-6 text-zinc-500 text-sm">
-                  <Lock className="w-5 h-5 mx-auto mb-2 text-zinc-600" />
-                  {isGated
-                    ? t('events.payFeeForChat')
-                    : isPending
-                    ? t('events.requestPendingReview')
-                    : isDenied
-                    ? t('events.requestWasDenied')
-                    : t('events.requestAccessForChat')
-                  }
-                </div>
-      )}
-
-      {/* Edit drawer */}
-      {isCreator && showEditDrawer && (
-        <EditEventDrawer
-          event={event}
-          open={showEditDrawer}
-          onOpenChange={setShowEditDrawer}
-        />
-      )}
-    
               {/* Creator info + delete */}
               <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
                 <CreatorInfo event={event} />
@@ -555,6 +502,26 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
           </div>
         </DrawerContent>
       </Drawer>
+
+      {isCreator && showEditDrawer && (
+        <EditEventDrawer
+          event={event}
+          open={showEditDrawer}
+          onOpenChange={setShowEditDrawer}
+        />
+      )}
+
+      {tokenPay.on && (
+        <TokenEntryDrawer
+          open={payOpen}
+          onOpenChange={setPayOpen}
+          kind="event"
+          id={event.id}
+          name={event.title}
+          price={event.gate_fee}
+          onPaid={() => { void queryClient.invalidateQueries({ queryKey: ['event-gate-paid', event.id] }); }}
+        />
+      )}
 
       {/* Deleting takes the guest list and the chat with it, so it asks first. */}
       <AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
@@ -591,27 +558,11 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
         onOpenChange={setShowShareDrawer}
         url={dehubLinkFor.event(event.event_number)}
         shareTitle={event.title}
+        onLeave={() => onOpenChange(false)}
       />
 
-      {/* Fullscreen image lightbox */}
-      {showFullImage && event.cover_image_url && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center cursor-pointer"
-          onClick={() => setShowFullImage(false)}
-        >
-          <button
-            onClick={() => setShowFullImage(false)}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
-          >
-            <X className="w-5 h-5 text-white" />
-          </button>
-          <img
-            src={event.cover_image_url}
-            alt={event.title}
-            className="max-w-[90vw] max-h-[90vh] object-contain rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+      {event.cover_image_url && (
+        <FullscreenImageViewerLazy images={[event.cover_image_url]} initialIndex={0} isOpen={showFullImage} onClose={() => setShowFullImage(false)} />
       )}
     </>
   );

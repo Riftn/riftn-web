@@ -5,6 +5,7 @@
 // alive because the shipped mobile build invokes it and cannot be rebuilt in
 // the same breath, and it answers in the shape that build expects.
 import { corsHeaders, json, parseTarget } from '../_shared/transcripts.ts';
+import { trustedStageTimeline } from '../_shared/stage-timeline.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -30,7 +31,7 @@ Deno.serve(async (req) => {
         // the backoff on the real transcriber — the shim would be the widest
         // door to the bill in the building. The mobile build this exists for
         // wants an ordinary start, which is what it gets.
-        timeline: Array.isArray(body?.timeline) ? body.timeline : [],
+        timeline: await trustedStageTimeline(req, target.ref, body?.timeline),
       }),
     });
 

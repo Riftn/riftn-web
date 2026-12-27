@@ -39,6 +39,13 @@ describe('API relay', () => {
     expect(headers.get('cf-connecting-ip')).toBeNull();
   });
 
+  it('passes an answer on as data, never as a page of the site', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<p>hi</p>', { status: 200, headers: { 'Content-Type': 'text/html' } }));
+    const response = await proxyApiRequest(new Request('https://riftn.com/_api/api/anything'));
+    expect(response.headers.get('Content-Security-Policy')).toMatch(/default-src 'none'.*sandbox$/);
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
   it('returns a bounded JSON error if the upstream connection fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 

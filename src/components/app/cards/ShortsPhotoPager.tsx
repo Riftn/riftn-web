@@ -52,7 +52,7 @@ export function ShortsPhotoPager({ images, galleryKey = '' }: { images: string[]
       </div>)}
     </div>
     {images.length > 1 && <>
-      <span aria-live="polite" className="absolute top-20 right-4 rounded-full bg-black/60 px-3 py-1 text-sm text-white">{index + 1} / {images.length}</span>
+      <span aria-live="polite" data-shorts-photo-count className="absolute top-20 right-4 rounded-full bg-black/60 px-3 py-1 text-sm text-white">{index + 1} / {images.length}</span>
       {[{ delta: -1, Icon: ChevronLeft, label: t('dex.previous') }, { delta: 1, Icon: ChevronRight, label: t('dex.next') }].map(({ delta, Icon, label }) =>
         <button key={delta} type="button" aria-label={label} disabled={delta < 0 ? index === 0 : index === images.length - 1}
           onPointerDown={event => event.stopPropagation()} onTouchEnd={event => event.stopPropagation()}

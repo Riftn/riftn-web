@@ -17,6 +17,12 @@ export interface AppTokensConfig {
   cryptoTopup?: boolean;
   /** The ads balance can be paid from the app balance. */
   adsTopup?: boolean;
+  /** Subscriptions and gifted subscriptions are paid from the app balance. */
+  subscriptions?: boolean;
+  /** Usernames, accounts and paid groups, channels and events are paid from the app balance. */
+  markets?: boolean;
+  /** Texts and channel moves take a Tokens receipt; the web functions say so themselves. */
+  payRiftn?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -41,6 +47,8 @@ export interface AppTokensAccount {
   symbol: string;
   balance: string;
   staked?: string;
+  /** Frozen by the team: nothing can be sent or unstaked until it is released. */
+  held?: boolean;
   entries: AppTokenEntry[];
 }
 
@@ -112,16 +120,34 @@ export function sendAppTokens(input: {
 }
 
 /**
- * Tip a post, a comment or a profile from the app balance. The server picks
- * who is paid (post creator, comment author); `to` only counts for a profile
- * tip. Same `key` on a retry, so a tip is never paid twice.
+ * Tip a post, a comment, a Build request, a Public Chat line or a profile from
+ * the app balance. The server picks who is paid (post creator, comment author,
+ * the request's poster, the line's writer); `to` only counts for a profile tip. Same `key` on a retry, so a tip is never paid twice.
  */
 export function tipWithAppTokens(input: {
-  tokenId?: string; commentId?: string; to?: string; amount: string; key: string;
+  tokenId?: string; commentId?: string; requestId?: string; chatMessageId?: string; to?: string; amount: string; key: string;
   /** A live gift: what it plays and the line read out, if the API records it in the room. */
   selectedTier?: string; message?: string;
+  /** The sender's own recording of that line, from uploadTipVoice. */
+  voice?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiCall('/api/app-tokens/tip', { method: 'POST', body: input, requiresAuth: true });
+}
+
+/** One Build request's tips, as the server sees them. */
+export interface RequestTips {
+  /** The poster has enough Shipped builds, and takes tips. */
+  open: boolean;
+  /** Tokens it has received. */
+  total: number;
+  /** The viewer has tipped it. */
+  mine: boolean;
+  /** Only on the viewer's own requests. */
+  shipped?: number;
+}
+
+export function getRequestTips(ids: string[]): Promise<{ needed: number; requests: Record<string, RequestTips> }> {
+  return apiCall('/api/app-tokens/request-tips', { params: { ids: ids.join(',') } });
 }
 
 /**
@@ -214,6 +240,13 @@ export function getAppBountyStatus(tokenId: string, signedIn: boolean): Promise<
   return signedIn
     ? apiCall(`/api/app-tokens/bounty/${encodeURIComponent(tokenId)}/me`, { requiresAuth: true })
     : apiCall(`/api/app-tokens/bounty/${encodeURIComponent(tokenId)}`);
+}
+
+export type TokenEntryKind = 'community' | 'event';
+
+/** Pay the one-off price to get into a group, channel or event. A repeat never pays twice. */
+export function payTokenEntry(input: { kind: TokenEntryKind; id: string; expected: string }): Promise<{ ok: true; receipt: string; amount: string; balance: string }> {
+  return apiCall('/api/app-tokens/entry', { method: 'POST', requiresAuth: true, body: input });
 }
 
 /** A DHB number as the exact decimal string the server reads (up to 6 decimals). */

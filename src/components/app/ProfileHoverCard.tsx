@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personName, shortWallet } from '@/lib/person-name';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Profile Hover Card
  * ==================
@@ -6,18 +8,18 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Fetches profile data lazily on hover with follow/unfollow support.
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 
 import { CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
-import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { nothingHovers } from '@/lib/nothing-hovers';
+import { NameBadge } from '@/components/app/NameBadge';
+import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -69,7 +71,23 @@ interface ProfileData {
   hideCounts: boolean;
 }
 
-export function ProfileHoverCard({
+/** Lives inside the open card only, so closed cards never follow the address. */
+function OnPageChange({ run }: { run: () => void }) {
+  const { pathname } = useLocation();
+  const opened = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== opened.current) run();
+  }, [pathname, run]);
+  return null;
+}
+
+export function ProfileHoverCard(props: ProfileHoverCardProps) {
+  // On a phone nothing can bring the card up, and every post in a feed has one.
+  const [phone] = useState(nothingHovers);
+  return phone ? <>{props.children}</> : <HoveredProfileCard {...props} />;
+}
+
+function HoveredProfileCard({
   creatorId,
   creatorUsername,
   displayName,
@@ -94,7 +112,18 @@ export function ProfileHoverCard({
   const userId = creatorId || creatorUsername;
   const isOwnProfile = walletAddress && creatorId?.toLowerCase() === walletAddress.toLowerCase();
 
+  // The feed stays mounted behind the page it opens. A card that is still open,
+  // or about to open, would lose its avatar and land in the top left corner of
+  // the next page, so it goes at once and waits for the pointer to come back.
+  const [open, setOpen] = useState(false);
+  const [left, setLeft] = useState(false);
+  const leftRef = useRef(false);
+  const leave = useCallback(() => { leftRef.current = true; setLeft(true); setOpen(false); }, []);
+  const comeBack = useCallback(() => { leftRef.current = false; setLeft(false); }, []);
+
   const handleOpenChange = useCallback(async (open: boolean) => {
+    if (open && leftRef.current) return;
+    setOpen(open);
     if (!open || !userId || fetchedRef.current === userId) return;
 
     setIsLoading(true);
@@ -164,19 +193,20 @@ export function ProfileHoverCard({
       name: profile.displayName || profile.username || _copy("copy.04f8996da763", { defaultValue: "user" }),
       onError: () => {
         setProfile(prev => prev ? { ...prev, followers: Math.max(0, prev.followers - 1) } : null);
-        toast.error(_copy("copy.add025e2b83c", { defaultValue: "Failed to follow" }));
+        toast.error(_copy("copy.add025e2b83c", { defaultValue: "Couldn't follow" }));
       },
     });
   }, [walletAddress, openLoginModal, profile, toggleFollow, _copy]);
 
   const handleNavigate = useCallback(() => {
+    leave();
     const cleanUsername = (profile?.username || creatorUsername)?.replace('@', '');
     if (cleanUsername) {
       navigate(profilePath(cleanUsername));
     } else if (creatorId) {
       navigate(`/app/profile?id=${creatorId}`);
     }
-  }, [profile, creatorUsername, creatorId, navigate]);
+  }, [leave, profile, creatorUsername, creatorId, navigate]);
 
   const formatCount = (n: number) => formatShortCount(n);
 
@@ -186,26 +216,33 @@ export function ProfileHoverCard({
   const badgeUrl = profile ? getBadgeUrl(profile.badgeBalance, profile.username || '') : null;
 
   return (
-    <HoverCard openDelay={400} closeDelay={200} onOpenChange={handleOpenChange}>
-      <HoverCardTrigger asChild>
+    <HoverCard open={open} openDelay={400} closeDelay={200} onOpenChange={handleOpenChange}>
+      <HoverCardTrigger asChild onPointerEnter={comeBack} onClick={leave}>
         {children}
       </HoverCardTrigger>
-      <HoverCardContent
+      {!left && <HoverCardContent
         side="bottom"
         align="start"
         sideOffset={8}
         data-profile-hover-card
         className="w-72 rounded-2xl p-0 bg-white/[0.06] backdrop-blur-[28px] backdrop-saturate-150 border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
       >
+        <OnPageChange run={leave} />
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin text-white/60" />
+          <div aria-hidden className="p-4">
+            <div className="mb-3 flex items-start justify-between">
+              <div className="theme-skeleton h-14 w-14 rounded-full" />
+              <div className="theme-skeleton h-8 w-20 rounded-lg" />
+            </div>
+            <div className="theme-skeleton h-3.5 w-32 rounded" />
+            <div className="theme-skeleton mt-2 h-2.5 w-20 rounded" />
+            <div className="theme-skeleton mt-4 h-2.5 w-full rounded" />
           </div>
         ) : profile ? (
           <div className="p-4">
             {/* Top row: Avatar + Follow button */}
             <div className="flex items-start justify-between mb-3">
-              <button onClick={handleNavigate} className="cursor-pointer">
+              <button {...personMenu(profile.username, profile.address)} onClick={handleNavigate} className="cursor-pointer">
                 <Avatar className="w-14 h-14">
                   {profile.avatarUrl && (
                     <AvatarImage src={profile.avatarUrl} />
@@ -225,25 +262,20 @@ export function ProfileHoverCard({
                   <UserPlus className="w-3.5 h-3.5" />{_copy("copy.641d1ef657bd", { defaultValue: "Follow" })}</button>
               )}
               {!profile.isOwnProfile && effectiveFollowing && (
-                <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/80 bg-white/5 border border-white/10">{_copy("copy.ec7a1a6ce401", { defaultValue: "Following ✓" })}</span>
+                <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/80 bg-white/5 border border-white/10">{_copy("copy.ec7a1a6ce401", { defaultValue: "Following" })}</span>
               )}
             </div>
 
             {/* Name + handle */}
-            <button onClick={handleNavigate} className="cursor-pointer text-left">
+            <button {...personMenu(profile.username, profile.address)} onClick={handleNavigate} className="cursor-pointer text-left">
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                   <span className="font-semibold text-white text-sm truncate max-w-[180px] leading-tight">
-                    {profile.displayName || profile.username || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" })}
+                    {personName(profile, shortWallet(profile.address))}
                   </span>
-                  <BadgeIcon
-                    artworkSize={profile.verified ? VERIFIED_BADGE_SIZE : undefined}
-                    badgeBalance={profile.badgeBalance}
-                    username={profile.username || ''}
-                    className="w-[1em] h-[1em]"
-                  />
+                  <NameBadge address={profile.address} badgeBalance={profile.badgeBalance} username={profile.username || ''} />
+                  {profile.verified && <VerifiedBadge />}
                 </span>
-                {profile.verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
                 <NewMemberChip address={profile.address} className="ml-1" />
               </div>
               {profile.username && (
@@ -281,7 +313,7 @@ export function ProfileHoverCard({
             )}
           </div>
         ) : null}
-      </HoverCardContent>
+      </HoverCardContent>}
     </HoverCard>
   );
 }

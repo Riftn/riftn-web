@@ -421,7 +421,7 @@ export function DmMediaStudio({
               <button
                 type="button"
                 onClick={onReplace}
-                className="flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
                 aria-label={_copy('post.media.replaceVideo', { defaultValue: 'Change video' })}
               >
                 <Upload className="h-4 w-4" />
@@ -665,7 +665,7 @@ export function DmMediaStudio({
                       {allowSplit && pieces.map((p, i) => (
                         <span key={`${p[0]}-${p[1]}`} data-video-piece={i} className="pointer-events-none absolute inset-y-0" style={{ left: pct(p[0]), width: `calc(${pct(p[1])} - ${pct(p[0])})` }}>
                           {isDropped(p, dropped) && (
-                            <span className="absolute inset-0 bg-black/75 [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18)_0_2px,transparent_2px_8px)]" />
+                            <span data-keep-dark="" className="absolute inset-0 bg-black/75 [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18)_0_2px,transparent_2px_8px)]" />
                           )}
                           {i > 0 && <span className="absolute inset-y-0 left-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.6)]" />}
                           {piece === i && pieces.length > 1 && <span className="absolute inset-0 rounded-sm border-2 border-[#FFD60A]" />}
@@ -701,7 +701,7 @@ export function DmMediaStudio({
                       type="button"
                       data-testid="video-split"
                       onClick={splitHere}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       <Scissors className="h-3.5 w-3.5" />
                       {_copy('dmVideo.split', { defaultValue: 'Split' })}
@@ -711,7 +711,7 @@ export function DmMediaStudio({
                         type="button"
                         data-testid="video-piece-delete"
                         onClick={dropPiece}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                       >
                         {isDropped(pieces[piece], dropped) ? <Undo2 className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
                         {isDropped(pieces[piece], dropped)
@@ -723,7 +723,7 @@ export function DmMediaStudio({
                       <button
                         type="button"
                         onClick={undoSplits}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         {_copy('dmVideo.splitReset', { defaultValue: 'Join all' })}
@@ -738,7 +738,7 @@ export function DmMediaStudio({
                   <button
                     type="button"
                     onClick={onUploadCover}
-                    className="mt-1 inline-flex items-center justify-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                    className="mt-1 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
                   >
                     {item.coverUrl
                       ? <img src={item.coverUrl} alt="" className="h-5 w-5 rounded object-cover" />
@@ -761,7 +761,7 @@ export function DmMediaStudio({
                         maxLength={140}
                         onChange={(e) => patchText(pickedText.id, { text: e.target.value })}
                         placeholder={_copy('dmVideo.textPlaceholder', { defaultValue: 'Type here' })}
-                        className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                        className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -789,7 +789,7 @@ export function DmMediaStudio({
                           type="button"
                           onClick={() => patchText(pickedText.id, { style: st })}
                           aria-pressed={pickedText.style === st}
-                          className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors', pickedText.style === st ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white')}
+                          className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors', pickedText.style === st ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white')}
                           style={{ fontFamily: st === 'serif' ? 'Georgia, serif' : st === 'mono' ? 'ui-monospace, monospace' : undefined, fontWeight: st === 'bold' ? 800 : 600, fontStyle: st === 'serif' ? 'italic' : undefined }}
                         >
                           {{ clean: _copy('dmVideo.textClean', { defaultValue: 'Clean' }), bold: _copy('dmVideo.textBold', { defaultValue: 'Bold' }), serif: _copy('dmVideo.textSerif', { defaultValue: 'Serif' }), mono: _copy('dmVideo.textMono', { defaultValue: 'Mono' }) }[st]}
@@ -830,7 +830,7 @@ export function DmMediaStudio({
                   data-testid="video-text-add"
                   onClick={addText}
                   disabled={texts.length >= 8}
-                  className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 self-start rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {_copy('dmVideo.textAdd', { defaultValue: 'Add text' })}
@@ -849,7 +849,7 @@ export function DmMediaStudio({
                         onClick={() => pickCropRatio(r.id)}
                         aria-pressed={on}
                         className={cn(
-                          'shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors',
+                          'shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors',
                           on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
                         )}
                       >
@@ -912,7 +912,7 @@ export function DmMediaStudio({
                 <button
                   type="button"
                   onClick={() => set({ rotate: nextQuarterTurn(options.rotate) || undefined })}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white py-2 text-xs font-bold text-black"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white py-2 text-xs font-bold text-black"
                 >
                   <RotateCw className="h-4 w-4" /> {_copy('dmVideo.rotate90', { defaultValue: 'Rotate 90°' })}
                 </button>
@@ -926,14 +926,12 @@ export function DmMediaStudio({
                   onClick={() => { set({ hidden: undefined }); onLockPriceChange?.(null); }}
                   icon={<Eye className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.showNormally', { defaultValue: 'Show normally' })}
-                  body={_copy('dmVideo.showNormallyBody', { defaultValue: 'They see it right away' })}
                 />
                 {isVideo && <HideOption
                   active={options.hidden === 'reveal' && lockPrice == null}
                   onClick={() => { set({ hidden: 'reveal' }); onLockPriceChange?.(null); }}
                   icon={<EyeOff className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.hideUntilTap', { defaultValue: 'Hide until tapped' })}
-                  body={_copy('dmVideo.hideUntilTapBody', { defaultValue: 'Blurred until they tap it' })}
                 />}
                 <HideOption
                   disabled={!onLockPriceChange}
@@ -941,9 +939,7 @@ export function DmMediaStudio({
                   onClick={() => { set({ hidden: undefined }); if (lockPrice == null) onLockPriceChange?.(LOCK_DEFAULT_USD); }}
                   icon={<Lock className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.hidePrice', { defaultValue: 'Hide behind a price' })}
-                  body={onLockPriceChange
-                    ? _copy('dmVideo.hidePriceBody', { defaultValue: 'Blurred until they pay you' })
-                    : _copy('dmVideo.priceUnavailable', { defaultValue: 'Not in this chat' })}
+                  body={onLockPriceChange ? undefined : _copy('dmVideo.priceUnavailable', { defaultValue: 'Not in this chat' })}
                 />
               </div>
             )}
@@ -965,7 +961,7 @@ export function DmMediaStudio({
                       >
                         <span className={cn('block h-14 w-12 overflow-hidden rounded-lg border-2 bg-zinc-900 bg-cover bg-center', on ? 'border-white' : 'border-transparent')}
                           style={frames[Math.floor(FRAME_COUNT / 2)] ? { backgroundImage: `url(${frames[Math.floor(FRAME_COUNT / 2)]})`, filter: l.id === 'normal' ? undefined : `url(#${filterId}-${l.id})` } : undefined} />
-                        <span className={cn('text-[10px]', on ? 'font-semibold text-white' : 'text-zinc-400')}>{_copy(`copy.studio.look.${l.id}`, { defaultValue: l.name })}</span>
+                        <span className={cn('text-[11px]', on ? 'font-semibold text-white' : 'text-zinc-400')}>{_copy(`copy.studio.look.${l.id}`, { defaultValue: l.name })}</span>
                       </button>
                     );
                   })}
@@ -1001,7 +997,7 @@ export function DmMediaStudio({
                       type="button"
                       aria-pressed={adjustKey === k}
                       onClick={() => setAdjustKey(k)}
-                      className={cn('relative shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', adjustKey === k && 'border-white bg-white text-black')}
+                      className={cn('relative shrink-0 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', adjustKey === k && 'border-white bg-white text-black')}
                     >
                       {adjustLabel(k)}
                       {adjust[k] !== 0 && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-sky-400" />}
@@ -1019,16 +1015,14 @@ export function DmMediaStudio({
                       type="button"
                       aria-pressed={postTimer.value === c}
                       onClick={() => postTimer.onChange(c)}
-                      className={cn('rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', postTimer.value === c && 'border-white bg-white text-black')}
+                      className={cn('rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300', postTimer.value === c && 'border-white bg-white text-black')}
                     >
                       {c == null ? _copy('dmVideo.timerOff', { defaultValue: 'Off' }) : _copy(`post.destruct.${c}`, { defaultValue: postDestructLabel(c) })}
                     </button>
                   ))}
                 </div>
                 <p className="text-[11px] leading-snug text-zinc-400">
-                  {postTimer.value == null
-                    ? _copy('post.destruct.offBody', { defaultValue: 'The post stays up.' })
-                    : _copy('post.destruct.onBody', { defaultValue: 'The post deletes itself {{value1}} after it goes up.', value1: postDestructLabel(postTimer.value) })}
+                  {postTimer.value != null && _copy('post.destruct.onBody', { defaultValue: 'The post deletes itself {{value1}} after it goes up.', value1: postDestructLabel(postTimer.value) })}
                 </p>
               </div>
             )}
@@ -1057,8 +1051,8 @@ export function DmMediaStudio({
                   onChange={(e) => onItemChange(active, { description: e.target.value })}
                   maxLength={1000}
                   rows={3}
-                  placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
-                  className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                  placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
+                  className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
                 <p className="text-[11px] text-zinc-400">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
               </div>
@@ -1073,7 +1067,7 @@ export function DmMediaStudio({
                       aria-pressed={destruct === c}
                       onClick={() => onDestructChange(c)}
                       className={cn(
-                        'rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
+                        'rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
                         destruct === c && 'border-white bg-white text-black',
                       )}
                     >
@@ -1085,7 +1079,7 @@ export function DmMediaStudio({
                 </div>
                 {/* Countdown that starts when they first open it, so it can't
                     run out before they have seen it. */}
-                <p className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="pt-1 text-xs font-semibold text-zinc-500">
                   {_copy('dmVideo.timerOnOpen', { defaultValue: 'Once they open it' })}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1096,7 +1090,7 @@ export function DmMediaStudio({
                       aria-pressed={destruct === c}
                       onClick={() => onDestructChange(c)}
                       className={cn(
-                        'rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
+                        'rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-300',
                         destruct === c && 'border-white bg-white text-black',
                       )}
                     >
@@ -1125,7 +1119,7 @@ export function DmMediaStudio({
                 )}
                 <p className="text-[11px] leading-snug text-zinc-400">
                   {destruct == null
-                    ? _copy('dmVideo.timerOffBody', { defaultValue: 'It stays in the chat.' })
+                    ? null
                     : isOpenChoice(destruct)
                       ? _copy('dmVideo.timerOpenBody', { defaultValue: 'Gone for both of you {{value1}} after they first open it.', value1: destructLabel(destruct) })
                     : destruct === 'view'
@@ -1162,7 +1156,7 @@ function DestructChip({ choice, short, replay }: { choice: DmDestructChoice; sho
   );
 }
 
-function HideOption({ active, onClick, icon, title, body, disabled }: { active?: boolean; onClick?: () => void; icon: React.ReactNode; title: string; body: string; disabled?: boolean }) {
+function HideOption({ active, onClick, icon, title, body, disabled }: { active?: boolean; onClick?: () => void; icon: React.ReactNode; title: string; body?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -1175,7 +1169,7 @@ function HideOption({ active, onClick, icon, title, body, disabled }: { active?:
       )}
     >
       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white">{icon}{title}</span>
-      <span className="text-[10px] leading-tight text-zinc-400">{body}</span>
+      {body && <span className="text-[11px] leading-tight text-zinc-400">{body}</span>}
     </button>
   );
 }

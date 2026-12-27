@@ -171,6 +171,8 @@ function DesktopPreview({ value, s }: { value: string; s: Swatch }) {
 
 interface ThemePreviewCardProps {
   desktop?: boolean;
+  /** The row of Legacy looks: the same sample, a step smaller. */
+  small?: boolean;
   value: string;
   label: string;
   active: boolean;
@@ -178,7 +180,7 @@ interface ThemePreviewCardProps {
   onSelect: () => void;
 }
 
-export function ThemePreviewCard({ desktop = false, value, label, active, available, onSelect }: ThemePreviewCardProps) {
+export function ThemePreviewCard({ desktop = false, small = false, value, label, active, available, onSelect }: ThemePreviewCardProps) {
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
   const immersive = value === 'immersive' || value === 'immersive-light';
@@ -201,7 +203,7 @@ export function ThemePreviewCard({ desktop = false, value, label, active, availa
         data-active={active ? 'true' : 'false'}
         className={cn(
           'relative overflow-hidden rounded-xl border-2 transition-[border-color,transform] duration-200',
-          desktop ? 'aspect-[8/5] w-full' : 'h-[160px] w-[112px]',
+          desktop ? 'aspect-[8/5] w-full' : small ? 'h-[124px] w-[88px]' : 'h-[160px] w-[112px]',
           active ? 'border-white' : 'border-transparent group-hover:border-white/30',
           available && 'group-active:scale-[0.97]',
         )}
@@ -247,7 +249,7 @@ export function ThemePreviewCard({ desktop = false, value, label, active, availa
               </div>
             )}
             <MockPost s={s} media edge={immersive} />
-            <MockPost s={s} />
+            {!small && <MockPost s={s} />}
             <div className="flex-1" />
             <div
               style={{
@@ -269,7 +271,7 @@ export function ThemePreviewCard({ desktop = false, value, label, active, availa
           <span className="absolute right-1 top-1 rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-white">{previewLabel}</span>
         )}
       </div>
-      <span className={cn('max-w-[112px] truncate text-sm', active ? 'font-medium text-white' : 'text-zinc-400')}>{label}</span>
+      <span className={cn('truncate', small ? 'max-w-[88px] text-xs' : 'max-w-[112px] text-sm', active ? 'font-medium text-white' : 'text-zinc-400')}>{label}</span>
     </button>
   );
 }

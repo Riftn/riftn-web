@@ -39,48 +39,30 @@ interface ShowPageProps {
 }
 
 export function ShowPage({ title, subtitle, icon, back, backFallback = '/', onBack, actions, tabs, className, children }: ShowPageProps) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const phone = usePhonePill();
-  if (useOwnHeading()) {
+  const own = useOwnHeading();
+  const island = (
+    <PageIsland className="max-w-7xl mx-auto w-full" icon={icon} title={title} subtitle={subtitle} back={back} backFallback={backFallback} onBack={onBack} actions={actions} tabs={tabs} />
+  );
+  if (own) {
     return (
       <>
-        <PageIsland className="max-w-7xl mx-auto" icon={icon} title={title} subtitle={subtitle} back={back} backFallback={backFallback} onBack={onBack} actions={actions} tabs={tabs} />
+        {island}
         <PageBody className="max-w-7xl mx-auto"><div className={cn('show-body text-white', className)}>{children}</div></PageBody>
       </>
     );
   }
-  const goBack = () => {
-    if (onBack) onBack();
-    else if (location.key !== 'default') navigate(-1);
-    else navigate(backFallback, { replace: true });
-  };
   return (
-    <div className="show-page text-white">
-      <header className="show-top">
-        {(back ?? (phone && !isPhoneRootPath(location.pathname))) && (
-          <button type="button" className="show-action" data-swipe-back onClick={goBack} aria-label={t('copy.6aadac2f2b7a', { defaultValue: 'Go back' })}>
-            <ArrowLeft className="size-[22px]" />
-          </button>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="show-title">{title}</p>
-          {subtitle && <p className="show-muted">{subtitle}</p>}
-        </div>
-        {actions && <div className="show-actions">{actions}</div>}
-      </header>
-      {tabs && <div className="show-tabs">{tabs}</div>}
-      <div className={cn('show-body', className)}>{children}</div>
-    </div>
+    <>
+      {island}
+      <div className="show-page text-white">
+        <div className={cn('show-body', className)}>{children}</div>
+      </div>
+    </>
   );
 }
 
 export function ShowAction({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: ReactNode }) {
-  if (useOwnHeading()) return <IslandAction label={label} onClick={onClick} active={active}>{children}</IslandAction>;
-  return (
-    <button type="button" className="show-action" aria-label={label} title={label} aria-pressed={active} onClick={onClick}>{children}</button>
-  );
+  return <IslandAction label={label} onClick={onClick} active={active}>{children}</IslandAction>;
 }
 
 export interface ShowSlide {
@@ -93,6 +75,8 @@ export interface ShowSlide {
 }
 
 const SLIDE_MS = 6000;
+/** The words wait this long for a slow first picture, then come in without it. */
+const PICTURE_WAIT_MS = 2500;
 
 /** The large picture. With more than one slide it moves on by itself until touched. */
 export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; label: string; onBroken?: (id: string) => void }) {
@@ -102,6 +86,14 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   const startX = useRef<number | null>(null);
   const total = slides.length;
   const index = total ? picked % total : 0;
+  // The words come in with the first picture: one that turns out broken is
+  // skipped (onBroken), and its name must not have been on screen by then.
+  const [shown, setShown] = useState(!slides[0]?.picture);
+  useEffect(() => {
+    if (shown) return;
+    const id = window.setTimeout(() => setShown(true), PICTURE_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [shown]);
   useEffect(() => {
     if (held || total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => { if (!document.hidden) setPicked((now) => now + 1); }, SLIDE_MS);
@@ -109,7 +101,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   }, [held, total]);
   const pick = (next: number) => { setHeld(true); setPicked((next + total) % total); };
   return (
-    <section className="show-hero" data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
+    <section className="show-hero" data-waiting={!shown || undefined} data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHeld(true); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHeld(false); }}
       onFocus={() => setHeld(true)}
@@ -126,7 +118,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
           {slide.picture && (
             <>
               <img className="show-glow" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} />
-              <img className="show-picture" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} onError={() => onBroken?.(slide.id)} />
+              <img className="show-picture" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} onLoad={at ? undefined : () => setShown(true)} onError={() => onBroken?.(slide.id)} />
             </>
           )}
           <div className="show-words">{slide.content}</div>
@@ -147,13 +139,22 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
 export function ShowEmpty({ object, title, body, action, small }: { object: CoverHero; title: ReactNode; body?: ReactNode; action?: ReactNode; small?: boolean }) {
   const { themeChoice } = useAppTheme();
   const scene = themeScene(themeChoice);
+  // The backdrop, the object and the words come in as one, not one by one.
+  const [left, setLeft] = useState(2);
+  const ready = left <= 0;
+  const arrived = () => setLeft((n) => n - 1);
+  useEffect(() => {
+    if (ready) return;
+    const id = window.setTimeout(() => setLeft(0), PICTURE_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   return (
-    <section className="show-hero show-empty" data-small={small || undefined} data-on-media data-keep-dark>
+    <section className="show-hero show-empty" data-waiting={!ready || undefined} data-small={small || undefined} data-on-media data-keep-dark>
       <div className="show-slide" data-on>
         <div className="show-cover" style={{ background: scene.tint }}>
-          <img src={`/brand-kit/bg/bg-${scene.art}.jpg`} alt="" style={{ opacity: scene.tint ? 0.4 : 1 }} />
+          <img src={`/brand-kit/bg/bg-${scene.art}.jpg`} alt="" style={{ opacity: scene.tint ? 0.4 : 1 }} onLoad={arrived} onError={arrived} />
         </div>
-        <img className="show-object" src={`/brand-kit/icons/${object}-480.webp`} alt="" />
+        <img className="show-object" src={`/brand-kit/icons/${object}-480.webp`} alt="" onLoad={arrived} onError={arrived} />
         <div className="show-words">
           <h2>{title}</h2>
           {body && <p>{body}</p>}

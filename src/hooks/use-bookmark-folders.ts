@@ -61,7 +61,7 @@ export function useBookmarkFolders() {
       if (!suppressToast) toast.success(_copy("copy.b1dfe0e9670c", { defaultValue: "Folder created" }));
     },
     onError: (_error, { suppressToast }) => {
-      if (!suppressToast) toast.error(_copy("copy.6e99e5419d22", { defaultValue: "Failed to create folder" }));
+      if (!suppressToast) toast.error(_copy("copy.6e99e5419d22", { defaultValue: "Couldn't create folder" }));
     },
   });
 
@@ -73,7 +73,7 @@ export function useBookmarkFolders() {
       invalidateOwnPlaylists();
       toast.success(_copy("copy.1bafabfde564", { defaultValue: "Folder updated" }));
     },
-    onError: () => toast.error(_copy("copy.819e1b7af3c5", { defaultValue: "Failed to update folder" })),
+    onError: () => toast.error(_copy("copy.819e1b7af3c5", { defaultValue: "Couldn't update folder" })),
   });
 
   const deleteMutation = useMutation({
@@ -83,7 +83,7 @@ export function useBookmarkFolders() {
       invalidateOwnPlaylists();
       toast.success(_copy("copy.796dc50ba898", { defaultValue: "Folder deleted" }));
     },
-    onError: () => toast.error(_copy("copy.d4f50856e992", { defaultValue: "Failed to delete folder" })),
+    onError: () => toast.error(_copy("copy.d4f50856e992", { defaultValue: "Couldn't delete folder" })),
   });
 
   const addItemMutation = useMutation({
@@ -96,7 +96,7 @@ export function useBookmarkFolders() {
       invalidateOwnPlaylists();
     },
     onError: (_error, { suppressToast }) => {
-      if (!suppressToast) toast.error(_copy("copy.f2c5107d6a9d", { defaultValue: "Failed to add to folder" }));
+      if (!suppressToast) toast.error(_copy("copy.f2c5107d6a9d", { defaultValue: "Couldn't add to folder" }));
     },
   });
 
@@ -110,7 +110,7 @@ export function useBookmarkFolders() {
       invalidateOwnPlaylists();
     },
     onError: (_error, { suppressToast }) => {
-      if (!suppressToast) toast.error(_copy("copy.a5f72cfa4b70", { defaultValue: "Failed to remove from folder" }));
+      if (!suppressToast) toast.error(_copy("copy.a5f72cfa4b70", { defaultValue: "Couldn't remove from folder" }));
     },
   });
 

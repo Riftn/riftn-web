@@ -1,13 +1,14 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useMemo, useCallback, useRef, useEffect } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AppState } from '@/components/app/AppState';
 import { getSuggestedAccounts, getCachedSuggestedProfiles, type SuggestedAccount } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
 import { useFollowedSuggestions } from '@/hooks/use-followed-suggestions';
@@ -15,6 +16,7 @@ import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { openFollowAllOffer } from '@/lib/follow-all-streak';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const BATCH_SIZE = 10;
 const MAX_PAGES = 10;
@@ -165,26 +167,20 @@ export function WhoToFollow() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" />
-      </div>
+      <PageRowsLoading rows={3} round className="py-3" />
     );
+  }
+
+  if (filteredSuggestions.length === 0 && error) {
+    return <LoadFailed onRetry={refetch} busy={isFetching} size="section" />;
   }
 
   if (filteredSuggestions.length === 0) {
     return (
       <AppState
         icon="subscriptions"
-        title={error ? _copy("copy.30321743d913", { defaultValue: "Suggestions could not load" }) : _copy("copy.52f341e961cd", { defaultValue: "No suggestions yet" })}
-        description={error ? _copy("copy.b5e8c269e811", { defaultValue: "Try loading account suggestions again." }) : _copy("copy.34f5da2599fa", { defaultValue: "New account suggestions will appear here." })}
-        kind={error ? 'error' : 'empty'}
+        title={_copy("copy.52f341e961cd", { defaultValue: "No suggestions yet" })}
         size="section"
-        primaryAction={error ? {
-          label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }),
-          onClick: () => refetch(),
-          disabled: isFetching,
-          loading: isFetching,
-        } : undefined}
       />
     );
   }
@@ -199,7 +195,7 @@ export function WhoToFollow() {
         {filteredSuggestions.map((user) => (
           <div
             key={user.address}
-            onClick={() => handleUserClick(user)}
+            {...personMenu(user.username, user.address)} onClick={() => handleUserClick(user)}
             className="flex items-center gap-3 py-2 px-4 hover:bg-zinc-800/50 transition-colors cursor-pointer"
           >
             <div className="flex-shrink-0">
@@ -213,7 +209,7 @@ export function WhoToFollow() {
             <div className="flex-1 min-w-0 overflow-hidden">
               <span className="inline-flex items-baseline gap-1 shrink min-w-0 max-w-full">
                 <span className="font-semibold text-white text-sm truncate">{getDisplayName(user)}</span>
-                <BadgeIcon badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance} username={user.username} className="w-[1em] h-[1em]" />
+                <NameBadge address={user.address} hidden={user.hideBadgeAndBalance} badgeBalance={user.badgeBalance} username={user.username} />
               </span>
             </div>
             <button
@@ -231,9 +227,7 @@ export function WhoToFollow() {
           </div>
         ))}
         {isFetchingNextPage && (
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-          </div>
+          <PageRowsLoading rows={3} round className="py-3" />
         )}
       </div>
 

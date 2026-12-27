@@ -1,5 +1,6 @@
 /** The work areas for a poll and a quiz. */
 import { useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -58,7 +59,7 @@ export function PollWork({ poll, onChange }: { poll: PollData; onChange: (poll: 
               placeholder={t('copy.c553678c42d5', { defaultValue: 'Option {{value1}}', value1: i + 1 })}
               aria-label={t('copy.c553678c42d5', { defaultValue: 'Option {{value1}}', value1: i + 1 })}
             />
-            <span>{option.text.length} / {OPTION_MAX}</span>
+            <CharCount length={option.text.length} max={OPTION_MAX} />
             {poll.options.length > 2 && (
               <button type="button" className="cp-tool" onClick={() => onChange({ ...poll, options: poll.options.filter((o) => o.id !== option.id) })} aria-label={t('createPage.poll.remove', { defaultValue: 'Remove this option' })}><X /></button>
             )}
@@ -145,8 +146,8 @@ export function QuizWork({ quiz, onChange }: { quiz: QuizDraft; onChange: (quiz:
           maxLength={200}
           onChange={(e) => onChange({ ...quiz, topic: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void write(); } }}
-          placeholder={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
-          aria-label={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
+          placeholder={t('quiz.topicPlaceholder', 'What is it about?')}
+          aria-label={t('quiz.topicPlaceholder', 'What is it about?')}
         />
         <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => void write()} disabled={writing || quiz.topic.trim().length < 3}>
           {writing && <Loader2 className="animate-spin" />}

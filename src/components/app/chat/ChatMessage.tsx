@@ -5,19 +5,24 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { InPlaceEditField, editOnClick } from './InPlaceEdit';
 import { cn } from '@/lib/utils';
 import { useState, useCallback, useRef, memo } from 'react';
+import { GroupGiftCard } from './GroupGiftCard';
+import { walledRow } from '@/components/ErrorBoundary';
 import { toast } from 'sonner';
 import Copy from '@/components/ui/cut-icons/copy';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from './ChatHoldSheet';
 import { MessageMenu, type MessageMenuAction } from './MessageMenu';
+import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
+import { ASSISTANT_CHAT_COLOUR, personChatColour, personColourProps, useMyChatColourPick } from '@/lib/chat-people-colours';
 import { copyLinkLabel } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from './SavedGifs';
 import Images from '@/components/ui/cut-icons/images';
 import { ShieldBan, Loader2, CornerDownRight, ThumbsDown } from "lucide-react";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -30,28 +35,32 @@ import X from "@/components/ui/cut-icons/close";
 
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarCdnFallbackUrl, chatPhoto } from '@/lib/media-url';
 import { TranslatableText, renderTextWithLinks } from '../TranslatableText';
 import { ChatLinkPreviews } from './ChatLinkPreviews';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { useTranslation as useTextTranslation } from '../TranslatableText';
 import { useTranslateUp } from '@/hooks/use-translate-up';
+import { useImageTranslation } from '@/hooks/use-image-translation';
+import { ImageTranslationSheet } from '../cards/ImageTranslationSheet';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
 import type { BadgeLock } from '@/lib/staking-badges';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { VoiceWaveformPlayer } from './VoiceWaveformPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
 import { ReactionGlyph, RollingCount, useReactionHost } from './ReactionArrival';
 import { ChatReactorsDrawer } from './ChatReactorsDrawer';
 import { SendStatus } from './SendStatus';
+import { ChatLineActions } from './ChatLineActions';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
-import { profilePath } from '@/lib/profile-path';
+import { ASSISTANT_PROFILE_PATH, profilePath } from '@/lib/profile-path';
+import { ASSISTANT_AVATAR, ASSISTANT_USERNAME } from '@/lib/assistant';
 import { stripBold } from '@/lib/bold-markup';
 import { formatCount } from '@/lib/format-count';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -97,9 +106,13 @@ export interface Message {
   badgeBalance?: number | null;
   /** Grandfathered tier, when the payload carries one. */
   badgeLock?: BadgeLock | null;
+  /** The Public Chat colour they picked, when the payload carries one. */
+  chatColor?: string | null;
   content: string;
   timestamp: Date;
-  type: 'text' | 'image' | 'gif' | 'audio';
+  type: 'text' | 'image' | 'gif' | 'audio' | 'gift';
+  /** The shared gift this line carries. */
+  giftId?: string | null;
   imageUrl?: string;
   audioUrl?: string;
   audioDuration?: number;
@@ -116,6 +129,8 @@ export interface Message {
   /** Public Chat: how many people downvoted it, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: Tokens the line has been tipped. */
+  tips?: number;
   /** Public Chat: a moderator moved this line's topic to this debate. */
   movedToDebate?: { id: string; title: string };
 }
@@ -143,6 +158,8 @@ interface ChatMessageProps {
   onCopyLink?: (message: Message) => void;
   /** Public Chat: send this line to someone's DM as a quote card. */
   onForward?: (message: Message) => void;
+  /** Start picking several lines, this one first. */
+  onSelect?: (message: Message) => void;
   replying?: boolean;
   /** Moderators: pin or unpin this line for the room. */
   onTogglePin?: (message: Message) => void;
@@ -153,6 +170,14 @@ interface ChatMessageProps {
   onDownvote?: (messageId: string) => void;
   /** Downvotes that hide a line (more than five). */
   downvotesToHide?: number;
+  /** Show Reply, Tip, Translate and More under the line. */
+  lineActions?: boolean;
+  /** Public Chat: tip whoever wrote this line. Never offered on your own line. */
+  onTip?: (message: Message) => void;
+  /** Signed out: Reply opens the sign-in sheet. */
+  onSignIn?: () => void;
+  /** A line from @assistant: its own picture, name and AI chip. Everything else works as on any line. */
+  assistant?: boolean;
 }
 
 /**
@@ -206,17 +231,12 @@ function ModeratorBadge({ address, moderators }: { address: string; moderators?:
       <TooltipTrigger asChild>
         {/* Same quiet grey chip as the app's live chat (see index.css
             [data-chat-mod-badge]); one look for every theme. */}
-        <span data-chat-mod-badge className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold leading-none">
+        <span data-chat-mod-badge className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-bold leading-none">
           {_copy("copy.a4d1abed0b2b", { defaultValue: "MOD" })}</span>
       </TooltipTrigger>
       <TooltipContent>{_copy("copy.6748ec8b7668", { defaultValue: "Moderator" })}</TooltipContent>
     </Tooltip>
   );
-}
-
-/** Inline staking badge for chat messages */
-function StakingBadgeInline({ badgeBalance, badgeLock, username }: { badgeBalance?: number | null; badgeLock?: BadgeLock | null; username?: string }) {
-  return <BadgeIcon badgeBalance={badgeBalance} badgeLock={badgeLock} username={username} className="w-[1em] h-[1em]" />;
 }
 
 /** Reaction pills displayed below a message */
@@ -270,11 +290,11 @@ function ReactionBar({
             <ReactionGlyph messageId={messageId} emoji={emoji} addresses={addresses} me={currentUserAddress} className="h-4 m-0" />
             {myReaction && !ownLine ? (
               <>
-                <RollingCount value={addresses.length} className="text-[10px] group-hover/reaction:hidden" />
+                <RollingCount value={addresses.length} className="text-[11px] group-hover/reaction:hidden" />
                 <X className="w-3 h-3 hidden group-hover/reaction:block text-white" />
               </>
             ) : (
-              <RollingCount value={addresses.length} className="text-[10px]" />
+              <RollingCount value={addresses.length} className="text-[11px]" />
             )}
           </button>
         );
@@ -286,7 +306,7 @@ function ReactionBar({
 
 // memo: the public-chat list re-renders on every incoming message / composer
 // keystroke in the parent — without this every visible message re-renders too.
-export const ChatMessage = memo(function ChatMessage({
+export const ChatMessage = memo(walledRow(function ChatMessage({
   message,
   showActions,
   moderators,
@@ -304,12 +324,17 @@ export const ChatMessage = memo(function ChatMessage({
   onSeeMessages,
   onCopyLink,
   onForward,
+  onSelect,
   replying,
   onTogglePin,
   onMoveToDebate,
   isPinned = false,
   onDownvote,
   downvotesToHide = 6,
+  lineActions = false,
+  onTip,
+  onSignIn,
+  assistant = false,
 }: ChatMessageProps) {
   // Your own line carries a small ring while it is going out; when it lands
   // the ring stops in its fixed box, so the line never shifts.
@@ -325,12 +350,15 @@ export const ChatMessage = memo(function ChatMessage({
   const navigate = useStableNavigate();
   const queryClient = useQueryClient();
   const [viewingImage, setViewingImage] = useState<string | null>(null);
+  const [photoTranslationOpen, setPhotoTranslationOpen] = useState(false);
+  const { isLoading: isPhotoTranslating, error: photoTranslateError, result: photoTranslation, translateImage, clearResult: clearPhotoTranslation } = useImageTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editCaret, setEditCaret] = useState<number | null>(null);
 
   const isMine = !!currentUserAddress && message.userId.toLowerCase() === currentUserAddress.toLowerCase();
   // Only the words are editable. A caption swap under an image or a voice note
   // changes what people think they are looking at, so those are delete-only.
+  const myColour = useMyChatColourPick();
   const canEdit = isMine && !!onEdit && message.type === 'text';
   const canDelete = isMine && !!onDelete;
 
@@ -379,9 +407,14 @@ export const ChatMessage = memo(function ChatMessage({
     return `${dd}/${mm}/${yy}`;
   };
 
+  const senderName = assistant ? _copy('copy.a39a7ffad4a3', { defaultValue: 'assistant' }) : message.userName;
   const handleProfileClick = () => {
+    if (assistant) {
+      navigate(ASSISTANT_PROFILE_PATH);
+      return;
+    }
     if (message.userHandle) {
-      seedProfileCache(queryClient, { address: message.userId, username: message.userHandle, displayName: message.userName, avatarUrl: message.userAvatar }, currentUserAddress || undefined);
+      readyProfile(queryClient, { address: message.userId, username: message.userHandle, displayName: message.userName, avatarUrl: message.userAvatar }, currentUserAddress || undefined);
       navigate(profilePath(message.userHandle));
     }
   };
@@ -400,8 +433,8 @@ export const ChatMessage = memo(function ChatMessage({
   }, [message.id, message.reactions, currentUserAddress, onReact, onRemoveReaction]);
 
   // Phones: double tap someone else's line for the reaction picked in
-  // Settings > Appearance (the heart by default). A mouse double-click still
-  // starts a reply; hold still opens the full picker.
+  // Settings > Appearance (the heart by default). A mouse double-click sends
+  // the same one; hold still opens the full picker.
   const canDoubleTap = !!onReact && !isMine && !!currentUserAddress && !isEditing && !message.sendState;
   const doubleTap = useDoubleTap(canDoubleTap ? () => {
     const emoji = chatDoubleTapEmoji();
@@ -409,7 +442,7 @@ export const ChatMessage = memo(function ChatMessage({
     if (!mine) onReact?.(message.id, emoji);
   } : undefined);
 
-  const isClickable = !!message.userHandle;
+  const isClickable = assistant || !!message.userHandle;
 
   // Hold the line on a phone: a sheet with reactions and actions. Safari never
   // shows the hover buttons on a tap and a long press there only selected the
@@ -419,7 +452,8 @@ export const ChatMessage = memo(function ChatMessage({
   const [holdOpen, setHoldOpen] = useState(false);
   // Right-click with a mouse: the menu opens where the pointer is.
   const menuPoint = useMenuPoint();
-  const authorLookup = holdOpen || menuPoint.mounted ? message.userId : undefined;
+  const saveGifAction = useSaveGifAction();
+  const authorLookup = !assistant && (holdOpen || menuPoint.mounted) ? message.userId : undefined;
   const { data: author } = useDeHubProfile({ userId: authorLookup, address: currentUserAddress || undefined, enabled: !!authorLookup });
   const authorLocalTime = useProfileLocalTime(author?.customs?.publicTimeZone);
   const localTimeLabel = localTimeLine(_copy as never, authorLocalTime, author?.customs?.publicTimeZone) || undefined;
@@ -451,17 +485,28 @@ export const ChatMessage = memo(function ChatMessage({
   });
   // A photo or GIF can be copied as itself, not just its caption.
   const mediaUrl = (message.type === 'image' || message.type === 'gif') ? copyableMediaUrl(message.imageUrl) : null;
+  const saveGif = saveGifAction(message.type === 'gif' ? mediaUrl : null);
   const copyMediaNow = mediaUrl ? () => copyMediaWithToast(mediaUrl, message.type === 'gif' ? 'gif' : 'image', _copy) : null;
+  // Reads the words in a photo and translates them, the same as on posts.
+  const photoUrl = message.type === 'image' ? mediaUrl : null;
+  const translatePhoto = photoUrl ? () => {
+    setPhotoTranslationOpen(true);
+    void translateImage(photoUrl);
+  } : null;
   if (onCopyLink) holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
   if (onForward) holdActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message) });
+  if (onSelect) holdActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message) });
   if (onSeeMessages) holdActions.push({ key: 'their-messages', icon: <SearchIcon />, label: _copy('chatSearch.theirMessages', { defaultValue: 'Their messages' }), onSelect: () => onSeeMessages(message) });
   if (canTranslate) holdActions.push(
     isTranslated
       ? { key: 'original', icon: <Languages />, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
       : { key: 'translate', icon: <Languages />, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), onSelect: translateUp },
   );
+  if (translatePhoto) holdActions.push({ key: 'translate-image', icon: menuIcons.translate, label: _copy('postOptions.translateImage', { defaultValue: 'Translate Image' }), onSelect: translatePhoto });
+  if (saveGif) holdActions.push(saveGif);
   if (copyMediaNow) holdActions.push({ key: 'copy-media', icon: <Images />, label: _copy('chatHold.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
   if (canEdit) holdActions.push({ key: 'edit', icon: <Pencil />, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => startEditing() });
+  if (isMine) holdActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
   if ((canDelete || showActions) && onDelete) holdActions.push({ key: 'delete', destructive: true, secondary: true, icon: <Trash2 />, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => onDelete(message.id) });
   if (showActions && !isMine && onBan) holdActions.push({ key: 'ban', destructive: true, secondary: true, icon: <ShieldBan />, label: _copy('chatHold.ban', { defaultValue: 'Ban' }), onSelect: () => onBan(message.userId, message.userName) });
   if (showActions && !isMine && onUnban) holdActions.push({ key: 'unban', secondary: true, icon: <ShieldCheck />, label: _copy('chatHold.unban', { defaultValue: 'Unban' }), onSelect: () => onUnban(message.userId, message.userName) });
@@ -484,16 +529,20 @@ export const ChatMessage = memo(function ChatMessage({
   if (canEdit) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => requestAnimationFrame(() => startEditing()), hint: 'E' });
   if (showActions && onTogglePin) menuActions.push({ key: 'pin', icon: isPinned ? menuIcons.unpin : menuIcons.pin, label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }), onSelect: () => onTogglePin(message), hint: 'P' });
   if (onMoveToDebate) menuActions.push({ key: 'move-to-debate', icon: menuIcons.debate, label: _copy('publicChat.moveToDebate', { defaultValue: 'Move to debate' }), onSelect: () => onMoveToDebate(message) });
-  if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), onSelect: copyText, hint: 'C' });
+  if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), onSelect: copyText, hint: 'C' });
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
   if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
-  if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
+  if (onSelect) menuActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message), hint: 'S' });
+  if (saveGif) menuActions.push(saveGif);
+  if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
   if (canTranslate) menuActions.push(
     isTranslated
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
       : { key: 'translate', icon: menuIcons.translate, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), onSelect: translateUp, hint: 'T' },
   );
+  if (translatePhoto) menuActions.push({ key: 'translate-image', icon: menuIcons.translate, label: _copy('postOptions.translateImage', { defaultValue: 'Translate Image' }), onSelect: translatePhoto });
   if (onSeeMessages) menuActions.push({ key: 'their-messages', icon: menuIcons.search, label: _copy('chatSearch.theirMessages', { defaultValue: 'Their messages' }), onSelect: () => onSeeMessages(message) });
+  if (isMine) menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
   if ((canDelete || showActions) && onDelete) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => onDelete(message.id) });
   if (showActions && !isMine && onBan) menuActions.push({ key: 'ban', divided: !((canDelete || showActions) && onDelete), destructive: true, icon: menuIcons.ban, label: _copy('chatHold.ban', { defaultValue: 'Ban' }), onSelect: () => onBan(message.userId, message.userName) });
   if (showActions && !isMine && onUnban) menuActions.push({ key: 'unban', icon: menuIcons.unban, label: _copy('chatHold.unban', { defaultValue: 'Unban' }), onSelect: () => onUnban(message.userId, message.userName) });
@@ -524,6 +573,22 @@ export const ChatMessage = memo(function ChatMessage({
       toHide={downvotesToHide}
     />
   ) : null;
+  const quickReply = onReply ? () => onReply(message) : onSignIn;
+  const actionRow = lineActions && canHold && !isEditing ? (
+    <ChatLineActions
+      messageId={message.id}
+      onReply={quickReply}
+      onTip={onTip && !isMine ? () => onTip(message) : undefined}
+      tips={message.tips}
+      onTranslate={canTranslate ? (isTranslated ? handleShowOriginal : translateUp) : undefined}
+      translated={isTranslated}
+      onMore={(button) => {
+        if (isTouchHold()) { setHoldOpen(true); return; }
+        const r = button.getBoundingClientRect();
+        menuPoint.openAt({ x: Math.round(r.left), y: Math.round(r.bottom + 4) });
+      }}
+    />
+  ) : null;
   const reactors = message.reactions ? { reactions: message.reactions, remoteMessageId: message.id } : null;
 
   // The sheet sits beside the row, not in it: its taps would otherwise bubble
@@ -532,7 +597,7 @@ export const ChatMessage = memo(function ChatMessage({
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
-      preview={{ sender: message.userName, text: message.type === 'text' ? chatDisplayText : message.type }}
+      preview={{ sender: senderName, text: message.type === 'text' ? chatDisplayText : message.type === 'gift' ? message.content : message.type }}
       quickReactions={onReact ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
       mine={mineReactions}
       onReact={handleQuickReact}
@@ -569,10 +634,11 @@ export const ChatMessage = memo(function ChatMessage({
     )}
     <div
       ref={rowRef}
-      onDoubleClick={(e) => dblClickReply(e, !isEditing && onReply && (() => onReply(message)))}
+      onDoubleClick={(e) => dblClickReact(e, message.reactions, currentUserAddress, canDoubleTap && ((emoji) => onReact?.(message.id, emoji)))}
       data-msg-menu-open={menuPoint.point ? '' : undefined}
       id={`chat-msg-${message.id}`}
       data-chat-row
+      {...personColourProps(assistant ? ASSISTANT_CHAT_COLOUR : personChatColour(message.userId, message.chatColor, isMine ? { pick: myColour } : null))}
       data-chat-own={isMine || undefined}
       data-chat-replying={replying || undefined}
       // Your own lines sit on a soft filled card, as in group chats, so they
@@ -586,14 +652,14 @@ export const ChatMessage = memo(function ChatMessage({
         className={`flex-shrink-0 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
       >
         <ChatAvatar
-          src={message.userAvatar}
-          address={message.userId}
-          name={message.userName}
+          src={assistant ? ASSISTANT_AVATAR : message.userAvatar}
+          address={assistant ? undefined : message.userId}
+          name={senderName}
           className="w-8 h-8"
         />
       </button>
       
-      <div className="flex-1 min-w-0" {...doubleTap} style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}>
+      <div data-chat-bubble className="flex-1 min-w-0" {...doubleTap} style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}>
         {/* Reply indicator */}
         {message.replyTo && (
           <button
@@ -624,17 +690,29 @@ export const ChatMessage = memo(function ChatMessage({
             <button
               onClick={handleProfileClick}
               disabled={!isClickable}
+              data-chat-name
               className={`font-semibold text-white text-sm truncate ${isClickable ? 'hover:underline cursor-pointer' : 'cursor-default'}`}
             >
-              {message.userName}
+              {senderName}
             </button>
-            <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-            <ChatPetBadge address={message.userId} fit />
+            {assistant ? (
+              <NameBadge username={ASSISTANT_USERNAME} />
+            ) : (
+              <>
+                <NameBadge address={message.userId} badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
+                <ChatPetBadge address={message.userId} fit />
+              </>
+            )}
           </span>
+          {assistant && (
+            <span className="text-[11px] px-1.5 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+              {_copy('copy.11fb682be0a0', { defaultValue: 'AI' })}
+            </span>
+          )}
           <ModeratorBadge address={message.userId} moderators={moderators} />
 
           {/* Everything lives in the message menu (right-click, or this "..." for keyboard). */}
-          {canHold && !isEditing && (
+          {canHold && !isEditing && !lineActions && (
             <MessageMoreButton className="ml-auto self-center" onOpen={menuPoint.openAt} />
           )}
         </div>
@@ -665,12 +743,13 @@ export const ChatMessage = memo(function ChatMessage({
               <DehubLinkEmbeds links={chatDehubLinks} />
               <AssetRefCards refs={chatAssetRefs} />
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+                <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
                 {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
                 {translateError && (
-                  <span className="text-zinc-500 text-[10px]">{translateError}</span>
+                  <span className="text-zinc-500 text-[11px]">{translateError}</span>
                 )}
               </div>
             </div>
@@ -680,10 +759,10 @@ export const ChatMessage = memo(function ChatMessage({
           <div className="mt-1">
             <PublicAttachment url={message.imageUrl}>
             <img
-              src={message.imageUrl}
+              src={chatPhoto(message.imageUrl)}
               alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
               className="max-w-xs max-h-64 rounded-lg object-cover cursor-zoom-in"
-              onClick={() => setViewingImage(message.imageUrl!)}
+              onClick={() => setViewingImage(chatPhoto(message.imageUrl!))}
             />
             </PublicAttachment>
             <FullscreenImageViewerLazy
@@ -693,15 +772,25 @@ export const ChatMessage = memo(function ChatMessage({
               onClose={() => setViewingImage(null)}
               downloadable
             />
+            {photoTranslationOpen && (
+              <ImageTranslationSheet
+                isOpen
+                onClose={() => { setPhotoTranslationOpen(false); clearPhotoTranslation(); }}
+                isLoading={isPhotoTranslating}
+                error={photoTranslateError}
+                result={photoTranslation}
+              />
+            )}
             {message.content && (
               <p className="text-zinc-300 text-sm mt-1 whitespace-pre-wrap">
                 {renderTextWithLinks(isTranslated ? translatedText : message.content)}
               </p>
             )}
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
               {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
             </div>
           </div>
@@ -714,7 +803,7 @@ export const ChatMessage = memo(function ChatMessage({
               alt="GIF" 
               className="max-w-xs max-h-48 rounded-lg"
             />
-            {downvoteControl && <div className="flex items-center gap-1.5 mt-0.5">{downvoteControl}</div>}
+            {(downvoteControl || actionRow) && <div className="flex items-center gap-1.5 mt-0.5">{downvoteControl}{actionRow}</div>}
           </div>
         )}
 
@@ -722,9 +811,24 @@ export const ChatMessage = memo(function ChatMessage({
           <div className="mt-1 flex flex-col gap-1">
             <VoiceWaveformPlayer src={message.audioUrl} />
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
+                {actionRow}
+            </div>
+          </div>
+        )}
+
+        {message.type === 'gift' && (
+          <div>
+            {message.giftId
+              ? <GroupGiftCard id={message.giftId} communityId="global" walletAddress={currentUserAddress} canTake={!!currentUserAddress} />
+              : <p className="break-words text-sm text-zinc-300">{message.content}</p>}
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="whitespace-nowrap text-[11px] text-zinc-400">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              {sendMark}
+              {downvoteControl}
+              {actionRow}
             </div>
           </div>
         )}
@@ -738,6 +842,7 @@ export const ChatMessage = memo(function ChatMessage({
           <button
             type="button"
             data-kit-chip
+            data-kit-worded
             data-size="sm"
             className="mt-1 max-w-full"
             onClick={() => navigate(`/debates?debate=${encodeURIComponent(message.movedToDebate!.id)}`)}
@@ -761,4 +866,4 @@ export const ChatMessage = memo(function ChatMessage({
     </div>
     </>
   );
-});
+}, (props) => props.message, 'ChatMessage'));

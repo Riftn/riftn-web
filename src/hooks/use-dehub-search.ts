@@ -60,6 +60,8 @@ export interface UseDeHubSearchOptions {
   address?: string;
   /** Items per page */
   limit?: number;
+  /** Reads page `n` (from 1) in another size than `limit`, for a list that asks for more at a time further down. */
+  pageOf?: (n: number) => { page: number; limit: number };
   /** Category filter (for legacy compatibility) */
   category?: string;
   /** Sort mode (for legacy compatibility) */
@@ -182,6 +184,7 @@ export function useDeHubSearch({
   enabled = true,
   address,
   limit = 15,
+  pageOf,
   minQueryLength = 3,
 }: UseDeHubSearchOptions) {
   // Use the query directly — callers are responsible for debouncing
@@ -193,14 +196,17 @@ export function useDeHubSearch({
   const shouldFetch = enabled && trimmedQuery.length >= minQueryLength;
 
   return useInfiniteQuery({
-    queryKey: ['dehub-search', trimmedQuery, type, postType, address?.toLowerCase()],
+    // The sizes are part of the key: a list that goes on from another list's
+    // smaller first page would skip the rows in between.
+    queryKey: ['dehub-search', trimmedQuery, type, postType, address?.toLowerCase(), limit, pageOf?.(4).limit],
     queryFn: async ({ pageParam = 0 }): Promise<SearchPageResult> => {
+      const asked = pageOf?.(pageParam + 1) ?? { page: pageParam + 1, limit };
       const result = await universalSearch({
         q: trimmedQuery,
         type,
         postType,
-        page: pageParam,
-        unit: limit,
+        page: asked.page - 1,
+        unit: asked.limit,
         address,
       });
 
@@ -235,14 +241,6 @@ export function useDeHubSearch({
 export function flattenSearchAccounts(data: { pages: Array<SearchPageResult> } | undefined): SearchAccount[] {
   if (!data?.pages) return [];
   return data.pages.flatMap((page) => page.accounts || []).filter(Boolean);
-}
-
-/**
- * Utility to get all videos from paginated search results
- */
-export function flattenSearchVideos(data: { pages: Array<SearchPageResult> } | undefined): DeHubNFT[] {
-  if (!data?.pages) return [];
-  return data.pages.flatMap((page) => page.videos || []).filter(Boolean);
 }
 
 // Re-export types for convenience

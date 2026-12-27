@@ -73,7 +73,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({ content }) => {
           <CardHeader className="text-center space-y-4 pb-4">
             <Avatar className="w-24 h-24 mx-auto">
               <AvatarImage src={member.photo} alt={member.name} className="object-cover" />
-              <AvatarFallback className="text-lg font-semibold bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+              <AvatarFallback className="text-lg font-semibold bg-zinc-800 text-white">
                 {member.initials}
               </AvatarFallback>
             </Avatar>
@@ -86,7 +86,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({ content }) => {
             <p className="text-royal-blue/80 text-sm leading-relaxed">{member.bio}</p>
             {member.experience.length > 0 && (
               <div className="space-y-3 pt-4 border-t border-sky-blue/20 mt-auto">
-                <h4 className="font-bold text-royal-blue text-base">{_copy("copy.762e8b2323fa", { defaultValue: "Key Experience" })}</h4>
+                <h4 className="font-bold text-royal-blue text-base">{_copy("copy.762e8b2323fa", { defaultValue: "Key experience" })}</h4>
                 <ul className="space-y-2">
                   {member.experience.map((exp, idx) => (
                     <li key={idx} className="text-sm text-royal-blue/70 flex leading-relaxed">

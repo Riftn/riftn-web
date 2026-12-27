@@ -89,3 +89,59 @@ export function parseAdts(b: Uint8Array): AdtsStream {
   if (!asc || !frames.length) throw new Error('no ADTS frames found');
   return { frames, sampleRate, channels, asc, resyncs };
 }
+
+/** Length of the leading run of whole ADTS frames in `b`. */
+function wholeFrames(b: Uint8Array): number {
+  let pos = 0;
+  let end = 0;
+  while (pos + 7 <= b.length) {
+    if (!(b[pos] === 0xff && (b[pos + 1] & 0xf6) === 0xf0)) {
+      pos++;
+      continue;
+    }
+    const frameLength =
+      ((b[pos + 3] & 0x03) << 11) | (b[pos + 4] << 3) | ((b[pos + 5] >> 5) & 0x07);
+    if (frameLength <= 7) {
+      pos++;
+      continue;
+    }
+    // A frame the file ends inside: the recorder was cut off mid-write.
+    if (pos + frameLength > b.length) break;
+    pos += frameLength;
+    end = pos;
+  }
+  return end;
+}
+
+/**
+ * One ADTS stream out of several recorded in turn.
+ *
+ * A host whose app was closed mid-stage comes back with a new recording file,
+ * so a stage can arrive as parts. ADTS frames stand alone, so the parts only
+ * need placing end to end — but a recorder that was killed leaves its last
+ * frame half written, and a half frame in the middle of the stream would
+ * swallow the start of the next part. Each part is cut back to its last whole
+ * frame first.
+ */
+export function joinAdts(parts: Uint8Array[]): Uint8Array {
+  const kept = parts
+    .filter((part) => isAdts(part))
+    .map((part) => part.subarray(0, wholeFrames(part)))
+    .filter((part) => part.length > 0);
+  const out = new Uint8Array(kept.reduce((total, part) => total + part.length, 0));
+  let at = 0;
+  for (const part of kept) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/** `recording.partN.aac` names in the order they were recorded. */
+export function orderedAdtsParts(names: string[]): string[] {
+  return names
+    .map((name) => ({ name, n: /^recording\.part(\d+)\.aac$/.exec(name)?.[1] }))
+    .filter((entry): entry is { name: string; n: string } => !!entry.n)
+    .sort((a, b) => Number(a.n) - Number(b.n))
+    .map((entry) => entry.name);
+}

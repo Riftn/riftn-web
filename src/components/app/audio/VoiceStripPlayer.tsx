@@ -280,7 +280,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
         })}
       </svg>
 
-      <span className="shrink-0 min-w-[30px] text-right text-[11px] font-mono tabular-nums text-white/55">{label}</span>
+      <span className="shrink-0 min-w-[30px] text-right text-[11px] tabular-nums text-white/55">{label}</span>
       {once ? (
         <span className="shrink-0" title={t('dm.playOnce.button', { defaultValue: 'Play once' })}>
           <PlayOnceMark className="h-[22px] w-[22px]" />
@@ -291,7 +291,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
         onClick={cycleRate}
         aria-label={t('copy.9bf75671f22f', { defaultValue: 'Playback speed {{value1}}', value1: `${rate}x` })}
         className={cn(
-          'shrink-0 h-6 min-w-[30px] px-1.5 rounded-md border text-[10px] font-mono font-bold leading-none transition-colors',
+          'shrink-0 h-6 min-w-[30px] px-1.5 rounded-md border text-[10px] tabular-nums font-bold leading-none transition-colors',
           rate !== 1 ? 'border-transparent bg-white/20 text-white' : 'border-white/10 text-white/55 hover:text-white',
         )}
       >

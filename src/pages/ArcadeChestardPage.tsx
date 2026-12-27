@@ -16,11 +16,12 @@
  * public/sounds/chestard (the app ships the same files); the speaker button
  * mutes them.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
@@ -31,7 +32,10 @@ import { drawChestardSnapshot } from '@/lib/chestard-snapshot';
 import { formatCount } from '@/lib/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '@/lib/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
 const OG_IMAGE = 'https://riftn.com/og/arcade-chestard.jpg';
@@ -209,7 +213,7 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .chestard-fall, .chestard-shake { animation: none; } }
 `;
 
-function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string | null; data: ChestardState | undefined; onSignIn: () => void; snapshotRef: SnapshotRef }) {
+function ChestardGame({ wallet, data, retry, onSignIn, snapshotRef }: { wallet: string | null; data: ChestardState | undefined; /** Set once the scores could not load. */ retry?: () => unknown; onSignIn: () => void; snapshotRef: SnapshotRef }) {
   const [terminal, setTerminal] = useState(() =>
     new URLSearchParams(window.location.search).get('display') === 'terminal' || readLocal('chestard.display') === 'terminal'
   );
@@ -434,7 +438,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
               </div>
             ) : null}
             {board.over ? (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 text-center" style={{ fontFamily: PIXEL }}>
+              <div data-keep-dark="" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 text-center" style={{ fontFamily: PIXEL }}>
                 <div className="text-base md:text-xl" style={{ color: MAGENTA }}>{t('games.chestard.gameOver', { defaultValue: 'GAME OVER' })}</div>
                 <div className="text-sm md:text-base" style={{ color: WHITE }}>{scoreText(board.score)}</div>
                 {newBest ? <div className="text-[10px] md:text-xs" style={{ color: CYAN }}>{t('games.chestard.newBest', { defaultValue: 'NEW HI-SCORE!' })}</div> : null}
@@ -492,8 +496,8 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'bg-fuchsia-400/10 ring-1 ring-fuchsia-400/40' : ''}`}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
                   <Avatar className="h-7 w-7 shrink-0">
-                    {row.player.avatarImageUrl ? <AvatarImage src={row.player.avatarImageUrl} alt="" /> : null}
-                    <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{nameOf(row.player).replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+                    {row.player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(row.player.address, row.player.avatarImageUrl)} alt="" /> : null}
+                    <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{initialOf(nameOf(row.player))}</AvatarFallback>
                   </Avatar>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
@@ -505,8 +509,10 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
                 </li>
               ))}
             </ol>
+          ) : !data ? (
+            retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
           ) : (
-            <p className="text-xs text-zinc-500">{t('games.chestard.boardEmpty', { defaultValue: 'No scores yet. Be the first.' })}</p>
+            <p className="text-xs text-zinc-500">{t('games.chestard.boardEmpty', { defaultValue: 'No scores yet.' })}</p>
           )}
         </section>
       ))}
@@ -523,7 +529,7 @@ export default function ArcadeChestardPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['chestard', wallet],
     queryFn: () => chestardState(!!wallet),
     staleTime: 15_000,
@@ -568,15 +574,14 @@ export default function ArcadeChestardPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.chestard.intro', { defaultValue: 'Roll, drop, clear the bottom row. Don’t top out.' })}</p>
           </div>
           <ArcadeShareMenu slug="chestard" title={title} snapshot={() => snapshotRef.current?.() ?? Promise.resolve(null)} />
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading board="h-[520px]" />
         ) : (
-          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} snapshotRef={snapshotRef} />
+          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} snapshotRef={snapshotRef} />
         )}
       </div>
     </div>

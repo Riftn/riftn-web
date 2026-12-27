@@ -188,12 +188,9 @@ export function FanBadgeSheet({ open, onOpenChange, demo }: FanBadgeSheetProps) 
                 </KitButton>
               </div>
             ) : (
-              <>
-                <p className="text-center text-xs text-white/60">{t('fanBadge.stakersOnly', 'Only token stakers can pick a fan badge.')}</p>
-                <KitButton onClick={() => { onOpenChange(false); navigate('/app/stake'); }} className="w-full">
-                  {t('fanBadge.stakeToUnlock', 'Stake tokens to unlock')}
-                </KitButton>
-              </>
+              <KitButton onClick={() => { onOpenChange(false); navigate('/app/stake'); }} className="w-full">
+                {t('fanBadge.stakeToUnlock', 'Stake tokens to unlock')}
+              </KitButton>
             )}
           </div>
         </div>

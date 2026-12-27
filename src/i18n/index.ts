@@ -1,3 +1,4 @@
+import './intl-language-codes';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';
 /**
@@ -11,6 +12,7 @@ import i18n, { type FormatterModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import en from './core-en.json';
+import { onBuiltInWords } from './built-in-words';
 import { humanizeTranslationKey } from './missing-key-fallback';
 import { fillMissingPluralForms } from './plural-fallback';
 import { shortenCounterPlaceholder } from './counter-placeholders';
@@ -252,6 +254,11 @@ function announceWhenSettled() {
     announceTimer = setTimeout(announceWhenSettled, ANNOUNCE_CHECK_MS);
     return;
   }
+  announceNow();
+}
+
+function announceNow() {
+  clearTimeout(announceTimer);
   announceTimer = undefined;
   const languages = [...unannounced];
   unannounced.clear();
@@ -303,6 +310,8 @@ async function loadPack(lang: string, group: string, trigger = 'language-selecti
       return true;
     } catch {
       retryAfter.set(key, Date.now() + 30_000);
+      // Copy held blank for this pack now needs its stand-in words.
+      announcePacks(lang);
       return offlinePacks.has(key);
     } finally {
       clearTimeout(timeout);
@@ -322,7 +331,9 @@ async function loadPack(lang: string, group: string, trigger = 'language-selecti
 const pendingCopy = new Set<Promise<boolean>>();
 export function takePendingCopy(): Promise<unknown> | null {
   if (!pendingCopy.size) return null;
-  return Promise.all([...pendingCopy]);
+  // The page behind the gate has to draw the new words before it is shown, so
+  // they are announced now rather than with the next burst.
+  return Promise.all([...pendingCopy]).then(announceNow);
 }
 const trackCopy = (lang: string, group: string, trigger: string) => {
   const key = `${manifest.version}:${lang}:${group}`;
@@ -334,6 +345,8 @@ const trackCopy = (lang: string, group: string, trigger: string) => {
   void pending.finally(() => pendingCopy.delete(pending));
 };
 const requestedGroups = new Set<string>(['core']);
+/** Keys whose English came with the code that shows them (see built-in-words). */
+const builtInKeys = new Set<string>();
 const groupForKey = (key: string) => (manifest.groups as Record<string, string>)[key.split('.')[0]];
 i18n.use({
   type: 'postProcessor', name: 'featurePacks',
@@ -345,8 +358,9 @@ i18n.use({
       // Inline English is already the fallback. Fetching its entire optional
       // dictionary duplicates that copy and interrupts the first feed render.
       const inlineEnglish = typeof options.defaultValue === 'string' && options.defaultValue.length > 0;
-      if (lang !== 'en' || !inlineEnglish) trackCopy(lang, group, keys[0]);
-      if (lang !== 'en' && !inlineEnglish) trackCopy('en', group, keys[0]);
+      const hasEnglish = inlineEnglish || builtInKeys.has(keys[0]);
+      if (lang !== 'en' || !hasEnglish) trackCopy(lang, group, keys[0]);
+      if (lang !== 'en' && !hasEnglish) trackCopy('en', group, keys[0]);
     }
     return value;
   },
@@ -360,6 +374,20 @@ export async function loadLanguage(lang: string): Promise<boolean> {
     if (group !== 'core') void loadPack(lang, group);
   }
   return true;
+}
+/**
+ * A label whose English pack is still on its way stays blank. Words made out
+ * of its key ("Search Placeholder", "Tab Activity") would show for a moment and
+ * then change. If the pack cannot be fetched they are used after all.
+ */
+function missingKeyText(key: string, defaultValue?: unknown): string {
+  const group = groupForKey(key);
+  const hasDefault = typeof defaultValue === 'string' && defaultValue.trim();
+  if (group && !hasDefault) {
+    const pack = `${manifest.version}:en:${group}`;
+    if (!loadedPacks.has(pack) && !offlinePacks.has(pack) && !retryAfter.has(pack)) return '';
+  }
+  return humanizeTranslationKey(key, defaultValue);
 }
 const counterFormatter = {
   type: 'formatter',
@@ -382,13 +410,21 @@ i18n.use(counterFormatter).use(initReactI18next).init({
   fallbackLng: 'en',
   postProcess: ['featurePacks'],
   react: { bindI18nStore: 'added' },
-  parseMissingKeyHandler: humanizeTranslationKey,
+  parseMissingKeyHandler: missingKeyText,
   interpolation: {
     escapeValue: false,
     // Counters in copy ({{count}} listens, {{views}} views...) read short, 1.2K
     // not 1200, the same as everywhere else on the site.
     alwaysFormat: true,
   },
+});
+
+onBuiltInWords(words => {
+  // Quietly: the screen these belong to has not been drawn yet.
+  for (const [key, value] of Object.entries(words)) {
+    i18n.addResource('en', 'translation', key, value as string, { silent: true });
+    builtInKeys.add(key).add(key.replace(/_(?:zero|one|two|few|many|other)$/, ''));
+  }
 });
 
 applyDateLocale(i18n.language || 'en');

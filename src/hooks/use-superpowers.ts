@@ -42,10 +42,12 @@ import {
   type TeamUpSettings,
   fetchSuperpowerStatus,
   fetchSuperpowerTiers,
+  type QueuedBoost,
   type SuperPowerKey,
   type SuperPowerStatus,
 } from '@/lib/api/dehub/superpowers';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 /** How long a viewer keeps the boost they were dealt. See the note above. */
 const SLOT_ROTATION_MS = 5 * 60 * 1000;
@@ -238,14 +240,18 @@ export function useBoostSlot(enabled = true) {
   });
 }
 
+const stillRunning = (boosts: QueuedBoost[]) => boosts.filter(boost => !(Date.parse(boost.endsAt) <= Date.now()));
+
 /** Every live boost, oldest first — the home feed's boost queue. */
 export function useBoostQueue(enabled = true) {
   return useQuery({
     queryKey: ['superpowers', 'slots'],
     queryFn: () => fetchBoostQueue(),
+    // The saved copy from the last visit can hold one that has ended since.
+    select: stillRunning,
     enabled,
     staleTime: 60 * 1000,
-    refetchInterval: enabled ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(enabled ? 60 * 1000 : false),
     refetchOnWindowFocus: false,
     retry: false,
   });

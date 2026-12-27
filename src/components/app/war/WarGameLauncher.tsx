@@ -256,8 +256,11 @@ function pickQuality(): string {
 
 interface Capability {
   ok: boolean;
+  /** '' for none. */
   reason: string;
   detail: string;
+  /** It would run, only slowly: the panel offers to start it anyway. */
+  canTry?: boolean;
 }
 
 /**
@@ -285,8 +288,8 @@ function checkCapability(): Capability {
       ok: false,
       reason: _translateCopy("copy.752f425c6767", { defaultValue: "WEBGL2 UNAVAILABLE" }),
       detail: gpu.webgl
-        ? _translateCopy("copy.95d655080861", { defaultValue: "This browser reports WebGL 1 only. The game requires WebGL 2. Updating the browser or the graphics driver usually resolves it." })
-        : _translateCopy("copy.2aabc130ed35", { defaultValue: "No WebGL context at all. Hardware acceleration is most likely disabled in the browser settings." }),
+        ? _translateCopy("copy.95d655080861", { defaultValue: "Update your browser to play this game." })
+        : _translateCopy("copy.2aabc130ed35", { defaultValue: "This browser can't show 3D. Turn on hardware acceleration in its settings." }),
     };
   }
 
@@ -296,8 +299,9 @@ function checkCapability(): Capability {
   if (gpu.software) {
     return {
       ok: false,
-      reason: _translateCopy("copy.54fc1b88ffd3", { defaultValue: "SOFTWARE RENDERING" }),
-      detail: _translateCopy("copy.64802dfe0ba7", { defaultValue: "The GPU is not being used ({{value1}}). The game would run at a few frames per second. Enable hardware acceleration in the browser settings, then restart it.", value1: gpu.renderer }),
+      reason: '',
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser isn\'t using your graphics card. Turn on hardware acceleration in its settings, or play anyway.' }),
+      canTry: true,
     };
   }
 
@@ -312,7 +316,7 @@ function checkCapability(): Capability {
  * overrides that to point at a standalone deploy instead.
  *
  * Either way it loads in an iframe rather than being imported: the game is a
- * separate ~55k line Vite app on Three.js r180 while this app is on 0.181, so
+ * separate Vite app (tools/rift-off) on Three.js r180 while this app is on 0.181, so
  * an iframe keeps the two dependency trees from ever meeting and keeps 1.6 MB
  * of game code out of the entry bundle until a player actually deploys.
  */
@@ -325,25 +329,11 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
     const base =
       (import.meta.env.VITE_WAR_GAME_URL as string | undefined) || BUNDLED_GAME_URL;
     const sep = base.includes('?') ? '&' : '?';
-    // prewarm=0 is not an optimisation, it is a hang fix.
-    //
-    // src/main.js awaits prewarm(engine) near the end of module evaluation, and
-    // `window.__ENGINE__ = engine` is the statement immediately after it. On the
-    // reported machine the HUD, ammo readout and audio all came up while the
-    // scene stayed black: everything before the await had run, nothing after it
-    // had. Confirmed by probing the frame, where __ENGINE__ was undefined with
-    // the HUD already built, and became defined the moment prewarm was skipped.
-    //
-    // Prewarm compiles the shader set up front so early frames do not stutter.
-    // Skipping it moves that compilation to first use, which costs a few brief
-    // hitches in the opening seconds. That is a straightforward trade against a
-    // game that never renders at all, and there is no way to detect the stall
-    // from outside the frame to make it conditional.
-    return `${base}${sep}q=${pickQuality()}&prewarm=0&title=Riftoff`;
+    return `${base}${sep}q=${pickQuality()}&title=Riftoff`;
   });
   // Probed once on mount. Running it during render would create a throwaway GL
   // context on every re-render.
-  const [cap] = useState(checkCapability);
+  const [cap, setCap] = useState(checkCapability);
 
   // The game generates all of its assets at boot, which measured roughly 25 to
   // 60 seconds depending on the machine, and it renders black throughout with
@@ -445,9 +435,20 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
 
       {!cap.ok ? (
         <div data-war-game-missing>
-          <p data-war-deploy-kicker>{cap.reason}</p>
-          <p data-war-deploy-title>{_copy("copy.2e09e3d50ce9", { defaultValue: "CANNOT DEPLOY" })}</p>
+          {cap.reason ? <p data-war-deploy-kicker>{cap.reason}</p> : null}
+          <p data-war-deploy-title>
+            {cap.canTry
+              ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: _copy("copy.60b676c3ea06", { defaultValue: "Riftoff" }) })
+              : _copy("copy.2e09e3d50ce9", { defaultValue: "CANNOT DEPLOY" })}
+          </p>
           <p>{cap.detail}</p>
+          {cap.canTry ? (
+            <button
+              type="button"
+              onClick={() => setCap({ ...cap, ok: true })}
+              className="mt-3 min-h-11 rounded-[10px] bg-white px-4 text-sm font-semibold text-black"
+            >{_copy('loginModal.tryAnyway', { defaultValue: 'Try anyway' })}</button>
+          ) : null}
         </div>
       ) : (
       <iframe

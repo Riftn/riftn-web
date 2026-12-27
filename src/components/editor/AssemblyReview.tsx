@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, Scissors, X } from 'lucide-react';
 import { useDraftState } from "@/hooks/use-draft-state";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,9 +15,9 @@ export default function AssemblyReview({ state, session, changed, names, onPrevi
   useEffect(() => setSceneConsent(null), [sceneScope]);
   if (!state.sourceId) return null;
   const disabled = state.busy || changed;
-  const label = (id: string) => { const c = [...state.media, ...state.sounds].find(c => c.id === id); return c ? names[c.mediaId] || t(c.kind === "image" ? "editor.app.photo" : c.kind === "audio" ? "editor.video.sound" : "editor.video.video") : id; };
-  const errors = { selectMedia: "editor.video.emptyTimeline", limit: "editor.shots.hint", changed: "editor.agent.failed", failed: "common.somethingWentWrong", noMatch: "editor.assembly.noMatch", matchLimit: "editor.assembly.matchLimit", matchDuration: "editor.assembly.matchDuration", matchFailed: "editor.assembly.matchFailed" };
-  return <div className="space-y-3 rounded-xl border border-white/15 p-3 text-[11px] text-white">
+  const label = (id: string) => { const c = [...state.media, ...state.sounds].find(c => c.id === id); return c ? names[c.mediaId] || t(c.kind === "image" ? "chatSearch.photo" : c.kind === "audio" ? "editor.video.sound" : "editor.video.video") : id; };
+  const errors = { selectMedia: "copy.7a8850b5d8b4", limit: "editor.shots.hint", changed: "editor.agent.failed", failed: "common.somethingWentWrong", noMatch: "editor.assembly.noMatch", matchLimit: "editor.assembly.matchLimit", matchDuration: "editor.assembly.matchDuration", matchFailed: "editor.assembly.matchFailed" };
+  return <div className="space-y-3 border-t border-white/10 py-3 text-[11px] text-white">
     <div className="font-semibold">{t("easyTrade.reviewTitle")} · {t("editor.video.video")}</div>
     <div className="text-white/60">{t("editor.export.duration", { value: Number.isFinite(assemblyDuration(state)) ? assemblyDuration(state).toFixed(2) : "—" })}</div>
     {(changed || state.error) && <p role="status" className="text-white/70">{t(changed ? "editor.agent.failed" : errors[state.error!])}</p>}
@@ -33,10 +34,10 @@ export default function AssemblyReview({ state, session, changed, names, onPrevi
       {state.shots.map((s, index) => <div key={assemblyShotKey(s)} className="space-y-1 border-t border-white/10 pt-2">
         {state.sceneMatches?.[assemblyShotKey(s)] && <p className="text-white/60">{state.sceneMatches[assemblyShotKey(s)]}</p>}
         <div className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate">{index + 1}. {label(s.id)}</span>
-          <button disabled={disabled || index === 0} aria-label={`${t("editor.menu.bringForward")} ${index + 1}`} onClick={() => session.move(index, -1)}>↑</button>
-          <button disabled={disabled || index + 1 === state.shots.length} aria-label={`${t("editor.menu.sendBackward")} ${index + 1}`} onClick={() => session.move(index, 1)}>↓</button>
-          <button disabled={disabled || !Number.isFinite(s.duration) || s.duration < 0.1 || state.shots.length >= 100} aria-label={`${t("editor.shots.split")} ${index + 1}`} onClick={() => session.split(index)}>✂</button>
-          <button disabled={disabled} aria-label={`${t("common.delete")} ${index + 1}`} onClick={() => session.remove(index)}>×</button>
+          <button disabled={disabled || index === 0} aria-label={`${t("editor.menu.bringForward")} ${index + 1}`} onClick={() => session.move(index, -1)}><ArrowUp className="h-4 w-4 shrink-0" aria-hidden /></button>
+          <button disabled={disabled || index + 1 === state.shots.length} aria-label={`${t("editor.menu.sendBackward")} ${index + 1}`} onClick={() => session.move(index, 1)}><ArrowDown className="h-4 w-4 shrink-0" aria-hidden /></button>
+          <button disabled={disabled || !Number.isFinite(s.duration) || s.duration < 0.1 || state.shots.length >= 100} aria-label={`${t("editor.shots.split")} ${index + 1}`} onClick={() => session.split(index)}><Scissors className="h-4 w-4 shrink-0" aria-hidden /></button>
+          <button disabled={disabled} aria-label={`${t("common.delete")} ${index + 1}`} onClick={() => session.remove(index)}><X className="h-4 w-4 shrink-0" aria-hidden /></button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1"><span>{t("editor.shots.preview")}</span><NumericValue draftScope={`assembly:${state.sourceId}:${assemblyShotKey(s)}:${state.shotScopes?.[assemblyShotKey(s)] ?? ""}:offset`} value={s.offset} label={`${t("editor.shots.preview")} ${index + 1}`} disabled={disabled} commit={value => session.range(assemblyShotKey(s), value, s.duration)} /></label>

@@ -190,6 +190,12 @@ class EndToEndTests(unittest.TestCase):
             self.assertTrue(result["ok"])
             self.assertEqual(set(self.puts), {"https://up/source", "https://up/video", "https://up/poster", "https://up/card"})
             self.assertTrue(self.puts["https://up/poster"][:2] == b"\xff\xd8")
+            made = os.path.join(tmp, "made.mp4")
+            with open(made, "wb") as f:
+                f.write(self.puts["https://up/video"])
+            size = live_clips.clips.sh("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", made)
+            # As tall as the longest phones, so filling one never trims the stream's sides.
+            self.assertEqual(size.strip(), "864,1920")
 
 
     def test_grab_keeps_the_sound_of_a_split_live_in_step(self):

@@ -40,6 +40,9 @@ import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 
 import { StageTranscriptDrawer } from './StageTranscriptDrawer';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { formatCount } from '@/lib/format-count';
+import { useStageConfirm } from './StageConfirm';
 import { StageRecordingLanguage } from '../stages/StageRecordingLanguage';
 import { StageScreenShare } from './StageScreenShare';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -50,7 +53,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { useStage } from '@/contexts/StageContext';
+import { useLiveSpacesFailed, useSpacesLoading, useStage, useStageSpeaking } from '@/contexts/StageContext';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useAuth } from '@/contexts/AuthContext';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { StageSoundboard } from './StageSoundboard';
@@ -90,11 +94,11 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useBookBoost, useSuperpowers } from '@/hooks/use-superpowers';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
-import { formatDistanceToNow } from 'date-fns';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
 import { StageEntryControls } from './StageEntryControls';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type View = 'browse' | 'create' | 'live' | 'voice';
 
@@ -126,6 +130,7 @@ export function AudioSpacesModalBody() {
     raiseHand,
     lowerHand,
     approveSpeaker,
+    declineHand,
     removeSpeaker,
     inviteSpeaker,
     voiceEffect,
@@ -170,6 +175,9 @@ export function AudioSpacesModalBody() {
     timeLeft: playbackTimeLeft,
   } = useStagePlayback();
   const [transcriptStage, setTranscriptStage] = useState<AudioSpace | null>(null);
+
+  const listsLoading = useSpacesLoading();
+  const liveFailed = useLiveSpacesFailed();
 
   // Fetch past (ended) stages for browse view
   const { data: pastStages = [] } = useQuery({
@@ -226,6 +234,9 @@ export function AudioSpacesModalBody() {
 
   // ─── Handlers ─────────────────────────────────────────────────────────────
 
+  /** Ending a stage is one-way, so it is asked once, in the app's own dialog. */
+  const { ask: askFirst, dialog: confirmDialog } = useStageConfirm('room');
+
   const handleMinimize = () => {
     closeModal();
   };
@@ -253,8 +264,11 @@ export function AudioSpacesModalBody() {
   };
 
   const handleJoin = async (spaceId: string) => {
-    await joinSpace(spaceId);
-    // Increment listen count
+    const joined = await joinSpace(spaceId);
+    // One listen per person per stage: a join that failed is not a listen,
+    // and neither is coming back to a room already counted.
+    if (!joined || countedListens.has(spaceId)) return;
+    countedListens.add(spaceId);
     supabase.rpc('increment_stage_listens', { p_space_id: spaceId }).then(() => {});
   };
 
@@ -263,17 +277,32 @@ export function AudioSpacesModalBody() {
    * one on /stages: the in-room End button is unreachable when the stage is
    * one you could never connect to in the first place.
    */
-  const handleEndFromList = async (space: AudioSpace) => {
-    if (!confirm(_copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }))) return;
-    await endStageById(space.id);
+  const handleEndFromList = (space: AudioSpace) => {
+    askFirst({
+      title: t('stages.endStage'),
+      text: _copy("copy.2996d70c40ce", { defaultValue: "End \"{{value1}}\"? It comes off the air for everyone.", value1: space.title }),
+      confirmLabel: t('stages.endStage'),
+      run: () => { void endStageById(space.id); },
+    });
   };
 
   const handleEndOrLeave = () => {
     if (myRole === 'host') {
-      if (window.confirm(t('stages.endForEveryone'))) {
-        endSpace();
-        setView('browse');
-      }
+      askFirst({
+        title: t('stages.endStage'),
+        text: t('stages.endForEveryone'),
+        confirmLabel: t('stages.endStage'),
+        run: () => { endSpace(); setView('browse'); },
+      });
+    } else if (myRole === 'speaker') {
+      // A speaker who leaves gives the seat up; a listener loses nothing and
+      // is never asked.
+      askFirst({
+        title: _copy("copy.3e06692d4a86", { defaultValue: "Leave the stage?" }),
+        text: _copy("copy.d189c278dc02", { defaultValue: "You give up your speaker seat. To speak again you raise your hand and wait for the host." }),
+        confirmLabel: t('stages.leaveStage'),
+        run: () => { leaveSpace(); setView('browse'); },
+      });
     } else {
       leaveSpace();
       setView('browse');
@@ -341,7 +370,8 @@ export function AudioSpacesModalBody() {
   // The hero seat: the host while they are on stage, else the first speaker.
   const featuredSpeaker = speakers.find(p => p.role === 'host') ?? speakers[0];
   const otherSpeakers = speakers.filter(p => p !== featuredSpeaker);
-  const wideRoom = typeof window !== 'undefined' && window.innerWidth >= 1024;
+  const wideRoom = useMediaQuery('(min-width: 1024px)');
+  const raisedHands = new Set(handRequests.map((request) => request.wallet_address.toLowerCase()));
   const heroAvatar = wideRoom ? 150 : 108;
   const heroCanvasW = Math.round(heroAvatar * 2.5);
   const heroCanvasH = Math.round(heroAvatar * 2.4);
@@ -366,7 +396,7 @@ export function AudioSpacesModalBody() {
           hand-raise queue, screen share, soundboard, radio, TTS, captions — and
           those controls need the room. `currentSpace` is the same flag the live
           branch below renders on, so the width can never disagree with the view. */}
-      <DrawerContent column={!currentSpace} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
+      <DrawerContent column={!currentSpace} data-keep-dark={currentSpace ? '' : undefined} data-on-media={currentSpace ? '' : undefined} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
         {!currentSpace ? (
           <DrawerHeader className="border-b-0 p-3 pb-1">
             <div className="flex items-center justify-between">
@@ -382,7 +412,30 @@ export function AudioSpacesModalBody() {
             </div>
           </DrawerHeader>
         ) : (
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+          <div className="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-1">
+            <button
+              type="button"
+              onClick={() => setShowPeople(v => !v)}
+              aria-expanded={showPeople}
+              title={_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: formatCount(listeners.length) })}
+              className="flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-black/35 border border-white/10 backdrop-blur-xl text-white [@media(hover:hover)]:hover:bg-black/50 transition-colors"
+            >
+              <span className="flex">
+                {listeners.slice(0, 3).map((l, i) => (
+                  <StageAvatar
+                    key={l.id}
+                    address={l.wallet_address}
+                    avatar={l.avatar}
+                    name={l.username}
+                    size={26}
+                    className={cn('w-[26px] h-[26px] rounded-full border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
+                  />
+                ))}
+                {listeners.length === 0 && <Users className="w-4 h-4 mx-1 text-white/70" />}
+              </span>
+              <span className="text-[13px] font-bold tabular-nums">{formatCount(listeners.length)}</span>
+            </button>
+            <div className="flex items-center gap-1">
             {/*
               Front Row, offered to the host of a live stage and nobody else —
               which is also the only account the server will accept one from.
@@ -423,6 +476,7 @@ export function AudioSpacesModalBody() {
             <Button variant="ghost" size="icon" onClick={handleClose} className="rounded-xl text-white hover:bg-white/10">
               <X className="w-5 h-5" />
             </Button>
+            </div>
           </div>
         )}
 
@@ -432,11 +486,14 @@ export function AudioSpacesModalBody() {
            {view === 'browse' && !currentSpace && (
             <div className="space-y-4">
               <div className="space-y-2">
-                {liveSpaces.length === 0 ? (
+                {liveSpaces.length === 0 && listsLoading ? (
+                  <PageRowsLoading rows={3} />
+                ) : liveSpaces.length === 0 && liveFailed ? (
+                  <LoadFailed onRetry={refreshSpaces} size="drawer" />
+                ) : liveSpaces.length === 0 ? (
                   <div className="text-center py-8 text-white/50">
                     <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p className="text-white">{t('stages.noStages')}</p>
-                    <p className="text-sm text-white/50">{t('stages.beTheFirst')}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -473,11 +530,11 @@ export function AudioSpacesModalBody() {
               {pastStages.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-white/60">{t('stages.pastStages')}</h3>
-                  <div className="space-y-2">
+                  <div className="divide-y divide-white/10">
                     {pastStages.map((space) => (
                       <div
                         key={space.id}
-                        className="p-3 bg-white/5 rounded-xl border border-white/10 flex flex-col sm:flex-row sm:items-center gap-3"
+                        className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center"
                       >
                         <div className="flex items-center gap-3 shrink-0 min-w-0 sm:max-w-[380px]">
                           <button
@@ -509,7 +566,7 @@ export function AudioSpacesModalBody() {
                                   size={16}
                                   className="w-4 h-4 rounded-md text-[8px]"
                                 />
-                                <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+                                <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
                                   @{space.host_username || t('stages.anonymous')}
                                 </BadgedName>
                               </span>
@@ -551,7 +608,7 @@ export function AudioSpacesModalBody() {
                             onSeek={space.recording_url ? (pos) => seekPastStage(space, pos) : undefined}
                           />
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="text-[10px] text-white/50 font-mono shrink-0 w-10 text-right">{playbackTimeLeft}</span>
+                            <span className="text-[11px] text-white/70 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
                           )}
                         </div>
                         <div className={cn(
@@ -570,7 +627,7 @@ export function AudioSpacesModalBody() {
                             />
                           </div>
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="block text-[10px] text-white/50 font-mono text-right mt-0.5">{playbackTimeLeft}</span>
+                            <span className="block text-[11px] text-white/50 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
                           )}
                         </div>
                         {/* Playback speed — persisted, shared with every other
@@ -621,31 +678,38 @@ export function AudioSpacesModalBody() {
                         {walletAddress && space.host_wallet_address &&
                           walletAddress.toLowerCase() === space.host_wallet_address.toLowerCase() && (
                           <button
-                            onClick={async (e) => {
+                            onClick={(e) => {
                               e.stopPropagation();
-                              if (!confirm(t('stages.deleteRecordingConfirm'))) return;
-                              if (playingStageId === space.id) {
-                                stopStageRecording();
-                              }
-                              if (walletAddress) {
-                                // Everything under the stage's folder — see
-                                // deleteStageRecordings. Finalising leaves the
-                                // original beside the indexed copy, and only
-                                // the copy was being removed.
-                                const { error } = await deleteStageRecordings(space.id, walletAddress);
-                                if (error) {
-                                  toast.error(t('stages.deleteRecordingFailed', 'Could not delete the recording'));
-                                  return;
-                                }
-                              }
-                              const { error: rowError } = await supabase.from('audio_spaces').delete().eq('id', space.id)
-                                .setHeader('x-wallet-address', (walletAddress || '').toLowerCase());
-                              if (rowError) {
-                                toast.error(t('stages.deleteStageFailed', 'Could not delete the stage'));
-                                return;
-                              }
-                              queryClient.invalidateQueries({ queryKey: ['past-stages'] });
-                              toast.success(t('stages.stageDeleted'));
+                              askFirst({
+                                title: t('stages.deleteRecordingConfirm'),
+                                confirmLabel: t('common.delete'),
+                                run: () => {
+                                  void (async () => {
+                                    if (playingStageId === space.id) {
+                                      stopStageRecording();
+                                    }
+                                    if (walletAddress) {
+                                      // Everything under the stage's folder — see
+                                      // deleteStageRecordings. Finalising leaves the
+                                      // original beside the indexed copy, and only
+                                      // the copy was being removed.
+                                      const { error } = await deleteStageRecordings(space.id, walletAddress);
+                                      if (error) {
+                                        toast.error(t('stages.deleteRecordingFailed', 'Could not delete the recording'));
+                                        return;
+                                      }
+                                    }
+                                    const { error: rowError } = await supabase.from('audio_spaces').delete().eq('id', space.id)
+                                      .setHeader('x-wallet-address', (walletAddress || '').toLowerCase());
+                                    if (rowError) {
+                                      toast.error(t('stages.deleteStageFailed', 'Could not delete the stage'));
+                                      return;
+                                    }
+                                    queryClient.invalidateQueries({ queryKey: ['past-stages'] });
+                                    toast.success(t('stages.stageDeleted'));
+                                  })();
+                                },
+                              });
                             }}
                             className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
                             title={t('stages.deleteStage')}
@@ -733,7 +797,7 @@ export function AudioSpacesModalBody() {
                 />
               </div>
 
-              <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] cursor-pointer" data-radio-show-toggle>
+              <label className="flex items-start gap-3 cursor-pointer" data-radio-show-toggle>
                 <input
                   type="checkbox"
                   checked={radioShow}
@@ -753,7 +817,7 @@ export function AudioSpacesModalBody() {
                   get dubbing, just in a stock voice. */}
               <label
                 className={cn(
-                  'flex items-start gap-3 p-3 rounded-xl bg-white/[0.06]',
+                  'flex items-start gap-3',
                   isAuthenticated ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed',
                 )}
               >
@@ -779,18 +843,14 @@ export function AudioSpacesModalBody() {
                 />
                 <span className="min-w-0">
                   <span className="block text-sm text-white">{t('stages.dubMeInMyVoice')}</span>
-                  <span className="block text-xs text-white/50 mt-0.5">
-                    {dubVoice
-                      ? t('stages.dubOnHint')
-                      : t('stages.dubOffHint')}
-                  </span>
+                  {!dubVoice && <span className="block text-xs text-white/50 mt-0.5">{t('stages.dubOffHint')}</span>}
                 </span>
               </label>
 
               <Button
                 onClick={handleCreate}
                 disabled={!title.trim() || isLoading}
-                className="w-full bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl"
+                className="w-full"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Mic className="w-4 h-4 mr-2" />}
                 {t('stages.goLive')}
@@ -834,15 +894,18 @@ export function AudioSpacesModalBody() {
               the Start Stage button never flashes on the way into a room
               someone else is already hosting. ── */}
           {view === 'live' && !currentSpace && isLoading && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-white/60">
-              <Loader2 className="w-6 h-6 animate-spin" />
-              <p className="text-sm">{t('stages.joiningStageRoom')}</p>
+            <div data-page-loading role="status" aria-label={t('stages.joiningStageRoom')} className="flex flex-col items-center">
+              <div className="flex items-center justify-center" style={{ height: heroCanvasH }}>
+                <div className={cn('theme-skeleton rounded-full', wideRoom ? 'h-[150px] w-[150px]' : 'h-[108px] w-[108px]')} />
+              </div>
+              <div className="theme-skeleton mt-2 h-6 w-52 max-w-full rounded lg:h-7" />
+              <div className="theme-skeleton mt-3 h-3 w-28 rounded" />
             </div>
           )}
 
           {/* ── Live View ───────────────────────────────────────────────── */}
           {(view === 'live' || currentSpace) && currentSpace && (
-            <div className="relative pb-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
+            <div className="relative pb-4 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
 
               {/* The room's backdrop: the host's cover, or their picture when
                   there is none, blurred far back and heavily scrimmed so the
@@ -862,32 +925,13 @@ export function AudioSpacesModalBody() {
                 <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black" />
               </div>
 
-              <div className="space-y-4 min-w-0">
+              {/* On a phone this wrapper steps aside (display: contents) so the
+                  chat can sit straight under the stage, ahead of the tools:
+                  the conversation is the room, and it used to be a long
+                  scroll below the soundboard. Desktop keeps two columns. */}
+              <div className="max-lg:contents max-lg:[&>*]:order-6 lg:space-y-4 min-w-0">
                 {/* Hero: whoever holds the stage, wrapped in lines that move with the voice. */}
-                <div className="relative flex flex-col items-center pt-8 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowPeople(v => !v)}
-                    aria-expanded={showPeople}
-                    title={_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: listeners.length })}
-                    className="absolute left-0 top-0 flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-black/35 border border-white/10 backdrop-blur-xl text-white hover:bg-black/50 transition-colors"
-                  >
-                    <span className="flex">
-                      {listeners.slice(0, 3).map((l, i) => (
-                        <StageAvatar
-                          key={l.id}
-                          address={l.wallet_address}
-                          avatar={l.avatar}
-                          name={l.username}
-                          size={26}
-                          className={cn('w-[26px] h-[26px] rounded-[20%] border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
-                        />
-                      ))}
-                      {listeners.length === 0 && <Users className="w-4 h-4 mx-1 text-white/70" />}
-                    </span>
-                    <span className="text-[13px] font-bold tabular-nums">{listeners.length}</span>
-                  </button>
-
+                <div className="relative flex flex-col items-center text-center max-lg:!order-1">
                   {featuredSpeaker && (
                     <div
                       className="relative flex items-center justify-center"
@@ -905,7 +949,7 @@ export function AudioSpacesModalBody() {
                         name={featuredSpeaker.username}
                         size={heroAvatar}
                         className={cn(
-                          'relative rounded-[20%] bg-white/10 text-3xl shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
+                          'relative rounded-full bg-white/10 text-3xl shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
                           wideRoom ? 'w-[150px] h-[150px]' : 'w-[108px] h-[108px]',
                         )}
                       />
@@ -917,7 +961,7 @@ export function AudioSpacesModalBody() {
                     </div>
                   )}
 
-                  <h2 className="mt-1 px-12 text-[22px] lg:text-[28px] font-extrabold leading-tight text-white">{currentSpace.title}</h2>
+                  <h2 className="mt-1 px-4 text-[22px] lg:text-[28px] font-extrabold leading-tight text-white">{currentSpace.title}</h2>
                   <div className="mt-1.5 flex items-center justify-center gap-2 text-[13px]">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider" style={{ color: stageInk }}>
                       <span className="w-1.5 h-1.5 rounded-full" style={{ background: stageInk, boxShadow: `0 0 8px ${stageInk}` }} />
@@ -956,13 +1000,15 @@ export function AudioSpacesModalBody() {
               )}
 
               {/* Shared screen — only rendered while someone is actually sharing. */}
-              <StageScreenShare sharerName={currentSpace.host_username} />
+              <div className="max-lg:!order-2 empty:hidden">
+                <StageScreenShare sharerName={currentSpace.host_username} />
+              </div>
 
               {/* Hand Requests (Host only) */}
               {myRole === 'host' && handRequests.length > 0 && (
-                <div className="space-y-2 p-3 bg-white/5 rounded-xl border border-white/10">
+                <div className="max-lg:!order-3 space-y-2 border-t border-white/10 pt-3">
                   <h3 className="text-sm font-medium text-white flex items-center gap-2">
-                    <Hand className="w-4 h-4" />{_copy("copy.f829dbe0ed70", { defaultValue: "Requests to Speak ({{value1}})", value1: handRequests.length })}
+                    <Hand className="w-4 h-4" />{_copy("copy.f829dbe0ed70", { defaultValue: "Requests to speak ({{value1}})", value1: handRequests.length })}
                   </h3>
                   <div className="space-y-2">
                     {handRequests.map((request) => (
@@ -970,6 +1016,7 @@ export function AudioSpacesModalBody() {
                         key={request.id}
                         request={request}
                         onApprove={() => approveSpeaker(request.wallet_address)}
+                        onDecline={() => declineHand(request.wallet_address)}
                       />
                     ))}
                   </div>
@@ -978,36 +1025,34 @@ export function AudioSpacesModalBody() {
 
               {/* The whole room, folded behind the face-pile chip. */}
               {showPeople && (
-                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                <div className="border-t border-white/10 pt-3">
               {(listeners.length > 0 || waitingTotal > 0) && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">
                     <Users className="w-4 h-4" />{_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: listeners.length })}
                     {waitingTotal > 0 && (
                       <span
-                        className="text-[10px] text-white/40"
+                        className="text-xs text-white/60"
                         title={_copy("copy.dd3013799d07", { defaultValue: "Expected listeners who set a reminder: {{value1}}", value1: waitingTotal, value2: waitingTotal === 1 ? _copy("copy.fa51fd49abf6", { defaultValue: "is" }) : _copy("copy.ba78973ddcf9", { defaultValue: "are" }) })}
                       >
                         · {_copy("copy.0a9693fcf6bc", { defaultValue: "{{value1}} going", value1: waitingTotal })}</span>
                     )}
-                    {myRole === 'host' && (
-                      <span className="text-[10px] text-white/30 ml-1">{_copy("copy.6bf856426149", { defaultValue: "(tap + to invite as speaker)" })}</span>
-                    )}
                   </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {listeners.slice(0, 20).map((listener) => (
+                  <div className="flex flex-wrap gap-3 max-h-64 overflow-y-auto overscroll-contain">
+                    {listeners.slice(0, MAX_LISTENER_FACES).map((listener) => (
                       <ListenerItem
                         key={listener.id}
                         participant={listener}
                         canInvite={myRole === 'host'}
                         onInvite={() => inviteSpeaker(listener.wallet_address)}
+                        handRaised={raisedHands.has(listener.wallet_address.toLowerCase())}
                         reactionEmoji={avatarReactions[listener.wallet_address]}
                       />
                     ))}
-                    {listeners.length > 20 && (
+                    {listeners.length > MAX_LISTENER_FACES && (
                       <div className="flex flex-col items-center gap-1">
                         <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white/60">
-                          +{listeners.length - 20}
+                          +{formatCount(listeners.length - MAX_LISTENER_FACES)}
                         </div>
                       </div>
                     )}
@@ -1059,19 +1104,13 @@ export function AudioSpacesModalBody() {
                 <StageTTS />
               )}
 
-              {/* Reactions bento card */}
-              <StageReactions
-                spaceId={currentSpace.id}
-                onAvatarReaction={setAvatarReactions}
-              />
-
               </div>
 
               {/* The audience's own channel. On desktop it is its own column,
                   full height; on a phone it takes the rest of the room under
                   the host, so the conversation is what you see, not a grid. */}
-              <div className="mt-4 lg:mt-0 lg:sticky lg:top-0 lg:self-start min-w-0">
-                <StageChat space={currentSpace} listClassName="h-[44dvh] lg:h-[calc(90dvh-230px)]" />
+              <div className="max-lg:order-4 lg:sticky lg:top-0 lg:self-start min-w-0">
+                <StageChat space={currentSpace} listClassName="h-[36dvh] lg:h-[calc(90dvh-250px)]" />
               </div>
             </div>
           )}
@@ -1085,19 +1124,40 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+          <div className="relative z-20 shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+            {/* The hand key alone never said it worked. This stays for as long
+                as the hand is up. */}
+            {myRole === 'listener' && hasRaisedHand && (
+              <div
+                role="status"
+                className="mx-auto mb-3 flex max-w-2xl items-center gap-2.5 rounded-[10px] border border-white/35 py-1.5 pl-3 pr-1.5 text-[13px] text-white"
+              >
+                <Hand className="w-[18px] h-[18px] shrink-0" />
+                <span className="min-w-0 flex-1">{t('stages.handUpNote')}</span>
+                <button type="button" onClick={lowerHand} className="min-h-9 shrink-0 px-2 font-bold hover:underline">
+                  {t('stages.lowerHand')}
+                </button>
+              </div>
+            )}
             {/* Wraps rather than overflowing: a host on a narrow phone can have
                 mute, screen share, subtitles, minimise and leave all at once. */}
-            <div className="flex flex-wrap items-center justify-center gap-3 max-w-md mx-auto">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-2xl mx-auto">
               {/* Mute Button (speakers only) */}
               {(myRole === 'host' || myRole === 'speaker') && (
                 <Button
                   onClick={toggleMute}
                   size="lg"
+                  // The red has to come from the variant: the System themes
+                  // repaint every default button, so a red class alone showed
+                  // a muted mic in the same grey as an open one.
+                  variant={isMuted ? 'destructive' : 'default'}
+                  aria-pressed={!isMuted}
+                  aria-label={isMuted ? t('stages.unmute') : t('stages.mute')}
+                  title={isMuted ? t('stages.unmute') : t('stages.mute')}
                   className={cn(
-                    "rounded-full w-12 h-12",
+                    "rounded-[10px] w-11 h-11 p-0 shrink-0",
                     isMuted
-                      ? "bg-red-500/80 hover:bg-red-500 text-white"
+                      ? "text-white shadow-none"
                       : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
                   )}
                 >
@@ -1115,11 +1175,11 @@ export function AudioSpacesModalBody() {
                   title={hasRaisedHand ? t('stages.lowerHand') : t('stages.raiseHand')}
                   data-hand-raised={hasRaisedHand || undefined}
                   className={cn(
-                    "rounded-full w-12 h-12",
+                    "rounded-[10px] w-11 h-11 p-0 shrink-0",
                     // Solid key while the hand is up, so it reads as on at a glance.
                     hasRaisedHand
-                      ? "bg-none bg-white hover:bg-white text-[#111114] border border-white shadow-none"
-                      : "bg-white/10 hover:bg-white/20 text-white",
+                      ? "bg-none bg-white hover:bg-white text-zinc-950 border border-white shadow-none"
+                      : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
                   )}
                 >
                   <Hand className="w-5 h-5" />
@@ -1133,13 +1193,20 @@ export function AudioSpacesModalBody() {
                 <Button
                   onClick={() => setTipSpaceId(currentSpace.id)}
                   size="lg"
-                  className="rounded-full w-12 h-12 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
+                  className="rounded-[10px] w-11 h-11 p-0 shrink-0 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
                   title={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                   aria-label={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                 >
                   <Gem className="w-5 h-5" />
                 </Button>
               )}
+
+              {/* Reactions: the heart opens the strip just above the bar, as
+                  in the app. It used to be a card far down the page. */}
+              <StageReactions
+                spaceId={currentSpace.id}
+                onAvatarReaction={setAvatarReactions}
+              />
 
               {/* Share screen (host, desktop only — canScreenShare is false
                   wherever getDisplayMedia isn't real, so no dead button). */}
@@ -1148,7 +1215,7 @@ export function AudioSpacesModalBody() {
                   onClick={() => (isScreenSharing ? void stopScreenShare() : void startScreenShare())}
                   size="lg"
                   className={cn(
-                    'rounded-full w-12 h-12',
+                    'rounded-[10px] w-11 h-11 p-0 shrink-0',
                     isScreenSharing
                       ? 'bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30'
                       : 'bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white',
@@ -1165,24 +1232,17 @@ export function AudioSpacesModalBody() {
                 isSpeaker={myRole === 'host' || myRole === 'speaker'}
                 spaceId={currentSpace.id}
                 wallet={walletAddress}
+                // The room is a drawer: at the default layer its menu and bill open behind it.
+                layerClassName="z-[10000]"
               />
-
-              {/* Minimize */}
-              <Button
-                onClick={handleMinimize}
-                size="lg"
-                variant="outline"
-                className="rounded-full border-white/10 bg-white/5 hover:bg-white/15 text-white/70 hover:text-white w-12 h-12"
-                title={t('stages.minimize')}
-              >
-                <Minimize2 className="w-4 h-4" />
-              </Button>
 
               {/* Leave/End Button */}
               <Button
                 onClick={handleEndOrLeave}
                 size="lg"
-                className="rounded-full h-12 px-5 gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[#ff8a8a] font-bold shadow-none"
+                // Destructive variant, not red classes: see the mute key.
+                variant="destructive"
+                className="rounded-[10px] h-11 px-4 gap-2 font-bold shadow-none"
               >
                 <X className="w-4 h-4" />
                 {myRole === 'host' ? t('stages.endStage') : t('stages.leaveStage')}
@@ -1199,6 +1259,8 @@ export function AudioSpacesModalBody() {
           creatorAddress={currentSpace.host_wallet_address}
           creatorName={currentSpace.host_username || undefined} tokenId="0" />
       )}
+
+      {confirmDialog}
 
       <StageTranscriptDrawer
         space={transcriptStage}
@@ -1273,7 +1335,7 @@ function StageCard({
             size={16}
             className="w-4 h-4 rounded-md text-[8px]"
           />
-          <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+          <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
             @{space.host_username || t('stages.anonymous')}
           </BadgedName>
         </span>
@@ -1314,6 +1376,7 @@ function ParticipantAvatar({
 }) {
   const { t: _copy } = _useCopy();
   const [imgFailed, setImgFailed] = useState(false);
+  const speaking = useStageSpeaking(participant.wallet_address) && !participant.is_muted;
   const resolvedAvatar = resolveParticipantAvatar(participant);
   const cdnFallback = buildAvatarCdnFallbackUrl(participant.wallet_address, participant.avatar ?? undefined);
   const activeSrc = imgFailed ? cdnFallback : resolvedAvatar;
@@ -1321,14 +1384,14 @@ function ParticipantAvatar({
   return (
     <div className="flex flex-col items-center gap-1 group relative">
       <div className={cn(
-        // Squircle, not a circle: the avatar itself is the app-wide rounded
-        // tile, and a circular ring around a rounded square reads as a square
-        // photo in a hoop. Outer radius is the avatar radius plus the 2px pad
-        // so the ring stays concentric with the image inside it.
-        "relative rounded-[14px] p-0.5",
-        !participant.is_muted && "ring-2 ring-white/50 ring-offset-2 ring-offset-black/60",
+        // Round, like the voice lines around the host: every face in the room
+        // is a circle, so the ring and the picture inside it share one shape.
+        "relative rounded-full p-0.5 ring-offset-2 ring-offset-black/60 transition-shadow duration-150",
+        // A quiet ring for an open mic, a bright one while their voice is
+        // actually coming through.
+        speaking ? "ring-2 ring-white" : !participant.is_muted && "ring-1 ring-white/30",
       )}>
-        <Avatar className="w-12 h-12">
+        <Avatar className="w-12 h-12 rounded-full">
           <AvatarImage
             src={activeSrc}
            
@@ -1350,7 +1413,7 @@ function ParticipantAvatar({
         )}
         {/* Reaction emoji overlay */}
         {reactionEmoji && (
-          <div className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-sm animate-bounce border border-white/20">
+          <div className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-sm border border-white/20">
             {reactionEmoji}
           </div>
         )}
@@ -1360,10 +1423,16 @@ function ParticipantAvatar({
       </span>
       {canRemove && (
         <button
+          type="button"
           onClick={onRemove}
-          className="absolute -top-1 -left-1 w-5 h-5 bg-red-500 rounded-md items-center justify-center hidden group-hover:flex"
+          title={_copy("copy.44337551f194", { defaultValue: "Remove {{value1}} from the speakers", value1: participant.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
+          aria-label={_copy("copy.44337551f194", { defaultValue: "Remove {{value1}} from the speakers", value1: participant.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
+          // Always there: a host on a phone has no hover to reveal it with.
+          className="absolute -top-2 -left-2 w-7 h-7 flex items-center justify-center before:absolute before:-inset-2 before:content-['']"
         >
-          <X className="w-3 h-3 text-white" />
+          <span className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+            <X className="w-3 h-3 text-white" />
+          </span>
         </button>
       )}
     </div>
@@ -1374,11 +1443,13 @@ function ListenerItem({
   participant,
   canInvite,
   onInvite,
+  handRaised,
   reactionEmoji,
 }: {
   participant: SpaceParticipant;
   canInvite: boolean;
   onInvite: () => void;
+  handRaised?: boolean;
   reactionEmoji?: string;
 }) {
   const { t: _copy } = _useCopy();
@@ -1390,7 +1461,7 @@ function ListenerItem({
   return (
     <div className="relative group flex flex-col items-center gap-1">
       <div className="relative">
-        <Avatar className="w-8 h-8">
+        <Avatar className="w-8 h-8 rounded-full">
           <AvatarImage
             src={activeSrc}
             onError={() => setImgFailed(true)}
@@ -1400,11 +1471,11 @@ function ListenerItem({
           </AvatarFallback>
         </Avatar>
         {reactionEmoji && (
-          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs animate-bounce border border-white/20">
+          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs border border-white/20">
             {reactionEmoji}
           </div>
         )}
-        {!reactionEmoji && participant.hand_raised && (
+        {!reactionEmoji && handRaised && (
           <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-yellow-500/30 backdrop-blur-sm flex items-center justify-center text-xs border border-yellow-500/40">
             ✋
           </div>
@@ -1412,14 +1483,20 @@ function ListenerItem({
         {canInvite && (
           <button
             onClick={onInvite}
+            type="button"
             title={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: participant.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
-            className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 rounded items-center justify-center hidden group-hover:flex"
+            aria-label={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: participant.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
+            // Always there, and the whole face is the target: a host on a
+            // phone has no hover, and a 16px corner is not a button.
+            className="absolute -inset-1.5 flex items-start justify-end"
           >
-            <UserPlus className="w-2.5 h-2.5 text-white" />
+            <span className="w-[18px] h-[18px] bg-white rounded-md flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
+              <UserPlus className="w-3 h-3 text-[#111114]" />
+            </span>
           </button>
         )}
       </div>
-      <span className="text-[10px] text-white/40 truncate max-w-[60px]">
+      <span className="max-w-[60px] truncate text-[11px] text-white/60">
         @{participant.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
       </span>
     </div>
@@ -1444,10 +1521,10 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
   return (
     <div
       className="relative flex flex-col items-center gap-1 opacity-40"
-      title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming — not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
+      title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming, not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
     >
       <div className="relative">
-        <Avatar className="w-8 h-8">
+        <Avatar className="w-8 h-8 rounded-full">
           <AvatarImage src={activeSrc} onError={() => setImgFailed(true)} />
           <AvatarFallback className="bg-white/10 text-white text-xs">
             {face.username?.[0]?.toUpperCase() || '?'}
@@ -1457,7 +1534,7 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
           <Bell className="w-2.5 h-2.5 text-white/70" />
         </div>
       </div>
-      <span className="text-[10px] text-white/40 truncate max-w-[60px]">
+      <span className="max-w-[60px] truncate text-[11px] text-white/60">
         @{face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
       </span>
     </div>
@@ -1467,15 +1544,17 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
 function HandRequestItem({
   request,
   onApprove,
+  onDecline,
 }: {
   request: RaiseHandRequest;
   onApprove: () => void;
+  onDecline: () => void;
 }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   return (
-    <div className="flex items-center justify-between gap-2 p-2 bg-white/5 rounded-xl">
-      <div className="flex items-center gap-2">
+    <div className="flex items-center justify-between gap-2 py-1">
+      <div className="flex items-center gap-2 min-w-0">
         {/* The stored value is a CDN path, not a URL; handed to <img> raw it
             resolved against the page and 404d, so every raised hand showed an
             initial even for people with a picture. */}
@@ -1484,13 +1563,22 @@ function HandRequestItem({
           avatar={request.avatar}
           name={request.username}
           size={32}
-          className="w-8 h-8 rounded-lg bg-white/10 text-xs"
+          className="w-8 h-8 rounded-full bg-white/10 text-xs"
         />
-        <span className="text-sm text-white">{request.username || t('stages.anonymous')}</span>
+        <span className="text-sm text-white truncate">{request.username || t('stages.anonymous')}</span>
       </div>
-      <Button onClick={onApprove} size="sm" className="bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl">{_copy("copy.6007acbe30b2", { defaultValue: "Approve" })}</Button>
+      <div className="flex items-center gap-2 shrink-0">
+        <Button onClick={onDecline} size="sm" variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10 border-0 rounded-xl">{_copy("copy.a2d285b35287", { defaultValue: "Decline" })}</Button>
+        <Button onClick={onApprove} size="sm" className="bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl">{_copy("copy.6007acbe30b2", { defaultValue: "Approve" })}</Button>
+      </div>
     </div>
   );
 }
+
+/** Faces drawn in the room list before it falls back to a count. */
+const MAX_LISTENER_FACES = 200;
+
+/** Stages this tab has already counted a listen for. */
+const countedListens = new Set<string>();
 
 export default AudioSpacesModalBody;

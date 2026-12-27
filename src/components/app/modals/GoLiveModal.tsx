@@ -1,4 +1,5 @@
 import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import Gamepad from '@/components/ui/cut-icons/arcade';
@@ -14,10 +15,13 @@ import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Video from "@/components/ui/cut-icons/video";
+import VideoOff from "@/components/ui/cut-icons/video-off";
+import { RecordingOffSwitch } from '@/components/app/live/studio/QuickControls';
 
 import X from "@/components/ui/cut-icons/close";
 
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
+import { EncoderPrivateList } from '@/components/app/live/private/PrivateLiveRequests';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -25,7 +29,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
+import { removeIfNeverAired } from '@/lib/live-never-aired';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
@@ -33,7 +39,6 @@ import {
   mintPost,
   getPostQuota,
   getMintFee,
-  deletePost,
   type PostQuotaStatus,
   type MintFeeQuoteResponse,
 } from '@/lib/api/dehub/content';
@@ -54,8 +59,9 @@ import {
 // of the entry bundle (scripts/check-entry-bundle.mjs fails the build
 // otherwise). BASE_CHAIN_ID comes from the light dhb-token module.
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
-import { buildStreamInfo } from '@/features/post/lib/stream-info';
-import type { Currency } from '@/features/post/types';
+import { buildStreamInfo, privateLiveInfo } from '@/features/post/lib/stream-info';
+import type { CameraSide, Currency, LiveDevices } from '@/features/post/types';
+import { CameraSideSwitch } from '@/features/post/components/CameraSideSwitch';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { useCreatorPlansLite } from '@/hooks/use-creator-plans';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
@@ -68,7 +74,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
-import { requestDisplayCapture } from '@/lib/livepeer/display-capture';
+import { PetInvite } from '@/components/app/pet/PetInvite';
+import { noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
@@ -153,7 +160,9 @@ interface GoLiveModalProps {
     playbackId?: string;
     provider?: string;
     /** Picked in the composer: go on air at once with these. */
-    devices?: { camera: boolean; mic: boolean };
+    devices?: LiveDevices;
+    /** Already on air before the page was refreshed: back on at once. */
+    resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
   } | null;
 }
 
@@ -249,8 +258,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [viewersOpen, setViewersOpen] = useState(false);
   const startSource: StreamSource = initialSource ?? 'camera';
   const [externalInput, setExternalInput] = useState('');
-  const [cameraEnabled, setCameraEnabled] = useState(true);
-  const [micEnabled, setMicEnabled] = useState(true);
+  // Always off until the creator turns them on, every time.
+  const [cameraEnabled, setCameraEnabled] = useState(false);
+  const [cameraSide, setCameraSide] = useState<CameraSide>('front');
+  const [micEnabled, setMicEnabled] = useState(false);
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
   const screenInApp = source === 'screen' && !canShareScreen;
@@ -284,6 +295,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [tokenSymbol, setTokenSymbol] = useState('');
   const [tokenAmount, setTokenAmount] = useState('');
   const [isMature, setIsMature] = useState(false);
+  /** Only people the streamer lets in may watch. Decided here, never changed on air. */
+  const [isPrivateLive, setIsPrivateLive] = useState(false);
+  const [askJoinNote, setAskJoinNote] = useState(false);
   // A big event plays to viewers over HLS from about twenty seconds behind
   // live instead of a WebRTC session each — the creator's call, never a default.
   const [isBigEvent, setIsBigEvent] = useState(false);
@@ -298,7 +312,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   // and a viewer cannot start watching until the next one arrives.
   const encoderSettingsTip = t('goLive.encoderSettingsTip', {
     defaultValue:
-      'So your stream opens fast for viewers, set Keyframe Interval to 2 seconds in your encoder (OBS: Settings → Output), and B-frames to 0 if it has that setting. Left on auto, viewers can wait up to 8 seconds for the picture.',
+      'For a fast start, set Keyframe Interval to 2 seconds and B-frames to 0 in your encoder.',
   });
   /**
    * The creator's PERMANENT encoder credentials, if they have any.
@@ -367,6 +381,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       tokenSymbol,
       tokenAmount,
       isMature,
+      isPrivateLive,
+      askJoinNote,
       isBigEvent,
       shopLinks,
       shopListingIds,
@@ -392,6 +408,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       if (saved.tokenSymbol !== undefined) setTokenSymbol(saved.tokenSymbol);
       if (saved.tokenAmount !== undefined) setTokenAmount(saved.tokenAmount);
       if (saved.isMature) setIsMature(true);
+      if (saved.isPrivateLive) setIsPrivateLive(true);
+      if (saved.askJoinNote) setAskJoinNote(true);
       if (saved.isBigEvent) setIsBigEvent(true);
       // Restored on the same truthy rule, and worth more than the switches:
       // these are URLs somebody typed by hand.
@@ -472,9 +490,16 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     const picked = initialStream.devices;
     if (picked) {
       setCameraEnabled(picked.camera);
+      setCameraSide(picked.side ?? 'front');
       setMicEnabled(picked.mic);
     }
-    if (picked && (picked.camera || picked.mic) && autoStartedRef.current !== initialStream.streamId) {
+    const resume = initialStream.resume;
+    // It aired before the refresh, so no way out of here may take its post down.
+    wentLiveRef.current = !!resume;
+    if (resume?.capture) setSource('capture');
+    if (resume?.screen) setScreenStream(resume.screen);
+    const hasInput = !!picked && (picked.camera || picked.mic || !!resume?.screen || !!resume?.capture);
+    if (picked && hasInput && autoStartedRef.current !== initialStream.streamId) {
       autoStartedRef.current = initialStream.streamId;
       startComposerStream(picked.camera, picked.mic);
       return;
@@ -485,9 +510,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   }, [isOpen, initialStream, step]);
 
   const startComposerStream = (camera = cameraEnabled, mic = micEnabled) => {
-    if (!initialStream || (!camera && !mic)) return;
+    const resume = initialStream?.resume;
+    if (!initialStream || (!camera && !mic && !resume?.screen && !resume?.capture)) return;
     // Per launch: one that fails after an earlier success is still discarded.
-    wentLiveRef.current = false;
+    wentLiveRef.current = !!resume;
     setStep('broadcasting');
     // The title lives on the published post now, so a pending copy of it must
     // not resurface in the next go-live.
@@ -573,8 +599,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   // launch leaves today, a stranded row.
   const discardFailedLaunch = (tokenId: string, streamId?: string) => {
     logger.info('Discarding live post from failed launch', { tokenId, streamId });
-    deletePost(tokenId).catch((e) => logger.warn('Failed to discard dead live post', e));
-    if (streamId) endLiveStream(streamId).catch(() => undefined);
+    void removeIfNeverAired(tokenId, streamId)
+      .then((removed) => {
+        // It did air: close it like any other live, so its replay is made.
+        if (!removed && streamId) return import('@/lib/api/dehub/stream-presence').then(({ endStreamNow }) => endStreamNow(streamId));
+      })
+      .catch((e) => logger.warn('Failed to discard dead live post', e))
+      .finally(() => { if (streamId) endLiveStream(streamId).catch(() => undefined); });
     clearLiveSession(tokenId);
   };
 
@@ -603,7 +634,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // Navigating away from a broadcast that never connected follows the same
     // rule as an explicit end: the post advertises a stream that never existed.
     if (data.tokenId && !wentLiveRef.current) {
-      deletePost(data.tokenId).catch(() => undefined);
+      void removeIfNeverAired(data.tokenId, data.streamId).catch(() => undefined);
     }
     if (data.streamId) {
       endLiveStream(data.streamId).catch(() => undefined);
@@ -611,10 +642,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     if (data.tokenId) clearLiveSession(data.tokenId);
   }, []);
 
-  // What today's allowance still permits as a replay. Replays draw from the
-  // same daily media pool uploads do, and the backend truncates the recording
-  // to whatever is left — so the ceiling is shown HERE, before going live,
-  // rather than discovered as a mysteriously short replay afterwards.
+  // How much of the live is kept as a replay. The server keeps the first two
+  // hours of every live, and past that whatever is left of the daily media pool
+  // uploads draw from. Shown HERE, before going live, rather than discovered as
+  // a mysteriously short replay afterwards.
   const [quota, setQuota] = useState<PostQuotaStatus | null>(null);
   useEffect(() => {
     if (!isOpen) return;
@@ -662,10 +693,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     return () => { cancelled = true; };
   }, [isOpen, effectiveShouldMint]);
 
-  const mintFeeLabel =
+  // A minted live is kept whole, for one year of storage paid in tokens.
+  const { quote: mintStorage } = useMintStorage('live', isOpen && effectiveShouldMint);
+
+  const mintFeeLabel = [
     mintFee?.chargeable && mintFee.amount > 0
       ? `${mintFee.amount >= 1 ? mintFee.amount.toFixed(2).replace(/\.?0+$/, '') : mintFee.amount.toFixed(8).replace(/\.?0+$/, '')} ${mintFee.symbol}`
-      : null;
+      : null,
+    mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(' + ') || null;
 
   const replayBudget = useMemo(() => {
     if (!quota) return null;
@@ -718,6 +754,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setStep('setup');
     setExternalInput('');
     setSource(startSource);
+    setCameraEnabled(false);
+    setCameraSide('front');
+    setMicEnabled(false);
     setTitle('');
     setDescription('');
     setSelectedCategory('');
@@ -737,6 +776,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setTokenSymbol('');
     setTokenAmount('');
     setIsMature(false);
+    setIsPrivateLive(false);
+    setAskJoinNote(false);
     setShopLinks([]);
     setShopListingIds([]);
     setStreamData(null);
@@ -833,6 +874,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       toast.error('External streams are public. Turn off paid, token and subscriber access.');
       return;
     }
+    if (playlist && isPrivateLive) {
+      toast.error(t('privateLive.notExternal', { defaultValue: 'A stream from your own server is open to everyone. Turn off Private live, or stream with Riftn.' }));
+      return;
+    }
     // The access switches become the same `streamInfo` blob a normal post
     // writes. Resolved here, before the screen picker and before anything is
     // sent, so a gate that cannot be built costs a toast rather than a capture
@@ -870,6 +915,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // what is being streamed, and the sheet tucks away once live.
         const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, { preferCurrentTab: gameDock });
         pendingScreenRef.current = capture;
+        // The browser leaves sound off for a whole screen until it is ticked, and says nothing.
+        if (!capture.getAudioTracks().length) toast.info(noSoundMessage(t), { duration: 10_000 });
       } catch (error) {
         logger.info('Screen picker dismissed', error);
         toast.error(t('goLive.screenShareCancelled'));
@@ -954,6 +1001,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         if (wasDismissed()) return;
       }
 
+      if (mintingThisStream && mintStorage && !mintStorage.enough) {
+        throw new Error(t('mintStorage.costs', { defaultValue: 'Minting this costs {{amount}} tokens for 1 year of storage.', amount: mintStorage.tokens.toLocaleString() }));
+      }
+
       if (mintingThisStream) {
         const { getWeb3AuthSigner } = await import('@/lib/contracts/stream-collection');
         minterAddress = await getWeb3AuthSigner();
@@ -991,13 +1042,14 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // record of the relay itself failing — an edge that refuses the SDP
         // POST refuses it every time, and Livepeer is the fallback then.
         externalHls: playlist || undefined,
-        ingestPreference: playlist ? undefined :
+        // A private live only runs on our own server, where the lock is.
+        ingestPreference: playlist || isPrivateLive ? undefined :
           ((await ingestReachable) && !hadRecentIngestFailure()) ||
           ((await turnServers).length > 0 && !hadRecentRelayFailure())
             ? undefined
             : 'livepeer',
         latencyMode: isBigEvent ? 'event' : undefined,
-        streamInfo: access.streamInfo,
+        streamInfo: isPrivateLive ? { ...access.streamInfo, ...privateLiveInfo(askJoinNote) } : access.streamInfo,
         plans: access.subscriberPlanIds,
         contentRating: isMature ? 'mature' : undefined,
         // On the mint, so the Shop button has something behind it for the
@@ -1007,6 +1059,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // returns, so the count lands now and the rows a moment later.
         shopListingCount: shopListingIds.length || undefined,
         mintOptOut: !mintingThisStream,
+        storageTokens: mintingThisStream ? mintStorage?.tokens : undefined,
       });
 
       const tokenId = mintResponse.createdTokenId;
@@ -1046,7 +1099,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       // way, so nothing about the broadcast waits on a transaction.
       if (mintingThisStream) {
         if (!mintResponse.v || !mintResponse.r || !mintResponse.s) {
-          throw new Error(t("copy.846b108641a7", { defaultValue: "Invalid signature data from backend" }));
+          throw new Error(t("copy.846b108641a7", { defaultValue: "We couldn't confirm your sign-in. Try again." }));
         }
 
         logger.info('Executing on-chain mint...', { tokenId });
@@ -1151,7 +1204,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
       if (wasDismissed()) return;
       if (!streamKey) {
-        throw new Error(t("copy.a0bc0ef4d39e", { defaultValue: "Stream key not available yet. The backend may still be provisioning your stream. Please try again in a moment." }));
+        throw new Error(t("copy.a0bc0ef4d39e", { defaultValue: "Your stream key isn't ready yet. Try again in a moment." }));
       }
 
       // Step 5: Activate stream in Riftn backend + get ingest URL
@@ -1338,14 +1391,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   };
 
   const deviceChoices = (
-    <fieldset disabled={isLoading} className="space-y-3 rounded-xl border border-white/15 p-4 text-sm text-white">
-      <legend className="px-1">{t('goLive.devices')}</legend>
+    <fieldset disabled={isLoading} className="space-y-3 text-sm text-white">
+      <legend className="mb-3 font-medium">{t('goLive.devices')}</legend>
       {source === 'camera' && (
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={cameraEnabled} onChange={e => setCameraEnabled(e.target.checked)} />
           {t('goLive.sourceCamera')}
         </label>
       )}
+      {source === 'camera' && isMobile && cameraEnabled && <CameraSideSwitch value={cameraSide} onChange={setCameraSide} />}
       <label className="flex items-center gap-3">
         <input type="checkbox" checked={micEnabled} onChange={e => setMicEnabled(e.target.checked)} />
         {t('goLive.microphone')}
@@ -1354,7 +1408,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     </fieldset>
   );
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
+  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   return (
     // Scrim-tap / drag dismissal is locked while the mint sequence runs: an
@@ -1443,7 +1497,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             liveFullScreen ? 'relative overflow-hidden' : 'overflow-y-auto px-1'
           )}
         >
-          {step === 'devices' ? deviceChoices : step === 'setup' ? (
+          {step === 'devices' ? (
+            <div className="space-y-4">
+              {deviceChoices}
+              <PetInvite />
+            </div>
+          ) : step === 'setup' ? (
             <div className="space-y-4 pb-4">
               {/* Where this broadcast lands on the streamer ladder, so the
                   ten-minute / one-viewer rule is in front of the creator
@@ -1462,6 +1521,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   <p className="mt-0.5 text-[11px] text-zinc-500">{t('live.progress.rule')}</p>
                 </div>
               )}
+              <PetInvite />
               <div className="space-y-2">
                 <label className="text-sm text-zinc-400">{t('goLive.howToStream')}</label>
                 <div className="grid grid-cols-2 gap-2">
@@ -1470,7 +1530,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     onClick={() => setSource('camera')}
                     icon={<Video className="w-4 h-4" />}
                     title={t('goLive.sourceCamera')}
-                    subtitle={t('goLive.sourceCameraHint')}
                   />
                   {canShareScreen && (
                     <SourceOption
@@ -1478,7 +1537,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('screen')}
                       icon={<ScreenShare className="w-4 h-4" />}
                       title={t('goLive.sourceScreen')}
-                      subtitle={t('goLive.sourceScreenHint')}
                     />
                   )}
                   {!canShareScreen && (
@@ -1487,7 +1545,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('screen')}
                       icon={<ScreenShare className="w-4 h-4" />}
                       title={t('goLive.sourceScreen')}
-                      subtitle={t('goLive.screenInAppHint')}
                     />
                   )}
                   {/* Desktop only, same test as screen: a capture card is a
@@ -1498,7 +1555,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('capture')}
                       icon={<Cable className="w-4 h-4" />}
                       title={t("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}
-                      subtitle={t("copy.150d73bf85e7", { defaultValue: "Elgato, AVerMedia… no OBS" })}
                     />
                   )}
                   <SourceOption
@@ -1506,14 +1562,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     onClick={() => setSource('rtmp')}
                     icon={<MonitorPlay className="w-4 h-4" />}
                     title={t('goLive.sourceEncoder')}
-                    subtitle={t('goLive.sourceEncoderHint')}
                   />
                   <SourceOption
                     selected={source === 'external'}
                     onClick={() => setSource('external')}
                     icon={<ExternalLink className="w-4 h-4" />}
                     title="Owncast / HLS"
-                    subtitle="Use your own server"
                   />
                 </div>
                 {source === 'external' && (
@@ -1554,7 +1608,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   the broadcast binds to that post when it arrives.
                 */}
                 {source === 'rtmp' && encoderKey && (
-                  <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-800/40 p-3">
+                  <div className="space-y-3">
                     <p className="text-[11px] text-zinc-400">
                       {t('goLive.encoderPermanentHint')}
                     </p>
@@ -1576,26 +1630,17 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     >
                       <span className="min-w-0">
                         <span className="block font-medium">{t('liveStudio.settingsLinkTitle')}</span>
-                        <span className="block text-zinc-400">{t('liveStudio.settingsLinkBody')}</span>
                       </span>
                       <span className="shrink-0 font-medium">{t('liveStudio.open')}</span>
                     </a>
                   </div>
                 )}
                 {replayBudget && (
-                  replayBudget.remaining <= 0 ? (
-                    <p className="text-[11px] text-amber-400/90">
-                      {t('goLive.replayAllowanceUsed')}
-                    </p>
-                  ) : replayBudget.tier == null ? (
-                    <p className="text-[11px] text-amber-400/90">
-                      {t('goLive.replayFreeTier', { size: formatGb(replayBudget.remaining) })}
-                    </p>
-                  ) : (
-                    <p className="text-[11px] text-zinc-500">
-                      {t('goLive.replayTiered', { size: formatGb(replayBudget.remaining), tier: replayBudget.tier })}
-                    </p>
-                  )
+                  <p className="text-[11px] text-zinc-500">
+                    {mintStorage ? t('goLive.replayWhole') : replayBudget.remaining <= 0
+                      ? t('goLive.replayTwoHours')
+                      : t('goLive.replayTwoHoursMore', { size: formatGb(replayBudget.remaining) })}
+                  </p>
                 )}
               </div>
 
@@ -1697,6 +1742,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 />
               </label>
 
+              <RecordingOffSwitch icon={<VideoOff className="h-4 w-4 shrink-0 text-white" />} />
+
               {/* The composer's own switches — minting, subscribers, PPV,
                   bounty, token gate, category, community, rating — so a
                   stream can be sold or gated exactly like any other post.
@@ -1739,6 +1786,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   showTitle
                   setShowTitle={() => undefined}
                   hasVideoOrAudio
+                  isPrivateLive={isPrivateLive}
+                  setIsPrivateLive={setIsPrivateLive}
+                  askJoinNote={askJoinNote}
+                  setAskJoinNote={setAskJoinNote}
                   isMature={isMature}
                   setIsMature={setIsMature}
                   isForKids={false}
@@ -1750,6 +1801,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   shouldMint={effectiveShouldMint}
                   setShouldMint={setShouldMint}
                   mintFeeLabel={mintFeeLabel}
+                  mintPaysStorage={!!mintStorage}
                   mintRequired={mintRequired}
                 />
               </Suspense>
@@ -1759,9 +1811,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               <BroadcasterBoundary onEnd={() => setConfirmEnd(true)}>
                 <Suspense
                   fallback={
-                    <div className="flex items-center justify-center py-16">
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
-                    </div>
+                    <div aria-hidden="true" className="theme-skeleton aspect-video w-full rounded-xl" />
                   }
                 >
                   <GoLiveBroadcaster
@@ -1770,11 +1820,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     playbackId={streamData.playbackId}
                     provider={streamData.provider}
                     cameraEnabled={cameraEnabled}
+                    cameraSide={cameraSide}
                     micEnabled={micEnabled}
                     initialScreenStream={screenStream}
                     captureCard={source === 'capture'}
                     streamId={streamData.streamId}
                     tokenId={String(streamData.tokenId)}
+                    startedAt={initialStream?.resume?.startedAt}
                     onEnd={handleEndStream}
                     onLive={handleOnAir}
                     // Every self-hosted route failed before any media: the
@@ -1782,7 +1834,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     // publishes there. The props above are left alone on
                     // purpose — changing the key would restart the capture.
                     onSelfHostedUnreachable={
-                      streamData.streamId
+                      // The lock is on our server, so a private live never moves off it.
+                      streamData.streamId && !isPrivateLive
                         ? () => fallBackToLivepeer(String(streamData.streamId))
                         : undefined
                     }
@@ -1833,7 +1886,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   )}
 
                   <div className="bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <p className="text-white font-medium text-xs uppercase tracking-wider">{t('goLive.quickSetupGuide')}</p>
+                    <p className="text-white font-medium text-xs">{t('goLive.quickSetupGuide')}</p>
                     <ol className="text-xs text-zinc-400 space-y-1 list-decimal list-inside">
                       <li>{t('goLive.obsStep1')}</li>
                       <li>{t('goLive.obsStep2')}</li>
@@ -1853,6 +1906,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <BroadcasterViewersSheet streamId={streamData.streamId} open={viewersOpen}
                       onOpenChange={setViewersOpen} live />
                   )}
+                  {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
                   {/* The same room viewers chat in, so a host streaming from
                       OBS sees chat here instead of opening the post in a tab. */}
                   {streamData.tokenId != null && (
@@ -1862,7 +1916,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                           <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
                         </Suspense>
                       )}
-                      <Suspense fallback={<div className="flex flex-1 items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>}>
+                      <Suspense fallback={<ChatLinesLoading size="live" className="min-h-0 flex-1" />}>
                         <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
                       </Suspense>
                     </div>
@@ -2031,13 +2085,11 @@ function SourceOption({
   onClick,
   icon,
   title,
-  subtitle,
 }: {
   selected: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   title: string;
-  subtitle: string;
 }) {
   return (
     <button
@@ -2055,7 +2107,6 @@ function SourceOption({
         {icon}
         {title}
       </span>
-      <span className="text-[11px] text-zinc-500">{subtitle}</span>
     </button>
   );
 }

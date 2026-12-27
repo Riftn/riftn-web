@@ -73,6 +73,12 @@ export interface BuildStreamInfoResult {
   bounty: BountyTerms | null;
 }
 
+/** The switches of a private live, as the server reads them when the live is made. */
+export const privateLiveInfo = (askNote: boolean): Pick<StreamInfo, 'isPrivateLive' | 'askJoinNote'> => ({
+  isPrivateLive: true,
+  ...(askNote && { askJoinNote: true }),
+});
+
 export function buildStreamInfo(input: BuildStreamInfoInput): BuildStreamInfoResult {
   const {
     chainId,

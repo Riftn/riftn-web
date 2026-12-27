@@ -200,7 +200,7 @@ export function RadioMiniPlayer() {
             )}
             
             {/* Play/Pause Overlay */}
-            <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <div data-keep-dark="" className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               {isLoading ? (
                 <Loader2 className="w-6 h-6 text-white animate-spin" />
               ) : isPlaying ? (
@@ -289,7 +289,7 @@ export function RadioMiniPlayer() {
                 
                 {/* Now Playing Animation */}
                 {isPlaying && !isLoading && (
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <div data-keep-dark="" className="absolute inset-0 bg-black/40 flex items-center justify-center">
                     <div className="flex items-end gap-0.5 h-3">
                       <div className="w-0.5 bg-white rounded-full animate-pulse" style={{ height: '60%', animationDelay: '0ms' }} />
                       <div className="w-0.5 bg-white rounded-full animate-pulse" style={{ height: '100%', animationDelay: '150ms' }} />
@@ -302,8 +302,8 @@ export function RadioMiniPlayer() {
               {/* Station Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-zinc-400 uppercase tracking-wider">
-                    {isLoading ? _copy("copy.5f04ae9ed6a8", { defaultValue: "Connecting..." }) : _copy("copy.8b2ae991573c", { defaultValue: "Now Playing" })}
+                  <span className="text-xs text-zinc-400">
+                    {isLoading ? _copy("copy.5f04ae9ed6a8", { defaultValue: "Connecting..." }) : _copy("copy.8b2ae991573c", { defaultValue: "Now playing" })}
                   </span>
                   <span className="text-sm">{countryFlag}</span>
                 </div>

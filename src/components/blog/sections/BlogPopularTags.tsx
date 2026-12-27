@@ -18,14 +18,14 @@ export const BlogPopularTags: React.FC<BlogPopularTagsProps> = ({
   if (!shouldShow) return null;
 
   return (
-    <section className="bg-card rounded-2xl border border-border p-8">
-      <h2 className="text-2xl font-bold text-foreground mb-6 font-exo">{_copy("copy.1a8835e75e15", { defaultValue: "Popular Tags" })}</h2>
-      <div className="flex flex-wrap gap-3">
+    <section>
+      <h2 className="text-lg font-semibold text-foreground mb-3 font-exo">{_copy("copy.1a8835e75e15", { defaultValue: "Popular tags" })}</h2>
+      <div className="flex flex-wrap gap-2">
         {allTags.slice(0, 10).map(tag => (
           <button
             key={tag.name}
             onClick={() => setSelectedTag(tag.name)}
-            className="bg-muted text-foreground px-4 py-2 rounded-full text-sm font-medium hover:bg-muted/80 transition-colors duration-200 font-exo"
+            className="bg-muted text-foreground px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted/80 transition-colors duration-200 font-exo"
           >
             {tag.name} ({tag.count})
           </button>

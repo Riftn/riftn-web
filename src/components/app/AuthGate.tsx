@@ -58,6 +58,7 @@ export function AuthGate(_props: { description?: string } = {}) {
   return (
     <div
       data-auth-gate
+      data-clears-top-bar
       aria-busy={isLoading || undefined}
       className="flex flex-col items-center justify-center min-h-[calc(100svh_-_64px_-_var(--app-top-bar))] lg:min-h-screen p-8"
     >

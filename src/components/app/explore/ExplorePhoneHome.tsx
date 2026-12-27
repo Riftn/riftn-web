@@ -23,6 +23,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { cn } from '@/lib/utils';
 import { topicLabel } from '@/lib/topic-label';
+import { isAutoLiveTitle } from '@/lib/live-title';
+import { PageBusy } from '@/components/app/page-kit/PageKit';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -50,7 +52,7 @@ const LIVE_COLLAPSED = 3;
 
 function compact(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
   return String(n);
 }
 
@@ -170,14 +172,14 @@ export function ExplorePhoneHome({
         key: `stream-${s.id}`,
         avatar: s.avatar,
         name: s.streamer,
-        line: s.title,
+        line: isAutoLiveTitle(s.title, s.creatorUsername, s.streamer) ? '' : s.title,
         open: () => navigate(`/app/post/${s.id}`, { state: { fromFeed: true } }),
       }));
     const stages = liveStages.map((st) => ({
       key: `stage-${st.id}`,
       avatar: st.host_avatar || '',
       name: st.host_username ? `@${st.host_username}` : st.title,
-      line: st.title,
+      line: st.host_username && !isAutoLiveTitle(st.title, st.host_username) ? st.title : '',
       open: () => joinSpace(st.id),
     }));
     return [...streams, ...stages];
@@ -200,6 +202,7 @@ export function ExplorePhoneHome({
 
   return (
     <div data-explore-phone-home className="divide-y divide-zinc-800/60">
+      {!belowTokens && <PageBusy />}
       {recentSearches.length > 0 && (
         <ExploreListSection
           icon="search"
@@ -301,10 +304,7 @@ export function ExplorePhoneHome({
               </LiveRipple>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold text-white">{s.name}</span>
-                <span className="block truncate text-[12.5px] text-zinc-500">{s.line}</span>
-              </span>
-              <span className="shrink-0 rounded-md bg-red-500 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                {_copy('feed.live', { defaultValue: 'Live' })}
+                {s.line ? <span className="block truncate text-[12.5px] text-zinc-500">{s.line}</span> : null}
               </span>
             </button>
           ))}

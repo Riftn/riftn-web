@@ -32,19 +32,21 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { useTrenchstarHost } from '@/lib/trenchstar-host';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Loader2 } from "lucide-react";
-import Gamepad2 from "@/components/ui/cut-icons/arcade";
 
 import { SEOHead } from '@/components/SEOHead';
-import { Button } from '@/components/ui/button';
+import { AppState } from '@/components/app/AppState';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import './RiftoffBoot.css';
 import { useBootProgress } from '@/lib/game-boot-progress';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useGameExitRequest } from '@/lib/game-exit-request';
+import { useGameSaves } from '@/lib/game-save-bridge';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
 import { scheduleBackgroundResume, setBackgroundPaused } from '@/lib/background-gate';
-import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame } from '@/config/arcade-games';
+import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame, type ArcadeGameCapability } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
@@ -80,16 +82,18 @@ const PostModal = React.lazy(() =>
   import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })),
 );
 
-function NotInTheArcade({ slug }: { slug: string | undefined }) {
+function NotInTheArcade() {
   const { t: _copy } = _useCopy();
+  const navigate = useNavigate();
   return (
-    <div data-theme-page-surface className="relative z-[1] flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+    <div data-theme-page-surface data-empty-panes className="relative z-[1] flex min-h-screen items-center justify-center bg-background px-3 text-foreground">
       <SEOHead title={_copy("copy.034c667c0011", { defaultValue: "Arcade | Riftn" })} noindex />
-      <Gamepad2 className="h-8 w-8 text-zinc-600" />
-      <p className="text-sm text-zinc-400">{_copy("copy.57960f216854", { defaultValue: "There is no game called " })}<span className="font-mono text-zinc-200">{slug}</span>{_copy("copy.939aece8b62c", { defaultValue: " in the arcade." })}</p>
-      <Button asChild size="sm" className="rounded-full text-xs">
-        <Link to="/arcade">{_copy("copy.1e6d2a6430c4", { defaultValue: "See what is here" })}</Link>
-      </Button>
+      <AppState
+        icon="arcade"
+        size="page"
+        title={_copy('arcade.gameNotFound')}
+        primaryAction={{ label: _copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" }), onClick: () => navigate('/arcade') }}
+      />
     </div>
   );
 }
@@ -102,6 +106,7 @@ function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: bool
   return (
     <div
       data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
+      data-keep-dark=""
       className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
     >
       <p className="text-sm font-semibold text-white">{game.title}</p>
@@ -118,17 +123,11 @@ function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: bool
           style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
-      {/* Hidden from the accessibility tree: the progressbar above already
-          carries the number, and announcing a value that moves every
-          120ms would have a screen reader read the panel over and over. */}
-      <p aria-hidden="true" className="text-xs tabular-nums text-zinc-500">
-        {pct}%
-      </p>
       {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
       {game.controls?.length ? (
         <div data-game-controls className="max-w-sm px-8 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
-          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
+          <p className="text-xs font-semibold text-zinc-300">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
+          <ul className="mt-2 space-y-1 text-[13px] leading-relaxed text-zinc-300">
             {game.controls.map((line) => <li key={line}>{line}</li>)}
           </ul>
         </div>
@@ -136,7 +135,7 @@ function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: bool
       <button
         type="button"
         onClick={dismiss}
-        className="pointer-events-auto mt-2 text-[11px] text-zinc-500 underline-offset-2 hover:text-zinc-300 hover:underline"
+        className="pointer-events-auto min-h-11 px-3 text-[13px] text-zinc-300 underline-offset-2 hover:text-white hover:underline"
       >{_copy("copy.33832e6712de", { defaultValue: "Hide this" })}</button>
     </div>
   );
@@ -185,6 +184,7 @@ export default function ArcadeGamePage() {
       const token = getAuthToken();
       if (!token || !wallet) {
         reply({ error: _copy("copy.6e3e8fecb404", { defaultValue: "Sign in to place yourself on the globe." }) });
+        askSignIn({ path: '/arcade/gods-eye' });
         return;
       }
       busy = true;
@@ -244,18 +244,19 @@ export default function ArcadeGamePage() {
   const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
   const inLobby = Boolean(game?.online) && !solo && !(arena.room && (entered || !hostingRoom));
   const arenaSeed = arena.room?.seed ?? null;
+  const openManual = Boolean(game?.manual) && search.get('manual') === '1';
 
   const gameUrl = useMemo(() => {
     const built=game?.buildUrl() ?? '';
     // The game shows its own name on its pause menu; it is handed the listing's.
     const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
     if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
-    if(game?.slug!=='trenchstar')return raw;
+    if(game?.slug!=='trenchstar')return openManual?`${raw}#manual`:raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
     for(const key of ['room','symbol','lobby'])if(params.has(key))url.searchParams.set(key,params.get(key)!);
     return url.href;
-  }, [game, arenaSeed, solo]);
+  }, [game, arenaSeed, solo, openManual]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
   // Chartopia's floor keeps its own socket inside the frame; it hands this page
   // the room's voice (who is in it, how loud) and the talking happens here, the
@@ -288,7 +289,10 @@ export default function ArcadeGamePage() {
       gameVoice.roster(null);
     };
   }, [chartopiaVoice]);
-  const cap = useMemo(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
+  const checked = useMemo<ArcadeGameCapability>(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
+  // A slow machine is told so, and may still go in.
+  const [tryAnyway, setTryAnyway] = useState(false);
+  const cap = useMemo(() => (checked.canTry && tryAnyway ? { ...checked, ok: true } : checked), [checked, tryAnyway]);
 
   const [ready, setReady] = useState(false);
   const [fault, setFault] = useState('');
@@ -326,6 +330,8 @@ export default function ArcadeGamePage() {
     frameRef,
     useCallback(() => navigate('/arcade'), [navigate]),
   );
+
+  useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
 
   // "Take me to this post", "give me the feed", "here is what I typed" —
   // Trenchstar's desk monitors are Riftn, and neither the data nor the click
@@ -384,7 +390,7 @@ export default function ArcadeGamePage() {
     return () => scheduleBackgroundResume();
   }, []);
 
-  if (!game) return <NotInTheArcade slug={slug} />;
+  if (!game) return <NotInTheArcade />;
 
   return (
     <div className="fixed inset-0 z-[100] bg-black">
@@ -412,17 +418,30 @@ export default function ArcadeGamePage() {
           operatingSystem: 'Any',
           playMode: game.online ? 'MultiPlayer' : 'SinglePlayer',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          ...(game.creator !== 'riftn' && game.credit.author
+            ? { creator: { '@type': 'Person', name: game.credit.author } }
+            : {}),
         }}
       />
 
       {!cap.ok ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-amber-400">{cap.reason}</p>
-          <p className="text-lg font-semibold text-white">{_copy("copy.956273c1f906", { defaultValue: "Cannot play " })}{game.title}</p>
-          <p className="max-w-md text-xs leading-relaxed text-zinc-400">{cap.detail}</p>
+          {cap.reason ? <p className="text-xs font-semibold text-amber-400">{cap.reason}</p> : null}
+          <p className="text-lg font-semibold text-white">
+            {cap.canTry
+              ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: game.title })
+              : <>{_copy("copy.956273c1f906", { defaultValue: "Cannot play " })}{game.title}</>}
+          </p>
+          <p className="max-w-md text-sm leading-relaxed text-zinc-400">{cap.detail}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {cap.canTry ? (
+              <KitButton onClick={() => setTryAnyway(true)}>{_copy('loginModal.tryAnyway', { defaultValue: 'Try anyway' })}</KitButton>
+            ) : null}
+            <Link to="/arcade" data-kit-button="quiet">{_copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" })}</Link>
+          </div>
         </div>
       ) : inLobby ? (
-        <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="animate-spin" /></div>}>
+        <Suspense fallback={null}>
           <ArenaLobby
             slug={game.slug}
             title={game.title}
@@ -501,9 +520,9 @@ export default function ArcadeGamePage() {
           and the player may already be back on the title screen. Nothing here
           touches the game, so closing it is the whole interaction. */}
       {run.result ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-4">
+        <div data-dim="" className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-4">
           <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
-            <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.469890fc30d7", { defaultValue: "RUN OVER" })}</p>
+            <p className="text-xs font-semibold text-zinc-500">{_copy('arcade.runOver', { defaultValue: 'Run over' })}</p>
             <p className="mt-1 text-lg font-semibold text-white">
               {formatProgress(run.result.progress)}{_copy("copy.b17b8cb7bcca", { defaultValue: " down the street" })}</p>
             <p className="mt-0.5 text-xs text-zinc-400">
@@ -514,7 +533,7 @@ export default function ArcadeGamePage() {
               run.result.improved ? (
                 <p className="mt-2 text-xs font-medium text-amber-300">{_copy("copy.5b7137d39643", { defaultValue: "A new personal best." })}</p>
               ) : (
-                <p className="mt-2 text-xs text-zinc-500">{_copy("copy.9a735b4d3068", { defaultValue: "Not past your own best — the board keeps that one." })}</p>
+                <p className="mt-2 text-xs text-zinc-500">{_copy("copy.9a735b4d3068", { defaultValue: "Not past your own best. The board keeps that one." })}</p>
               )
             ) : (
               <p className="mt-2 text-xs text-zinc-500">{run.result.reason}</p>
@@ -525,15 +544,8 @@ export default function ArcadeGamePage() {
             </Suspense>
 
             <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={run.dismiss}
-                className="flex-1 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90"
-              >{_copy("copy.b0b47d01a067", { defaultValue: "Keep playing" })}</button>
-              <Link
-                to="/arcade"
-                className="flex-1 rounded-lg bg-zinc-800 px-4 py-2 text-center text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700"
-              >{_copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" })}</Link>
+              <KitButton className="flex-1" onClick={run.dismiss}>{_copy("copy.b0b47d01a067", { defaultValue: "Keep playing" })}</KitButton>
+              <Link to="/arcade" data-kit-button="quiet" className="flex-1">{_copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" })}</Link>
             </div>
           </div>
         </div>
@@ -541,9 +553,9 @@ export default function ArcadeGamePage() {
         // A beat between the run ending and the board answering. Small and in
         // the corner: the game is still playable underneath and a full-screen
         // spinner over a live game would be a lie about what is blocked.
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/70 px-3 py-1.5">
-          <Loader2 className="h-3 w-3 animate-spin text-zinc-400" />
-          <span className="text-[11px] text-zinc-400">{_copy("copy.d95ee7a7a4f6", { defaultValue: "Recording your run…" })}</span>
+        <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-black/70 px-3 py-2">
+          <Loader2 className="h-3 w-3 animate-spin text-zinc-300" />
+          <span className="text-[13px] text-zinc-200">{_copy("copy.d95ee7a7a4f6", { defaultValue: "Recording your run…" })}</span>
         </div>
       ) : null}
 

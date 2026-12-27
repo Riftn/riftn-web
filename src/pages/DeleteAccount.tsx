@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import ArrowLeft from '@/components/ui/cut-icons/back';
 import Trash2 from '@/components/ui/cut-icons/delete';
 import Pause from '@/components/ui/cut-icons/pause';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBannedAccount } from '@/hooks/use-banned-account';
+import { cn } from '@/lib/utils';
 import { deactivateAccount, eraseAccount } from '@/lib/api/dehub/account-erasure';
 
 /**
@@ -39,6 +42,7 @@ const SOLID_STYLE = { background: '#ffffff', color: '#0b0b0d' } as const;
 export default function DeleteAccount() {
   const { t } = useTranslation();
   const { isAuthenticated, isLoading, user, walletAddress, connect, disconnect } = useAuth();
+  const { isBanned } = useBannedAccount();
   const [step, setStep] = useState<Step>('review');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,21 +89,20 @@ export default function DeleteAccount() {
   };
 
   return (
-    <main className="fixed inset-0 overflow-y-auto text-white" data-delete-account-page>
+    <main className={cn('fixed inset-0 overflow-y-auto text-white', isBanned && 'pt-11')} data-delete-account-page>
       {/* A utility page: the worker already answers it noindex for every UA;
           without its own head the tab kept the previous route's title. */}
       <SEOHead title={`${t('accountDeletion.title')} | Riftn`} description={t('accountDeletion.warning')} noindex />
       <div className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
-        <Link to="/app/settings" className="inline-block text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
-          {t('accountDeletion.back')}
+        <Link to={isBanned ? '/app/wallet' : '/app/settings'} data-on-scene="" className="inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
+          <ArrowLeft className="size-4" />
+          {isBanned ? t('wallet.title') : t('accountDeletion.back')}
         </Link>
 
-        {!accepted && (
+        {!accepted && !isBanned && (
           <section data-page-bento id="deactivate" className="space-y-4 rounded-2xl bg-zinc-900 p-5 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-white">
-                <Pause className="size-5" />
-              </span>
+              <Pause className="size-5 shrink-0 text-white" />
               <h2 className="text-lg font-semibold text-white">
                 {t(paused ? 'accountDeactivation.done' : 'accountDeactivation.title', paused ? 'Account deactivated' : 'Deactivate account')}
               </h2>
@@ -142,7 +145,7 @@ export default function DeleteAccount() {
                     </div>
                   </div>
                 ))}
-                {pauseError && <p role="alert" className="text-sm" style={{ color: '#ef4444' }}>{t('accountDeactivation.error', 'Could not deactivate your account. Please try again.')}</p>}
+                {pauseError && <p role="alert" className="text-sm" style={{ color: '#ef4444' }}>{t('accountDeactivation.error', 'Could not deactivate your account. Try again.')}</p>}
               </>
             )}
           </section>
@@ -151,10 +154,8 @@ export default function DeleteAccount() {
         {!paused && (
         <section data-page-bento id="delete" className="space-y-5 rounded-2xl bg-zinc-900 p-5 sm:p-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(220,38,38,0.14)', color: '#ef4444' }}>
-              <Trash2 className="size-5" />
-            </span>
-            <h1 className="text-xl font-semibold text-white sm:text-2xl">
+            <Trash2 className="size-5 shrink-0 text-red-500" />
+            <h1 className="text-lg font-semibold text-white">
               {t(accepted ? 'accountDeletion.accepted' : 'accountDeletion.title')}
             </h1>
           </div>

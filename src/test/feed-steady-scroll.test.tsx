@@ -1,7 +1,7 @@
-import { render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { estimateDesktopRow } from '@/lib/feed-row-estimate';
+import { estimateDesktopRow, estimatePhoneRow } from '@/lib/feed-row-estimate';
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { useScrollParkedPointer } from '@/hooks/use-scroll-parked-pointer';
 import { useRef } from 'react';
@@ -43,6 +43,71 @@ describe('height of a post before it is drawn', () => {
   });
 });
 
+describe('height of a post before it is drawn on a phone', () => {
+  beforeEach(() => { vi.stubGlobal('innerWidth', 393); vi.stubGlobal('innerHeight', 852); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const off = (row: Parameters<typeof estimatePhoneRow>[0], real: number) => Math.abs(estimatePhoneRow(row) - real);
+  const post = (content: string, extra = {}) => ({ type: 'post' as const, data: { content, ...extra } as TextPost });
+  const video = (title: string, extra = {}) => ({ type: 'video' as const, data: { title, storedAspect: 0.5625, ...extra } as VideoItem });
+  const image = (file: string, extra = {}) => ({ type: 'image' as const, data: { image: `https://cdn/x/${file}`, ...extra } as ImagePost });
+
+  // Real cards measured on riftn.com at 393x852.
+  it('lands within a few pixels of the real card', () => {
+    noteImageSizes([{ imageSizes: [{ f: 'upright.jpg', w: 800, h: 1000 }, { f: 'low.jpg', w: 1500, h: 1000 }] }]);
+    expect(off(post('Good morning everyone'), 183)).toBeLessThan(6);
+    expect(off(post('A second line starts once the words no longer fit beside each other.'), 206)).toBeLessThan(6);
+    expect(off(video('A clip with a short name'), 642)).toBeLessThan(6);
+    expect(off(video('Wide one', { storedAspect: 16 / 9 }), 371)).toBeLessThan(6);
+    expect(off(image('upright.jpg', { description: 'One line' }), 614)).toBeLessThan(6);
+    expect(off(image('low.jpg', { description: 'One line', repostCount: 1 }), 433)).toBeLessThan(6);
+  });
+
+  it('knows an article by its cover and its button, not by its words', () => {
+    const article = post('', { title: 'How the reef was mapped', articleBody: 'Long read', articleImageUrl: 'https://cdn/x/reef.jpg' });
+    expect(off(article, 425.5)).toBeLessThan(6);
+    vi.stubGlobal('innerWidth', 360);
+    expect(off(article, 405)).toBeLessThan(6);
+  });
+
+  it('stops at the same line as the caption, and leaves room for its button', () => {
+    expect(off(post('word '.repeat(200)), 320)).toBeLessThan(6);
+    expect(estimatePhoneRow(post('word '.repeat(200)))).toBe(estimatePhoneRow(post('word '.repeat(900))));
+  });
+
+  it('makes room for the card under a link', () => {
+    expect(estimatePhoneRow(post('Read this https://example.com/a')) - estimatePhoneRow(post('Read this'))).toBeGreaterThan(200);
+  });
+
+  it('is worked out again when the phone is turned', () => {
+    const clip = video('Wide one', { storedAspect: 16 / 9 });
+    const upright = estimatePhoneRow(clip);
+    vi.stubGlobal('innerWidth', 600);
+    expect(estimatePhoneRow(clip)).toBeGreaterThan(upright);
+  });
+});
+
+describe('Show more under a long caption', () => {
+  let report: (() => void) | undefined;
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { report = cb; } observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it('is there in the frame that measures the text, and stays while a translation lands', async () => {
+    const { FeedCaptionExpander } = await import('@/components/app/cards/FeedCaptionExpander');
+    const view = render(<FeedCaptionExpander textKey="hola"><p>hola</p></FeedCaptionExpander>);
+    const button = () => view.container.querySelector('[data-caption-more]');
+    expect(button()).toBeNull();
+    // Outside act(), as the browser calls it: drawn by the time it returns.
+    report!();
+    expect(button()).not.toBeNull();
+    view.rerender(<FeedCaptionExpander textKey="hello"><p>hello</p></FeedCaptionExpander>);
+    expect(button()).not.toBeNull();
+  });
+});
+
 describe('the reposted line', () => {
   it('holds its place while the name loads', async () => {
     const { FeedRepostedLine } = await import('@/components/app/cards/FeedRepostedLine');
@@ -74,5 +139,49 @@ describe('scrolling under a still mouse', () => {
     expect(feed.hasAttribute('data-scroll-parked')).toBe(true);
     move(3);
     expect(feed.hasAttribute('data-scroll-parked')).toBe(false);
+  });
+});
+
+describe('opening and closing a long caption', () => {
+  let report: (() => void) | undefined;
+  let runs: { frames: { height: string }[]; onfinish: (() => void) | null; cancel: () => void }[];
+  beforeEach(() => {
+    runs = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { report = cb; } observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { height: this.hasAttribute('data-caption-scroll') ? 260 : 60, top: 0 } as DOMRect;
+    });
+    HTMLElement.prototype.animate = function (frames: unknown) {
+      const run = { frames, onfinish: null, cancel: () => {}, effect: null };
+      runs.push(run as never);
+      return run as never;
+    };
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete (HTMLElement.prototype as { animate?: unknown }).animate;
+  });
+
+  it('glides between its two heights and keeps the full text until it is small again', async () => {
+    const { FeedCaptionExpander } = await import('@/components/app/cards/FeedCaptionExpander');
+    const view = render(<FeedCaptionExpander textKey="glide"><p>words</p></FeedCaptionExpander>);
+    act(() => report!());
+    const box = () => view.container.querySelector('[data-caption-scroll]');
+    const button = () => view.container.querySelector('button')!;
+
+    fireEvent.click(button());
+    expect(box()).not.toBeNull();
+    expect(runs[0].frames).toEqual([{ height: '60px' }, { height: '260px' }]);
+    act(() => runs[0].onfinish!());
+
+    fireEvent.click(button());
+    expect(runs[1].frames).toEqual([{ height: '260px' }, { height: '60px' }]);
+    expect(box()).not.toBeNull();
+    act(() => runs[1].onfinish!());
+    expect(box()).toBeNull();
+    expect(view.container.querySelector('[data-caption-more]')).not.toBeNull();
   });
 });

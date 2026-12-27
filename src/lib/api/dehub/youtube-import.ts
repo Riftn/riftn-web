@@ -12,6 +12,8 @@ export interface YoutubeImportParams {
   name?: string;
   description?: string;
   rotation?: 0 | 90 | 180 | 270;
+  /** Publish the video without its sound. */
+  removeAudio?: boolean;
   chainId?: number;
 }
 
@@ -76,6 +78,9 @@ export interface YoutubeImportStatusResponse {
    * place this list lives, so the tile renders what it is told rather than
    * looking the id up in a client-side table. */
   sourceLabel?: string;
+  /** What was chosen before posting, so Try again keeps it. */
+  rotation?: 0 | 90 | 180 | 270;
+  removeAudio?: boolean;
   /** YouTube only, and null everywhere else — enough on its own to draw the
    * thumbnail, since `i.ytimg.com/vi/<id>/mqdefault.jpg` needs no API call. */
   youtubeVideoId?: string | null;

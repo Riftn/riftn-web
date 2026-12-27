@@ -124,7 +124,7 @@ export function assessLocal(pw: string): PasswordAssessment {
     acceptable,
     requirements: [
       { label: _translateCopy("copy.db04a0e33c7b", { defaultValue: "{{value1}} characters or more", value1: MIN_PASSWORD_LENGTH }), met: longEnough },
-      { label: _translateCopy("copy.a9d80b26d3a0", { defaultValue: "A number or symbol — or {{value1}}+ characters", value1: PASSPHRASE_LENGTH }), met: variedEnough },
+      { label: _translateCopy("copy.a9d80b26d3a0", { defaultValue: "A number or symbol, or {{value1}}+ characters", value1: PASSPHRASE_LENGTH }), met: variedEnough },
     ],
   };
 }

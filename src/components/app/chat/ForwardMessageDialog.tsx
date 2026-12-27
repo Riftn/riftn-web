@@ -25,6 +25,8 @@ import { AppState } from '@/components/app/AppState';
 import { BadgedName } from '@/components/app/BadgedName';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import type { DeHubConversation } from '@/lib/api/dehub';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface ForwardMessageDialogProps {
   open: boolean;
@@ -55,7 +57,7 @@ export function ForwardMessageDialog({
   onSave,
 }: ForwardMessageDialogProps) {
   const { t: _copy } = _useCopy();
-  const { conversations, isLoading } = useConversations();
+  const { conversations, isLoading, isError, refetch } = useConversations();
   const [search, setSearch] = useSurfaceDraft("components/app/chat/ForwardMessageDialog.tsx:search", '');
 
   const [saving, setSaving] = useState(false);
@@ -108,7 +110,9 @@ export function ForwardMessageDialog({
         {/* List */}
         <div className="max-h-[50vh] overflow-y-auto pb-4">
           {isLoading ? (
-            <p className="text-center text-sm text-zinc-500 py-8">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</p>
+            <PageRowsLoading rows={5} label={_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })} className="px-4 py-3" />
+          ) : isError && !conversations.length ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : filtered.length === 0 ? (
             <AppState
               icon={search ? 'search' : 'messages'}
@@ -144,6 +148,7 @@ export function ForwardMessageDialog({
                     </span>
                   ) : (
                     <BadgedName
+                      address={other?.address}
                       badgeBalance={(other as { badgeBalance?: number } | undefined)?.badgeBalance}
                       lookupId={other?.username || other?.address}
                       username={other?.username}

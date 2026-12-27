@@ -5,7 +5,7 @@ interface ProfileEmptyStateProps {
   iconSrc: string;
   iconAlt: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   /** Extra opacity class for the icon (e.g. "opacity-90") */
   iconClassName?: string;
 }

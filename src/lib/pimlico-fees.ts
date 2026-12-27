@@ -10,12 +10,12 @@ export const pimlicoUserOperationFees = {
     const quote = prices?.fast;
     if (!/^0x[\da-f]+$/i.test(quote?.maxFeePerGas ?? '') ||
         !/^0x[\da-f]+$/i.test(quote?.maxPriorityFeePerGas ?? '')) {
-      throw new Error(_translateCopy('copy.85352185fc18', { defaultValue: 'Gas fee quote unavailable. Please retry.' }));
+      throw new Error(_translateCopy('copy.85352185fc18', { defaultValue: "Couldn't get the network fee. Try again." }));
     }
     const maxFeePerGas = BigInt(quote.maxFeePerGas);
     const maxPriorityFeePerGas = BigInt(quote.maxPriorityFeePerGas);
     if (maxFeePerGas <= 0n || maxPriorityFeePerGas > maxFeePerGas) {
-      throw new Error(_translateCopy('copy.85352185fc18', { defaultValue: 'Gas fee quote unavailable. Please retry.' }));
+      throw new Error(_translateCopy('copy.85352185fc18', { defaultValue: "Couldn't get the network fee. Try again." }));
     }
     return { maxFeePerGas, maxPriorityFeePerGas };
   },

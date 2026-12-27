@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Shield } from 'lucide-react';
@@ -8,7 +9,7 @@ import { useEvents } from '@/hooks/use-events';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 import { formatCount } from '@/lib/format-count';
 
 /*
@@ -22,7 +23,7 @@ const SHOWN_PEOPLE = 6;
 function PersonRow({ member }: { member: CommunityMember }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
+  const { data: profile, isPending } = useDeHubProfile({ userId: member.wallet_address });
   const handle = profile?.handle;
   const title = member.role === 'owner'
     ? t('communities.owner')
@@ -33,7 +34,7 @@ function PersonRow({ member }: { member: CommunityMember }) {
     <button
       type="button"
       data-community-person
-      onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
+      {...personMenu(handle)} onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
       className="flex w-full items-center gap-3 rounded-[10px] px-2 py-1.5 text-left [@media(hover:hover)]:hover:bg-white/[0.05]"
     >
       <span className="relative shrink-0">
@@ -44,7 +45,9 @@ function PersonRow({ member }: { member: CommunityMember }) {
         </span>
         <OnlineDot address={member.wallet_address} className="!absolute -bottom-0.5 -right-0.5" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{personName(profile)}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
+        {isPending ? <span className="my-[3px] block h-3.5 w-28 rounded theme-skeleton" /> : personName(profile, shortWallet(member.wallet_address))}
+      </span>
       {title && (
         <span className="flex shrink-0 items-center gap-1 text-xs text-zinc-400">
           {member.role === 'owner' ? <Crown className="h-3 w-3" /> : <Shield className="h-3 w-3" />}
@@ -92,7 +95,7 @@ export function CommunitySidePanel({ community, members, card, onOpenEvents, onO
             <div className="text-xs font-bold tracking-wide text-zinc-400">{t('communities.club.nextEvent', { defaultValue: 'Next event' })}</div>
             <button type="button" data-community-next-event onClick={onOpenEvents} className="mt-3 flex w-full items-center gap-3 text-left">
               <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[10px] border border-white/[0.1] bg-white/[0.05]">
-                <span className="text-[10px] font-bold uppercase leading-none text-red-400">{month}</span>
+                <span className="text-xs font-bold leading-none text-red-400">{month}</span>
                 <span className="mt-0.5 text-lg font-extrabold leading-none text-white tabular-nums">{day}</span>
               </span>
               <span className="min-w-0 flex-1">

@@ -92,8 +92,8 @@ class KieHostedTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         for patcher in (patch.object(access, 'DATA', Path(self.temp.name)), patch('providers.ready', return_value=True),
                         patch.dict(os.environ, {'MABOROSHI_MEDIA_SECRET': 's' * 40, 'INTERNAL_SERVICE_SECRET': 'test',
-                                                'MABOROSHI_PREPARE_MICROS': '1000000', 'MABOROSHI_DRAFT_MICROS_PER_SECOND': '160000',
-                                                'MABOROSHI_HD_MICROS_PER_SECOND': '850000'})):
+                                                'MABOROSHI_PREPARE_MICROS': '1000000', 'MABOROSHI_DRAFT_MICROS_PER_SECOND': '177000',
+                                                'MABOROSHI_HD_MICROS_PER_SECOND': '932000'})):
             patcher.start(); self.addCleanup(patcher.stop)
         server.app.dependency_overrides[server.owner] = lambda: WALLET
         self.addCleanup(server.app.dependency_overrides.clear)

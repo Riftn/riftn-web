@@ -1,7 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
@@ -149,15 +148,15 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
         <DrawerHeader className="px-1">
           <DrawerTitle className="text-white text-left">{t('profile.links', 'Links')}</DrawerTitle>
         </DrawerHeader>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col px-1">
           {githubUrl ? (
             <a
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer me"
-              className="flex items-center gap-3 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2.5 hover:bg-white/[0.12] transition-colors"
+              className="-mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]"
             >
-              <span className="w-9 h-9 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-zinc-300">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center text-zinc-300 [&_svg]:h-5 [&_svg]:w-5">
                 <GithubMark />
               </span>
               <span className="min-w-0 flex flex-col">
@@ -167,7 +166,6 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
                 </span>
                 <span className="text-xs text-zinc-400 truncate">{displayUrl(githubUrl)}</span>
               </span>
-              <ExternalLink className="ml-auto w-4 h-4 shrink-0 text-zinc-500" />
             </a>
           ) : null}
           {sites.map(({ key, label, url, verified, icon }) => (
@@ -176,9 +174,9 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
               href={url}
               target="_blank"
               rel="me nofollow noopener noreferrer"
-              className="flex items-center gap-3 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2.5 hover:bg-white/[0.12] transition-colors"
+              className="-mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]"
             >
-              <span className="w-9 h-9 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-zinc-300 [&_svg]:w-4 [&_svg]:h-4">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center text-zinc-300 [&_svg]:h-5 [&_svg]:w-5">
                 {icon}
               </span>
               <span className="min-w-0 flex flex-col">
@@ -190,7 +188,6 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
                 </span>
                 <span className="text-xs text-zinc-400 truncate">{displayUrl(url)}</span>
               </span>
-              <ExternalLink className="ml-auto w-4 h-4 shrink-0 text-zinc-500" />
             </a>
           ))}
           {links.map(({ key, label, icon }) => {
@@ -201,16 +198,15 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2.5 hover:bg-white/[0.12] transition-colors"
+                className="-mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]"
               >
-                <span className="w-9 h-9 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-zinc-300">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-zinc-300 [&_svg]:h-5 [&_svg]:w-5">
                   {icon}
                 </span>
                 <span className="min-w-0 flex flex-col">
                   <span className="text-sm font-semibold text-white">{label}</span>
                   <span className="text-xs text-zinc-400 truncate">{displayUrl(url)}</span>
                 </span>
-                <ExternalLink className="ml-auto w-4 h-4 shrink-0 text-zinc-500" />
               </a>
             );
           })}

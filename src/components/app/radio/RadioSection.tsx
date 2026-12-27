@@ -28,6 +28,7 @@ import {
   type RadioStation 
 } from '@/lib/api/radio-browser';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface RadioSectionProps {
   showFilters?: boolean;
@@ -45,7 +46,8 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
   const { 
     data: genreStations, 
     isLoading: isLoadingGenre,
-    error: genreError 
+    error: genreError,
+    refetch: refetchGenre,
   } = useQuery({
     queryKey: ['radio-stations', activeGenre],
     queryFn: () => getStationsByGenre(activeGenre, 50),
@@ -60,7 +62,8 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
   const { 
     data: searchResults, 
     isLoading: isLoadingSearch,
-    error: searchError 
+    error: searchError,
+    refetch: refetchSearch,
   } = useQuery({
     queryKey: ['radio-search', debouncedSearch],
     queryFn: () => searchStationsAdvanced({
@@ -120,7 +123,7 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
       </div>
       
       {/* Scrollable Station List */}
-      <div className="flex-1 overflow-y-auto space-y-2 pb-32">
+      <div data-station-list className="flex-1 overflow-y-auto space-y-2 pb-32">
         {/* Hearted stations first; hidden while searching and until the first heart. */}
         {!isSearching && <RadioFavoritesRow className="pb-3" />}
 
@@ -142,7 +145,7 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
         
         {/* Error State */}
         {error && !isLoading && (
-          <AppState icon="audio" title={_copy("copy.834ef62ce430", { defaultValue: "Stations could not load" })} description={_copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." })} kind="error" size="section" />
+          <LoadFailed icon="audio" size="section" onRetry={isSearching ? refetchSearch : refetchGenre} />
         )}
         
         {/* Empty State */}

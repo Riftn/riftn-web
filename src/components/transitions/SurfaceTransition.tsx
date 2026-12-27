@@ -37,12 +37,15 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
   const reduceMotion = useReducedMotion();
   const displayedLocation = useAppRouteMotion(location, reduceMotion);
   const surface = getSurface(location.pathname);
-  const renderedRoutes = useRef<{ location: Location; node: ReactNode } | null>(null);
+  const renderedRoutes = useRef<{ location: Location; children: SurfaceTransitionProps['children']; node: ReactNode } | null>(null);
   // Reuse the exact source element for the loading shell's first frame. Even
   // rendering Routes with the old location creates a fresh context value and
   // needlessly re-renders the outgoing feed before the shell can paint.
-  if (displayedLocation.key === location.key || renderedRoutes.current?.location !== displayedLocation) {
-    renderedRoutes.current = { location: displayedLocation, node: children(displayedLocation) };
+  // The same goes for this component's own updates: only a new page or a new
+  // `children` from the parent builds the routes again.
+  const drawn = renderedRoutes.current;
+  if (drawn?.location !== displayedLocation || (displayedLocation.key === location.key && drawn.children !== children)) {
+    renderedRoutes.current = { location: displayedLocation, children, node: children(displayedLocation) };
   }
   const routeTree = renderedRoutes.current!.node;
   // Routes itself subscribes to the outer location even with a location prop.
@@ -53,7 +56,7 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
 
   // Respect reduced-motion: render the live tree with no presence animation.
   if (reduceMotion) {
-    return <>{frozenRoutes}</>;
+    return <div data-surface={surface} style={{ position: 'relative' }}>{frozenRoutes}</div>;
   }
 
   return (
@@ -67,7 +70,9 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
         exit={SURFACE_EXIT}
         // Opacity-only wrapper: never a transform/filter, so it can't become a
         // containing block for the fixed background canvas or mini-players.
-        style={{ transformOrigin: 'center top' }}
+        // Positioned, so pages outside the app shell paint over that canvas
+        // instead of losing their plain text behind it.
+        style={{ transformOrigin: 'center top', position: 'relative' }}
       >
         {frozenRoutes}
       </motion.div>

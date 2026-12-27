@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { UserRound } from 'lucide-react';
@@ -25,7 +26,7 @@ export function PhotoTagsOverlay({ tags, index, className }: { tags?: PhotoTag[]
           type="button"
           data-no-navigate
           style={{ left: `${tag.x * 100}%`, top: `${tag.y * 100}%` }}
-          onClick={(e) => { e.stopPropagation(); navigate(profilePath(tag.username)); }}
+          {...personMenu(tag.username)} onClick={(e) => { e.stopPropagation(); navigate(profilePath(tag.username)); }}
           className="pointer-events-auto absolute -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg bg-black/75 px-2 py-1 text-xs font-medium text-white backdrop-blur animate-in fade-in zoom-in-95"
         >
           @{tag.username}

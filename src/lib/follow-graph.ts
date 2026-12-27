@@ -92,6 +92,11 @@ async function followKey(wallet: string, mayAsk: boolean) {
   return account;
 }
 
+/** Signs a message as the signed-in account, with the built-in wallet or their own. */
+export function signAsAccount(message: string, wallet: string, builtIn: boolean): Promise<string> {
+  return builtIn ? smartAccountSign(message, wallet) : externalSign(message, wallet);
+}
+
 async function externalSign(message: string, wallet: string): Promise<string> {
   const { signEncryptionMessage } = await import('@/lib/dm-e2ee/signer');
   return signEncryptionMessage(message, wallet, 'wagmi');

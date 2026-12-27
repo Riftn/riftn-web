@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -7,6 +8,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { useAuth } from '@/contexts/AuthContext';
 import { getBroadcasterViewers, getStreamAudience, type BroadcasterViewers, type ViewerPeriod } from '@/lib/api/dehub/livestream';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface Props {
   streamId: string;
@@ -68,7 +70,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag data-drawer-pull>
         {query.isPending || waitingForRoom ? (
-          <p role="status" className="py-4 text-sm text-muted-foreground">{t('common.loading', 'Loading…')}</p>
+          <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />
         ) : query.isError && !roomViewers.length ? (
           <div className="space-y-2 py-4">
             <p role="status" className="text-sm text-muted-foreground">{t('liveAudience.viewersFailed', 'Could not load viewers.')}</p>
@@ -84,7 +86,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
                 <li key={viewer.id} className="flex min-h-12 items-center gap-3 py-1.5">
                   <Avatar className="size-8 shrink-0">
                     <AvatarImage src={buildAvatarUrl(viewer.address ?? '', viewer.avatarImageUrl)} alt="" />
-                    <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback>{initialOf(name)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-white">{name}</span>

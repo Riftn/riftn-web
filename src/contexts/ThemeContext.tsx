@@ -7,9 +7,9 @@ import { isSwitchingTheme, switchBehindCurtain } from '@/lib/theme-curtain';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
 import { THEME_COLOR, themeTintAccent } from '@/lib/theme-color';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
+import { defaultTheme, savePickedTheme, saveTheme, startingTheme } from '@/lib/default-theme';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight, readHalloweenOptOut, writeHalloweenOptOut } from '@/lib/halloween-override';
 
-const THEME_STORAGE_KEY = 'dehub.theme';
 const DIM_LIGHTS_STORAGE_KEY = 'dehub.dimLights';
 const DIM_STRENGTH_STORAGE_KEY = 'dehub.dimStrength';
 const THEME_HUES_STORAGE_KEY = 'dehub.themeHues';
@@ -136,13 +136,15 @@ function readStoredHues(): Record<string, number> {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+/**
+ * Settling the sign-in sends every look setting again. A new but equal object
+ * here redraws the whole app, so the one already in use stays.
+ */
+const sameSetting = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
+
 export function ThemeProvider({ children, preview }: { children: ReactNode; preview?: 'scroller' | 'immersive' }) {
-  const [savedTheme, setThemeState] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'system';
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY) || 'system';
-    // Migrate old 'christmas' theme name to 'winter'.
-    return stored === 'christmas' ? 'winter' : stored;
-  });
+  const [savedTheme, setThemeState] = useState<string>(() =>
+    typeof window === 'undefined' ? 'system' : startingTheme());
 
   const [darkHolds, setDarkHolds] = useState(0);
   const holdDarkSurface = useCallback(() => {
@@ -173,7 +175,8 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
       window.removeEventListener('focus', recheck);
     };
   }, [halloween]);
-  const baseTheme = preview ?? (halloween ? HALLOWEEN_THEME : savedTheme);
+  const [pickedHere, setPickedHere] = useState(false);
+  const baseTheme = (!pickedHere && preview) || (halloween ? HALLOWEEN_THEME : savedTheme);
 
   // What paints the app: the chosen look, or its dark twin while a live room is open.
   const theme = darkHolds > 0 ? DARK_TWIN[baseTheme] ?? baseTheme : baseTheme;
@@ -205,15 +208,14 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
   // change to the signed-in account. See UserPreferencesContext.
   //
   // All five are registered with `resetOnLogout`: the look belongs to the
-  // account, so signing out drops back to the default system theme (no dim, no
+  // account, so signing out drops back to the default theme (no dim, no
   // hue/brand overrides) and signing back in restores the saved look.
   const applyTheme = useCallback((v: unknown) => {
-    let val = typeof v === 'string' && v ? v : 'system';
-    if (val === 'christmas') val = 'winter';
-    setThemeState(val);
-    try { window.localStorage.setItem(THEME_STORAGE_KEY, val); } catch { /* ignore */ }
+    const saved = typeof v === 'string' && v ? (v === 'christmas' ? 'winter' : v) : null;
+    setThemeState(saved ?? defaultTheme());
+    saveTheme(saved);
   }, []);
-  const { push: pushTheme } = useSyncedPreference('theme', savedTheme, applyTheme, 'system', { resetOnLogout: true });
+  const { push: pushTheme } = useSyncedPreference<string | null>('theme', savedTheme, applyTheme, null, { resetOnLogout: true });
 
   const applyDimLights = useCallback((v: unknown) => {
     const val = v === true || v === '1' || v === 1;
@@ -237,7 +239,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
         if (typeof val === 'number' && Number.isFinite(val)) out[k] = normaliseThemeColor(val);
       }
     }
-    setHueOverrides(out);
+    setHueOverrides(prev => (sameSetting(prev, out) ? prev : out));
     try { window.localStorage.setItem(THEME_HUES_STORAGE_KEY, JSON.stringify(out)); } catch { /* ignore */ }
   }, []);
   const { push: pushThemeHues } = useSyncedPreference('themeHues', hueOverrides, applyThemeHues, {}, { resetOnLogout: true });
@@ -246,7 +248,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
     const clean = Array.isArray(v)
       ? v.filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)).slice(0, 3)
       : [];
-    setBrandColorsState(clean);
+    setBrandColorsState(prev => (sameSetting(prev, clean) ? prev : clean));
     try { window.localStorage.setItem(BRAND_COLORS_STORAGE_KEY, JSON.stringify(clean)); } catch { /* ignore */ }
   }, []);
   const { push: pushBrandColors } = useSyncedPreference('brandColors', brandColors, applyBrandColors, [], { resetOnLogout: true });
@@ -256,14 +258,10 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
   const setTheme = useCallback((value: string) => {
     // A pick during Halloween means they want their own look back today.
     if (isHalloweenDay()) writeHalloweenOptOut();
-    const change = () => { setHalloween(false); setThemeState(value); };
+    const change = () => { setPickedHere(true); setHalloween(false); setThemeState(value); };
     if (value === shownTheme.current && !isSwitchingTheme()) change();
     else void switchBehindCurtain(i18next.t('copy.dc380888c4e2', { defaultValue: 'Loading' }), () => loadThemeCss(themeCssKey(value)), change);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, value);
-    } catch {
-      // ignore quota / private-mode errors
-    }
+    savePickedTheme(value);
     pushTheme(value);
   }, [pushTheme]);
 

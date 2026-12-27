@@ -5,22 +5,10 @@ import Play from '@/components/ui/cut-icons/play';
 import Pause from '@/components/ui/cut-icons/pause';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { cn } from '@/lib/utils';
-import { formatBehind, isBehindLive, type TimeshiftSnap } from '@/lib/live/timeshift';
+import { formatBehind, isBehindLive, LIVE_END_RATIO, type TimeshiftSnap } from '@/lib/live/timeshift';
+import type { LiveTimeshift } from '@/lib/live/timeshift-control';
 
-/**
- * What the live player hands its controls: where the viewer is, and the
- * three things they can do about it. Stable for the card's life, so a
- * control polling it never re-renders the card around a playing video.
- */
-export interface LiveTimeshift {
-  snapshot: () => TimeshiftSnap | null;
-  /** 0 (oldest kept) to 1 (live). */
-  seek: (ratio: number) => void;
-  goLive: () => void;
-  togglePlay: () => void;
-}
-
-/** Re-reads the player twice a second; null while there is no live to show. */
+/** Follows the player: at once when the viewer moves, twice a second otherwise. */
 export function useTimeshiftSnap(timeshift: LiveTimeshift | undefined): TimeshiftSnap | null {
   const [snap, setSnap] = useState<TimeshiftSnap | null>(() => timeshift?.snapshot() ?? null);
   useEffect(() => {
@@ -35,6 +23,7 @@ export function useTimeshiftSnap(timeshift: LiveTimeshift | undefined): Timeshif
         // Only a change the viewer can see: a whole second, a pixel of the bar, play/pause.
         if (
           prev.paused === next.paused &&
+          !prev.loading === !next.loading &&
           Math.round(prev.behind) === Math.round(next.behind) &&
           Math.abs(prev.ratio - next.ratio) < 0.002 &&
           Math.round(prev.windowSec) === Math.round(next.windowSec)
@@ -44,59 +33,115 @@ export function useTimeshiftSnap(timeshift: LiveTimeshift | undefined): Timeshif
     };
     read();
     const id = window.setInterval(read, 500);
-    return () => window.clearInterval(id);
+    const stop = timeshift.subscribe(read);
+    return () => {
+      window.clearInterval(id);
+      stop();
+    };
   }, [timeshift]);
   return snap;
 }
 
-/** Drag along a track and hand back 0..1 on release. */
-function useScrub(onSeek: (ratio: number) => void) {
+/** Held still this long while dragging, the picture goes there already. */
+const REST_MS = 160;
+
+/**
+ * A finger or a mouse on the track. While it drags, the picture follows each
+ * time it rests; letting go is where it stays.
+ */
+function useScrub(timeshift: LiveTimeshift) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const rest = useRef<ReturnType<typeof setTimeout>>();
+  const wentTo = useRef<number | null>(null);
+  const dragging = preview !== null;
+
   const ratioAt = useCallback((clientX: number) => {
     const box = trackRef.current?.getBoundingClientRect();
     if (!box || box.width <= 0) return 1;
     return Math.min(1, Math.max(0, (clientX - box.left) / box.width));
   }, []);
-  const dragging = preview !== null;
+  const goTo = useCallback((ratio: number) => {
+    wentTo.current = ratio;
+    if (ratio >= LIVE_END_RATIO) timeshift.goLive();
+    else timeshift.seek(ratio);
+  }, [timeshift]);
+  const onceStill = useCallback((act: () => void) => {
+    clearTimeout(rest.current);
+    rest.current = setTimeout(act, REST_MS);
+  }, []);
+  useEffect(() => () => clearTimeout(rest.current), []);
+
   useEffect(() => {
     if (!dragging) return;
-    const move = (e: PointerEvent) => setPreview(ratioAt(e.clientX));
-    const up = (e: PointerEvent) => {
-      onSeek(ratioAt(e.clientX));
-      setPreview(null);
+    const move = (e: PointerEvent) => {
+      const ratio = ratioAt(e.clientX);
+      setPreview(ratio);
+      onceStill(() => goTo(ratio));
     };
-    const cancel = () => setPreview(null);
+    const end = () => {
+      clearTimeout(rest.current);
+      setPreview(null);
+      setHover(null);
+    };
+    const up = (e: PointerEvent) => {
+      const ratio = ratioAt(e.clientX);
+      // Already there from resting on it: a second trip would only restart it.
+      if (wentTo.current === null || Math.abs(wentTo.current - ratio) > 0.004) goTo(ratio);
+      end();
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('pointercancel', end);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('pointercancel', end);
     };
-  }, [dragging, onSeek, ratioAt]);
-  const onPointerDown = (e: React.PointerEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setPreview(ratioAt(e.clientX));
+  }, [dragging, goTo, onceStill, ratioAt]);
+
+  return {
+    trackRef,
+    preview,
+    hover,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.button > 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        wentTo.current = null;
+        timeshift.prepare();
+        setPreview(ratioAt(e.clientX));
+      },
+      onPointerEnter: (e: React.PointerEvent) => {
+        if (e.pointerType === 'mouse') timeshift.prepare();
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (e.pointerType !== 'mouse' || dragging) return;
+        const ratio = ratioAt(e.clientX);
+        setHover(ratio);
+        if (ratio < LIVE_END_RATIO) onceStill(() => timeshift.lookAt(ratio));
+      },
+      onPointerLeave: () => {
+        if (dragging) return;
+        clearTimeout(rest.current);
+        setHover(null);
+      },
+    },
   };
-  return { trackRef, preview, onPointerDown };
 }
 
-function sliderKeys(snap: TimeshiftSnap, timeshift: LiveTimeshift) {
+/** Ten seconds a press, the way a video player steps. */
+function sliderKeys(timeshift: LiveTimeshift) {
   return (e: React.KeyboardEvent) => {
-    // Ten seconds a press, the way a video player steps.
-    const step = snap.windowSec > 0 ? 10 / snap.windowSec : 0.05;
-    const next = e.key === 'End' ? 1 : e.key === 'Home' ? 0
-      : ['ArrowRight', 'ArrowUp'].includes(e.key) ? snap.ratio + step
-      : ['ArrowLeft', 'ArrowDown'].includes(e.key) ? snap.ratio - step
-      : null;
-    if (next === null) return;
+    if (e.key === 'End') timeshift.goLive();
+    else if (e.key === 'Home') timeshift.seek(0);
+    else if (['ArrowRight', 'ArrowUp'].includes(e.key)) timeshift.jump(10);
+    else if (['ArrowLeft', 'ArrowDown'].includes(e.key)) timeshift.jump(-10);
+    else return;
     e.preventDefault();
     e.stopPropagation();
-    if (next >= 1) timeshift.goLive();
-    else timeshift.seek(Math.max(0, next));
   };
 }
 
@@ -127,7 +172,8 @@ export function LiveTag({ snap, onGoLive, className }: { snap: TimeshiftSnap | n
       aria-label={t('liveTimeline.backToLive', 'Back to live')}
       title={t('liveTimeline.backToLive', 'Back to live')}
       className={cn(
-        'flex items-center gap-1 rounded-[5px] bg-white px-1.5 py-px text-[9.5px] font-black tracking-wider text-black transition-colors duration-300 [text-shadow:none]',
+        // A thumb's worth of room around a small tag.
+        'relative flex items-center gap-1 rounded-[5px] before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[""] bg-white px-1.5 py-px text-[9.5px] font-black tracking-wider text-black transition-colors duration-300 [text-shadow:none]',
         className
       )}
     >
@@ -139,66 +185,112 @@ export function LiveTag({ snap, onGoLive, className }: { snap: TimeshiftSnap | n
 }
 
 /**
- * Full-screen phone live: the hairline along the foot of the picture, the
- * same line the shorts viewer draws. Drag left to go back up to three
- * minutes; the red end is live.
+ * The last three minutes as a line: a white dot where the viewer is, red at
+ * live. The time under the finger floats above it, and stays there with a
+ * small turning ring until that moment is on screen.
  */
-export function LiveTimelineLine({ timeshift, snap, hidden }: { timeshift: LiveTimeshift; snap: TimeshiftSnap | null; hidden?: boolean }) {
+function Track({ timeshift, snap, className, big }: { timeshift: LiveTimeshift; snap: TimeshiftSnap; className?: string; big?: boolean }) {
   const { t } = useTranslation();
-  const onSeek = useCallback((ratio: number) => (ratio >= 0.995 ? timeshift.goLive() : timeshift.seek(ratio)), [timeshift]);
-  const { trackRef, preview, onPointerDown } = useScrub(onSeek);
-  if (!snap) return null;
+  const { trackRef, preview, hover, handlers } = useScrub(timeshift);
+  const dragging = preview !== null;
+  const loading = !dragging && !!snap.loading;
+  const behind = isBehindLive(snap);
   const ratio = preview ?? snap.ratio;
+  const labelAt = preview ?? (loading ? snap.ratio : hover);
+  const live = t('stages.live', 'LIVE');
+  const textAt = (at: number) => (at >= LIVE_END_RATIO ? live : formatBehind((1 - at) * snap.windowSec));
+  // The label leaves with a fade, still saying what it said.
+  const shown = useRef({ at: 1, text: live });
+  if (labelAt !== null) shown.current = { at: labelAt, text: loading ? (behind ? formatBehind(snap.behind) : live) : textAt(labelAt) };
+  const moves = dragging ? '' : 'transition-[left,width] duration-200 ease-out motion-reduce:transition-none';
   return (
     <div
-      ref={trackRef}
       role="slider"
       tabIndex={0}
       data-live-timeline
+      data-loading={loading || undefined}
       data-no-navigate
+      data-no-swipe
       // Over the picture: System Light must not repaint its white line grey.
       data-on-media
       aria-label={t('copy.67ae3405bcd4', 'Seek')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(ratio * 100)}
-      aria-valuetext={isBehindLive(snap) ? formatBehind(snap.behind) : t('stages.live', 'LIVE')}
-      onKeyDown={sliderKeys(snap, timeshift)}
-      onPointerDown={onPointerDown}
+      aria-valuetext={dragging ? textAt(preview) : behind ? formatBehind(snap.behind) : live}
+      aria-busy={loading || undefined}
+      onKeyDown={sliderKeys(timeshift)}
       onClick={(e) => e.stopPropagation()}
-      className={cn(
-        // Short hit area: the chat box sits just above it. Lifted clear of
-        // the home bar swipe (--home-swipe-lift, index.css).
-        'absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 flex h-3 cursor-pointer touch-none select-none items-end transition-opacity duration-300',
-        hidden && 'invisible pointer-events-none opacity-0'
-      )}
+      {...handlers}
+      className={cn('group flex cursor-pointer touch-none select-none items-end px-3 pb-[9px] [-webkit-tap-highlight-color:transparent]', className)}
     >
-      <div className={cn('relative w-full transition-[height] duration-150', preview !== null ? 'h-1' : 'h-0.5')}>
-        <div className="absolute inset-0 bg-white/20" />
-        <div data-keep-white className="absolute bottom-0 left-0 top-0 bg-white/80" style={{ width: `${ratio * 100}%` }} />
-        <div aria-hidden className="absolute right-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-red-500" />
-        {preview !== null ? (
-          <div aria-hidden data-keep-white className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow" style={{ left: `${ratio * 100}%` }} />
-        ) : null}
+      <div ref={trackRef} data-live-track className="relative flex h-1.5 w-full items-center">
+        <div className={cn('relative w-full overflow-hidden rounded-full bg-white/30 transition-[height] duration-150', dragging || loading ? 'h-[5px]' : 'h-[3px] [@media(hover:hover)]:group-hover:h-[5px]')}>
+          <div data-keep-white className={cn('absolute inset-y-0 left-0 bg-white/90', moves)} style={{ width: `${ratio * 100}%` }} />
+        </div>
+        {/* Inline: Osaka and the others that recolour red leave this one alone. */}
+        <div aria-hidden className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full" style={{ backgroundColor: '#ef4444' }} />
+        <div
+          aria-hidden
+          data-keep-white
+          className={cn(
+            'absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_4px_rgb(0_0_0/0.45)]',
+            dragging ? 'transition-[opacity,transform] duration-150' : 'transition-[left,opacity,transform] duration-200 ease-out motion-reduce:transition-none',
+            dragging ? 'scale-125 opacity-100' : behind || loading ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+          )}
+          style={{ left: `${ratio * 100}%` }}
+        />
+        <span
+          aria-hidden
+          data-live-time
+          data-on-media
+          data-keep-white
+          className={cn(
+            // White and solid like the LIVE tag, so it reads over the chat box it
+            // floats above. On a card it clears the row of buttons instead.
+            'pointer-events-none absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-2 py-1 font-bold tabular-nums text-black shadow-[0_1px_6px_rgb(0_0_0/0.35)] transition-[opacity,transform] duration-150 [text-shadow:none]',
+            big ? 'bottom-6 text-[15px]' : 'bottom-[50px] text-[12px]',
+            labelAt === null ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100'
+          )}
+          style={{ left: `clamp(2rem, ${shown.current.at * 100}%, calc(100% - 2rem))` }}
+        >
+          {loading && <span className="size-2.5 animate-spin rounded-full border-[1.5px] border-black/20 border-t-black" />}
+          {shown.current.text}
+        </span>
       </div>
     </div>
   );
 }
 
-/**
- * The card's control bar on a wider screen: play/pause, the LIVE tag and a
- * timeline, the way a recorded video's bar reads, with live at the right end.
- */
+/** Full-screen phone live: the line along the foot of the screen, clear of the home bar swipe (index.css). */
+export function LiveTimelineLine({ timeshift, snap, hidden }: { timeshift: LiveTimeshift; snap: TimeshiftSnap | null; hidden?: boolean }) {
+  if (!snap) return null;
+  return (
+    <Track
+      timeshift={timeshift}
+      snap={snap}
+      big
+      className={cn(
+        'absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 h-7 transition-opacity duration-300',
+        hidden && 'invisible pointer-events-none opacity-0'
+      )}
+    />
+  );
+}
+
+/** The same line under the player's own buttons, the width of the picture. */
+export function LiveTimelineTrack({ timeshift, className }: { timeshift: LiveTimeshift; className?: string }) {
+  const snap = useTimeshiftSnap(timeshift);
+  return snap ? <Track timeshift={timeshift} snap={snap} className={cn('h-6', className)} /> : null;
+}
+
+/** Play or pause and the LIVE tag, at the left of the player's buttons. */
 export function LiveTimelineBar({ timeshift, className }: { timeshift: LiveTimeshift; className?: string }) {
   const { t } = useTranslation();
   const snap = useTimeshiftSnap(timeshift);
-  const onSeek = useCallback((ratio: number) => (ratio >= 0.995 ? timeshift.goLive() : timeshift.seek(ratio)), [timeshift]);
-  const { trackRef, preview, onPointerDown } = useScrub(onSeek);
   if (!snap) {
     return <LiveTag snap={null} className={className} />;
   }
-  const ratio = preview ?? snap.ratio;
-  const previewBehind = preview !== null ? (1 - preview) * snap.windowSec : null;
   return (
     <div data-live-timeline-bar className={cn('flex min-w-0 flex-1 items-center gap-2', className)} onClick={(e) => e.stopPropagation()}>
       <button
@@ -213,42 +305,6 @@ export function LiveTimelineBar({ timeshift, className }: { timeshift: LiveTimes
         <MediaControlIcon icon={snap.paused ? Play : Pause} />
       </button>
       <LiveTag snap={snap} onGoLive={timeshift.goLive} className="shrink-0 py-0.5 text-xs" />
-      <div
-        ref={trackRef}
-        role="slider"
-        tabIndex={0}
-        data-live-timeline
-        aria-label={t('copy.67ae3405bcd4', 'Seek')}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(ratio * 100)}
-        aria-valuetext={isBehindLive(snap) ? formatBehind(snap.behind) : t('stages.live', 'LIVE')}
-        onKeyDown={sliderKeys(snap, timeshift)}
-        onPointerDown={onPointerDown}
-        className="group relative flex h-6 min-w-[64px] flex-1 cursor-pointer touch-none select-none items-center"
-      >
-        <div className="relative h-1 w-full rounded-full bg-white/20 transition-[height] duration-150 group-hover:h-1.5">
-          <div className="absolute bottom-0 left-0 top-0 rounded-full bg-white/85" style={{ width: `${ratio * 100}%` }} />
-          <div aria-hidden className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-red-500" />
-          <div
-            aria-hidden
-            className={cn(
-              'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow transition-opacity duration-150',
-              preview !== null || isBehindLive(snap) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-            )}
-            style={{ left: `${ratio * 100}%` }}
-          />
-        </div>
-        {previewBehind !== null ? (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-6 -translate-x-1/2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white"
-            style={{ left: `${ratio * 100}%` }}
-          >
-            {previewBehind < 1 ? t('stages.live', 'LIVE') : formatBehind(previewBehind)}
-          </span>
-        ) : null}
-      </div>
     </div>
   );
 }

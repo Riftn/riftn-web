@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,8 @@ import Mic from "@/components/ui/cut-icons/mic";
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { HostToolFold } from '@/components/app/shared/HostTool';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { cn } from '@/lib/utils';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { toast } from 'sonner';
@@ -21,6 +24,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCustomVoices } from '@/hooks/use-custom-voices';
 import { getBadgeName } from '@/lib/staking-badges';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
+import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface VoiceOption {
   voice_id: string;
@@ -30,6 +35,12 @@ interface VoiceOption {
   preview_url: string | null;
 }
 
+const voiceRow = (chosen: boolean) =>
+  cn(
+    'flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs transition-colors',
+    chosen ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/5',
+  );
+
 export function StageTTS() {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
@@ -38,14 +49,14 @@ export function StageTTS() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [search, setSearch] = useSurfaceDraft("components/app/spaces/StageTTS.tsx:search", '');
   const [voices, setVoices] = useState<VoiceOption[]>([]);
-  const [isLoadingVoices, setIsLoadingVoices] = useState(false);
+  const [isLoadingVoices, setIsLoadingVoices] = useState(true);
+  const [voicesFailed, setVoicesFailed] = useState(false);
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [voiceTrainingOpen, setVoiceTrainingOpen] = useState(false);
   const [showApiKeyPrompt, setShowApiKeyPrompt] = useState(false);
   const [customElevenLabsKey, setCustomElevenLabsKey] = useState(() => {
     try { return localStorage.getItem('dehub-custom-elevenlabs-key') || ''; } catch { return ''; }
   });
-  const [apiKeyInput, setApiKeyInput] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -57,6 +68,7 @@ export function StageTTS() {
 
   const fetchVoices = useCallback(async (query: string) => {
     setIsLoadingVoices(true);
+    setVoicesFailed(false);
     try {
       const params = new URLSearchParams({ page_size: '30', provider: 'google', language: i18n.resolvedLanguage || i18n.language || 'en-US' });
       if (query.trim()) params.set('search', query.trim());
@@ -80,6 +92,7 @@ export function StageTTS() {
       }
     } catch (err) {
       console.error('Voice fetch error:', err);
+      setVoicesFailed(true);
     } finally {
       setIsLoadingVoices(false);
     }
@@ -112,7 +125,7 @@ export function StageTTS() {
     const recognition = new SpeechRecognitionAPI();
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = 'en-US';
+    recognition.lang = i18n.resolvedLanguage || i18n.language || 'en-US';
     recognition.onresult = (e: any) => {
       const t = (e.results[0][0].transcript as string).trim();
       if (t) setText(prev => (prev ? prev + ' ' + t : t).slice(0, 500));
@@ -139,11 +152,26 @@ export function StageTTS() {
       const res = await fetch(voice.preview_url);
       if (!res.ok) throw new Error('fetch failed');
       const blob = await res.blob();
-      await injectAudio(blob, { kind: 'ai', source: 'tts-preview', label: `AI · ${voice.name || t('stages.voicePreview')}` });
+      // A preview is for the person choosing the voice. It plays on this
+      // device only, never into the room.
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      previewAudioRef.current = audio;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          audio.onended = () => resolve();
+          audio.onpause = () => resolve();
+          audio.onerror = () => reject(new Error('playback failed'));
+          audio.play().catch(reject);
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+        if (previewAudioRef.current === audio) previewAudioRef.current = null;
+      }
     } catch {
       toast.error(t('stages.previewFailed'));
     } finally {
-      setPreviewingId(null);
+      setPreviewingId((current) => (current === voice.voice_id ? null : current));
     }
   };
 
@@ -214,8 +242,7 @@ export function StageTTS() {
       if (customElevenLabsKey) {
         setVoiceTrainingOpen(true);
       } else {
-        setApiKeyInput('');
-        setShowApiKeyPrompt(true);
+        setShowApiKeyPrompt((shown) => !shown);
       }
       return;
     }
@@ -227,114 +254,87 @@ export function StageTTS() {
 
   return (
     <>
-      <div className="space-y-2 p-3 bg-white/5 rounded-xl border border-white/10">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
-            <Volume2 className="w-4 h-4" />
-            {t('stages.textToSpeech')}
-          </h3>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            className={cn(
-              'h-6 px-2 text-[10px] rounded-lg',
-              !collapsed
-                ? 'bg-white/15 text-white'
-                : 'text-white/50 hover:text-white hover:bg-white/10',
-            )}
-          >
-            {collapsed ? t('stages.show') : t('stages.hide')}
-          </Button>
-        </div>
-
+      <HostToolFold
+        icon={<Volume2 className="h-4 w-4 shrink-0" />}
+        title={t('stages.textToSpeech')}
+        open={!collapsed}
+        onOpenChange={(open) => setCollapsed(!open)}
+      >
         {!collapsed && (<>
-
-        {/* Custom voices section */}
-        {customVoices.length > 0 && !search && (
-          <div className="space-y-1">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">{t('stages.yourVoices')}</p>
-            {customVoices.map((cv) => (
-              <button
-                key={cv.elevenlabs_voice_id}
-                onClick={() => setSelectedVoice(cv.elevenlabs_voice_id)}
-                className={cn(
-                  "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs",
-                  selectedVoice === cv.elevenlabs_voice_id
-                    ? "bg-white/20 text-white border border-white/30"
-                    : "bg-white/5 text-white/70 hover:bg-white/10 border border-transparent"
-                )}
-              >
-                <Mic className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span className="font-medium truncate">{cv.name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Voice search */}
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('stages.searchVoices')}
-            className="pl-8 h-8 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-lg text-xs"
+            className="h-9 rounded-lg pl-9 text-sm"
           />
         </div>
 
-        {/* Voice list */}
-        <div className="h-[120px] overflow-y-auto scrollbar-none">
+        {/* Own voices first, then the ready-made ones, in one list. */}
+        <div className="h-40 overflow-y-auto scrollbar-none">
+          {!search && customVoices.map((cv) => (
+            <button
+              type="button"
+              aria-pressed={selectedVoice === cv.elevenlabs_voice_id}
+              key={cv.elevenlabs_voice_id}
+              onClick={() => setSelectedVoice(cv.elevenlabs_voice_id)}
+              className={voiceRow(selectedVoice === cv.elevenlabs_voice_id)}
+            >
+              <span className="min-w-0 truncate font-medium">{cv.name}</span>
+              <Mic className="h-3.5 w-3.5 shrink-0 text-white/60" />
+            </button>
+          ))}
           {isLoadingVoices && voices.length === 0 ? (
-            <div className="flex items-center justify-center h-full">
-              <Loader2 className="w-4 h-4 animate-spin text-white/40" />
-            </div>
-          ) : voices.length === 0 ? (
-            <p className="text-xs text-white/40 text-center py-4">{t('stages.noVoicesFound')}</p>
-          ) : (
-            <div className="space-y-1 pr-2">
-              {voices.map((voice) => (
-                <button
-                  key={voice.voice_id}
-                  onClick={() => setSelectedVoice(voice.voice_id)}
-                  className={cn(
-                    "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs",
-                    selectedVoice === voice.voice_id
-                      ? "bg-white/20 text-white border border-white/30"
-                      : "bg-white/5 text-white/70 hover:bg-white/10 border border-transparent"
-                  )}
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">{voice.name.split(' - ')[0]}</div>
-                    <div className="text-[10px] text-white/40 truncate">{getLabel(voice)}</div>
-                  </div>
-                  {voice.preview_url && (
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handlePreview(voice); }}
-                      className="shrink-0 p-1 rounded hover:bg-white/10"
-                    >
-                      {previewingId === voice.voice_id ? (
-                        <Square className="w-3 h-3 text-white/60" />
-                      ) : (
-                        <Play className="w-3 h-3 text-white/60" />
-                      )}
-                    </button>
-                  )}
-                </button>
+            <div data-page-loading aria-hidden>
+              {[52, 40, 60, 46].map((width) => (
+                <div key={width} className="flex h-10 items-center px-2.5">
+                  <div className="theme-skeleton h-3 rounded" style={{ width: `${width}%` }} />
+                </div>
               ))}
             </div>
-          )}
+          ) : voices.length === 0 && voicesFailed ? (
+            <LoadFailed onRetry={() => fetchVoices(search)} />
+          ) : voices.length === 0 ? (
+            <p className="px-2.5 py-3 text-xs text-white/60">{t('stages.noVoicesFound')}</p>
+          ) : voices.map((voice) => (
+            <div key={voice.voice_id} className={cn(voiceRow(selectedVoice === voice.voice_id), 'pr-0')}>
+              <button
+                type="button"
+                aria-pressed={selectedVoice === voice.voice_id}
+                onClick={() => setSelectedVoice(voice.voice_id)}
+                className="flex h-10 min-w-0 flex-1 items-baseline gap-2 text-left leading-10"
+              >
+                <span className="min-w-0 truncate font-medium">{voice.name.split(' - ')[0]}</span>
+                <span className="min-w-0 truncate text-white/60">{getLabel(voice)}</span>
+              </button>
+              {voice.preview_url && (
+                <button
+                  type="button"
+                  onClick={() => handlePreview(voice)}
+                  aria-label={t('stages.voicePreview')}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/60 hover:text-white"
+                >
+                  {previewingId === voice.voice_id ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                </button>
+              )}
+            </div>
+          ))}
         </div>
 
-        {/* Train Custom Voice */}
-        <button
-          onClick={handleTrainVoice}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/70 hover:text-white transition-all"
-        >
-          <Mic className="w-3.5 h-3.5" />
+        <KitButton variant="quiet" className="w-full" aria-expanded={showApiKeyPrompt} onClick={handleTrainVoice}>
+          <Mic className="h-4 w-4" />
           {t('stages.trainCustomVoice')}
-        </button>
+        </KitButton>
+        {showApiKeyPrompt && (
+          <VoiceKeyForm
+            onSaved={(key) => {
+              setCustomElevenLabsKey(key);
+              setShowApiKeyPrompt(false);
+              setVoiceTrainingOpen(true);
+            }}
+          />
+        )}
 
         {/* Text input + speech-to-text + send */}
         <div className="flex gap-2">
@@ -347,7 +347,7 @@ export function StageTTS() {
               onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
               disabled={isGenerating}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30 pointer-events-none">{text.length}/500</span>
+            <CharCount length={text.length} max={500} className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-white/60 pointer-events-none" />
           </div>
           {/* Mic / Speech-to-text */}
           <Button
@@ -368,6 +368,7 @@ export function StageTTS() {
             onClick={handleGenerate}
             disabled={!text.trim() || isGenerating || !selectedVoice}
             size="icon"
+            aria-label={t('common.send')}
             className="rounded-xl bg-white/10 hover:bg-white/20 text-white border-0 shrink-0"
           >
             {isGenerating ? (
@@ -378,9 +379,8 @@ export function StageTTS() {
           </Button>
         </div>
         </>)}
-      </div>
+      </HostToolFold>
 
-      {/* Voice Training Drawer */}
       <VoiceTrainingDrawer
         open={voiceTrainingOpen}
         onOpenChange={setVoiceTrainingOpen}
@@ -388,59 +388,6 @@ export function StageTTS() {
         customApiKey={isWhale ? undefined : customElevenLabsKey || undefined}
       />
 
-      {/* API Key Prompt for non-whale users */}
-      {showApiKeyPrompt && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="w-[90%] max-w-md rounded-2xl bg-black/95 border border-white/10 p-6 space-y-4">
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">{t('stages.voiceCloningAccess')}</h3>
-              <p className="text-sm text-white/60">{t('stages.voiceCloningFree')}</p>
-              <p className="text-sm text-white/60">
-                {t('stages.voiceCloningByo')}{' '}
-                <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">{_copy("copy.e2d214894af7", { defaultValue: "elevenlabs.io" })}</a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs text-white/50">{t('stages.elevenLabsApiKey')}</label>
-              <Input
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                placeholder={_copy("copy.0d026bd69022", { defaultValue: "xi_..." })}
-                type="password"
-                className="bg-white/10 border-white/10 text-white placeholder:text-white/30 font-mono text-sm"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setShowApiKeyPrompt(false)}
-                variant="outline"
-                className="flex-1 bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
-              >
-                {t('stages.cancel')}
-              </Button>
-              <Button
-                onClick={() => {
-                  if (!apiKeyInput.trim()) {
-                    toast.error(t('stages.enterApiKey'));
-                    return;
-                  }
-                  setCustomElevenLabsKey(apiKeyInput.trim());
-                  localStorage.setItem('dehub-custom-elevenlabs-key', apiKeyInput.trim());
-                  setShowApiKeyPrompt(false);
-                  setVoiceTrainingOpen(true);
-                }}
-                className="flex-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30"
-              >
-                {t('stages.continue')}
-              </Button>
-            </div>
-
-            <p className="text-[10px] text-white/25 text-center">{t('stages.keyStoredLocally')}</p>
-          </div>
-        </div>
-      )}
     </>
   );
 }

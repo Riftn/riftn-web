@@ -2,6 +2,7 @@ import { parsePostTarget } from '@/lib/post-target';
 import { resolvePostTarget } from '@/lib/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /**
  * Spend one SuperPower, from the SuperPowers page
  * ==============================================
@@ -66,6 +67,7 @@ import {
 } from '@/lib/api/dehub/superpowers';
 
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 interface SpendPowerDrawerProps {
   /** The power being spent. Null closes the drawer. */
   power: SuperPowerInfo | null;
@@ -140,7 +142,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   });
 
   /** My recent comments, for the Anchor. */
-  const { data: comments, isFetching: loadingComments } = useQuery({
+  const { data: comments, isFetching: loadingComments, isError: commentsFailed, refetch: refetchComments } = useQuery({
     queryKey: ['spend-power-comments', me],
     queryFn: () => getUserComments(me!, 1, 30),
     enabled: open && home === 'comment' && !!me,
@@ -148,7 +150,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   });
 
   /** Stages I host that have not ended, for the Front Row. */
-  const { data: stages, isFetching: loadingStages } = useQuery({
+  const { data: stages, isFetching: loadingStages, isError: stagesFailed, refetch: refetchStages } = useQuery({
     queryKey: ['spend-power-stages', me],
     queryFn: async () => {
       const { data } = await supabase
@@ -351,9 +353,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
 
               <div className="flex flex-col gap-1">
                 {loadingPosts && (
-                  <div className="flex justify-center py-6">
-                    <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                  </div>
+                  <PageRowsLoading rows={4} className="py-2" />
                 )}
 
                 {!loadingPosts && posts.length === 0 && (
@@ -397,9 +397,10 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                       key={id}
                       type="button"
                       onClick={() => setPickedPost(picked ? null : id)}
+                      aria-pressed={picked}
                       className={cn(
                         'flex items-center gap-3 rounded-xl border p-2 text-left transition-colors',
-                        picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                        picked ? 'bg-white/10' : 'hover:bg-white/5',
                       )}
                     >
                       {thumb ? (
@@ -442,15 +443,15 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
               <p className="text-[12px] text-zinc-500 px-1">
                 {t('superpowers.anchorNeedsTheirThread', {
                   defaultValue:
-                    "An Anchor holds your comment at the top of somebody else's thread — on your own post a pin is already free.",
+                    "Pins your comment to the top of someone else's thread. On your own post it's free.",
                 })}
               </p>
               {loadingComments && (
-                <div className="flex justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                </div>
+                <PageRowsLoading rows={4} round className="py-2" />
               )}
-              {!loadingComments && (comments?.data ?? []).length === 0 && (
+              {!loadingComments && commentsFailed && !comments ? (
+                <LoadFailed onRetry={refetchComments} />
+              ) : !loadingComments && (comments?.data ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">
                   {t('superpowers.noComments', { defaultValue: 'You have not commented yet.' })}
                 </p>
@@ -462,14 +463,15 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     key={comment.id}
                     type="button"
                     onClick={() => setPickedComment(picked ? null : comment.id)}
+                    aria-pressed={picked}
                     className={cn(
-                      'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors',
-                      picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                      'flex items-start gap-3 rounded-lg p-3 text-left transition-colors',
+                      picked ? 'bg-white/10' : 'hover:bg-white/5',
                     )}
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-white line-clamp-2">{comment.content}</p>
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="text-xs text-zinc-500">
                         #{comment.tokenId} · {new Date(comment.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -483,11 +485,11 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
           {home === 'stage' && (
             <div className="flex flex-col gap-1">
               {loadingStages && (
-                <div className="flex justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                </div>
+                <PageRowsLoading rows={4} className="py-2" />
               )}
-              {!loadingStages && (stages ?? []).length === 0 && (
+              {!loadingStages && stagesFailed && !stages ? (
+                <LoadFailed onRetry={refetchStages} />
+              ) : !loadingStages && (stages ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">
                   {t('superpowers.noStages', {
                     defaultValue: 'No Stage of yours is live or scheduled right now.',
@@ -501,9 +503,10 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     key={stage.id}
                     type="button"
                     onClick={() => setPickedStage(picked ? null : stage.id)}
+                    aria-pressed={picked}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl border p-3 text-left transition-colors',
-                      picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                      'flex items-center gap-3 rounded-lg p-3 text-left transition-colors',
+                      picked ? 'bg-white/10' : 'hover:bg-white/5',
                     )}
                   >
                     <div className="min-w-0 flex-1">
@@ -552,8 +555,9 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                           prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name],
                         )
                       }
+                      aria-pressed={picked}
                       className={cn(
-                        'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                        'rounded-lg border px-3 py-1 text-[12px] transition-colors',
                         picked
                           ? 'border-white/40 bg-white/15 text-white'
                           : 'border-white/10 text-zinc-400 hover:bg-white/5',

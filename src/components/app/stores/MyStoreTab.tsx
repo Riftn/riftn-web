@@ -1,5 +1,7 @@
 import { StoreImport } from "./StoreImport";
+import { PrintShopEntry } from "./PrintShopDrawer";
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -37,6 +39,9 @@ import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AppState } from '@/components/app/AppState';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { fitImage, isMdUp } from '@/lib/media-url';
 
 type StoreSubTab = 'listings' | 'orders' | 'purchases';
 
@@ -53,8 +58,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: stores = [], isLoading: loadingStores, isError: storesFailed, isFetching: storesFetching, refetch: refetchStores } = useMyStores();
   const { data: listings = [] } = useMyListings();
-  const { data: sellerOrders = [] } = useMyOrders('seller');
-  const { data: buyerOrders = [] } = useMyOrders('buyer');
+  const { data: sellerOrders = [], isLoading: salesLoading, isError: salesFailed, refetch: refetchSales } = useMyOrders('seller');
+  const { data: buyerOrders = [], isLoading: purchasesLoading, isError: purchasesFailed, refetch: refetchPurchases } = useMyOrders('buyer');
   const updateListing = useUpdateListing();
   const updateOrderStatus = useUpdateOrderStatus();
   const { data: prices } = useTokenPrices();
@@ -83,7 +88,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   }
 
   if (loadingStores) {
-    return <div className="py-16 text-center text-zinc-400 text-sm">{t('stores.loading')}</div>;
+    return <PageRowsLoading rows={5} label={t('stores.loading')} className="py-4" />;
   }
 
   // A failed read with nothing cached must not look like "no store yet": that
@@ -131,7 +136,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
         {/* Full banner background */}
         <div className="absolute inset-0">
           {activeStore?.banner_url ? (
-            <img src={activeStore.banner_url} className="w-full h-full object-cover" alt="" />
+            <img src={fitImage(activeStore.banner_url, isMdUp() ? 640 : 390)} className="w-full h-full object-cover" alt="" />
           ) : (
             <EntityCover kind="store" source={{ id: activeStore?.id, title: activeStore?.name }} variant="scene" />
           )}
@@ -141,7 +146,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
         {/* Content on top */}
         <div className="relative z-10 p-4 flex items-center gap-3">
           {activeStore?.avatar_url ? (
-            <img src={activeStore.avatar_url} className="w-14 h-14 rounded-lg object-cover border-2 border-white/10 shrink-0" alt="" />
+            <img src={fitImage(activeStore.avatar_url, 56)} className="w-14 h-14 rounded-lg object-cover border-2 border-white/10 shrink-0" alt="" />
           ) : (
             <div className="w-14 h-14 rounded-lg bg-black/40 border-2 border-white/10 flex items-center justify-center text-lg font-bold text-white shrink-0">
               {(activeStore?.name || 'S')[0].toUpperCase()}
@@ -193,7 +198,10 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 
       {/* Content */}
       {subTab === "listings" && activeStore && (
-        <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+          <PrintShopEntry key={`print-${activeStore.id}`} storeId={activeStore.id} listings={storeListings} />
+          <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        </div>
       )}
       {subTab === 'listings' && (
         storeListings.length === 0 ? (
@@ -235,8 +243,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                     <DropdownMenuItem onClick={() => handleArchive(l.id)}>
                       <Archive className="w-4 h-4 mr-2" /> {t('stores.archive')}
                     </DropdownMenuItem>
-                    <DropdownMenuItem disabled={updateListing.isPending} onClick={() => {
-                      if (!window.confirm(t('stores.confirmRemoveListing', { defaultValue: 'Remove “{{title}}” from your store?', title: l.title }))) return;
+                    <DropdownMenuItem disabled={updateListing.isPending} onClick={async () => {
+                      if (!(await askConfirm(t('stores.confirmRemoveListing', { defaultValue: 'Remove “{{title}}” from your store?', title: l.title }), { action: t('common.remove'), danger: true }))) return;
                       updateListing.mutate({ id: l.id, status: 'deleted' }, {
                         onSuccess: () => toast.success(t('stores.listingRemoved', { defaultValue: 'Listing removed.' })),
                         onError: () => toast.error(t('common.tryAgain')),
@@ -253,7 +261,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       )}
 
       {subTab === 'orders' && (
-        sellerOrders.length === 0 ? (
+        salesFailed && !sellerOrders.length ? (
+          <LoadFailed onRetry={refetchSales} />
+        ) : salesLoading ? (
+          <PageRowsLoading rows={3} />
+        ) : sellerOrders.length === 0 ? (
           <ShowEmpty small object="coin-bag" title={t('stores.noOrders')} />
         ) : (
           <PageSection flush>
@@ -265,7 +277,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       )}
 
       {subTab === 'purchases' && (
-        buyerOrders.length === 0 ? (
+        purchasesFailed && !buyerOrders.length ? (
+          <LoadFailed onRetry={refetchPurchases} />
+        ) : purchasesLoading ? (
+          <PageRowsLoading rows={3} />
+        ) : buyerOrders.length === 0 ? (
           <ShowEmpty small object="card" title={t('stores.noPurchases')} />
         ) : (
           <PageSection flush>
@@ -322,7 +338,7 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
         <p className="text-sm font-medium truncate text-white">{listing?.title || t('stores.listing')}</p>
         <p className="text-xs text-zinc-400">{Number(order.amount).toLocaleString()} <DhbCoin /></p>
       </div>
-      <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
+      <span className={`text-[11px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
         {statusKeys[order.status] ? t(statusKeys[order.status]) : order.status}
       </span>
       {type === 'seller' && order.status === 'paid' && (

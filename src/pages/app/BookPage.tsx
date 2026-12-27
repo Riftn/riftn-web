@@ -20,6 +20,7 @@ import {
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
+const BAR = { background: 'var(--kit-chip-bg)' } as const;
 const CHIP = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
 
 function daysUntil(iso: string | null): number {
@@ -59,7 +60,7 @@ export default function BookPage() {
 
   const book = data?.book;
   const url = `https://riftn.com/app/book/${slug}`;
-  const readChapter = (no: number) => navigate(`/app/book/${slug}/${no}`);
+  const readChapter = (no: number) => navigate(`/app/book/${slug}/${no}`, { state: { fromBook: true } });
 
   const share = async () => {
     try {
@@ -74,7 +75,7 @@ export default function BookPage() {
     const next = !data?.inLibrary;
     setData((d) => (d ? { ...d, inLibrary: next } : d));
     try {
-      if (next) await booksApi.progress(book.id, data?.progress?.chapterNo || 0, data?.progress?.pct || 0, true);
+      if (next) await booksApi.progress(book.id, data?.progress?.chapterNo || 0, (data?.progress?.pct || 0) * 100, true);
       else await booksApi.leaveLibrary(book.id);
     } catch (err) {
       setData((d) => (d ? { ...d, inLibrary: !next } : d));
@@ -157,7 +158,7 @@ export default function BookPage() {
       <BookCover book={book} width={phone ? 132 : 150} rounded={8} className="shadow-[0_12px_32px_rgba(0,0,0,.35)]" />
       <div className="min-w-0 flex-1">
         <h1 className="text-[24px] font-bold leading-tight text-white" style={{ fontFamily: SERIF }}>{book.title}</h1>
-        <button type="button" onClick={() => book.author.username && navigate(`/${book.author.username}`)} className="mt-1 inline-flex items-center gap-1.5 text-[14px] text-zinc-300">
+        <button type="button" onClick={() => book.author.username && navigate(`/${book.author.username}`)} className="mt-1 inline-flex max-w-full items-center gap-1.5 text-start text-[14px] text-zinc-300">
           {!book.classic ? <PersonDot person={book.author} size={18} /> : null}
           {tx('by', { name: bookByline(book) })}
         </button>
@@ -165,8 +166,8 @@ export default function BookPage() {
           {[
             book.genres[0] ? genreLabel(tx, book.genres[0]) : null,
             book.mode === 'serial' ? tx('serialTag') : null,
-            tx('chaptersCount', { n: book.chapterCount }),
-            book.readers ? tx('readersCount', { n: formatCount(book.readers) }) : null,
+            tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount }),
+            book.readers ? tx('readersCount', { count: book.readers, n: formatCount(book.readers) }) : null,
             book.mode === 'serial' && book.schedule ? tx('newEvery', { schedule: book.schedule }) : null,
           ].filter(Boolean).join(' · ')}
         </p>
@@ -184,7 +185,7 @@ export default function BookPage() {
           {!v?.isAuthor ? (
             <button type="button" data-kit-button="quiet" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" onClick={follow}>
               {data?.inLibrary ? <BellRing className="h-4 w-4 shrink-0" /> : <Bell className="h-4 w-4 shrink-0" />}
-              {data?.inLibrary ? (book.mode === 'serial' ? tx('gettingChapters') : tx('inLibrary')) : book.mode === 'serial' ? tx('getNewChapters') : tx('inLibrary')}
+              {data?.inLibrary ? (book.mode === 'serial' ? tx('gettingChapters') : tx('inLibrary')) : book.mode === 'serial' ? tx('getNewChapters') : tx('addToLibrary')}
             </button>
           ) : null}
           {book.bookPrice && book.mode !== 'free' && !owned ? (
@@ -196,15 +197,28 @@ export default function BookPage() {
       </div>
     </div>
   ) : (
-    <div className={cn('flex gap-4', phone && 'flex-col items-center')}>
-      <div className="h-[198px] w-[132px] animate-pulse rounded-lg" style={CHIP} />
-      <div className="flex-1 space-y-2 pt-2"><div className="h-6 w-2/3 animate-pulse rounded" style={CHIP} /><div className="h-4 w-1/3 animate-pulse rounded" style={CHIP} /></div>
+    <div className={cn('flex animate-pulse gap-4', phone && 'flex-col items-center')} aria-hidden>
+      <div className={cn('shrink-0 rounded-lg', phone ? 'h-[198px] w-[132px]' : 'h-[225px] w-[150px]')} style={BAR} />
+      <div className={cn('flex flex-col', phone ? 'w-full items-center' : 'flex-1')}>
+        <div className="h-6 w-3/5 rounded" style={BAR} />
+        <div className="mt-3 h-3.5 w-1/3 rounded" style={BAR} />
+        <div className="mt-2.5 h-3 w-1/2 rounded" style={BAR} />
+        <div className={cn('mt-5 flex w-full flex-col gap-2', !phone && 'max-w-[360px]')}>
+          <div className="h-[42px] rounded-[10px]" style={BAR} />
+          <div className="h-[42px] rounded-[10px]" style={BAR} />
+        </div>
+        {phone ? (
+          <div className="mt-6 w-full space-y-2.5">
+            <div className="h-3 w-full rounded" style={BAR} /><div className="h-3 w-11/12 rounded" style={BAR} /><div className="h-3 w-2/3 rounded" style={BAR} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 
   const authorTools = v?.isAuthor && book ? (
     <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-author-tools>
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-zinc-400">{tx('yourBook')}</p>
+      <p className="text-[12px] font-semibold text-zinc-400">{tx('yourBook')}</p>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button type="button" data-kit-button="primary" className={FIT_BUTTON} onClick={() => setAdding(true)}><Plus className="h-4 w-4 shrink-0" />{tx('addChapter')}</button>
         <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="h-4 w-4 shrink-0" />{tx('editBook')}</button>
@@ -229,11 +243,11 @@ export default function BookPage() {
               <button
                 type="button"
                 onClick={() => (canOpen || c.access === 'early' || c.access === 'locked' ? readChapter(c.no) : undefined)}
-                className="flex w-full items-center gap-3 border-b py-3 text-left [@media(hover:hover)]:hover:bg-white/[0.03]"
+                className="flex w-full items-center gap-3 border-b py-3 text-start [@media(hover:hover)]:hover:bg-white/[0.03]"
                 style={HAIRLINE}
                 data-book-chapter-row
               >
-                <span className={cn('w-7 shrink-0 text-center text-[13px] font-semibold tabular-nums', current ? 'text-white' : 'text-zinc-500')}>{c.no}</span>
+                <span className={cn('w-6 shrink-0 text-start text-[13px] font-semibold tabular-nums', current ? 'text-white' : 'text-zinc-500')}>{c.no}</span>
                 <span className="min-w-0 flex-1">
                   <span className={cn('block truncate text-[15px]', c.access === 'scheduled' ? 'text-zinc-500' : 'text-white')}>{c.title}</span>
                   <span className="block truncate text-[12px] text-zinc-400">{chapterSub(c)}</span>

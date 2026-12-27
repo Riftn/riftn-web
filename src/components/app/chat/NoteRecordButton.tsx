@@ -41,6 +41,7 @@ export function NoteRecordButton({
   voiceMaxSeconds = 59,
   allowPlayOnce = false,
   className,
+  onRecordingChange,
 }: {
   onVoice: (blob: Blob, duration: number, playOnce: boolean) => void;
   onVideo: (file: File, duration: number, playOnce: boolean) => void;
@@ -48,10 +49,20 @@ export function NoteRecordButton({
   voiceMaxSeconds?: number;
   allowPlayOnce?: boolean;
   className?: string;
+  /** Told when a voice note starts and when it ends. */
+  onRecordingChange?: (recording: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<NoteMode>(savedMode);
   const [phase, setPhase] = useState<'idle' | 'starting' | 'recording'>('idle');
+  const recordingChange = useRef(onRecordingChange);
+  recordingChange.current = onRecordingChange;
+  const recordingVoice = phase === 'recording' && mode === 'voice';
+  useEffect(() => {
+    if (!recordingVoice) return;
+    recordingChange.current?.(true);
+    return () => recordingChange.current?.(false);
+  }, [recordingVoice]);
   const [locked, setLocked] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [playOnce, setPlayOnce] = useState(false);
@@ -251,12 +262,12 @@ export function NoteRecordButton({
           title={t('dm.playOnce.button', { defaultValue: 'Play once' })}
           onClick={() => { setPlayOnce(on => !on); try { tapVibrate(8); } catch { /* no vibration */ } }}
           className={cn('relative flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border transition-colors duration-200 active:scale-[0.97] after:absolute after:-inset-px',
-            playOnce ? 'border-transparent bg-white text-[#0a0a0c]' : 'border-white/10 bg-white/[0.08] text-white')}
+            playOnce ? 'border-transparent bg-white text-zinc-950' : 'border-white/10 bg-white/[0.08] text-white')}
         >
           <PlayOnceMark className="h-[22px] w-[22px]" />
         </button>
       ) : null}
-      <button type="button" onClick={() => finish(true)} className="h-[42px] rounded-[10px] bg-white px-5 text-sm font-semibold text-[#0a0a0c] active:scale-[0.97]">
+      <button type="button" onClick={() => finish(true)} className="h-[42px] rounded-[10px] bg-white px-5 text-sm font-semibold text-zinc-950 active:scale-[0.97]">
         {t('dm.send', { defaultValue: 'Send' })}
       </button>
     </div>
@@ -290,7 +301,7 @@ export function NoteRecordButton({
         <div className="flex max-w-full flex-col items-center gap-3 rounded-[16px] border border-white/10 bg-[rgb(18_18_22/0.86)] px-4 py-3 shadow-[0_10px_30px_rgb(0_0_0/0.45)] backdrop-blur-xl">
           <div className="flex items-center gap-2 text-white">
             <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
-            <span className="font-mono text-sm tabular-nums">{formatNoteTime(elapsed)}</span>
+            <span className="text-sm tabular-nums">{formatNoteTime(elapsed)}</span>
             <LiveMicBars stream={stream} className="h-[22px] w-32" />
           </div>
           {controls}

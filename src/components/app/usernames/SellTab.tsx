@@ -20,12 +20,13 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * of one thing would be noise.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,6 +39,7 @@ import {
   useUsernameMarketConfig,
 } from '@/hooks/use-username-market';
 import type { MyUsernameListing, UsernameSale } from '@/lib/api/dehub/username-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   /** Which owned name to open on. Null means the handle being worn. */
@@ -49,7 +51,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: config } = useUsernameMarketConfig();
-  const { data: mine, isLoading } = useMyUsernameMarket();
+  const { data: mine, isLoading, isError, refetch } = useMyUsernameMarket();
   const createListing = useCreateUsernameListing();
   const cancelListing = useCancelUsernameListing();
 
@@ -88,17 +90,19 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
   }
 
   if (isLoading) {
-    return <div className="h-40 rounded-xl theme-skeleton animate-pulse" />;
+    return <PageRowsLoading rows={4} />;
   }
+
+  if (isError && !mine) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (!mine?.currentUsername) {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-zinc-300">
+      <PageSection as="div" className="text-sm text-zinc-300">
         <Trans
           i18nKey="usernames.setUsernameFirst"
           components={{ settings: <a href="/app/settings" className="underline" /> }}
         />
-      </div>
+      </PageSection>
     );
   }
 
@@ -126,7 +130,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
   return (
     <div className="space-y-4">
       {/* The listing form, which doubles as the editor for a live listing. */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
+      <PageSection as="div" className="space-y-4">
         <div>
           <p className="text-xs text-zinc-500">{t('usernames.youAreSelling')}</p>
           <p className="text-xl font-bold text-white break-all">
@@ -143,10 +147,11 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
           <div className="flex flex-wrap gap-2">
             {held.map(holding => (
               <button
+                aria-pressed={holding.username === sellingUsername}
                 key={holding.username}
                 type="button"
                 onClick={() => onUsernameChange?.(holding.username)}
-                className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                   holding.username === sellingUsername
                     ? 'border-white/30 bg-white/15 text-white'
                     : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white'
@@ -238,7 +243,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
             </Button>
           )}
         </div>
-      </div>
+      </PageSection>
 
       {active && !active.live && !active.fromVault && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100">
@@ -251,12 +256,13 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
       )}
 
       {(mine.sold.length > 0 || mine.bought.length > 0 || history.length > 0) && (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-white">{t('usernames.history')}</h2>
-          {mine.sold.map(sale => <SaleRow key={sale.id} sale={sale} kind="sold" />)}
-          {mine.bought.map(sale => <SaleRow key={sale.id} sale={sale} kind="bought" />)}
-          {history.map(listing => <HistoryRow key={listing.id} listing={listing} />)}
-        </div>
+        <PageSection flush title={t('usernames.history')}>
+          <div className="divide-y divide-white/10">
+            {mine.sold.map(sale => <SaleRow key={sale.id} sale={sale} kind="sold" />)}
+            {mine.bought.map(sale => <SaleRow key={sale.id} sale={sale} kind="bought" />)}
+            {history.map(listing => <HistoryRow key={listing.id} listing={listing} />)}
+          </div>
+        </PageSection>
       )}
     </div>
   );
@@ -265,7 +271,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
 function SaleRow({ sale, kind }: { sale: UsernameSale; kind: 'sold' | 'bought' }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm text-white break-all">
           <span className="text-zinc-500">@</span>{sale.username}
@@ -283,7 +289,7 @@ function SaleRow({ sale, kind }: { sale: UsernameSale; kind: 'sold' | 'bought' }
 function HistoryRow({ listing }: { listing: MyUsernameListing }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm text-zinc-300 break-all">
           <span className="text-zinc-500">@</span>{listing.username}

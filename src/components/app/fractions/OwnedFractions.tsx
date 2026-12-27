@@ -17,6 +17,8 @@ import Trash2 from '@/components/ui/cut-icons/delete';
 import Check from '@/components/ui/cut-icons/check';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
+import { AskTag } from '@/components/app/market/AskTag';
+import { formatPrice } from '@/components/app/nft-market/NftCard';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import type { PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -25,8 +27,10 @@ import { useRowLongPress } from '@/hooks/use-row-long-press';
 import { getEarningPosts } from '@/lib/api/dehub/earnings';
 import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
+import { fractionAsks, type NftAsk } from '@/lib/market/my-asks';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
+import { BulkDeleteDrawer } from './BulkDeleteDrawer';
 import { BulkSellDrawer } from './BulkSellDrawer';
 import { DeleteFractionsDrawer } from './DeleteFractionsDrawer';
 import { FractionPostNumber } from './FractionPostNumber';
@@ -37,6 +41,7 @@ const positionActionClass =
 
 function PositionCard({
   position,
+  ask,
   onSell,
   onSend,
   onOpen,
@@ -48,6 +53,8 @@ function PositionCard({
   onHide,
 }: {
   position: PortfolioPosition;
+  /** Asking price when it is for sale: of one fraction, or of the post on the NFT market. */
+  ask?: number | NftAsk;
   onSell: () => void;
   onSend: () => void;
   onOpen: () => void;
@@ -83,9 +90,13 @@ function PositionCard({
             postType={position.postType}
             width={300}
           />
-          <span data-on-media className="absolute top-2 left-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-            {position.balance} / {TOTAL_FRACTIONS}
-          </span>
+          {ask !== undefined && (
+            <span className={cn('absolute left-2 top-2 flex', position.isCreator ? 'max-w-[62%]' : 'right-2')}>
+              {typeof ask === 'number'
+                ? <AskTag amount={ask.toLocaleString()} currency="DHB" />
+                : <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} />}
+            </span>
+          )}
           {position.isCreator && (
             <span data-keep-white className="absolute top-2 right-2 text-[10px] font-semibold bg-white text-black px-1.5 py-0.5 rounded">
               {t('fractions.yours')}
@@ -106,7 +117,7 @@ function PositionCard({
         <div className={cn('p-3 pb-1.5', !selecting && 'pr-10')}>
           <h3 className="text-sm font-medium text-white truncate">{name}</h3>
           <FractionPostNumber title={position.title} tokenId={position.tokenId} />
-          <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
+          <p className="text-xs tabular-nums text-zinc-400">{position.balance.toLocaleString()} / {TOTAL_FRACTIONS.toLocaleString()}</p>
         </div>
       </button>
       <div className="relative mt-auto grid grid-cols-2 gap-1.5 px-2 pb-2">
@@ -177,12 +188,14 @@ function DeletedCard({ position, onDelete }: { position: PortfolioPosition; onDe
 
 const BAR_BUTTON = 'flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold text-white transition-colors disabled:pointer-events-none disabled:opacity-40 [@media(hover:hover)]:hover:bg-white/10 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0';
 
-export function OwnedFractions({ wallet, positions, deletedPosts = [], listings, onSell, onSend, onOpen }: {
+export function OwnedFractions({ wallet, positions, deletedPosts = [], listings, nftPrices, onSell, onSend, onOpen }: {
   wallet: string | null | undefined;
   positions: PortfolioPosition[];
   /** Deleted posts you hold every fraction of. */
   deletedPosts?: PortfolioPosition[];
   listings: FractionListing[];
+  /** Prices of these posts on the NFT market, by card key. */
+  nftPrices?: Map<string, NftAsk>;
   onSell: (position: PortfolioPosition) => void;
   onSend: (position: PortfolioPosition) => void;
   onOpen: (position: PortfolioPosition) => void;
@@ -190,12 +203,16 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
   const { t } = useTranslation();
   const [chip, setFilter] = useState<OwnedFilter>('all');
   const [deleting, setDeleting] = useState<PortfolioPosition | null>(null);
-  // The chip goes away with the last deleted post.
-  const filter = chip === 'deleted' && !deletedPosts.length ? 'all' : chip;
+  const { hidden, setHidden, saving } = useHiddenCards(wallet);
+  const asks = useMemo(() => new Map<string, number | NftAsk>([...(nftPrices ?? []), ...fractionAsks(listings)]), [nftPrices, listings]);
+  const visible = positions.filter((p) => !hidden.has(cardKey(p)));
+  const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
+  // A chip goes away with the last deleted post, or the last one for sale.
+  const filter = (chip === 'deleted' && !deletedPosts.length) || ((chip === 'sale' || chip === 'unsold') && !onSale) ? 'all' : chip;
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [selling, setSelling] = useState(false);
-  const { hidden, setHidden, saving } = useHiddenCards(wallet);
+  const [removing, setRemoving] = useState(false);
   const { data: earners } = useQuery({
     queryKey: ['earning-posts', wallet?.toLowerCase()],
     queryFn: getEarningPosts,
@@ -203,7 +220,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
     staleTime: 5 * 60_000,
   });
   const earning = useMemo(() => (earners ? new Set(earners.map((e) => String(e.tokenId))) : null), [earners]);
-  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning), [positions, filter, hidden, earning]);
+  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning, asks), [positions, filter, hidden, earning, asks]);
   const hiddenCount = useMemo(() => positions.filter((p) => hidden.has(cardKey(p))).length, [positions, hidden]);
   const chosen = picked ? shown.filter((p) => picked.has(cardKey(p))) : [];
   const inHidden = filter === 'hidden';
@@ -226,6 +243,10 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
         className="flex-wrap overflow-visible"
         tabs={[
           { id: 'all', label: t('fractions.all') },
+          ...(onSale ? [
+            { id: 'sale' as const, label: t('fractions.forSaleTab', { defaultValue: 'For sale' }), count: onSale },
+            { id: 'unsold' as const, label: t('fractions.notForSale', { defaultValue: 'Not for sale' }), count: visible.length - onSale || undefined },
+          ] : []),
           { id: 'photos', label: t('fractions.ownPhotos', { defaultValue: 'Photos' }) },
           { id: 'videos', label: t('fractions.ownVideos', { defaultValue: 'Videos' }) },
           { id: 'music', label: t('fractions.ownMusic', { defaultValue: 'Music' }) },
@@ -242,7 +263,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
           </div>
         </>
       ) : shown.length === 0 ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center" data-owned-empty={filter}>
+        <div className="px-4 py-10 text-center" data-owned-empty={filter}>
           <p className="text-sm text-zinc-300">
             {inHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
           </p>
@@ -260,6 +281,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
               <PositionCard
                 key={key}
                 position={position}
+                ask={asks.get(key)}
                 onSell={() => onSell(position)}
                 onSend={() => onSend(position)}
                 onOpen={() => onOpen(position)}
@@ -291,12 +313,32 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
           <button type="button" data-owned-bulk-sell disabled={!chosen.length} onClick={() => setSelling(true)} className={BAR_BUTTON}>
             <Tag />{t('fractions.sell')}
           </button>
+          <button
+            type="button"
+            data-owned-bulk-delete
+            disabled={!chosen.length}
+            onClick={() => setRemoving(true)}
+            aria-label={t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
+            title={t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
+            className={BAR_BUTTON}
+          >
+            <Trash2 />
+          </button>
           <button type="button" onClick={() => setPicked(null)} aria-label={t('fractions.cancel')} className={BAR_BUTTON}>
             <X />
           </button>
         </div>
       )}
       {wallet ? <DeleteFractionsDrawer wallet={wallet} position={deleting} onClose={() => setDeleting(null)} /> : null}
+      {wallet ? (
+        <BulkDeleteDrawer
+          wallet={wallet}
+          open={removing}
+          onOpenChange={setRemoving}
+          positions={chosen}
+          onDone={() => { setRemoving(false); setPicked(null); }}
+        />
+      ) : null}
       <BulkSellDrawer
         open={selling}
         onOpenChange={setSelling}

@@ -45,7 +45,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
       onOpenChange(false);
     } catch (err) {
       console.error('[LiveChat] Failed to create room:', err);
-      toast.error(_copy("copy.bc58154a4909", { defaultValue: "Failed to create room" }));
+      toast.error(_copy("copy.bc58154a4909", { defaultValue: "Couldn't create room" }));
     } finally {
       setIsCreating(false);
     }
@@ -56,8 +56,8 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl text-white max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
-            <MessageSquarePlus className="w-5 h-5" />{_copy("copy.cad72c1050b0", { defaultValue: "New Topic Room" })}</DialogTitle>
-          <DialogDescription className="text-zinc-400">{_copy("copy.ee088652116b", { defaultValue: "Create a chat room around a topic" })}</DialogDescription>
+            <MessageSquarePlus className="w-5 h-5" />{_copy("copy.cad72c1050b0", { defaultValue: "New topic room" })}</DialogTitle>
+          <DialogDescription className="sr-only">{_copy("copy.ee088652116b", { defaultValue: "Create a chat room around a topic" })}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 mt-2">
@@ -90,7 +90,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
             variant="glass"
             className="w-full rounded-xl font-semibold gap-2"
           >
-            {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquarePlus className="w-4 h-4" />}{_copy("copy.3f855ba1babc", { defaultValue: "Create Room" })}</Button>
+            {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquarePlus className="w-4 h-4" />}{_copy("copy.3f855ba1babc", { defaultValue: "Create room" })}</Button>
         </div>
       </DialogContent>
     </Dialog>

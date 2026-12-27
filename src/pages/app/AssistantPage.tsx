@@ -22,17 +22,15 @@ import { BrandIcon, ThemedIcon, type ThemeIconKey } from '@/components/app/war/W
 import { LiquidOrb, type LiquidOrbMode } from '@/components/app/assistant/LiquidOrb';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PILL_ACTION_CLASS, PILL_LEAD_ICON, PILL_ROW, PILL_TEXT, usePhonePill } from '@/components/app/page-kit/PageKit';
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import { Suspense, useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation as useI18n } from 'react-i18next';
-import { Loader2, ChevronDown, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown } from "lucide-react";
+import { Loader2, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown, Smile } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Copy from "@/components/ui/cut-icons/copy";
 import Paperclip from "@/components/ui/cut-icons/attach";
 import Video from "@/components/ui/cut-icons/video";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
-import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Check from "@/components/ui/cut-icons/check";
 import Lock from "@/components/ui/cut-icons/privacy";
 import History from "@/components/ui/cut-icons/history";
@@ -45,7 +43,6 @@ import Settings from "@/components/ui/cut-icons/settings";
 import Download from "@/components/ui/cut-icons/download";
 
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { useVoiceChat } from '@/hooks/use-voice-chat';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -62,6 +59,11 @@ import aiSparkleIcon from '@/assets/icons/ai-sparkle-icon.png';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { supabase } from '@/integrations/supabase/client';
@@ -69,7 +71,6 @@ import { invokeAi, dehubAuthHeaders } from '@/lib/ai-invoke';
 import { isImageProviderUnavailable } from '@/lib/image-provider-error';
 import { createLogger } from '@/lib/logger';
 import { fetchJobQuote, formatDhb } from '@/hooks/use-ai-quote';
-import { payForJob } from '@/lib/ai-payment';
 import {
   detectAiToolRequest,
   isDeHubBrandedImageRequest,
@@ -85,22 +86,21 @@ import { assistantActionIds, withoutAssistantActionLinks } from '@/lib/assistant
 import { isRequestBoardCommand } from '@/lib/feature-prompt';
 
 import { AI_ASSISTANT_STYLE_OPTIONS } from '@/constants/ai-styles.constants';
-import { VIDEO_MODELS, VIDEO_MODEL_OPTIONS, type VideoModelKey, type VideoModel } from '@/constants/video-models.constants';
+import { VIDEO_MODELS, VIDEO_MODEL_OPTIONS, type VideoModelKey } from '@/constants/video-models.constants';
 import { IMAGE_MODELS, IMAGE_MODEL_OPTIONS, type ImageModelKey } from '@/constants/image-models.constants';
-import { VOICE_PREFERENCES, VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/voice-models.constants';
+import { VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/voice-models.constants';
 import { ElevenLabsVoicePicker } from '@/components/app/shared/ElevenLabsVoicePicker';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
-import { CHAT_MODEL_OPTIONS, type ChatModelKey } from '@/constants/chat-models.constants';
-import { PostModal } from '@/features/post';
+import { CHAT_MODEL_OPTIONS } from '@/constants/chat-models.constants';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { useOpenedOnce } from '@/hooks/use-opened-once';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useQueryClient } from '@tanstack/react-query';
 import type { DeHubNFT } from '@/lib/api/dehub';
 import { lyricAuthor, readLyrics } from '@/lib/lyric-songs';
 import { getBadgeName } from '@/lib/staking-badges';
-import { VideoPaywallModal, type VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
-import { ImagePaywallModal } from '@/components/app/image/ImagePaywallModal';
-import { AiToolPaywallModal } from '@/components/app/ai-tools/AiToolPaywallModal';
-import { AI_TOOL_MODELS, type AiToolCategory, type AiToolModel } from '@/constants/ai-tools.constants';
-import { OverviewTab } from '@/components/app/command-centre';
+import type { VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
+import { AI_TOOL_MODELS, type AiToolCategory } from '@/constants/ai-tools.constants';
 import { AuthPrompt } from '@/components/app/AuthPrompt';
 import { useUserSkills, incrementSkillUsage, type UserSkill } from '@/hooks/use-user-skills';
 import { matchSkill, extractSlashSkill } from '@/lib/skills/matchTriggerPhrases';
@@ -109,24 +109,31 @@ import { SkillsBrowserModal } from '@/components/app/skills/SkillsBrowserModal';
 import { useUserCharacters, incrementCharacterUsage } from '@/hooks/use-user-characters';
 import { parseCharacterMentions, buildCharacterPersonaBlock } from '@/lib/characters/parseCharacterMentions';
 import { AuthGate } from '@/components/app/AuthGate';
-import { UserMentionDropdown, type MentionUser } from '@/components/app/mentions';
+import { UserMentionDropdown } from '@/components/app/mentions';
 import { ConversationHistoryDrawer } from '@/components/app/assistant/ConversationHistoryDrawer';
 import { GeneratedAudioPlayer } from '@/components/app/assistant/GeneratedAudioPlayer';
 import { MusicConfirmDialog, type MusicParams } from '@/components/app/assistant/MusicConfirmDialog';
 import { PosterConfigDialog, type PosterConfig } from '@/components/app/assistant/PosterConfigDialog';
 import { SkillsHubModal } from '@/components/app/assistant/SkillsHubModal';
 import { SupportTicketDrawer, useMySupportTickets } from '@/components/app/assistant/SupportTicketDrawer';
-import { SwapActionCard } from '@/components/app/chat/SwapActionCard';
 import { useAIConversation } from '@/hooks/use-ai-conversation';
 import { streamChat } from '@/lib/stream-chat';
 import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
 import { AiToolProcessingSkeleton } from '@/components/app/assistant/AiToolProcessingSkeleton';
+import { useAssistantAsk } from '@/hooks/use-assistant-ask';
 import { useAssistantUserContext } from '@/hooks/use-assistant-user-context';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { speechText } from '@/lib/speech-text';
 
 import { formatCount } from '@/lib/format-count';
+// The composer, the charts, the paywalls and the swap card bring most of this
+// page's code, wallet included, and most visits use none of them.
+const PostModal = lazyWithRetry(() => import('@/features/post').then(m => ({ default: m.PostModal })));
+const VideoPaywallModal = lazyWithRetry(() => import('@/components/app/video/VideoPaywallModal').then(m => ({ default: m.VideoPaywallModal })));
+const ImagePaywallModal = lazyWithRetry(() => import('@/components/app/image/ImagePaywallModal').then(m => ({ default: m.ImagePaywallModal })));
+const AiToolPaywallModal = lazyWithRetry(() => import('@/components/app/ai-tools/AiToolPaywallModal').then(m => ({ default: m.AiToolPaywallModal })));
+const OverviewTab = lazyWithRetry(() => import('@/components/app/command-centre').then(m => ({ default: m.OverviewTab })));
+const SwapActionCard = lazyWithRetry(() => import('@/components/app/chat/SwapActionCard').then(m => ({ default: m.SwapActionCard })));
 const imageGenLogger = createLogger('AssistantPage.imageGen');
 
 const DEHUB_BRAND_IMAGE_MODEL: ImageModelKey = 'gemini-3.1-flash-image';
@@ -237,142 +244,15 @@ const DEFAULT_TOOL_FOR_CATEGORY: Record<AiToolCategory, string> = {
   'speech-to-text': 'whisper',
 };
 
-function ImageGenerationLoader({ startTime }: { startTime: number }) {
+/** Holds the picture's place while it is made. No made-up progress: the makers report none. */
+function ImageGenerationLoader() {
   const { t: _copy } = _useCopy();
-  const [phase, setPhase] = useState<'spinner' | 'skeleton'>('spinner');
-  const [progress, setProgress] = useState(0);
-  
-  useEffect(() => {
-    // Switch to skeleton phase after 2 seconds
-    const phaseTimer = setTimeout(() => {
-      setPhase('skeleton');
-    }, 2000);
-    
-    return () => clearTimeout(phaseTimer);
-  }, []);
-  
-  // This page never unmounts (PersistentPageCache) — a generation stuck in
-  // skeleton phase would otherwise animate at 10Hz forever, even hidden.
-  const { pathname: skeletonPathname } = useLocation();
-  const isAssistantVisible = skeletonPathname === '/app/assistant';
-
-  useEffect(() => {
-    if (phase === 'skeleton' && isAssistantVisible) {
-      // Continuously animate - never stops until component unmounts
-      const interval = setInterval(() => {
-        setProgress(prev => {
-          // Keep cycling - when it reaches 100, slow down dramatically but never fully stop
-          // This creates an infinite growing effect
-          if (prev >= 95) {
-            // Very slow increment after 95% - gives illusion of "almost there"
-            return Math.min(99.5, prev + 0.05);
-          }
-          // Normal pace growth
-          const increment = Math.max(0.5, (100 - prev) / 30);
-          return prev + increment;
-        });
-      }, 100);
-      
-      return () => clearInterval(interval);
-    }
-  }, [phase, isAssistantVisible]);
-  
-  if (phase === 'spinner') {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="flex justify-start"
-      >
-        <div className="bg-white/10 rounded-2xl px-4 py-3 flex items-center gap-2">
-          <Loader2 className="w-4 h-4 animate-spin text-white/60" />
-          <span className="text-sm text-white/60">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image..." })}</span>
-        </div>
-      </motion.div>
-    );
-  }
-  
-  // Calculate skeleton size - starts small, grows toward full available width
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-  const isTablet = typeof window !== 'undefined' && window.innerWidth < 1024;
-  const maxSize = isMobile ? 320 : isTablet ? 650 : 800;
-  const minSize = 60;
-  const currentScale = progress / 100;
-  // Use easeOutQuint (power of 5) for very slow deceleration - keeps growing much longer
-  const easedScale = 1 - Math.pow(1 - currentScale, 5);
-  const size = Math.round(minSize + (maxSize - minSize) * easedScale);
-  
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex justify-start"
-    >
-      {/* Growing skeleton — metallic silver on matte black liquid glass */}
-      <motion.div
-        animate={{ width: size, height: size }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
-        className="relative overflow-hidden rounded-2xl border border-white/10 backdrop-blur-[24px]"
-        style={{
-          background: 'linear-gradient(135deg, rgba(20,20,22,0.85) 0%, rgba(0,0,0,0.75) 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.4)',
-        }}
-      >
-        {/* Base matte black wash */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: 'radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.05) 0%, transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(255,255,255,0.03) 0%, transparent 55%)',
-          }}
-        />
-
-        {/* Brushed metal sheen — slow drift */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ opacity: [0.15, 0.28, 0.15], scale: [1, 1.05, 1] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background: 'linear-gradient(120deg, rgba(255,255,255,0.12) 0%, rgba(180,180,190,0.06) 30%, transparent 55%, rgba(220,220,230,0.08) 80%, rgba(255,255,255,0.04) 100%)',
-            filter: 'blur(14px)',
-          }}
-        />
-
-        {/* Secondary silver highlight — counter drift */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ opacity: [0.08, 0.2, 0.08], x: [0, 8, -4, 0], y: [0, -6, 4, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-          style={{
-            background: 'radial-gradient(ellipse at 65% 40%, rgba(255,255,255,0.18) 0%, transparent 55%)',
-            filter: 'blur(22px)',
-          }}
-        />
-
-        {/* Traveling chrome shimmer */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ x: ['-100%', '200%'] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.06) 60%, transparent 100%)',
-            width: '60%',
-          }}
-        />
-
-        {/* Subtle progress indicator at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/5">
-          <motion.div
-            className="h-full"
-            style={{
-              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.7) 50%, rgba(180,180,190,0.3) 100%)',
-            }}
-            animate={{ width: `${progress}%` }}
-            transition={{ ease: 'linear' }}
-          />
-        </div>
-      </motion.div>
-
-    </motion.div>
+    <div className="flex justify-start">
+      <div role="status" className="theme-skeleton shimmer-skeleton flex aspect-square w-[85%] max-w-[320px] items-end rounded-lg p-3">
+        <span className="text-sm text-white/70">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image..." })}</span>
+      </div>
+    </div>
   );
 }
 
@@ -475,7 +355,6 @@ function AssistantPageForAccount() {
   }, []);
   const [isImageLoading, setIsImageLoading] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
-  const [imageLoadStartTime, setImageLoadStartTime] = useState<number>(0);
   // Shared with the @assistant DM: one personality and chat model everywhere.
   const { style: selectedStyle, setStyle: setSelectedStyle, model: selectedChatModel, setModel: setSelectedChatModel } = useAssistantPrefs();
   const [selectedVideoModel, setSelectedVideoModel] = useState<VideoModelKey>('kling-2.6-pro');
@@ -499,7 +378,6 @@ function AssistantPageForAccount() {
   const [customElevenLabsKey, setCustomElevenLabsKey] = useState(() => {
     try { return localStorage.getItem('dehub-custom-elevenlabs-key') || ''; } catch { return ''; }
   });
-  const [apiKeyInput, setApiKeyInput] = useState('');
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
   const [styleSheetOpen, setStyleSheetOpen] = useState(false);
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
@@ -508,6 +386,7 @@ function AssistantPageForAccount() {
   const [preparingSong, setPreparingSong] = useState(false);
   const [lyricsSource, setLyricsSource] = useState<DeHubNFT | null>(null);
   const [postModalOpen, setPostModalOpen] = useState(false);
+  const postModalOnce = useOpenedOnce(postModalOpen);
   const [postModalFiles, setPostModalFiles] = useState<FileList | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [pendingVideoRequest, setPendingVideoRequest] = useState<{
@@ -521,13 +400,20 @@ function AssistantPageForAccount() {
     model: ImageModelKey;
     sourceImage?: string;
   } | null>(null);
-  // Prompt handed over by a link (#preset=chat&send=1&prompt=…), sent once ready.
+  // Prompt one of our own buttons handed over (lib/assistant-ask), sent once ready.
   const [autoSendPrompt, setAutoSendPrompt] = useState<string | null>(null);
   // Riftn poster config drawer
   const [posterConfigOpen, setPosterConfigOpen] = useState(false);
   const [pendingPosterPrompt, setPendingPosterPrompt] = useState<string>('');
   // Skills hub modal
   const [skillsHubOpen, setSkillsHubOpen] = useState(false);
+
+  // A fresh chat, asked straight away, so its confirm cards are the first thing seen.
+  useAssistantAsk((prompt) => {
+    startNewConversation();
+    setMessages([]);
+    setAutoSendPrompt(prompt);
+  });
 
   // Handle preset hash (?/# from /creator tiles): e.g. #preset=image | poster | skills | video | song | edit | chat
   // Assistant stays mounted between visits. Router pushes skip hashchange,
@@ -545,17 +431,6 @@ function AssistantPageForAccount() {
       // Optional ?prompt=... pre-fill from /creator composer
       const promptMatch = hash.match(/prompt=([^&]+)/i);
       const prefill = promptMatch ? decodeURIComponent(promptMatch[1]) : '';
-      // &send=1 (the profile menu's Ask AI): start a fresh chat and send the
-      // prompt straight away, so its confirm cards are the first thing seen.
-      if (prefill && /(?:^|[#&])send=1(?:&|$)/.test(hash)) {
-        if (typeof window !== 'undefined' && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-        startNewConversation();
-        setMessages([]);
-        setAutoSendPrompt(prefill);
-        return;
-      }
       // Clear hash so re-navigation re-triggers cleanly
       if (typeof window !== 'undefined' && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -729,7 +604,7 @@ function AssistantPageForAccount() {
     setIsAiToolProcessing(false);
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "❌ Gave up waiting on this one. Nothing was charged twice — try again." }) }
+        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "This took too long and stopped. You were not charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingTool]);
@@ -738,7 +613,7 @@ function AssistantPageForAccount() {
     clearPendingVideo();
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "❌ Gave up waiting on this video. Nothing was charged twice — try again." }) }
+        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "This video took too long and stopped. You were not charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingVideo]);
@@ -797,7 +672,7 @@ function AssistantPageForAccount() {
       // The session is used up. Stop rather than let the mic keep listening
       // into a conversation that cannot answer.
       voiceStopRef.current?.();
-      toast.error(_copy("copy.cf69d7e172fd", { defaultValue: "Voice session used up — start voice mode again to buy another." }));
+      toast.error(_copy("copy.cf69d7e172fd", { defaultValue: "Voice session used up. Start voice mode again to buy another." }));
     },
     isChatLoading: isLoading,
   });
@@ -956,7 +831,7 @@ function AssistantPageForAccount() {
       const errorCode = error?.errorCode || 'UNKNOWN';
       let msg = errorCode === 'RATE_LIMIT' ? t('assistant.errorRateLimit')
         : errorCode === 'TIMEOUT' ? t('assistant.errorTimeout')
-        : `❌ ${error?.message || t('assistant.errorGeneric')}`;
+        : `${error?.message || t('assistant.errorGeneric')}`;
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -1047,14 +922,14 @@ function AssistantPageForAccount() {
           setMessages(prev => [...prev, {
             id: (Date.now() + 2).toString(),
             role: 'assistant',
-            content: `❌ ${err?.message || _translateCopy("copy.90b7d951bb29", { defaultValue: "Voice chat error" })}`,
+            content: `${err?.message || _translateCopy("copy.90b7d951bb29", { defaultValue: "Voice chat error" })}`,
             isError: true,
           }]);
           setActiveTools([]);
           setIsLoading(false);
           // Restart listening even on error
           if (voiceAssistant.isVoiceMode) {
-            voiceAssistant.speakResponse(_translateCopy("copy.6248fa921adb", { defaultValue: "Sorry, I encountered an error. Please try again." }));
+            voiceAssistant.speakResponse(_translateCopy("copy.6248fa921adb", { defaultValue: "That didn't work. Try again." }));
           }
         },
       });
@@ -1063,7 +938,7 @@ function AssistantPageForAccount() {
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: `❌ ${error?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" })}`,
+        content: `${error?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" })}`,
         isError: true,
       }]);
       setIsLoading(false);
@@ -1149,7 +1024,7 @@ function AssistantPageForAccount() {
       const restoredMessage: Message = {
         id: pending.messageId,
         role: 'assistant',
-        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "⏳ Resuming processing..." }),
+        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "Resuming processing..." }),
         isToolProcessing: true,
         toolRequestId: pending.requestId,
         toolAppId: pending.appId,
@@ -1185,7 +1060,7 @@ function AssistantPageForAccount() {
         const restoredMsg: Message = {
           id: pending.messageId,
           role: 'assistant',
-          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "🎬 Resuming video generation..." }),
+          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "Resuming video generation..." }),
           isVideoGenerating: true,
           videoPredictionId: pending.predictionId,
         };
@@ -1374,7 +1249,7 @@ function AssistantPageForAccount() {
       const assistantMessage: Message = {
         id: messageId,
         role: 'assistant',
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "🎬 Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
         isVideoGenerating: true,
         videoPredictionId: data.predictionId
       };
@@ -1394,7 +1269,7 @@ function AssistantPageForAccount() {
         messageId,
         provider: data.provider,
         falAppId: data.falAppId,
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "🎬 Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
       });
 
       finishDraft();
@@ -1457,7 +1332,6 @@ function AssistantPageForAccount() {
 
     setImagePaywallOpen(false);
     setIsImageLoading(true);
-    setImageLoadStartTime(Date.now());
 
     try {
       const conversationHistory = messages
@@ -1574,9 +1448,9 @@ function AssistantPageForAccount() {
         } else if (data.imageUrl) {
           completedMessage.imageUrl = data.imageUrl;
         }
-        if (data.text) completedMessage.content = `📝 **Transcription:**\n\n${data.text}`;
+        if (data.text) completedMessage.content = data.text;
         if (!data.audioUrl && !data.imageUrl && !data.text) {
-          completedMessage.content = `✅ ${toolModel?.name || 'Tool'} completed successfully.`;
+          completedMessage.content = t('common.done');
         }
 
         setMessages(prev => prev.map(m => m.id !== messageId ? m : completedMessage));
@@ -1585,14 +1459,14 @@ function AssistantPageForAccount() {
         queueMessage(completedMessage);
 
         setIsAiToolProcessing(false);
-        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed!", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI Tool" }) }));
+        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed!", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI tool" }) }));
       } else if (data.status === 'failed') {
         clearInterval(pollingRef.current[requestId]);
         delete pollingRef.current[requestId];
         clearPendingTool();
 
         setMessages(prev => prev.map(m =>
-          m.id === messageId ? { ...m, isToolProcessing: false, content: _translateCopy("copy.eb8a221f3e69", { defaultValue: "❌ Processing failed: {{value1}}", value1: data.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }) } : m
+          m.id === messageId ? { ...m, isToolProcessing: false, content: _translateCopy("copy.eb8a221f3e69", { defaultValue: "Processing failed: {{value1}}", value1: data.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }) } : m
         ));
         setIsAiToolProcessing(false);
       }
@@ -1628,7 +1502,7 @@ function AssistantPageForAccount() {
         setMessages(prev => [...prev, {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `❌ ${data.error}`
+          content: `${data.error}`
         }]);
         setIsAiToolProcessing(false);
         setPendingAiToolRequest(null);
@@ -1642,10 +1516,10 @@ function AssistantPageForAccount() {
           role: 'assistant',
           content: '',
           ...(data.audioUrl ? { audioUrl: data.audioUrl, lyricsPostId } : data.imageUrl ? { imageUrl: data.imageUrl } : {}),
-          ...(data.text && { content: `${_translateCopy("copy.0a66a5f0f8ba", { defaultValue: "📝 **Transcription:**" })}\n\n${data.text}` }),
+          ...(data.text && { content: data.text }),
         };
         if (!assistantMessage.audioUrl && !assistantMessage.imageUrl && !assistantMessage.content) {
-          assistantMessage.content = `✅ ${toolModel.name} completed.`;
+          assistantMessage.content = t('common.done');
         }
         setMessages(prev => [...prev, assistantMessage]);
         queueMessage(assistantMessage);
@@ -1660,7 +1534,7 @@ function AssistantPageForAccount() {
         const assistantMessage: Message = {
           id: messageId,
           role: 'assistant',
-          content: `${toolModel.emoji} ${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**...", value1: label })}\n\n_${desc}_`,
+          content: `${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**...", value1: label })}\n\n_${desc}_`,
           isToolProcessing: true,
           toolRequestId: data.requestId,
           toolAppId: data.appId,
@@ -1779,7 +1653,7 @@ function AssistantPageForAccount() {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
           content: t('assistant.officialLogo'),
-          imageUrl: dehubLogo
+          imageUrl: '/og-image.png'
         };
         setMessages(prev => [...prev, assistantMessage]);
         queueMessage(assistantMessage);
@@ -1831,7 +1705,7 @@ function AssistantPageForAccount() {
       } else if (isVideoRequest) {
         // Validate Runway requires an image
         if (selectedVideoModel === 'runway-gen4' && !currentAttachedImage) {
-          toast.error(_copy("copy.b26e58f90d58", { defaultValue: "Runway Gen-4 requires an image to animate. Please attach an image or select a different model." }));
+          toast.error(_copy("copy.b26e58f90d58", { defaultValue: "Runway Gen-4 requires an image to animate. Attach an image or select a different model." }));
           setIsLoading(false);
           return;
         }
@@ -2178,7 +2052,6 @@ function AssistantPageForAccount() {
               selectedStyle === style.id ? 'bg-white/10' : ''
             }`}
           >
-            <span className="text-lg">{style.emoji}</span>
             {t(`aiStyles.${style.id}`)}
           </button>
         ))}
@@ -2250,7 +2123,7 @@ function AssistantPageForAccount() {
       )}
       <div
         data-assistant-input
-        className={`relative flex flex-col gap-1 rounded-[24px] border bg-white/[0.06] backdrop-blur-2xl px-2.5 pt-2.5 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-all duration-500 ${
+        className={`relative flex flex-col gap-1 rounded-2xl border bg-white/[0.06] backdrop-blur-2xl px-2.5 pt-2.5 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-all duration-500 ${
           inputGlow
             ? 'border-white/60 shadow-[0_0_20px_rgba(255,255,255,0.3)]'
             : 'border-white/12'
@@ -2402,8 +2275,8 @@ function AssistantPageForAccount() {
             onClick={toggleVoiceMode}
             disabled={isLoading && !voiceAssistant.isVoiceMode}
             className={cn(composerIconBtn, voiceAssistant.isVoiceMode && 'text-white bg-white/10')}
-            aria-label={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice Chat (AI)" })}
-            title={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice Chat (AI)" })}
+            aria-label={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice chat (AI)" })}
+            title={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice chat (AI)" })}
           >
             <AudioLines className="w-[18px] h-[18px]" />
           </button>}
@@ -2500,6 +2373,7 @@ function AssistantPageForAccount() {
   return (
     <div 
       data-assistant-page
+      data-clears-top-bar
       // h-full can't resolve against <main>, which only has a min-height
       // floor — so it computed as auto and let the shell grow past the
       // viewport, scrolling into dead space below short content. dvh is
@@ -2510,7 +2384,7 @@ function AssistantPageForAccount() {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <SEOHead title={_copy("copy.3a1695a9f5a0", { defaultValue: "AI Assistant: Chat, Generate Images & Video" })} description={_copy("copy.f5653f103a71", { defaultValue: "Chat with Riftn's AI assistant. Generate images, create videos, get web search results, and explore AI capabilities — all in one place." })} url="https://riftn.com/app/assistant" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Assistant', url: 'https://riftn.com/app/assistant', applicationCategory: 'UtilitiesApplication', description: _copy("copy.7798213b19b5", { defaultValue: "AI assistant for chat, image generation, video creation and web search." }), operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }} />
+      <SEOHead title={_copy("copy.3a1695a9f5a0", { defaultValue: "AI Assistant: Chat, Generate Images & Video" })} description={_copy("copy.f5653f103a71", { defaultValue: "Chat with Riftn's AI assistant. Generate images, create videos, get web search results, and explore AI capabilities, all in one place." })} url="https://riftn.com/app/assistant" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Assistant', url: 'https://riftn.com/app/assistant', applicationCategory: 'UtilitiesApplication', description: _copy("copy.7798213b19b5", { defaultValue: "AI assistant for chat, image generation, video creation and web search." }), operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }} />
       <h1 className="sr-only">{_copy("copy.5d34a491a342", { defaultValue: "Riftn AI Assistant — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {/* Drag overlay */}
       <AnimatePresence>
@@ -2519,6 +2393,7 @@ function AssistantPageForAccount() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-dim=""
             className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center pointer-events-none"
           >
             <div className="flex flex-col items-center gap-3 p-8 rounded-2xl bg-white/10 border border-white/20">
@@ -2553,6 +2428,7 @@ function AssistantPageForAccount() {
             setMessages([]);
                     setAttachedImage(null);
           }}
+          data-assistant-home
           className={phonePill ? 'flex min-w-0 items-center gap-2 pl-3' : 'flex items-center gap-3 group'}
         >
           {phonePill ? (
@@ -2560,7 +2436,7 @@ function AssistantPageForAccount() {
           ) : (
             <BrandIcon src={aiSparkleIcon} alt={_copy("copy.391e40515277", { defaultValue: "Assistant" })} className="w-10 h-10 object-contain group-hover:scale-110 transition-transform" />
           )}
-          <h1 className={phonePill ? cn('truncate text-white', PILL_TEXT) : 'text-lg font-semibold text-white leading-none mt-0.5'}>{t('assistant.title')}</h1>
+          <h1 data-kit-title className={phonePill ? cn('truncate text-white', PILL_TEXT) : 'text-lg font-semibold text-white leading-none mt-0.5'}>{t('assistant.title')}</h1>
         </button>
         </div>
 
@@ -2600,7 +2476,7 @@ function AssistantPageForAccount() {
                 {_copy("copy.db18382a249e", { defaultValue: "New chat" })}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setTimeout(() => setStyleSheetOpen(true), 0)} className="gap-2.5">
-                <span className="w-4 text-center leading-none">{currentStyle.emoji}</span>
+                <Smile className="w-4 h-4" />
                 {t('assistant.aiPersonality')}
                 <span className="ml-auto text-xs opacity-60">{currentStyle.label}</span>
               </DropdownMenuItem>
@@ -2665,7 +2541,6 @@ function AssistantPageForAccount() {
                       selectedChatModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2689,7 +2564,6 @@ function AssistantPageForAccount() {
                       selectedImageModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2705,7 +2579,7 @@ function AssistantPageForAccount() {
                   {t('assistant.videoModel')}
                 </div>
                 {/* Premium tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider">{t('assistant.premium')}</div>
+                <div className="px-4 py-1 text-xs text-white/55">{t('assistant.premium')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'premium').map((model) => (
                   <button
                     key={model.id}
@@ -2715,7 +2589,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2723,7 +2596,7 @@ function AssistantPageForAccount() {
                   </button>
                 ))}
                 {/* Standard tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider mt-2">{t('assistant.standard')}</div>
+                <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.standard')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'standard').map((model) => (
                   <button
                     key={model.id}
@@ -2733,7 +2606,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2741,7 +2613,7 @@ function AssistantPageForAccount() {
                   </button>
                 ))}
                 {/* Fast tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider mt-2">{t('assistant.fast')}</div>
+                <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.fast')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'fast').map((model) => (
                   <button
                     key={model.id}
@@ -2751,7 +2623,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2780,7 +2651,7 @@ function AssistantPageForAccount() {
                 >
                   <span className="text-lg">🤖</span>
                   <div className="flex flex-col items-start">
-                    <span className="font-medium">{_copy("copy.d8081c667c73", { defaultValue: "System Default" })}</span>
+                    <span className="font-medium">{_copy("copy.d8081c667c73", { defaultValue: "System default" })}</span>
                     <span className="text-xs text-white/50">{_copy("copy.15dddfe5fd36", { defaultValue: "Browser built-in voice" })}</span>
                   </div>
                 </button>
@@ -2804,7 +2675,6 @@ function AssistantPageForAccount() {
                         if (customElevenLabsKey) {
                           setVoiceTrainingOpen(true);
                         } else {
-                          setApiKeyInput('');
                           setShowApiKeyPrompt(true);
                         }
                         return;
@@ -2819,7 +2689,6 @@ function AssistantPageForAccount() {
                 <div className="px-4 py-3 flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-sm text-white">{t('assistant.alwaysSpeakReplies')}</span>
-                    <span className="text-xs text-white/50">{t('assistant.alwaysSpeakRepliesDesc')}</span>
                   </div>
                   <button
                     type="button"
@@ -2855,72 +2724,24 @@ function AssistantPageForAccount() {
         })()}
       />
 
-      {/* API Key Prompt for non-whale users */}
-      {showApiKeyPrompt && createPortal(
-        <div 
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={() => setShowApiKeyPrompt(false)}
-        >
-          <div 
-            className="w-[90%] max-w-md rounded-2xl bg-black/95 border border-white/10 p-6 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">{_copy("copy.ac70778414c8", { defaultValue: "Voice Cloning Access" })}</h3>
-              <p className="text-sm text-white/60">{_copy("copy.e3d5d00285f0", { defaultValue: "Voice cloning is free for " })}<span className="font-bold text-white">{_copy("copy.1479c63f37eb", { defaultValue: "Blue Whale" })}</span>{_copy("copy.e3ee915a8e8c", { defaultValue: " and " })}<span className="font-bold text-white">{_copy("copy.9580bdc9c3aa", { defaultValue: "Megalodon" })}</span>{_copy("copy.88fa2998e06a", { defaultValue: " badge holders." })}</p>
-              <p className="text-sm text-white/60">{_copy("copy.ac20a028137d", { defaultValue: "You can still clone voices by providing your own ElevenLabs API key. Get one free at" })}{' '}
-                <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="text-white/80 underline hover:text-white">{_copy("copy.e2d214894af7", { defaultValue: "elevenlabs.io" })}</a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs text-white/50">{_copy("copy.d4275d91cc0b", { defaultValue: "ElevenLabs API Key" })}</label>
-              <Input
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                placeholder={_copy("copy.0d026bd69022", { defaultValue: "xi_..." })}
-                type="password"
-                className="bg-white/10 border-white/10 text-white placeholder:text-white/30 font-mono text-sm"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setShowApiKeyPrompt(false)}
-                variant="outline"
-                className="flex-1 bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
-              >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-              <LiquidGlassBubble
-                shimmer
-                noBorder
-                onClick={() => {
-                  if (!apiKeyInput.trim()) {
-                    toast.error(_copy("copy.7c84390d76b4", { defaultValue: "Please enter your ElevenLabs API key" }));
-                    return;
-                  }
-                  setCustomElevenLabsKey(apiKeyInput.trim());
-                  localStorage.setItem('dehub-custom-elevenlabs-key', apiKeyInput.trim());
-                  setShowApiKeyPrompt(false);
-                  setVoiceTrainingOpen(true);
-                }}
-                className="flex-1 cursor-pointer [&>div]:!rounded-xl [&>div]:!h-full [&>div]:before:!rounded-xl [&>div]:after:!rounded-xl"
-                style={{ height: '40px' }}
-              >
-                <span className="flex items-center justify-center text-white text-sm font-medium h-full">{_copy("copy.31fbef162594", { defaultValue: "Continue" })}</span>
-              </LiquidGlassBubble>
-            </div>
-
-            <p className="text-[10px] text-white/25 text-center">{_copy("copy.ce9fd2753391", { defaultValue: "Your key is stored locally and never shared. It's only used for voice cloning requests." })}</p>
-          </div>
-        </div>,
-        document.body
-      )}
+      <Dialog open={showApiKeyPrompt} onOpenChange={setShowApiKeyPrompt}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+          <DialogTitle className="mb-2 mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</DialogTitle>
+          <VoiceKeyForm
+            onSaved={(key) => {
+              setCustomElevenLabsKey(key);
+              setShowApiKeyPrompt(false);
+              setVoiceTrainingOpen(true);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
 
       {showCommandCentre ? (
         /* Command Centre View */
         <ScrollArea className="flex-1 px-4 pb-24 lg:pb-4">
-          <OverviewTab />
+          <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}><OverviewTab /></Suspense>
         </ScrollArea>
       ) : (
         showVoiceStage ? (
@@ -2948,7 +2769,7 @@ function AssistantPageForAccount() {
                       <button
                         type="button"
                         onClick={voiceAssistant.stopSpeaking}
-                        className="h-9 px-4 rounded-full border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                        className="h-9 px-4 rounded-lg border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
                       >
                         {_copy("copy.28d03596d24e", { defaultValue: "Skip" })}
                       </button>
@@ -2956,9 +2777,9 @@ function AssistantPageForAccount() {
                     <button
                       type="button"
                       onClick={voiceAssistant.stopVoiceMode}
-                      className="h-9 px-4 rounded-full bg-white text-black text-sm font-semibold"
+                      className="h-9 px-4 rounded-lg bg-white text-black text-sm font-semibold"
                     >
-                      {_copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" })}
+                      {_copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" })}
                     </button>
                   </div>
                   {voiceAssistant.exchangesLeft !== undefined && (
@@ -2973,7 +2794,7 @@ function AssistantPageForAccount() {
                     <h2 className="text-[22px] lg:text-[28px] font-extrabold leading-tight text-white [text-wrap:balance]">
                       {greetings[greetingIndex]}
                     </h2>
-                    <p className="mt-1.5 text-sm text-white/55">{voiceStatusLine.idle}</p>
+                    <p className="mt-1.5 text-sm text-white/80">{voiceStatusLine.idle}</p>
                   </div>
                   {linkedAction && <AssistantActionCard actionId={linkedAction} />}
                   <div className="w-full">{composer}</div>
@@ -3007,6 +2828,7 @@ function AssistantPageForAccount() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
+                      data-text-menu="row"
                       className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start gap-2'}`}
                     >
                       {/* AI Avatar for assistant messages - hide for initial welcome message */}
@@ -3030,7 +2852,7 @@ function AssistantPageForAccount() {
                           )}
                           <GeneratedAudioPlayer audioUrl={message.audioUrl} />
                           {message.lyricsPostId && (
-                            <button type="button" disabled={preparingSong} className="self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
+                            <button type="button" disabled={preparingSong} className="self-start rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
                               onClick={() => void prepareSongPost(message.audioUrl!, message.lyricsPostId!)}>
                               {_copy('lyricSongs.post', { defaultValue: 'Post song with lyrics credit' })}
                             </button>
@@ -3059,26 +2881,17 @@ function AssistantPageForAccount() {
                               <button
                                 onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) }); }}
                                 aria-label={t("postOptions.download")}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Download className="w-5 h-5" />
+                                <MediaControlIcon icon={Download} size={20} />
                               </button>
                               {/* Post button */}
                               <button
                                 onClick={() => handlePostVideo(message.videoUrl!)}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                aria-label={t("comments.post")}
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Plus className="w-5 h-5" />
+                                <MediaControlIcon icon={Plus} size={20} />
                               </button>
                             </div>
                           </div>
@@ -3089,29 +2902,7 @@ function AssistantPageForAccount() {
                           <div className="bg-white/10 text-white rounded-2xl px-4 py-2.5">
                             <MarkdownText content={message.content} className="select-text [-webkit-touch-callout:default] text-sm" />
                           </div>
-                          {/* Video generation loader */}
-                          <div className="relative w-full aspect-video max-w-md rounded-lg overflow-hidden bg-gradient-to-br from-gray-900/80 to-gray-800/60">
-                            {/* Animated gradient background */}
-                            <motion.div 
-                              className="absolute inset-0"
-                              animate={{ 
-                                background: [
-                                  'linear-gradient(45deg, rgba(139,92,246,0.3) 0%, rgba(59,130,246,0.3) 50%, rgba(236,72,153,0.3) 100%)',
-                                  'linear-gradient(45deg, rgba(236,72,153,0.3) 0%, rgba(139,92,246,0.3) 50%, rgba(59,130,246,0.3) 100%)',
-                                  'linear-gradient(45deg, rgba(59,130,246,0.3) 0%, rgba(236,72,153,0.3) 50%, rgba(139,92,246,0.3) 100%)',
-                                ]
-                              }}
-                              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                            />
-                            {/* Progress bar at bottom */}
-                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-                              <motion.div 
-                                className="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-pink-500"
-                                animate={{ width: ['0%', '100%'] }}
-                                transition={{ duration: 60, ease: 'linear' }}
-                              />
-                            </div>
-                          </div>
+                          <div className="theme-skeleton shimmer-skeleton aspect-video w-full max-w-md rounded-lg" />
                         </div>
                       ) : message.role === 'assistant' && message.imageUrl ? (
                         /* Image-only messages - no bubble wrapper */
@@ -3134,22 +2925,19 @@ function AssistantPageForAccount() {
                             <div className="absolute bottom-3 right-3 flex items-center gap-2">
                               {/* Attach to edit button */}
                               <button
+                                aria-label={t('comments.attachImage')}
                                 onClick={() => {
                                   setAttachedImage(message.imageUrl!);
                                   inputRef.current?.focus();
                                   toast.success(t('assistant.imageAttached'));
                                 }}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(168,85,247,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-purple-400/50 hover:from-purple-500/30 hover:via-purple-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Paperclip className="w-5 h-5" />
+                                <MediaControlIcon icon={Paperclip} size={20} />
                               </button>
                               {/* Copy button */}
                               <button
+                                aria-label={t('postOptions.copyImage')}
                                 onClick={async () => {
                                   try {
                                     const response = await fetch(message.imageUrl!);
@@ -3162,26 +2950,17 @@ function AssistantPageForAccount() {
                                     toast.error(t('assistant.imageCopyFailed'));
                                   }
                                 }}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(34,197,94,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-green-400/50 hover:from-green-500/30 hover:via-green-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Copy className="w-5 h-5" />
+                                <MediaControlIcon icon={Copy} size={20} />
                               </button>
                               {/* Post button */}
                               <button
                                 onClick={() => handlePostImage(message.imageUrl!)}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                aria-label={t("comments.post")}
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Plus className="w-5 h-5" />
+                                <MediaControlIcon icon={Plus} size={20} />
                               </button>
                             </div>
                           </div>
@@ -3247,6 +3026,7 @@ function AssistantPageForAccount() {
                           {message.simulationStatus === 'pending' && (
                             <div className="flex items-center gap-2">
                               <button
+                                aria-pressed={!!transferPin}
                                 onClick={() => setShowPinModal(true)}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all
                                   ${transferPin 
@@ -3258,6 +3038,7 @@ function AssistantPageForAccount() {
                                 {transferPin ? t('assistant.pinSet') : t('assistant.setPin')}
                               </button>
                               <button
+                                aria-pressed={autoApproveMode}
                                 onClick={() => {
                                   setAutoApproveMode(!autoApproveMode);
                                   toast.success(autoApproveMode ? t('assistant.autoModeDisabled') : t('assistant.autoModeEnabled'));
@@ -3288,7 +3069,7 @@ function AssistantPageForAccount() {
                           {message.role === 'user' ? (
                             /* User message with liquid glass bubble */
                             <LiquidGlassBubble tail="right">
-                              <p className="text-sm whitespace-pre-wrap text-white">{message.content}</p>
+                              <p data-text-menu className="text-sm whitespace-pre-wrap text-white">{message.content}</p>
                             </LiquidGlassBubble>
                           ) : (
                             /* Assistant message - no bubble */
@@ -3303,7 +3084,7 @@ function AssistantPageForAccount() {
                               )}
                               {/* Swap action card */}
                               {message.swapAction && (
-                                <SwapActionCard action={message.swapAction} autoQuote />
+                                <Suspense fallback={null}><SwapActionCard action={message.swapAction} autoQuote /></Suspense>
                               )}
                               {message.isError && (
                                 <button
@@ -3329,7 +3110,7 @@ function AssistantPageForAccount() {
                 </AnimatePresence>
               
                 {isImageLoading && (
-                  <ImageGenerationLoader startTime={imageLoadStartTime} />
+                  <ImageGenerationLoader />
                 )}
                 {isLoading && !isImageLoading && !streamingReply && (
                   <motion.div
@@ -3366,7 +3147,7 @@ function AssistantPageForAccount() {
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: 0.15 }}
                   onClick={() => scrollToBottom(true)}
-                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-full bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
+                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
                   aria-label={_copy("copy.867524581f01", { defaultValue: "Jump to latest" })}
                 >
                   <ArrowDown className="w-4 h-4" />
@@ -3386,55 +3167,64 @@ function AssistantPageForAccount() {
         )
       )}
 
-      <PostModal
-        isOpen={postModalOpen}
-        onClose={() => { setPostModalOpen(false); setSongPost(null); }}
-        quotedPost={songPost?.source}
-        lyricSongFile={songPost?.file}
-        initialText={songPost ? _copy('lyricSongs.credit', {
-          defaultValue: 'Lyrics by @{{author}}', author: lyricAuthor(songPost.source),
-        }) : undefined}
-        onPosted={songPost ? () => {
-          void queryClient.invalidateQueries({ queryKey: ['lyric-songs', String(songPost.source.tokenId)] });
-        } : undefined}
-        initialFiles={postModalFiles}
-        onFilesProcessed={() => setPostModalFiles(null)}
-      />
+      {postModalOnce && <Suspense fallback={null}>
+        <PostModal
+          isOpen={postModalOpen}
+          onClose={() => { setPostModalOpen(false); setSongPost(null); }}
+          quotedPost={songPost?.source}
+          lyricSongFile={songPost?.file}
+          initialText={songPost ? _copy('lyricSongs.credit', {
+            defaultValue: 'Lyrics by @{{author}}', author: lyricAuthor(songPost.source),
+          }) : undefined}
+          onPosted={songPost ? () => {
+            void queryClient.invalidateQueries({ queryKey: ['lyric-songs', String(songPost.source.tokenId)] });
+          } : undefined}
+          initialFiles={postModalFiles}
+          onFilesProcessed={() => setPostModalFiles(null)}
+        />
+      </Suspense>}
 
       {/* Video Paywall Modal */}
       {pendingVideoRequest && (
-        <VideoPaywallModal
-          open={paywallOpen}
-          onOpenChange={(open) => {
-            setPaywallOpen(open);
-            if (!open) setPendingVideoRequest(null);
-          }}
-          model={VIDEO_MODELS[pendingVideoRequest.model]}
-          selectedModelKey={pendingVideoRequest.model}
-          onModelChange={(modelKey) => {
-            setPendingVideoRequest(prev => prev ? { ...prev, model: modelKey } : null);
-          }}
-          onConfirm={handleVideoGenerationConfirm} avatarPrompt={pendingVideoRequest.prompt}
-          isGenerating={isVideoLoading}
-        />
+        <Suspense fallback={null}>
+          <VideoPaywallModal
+            open={paywallOpen}
+            onOpenChange={(open) => {
+              setPaywallOpen(open);
+              if (!open) setPendingVideoRequest(null);
+            }}
+            model={VIDEO_MODELS[pendingVideoRequest.model]}
+            selectedModelKey={pendingVideoRequest.model}
+            onModelChange={(modelKey) => {
+              setPendingVideoRequest(prev => prev ? { ...prev, model: modelKey } : null);
+            }}
+            onConfirm={handleVideoGenerationConfirm} avatarPrompt={pendingVideoRequest.prompt}
+            picture={pendingVideoRequest.sourceImage}
+            isGenerating={isVideoLoading}
+          />
+        </Suspense>
       )}
 
       {/* Image Paywall Modal */}
       {pendingImageRequest && (
-        <ImagePaywallModal
-          open={imagePaywallOpen}
-          onOpenChange={(open) => {
-            setImagePaywallOpen(open);
-            if (!open) setPendingImageRequest(null);
-          }}
-          model={IMAGE_MODELS[pendingImageRequest.model]}
-          selectedModelKey={pendingImageRequest.model}
-          onModelChange={(modelKey) => {
-            setPendingImageRequest(prev => prev ? { ...prev, model: modelKey as ImageModelKey } : null);
-          }}
-          onConfirm={handleImageGenerationConfirm}
-          isGenerating={isImageLoading}
-        />
+        <Suspense fallback={null}>
+          <ImagePaywallModal
+            open={imagePaywallOpen}
+            onOpenChange={(open) => {
+              setImagePaywallOpen(open);
+              if (!open) setPendingImageRequest(null);
+            }}
+            model={IMAGE_MODELS[pendingImageRequest.model]}
+            selectedModelKey={pendingImageRequest.model}
+            onModelChange={(modelKey) => {
+              setPendingImageRequest(prev => prev ? { ...prev, model: modelKey as ImageModelKey } : null);
+            }}
+            onConfirm={handleImageGenerationConfirm}
+            prompt={pendingImageRequest.prompt}
+            picture={pendingImageRequest.sourceImage}
+            isGenerating={isImageLoading}
+          />
+        </Suspense>
       )}
 
       {/* Skills library */}
@@ -3492,6 +3282,7 @@ function AssistantPageForAccount() {
             if (bannerRenderer === 'scene') {
               const { priceDhb } = await fetchJobQuote({ kind: 'image', modelId: DEHUB_BRAND_IMAGE_MODEL });
               toast.loading(t('assistant.payingTokens', { amount: formatDhb(priceDhb) }), { id: 'poster-payment' });
+              const { payForJob } = await import('@/lib/ai-payment');
               txHash = await payForJob(priceDhb);
               toast.dismiss('poster-payment');
             }
@@ -3506,7 +3297,7 @@ function AssistantPageForAccount() {
           } catch (err) {
             toast.dismiss('poster-payment');
             console.error('Poster generation error:', err);
-            toast.error(_copy("copy.aafb702d12cc", { defaultValue: "Failed to start poster generation" }));
+            toast.error(_copy("copy.aafb702d12cc", { defaultValue: "Couldn't start poster generation" }));
           } finally {
             setPendingPosterPrompt('');
           }
@@ -3550,22 +3341,26 @@ function AssistantPageForAccount() {
 
       {/* AI Tool Paywall Modal */}
       {pendingAiToolRequest && (
-        <AiToolPaywallModal
-          open={aiToolPaywallOpen}
-          onOpenChange={(open) => {
-            setAiToolPaywallOpen(open);
-            if (!open) setPendingAiToolRequest(null);
-          }}
-          model={AI_TOOL_MODELS[selectedAiToolId]}
-          selectedModelId={selectedAiToolId}
-          onModelChange={(modelId) => {
-            setSelectedAiToolId(modelId);
-            setPendingAiToolRequest(prev => prev ? { ...prev, tool: modelId } : null);
-          }}
-          onConfirm={handleAiToolConfirm}
-          isProcessing={isAiToolProcessing}
-          category={aiToolCategory}
-        />
+        <Suspense fallback={null}>
+          <AiToolPaywallModal
+            open={aiToolPaywallOpen}
+            onOpenChange={(open) => {
+              setAiToolPaywallOpen(open);
+              if (!open) setPendingAiToolRequest(null);
+            }}
+            model={AI_TOOL_MODELS[selectedAiToolId]}
+            selectedModelId={selectedAiToolId}
+            onModelChange={(modelId) => {
+              setSelectedAiToolId(modelId);
+              setPendingAiToolRequest(prev => prev ? { ...prev, tool: modelId } : null);
+            }}
+            onConfirm={handleAiToolConfirm}
+            prompt={pendingAiToolRequest.prompt}
+            picture={pendingAiToolRequest.sourceImage}
+            isProcessing={isAiToolProcessing}
+            category={aiToolCategory}
+          />
+        </Suspense>
       )}
 
       {/* Conversation History Drawer */}
@@ -3585,130 +3380,63 @@ function AssistantPageForAccount() {
       {/* Skills Browser Modal (from slash `/` menu "Show all") */}
       <SkillsBrowserModal open={skillsBrowserOpen} onOpenChange={setSkillsBrowserOpen} />
 
-      {/* Fullscreen image lightbox for AI-generated images */}
-      <AnimatePresence>
-        {lightboxImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLightboxImage(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 cursor-zoom-out"
-          >
-            <button
-              onClick={(e) => { e.stopPropagation(); setLightboxImage(null); }}
-              aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}
-              data-keep-dark
-              className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-xl text-white bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 transition-all"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <motion.img
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              src={lightboxImage}
-              alt={_copy("copy.4f92f22f54f1", { defaultValue: "Generated (fullscreen)" })}
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-full max-h-full object-contain rounded-lg cursor-default"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-
-
-
+      <FullscreenImageViewerLazy
+        images={lightboxImage ? [lightboxImage] : []}
+        initialIndex={0}
+        isOpen={!!lightboxImage}
+        onClose={() => setLightboxImage(null)}
+        downloadable
+      />
       {/* Auth Prompt for transaction simulation */}
       <AuthPrompt 
         isOpen={showAuthPrompt} 
         onClose={() => setShowAuthPrompt(false)} 
       />
 
-      {/* PIN Setup Modal */}
-      <AnimatePresence>
-        {showPinModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            onClick={() => setShowPinModal(false)}
+      <Dialog open={showPinModal} onOpenChange={(open) => { setShowPinModal(open); if (!open) setPinInput(''); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
+          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{t('assistant.setTransferPin')}</DialogTitle>
+          <p className="mt-1 text-sm text-white/70">{t('assistant.requiredBeforeApproving')}</p>
+          <form
+            className="mt-4 space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pinInput.length < 4) return;
+              setTransferPin(pinInput);
+              setShowPinModal(false);
+              setPinInput('');
+              toast.success(t('assistant.pinSetSuccess'));
+            }}
           >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm bg-zinc-900 border border-white/10 rounded-2xl p-6"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white">{t('assistant.setTransferPin')}</h3>
-                  <p className="text-sm text-white/60">{t('assistant.requiredBeforeApproving')}</p>
-                </div>
-              </div>
-              
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder={t('assistant.enterPin')}
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-center text-xl tracking-[0.5em] placeholder:text-white/30 placeholder:tracking-normal focus:outline-none focus:border-white/30 mb-4"
-              />
-              
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setShowPinModal(false);
-                    setPinInput('');
-                  }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 font-medium text-sm hover:bg-white/10 transition-all"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  onClick={() => {
-                    if (pinInput.length >= 4) {
-                      setTransferPin(pinInput);
-                      setShowPinModal(false);
-                      setPinInput('');
-                      toast.success(t('assistant.pinSetSuccess'));
-                    } else {
-                      toast.error(t('assistant.pinTooShort'));
-                    }
-                  }}
-                  disabled={pinInput.length < 4}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-medium text-sm hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {t('assistant.setPinButton')}
-                </button>
-              </div>
-              
-              {transferPin && (
-                <button
-                  onClick={() => {
-                    setTransferPin(null);
-                    setShowPinModal(false);
-                    setPinInput('');
-                    toast.success(t('assistant.pinRemoved'));
-                  }}
-                  className="w-full mt-3 px-4 py-2 rounded-xl text-white/50 text-sm hover:text-white/70 transition-colors"
-                >
-                  {t('assistant.removeExistingPin')}
-                </button>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <Input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={6}
+              placeholder={t('assistant.enterPin')}
+              aria-label={t('assistant.enterPin')}
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="h-12 text-center text-xl tracking-[0.5em] placeholder:text-base placeholder:tracking-normal"
+            />
+            <KitButton type="submit" disabled={pinInput.length < 4} className="w-full">{t('assistant.setPinButton')}</KitButton>
+            {transferPin && (
+              <KitButton
+                variant="quiet"
+                className="w-full"
+                onClick={() => {
+                  setTransferPin(null);
+                  setShowPinModal(false);
+                  setPinInput('');
+                  toast.success(t('assistant.pinRemoved'));
+                }}
+              >
+                {t('assistant.removeExistingPin')}
+              </KitButton>
+            )}
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

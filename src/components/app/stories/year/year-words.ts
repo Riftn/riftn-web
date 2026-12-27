@@ -6,6 +6,14 @@ import type { YearKind, YearSlide } from './year';
 export interface YearWords { big?: number | string; title: string; detail?: string }
 export interface YearVoice { t: TFunction; locale: string; year: string; name: string; tier: (tier: string) => string }
 
+/** Where a badge goes in a line that names someone: after the name, or after the line when the name runs on ("Kai's"). */
+export function badgeSpot(text: string, name: string): [before: string, after: string] | null {
+  const at = name ? text.indexOf(name) : -1;
+  if (at < 0) return null;
+  const next = text.slice(at + name.length);
+  return /^[\p{L}'’]/u.test(next) ? [text, ''] : [text.slice(0, at + name.length), next];
+}
+
 export const hourName = (h: number, locale: string) => new Date(2026, 0, 1, h).toLocaleTimeString(locale, { hour: 'numeric' });
 const topIndex = (values: number[]) => values.indexOf(Math.max(...values));
 const onDay = (at: string, locale: string, options: Intl.DateTimeFormatOptions) => new Date(at).toLocaleDateString(locale, options);
@@ -52,9 +60,9 @@ function kindReason(kind: YearKind, value: number, t: TFunction): string {
   }
 }
 
-/** Both greetings, each as one line and as the two evenest halves of it. */
+/** One greeting in two parts, each as one line and as the two evenest halves of it. */
 export function yearWishes(t: TFunction): string[][] {
-  return [t('year.christmas', { defaultValue: 'Merry Christmas' }), t('year.newYear', { defaultValue: 'Happy New Year' })].map(text => {
+  return [t('year.christmas', { defaultValue: 'Merry Christmas' }), t('year.newYear', { defaultValue: 'And A Happy New Year' })].map(text => {
     const words = text.split(' ');
     const halves = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
     const longest = (lines: string[]) => Math.max(...lines.map(l => [...l].length));

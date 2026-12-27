@@ -87,7 +87,7 @@ export function CoStreamViewerLayer({
 
         {seat?.status === 'accepted' && !roomOpen && (
           <button type="button" className={PILL} onClick={() => setRoomOpen(true)}>
-            {t('costream.goOnScreen', { defaultValue: "You're in — go on screen" })}
+            {t('costream.goOnScreen', { defaultValue: "You're in. Go on screen" })}
           </button>
         )}
 

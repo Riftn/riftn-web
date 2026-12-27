@@ -1,39 +1,45 @@
 /** A company's own jobs: who applied, change, close or open again. */
 import { useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { getApplicants, setJobOpen, type MyJob } from '@/lib/api/dehub/careers';
 import { careersError, jobFacts } from '@/lib/careers';
+import { jobPath } from '@/lib/careers-links';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
-  const { data: people = [], isLoading, isError } = useQuery({ queryKey: ['careers', 'applicants', job.id], queryFn: () => getApplicants(job.id) });
+  const { data: people = [], isLoading, isError, refetch } = useQuery({ queryKey: ['careers', 'applicants', job.id], queryFn: () => getApplicants(job.id) });
   return (
     <Drawer open={open} onOpenChange={setOpen} onAnimationEnd={(isOpen) => { if (!isOpen) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle className="text-white">{job.title}</DrawerTitle>
-          <DrawerDescription className="text-white/80">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
+          <DrawerDescription className="sr-only">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
-          {isLoading && <p className="careers-muted px-4 py-6 text-center text-white">{t('common.loading', 'Loading...')}</p>}
-          {isError && <p className="careers-muted px-4 py-6 text-center text-white">{t('careers.errGeneric', 'Something went wrong. Please try again.')}</p>}
+          {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}
+          {isError && <LoadFailed onRetry={refetch} size="drawer" />}
           <ul className="careers-list text-white">
             {people.map((person) => (
               <li key={person.id} className="careers-job">
                 <div className="careers-job-top">
                   <Avatar className="size-10 shrink-0">
                     <AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl)} alt="" className="object-cover" />
-                    <AvatarFallback className="bg-white/10 text-white">{person.name[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-white/10 text-white">{initialOf(person.name)}</AvatarFallback>
                   </Avatar>
                   <div className="careers-row-text">
                     <p className="careers-job-title">{person.name}</p>
@@ -52,10 +58,12 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   );
 }
 
-export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) => void }) {
+export function MyJobs({ company, jobs, onEdit }: { company: string; jobs: MyJob[]; onEdit: (job: MyJob) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [showing, setShowing] = useState<MyJob | null>(null);
+  const [sharing, setSharing] = useState<MyJob | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const toggle = useMutation({
     mutationFn: (job: MyJob) => setJobOpen(job.id, !job.live),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['careers'] }),
@@ -70,6 +78,11 @@ export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) =
               <div className="careers-row-text">
                 <p className="careers-job-title">{job.title}</p>
                 <p className="careers-muted">{jobFacts(t, job)}</p>
+                {job.live && (
+                  <button type="button" className="careers-job-link" aria-label={`${t('careers.share', 'Share')} ${job.title}`} onClick={() => { setSharing(job); setShareOpen(true); }}>
+                    <span>riftn.com{jobPath(company, job)}</span><Share2 aria-hidden />
+                  </button>
+                )}
               </div>
               <span className="careers-status">{job.live ? t('careers.open') : t('careers.closed', 'Closed')}</span>
             </div>
@@ -85,6 +98,7 @@ export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) =
           </li>
         ))}
       </ul>
+      {sharing && <ShareEntityDrawer open={shareOpen} onOpenChange={setShareOpen} url={`https://riftn.com${jobPath(company, sharing)}`} shareTitle={sharing.title} />}
       {showing && <Applicants key={showing.id} job={showing} onClose={() => setShowing(null)} />}
     </PageSection>
   );

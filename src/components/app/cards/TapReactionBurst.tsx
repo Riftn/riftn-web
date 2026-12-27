@@ -33,6 +33,7 @@ import { Heart } from "lucide-react";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 
 import {
+  nextHeartTilt,
   subscribeTapReactionFeedback,
   type DoubleTapLikeEventDetail,
   type TapReaction,
@@ -45,6 +46,7 @@ interface Burst {
   /** Viewport coords, so the burst starts under the finger wherever it landed. */
   x: number;
   y: number;
+  tilt: number;
 }
 
 /**
@@ -56,12 +58,12 @@ interface Burst {
  * there is usually more room above a fingertip.
  */
 const LOVE_SPARK_SEEDS = [
-  { angle: -100, distance: 68, size: 15, delay: 0, rotate: -8, tone: 'fill-rose-500 text-rose-500' },
-  { angle: -145, distance: 58, size: 11, delay: 0.03, rotate: -18, tone: 'fill-rose-400 text-rose-400' },
-  { angle: -42, distance: 62, size: 12, delay: 0.02, rotate: 16, tone: 'fill-rose-500 text-rose-500' },
-  { angle: -174, distance: 46, size: 9, delay: 0.05, rotate: -22, tone: 'fill-rose-300 text-rose-300' },
-  { angle: -8, distance: 50, size: 10, delay: 0.04, rotate: 20, tone: 'fill-rose-400 text-rose-400' },
-  { angle: 72, distance: 42, size: 9, delay: 0.06, rotate: 10, tone: 'fill-rose-300 text-rose-300' },
+  { angle: -100, distance: 124, size: 26, delay: 0, rotate: -8, tone: 'fill-rose-500 text-rose-500' },
+  { angle: -145, distance: 106, size: 20, delay: 0.03, rotate: -18, tone: 'fill-rose-400 text-rose-400' },
+  { angle: -42, distance: 114, size: 22, delay: 0.02, rotate: 16, tone: 'fill-rose-500 text-rose-500' },
+  { angle: -174, distance: 96, size: 16, delay: 0.05, rotate: -22, tone: 'fill-rose-300 text-rose-300' },
+  { angle: -8, distance: 98, size: 18, delay: 0.04, rotate: 20, tone: 'fill-rose-400 text-rose-400' },
+  { angle: 72, distance: 90, size: 16, delay: 0.06, rotate: 10, tone: 'fill-rose-300 text-rose-300' },
 ] as const;
 
 /** Polar → cartesian once at module load; none of it changes per burst. */
@@ -135,6 +137,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
       const burst: Burst = {
         id: nextId.current++,
         reaction: detail.reaction ?? 'like',
+        tilt: nextHeartTilt(),
         x: keepOnScreen(x, window.innerWidth),
         y: keepOnScreen(y, window.innerHeight),
       };
@@ -185,7 +188,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                   // animation frame while the video is painting; beginning at
                   // opacity zero made the whole acknowledgement effectively
                   // invisible on the production feed.
-                  initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.72, y: 5, rotate: -5 }}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.72, y: 5, rotate: burst.tilt - 5 }}
                   animate={
                     reduceMotion
                       ? { opacity: 1 }
@@ -193,12 +196,12 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                           opacity: [1, 1, 0.96, 0],
                           scale: [0.72, 1.1, 1, 0.92],
                           y: [5, 0, -2, -14],
-                          rotate: [-5, 0, 0, 2],
+                          rotate: [burst.tilt - 5, burst.tilt, burst.tilt, burst.tilt + 2],
                         }
                   }
                   transition={{ duration: 1.42, times: [0, 0.17, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Heart className="h-[4.5rem] w-[4.5rem] fill-rose-500 text-rose-500 drop-shadow-[0_2px_5px_rgba(190,18,60,0.20)]" />
+                  <Heart className="h-[132px] w-[132px] fill-rose-500 text-rose-500 drop-shadow-[0_2px_5px_rgba(190,18,60,0.20)]" />
                 </motion.div>
                 {!reduceMotion && LOVE_SPARKS.map((spark, i) => (
                   <motion.span
@@ -232,7 +235,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                 initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.76, y: 4 }}
                 animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 1, 0.94, 0], scale: [0.76, 1.07, 1, 0.92], y: [4, 0, -2, -14] }}
                 transition={{ duration: 1.12, times: [0, 0.18, 0.68, 1], ease: [0.22, 1, 0.36, 1] }}
-                className="text-[56px] leading-none drop-shadow-[0_2px_5px_rgba(0,0,0,0.18)]"
+                className="text-[104px] leading-none drop-shadow-[0_2px_5px_rgba(0,0,0,0.18)]"
               >
                 {reactionMeta(burst.reaction).emoji}
               </motion.div>
@@ -250,7 +253,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                 }
                 transition={{ duration: 1.12, times: [0, 0.18, 0.68, 1], ease: [0.22, 1, 0.36, 1] }}
               >
-                <ThumbsUp className="h-16 w-16 fill-sky-500 text-sky-500 drop-shadow-[0_2px_5px_rgba(2,132,199,0.18)]" />
+                <ThumbsUp className="h-28 w-28 fill-sky-500 text-sky-500 drop-shadow-[0_2px_5px_rgba(2,132,199,0.18)]" />
               </motion.div>
             )}
         </div>

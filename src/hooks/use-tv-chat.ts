@@ -48,7 +48,7 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
   const queryClient = useQueryClient();
   const active = !!channelId && enabled;
 
-  const { data: rawMessages = [], isLoading } = useQuery({
+  const { data: rawMessages = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: [QUERY_KEY, channelId],
     queryFn: async () => {
       if (!channelId) return [];
@@ -154,7 +154,7 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
     );
     if (error) {
       console.error('[TVChat] Send error:', error);
-      toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+      toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
       throw error;
     }
   }, [channelId, walletAddress, _copy]);
@@ -215,7 +215,7 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
     );
     if (error) {
       console.error('[TVChat] Edit error:', error);
-      toast.error(_copy("copy.da8e926af644", { defaultValue: "Failed to edit message" }));
+      toast.error(_copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" }));
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, channelId] });
       return false;
     }
@@ -236,10 +236,10 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
     );
     if (error) {
       console.error('[TVChat] Delete error:', error);
-      toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" }));
+      toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" }));
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, channelId] });
     }
   }, [walletAddress, channelId, queryClient, _copy]);
 
-  return { messages, isLoading, sendMessage, editMessage, deleteMessage, addReaction, removeReaction };
+  return { messages, isLoading, failed: isLoadingError, refetch, sendMessage, editMessage, deleteMessage, addReaction, removeReaction };
 }

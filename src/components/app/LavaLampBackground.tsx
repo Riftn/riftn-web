@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { resolveThemeColor, hslToRgb, type ThemeColorSpec } from '@/lib/theme-color';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
+import { isSceneResting, subscribeSceneRest } from '@/lib/scene-rest';
 
 /**
  * Globally rendered "Lava Lamp" shader background — only active when the
@@ -537,10 +538,11 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
     let visible = document.visibilityState === 'visible';
     let inView = true;
     // Paused while docs/blog composites its glass over the canvas (see
-    // background-gate) — no point running the shader under heavy blur.
-    let pausedByGate = isBackgroundPaused();
+    // background-gate), and while a finger scrolls the page (scene-rest) — no
+    // point running the shader under heavy blur.
+    let pausedByGate = isBackgroundPaused() || isSceneResting();
     let disposed = false;
-    const start = performance.now();
+    const clock = createSceneClock();
     // Honour "Reduce Motion" (iOS Settings › Accessibility, or the OS toggle):
     // paint a single static frame and never spin the shader loop. The other
     // theme backgrounds (Cosmic/Hazy/Swarms) already do this; LavaLamp was the
@@ -624,7 +626,8 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
     // one measurement per frame.
     let scrollRaf = 0;
     const onScroll = () => {
-      if (scrollRaf !== 0) return;
+      // Without a pointer over the page there is nothing to measure for.
+      if (scrollRaf !== 0 || !pointerKnown) return;
       scrollRaf = requestAnimationFrame(() => {
         scrollRaf = 0;
         bounds = canvas.getBoundingClientRect();
@@ -662,9 +665,9 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
-    const unsubscribePause = subscribeBackgroundPaused((paused) => {
-      pausedByGate = paused;
-      if (paused) {
+    const onPause = () => {
+      pausedByGate = isBackgroundPaused() || isSceneResting();
+      if (pausedByGate) {
         if (raf !== 0) {
           cancelAnimationFrame(raf);
           raf = 0;
@@ -673,7 +676,9 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
       } else {
         requestRender();
       }
-    });
+    };
+    const unsubscribePause = subscribeBackgroundPaused(onPause);
+    const unsubscribeRest = subscribeSceneRest(onPause);
 
     function render(now: number) {
       raf = 0;
@@ -697,7 +702,7 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
         uni.scene,
         width,
         height,
-        ((now - start) / 1000) * UNIFORMS.timeScale,
+        clock.tick(now) * UNIFORMS.timeScale,
         paletteRef.current.count,
       );
       gl.uniform4f(uni.space, UNIFORMS.offsetX, UNIFORMS.offsetY, mouseX, mouseY);
@@ -722,7 +727,7 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
         uni.scene,
         canvas.width,
         canvas.height,
-        ((performance.now() - start) / 1000) * UNIFORMS.timeScale,
+        clock.time * UNIFORMS.timeScale,
         paletteRef.current.count,
       );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -735,6 +740,7 @@ function LavaLampCanvas({ colorValue, brandColors = [] }: { colorValue: number; 
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       unsubscribePause();
+      unsubscribeRest();
       window.removeEventListener('resize', updateLayout);
       if (UNIFORMS.cursorEnabled && !prefersReducedMotion) {
         window.removeEventListener('pointermove', onPointerMove);

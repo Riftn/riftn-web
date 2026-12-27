@@ -53,7 +53,7 @@ export function MainButton({ label, onClick, disabled, posting, live, scheduled 
     : page?.type === 'poll' ? t('createPage.do.poll', { defaultValue: 'Post poll' })
       : page?.type === 'quiz' ? t('createPage.do.quiz', { defaultValue: 'Post quiz' })
         : page?.type === 'comic' ? t('createPage.do.comic', { defaultValue: 'Post comic' })
-          : page?.type === 'live' ? t('createPage.do.live', { defaultValue: 'Go Live' })
+          : page?.type === 'live' ? t('createPage.do.live', { defaultValue: 'Go live' })
             : page?.type === 'stage' ? t('createPage.do.stage', { defaultValue: 'Start stage' })
               : t('createPage.do.post', { defaultValue: 'Post' }));
   const Glyph = scheduled ? Calendar : page?.type === 'stage' ? Mic : Radio;

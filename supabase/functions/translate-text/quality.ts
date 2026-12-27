@@ -18,7 +18,10 @@ export function canUseMyMemory(isPublic: boolean, text: string, source: string, 
     && MEMORY_LANGUAGES.has(target.toLowerCase()) && new TextEncoder().encode(text).length <= 500;
 }
 
-const PROTECTED_TEXT = /(?:https?:\/\/|www\.)[^\s<>]+|[@#$][\p{L}\p{M}\p{N}_]+(?:[.-][\p{L}\p{M}\p{N}_]+)*/giu;
+// A cashtag starts with a letter. "$10" is an amount, and a translation may
+// rightly write it "10 $" or "10 dolar"; holding it fixed made every provider
+// answer count as broken, so the whole message failed to translate.
+const PROTECTED_TEXT = /(?:https?:\/\/|www\.)[^\s<>]+|[@#][\p{L}\p{M}\p{N}_]+(?:[.-][\p{L}\p{M}\p{N}_]+)*|\$[\p{L}_][\p{L}\p{M}\p{N}_]*(?:[.-][\p{L}\p{M}\p{N}_]+)*/giu;
 
 export function translationProse(text: string): string {
   return text.replace(PROTECTED_TEXT, ' ');
@@ -51,4 +54,22 @@ export function answersInsteadOfTranslating(input: string, output: string): bool
   const inLength = input.trim().length;
   if (inLength < 20 || WIDE_SCRIPT.test(input)) return false;
   return output.trim().length > inLength * 3;
+}
+
+// Turkish says "never" twice: "asla" or "hiçbir zaman", and a negative verb.
+// Without the second half the sentence turns around: "Never give up" was saved
+// as "Asla pes et!", which tells the reader to give up. Questions are left out,
+// because there the positive verb can be right.
+const NEVER_TR = /(?<!\p{L})(?:asla|hiçbir zaman)(?!\p{L})/gu;
+const NEGATIVE_TR = /\p{L}{2,}m[aeıiuü]|(?<!\p{L})(?:değil|yok)/u;
+
+export function losesTurkishNever(output: string, target: string): boolean {
+  if (target !== 'tr') return false;
+  const sentences: string[] = output.toLocaleLowerCase('tr').match(/[^.!?…\n]+[.!?…]*/gu) ?? [];
+  return sentences.some((sentence) => {
+    if (sentence.includes('?') || sentence.search(NEVER_TR) < 0) return false;
+    // "Asla!" and "Asla, ama asla!" have no verb to be negative.
+    const rest = sentence.replace(NEVER_TR, ' ').match(/\p{L}{2,}/gu)?.filter((word) => word !== 'ama' && word !== 've') ?? [];
+    return rest.length > 0 && !NEGATIVE_TR.test(rest.join(' '));
+  });
 }

@@ -62,14 +62,14 @@ export function TVScreen() {
           </div>
         </div>
         <div className="p-3 bg-white/[0.02]">
-          <h3 className="text-white text-sm font-semibold">{_copy("copy.194952e5d71d", { defaultValue: "CryptoTV Live — Market Analysis" })}</h3>
+          <h3 className="text-white text-sm font-semibold">{_copy("copy.194952e5d71d", { defaultValue: "CryptoTV Live: Market Analysis" })}</h3>
           <p className="text-zinc-500 text-xs mt-0.5">{_copy("copy.35d28d22dfa5", { defaultValue: "Live stream • Crypto" })}</p>
         </div>
       </div>
 
       {/* Channel list */}
       <div className="px-4 flex-1">
-        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.8a422ea5d758", { defaultValue: "All Channels" })}</h3>
+        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.8a422ea5d758", { defaultValue: "All channels" })}</h3>
         <div className="space-y-1">
           {MOCK_CHANNELS.map((channel) => (
             <div key={channel.name} className="flex items-center gap-3 py-2.5 rounded-lg">

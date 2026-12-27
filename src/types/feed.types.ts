@@ -62,6 +62,8 @@ export interface BaseFeedItem {
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
   hasQuiz?: boolean;
+  /** The file this post hands out: free, or for a price in tokens (POST /post-files/:tokenId/buy). */
+  postFile?: import('@/lib/api/dehub/post-files').PostFile;
   /** Content warning: the post opens collapsed behind this one line. */
   spoilerText?: string;
   /** Who may quote it; absent means anyone. */
@@ -318,6 +320,8 @@ export interface VideoItem extends BaseFeedItem {
   isLiveNow?: boolean;
   /** Cached MongoDB stream ID for live post navigation */
   liveStreamId?: string;
+  /** Set on a private live: where this viewer stands with its streamer. */
+  privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
   /** The stream record's recording/timing fields, for an ended live's replay state. */
   liveReplayRecord?: { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string };
   /** Soundtrack URL (plays over the video via synced audio overlay) */
@@ -439,6 +443,8 @@ export interface LiveStream extends BaseFeedItem {
   liveStatus?: string;
   /** Width/height of the broadcast's last captured frame. */
   frameAspect?: number;
+  /** Width/height the replay plays at, once the broadcast is over. */
+  replayAspect?: number;
   /** Address of that frame. `thumbnail` can be the post's cover instead. */
   capture?: string;
   type: 'live';
@@ -481,6 +487,8 @@ export interface LiveStream extends BaseFeedItem {
   startedAt?: string;
   /** DHB tipped to this stream, all told — the gift figure on the viewer. */
   totalTips?: number;
+  /** Set only on a private live: where this viewer stands with its streamer. */
+  privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
   /** Creator's user ID for navigation */
   creatorId?: string;
   /** Creator's username for URL-based navigation */

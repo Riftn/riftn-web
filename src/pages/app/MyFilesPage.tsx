@@ -29,6 +29,7 @@ import {
   type DriveCopy, type DriveFile, type DriveFileInfo, type DriveFolder, type DriveListing, type DriveSummary, type SharedWithMe, type UploadJob,
 } from '@/lib/api/dehub/drive';
 import { FileBadge, FilesSheet, ShareSheet, errorText, relativeChecked, shortCount, useFilesCopy, useWhen } from '@/components/app/files/MyFilesParts';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PAGE_URL = 'https://riftn.com/app/files';
 const OG_IMAGE = 'https://riftn.com/og/files.jpg';
@@ -296,7 +297,7 @@ export default function MyFilesPage() {
         <button type="button" onClick={() => setFullOpen(true)} className="text-[13px] font-medium text-zinc-400 [@media(hover:hover)]:hover:text-white">{tx('getMore')}</button>
       </div>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--kit-chip-bg)' }}>
-        <div className={cn('h-full rounded-full', full ? 'bg-rose-400' : 'bg-white')} data-keep-white="" style={{ width: `${Math.min(100, Math.max(1.5, (quota.usedBytes / quota.limitBytes) * 100))}%` }} />
+        <div className={cn('h-full rounded-full', full ? 'bg-rose-400' : 'bg-white')} style={{ width: `${Math.min(100, Math.max(1.5, (quota.usedBytes / quota.limitBytes) * 100))}%` }} />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-zinc-400">
         <Network className="h-3.5 w-3.5 shrink-0" />
@@ -524,9 +525,9 @@ export default function MyFilesPage() {
   const sheets = (
     <>
       <FilesSheet open={addOpen} onOpenChange={setAddOpen} title={tx('addTitle')} subtitle={tx('addBody')}>
-        <SheetRow icon={<Upload className="h-[18px] w-[18px]" />} label={tx('uploadFiles')} hint={tx('uploadFilesHint')} onClick={() => fileInput.current?.click()} />
-        <SheetRow icon={<FolderUp className="h-[18px] w-[18px]" />} label={tx('uploadFolder')} hint={tx('uploadFolderHint')} onClick={() => folderInput.current?.click()} />
-        <SheetRow icon={<FolderPlus className="h-[18px] w-[18px]" />} label={tx('newFolder')} hint={tx('newFolderHint')} onClick={() => { setAddOpen(false); setFolderOpen(true); }} />
+        <SheetRow icon={<Upload className="h-[18px] w-[18px]" />} label={tx('uploadFiles')} onClick={() => fileInput.current?.click()} />
+        <SheetRow icon={<FolderUp className="h-[18px] w-[18px]" />} label={tx('uploadFolder')} onClick={() => folderInput.current?.click()} />
+        <SheetRow icon={<FolderPlus className="h-[18px] w-[18px]" />} label={tx('newFolder')} onClick={() => { setAddOpen(false); setFolderOpen(true); }} />
       </FilesSheet>
 
       <FilesSheet open={folderOpen} onOpenChange={setFolderOpen} title={tx('newFolder')}>
@@ -641,10 +642,12 @@ export default function MyFilesPage() {
           key={f.id}
           type="button"
           onClick={() => setView(f.id)}
+          aria-pressed={filter === f.id}
           data-selected={filter === f.id ? 'true' : undefined}
-          className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold', filter === f.id ? 'bg-white text-black' : 'text-zinc-300')}
-          data-keep-white={filter === f.id ? '' : undefined}
-          style={filter === f.id ? undefined : CHIP}
+          data-kit-chip
+          data-size="sm"
+          data-active={filter === f.id}
+          className="flex shrink-0 items-center gap-1.5 font-semibold"
         >
           {f.icon}{f.label}
         </button>
@@ -667,7 +670,7 @@ export default function MyFilesPage() {
               {chips}
               {breadcrumb ? <div className="mt-3">{breadcrumb}</div> : null}
               {trashHead}
-              {failed ? <PageEmpty title={tx('errGeneric')} action={<button type="button" data-kit-button="quiet" onClick={() => void load()}>{tx('retry')}</button>} /> : null}
+              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {fileRows}
@@ -687,7 +690,8 @@ export default function MyFilesPage() {
       <Seo tx={tx} />
       {hiddenInputs}
       {header}
-      <div className="mx-auto flex w-full gap-6 px-4 pb-24 pt-4">
+      <div className="px-3 pb-24 pt-3">
+      <div data-scene-pane className="mx-auto flex w-full gap-6">
         <aside data-files-rail className="flex w-[240px] shrink-0 flex-col gap-4">
           <button type="button" data-kit-button="primary" className="flex items-center justify-center gap-2" onClick={() => (full ? setFullOpen(true) : fileInput.current?.click())}><Upload className="h-4 w-4" />{tx('upload')}</button>
           <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setFolderOpen(true)}><FolderPlus className="h-4 w-4" />{tx('newFolder')}</button>
@@ -707,16 +711,17 @@ export default function MyFilesPage() {
           {emptyState || (
             <>
               <div className="flex items-center justify-between gap-3">
-                {breadcrumb || <h1 className="text-[22px] font-bold text-white">{filters.find((f) => f.id === filter)?.label === tx('filterAll') ? tx('title') : filters.find((f) => f.id === filter)?.label}</h1>}
+                {/* "All" is the page itself, already named in the bar above. */}
+                {breadcrumb || <h2 className="text-[17px] font-semibold text-white">{filter === 'all' ? null : filters.find((f) => f.id === filter)?.label}</h2>}
                 {narrowMain ? null : <div className="flex shrink-0 rounded-[10px] p-1" style={CHIP}>
                   {(['list', 'grid'] as const).map((l) => (
-                    <button key={l} type="button" onClick={() => setLayout(l)} data-selected={layout === l ? 'true' : undefined} className={cn('h-8 rounded-lg px-3 text-[13px] font-semibold', layout === l ? 'bg-white text-black' : 'text-zinc-400')} data-keep-white={layout === l ? '' : undefined}>{l === 'list' ? tx('list') : tx('grid')}</button>
+                    <button key={l} type="button" onClick={() => setLayout(l)} aria-pressed={layout === l} data-selected={layout === l ? 'true' : undefined} className={cn('h-8 rounded-lg px-3 text-[13px] font-semibold', layout === l ? 'bg-white text-black' : 'text-zinc-400')}>{l === 'list' ? tx('list') : tx('grid')}</button>
                   ))}
                 </div>}
               </div>
               {uploadsStrip}
               {trashHead}
-              {failed ? <PageEmpty title={tx('errGeneric')} action={<button type="button" data-kit-button="quiet" onClick={() => void load()}>{tx('retry')}</button>} /> : null}
+              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {files.length && layout === 'list' && !narrowMain ? (
@@ -766,6 +771,7 @@ export default function MyFilesPage() {
             </div>
         </aside>
         ) : null}
+      </div>
       </div>
 
       {dragging ? (
@@ -825,7 +831,7 @@ function longPress(onLong: () => void) {
 function Tick({ on, onClick }: { on: boolean; onClick: (e?: ReactMouseEvent) => void }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className="flex h-10 w-10 shrink-0 items-center justify-center">
-      <span className={cn('flex h-5 w-5 items-center justify-center rounded-md border', on ? 'border-transparent bg-white text-black' : 'border-white/30')} data-keep-white={on ? '' : undefined}>
+      <span className={cn('flex h-5 w-5 items-center justify-center rounded-md border', on ? 'border-transparent bg-white text-black' : 'border-white/30')}>
         {on ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
       </span>
     </button>
@@ -840,14 +846,11 @@ function BarButton({ icon, label, onClick, danger }: { icon: ReactNode; label: s
   );
 }
 
-function SheetRow({ icon, label, hint, onClick }: { icon: ReactNode; label: string; hint?: string; onClick: () => void }) {
+function SheetRow({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 border-b py-3 text-left last:border-b-0" style={HAIRLINE}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white" style={{ background: 'var(--kit-chip-bg)' }}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-white">{label}</span>
-        {hint ? <span className="block text-[13px] text-zinc-400">{hint}</span> : null}
-      </span>
+      <span className="flex w-6 shrink-0 justify-center text-white">{icon}</span>
+      <span className="min-w-0 truncate text-[15px] font-semibold text-white">{label}</span>
     </button>
   );
 }
@@ -874,7 +877,7 @@ function UploadList({ uploads }: { uploads: UploadJob[] }) {
               <p className={cn('mt-0.5 text-[12.5px]', u.state === 'saved' ? 'text-emerald-300' : u.state === 'failed' || u.state === 'full' || u.state === 'too_big' ? 'text-rose-300' : 'text-zinc-400')}>{line}</p>
               {u.state === 'uploading' ? (
                 <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full" style={{ background: 'var(--kit-chip-bg)' }}>
-                  <div className="h-full rounded-full bg-white transition-[width] duration-300" data-keep-white="" style={{ width: `${Math.round(u.progress * 100)}%` }} />
+                  <div className="h-full rounded-full bg-white transition-[width] duration-300" style={{ width: `${Math.round(u.progress * 100)}%` }} />
                 </div>
               ) : null}
             </div>
@@ -988,7 +991,6 @@ function ActionTile({ icon, label, onClick, primary, danger }: { icon: ReactNode
       type="button"
       onClick={onClick}
       className={cn('flex h-[64px] flex-col items-center justify-center gap-1 rounded-[10px] text-[12px] font-semibold', primary ? 'bg-white text-black' : danger ? 'text-rose-300' : 'text-white')}
-      data-keep-white={primary ? '' : undefined}
       style={primary ? undefined : CHIP}
     >
       {icon}{label}

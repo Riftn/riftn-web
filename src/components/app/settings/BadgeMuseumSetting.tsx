@@ -2,29 +2,28 @@ import { lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { BadgeCheck, ChevronRight } from 'lucide-react';
+import Eye from '@/components/ui/cut-icons/visibility';
 import { AuthContext } from '@/contexts/AuthContext';
 import { getAccountInfo, updateProfile } from '@/lib/api/dehub';
 import { useEarlySupporter } from '@/hooks/use-early-access';
 import { readEarlySupporterPref, type EarlySupporterPref } from '@/lib/early-supporter-pref';
 import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { earnedByRarity, useMilestones } from '@/hooks/use-milestones';
 import { BadgeMuseumSheet, MedalPodium } from '@/components/app/profile/BadgeMuseum';
 import { formatCount } from '@/lib/format-count';
-import { cn } from '@/lib/utils';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { preferLiveBalance, useSelfBadge } from '@/hooks/use-self-badge-balance';
 
 const BadgeOrderSheet = lazy(() => import('@/components/app/profile/BadgeOrderSheet').then((m) => ({ default: m.BadgeOrderSheet })));
-import { SETTINGS_LABEL_CLASS } from './SettingsRow';
+import { SettingsRow } from './SettingsRow';
 
 const FOCUS_RING_CLASS = 'focus-visible:ring-[color:var(--control-ink,white)] focus-visible:ring-offset-transparent';
 
 /**
  * Settings > Profile > Badge Museum: the museum's home. It is off by default,
- * so it shows here and nowhere else until "Show Badge Museum on my profile"
+ * so it shows here and nowhere else until "Show my Badge Museum"
  * is switched on. "View my Badge Museum" opens the full museum (earned and
  * locked, with progress) for yourself either way.
  */
@@ -35,10 +34,10 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
   const queryClient = useQueryClient();
   const [previewShown, setPreviewShown] = useState(false);
   const [open, setOpen] = useState(false);
-  const { data, isFetching, isError } = useMilestones(address, { refreshOnMount: !previewAddress });
+  const { data, isError } = useMilestones(address, { refreshOnMount: !previewAddress });
   const mutationKey = ['badge-museum-visibility', address?.toLowerCase()];
   const saving = useIsMutating({ mutationKey }) > 0;
-  const busy = !previewAddress && (isFetching || saving);
+  const busy = !previewAddress && saving;
   const disabled = !previewAddress && (busy || isError || typeof data?.hidden !== 'boolean');
   const shown = previewAddress ? previewShown : data?.hidden === false;
   const { mutate } = useMutation({
@@ -65,67 +64,54 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
   };
 
   const earned = data ? earnedByRarity(data.milestones) : [];
-  const title = t('badgeMuseum.title', 'Badge Museum');
 
   return (
-    <div data-setting-anchor="badge-museum" data-badge-museum-setting className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <span className={cn(SETTINGS_LABEL_CLASS, 'mb-0.5')}>{title}</span>
-          <p className="text-sm text-zinc-400">
-            {data
-              ? t('badgeMuseum.summary', {
-                  defaultValue: '{{earned}} of {{total}} badges earned',
-                  earned: formatCount(data.earned),
-                  total: formatCount(data.total),
-                })
-              : t('badgeMuseum.loading', 'Loading badges…')}
-          </p>
-        </div>
-        {earned.length > 0 && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setOpen(true)}
-            aria-label={t('badgeMuseum.viewMine', 'View my Badge Museum')}
-            className={cn('h-auto min-h-11 flex-none p-1', FOCUS_RING_CLASS)}
-          >
-            <MedalPodium medals={earned.slice(0, 3)} sizes={[28, 36]} />
-          </Button>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <label htmlFor="settings-badge-museum" className={cn(SETTINGS_LABEL_CLASS, 'mb-0')}>
-            {t('badgeMuseum.showSetting', 'Show Badge Museum on my profile')}
-          </label>
-          <p id="settings-badge-museum-hint" className="mt-0.5 text-sm text-zinc-400">{t('badgeMuseum.showSettingHint', 'Off: only you can see it here.')}</p>
-        </div>
-        <Switch
-          id="settings-badge-museum"
-          aria-describedby="settings-badge-museum-hint"
-          aria-busy={busy}
-          checked={shown}
-          disabled={disabled}
-          className={FOCUS_RING_CLASS}
-          onCheckedChange={toggle}
-        />
-      </div>
+    <div data-setting-anchor="badge-museum" data-badge-museum-setting className="space-y-2">
+      <SettingsRow
+        icon={<ThemedIcon icon="dao" aria-hidden />}
+        title={t('badgeMuseum.showSetting', 'Show my Badge Museum')}
+        htmlFor="settings-badge-museum"
+        action={
+          <Switch
+            id="settings-badge-museum"
+            aria-label={t('badgeMuseum.showSetting', 'Show my Badge Museum')}
+            aria-busy={busy}
+            checked={shown}
+            disabled={disabled}
+            className={FOCUS_RING_CLASS}
+            onCheckedChange={toggle}
+          />
+        }
+      />
 
       {!previewAddress && <EarlySupporterSwitch address={address} museumShown={shown} />}
 
-      <Button
-        type="button"
-        variant="ghost"
-        data-badge-museum-view
-        onClick={() => setOpen(true)}
-        className={cn('-mx-2 h-auto min-h-11 w-[calc(100%+1rem)] justify-start gap-2.5 whitespace-normal px-2 py-2.5 text-left', FOCUS_RING_CLASS)}
-      >
-        <ThemedIcon icon="dao" aria-hidden className="size-[18px] flex-none text-zinc-400" />
-        {t('badgeMuseum.viewMine', 'View my Badge Museum')}
-        <ChevronRight aria-hidden className="ml-auto flex-none text-zinc-400" />
-      </Button>
+      <div data-badge-museum-view>
+        <SettingsRow
+          as="button"
+          icon={<Eye />}
+          title={t('badgeMuseum.viewMine', 'View my Badge Museum')}
+          onClick={() => setOpen(true)}
+          action={
+            <span className="flex items-center gap-2">
+              {data && data.total > 0 && (
+                <span
+                  className="text-sm tabular-nums text-zinc-400"
+                  aria-label={t('badgeMuseum.summary', {
+                    defaultValue: '{{earned}} of {{total}} badges earned',
+                    earned: formatCount(data.earned),
+                    total: formatCount(data.total),
+                  })}
+                >
+                  {formatCount(data.earned)}/{formatCount(data.total)}
+                </span>
+              )}
+              {earned.length > 0 && <span className="hidden sm:block"><MedalPodium medals={earned.slice(0, 3)} sizes={[24, 30]} /></span>}
+              <ChevronRight aria-hidden className="size-4 text-zinc-400" />
+            </span>
+          }
+        />
+      </div>
 
       {!previewAddress && <ArrangeBadgesRow address={address} />}
 
@@ -151,17 +137,15 @@ function ArrangeBadgesRow({ address }: { address: string }) {
   );
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        data-badge-order-open
-        onClick={() => setOpen(true)}
-        className={cn('-mx-2 h-auto min-h-11 w-[calc(100%+1rem)] justify-start gap-2.5 whitespace-normal px-2 py-2.5 text-left', FOCUS_RING_CLASS)}
-      >
-        <ThemedIcon icon="trophy" aria-hidden className="size-[18px] flex-none text-zinc-400" />
-        {t('badgeOrder.open', 'Arrange badges by my name')}
-        <ChevronRight aria-hidden className="ml-auto flex-none text-zinc-400" />
-      </Button>
+      <div data-badge-order-open>
+        <SettingsRow
+          as="button"
+          icon={<ThemedIcon icon="trophy" aria-hidden />}
+          title={t('badgeOrder.open', 'Arrange badges by my name')}
+          onClick={() => setOpen(true)}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
+        />
+      </div>
       {open && (
         <Suspense fallback={null}>
           <BadgeOrderSheet open={open} onOpenChange={setOpen} address={address} username={user?.username} badgeUrl={badgeUrl} />
@@ -215,24 +199,20 @@ function EarlySupporterSwitch({ address, museumShown }: { address: string; museu
   };
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <label htmlFor="settings-early-supporter" className={cn(SETTINGS_LABEL_CLASS, 'mb-0')}>
-          {t('badgeMuseum.earlySupporterSetting', 'Show my Early supporter badge')}
-        </label>
-        <p id="settings-early-supporter-hint" className="mt-0.5 text-sm text-zinc-400">
-          {t('badgeMuseum.earlySupporterSettingHint', 'Beside your name, even when the Badge Museum is off.')}
-        </p>
-      </div>
-      <Switch
-        id="settings-early-supporter"
-        aria-describedby="settings-early-supporter-hint"
-        aria-busy={saving}
-        checked={checked}
-        disabled={saving}
-        className={FOCUS_RING_CLASS}
-        onCheckedChange={(next) => void toggle(next)}
-      />
-    </div>
+    <SettingsRow
+      icon={<BadgeCheck />}
+      title={t('badgeMuseum.earlySupporterSetting', 'Show my Early supporter badge')}
+      htmlFor="settings-early-supporter"
+      action={
+        <Switch
+          id="settings-early-supporter"
+          aria-busy={saving}
+          checked={checked}
+          disabled={saving}
+          className={FOCUS_RING_CLASS}
+          onCheckedChange={(next) => void toggle(next)}
+        />
+      }
+    />
   );
 }

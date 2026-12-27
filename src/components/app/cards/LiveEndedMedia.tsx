@@ -168,7 +168,7 @@ export function LiveEndedMedia({
           {hideBadge && !replayLabel ? null : (
             <div data-keep-dark className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/50 backdrop-blur-md border border-white/15 rounded-lg px-2 py-1">
               <Radio className="w-3 h-3 text-white/70" />
-              <span role={busy ? 'status' : undefined} className="text-white/80 text-[10px] font-semibold uppercase tracking-wide">
+              <span role={busy ? 'status' : undefined} className="text-white/80 text-xs font-semibold">
                 {label}
               </span>
             </div>

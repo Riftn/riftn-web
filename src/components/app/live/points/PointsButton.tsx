@@ -94,6 +94,7 @@ export function PointsButton({ streamId, variant, className }: Props) {
         balance={data}
         rewards={rewards.data?.rewards ?? []}
         loadingRewards={rewards.isLoading}
+        retryRewards={rewards.isLoadingError ? rewards.refetch : undefined}
         giving={rewards.data?.giving}
       />
     </>

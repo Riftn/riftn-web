@@ -1,6 +1,9 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
+import { CharCount } from '@/components/ui/CharCount';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 /**
  * RealtimeChatPanel
  * =================
@@ -18,8 +21,9 @@ import { dblClickReply } from '@/lib/dblclick-reply';
  * @module components/app/chat/RealtimeChatPanel
  */
 
-import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
-import { Loader2, CornerDownRight, LogIn, ArrowDown, type LucideIcon } from "lucide-react";
+import { useState, useRef, useEffect, useCallback, type CSSProperties, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
+import { Loader2, CornerDownRight, LogIn, ArrowDown, Languages, type LucideIcon } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
@@ -29,7 +33,7 @@ import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
 import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
@@ -37,6 +41,8 @@ import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDraft } from '@/hooks/use-draft';
+import { TRANSLATE_TO_KEY, translateTarget, useComposeTranslate } from '@/hooks/use-compose-translate';
+import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -54,6 +60,7 @@ import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * One row of any of the chat tables. The columns are the same across all of
@@ -111,6 +118,8 @@ export interface RealtimeChatPanelProps {
   listClassName?: string;
   className?: string;
   maxLength?: number;
+  /** Set when the messages could not load. */
+  onRetry?: () => unknown;
   /** Rendered in place of the list. Use for "this surface is not available". */
   error?: string | null;
   /** Sits under the composer. */
@@ -147,7 +156,7 @@ function ChatAvatar({ src, address, name }: { src?: string | null; address?: str
   );
 }
 
-function ChatReactions({
+const ChatReactions = walledRow(function ChatReactions({
   reactions,
   currentUserAddress,
   onReact,
@@ -172,6 +181,7 @@ function ChatReactions({
           : false;
         return (
           <button
+            aria-pressed={mine}
             key={emoji}
             data-chat-reaction-chip
             onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
@@ -195,7 +205,7 @@ function ChatReactions({
       })}
     </div>
   );
-}
+}, (props) => props.reactions, 'ChatReactions');
 
 export function RealtimeChatPanel({
   messages,
@@ -215,6 +225,7 @@ export function RealtimeChatPanel({
   listClassName = 'h-56',
   className,
   maxLength = 500,
+  onRetry,
   error = null,
   footer,
   onClick,
@@ -223,7 +234,7 @@ export function RealtimeChatPanel({
 }: RealtimeChatPanelProps) {
   const { t: _copy } = _useCopy();
   const title = titleProp ?? _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" });
-  const emptyHint = emptyHintProp ?? _copy("copy.815cd42549ac", { defaultValue: "No messages yet — say something." });
+  const emptyHint = emptyHintProp ?? _copy("publicChat.noMessages", { defaultValue: "No messages yet" });
   const placeholder = placeholderProp ?? _copy("copy.8cbff9ea966c", { defaultValue: "Type here..." });
   const signInLabel = signInLabelProp ?? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" });
   const [newMessage, setNewMessage] = useDraft(draftKey);
@@ -240,6 +251,8 @@ export function RealtimeChatPanel({
   };
 
   const [isSending, setIsSending] = useState(false);
+  const translator = useComposeTranslate(newMessage, (value) => setNewMessage(value.slice(0, maxLength)));
+  const [targetLang, setTargetLang] = useState(() => translateTarget());
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -263,10 +276,13 @@ export function RealtimeChatPanel({
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        // `nearest`, not `end`: this panel is nested inside taller scrollers
-        // (the Stages drawer), and `end` walks up the ancestor chain and drags
-        // the whole room down to reach it.
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Move the list itself, never scrollIntoView: this panel is nested
+        // inside taller scrollers (the Stages drawer), and scrollIntoView
+        // walks up the ancestor chain and drags the whole room down with it,
+        // on open and again on every new message.
+        const list = scrollRef.current;
+        if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+        else bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
   }, []);
@@ -318,6 +334,10 @@ export function RealtimeChatPanel({
     else onReact(id, emoji);
   };
 
+  const askDelete = async (id: string) => {
+    if (await askConfirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }), { action: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), danger: true })) onDelete(id);
+  };
+
   // Hold a line on a phone for the reaction + action sheet. Desktop gets the
   // same actions from a right-click or the one "..." on hover.
   const [held, setHeld] = useState<{ msg: RealtimeChatMessage; el: HTMLElement } | null>(null);
@@ -346,13 +366,13 @@ export function RealtimeChatPanel({
     if (isAuthenticated) menuActions.push({ key: 'reply', icon: menuIcons.reply, label: _copy('copy.c253f451bdd5', { defaultValue: 'Reply' }), onSelect: () => setReplyTo(menuMsg), hint: 'R' });
     if (menuMine && isAuthenticated) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => { setEditingId(menuMsg.id); setEditInitial(menuMsg.content); }, hint: 'E' });
     if (menuMsg.content?.trim()) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     if ((menuMine || canModerate) && isAuthenticated) menuActions.push({
       key: 'delete', divided: true, destructive: true, icon: menuIcons.delete,
       label: menuMine ? _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }) : _copy('copy.c3812fc4acb8', { defaultValue: 'Remove' }),
-      onSelect: () => { if (confirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }))) onDelete(menuMsg.id); },
+      onSelect: () => void askDelete(menuMsg.id),
     });
   }
   const menuMineReactions = menuMsg && walletAddress
@@ -373,7 +393,7 @@ export function RealtimeChatPanel({
     if ((heldMine || canModerate) && isAuthenticated) holdActions.push({
       key: 'delete', destructive: true, icon: <Trash2 />,
       label: heldMine ? _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }) : _copy('copy.c3812fc4acb8', { defaultValue: 'Remove' }),
-      onSelect: () => { if (confirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }))) onDelete(heldMsg.id); },
+      onSelect: () => void askDelete(heldMsg.id),
     });
   }
   const heldMineReactions = heldMsg && walletAddress
@@ -391,7 +411,7 @@ export function RealtimeChatPanel({
         <Icon className="w-3.5 h-3.5 text-zinc-400" />
         <span className="text-xs font-semibold text-white">{title}</span>
         {subtitle && (
-          <span className="text-[10px] text-zinc-500 truncate">· {subtitle}</span>
+          <span className="text-[11px] text-zinc-500 truncate">· {subtitle}</span>
         )}
       </div>
 
@@ -404,19 +424,13 @@ export function RealtimeChatPanel({
             {...hold}
           >
             {error ? (
-              <div className="h-full flex flex-col items-center justify-center gap-1 text-center px-4">
-                <Icon className="w-5 h-5 text-zinc-700" />
-                <p className="text-[11px] text-zinc-500">{error}</p>
-              </div>
+              <p className="flex h-full items-center justify-center px-4 text-center text-[13px] text-zinc-400">{error}</p>
             ) : isLoading ? (
-              <div className="h-full flex items-center justify-center">
-                <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-              </div>
+              <ChatLinesLoading size="room" style={{ '--px': '0px' } as CSSProperties} />
+            ) : onRetry ? (
+              <LoadFailed onRetry={onRetry} className="h-full" />
             ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center gap-1 text-center px-4">
-                <Icon className="w-5 h-5 text-zinc-700" />
-                <p className="text-[11px] text-zinc-500">{emptyHint}</p>
-              </div>
+              <p className="flex h-full items-center justify-center px-4 text-center text-[13px] text-zinc-400">{emptyHint}</p>
             ) : (
               messages.map((msg) => {
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
@@ -426,9 +440,9 @@ export function RealtimeChatPanel({
                 const isMine = !!walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase();
 
                 return (
-                  <div key={msg.id} className="group relative" data-chat-row data-rt-msg={msg.id} onDoubleClick={(e) => dblClickReply(e, isAuthenticated && (() => setReplyTo(msg)))}>
+                  <div key={msg.id} className="group relative" data-chat-row data-rt-msg={msg.id} onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isAuthenticated && !isMine && ((emoji) => onReact(msg.id, emoji)))}>
                     {msg.reply_to && (
-                      <div className="flex items-center gap-1 text-[10px] text-zinc-500 ml-9 mb-0.5">
+                      <div className="flex items-center gap-1 text-[11px] text-zinc-500 ml-9 mb-0.5">
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
                         <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
@@ -455,15 +469,10 @@ export function RealtimeChatPanel({
                                 messages that would otherwise show no badge at
                                 all. It also keeps an old message's badge
                                 current rather than frozen at send time. */}
-                            <BadgeIcon
-                              badgeBalance={msg.badge_balance}
-                              username={msg.username}
-                              lookupId={msg.username || msg.wallet_address}
-                              className="w-[1em] h-[1em]"
-                            />
+                            <NameBadge address={msg.wallet_address} badgeBalance={msg.badge_balance} username={msg.username} lookupId={msg.username || msg.wallet_address} />
                             <ChatPetBadge address={msg.wallet_address} fit />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {editingId === msg.id ? (
                           <div className="flex items-center gap-1 mt-0.5">
@@ -478,7 +487,7 @@ export function RealtimeChatPanel({
                                   setEditingId(null);
                                 }
                               }}
-                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none focus:border-white/20"
+                              className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none"
                               maxLength={maxLength}
                             />
                             <button
@@ -529,7 +538,7 @@ export function RealtimeChatPanel({
           {showJumpToLatest && (
             <button
               onClick={() => { atBottomRef.current = true; scrollToBottom(); }}
-              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium shadow-lg border border-white/10 transition-colors"
+              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium shadow-lg border border-white/10 transition-colors"
             >
               <ArrowDown className="w-3.5 h-3.5" />{_copy("copy.867524581f01", { defaultValue: "Jump to latest" })}</button>
           )}
@@ -564,10 +573,10 @@ export function RealtimeChatPanel({
         <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3.5 h-3.5 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">
+            <span className="text-[11px] font-medium text-white">
               {replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
@@ -580,7 +589,7 @@ export function RealtimeChatPanel({
         <div className="pt-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
             <div className="relative">
-              <span className="absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/{maxLength}</span>
+              <CharCount length={newMessage.length} max={maxLength} className="absolute top-1 right-0 text-[11px] text-zinc-400 z-10" />
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={placeholder}
@@ -602,12 +611,40 @@ export function RealtimeChatPanel({
             </div>
             <div className={cn('flex items-center pt-1', showEmojiPicker ? 'justify-between' : 'justify-end')}>
               {showEmojiPicker && (
-                <EmojiPicker
-                  label={_copy('emojiPicker.tabEmoji')}
-                  onEmojiSelect={(emoji) => {
-                    setNewMessage((draft) => (draft + emoji).slice(0, maxLength));
-                  }}
-                />
+                <div className="flex min-w-0 items-center gap-1">
+                  <EmojiPicker
+                    label={_copy('emojiPicker.tabEmoji')}
+                    onEmojiSelect={(emoji) => {
+                      setNewMessage((draft) => (draft + emoji).slice(0, maxLength));
+                    }}
+                  />
+                  {!!newMessage.trim() && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={isSending || translator.busy}
+                        onClick={() => { void translator.translate(targetLang); }}
+                        className="inline-flex min-h-8 items-center gap-1.5 px-1.5 text-xs text-zinc-400 hover:text-white disabled:opacity-50"
+                        data-room-translate
+                      >
+                        {translator.busy ? <Loader2 className="size-4 animate-spin" /> : <Languages className="size-4" />}
+                        {_copy('comments.translate')}
+                      </button>
+                      <select
+                        aria-label={_copy('copy.a4fe65264ef7', 'Language')}
+                        className="max-w-28 rounded-md bg-zinc-900 px-1 py-1 text-xs text-zinc-300"
+                        value={targetLang}
+                        disabled={isSending || translator.busy}
+                        onChange={(event) => {
+                          setTargetLang(event.target.value);
+                          try { localStorage.setItem(TRANSLATE_TO_KEY, event.target.value); } catch { /* Kept for this visit. */ }
+                        }}
+                      >
+                        {SUPPORTED_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.nativeName}</option>)}
+                      </select>
+                    </>
+                  )}
+                </div>
               )}
               <Button
                 size="icon"

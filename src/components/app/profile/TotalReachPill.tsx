@@ -65,7 +65,7 @@ export function TotalReachPill({ wallet, followers, customs, className }: TotalR
           onMouseLeave={scheduleClose}
           aria-label={`${total} ${t('profile.reach.total')}`}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs text-zinc-400 transition-colors hover:bg-white/20 hover:text-zinc-200',
+            'inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs text-zinc-400 transition-colors hover:bg-white/20 hover:text-zinc-200',
             className,
           )}
         >
@@ -80,8 +80,7 @@ export function TotalReachPill({ wallet, followers, customs, className }: TotalR
         onMouseEnter={cancelClose}
         onMouseLeave={scheduleClose}
       >
-        <p className="text-xs font-medium text-zinc-400">{t('profile.reach.breakdownTitle')}</p>
-        <ul className="mt-2 space-y-1.5">
+        <ul className="space-y-1.5">
           <li className="flex items-center gap-2 text-sm">
             <span className="flex size-5 shrink-0 items-center justify-center text-zinc-400">
               <Users className="size-3.5" />

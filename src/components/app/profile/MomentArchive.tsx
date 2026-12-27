@@ -10,6 +10,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { getStoryArchive, momentStill, setArchiveCover, type StoryItem } from '@/lib/api/dehub/stories';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Moment archive on your own profile: a round bubble like a Moment ring with a
@@ -143,8 +144,8 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick 
               ? <img src={still} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full object-cover" />
               : <Film aria-hidden size={22} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white/70" />}
             <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
-            <span className="absolute left-2 top-2 flex flex-col items-center rounded-lg px-1.5 py-1 text-[11px] font-bold leading-none text-white" style={{ background: 'rgba(0,0,0,.6)' }} aria-hidden>
-              {day}<span className="mt-0.5 text-[9px] font-semibold opacity-85">{month}</span>
+            <span className="absolute left-2 top-2 flex flex-col items-center rounded-lg px-1.5 py-1 text-[13px] font-bold leading-none text-white" style={{ background: 'rgba(0,0,0,.6)' }} aria-hidden>
+              {day}<span className="mt-0.5 text-[11px] font-semibold opacity-85">{month}</span>
             </span>
             <span className="absolute bottom-2 left-2 right-2 flex items-center gap-2 text-[11px] font-semibold tabular-nums text-white">
               {stats.slice(0, 1).map(([Icon, count, l]) => (
@@ -169,7 +170,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick 
           </Link>
         );
       })}
-      {archive.isLoading && <span role="status" className="self-center">{t('common.loading')}</span>}
+      {archive.isLoading && <PageTilesLoading tiles={4} tile="h-[170px] w-24 shrink-0 rounded-xl" label={t('common.loading')} className="flex gap-2" />}
       {!items.length && archive.isSuccess && <span className="self-center">{t('nftMarket.noActivity')}</span>}
       {archive.isError || archive.hasNextPage ? (
         <button type="button" disabled={archive.isFetching} className="shrink-0 self-center rounded-lg px-3 py-2"

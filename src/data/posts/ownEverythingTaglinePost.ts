@@ -55,7 +55,7 @@ And if you want out, you can deactivate or delete your account yourself, in a co
 
 This is the part people miss. Riftn is fully open source. Anyone can read the code, check our claims, or take it and build and host their own version. Nobody is locked in, including us.
 
-In practice, you will not need to, because the users already decide what Riftn becomes. The [requests page](/features) works like a prompt for the whole platform: ask for a feature or a fix and it gets built. Within reason, nothing is rejected. If something cannot work for everyone, it ships as a setting instead, so each person can shape the app around themselves. Bigger decisions go to the DAO, where $RIFT holders propose and vote on-chain.
+In practice, you will not need to, because the users already decide what Riftn becomes. The [requests page](/build) works like a prompt for the whole platform: ask for a feature or a fix and it gets built. Within reason, nothing is rejected. If something cannot work for everyone, it ships as a setting instead, so each person can shape the app around themselves. Bigger decisions go to the DAO, where $RIFT holders propose and vote on-chain.
 
 ![Built by its owners, the requests page works like a prompt for the whole platform](/media/fig-own-everything-owners-riftn.jpg)
 
@@ -110,7 +110,7 @@ Only with your permission. We may reuse great posts to promote Riftn, but you de
 ### What is $RIFT's role?
 
 $RIFT is Riftn's token, and it brings everyone onto one token and one contract. Holders vote on proposals that shape Riftn, and you can use it to tip, unlock and pay for things in the app. If you hold DHB today, your balance comes with you: log in once to claim it after listing.`,
-  bannerImage: '/media/you-will-own-everything-banner-manrope.jpg',
+  bannerImage: '/media/you-will-own-everything-card.jpg',
   bannerImageAlt: 'You will own everything, and be happy, the Riftn tagline',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-11T04:00:00.000Z',

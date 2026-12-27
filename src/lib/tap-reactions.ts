@@ -94,13 +94,22 @@ const thumbSvg =
   `<svg class="dehub-tap-reaction-main" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12" /><path d="${THUMB_PATH}" /></svg>`;
 
 const LOVE_SPARKS = [
-  [-12, -70, 15, 0],
-  [-47, -39, 11, 30],
-  [46, -42, 12, 20],
-  [-46, -5, 9, 50],
-  [49, -7, 10, 40],
-  [13, 36, 9, 60],
+  [-18, -105, 22, 0],
+  [-70, -58, 16, 30],
+  [69, -63, 18, 20],
+  [-69, -7, 13, 50],
+  [73, -10, 15, 40],
+  [19, 54, 13, 60],
 ] as const;
+
+const HEART_TILTS = [-24, -16, -8, 8, 16, 24];
+let lastTilt = 0;
+/** How far the next tap's heart leans, in degrees. Never the same twice in a row. */
+export function nextHeartTilt(): number {
+  const next = HEART_TILTS.filter((tilt) => tilt !== lastTilt);
+  lastTilt = next[Math.floor(Math.random() * next.length)];
+  return lastTilt;
+}
 
 function ensureTapReactionStyles() {
   if (document.getElementById(TAP_REACTION_STYLE_ID)) return;
@@ -108,13 +117,14 @@ function ensureTapReactionStyles() {
   style.id = TAP_REACTION_STYLE_ID;
   style.textContent = `
     .dehub-tap-reaction-burst{position:fixed;width:0;height:0;z-index:2147483647;pointer-events:none;overflow:visible}
-    .dehub-tap-reaction-main{position:absolute;left:-36px;top:-36px;width:72px;height:72px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
+    .dehub-tap-reaction-main{position:absolute;left:-54px;top:-54px;width:108px;height:108px;display:block;transform-origin:50% 50%;animation:dehub-tap-main 1.46s cubic-bezier(.22,1,.36,1) both}
+    .dehub-tap-reaction-main.dehub-tap-reaction-second{left:24px;top:-100px;width:66px;height:66px;animation-delay:70ms}
     .dehub-tap-reaction-burst--love .dehub-tap-reaction-main{color:#f43f5e;filter:drop-shadow(0 2px 5px rgba(190,18,60,.20))}
-    .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:64px;height:64px;left:-32px;top:-32px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
-    .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
+    .dehub-tap-reaction-burst--like .dehub-tap-reaction-main{width:96px;height:96px;left:-48px;top:-48px;color:#0ea5e9;filter:drop-shadow(0 2px 5px rgba(2,132,199,.18));animation-duration:1.16s}
+    .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:84px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
     .dehub-tap-reaction-spark{position:absolute;display:block;color:#fb7185;animation:dehub-tap-spark .68s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--delay)}
     .dehub-tap-reaction-spark svg{display:block;width:100%;height:100%}
-    @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(-5deg)}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(0)}70%{opacity:.96;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(2deg)}}
+    @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(calc(var(--tilt,0deg) - 5deg))}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(var(--tilt,0deg))}70%{opacity:.96;transform:translateY(-2px) scale(1) rotate(var(--tilt,0deg))}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(calc(var(--tilt,0deg) + 2deg))}}
     @keyframes dehub-tap-spark{0%{opacity:0;transform:translate(0,0) scale(.55)}22%{opacity:.9;transform:translate(calc(var(--dx) * .7),calc(var(--dy) * .7)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.72)}}
     @media (prefers-reduced-motion:reduce){.dehub-tap-reaction-main{animation:dehub-tap-reduced .7s ease-out both}.dehub-tap-reaction-spark{display:none}@keyframes dehub-tap-reduced{0%,70%{opacity:1}100%{opacity:0}}}
   `;
@@ -126,7 +136,7 @@ function ensureTapReactionStyles() {
  * event with playback and vote state. This is deliberately DOM-native: video
  * frames and lazy route chunks cannot delay or swallow the acknowledgement.
  */
-function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTMLElement | null) {
+function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTMLElement | null, twoHearts?: boolean) {
   if (typeof document === 'undefined' || !document.body) return false;
   ensureTapReactionStyles();
 
@@ -138,29 +148,38 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
     }
   });
 
-  const margin = 84;
+  const margin = 116;
+  // A finger covers what is drawn under it, so a touch draws just above.
+  const lift = window.matchMedia?.('(pointer: coarse)').matches ? 40 : 0;
   const clamp = (value: number | undefined, extent: number) =>
     extent < margin * 2 ? extent / 2 : Math.min(extent - margin, Math.max(margin, value ?? extent / 2));
   const burst = document.createElement('div');
   burst.className = `dehub-tap-reaction-burst dehub-tap-reaction-burst--${reaction}`;
   burst.setAttribute('data-tap-reaction-burst', reaction);
   burst.setAttribute('aria-hidden', 'true');
+  const tilt = nextHeartTilt();
+  if (reaction === 'love') burst.style.setProperty('--tilt', `${tilt}deg`);
   if (layer) {
     const rect = layer.getBoundingClientRect();
     const width = layer.clientWidth;
     const height = layer.clientHeight;
     const x = detail.x == null || !rect.width ? width / 2 : (detail.x - rect.left) * width / rect.width;
-    const y = detail.y == null || !rect.height ? height / 2 : (detail.y - rect.top) * height / rect.height;
+    const y = detail.y == null || !rect.height ? height / 2 : (detail.y - rect.top) * height / rect.height - lift;
     burst.style.position = 'absolute';
     burst.style.left = `${clamp(x, width)}px`;
     burst.style.top = `${clamp(y, height)}px`;
   } else {
     burst.style.left = `${clamp(detail.x, window.innerWidth)}px`;
-    burst.style.top = `${clamp(detail.y, window.innerHeight)}px`;
+    burst.style.top = `${clamp(detail.y == null ? undefined : detail.y - lift, window.innerHeight)}px`;
   }
 
   if (reaction === 'love') {
     burst.innerHTML = heartSvg('dehub-tap-reaction-main');
+    if (twoHearts) {
+      // Two taps, two hearts: the second leans the other way.
+      burst.insertAdjacentHTML('beforeend', heartSvg('dehub-tap-reaction-main dehub-tap-reaction-second'));
+      (burst.lastElementChild as SVGElement).style.setProperty('--tilt', `${-tilt}deg`);
+    }
     LOVE_SPARKS.forEach(([dx, dy, size, delay]) => {
       const spark = document.createElement('span');
       spark.className = 'dehub-tap-reaction-spark';
@@ -224,6 +243,8 @@ export function emitTapReactionFeedback(
   reaction: TapReaction,
   point?: { x: number; y: number },
   layer?: HTMLElement | null,
+  /** Shorts: a heart for each of the two taps. */
+  twoHearts?: boolean,
 ) {
   if (!postId) return;
   const detail: DoubleTapLikeEventDetail = {
@@ -233,7 +254,7 @@ export function emitTapReactionFeedback(
     y: point?.y,
   };
 
-  detail.painted = paintTapReactionFeedback(detail, layer);
+  detail.painted = paintTapReactionFeedback(detail, layer, twoHearts);
 
   try {
     // The window is the one bridge shared by every lazy chunk. Dispatching only

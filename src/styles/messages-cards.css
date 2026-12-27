@@ -47,7 +47,7 @@ html[data-theme='osaka'] [data-msg-cards] { --mc-accent: #ff6fb5; }
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  color: rgb(161 161 170);
+  color: var(--scene-muted, rgb(161 161 170));
   transition: background-color 150ms ease, color 150ms ease;
 }
 [data-msg-cards] [data-msg-cards-tab] svg { width: 14px; height: 14px; }
@@ -176,7 +176,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
     border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: rgb(161 161 170);
+    color: var(--scene-muted, rgb(161 161 170));
     transition: background-color 150ms ease, color 150ms ease;
   }
   [data-msg-cards] [data-msg-cards-action] svg { width: 16px; height: 16px; }
@@ -218,7 +218,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
     border-radius: 18px !important;
     border: 0 !important;
     background: var(--mc-card), var(--mc-bar-fill, rgb(12 12 16 / 0.62)) !important;
-    -webkit-backdrop-filter: var(--nav-glass-blur, blur(24px) saturate(1.8));
     backdrop-filter: var(--nav-glass-blur, blur(24px) saturate(1.8));
     box-shadow: var(--mc-rim), 0 18px 40px -12px rgb(0 0 0 / 0.55) !important;
   }
@@ -232,7 +231,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-p
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: inset 0 -1px 0 var(--mc-soft) !important;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-plain] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button):hover {
@@ -250,37 +248,60 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-p
   }
 }
 
-/* Keep the sky visible between conversations. The list and the keyboard
+/* On every painted scene: keep the sky visible between conversations. The list and the keyboard
    viewport are layout containers. Only the cards carry the material. */
-html[data-theme='winter'] [data-msg-cards] {
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-cards] {
   /* The floating toolbar stacks this image over its own fill. */
   --mc-pane: var(--g-pane, var(--theme-control-fill, transparent));
   --mc-card: linear-gradient(var(--mc-pane), var(--mc-pane));
   --mc-rim: var(--g-pane-edge, var(--glass-edge-flat));
   --mc-bar-fill: var(--float-glass);
 }
-html[data-theme='winter'] [data-fullscreen-chat]:not([data-keep-dark]),
-html[data-theme='winter'] [data-cached-page='messages'] :is([data-msg-cards], [data-chat-list-scroll], [data-chat-list-body]),
-html[data-theme='winter'] [data-cached-page='messages'] :has(> div > [data-msg-cards]) {
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fullscreen-chat]:not([data-keep-dark]),
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-cached-page='messages'] :is([data-msg-cards], [data-chat-list-scroll], [data-chat-list-body]),
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-cached-page='messages'] :has(> div > [data-msg-cards]) {
   background: transparent !important;
 }
-html[data-theme='winter'] [data-fsc-list] [data-chat-list-scroll] {
-  background: var(--g-pane, var(--theme-control-fill, transparent));
-  box-shadow: var(--g-pane-edge, var(--glass-edge-flat));
-  border-radius: var(--dk-panel, 16px);
-  -webkit-backdrop-filter: var(--tint-glass-blur);
-  backdrop-filter: var(--tint-glass-blur);
-}
-html[data-theme='winter'] [data-msg-cards]:not([data-msg-plain]) [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button),
-html[data-theme='winter'] [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])) {
-  -webkit-backdrop-filter: var(--tint-glass-blur) !important;
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-cards]:not([data-msg-plain], [data-msg-phone-b]) [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button),
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])) {
   backdrop-filter: var(--tint-glass-blur) !important;
 }
-html[data-theme='winter'] [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])) {
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])) {
   background: var(--g-pane, var(--theme-control-fill, transparent)) !important;
   box-shadow: var(--g-pane-edge, var(--glass-edge-flat)) !important;
   border-radius: var(--dk-panel, 16px) !important;
 }
+/* Full-screen chat: the list is one pane and so is the open chat, held apart.
+   The rows inside the pane are plain, only the open one is filled. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fsc-list] { border-color: transparent; padding: 8px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fsc-list] > div > [data-page-bento]:not(#_) {
+  background: var(--g-pane, var(--theme-control-fill, transparent)) !important;
+  box-shadow: var(--g-pane-edge, var(--glass-edge-flat)) !important;
+  border-radius: var(--dk-panel, 16px) !important;
+  backdrop-filter: var(--tint-glass-blur) !important;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_) [data-fsc-search-pill]:not(#_) { background: rgb(255 255 255 / 0.08) !important; box-shadow: none !important; backdrop-filter: none !important; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fsc-search-pill] > [data-nav-glass-backdrop] { display: none; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fsc-list] [data-chat-list-scroll]:not(#_) { padding-inline: 8px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_) [data-fsc-list] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_) [data-fsc-list] [data-chat-list-scroll] [data-chat-list-row]:is([data-selected], [data-bulk-checked='true'], [aria-expanded='true']) { background: rgb(255 255 255 / 0.12); }
+@media (hover: hover) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_) [data-fsc-list] [data-chat-list-scroll] [data-chat-list-row]:not([data-selected], [data-bulk-checked='true'], [aria-expanded='true']):hover { background: rgb(255 255 255 / 0.06); }
+}
+@media (min-width: 768px) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-fsc-chat] { padding: 8px 8px 8px 0; }
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-community-public-chat] { padding: 8px; }
+html:is([data-theme='war'], [data-theme='hacker']) [data-page-bento][data-bento-flat]:not([data-msg-cards]):is([data-saved-messages], :has([data-chat-composer-input])):not(#_),
+html:is([data-theme='war'], [data-theme='hacker']) [data-fsc-list] > div > [data-page-bento]:not(#_):not(#_) { border-radius: 2px !important; }
 @media (min-width: 1024px) {
   html[data-theme='winter'] [data-msg-cards] [data-chat-tabs] {
     flex-wrap: wrap;

@@ -1,4 +1,5 @@
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { CachedPageActiveContext } from "@/contexts/CachedPageActiveContext";
@@ -8,8 +9,6 @@ import { useTranslation } from "react-i18next";
 import i18n from '@/i18n';
 import Users from "@/components/ui/cut-icons/communities";
 import Wallet from "@/components/ui/cut-icons/wallet";
-import Sparkles from "@/components/ui/cut-icons/assistant";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Copy from "@/components/ui/cut-icons/copy";
 
@@ -32,8 +31,7 @@ import Download from "@/components/ui/cut-icons/download";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import qrcode from "qrcode-generator";
 import { SEOHead } from "@/components/SEOHead";
-import { BadgeIcon } from "@/components/app/BadgeIcon";
-import { VERIFIED_BADGE_SIZE } from "@/lib/badge-poster-bounds";
+import { NameBadge } from "@/components/app/NameBadge";
 import { VerifiedBadge } from "@/components/app/VerifiedBadge";
 import { useDeHubProfile } from "@/hooks/use-dehub-profile";
 import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, joinedPercent, loadAffiliateStats, ownLandingMessage, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
@@ -53,7 +51,8 @@ import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
 import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimCard";
 
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
-import { personName, someone } from '@/lib/person-name';
+import { personName, shortWallet, someone } from '@/lib/person-name';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
 function formatMoney(cents: number, currency = "USD") {
@@ -85,7 +84,6 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const displayName = (user as { username?: string | null; displayName?: string | null } | null)
     ?.displayName ?? (user as { username?: string | null } | null)?.username ?? null;
   const username = (user as { username?: string | null } | null)?.username ?? null;
-  const badgeBalance = (user as { badgeBalance?: number | null } | null)?.badgeBalance ?? null;
 
   // Hydrate instantly from the last known stats for this wallet; the real
   // numbers refresh in the background (stale-while-revalidate).
@@ -103,6 +101,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   const [format, setFormat] = useState<InviteLayout>("wide");
   const [design, setDesign] = useState<PassStyle>(DEFAULT_PASS);
   const [background, setBackground] = useState<Background>("cover");
+  const bgName = (id: Background) => t(`guestPass.bg.${id}`, { defaultValue: BACKGROUNDS.find(item => item.id === id)?.name });
+  const styleName = (id: PassStyle) => t(`guestPass.style.${id}`, { defaultValue: PASS_STYLES.find(item => item.id === id)?.name });
   const [showArt, setShowArt] = useState(true);
   const { push: saveBackground } = useSyncedPreference<Background>(
     BACKGROUND_KEY, background, value => setBackground(backgroundId(value)), "cover", { resetOnLogout: true },
@@ -226,8 +226,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
         <AuthGate description={_copy("copy.ac2b28aec04a", { defaultValue: "You need a Riftn account to access the affiliate programme." })} />
       ) : (
         <>
-        {scroller && <PageIsland title={t('nav.affiliate')} subtitle={_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })} />}
-        <PageBody className={scroller ? 'scroller-affiliate' : 'mx-auto max-w-5xl pt-6 md:pt-10'}>
+        <PageIsland className={scroller ? undefined : 'mx-auto max-w-5xl'} backFallback="/app" title={t('nav.affiliate')} subtitle={_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })} />
+        <PageBody className={scroller ? 'scroller-affiliate' : 'mx-auto max-w-5xl pt-3'}>
           <InviteCodeClaimCard className={scroller ? 'w-full' : 'mx-auto w-full max-w-2xl'} />
           <InvitePanel data-kit-section={immersive ? undefined : ''} data-im-section={immersive || undefined}
             data-invite-panel
@@ -245,7 +245,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                 )}
               </div>
               {loading ? (
-                <Skeleton className="aspect-[1200/630] w-full rounded-2xl" />
+                <>
+                  <Skeleton className="aspect-[1200/630] w-full rounded-2xl" />
+                  <Skeleton className="h-[30rem] w-full rounded-2xl min-[540px]:h-[25rem]" />
+                </>
               ) : !stats?.code ? (
                 <AppState kind="error" size="compact" title={t("common.failedToLoad")} primaryAction={{ label: t("common.retry"), onClick: retry, loading: refreshing }} />
               ) : (
@@ -276,33 +279,33 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       <button key={String(art)} type="button" aria-pressed={showArt === art} onClick={() => setShowArt(art)}
                         className="rounded-lg py-2 text-sm text-white/65 aria-pressed:bg-white/10 aria-pressed:text-white">
                         {art ? t("stories.backdrop", "Background") : t("creator.style", "Style")}
-                        <span className="block text-xs opacity-70">{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</span>
+                        <span className="block text-xs opacity-70">{art ? bgName(background) : styleName(design)}</span>
                       </button>
                     ))}
                   </div>
                   {showArt ? (
                     <div className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-4">
-                      {BACKGROUNDS.map(({ id, name, icon }) => (
+                      {BACKGROUNDS.map(({ id, icon }) => (
                         <button key={id} type="button" aria-pressed={background === id}
                           onClick={() => { setBackground(id); saveBackground(id); }}
-                          className="rounded-xl border border-white/15 bg-black/50 p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
+                          className="rounded-xl border border-white/15 bg-white/[0.04] p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
                           <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8" aria-hidden="true">
                             <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.5" />
                           </svg>
-                          <span className="block text-[11px] font-semibold">{background === id ? "✓ " : ""}{name}</span>
+                          <span className="block text-[11px] font-semibold">{bgName(id)}</span>
                         </button>
                       ))}
                     </div>
                   ) : (
                   <div role="group" aria-label={t("creator.style", "Style")} className="grid grid-cols-3 gap-2 min-[540px]:grid-cols-5">
-                    {PASS_STYLES.map(({ id, name, motif, dark }) => (
+                    {PASS_STYLES.map(({ id, motif, dark }) => (
                       <button key={id} type="button" aria-pressed={design === id}
                         onClick={() => { setDesign(id); push(id); }}
                         className="rounded-xl border border-white/15 p-1.5 text-white/65 transition-colors hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
                         <svg viewBox="0 0 80 32" aria-hidden="true" className={`w-full rounded-md ${dark ? "bg-black text-white" : "bg-neutral-200 text-black"}`}>
                           <path d={motif} stroke="currentColor" fill="none" strokeWidth="1.25" />
                         </svg>
-                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{name}</span>
+                        <span className="mt-1.5 block text-[11px] font-semibold">{styleName(id)}</span>
                       </button>
                     ))}
                   </div>
@@ -310,17 +313,12 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   <div className="flex flex-wrap items-center justify-center gap-1 text-sm">
                     {formats.map(([value, label]) => (
                       <button type="button" key={value} aria-pressed={format === value} onClick={() => setFormat(value)}
-                        className="min-h-10 rounded-full px-3 text-white/60 hover:text-white aria-pressed:bg-white/10 aria-pressed:text-white">{label}</button>
+                        className="min-h-10 rounded-lg px-3 text-white/60 hover:text-white aria-pressed:bg-white/10 aria-pressed:text-white">{label}</button>
                     ))}
-                    {imgLoaded && (
-                      <a className="inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white"
-                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${background}-${design}-${format}.png`}>
-                        <Download className="h-4 w-4" />{t("common.download")}
-                      </a>
-                    )}
-                    <button type="button" disabled={refreshing} onClick={retry} aria-label={_copy("copy.7ce64141b163", { defaultValue: " Refresh" })} className="p-3 text-white/60 hover:text-white">
-                      <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                    </button>
+                    <a className={`inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white ${imgLoaded ? '' : 'invisible'}`}
+                      href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${background}-${design}-${format}.png`}>
+                      <Download className="h-4 w-4" />{t("common.download")}
+                    </a>
                   </div>
                   <p className="break-all text-center text-sm font-medium text-white/70">riftn.com/r/{stats.code}</p>
                   <div className="grid grid-cols-2 gap-2">
@@ -333,10 +331,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   </div>
                 </>
               )}
-              <details className="border-t border-white/10 pt-3 text-sm text-white/70">
-                <summary className="cursor-pointer font-medium text-white/90">{_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}</summary>
-                <p className="pt-2">{_copy("copy.5d677d55b064", { defaultValue: "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually." })}</p>
-              </details>
+              <p className="text-sm text-white/70">{_copy("copy.44255c58528d", { defaultValue: "Anyone who joins through your link within 90 days counts as yours, for good." })}</p>
             </InviteContent>
           </InvitePanel>
           <AffiliateGuideCard autoOpen={guideRequested} />
@@ -353,8 +348,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               <Link
                 to="/podcasters"
                 data-podcasters-kit-row
-                className="flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
-                style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
+                className="-mx-3 flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
               >
                 <ThemedIcon icon="podcasters" alt="" className="h-6 w-6 shrink-0 object-contain" />
                 <span className="min-w-0 flex-1">{t("podcastersPage.kitRow", { defaultValue: PODCASTERS_COPY.kitRow })}</span>
@@ -373,13 +367,13 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           ) : null}
 
           {/* Stats grid */}
-          <div data-page-numbers className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <PageSection as="div" data-page-numbers className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3">
             <StatCard
               icon={<ExternalLink className="w-4 h-4" />}
               label={t('referral.stats.pageViews')}
               value={loading ? null : stats ? formatAffiliateViews(stats.totalViews ?? 0, i18n.language) : "—"}
               wrapCount
-              hint={t('referral.stats.inLast30Days', { count: stats?.views30d ?? 0 })}
+              hint={stats ? t('referral.stats.inLast30Days', { count: stats.views30d ?? 0 }) : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
@@ -388,7 +382,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               wrapCount
               hint={stats?.uniqueVisitors
                 ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
-                : t('referral.stats.noVisits')}
+                : stats ? t('referral.stats.noVisits') : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
@@ -408,18 +402,9 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               icon={<Wallet className="w-4 h-4" />}
               label={_copy("copy.bd9d153c3d65", { defaultValue: "Total earned" })}
               value={loading ? null : stats ? formatMoney(stats.totalEarnedCents ?? 0, stats.currency || "USD") : "—"}
-              hint={loading || !stats ? undefined : `T1 ${formatMoney(stats.l1EarnedCents, stats.currency || "USD")} · T2 ${formatMoney(stats.l2EarnedCents, stats.currency || "USD")}`}
+              hint={loading || !stats ? undefined : `${_copy("copy.002c7c68468b", { defaultValue: "Direct" })} ${formatMoney(stats.l1EarnedCents, stats.currency || "USD")} · ${_copy("copy.62f2ccfffcc5", { defaultValue: "Secondary" })} ${formatMoney(stats.l2EarnedCents, stats.currency || "USD")}`}
             />
-            <StatCard
-              icon={<Sparkles className="w-4 h-4" />}
-              label={_copy("copy.3d41e1a66a7d", { defaultValue: "Commission" })}
-              value={`${AFFILIATE_L1_COMMISSION_PCT}% + ${AFFILIATE_L2_COMMISSION_PCT}%`}
-              hint={t('referral.stats.commissionPersistence')}
-            />
-            <p className="col-span-2 md:col-span-3 text-[11px] text-white/40">
-              {t('referral.stats.selfVisitsExcluded')}
-            </p>
-          </div>
+          </PageSection>
 
           {/* Who your affiliates are */}
           <AffiliatesList
@@ -435,28 +420,26 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             <CardContent className="p-5 md:p-6 space-y-5">
               <div>
                 <h2 id="invite-editor" className="scroll-mt-24 text-lg font-semibold text-white">{t('affiliateLanding.title')}</h2>
-                <p className="text-sm text-white/60">{t('affiliateLanding.subtitle')}</p>
               </div>
               <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-4">
-                  <LabeledField label={t('affiliateLanding.headline')} count={`${landing.headline.length}/80`}>
+                  <LabeledField label={t('affiliateLanding.headline')} count={[landing.headline.length, 80]}>
                     <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.headline} maxLength={80} onChange={(e) => setLanding((v) => ({ ...v, headline: e.target.value }))} placeholder={DEFAULT_AFFILIATE_LANDING.headline} />
                   </LabeledField>
-                  <LabeledField label={t('affiliateLanding.message')} count={`${landing.message.length}/280`}>
+                  <LabeledField label={t('affiliateLanding.message')} count={[landing.message.length, 280]}>
                     <textarea className="flex min-h-28 w-full rounded-md border border-white/15 !bg-black/50 px-3 py-2 text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
                   </LabeledField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <LabeledField label={t('affiliateLanding.buttonText')} count={`${landing.ctaLabel.length}/32`}>
+                    <LabeledField label={t('affiliateLanding.buttonText')} count={[landing.ctaLabel.length, 32]}>
                       <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.ctaLabel} maxLength={32} onChange={(e) => setLanding((v) => ({ ...v, ctaLabel: e.target.value }))} />
                     </LabeledField>
                     <LabeledField label={t('affiliateLanding.destination')}>
                       <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.destination} maxLength={200} onChange={(e) => setLanding((v) => ({ ...v, destination: e.target.value }))} placeholder={_copy("copy.f53b52ad6d21", { defaultValue: "/app" })} />
                     </LabeledField>
                   </div>
-                  <div className="space-y-3 rounded-xl border border-white/10 p-3">
+                  <div className="space-y-3">
                     <div>
                       <p className="text-sm font-medium text-white">{t('affiliateLanding.extraTitle', { count: landingCtas.length, max: MAX_AFFILIATE_LANDING_CTAS })}</p>
-                      <p className="text-xs text-white/55">{t('affiliateLanding.extraHint')}</p>
                     </div>
                     {landingCtas.map((cta, i) => (
                       <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
@@ -488,7 +471,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   </div>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black p-6 flex min-h-72 flex-col items-center justify-center text-center">
-                  <p className="text-xs uppercase tracking-[0.25em] text-white/40">{t('affiliateLanding.preview')}</p>
+                  <p className="text-xs text-white/55">{t('affiliateLanding.preview')}</p>
                   {stats?.code && <img loading="lazy" className="mt-4 aspect-[5/2] w-full rounded-xl" alt="" src={withPass(getAffiliateShareImageUrl(stats.code, "welcome", revision), design, background)} />}
                   <h3 className="mt-4 text-3xl font-bold text-white whitespace-pre-line">{landing.headline || DEFAULT_AFFILIATE_LANDING.headline}</h3>
                   <p className="mt-3 max-w-md text-sm text-white/65 whitespace-pre-line">{landing.message || DEFAULT_AFFILIATE_LANDING.message}</p>
@@ -518,29 +501,6 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             </CardContent>
           </Card>
 
-          {/* How it works */}
-          <Card data-kit-section className="border-white/10 bg-white/[0.03]">
-            <CardContent className="p-5 md:p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Step n={1} title={_copy("copy.486b75f1e0e1", { defaultValue: "Share your link" })} body={_copy("copy.54f921da537d", { defaultValue: "Drop your invite link into Discord, X, YouTube, your stream, anywhere." })} />
-              <Step n={2} title={_copy("copy.65683c287b13", { defaultValue: "They join Riftn" })} body={_copy("copy.44255c58528d", { defaultValue: "Anyone who lands via your link is permanently attributed to you (first-touch wins, 90-day cookie)." })} />
-              <Step n={3} title={_copy("copy.7e44b080227f", { defaultValue: "Earn {{value1}}% direct", value1: AFFILIATE_L1_COMMISSION_PCT })} body={_copy("affiliate.stepDirectBody", { defaultValue: "You receive {{pct}}% of every dollar of revenue your invites ever generate on Riftn.", pct: AFFILIATE_L1_COMMISSION_PCT })} />
-              <Step n={4} title={_copy("copy.2ed16d4204db", { defaultValue: "Earn {{value1}}% secondary", value1: AFFILIATE_L2_COMMISSION_PCT })} body={_copy("affiliate.stepSecondaryBody", { defaultValue: "When your invites invite their friends, you also earn {{pct}}% of their revenue. Recurring, lifetime.", pct: AFFILIATE_L2_COMMISSION_PCT })} />
-            </CardContent>
-          </Card>
-
-
-          {wallet && (
-            <p className="text-xs text-white/40 inline-flex items-center gap-1.5 flex-wrap">
-              <span>{_copy("copy.5601cb6b373b", { defaultValue: "Affiliate wallet: " })}</span>
-              <code className="font-mono">{wallet.slice(0, 6)}…{wallet.slice(-4)}</code>
-              {displayName ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span>· {displayName}</span>
-                  <BadgeIcon badgeBalance={badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
-                </span>
-              ) : null}
-            </p>
-          )}
         </PageBody>
         </>
       )}
@@ -548,10 +508,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   );
 }
 
-function LabeledField({ label, count, children }: { label: string; count?: string; children: React.ReactNode }) {
+function LabeledField({ label, count, children }: { label: string; count?: [number, number]; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="flex items-center justify-between text-xs font-medium text-white/70"><span>{label}</span>{count ? <span className="text-white/35">{formatCount(count)}</span> : null}</span>
+      <span className="flex items-center justify-between text-xs font-medium text-white/70"><span>{label}</span>{count ? <CharCount length={count[0]} max={count[1]} className="text-white/60" /> : null}</span>
       {children}
     </label>
   );
@@ -573,10 +533,9 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
   const link = withPass(buildReferralDeepLink(SITE, code, trimmed), design, background);
 
   return (
-    <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
+    <div className="space-y-3">
       <div>
         <h3 className="text-sm font-semibold text-white">{_copy("copy.fc036ea0e9f0", { defaultValue: "Link to a specific page" })}</h3>
-        <p className="text-xs text-white/60">{_copy("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page — a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</p>
       </div>
       <div className="flex flex-col sm:flex-row gap-2">
         <Input
@@ -589,7 +548,7 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
         />
         <Button
           variant="secondary"
-          onClick={() => onCopy(link, _copy("copy.2ac0b6c71fa3", { defaultValue: "Deep link copied" }))}
+          onClick={() => onCopy(link, _copy("copy.2ac0b6c71fa3", { defaultValue: "Link copied" }))}
           disabled={invalid}
           className="shrink-0"
         >
@@ -614,9 +573,8 @@ function StreamerInviteKit({ code, onCopy }: { code: string; onCopy: (text: stri
     <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
       <div>
         <h3 className="text-sm font-semibold text-white">{_copy("copy.b3412a3b86de", { defaultValue: "Invite streamers" })}</h3>
-        <p className="text-xs text-white/60">{_copy("copy.8c91325d901b", { defaultValue: "Send streamers to the Riftn streaming page with this message. Your link attributes them to you before they land." })}</p>
       </div>
-      <p className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/80 whitespace-pre-line break-words">{message}</p>
+      <p className="text-sm text-white/80 whitespace-pre-line break-words">{message}</p>
       <Button variant="secondary" onClick={() => onCopy(message, _copy("copy.846d8244b7d8", { defaultValue: "Invite message copied" }))}>
         <Copy className="w-4 h-4 mr-2" />{_copy("copy.77db95ebd737", { defaultValue: " Copy message" })}</Button>
     </div>
@@ -633,9 +591,8 @@ function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.
   const shortened = !!exactText && value !== null && value !== exactText;
   const detail = shortened ? [exactText, hint].filter(Boolean).join(' · ') : hint;
   return (
-    <Card className="border-white/10 bg-white/[0.03] backdrop-blur">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-white/60">
+    <div className="min-w-0">
+        <div className="flex items-center gap-2 text-xs text-white/60">
           {icon} {label}
         </div>
         <div className="mt-2 text-2xl font-semibold text-white">
@@ -652,18 +609,7 @@ function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.
             </button>
           ) : wrapCount ? <span className="[overflow-wrap:anywhere]">{value}</span> : value}
         </div>
-        {detail ? <div className="mt-1 text-[11px] text-white/40">{detail}</div> : null}
-      </CardContent>
-    </Card>
-  );
-}
-
-function Step({ n, title, body }: { n: number; title: string; body: string }) {
-  return (
-    <div className="space-y-2">
-      <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/10 text-white text-sm font-semibold">{n}</div>
-      <h3 className="text-white font-medium">{title}</h3>
-      <p className="text-sm text-white/60">{body}</p>
+        {detail ? <div className="mt-1 text-[11px] text-white/60">{detail}</div> : null}
     </div>
   );
 }
@@ -721,22 +667,20 @@ function AffiliatesList({
       <CardContent className="p-5 md:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
-              <Users className="w-4 h-4" />{_copy("copy.5887fc189c1b", { defaultValue: " Your affiliates" })}</h2>
-            <p className="text-sm text-white/60">{_copy("copy.efaf600adacf", { defaultValue: "The accounts you’ve referred to Riftn." })}</p>
+            <h2 className="text-lg font-semibold text-white">{_copy("copy.5887fc189c1b", { defaultValue: " Your affiliates" })}</h2>
           </div>
           {hasSecondary && (
-            <div className="inline-flex rounded-full bg-white/[0.06] p-0.5 text-sm">
+            <div className="inline-flex rounded-[10px] bg-white/[0.06] p-0.5 text-sm">
               <button
                 type="button"
                 onClick={() => setTab("direct")}
-                className={`px-3 py-1.5 rounded-full transition-colors ${tab === "direct" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}
+                className={`px-3 py-1.5 rounded-lg transition-colors ${tab === "direct" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}
               >{_copy("copy.08a2457a57cf", { defaultValue: "Direct (" })}{l1Count})
               </button>
               <button
                 type="button"
                 onClick={() => setTab("secondary")}
-                className={`px-3 py-1.5 rounded-full transition-colors ${tab === "secondary" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}
+                className={`px-3 py-1.5 rounded-lg transition-colors ${tab === "secondary" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}
               >{_copy("copy.4b124ce647be", { defaultValue: "Secondary (" })}{l2Count})
               </button>
             </div>
@@ -746,7 +690,7 @@ function AffiliatesList({
         {hydrating ? (
           <div className="space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03]">
+              <div key={i} className="flex items-center gap-3 border-b border-white/[0.08] py-3">
                 <Skeleton className="w-10 h-10 rounded-avatar" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-32" />
@@ -759,9 +703,6 @@ function AffiliatesList({
           <AppState
             icon="subscriptions"
             title={tab === "direct" ? _copy("copy.5e7068385659", { defaultValue: "No affiliates yet" }) : _copy("copy.0013fee41d62", { defaultValue: "No secondary affiliates yet" })}
-            description={tab === "direct"
-              ? _copy("copy.2a869fe7a3a0", { defaultValue: "Share your invite link and new affiliates will appear here." })
-              : _copy("copy.47fb925824ba", { defaultValue: "Friends invited by your affiliates will appear here." })}
             size="section"
           />
         ) : (
@@ -792,17 +733,17 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
     address: viewerWallet || undefined,
   });
 
-  const username = profile?.handle && profile.handle !== "@unknown"
+  const username = profile?.handle
     ? profile.handle.replace(/^@/, "")
     : null;
-  const name = personName(profile);
+  const name = personName(profile, shortWallet(entry.address));
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
   const joined = formatReferralDate(entry.createdAt);
 
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors"
+      className="flex items-center gap-3 border-b border-white/[0.08] py-3 transition-opacity last:border-b-0 [@media(hover:hover)]:hover:opacity-80"
     >
       <Avatar className="w-10 h-10 shrink-0">
         {profile?.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={name} /> : null}
@@ -812,14 +753,14 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
       </Avatar>
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-baseline gap-1">
           {isLoading && !profile ? (
             <Skeleton className="h-4 w-28" />
           ) : (
             <span className="font-medium text-white truncate">{name}</span>
           )}
+          <NameBadge address={entry.address} badgeBalance={profile?.badgeBalance ?? undefined} username={username} />
           {profile?.verified && <VerifiedBadge />}
-          <BadgeIcon artworkSize={profile?.verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
         </div>
         <div className="text-xs text-white/45 truncate">
           {username ? `@${username}` : ''}
@@ -828,7 +769,6 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
       </div>
 
       {entry.subId && <code className="text-xs text-white/60 break-all">sub={entry.subId}</code>}
-      <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0" />
     </Link>
   );
 }

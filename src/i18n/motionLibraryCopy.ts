@@ -1,6 +1,6 @@
 export const MOTION_LIBRARY_COPY = {
   "en": {
-    "title": "Step into the scene.",
+    "title": "Pick a clip",
     "intro": "Pick a source clip. Add your character. Keep the performance, camera and sound.",
     "browse": "Browse all {{count}} clips",
     "original": "Original",
@@ -14,7 +14,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "Back to clips",
     "search": "Search rap, dances, scenes and creators",
     "results": "{{count}} source clips",
-    "failed": "The clip library could not load.",
     "categoryAll": "All",
     "categoryRap": "Rap",
     "categoryDance": "Dance",
@@ -26,7 +25,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "More"
   },
   "ar": {
-    "title": "كن جزءاً من المشهد.",
+    "title": "اختر مقطعًا",
     "intro": "اختر مقطعاً أصلياً وأضف شخصيتك مع الحفاظ على الأداء والكاميرا والصوت.",
     "browse": "تصفح جميع المقاطع: {{count}}",
     "original": "الأصلي",
@@ -40,7 +39,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "العودة إلى المقاطع",
     "search": "ابحث عن الراب والرقص والمشاهد والمبدعين",
     "results": "{{count}} مقطع أصلي",
-    "failed": "تعذّر تحميل مكتبة المقاطع.",
     "categoryAll": "الكل",
     "categoryRap": "راب",
     "categoryDance": "رقص",
@@ -52,7 +50,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "المزيد"
   },
   "es": {
-    "title": "Entra en la escena.",
+    "title": "Elige un clip",
     "intro": "Elige un clip original. Añade tu personaje y conserva la actuación, la cámara y el sonido.",
     "browse": "Explora los {{count}} clips",
     "original": "Original",
@@ -66,7 +64,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "Volver a los clips",
     "search": "Buscar rap, bailes, escenas y creadores",
     "results": "{{count}} clips originales",
-    "failed": "No se pudo cargar la biblioteca de clips.",
     "categoryAll": "Todos",
     "categoryRap": "Rap",
     "categoryDance": "Baile",
@@ -78,7 +75,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Más"
   },
   "fr": {
-    "title": "Entrez dans la scène.",
+    "title": "Choisissez un clip",
     "intro": "Choisissez un clip original. Ajoutez votre personnage et gardez les gestes, la caméra et le son.",
     "browse": "Parcourir les {{count}} clips",
     "original": "Original",
@@ -92,7 +89,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "Retour aux clips",
     "search": "Rechercher rap, danses, scènes et créateurs",
     "results": "{{count}} clips originaux",
-    "failed": "Impossible de charger la bibliothèque de clips.",
     "categoryAll": "Tous",
     "categoryRap": "Rap",
     "categoryDance": "Danse",
@@ -104,7 +100,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Autres"
   },
   "nl": {
-    "title": "Stap in de scène.",
+    "title": "Kies een clip",
     "intro": "Kies een originele clip. Voeg je personage toe en behoud het optreden, de camera en het geluid.",
     "browse": "Bekijk alle {{count}} clips",
     "original": "Origineel",
@@ -118,7 +114,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "Terug naar clips",
     "search": "Zoek rap, dansen, scènes en makers",
     "results": "{{count}} originele clips",
-    "failed": "De clipbibliotheek kon niet laden.",
     "categoryAll": "Alles",
     "categoryRap": "Rap",
     "categoryDance": "Dans",
@@ -130,7 +125,7 @@ export const MOTION_LIBRARY_COPY = {
     "categoryOther": "Meer"
   },
   "tr": {
-    "title": "Sahneye katıl.",
+    "title": "Bir klip seç",
     "intro": "Bir kaynak klip seç. Karakterini ekle; performansı, kamerayı ve sesi koru.",
     "browse": "{{count}} klibin tümüne göz at",
     "original": "Orijinal",
@@ -144,7 +139,6 @@ export const MOTION_LIBRARY_COPY = {
     "back": "Kliplere dön",
     "search": "Rap, dans, sahne ve içerik üreticisi ara",
     "results": "{{count}} kaynak klip",
-    "failed": "Klip kitaplığı yüklenemedi.",
     "categoryAll": "Tümü",
     "categoryRap": "Rap",
     "categoryDance": "Dans",

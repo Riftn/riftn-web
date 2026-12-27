@@ -5,13 +5,12 @@ import { fetchPredictionPreview, forgetPredictionPreview, parsePredictionLink, t
 import { fetchRichPreview, forgetRichPreview, parseRichLink, extractShareUrls, type RichDetails } from '../rich-links';
 import { fetchSpotifyOembed, parseSpotifyLink } from '../spotify';
 import { completeYouTubePreview, isBareYouTubePreview, parseYouTubeVideoId } from '../youtube-preview';
+import { fetchXPreview, isBareXPreview, parseXPostId } from '../x-preview';
+import { compactPreview, decodeHtmlEntities, linkCard, type LinkCard } from '../link-card';
 
-export interface LinkPreviewData {
-  url: string;
-  title: string;
-  description: string;
-  image: string | null;
-  siteName: string;
+export { decodeHtmlEntities, getLinkPreviewFavicon, getLinkPreviewImage } from '../link-card';
+
+export interface LinkPreviewData extends LinkCard {
   prediction?: PredictionPreview['prediction'];
   rich?: RichDetails;
 }
@@ -19,51 +18,6 @@ export interface LinkPreviewData {
 const previewCache = new LruCache<string, LinkPreviewData>(256);
 const pendingPreviews = new Map<string, Promise<LinkPreviewData | null>>();
 const refreshListeners = new Set<(url: string) => void>();
-
-export function getLinkPreviewFavicon(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (!/^https?:$/.test(parsed.protocol)) return null;
-    // A missing icon must fail to load, not decode Google's default globe.
-    const domain = `${parsed.protocol}//${parsed.hostname}`;
-    return `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(domain)}&size=64&drop_404_icon=true`;
-  } catch {
-    return null;
-  }
-}
-
-const NAMED_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-
-/** Meta tag values arrive HTML-escaped ("Riftn&#39;s"); cards show plain text. */
-export function decodeHtmlEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, code: string) => {
-    if (code[0] === '#') {
-      const n = code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-      return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
-    }
-    return NAMED_ENTITIES[code.toLowerCase()] ?? m;
-  });
-}
-
-function compactPreview(url: string): LinkPreviewData {
-  let domain = url;
-  try { domain = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep the supplied link */ }
-  return { url, title: domain, description: '', image: null, siteName: domain };
-}
-
-export function getLinkPreviewImage(url: string, image: unknown): string | null {
-  const decodedImage = typeof image === 'string' ? image.replace(/&amp;/gi, '&') : null;
-  if (!decodedImage) return null;
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    const cover = new URL(decodedImage);
-    // Only C Drive's known near-empty cover needs the source-card fallback.
-    if ((host === 'suno.com' || host === 'www.suno.com') &&
-      cover.hostname === 'cdn2.suno.ai' &&
-      cover.pathname === '/image_large_8b26dd51-6297-4403-9f25-e7e2e7d45c64.jpeg') return null;
-  } catch { /* retain other preview images */ }
-  return decodedImage;
-}
 
 export function fetchLinkPreview(url: string): Promise<LinkPreviewData | null> {
   const pending = pendingPreviews.get(url);
@@ -86,7 +40,20 @@ const settledPreviews = new LruCache<string, LinkPreviewData>(512);
 
 /** The preview this link already resolved to, without waiting. */
 export function peekLinkPreview(url: string): LinkPreviewData | null {
-  return settledPreviews.get(url) ?? null;
+  return settledPreviews.get(url) ?? sentPreview(url);
+}
+
+/** The edge sends the cards of the first posts' links along with the page (firstLinks in CLOUDFLARE_WORKER_SEO.js). */
+function sentPreview(url: string): LinkPreviewData | null {
+  const sent = typeof window !== 'undefined' ? (window as unknown as { __firstLinks?: Record<string, Partial<LinkCard>> }).__firstLinks : undefined;
+  const found = sent?.[url];
+  // These make their card from more than the page behind the link.
+  if (!found || parsePredictionLink(url) || parseRichLink(url) || parseSpotifyLink(url) || parseYouTubeVideoId(url) || parseXPostId(url)) return null;
+  const preview = linkCard(url, found);
+  settledPreviews.set(url, preview);
+  // Only once: a refreshed link must not fall back to it.
+  delete sent![url];
+  return preview;
 }
 
 const PREFETCH_CONCURRENCY = 3;
@@ -98,7 +65,7 @@ function pumpPrefetch() {
   while (prefetchInFlight < PREFETCH_CONCURRENCY && prefetchQueue.length) {
     const url = prefetchQueue.shift()!;
     prefetchQueued.delete(url);
-    if (settledPreviews.get(url)) continue;
+    if (peekLinkPreview(url)) continue;
     prefetchInFlight += 1;
     fetchLinkPreview(url)
       .catch(() => null)
@@ -112,7 +79,7 @@ function pumpPrefetch() {
 /** Warm the preview for each of these links, in order, a few at a time. */
 export function prefetchLinkPreviews(urls: Iterable<string>): void {
   for (const url of urls) {
-    if (!url || prefetchQueued.has(url) || pendingPreviews.has(url) || settledPreviews.get(url)) continue;
+    if (!url || prefetchQueued.has(url) || pendingPreviews.has(url) || peekLinkPreview(url)) continue;
     prefetchQueued.add(url);
     prefetchQueue.push(url);
   }
@@ -125,13 +92,23 @@ async function loadLinkPreview(url: string): Promise<LinkPreviewData | null> {
   const rich = parseRichLink(url);
   if (rich) return fetchRichPreview(rich);
   const cached = previewCache.get(url);
-  // A refresh stores the plain crawl; a bare YouTube one still needs filling in.
-  if (cached && !(parseYouTubeVideoId(url) && isBareYouTubePreview(cached))) return cached;
+  // A refresh stores the plain crawl; a bare YouTube or X one still needs filling in.
+  const xPost = parseXPostId(url);
+  if (cached && !(parseYouTubeVideoId(url) && isBareYouTubePreview(cached)) && !(xPost && isBareXPreview(cached))) return cached;
   const spotify = parseSpotifyLink(url);
   if (spotify) return loadSpotifyPreview(url, spotify);
   const youTube = parseYouTubeVideoId(url);
   if (youTube) return loadYouTubePreview(url, youTube);
+  if (xPost) return loadXPreview(url, xPost);
   return crawlLinkPreview(url, false);
+}
+
+/** X posts: X's own oEmbed first, since its pages give our crawler nothing; the crawl is the fallback. */
+async function loadXPreview(url: string, id: string): Promise<LinkPreviewData | null> {
+  const preview = await fetchXPreview(url, id, decodeHtmlEntities);
+  if (!preview) return crawlLinkPreview(url, false);
+  previewCache.set(url, preview);
+  return preview;
 }
 
 /** YouTube links: our crawler first, YouTube's oEmbed when it reads only the shell page. */
@@ -215,15 +192,8 @@ async function crawlLinkPreview(url: string, refresh: boolean): Promise<LinkPrev
       return refresh ? null : compactPreview(url);
     }
 
-    const preview: LinkPreviewData = {
-      url,
-      title: decodeHtmlEntities(data.title || '') || compactPreview(url).title,
-      description: decodeHtmlEntities(data.description || ''),
-      // The preview endpoint can return an HTML-escaped OG URL. Its query
-      // parameters must be decoded before the image renderer receives them.
-      image: refresh ? markRefreshedImage(getLinkPreviewImage(url, data.image), Date.now()) : getLinkPreviewImage(url, data.image),
-      siteName: decodeHtmlEntities(data.siteName || '') || compactPreview(url).siteName,
-    };
+    const preview: LinkPreviewData = linkCard(url, data);
+    if (refresh) preview.image = markRefreshedImage(preview.image, Date.now());
 
     // Cache the result
     previewCache.set(url, preview);

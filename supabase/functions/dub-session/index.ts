@@ -101,6 +101,22 @@ async function unsettled(wallet: string): Promise<UnsettledTab[]> {
   return [...((stages as UnsettledTab[]) ?? []), ...callTabs];
 }
 
+/**
+ * The tab to bill: the open one, or the last one paid. A stage listened to
+ * again after paying has both, and asking for a single row then finds neither.
+ */
+function currentTab(spaceId: string, wallet: string) {
+  const store = tabStore(spaceId);
+  return serviceClient()
+    .from(store.table)
+    .select('minutes, price_dhb_per_min, settled_at')
+    .eq(store.column, spaceId)
+    .ilike('wallet_address', wallet)
+    .order('settled_at', { ascending: false, nullsFirst: true })
+    .limit(1)
+    .maybeSingle();
+}
+
 async function mintToken(spaceId: string, language: string): Promise<{ token: string; expiresAt: number }> {
   const expiresAt = Date.now() + BLOCK_SECONDS * 1000 + TOKEN_GRACE_MS;
   return { token: await signEntitlement({ s: spaceId, l: language, m: MODEL_ID, e: expiresAt }), expiresAt };
@@ -126,6 +142,7 @@ Deno.serve(async (req) => {
         pricePerMinuteDhb: perMinute,
         minimumDhb: perMinute * MIN_START_MINUTES,
         treasury: DHB_TREASURY,
+        tokensReady: true,
         clonedVoice: await hasClonedVoice(spaceId),
       });
     }
@@ -200,6 +217,7 @@ Deno.serve(async (req) => {
         minutes,
         pricePerMinuteDhb: perMinute,
         treasury: DHB_TREASURY,
+        tokensReady: true,
         clonedVoice: await hasClonedVoice(spaceId),
       });
     }
@@ -239,17 +257,13 @@ Deno.serve(async (req) => {
 
     if (action === 'bill') {
       if (!spaceId) return jsonResponse({ error: 'spaceId is required' }, 400);
-      const { data: tab } = await serviceClient()
-        .from(tabStore(spaceId).table)
-        .select('minutes, price_dhb_per_min, settled_at')
-        .eq(tabStore(spaceId).column, spaceId)
-        .ilike('wallet_address', wallet)
-        .maybeSingle();
+      const { data: tab } = await currentTab(spaceId, wallet);
       const minutes = tab?.settled_at ? 0 : Number(tab?.minutes ?? 0);
       return jsonResponse({
         minutes,
         owedDhb: minutes * Number(tab?.price_dhb_per_min ?? perMinute),
         treasury: DHB_TREASURY,
+        tokensReady: true,
         settled: !!tab?.settled_at,
       });
     }
@@ -259,12 +273,7 @@ Deno.serve(async (req) => {
       const txHash = typeof body?.txHash === 'string' ? body.txHash : '';
 
       const admin = serviceClient();
-      const { data: tab } = await admin
-        .from(tabStore(spaceId).table)
-        .select('minutes, price_dhb_per_min, settled_at')
-        .eq(tabStore(spaceId).column, spaceId)
-        .ilike('wallet_address', wallet)
-        .maybeSingle();
+      const { data: tab } = await currentTab(spaceId, wallet);
 
       if (!tab) return jsonResponse({ error: 'Nothing to pay for.', code: 'NO_TAB' }, 404);
       if (tab.settled_at) return jsonResponse({ ok: true, alreadySettled: true, minutes: tab.minutes });
@@ -285,6 +294,16 @@ Deno.serve(async (req) => {
       const payment = await claimDhbPayment(txHash, wallet, owed, 'dub', admin);
       if (!payment.ok) {
         return jsonResponse({ error: payment.reason, code: 'PAYMENT_UNVERIFIED', owedDhb: owed, minutes }, 402);
+      }
+
+      // Stage and call tabs live in two tables, so look in both before closing.
+      const closed = await Promise.all(['stage_dub_usage', 'call_dub_usage'].map((table) =>
+        admin.from(table).select('settled_ref').eq('settled_ref', payment.hash).limit(1)));
+      if (closed.some(({ error }) => error)) {
+        return jsonResponse({ error: 'Could not check that payment. Try again.' }, 503);
+      }
+      if (closed.some(({ data }) => data?.length)) {
+        return jsonResponse({ error: 'That payment already closed another session.', code: 'PAYMENT_UNVERIFIED', owedDhb: owed, minutes }, 402);
       }
 
       // `settled_ref` is unique, so the same transfer cannot close a second

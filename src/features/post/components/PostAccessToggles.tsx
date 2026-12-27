@@ -1,7 +1,9 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useReachedRows } from '@/hooks/use-reached-rows';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
 import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
@@ -16,9 +18,8 @@ import Gift from "@/components/ui/cut-icons/gifts";
 import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Check from "@/components/ui/cut-icons/check";
-import Info from "@/components/ui/cut-icons/information";
 import Users from "@/components/ui/cut-icons/communities";
-import Coins from "@/components/ui/cut-icons/coins";
+import { MintPostToggle } from './MintPostToggle';
 
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
@@ -62,9 +63,15 @@ import type { CreateType } from '../page/types';
 import { ChoiceTile, Tile } from '../page/Tile';
 import { CrossPostTile } from '../page/CrossPostTile';
 import Music from '@/components/ui/cut-icons/music';
+import Lock from '@/components/ui/cut-icons/privacy';
 
 interface PostAccessTogglesProps {
   draftScope?: string;
+  /** A live only the people its streamer lets in can watch. Passed for a live, and only then. */
+  isPrivateLive?: boolean;
+  setIsPrivateLive?: (value: boolean) => void;
+  askJoinNote?: boolean;
+  setAskJoinNote?: (value: boolean) => void;
   /** Gate this post behind the creator's own subscription plans. */
   isSubscribersOnly: boolean;
   setIsSubscribersOnly: (value: boolean) => void;
@@ -147,10 +154,13 @@ interface PostAccessTogglesProps {
   categoryDrawerOpen?: boolean;
   setCategoryDrawerOpen?: (value: boolean) => void;
   /** Put this post on-chain. Off by default on a built-in wallet. */
+  photoEditorRef?: React.RefObject<HTMLDivElement>;
   shouldMint: boolean;
   setShouldMint: (value: boolean) => void;
   /** e.g. "17 DHB" — omitted while the quote is loading, or when it is free. */
   mintFeeLabel?: string | null;
+  /** The mint pays for storage, so say what happens after the year. */
+  mintPaysStorage?: boolean;
   /**
    * Bounty locks tokens through the mint transaction, so it cannot be set up
    * on a post that never goes on-chain. The composer forces minting on when
@@ -177,6 +187,10 @@ const NO_PAYWALL: ReadonlySet<CreateType> = new Set(['comic', 'article']);
 
 export function PostAccessToggles({
   draftScope = "post:new",
+  isPrivateLive = false,
+  setIsPrivateLive,
+  askJoinNote = false,
+  setAskJoinNote,
   isSubscribersOnly,
   setIsSubscribersOnly,
   isPPV,
@@ -238,9 +252,11 @@ export function PostAccessToggles({
   hasVideoOrAudio,
   categoryDrawerOpen: categoryDrawerOpenProp,
   setCategoryDrawerOpen: setCategoryDrawerOpenProp,
+  photoEditorRef,
   shouldMint,
   setShouldMint,
   mintFeeLabel,
+  mintPaysStorage = false,
   mintRequired = false,
   quoteMode = false,
   compact = false,
@@ -385,6 +401,7 @@ export function PostAccessToggles({
         return aExact - bExact || aName.localeCompare(bName);
       });
   }, [categories, categorySearch]);
+  const { shown: shownCategories, end: moreCategories } = useReachedRows(filteredCategories);
 
   const handleCategoryToggle = (checked: boolean) => {
     if (checked) {
@@ -574,7 +591,7 @@ export function PostAccessToggles({
   const validBounty = [viewers, commenters, likes, follows].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
     && Number(tempW2eTotal) >= 1e-18 && Number.isFinite(totalBounty) && totalBounty > 0;
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
+  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   // Shop board. The row is only rendered when the composer wired it up, so
   // surfaces that have not adopted it yet are unchanged.
@@ -622,9 +639,24 @@ export function PostAccessToggles({
       <Save />
     </button>
   );
+  const mintToggle = (
+    <MintPostToggle page={!!page} shouldMint={shouldMint} setShouldMint={setShouldMint}
+      mintRequired={mintRequired} mintFeeLabel={mintFeeLabel} photoEditorRef={photoEditorRef} />
+  );
+  const mintTerms = mintPaysStorage && (shouldMint || mintRequired)
+    ? t('mintStorage.terms', { defaultValue: 'After 1 year, you need Premium and a yearly storage fee to keep posting.' })
+    : null;
   /** The same settings as the rows above, as tiles in the create post page's side column. */
   const settingTiles = () => (
     <div className="cp-tiles">
+      {setIsPrivateLive && (
+        <Tile toggles icon={<Lock />} label={t('privateLive.switch', { defaultValue: 'Private live' })} value={isPrivateLive ? on : off} on={isPrivateLive}
+          title={t('privateLive.switchHint', { defaultValue: 'People wait until you let them in' })} onClick={() => setIsPrivateLive(!isPrivateLive)} />
+      )}
+      {setAskJoinNote && isPrivateLive && (
+        <Tile toggles icon={<MessageCircle />} label={t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })} value={askJoinNote ? on : off} on={askJoinNote}
+          onClick={() => setAskJoinNote(!askJoinNote)} />
+      )}
       {setVisibility && (
         <ChoiceTile icon={<Eye />} label={t('postVisibility.label')} value={visibility} offValue="public"
           options={[
@@ -697,11 +729,7 @@ export function PostAccessToggles({
           title={t(`postLicense.desc.${license}`)}
         />
       )}
-      <Tile toggles icon={<Coins />} label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
-        value={shouldMint || mintRequired ? (mintFeeLabel || on) : off} on={shouldMint || mintRequired} disabled={mintRequired}
-        title={mintRequired ? _copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" }) : undefined}
-        onClick={() => setShouldMint(!shouldMint)}
-      />
+      {mintToggle}
       {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
         <Tile toggles icon={<Ticket />} label={_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}
           value={isPPV && ppvAmount ? <TokenAmount amount={ppvAmount} currency={ppvCurrency} /> : off} on={isPPV} onClick={() => handlePpvToggle(!isPPV)} />
@@ -723,7 +751,7 @@ export function PostAccessToggles({
           value={isWatch2Earn && w2eTotal ? <>{w2eTotal} <DhbCoin /></> : off} on={isWatch2Earn} onClick={() => handleBountyToggle(!isWatch2Earn)} />
       )}
       {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
-        <Tile toggles icon={<Shield />} label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}
+        <Tile toggles icon={<Shield />} label={_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })}
           value={isTokenGated && tokenAmount ? <DhbAmount amount={tokenAmount} currency={tokenSymbol} /> : off} on={isTokenGated} onClick={() => handleTokenToggle(!isTokenGated)} />
       )}
       {setShopLinks && !quoteMode && (
@@ -757,31 +785,31 @@ export function PostAccessToggles({
           )}
           style={{ maskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)' }}
         >
+        {setIsPrivateLive && (
+          <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 py-0.5">
+            <span className="flex min-w-0 items-center gap-2">
+              <Lock className="h-4 w-4 shrink-0 text-white" />
+              <span className="min-w-0">
+                <span className="block text-sm text-white">{t('privateLive.switch', { defaultValue: 'Private live' })}</span>
+                <span className="block text-xs text-white/70">{t('privateLive.switchHint', { defaultValue: 'People wait until you let them in' })}</span>
+              </span>
+            </span>
+            <Switch aria-label={t('privateLive.switch', { defaultValue: 'Private live' })} checked={isPrivateLive} onCheckedChange={setIsPrivateLive} className="data-[state=checked]:bg-white" />
+          </label>
+        )}
+        {setAskJoinNote && isPrivateLive && (
+          <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 py-0.5">
+            <span className="flex min-w-0 items-center gap-2">
+              <MessageCircle className="h-4 w-4 shrink-0 text-white" />
+              <span className="text-sm text-white">{t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })}</span>
+            </span>
+            <Switch aria-label={t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })} checked={askJoinNote} onCheckedChange={setAskJoinNote} className="data-[state=checked]:bg-white" />
+          </label>
+        )}
         {/* Mint post — off by default, so a first post needs no wallet at all */}
-        <label
-          className={cn(
-            'flex min-h-10 items-center justify-between py-0.5',
-            mintRequired ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
-          )}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <Coins className="w-4 h-4 text-white shrink-0" />
-            <span className="text-sm text-white">{_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}</span>
-            {shouldMint && mintFeeLabel && (
-              <span className="text-xs text-white/50 truncate">({mintFeeLabel})</span>
-            )}
-            {mintRequired && (
-              <span className="text-xs text-white/50 truncate">{_copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" })}</span>
-            )}
-          </div>
-          <Switch aria-label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
-            checked={shouldMint}
-            onCheckedChange={setShouldMint}
-            disabled={mintRequired}
-            className="data-[state=checked]:bg-white"
-          />
-        </label>
+        {mintToggle}
         {(shouldMint || mintRequired) && <MintHomeAllowance className="pl-6 -mt-0.5 pb-0.5" />}
+        {mintTerms && <p className="pl-6 pb-0.5 text-xs leading-snug text-white/70">{mintTerms}</p>}
 
         {/* Category */}
         <div className="space-y-1.5">
@@ -800,7 +828,7 @@ export function PostAccessToggles({
                 </button>
               )}
               {postCategories.map((cat) => (
-                <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/10">
+                <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   {cat}
                   <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                     <X className="w-2.5 h-2.5" />
@@ -857,7 +885,7 @@ export function PostAccessToggles({
             </label>
             {selectedCommunitySlug && (
               <div className="flex items-center gap-1.5 pl-6">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/10">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   <Users className="w-2.5 h-2.5" />
                   {userCommunities.find(m => m.communities.slug === selectedCommunitySlug)?.communities.name || selectedCommunitySlug}
                   <button type="button" onClick={() => {
@@ -995,12 +1023,12 @@ export function PostAccessToggles({
         <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-white" />
-            <span className="text-sm text-white">{_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}</span>
+            <span className="text-sm text-white">{_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })}</span>
             {isTokenGated && tokenAmount && (
               <span className="text-xs text-white/50">(<DhbAmount amount={tokenAmount} currency={tokenSymbol} />)</span>
             )}
           </div>
-          <Switch aria-label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })} checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white" />
+          <Switch aria-label={_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })} checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white" />
         </label>
         )}
 
@@ -1146,7 +1174,7 @@ export function PostAccessToggles({
 
   return (
     <>
-      {page ? <PageSlot name="tiles">{settingTiles()}</PageSlot> : rows}
+      {page ? <PageSlot name="tiles">{settingTiles()}{mintTerms && <p className="px-1 pt-2 text-xs leading-snug text-white/70">{mintTerms}</p>}</PageSlot> : rows}
 
       {/* Made for kids — confirm before arming.
           Short on purpose: the creator needs to know this is not a category,
@@ -1162,7 +1190,7 @@ export function PostAccessToggles({
           </DrawerHeader>
           <div className="px-4 pb-2 space-y-2 text-sm text-white/70">
             <p>{t('drawers.madeForKidsConfirmAudience', 'Children using Kids Mode will be shown this post. Nothing else on Riftn reaches them.')}</p>
-            <p>{t('drawers.madeForKidsConfirmReach', 'It also comes off the ordinary feeds — people still find it on your profile, in search and through a link you share.')}</p>
+            <p>{t('drawers.madeForKidsConfirmReach', 'It also comes off the ordinary feeds. People still find it on your profile, in search and through a link you share.')}</p>
             <p>{t('drawers.madeForKidsConfirmComments', 'Only Kids Mode can comment on it. You can still reply to them yourself.')}</p>
           </div>
           <DrawerFooter className="flex-row gap-2">
@@ -1191,7 +1219,7 @@ export function PostAccessToggles({
         <DrawerContent column glass hideHandle hideClose className="max-h-[90dvh]">
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <div className="flex items-center gap-2 text-white font-medium">
-              <Hash className="w-5 h-5" />{_copy("copy.aed360004d43", { defaultValue: "Select Categories" })}</div>
+              <Hash className="w-5 h-5" />{_copy("copy.aed360004d43", { defaultValue: "Select categories" })}</div>
             <button type="button" onClick={() => setCategoryDrawerOpen(false)} className="text-sm text-white/60 hover:text-white transition-colors">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</button>
           </div>
           <div className="px-4 pb-4 space-y-3">
@@ -1199,7 +1227,7 @@ export function PostAccessToggles({
             {selectedCategoriesArray.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {selectedCategoriesArray.map((cat) => (
-                  <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-white/15 text-white border border-white/20">
+                  <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-white/15 text-white border border-white/20">
                     {cat}
                     <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                       <X className="w-3 h-3" />
@@ -1245,9 +1273,7 @@ export function PostAccessToggles({
             {/* Category list */}
             <div className="max-h-[40vh] overflow-y-auto space-y-1 scrollbar-hide">
               {loadingCategories ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                </div>
+                <PageRowsLoading rows={7} bare oneLine noTail className="gap-8 px-4 py-4" />
               ) : (
                 <>
                 {/* Custom category option when search doesn't exactly match */}
@@ -1264,7 +1290,7 @@ export function PostAccessToggles({
                 {filteredCategories.length === 0 && !categorySearch.trim() ? (
                   <AppState icon="search" title={_copy("copy.8b22abcaae1f", { defaultValue: "No categories found" })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" />
                 ) : (
-                filteredCategories.map((cat) => (
+                shownCategories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
@@ -1286,6 +1312,7 @@ export function PostAccessToggles({
                   </button>
                 ))
                 )}
+                {moreCategories}
                 </>
               )}
             </div>
@@ -1298,7 +1325,7 @@ export function PostAccessToggles({
         <DrawerContent column glass hideHandle className="max-h-[90dvh]">
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <div className="flex items-center gap-2 text-white font-medium">
-              <Users className="w-5 h-5" />{_copy("copy.3b707a701159", { defaultValue: "Select Community" })}</div>
+              <Users className="w-5 h-5" />{_copy("copy.3b707a701159", { defaultValue: "Select community" })}</div>
             <button type="button" onClick={() => setCommunityDrawerOpen(false)} className="text-sm text-white/60 hover:text-white transition-colors">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</button>
           </div>
           <div className="px-4 pb-6 space-y-1 max-h-[50vh] overflow-y-auto">
@@ -1320,6 +1347,7 @@ export function PostAccessToggles({
                     setSelectedCategory(next);
                     setCommunityDrawerOpen(false);
                   }}
+                  aria-pressed={isSelected}
                   className={cn(
                     "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-colors",
                     isSelected
@@ -1377,6 +1405,7 @@ export function PostAccessToggles({
                     key={cur}
                     type="button"
                     onClick={() => setTempPpvCurrency(cur)}
+                    aria-pressed={tempPpvCurrency === cur}
                     className={cn(
                       "flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors border",
                       tempPpvCurrency === cur
@@ -1421,12 +1450,7 @@ export function PostAccessToggles({
               </div>
             )}
             {!riftOnlyPpv && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-              <Info className="w-4 h-4 text-white/50 shrink-0" />
-              <span className="text-xs text-white/50">
-                {tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}
-              </span>
-            </div>
+            <p className="text-[13px] text-white/50">{tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1563,7 +1587,7 @@ export function PostAccessToggles({
                   amount: bountyWallet.data.toLocaleString(undefined, { maximumFractionDigits: 8 }),
                   symbol: tokenSlot('DHB'),
                 })} /></p>
-              ) : bountyWallet.isFetching ? <p>{t('common.loading')}</p> : null}
+              ) : bountyWallet.isFetching ? <span role="status" aria-label={t('common.loading')} className="theme-skeleton block h-3 w-24 rounded" /> : null}
               {appTokensOn && appTokens && (
                 <p>{t('appTokens.rowHint')} · <TokenAmount amount={Number(appTokens.balance).toLocaleString()} /></p>
               )}
@@ -1574,12 +1598,7 @@ export function PostAccessToggles({
             </div>
             )}
             {validBounty && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-                <Info className="w-4 h-4 text-white/50 shrink-0" />
-                <span className="text-xs text-white/50">
-                  {t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}
-                </span>
-              </div>
+              <p className="text-[13px] text-white/50">{t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1634,10 +1653,7 @@ export function PostAccessToggles({
 
             {gateKind === 'nft' ? (
               <>
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-                  <Info className="w-4 h-4 text-white/50 shrink-0" />
-                  <span className="text-xs text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</span>
-                </div>
+                <p className="text-[13px] text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</p>
                 <div className="space-y-2">
                   <label className="text-sm text-white/70">{_copy("copy.c949271b11e4", { defaultValue: "NFT post link or number" })}</label>
                   <input
@@ -1683,11 +1699,7 @@ export function PostAccessToggles({
               </>
             ) : (
             <>
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-              <Info className="w-4 h-4 text-white/50 shrink-0" />
-              <span className="text-xs text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need the minimum balance of the selected token on " })}{chainLabel}.
-              </span>
-            </div>
+            <p className="text-[13px] text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need this balance on " })}{chainLabel}.</p>
 
             {!useCustomToken && (
               <div className="space-y-2">
@@ -1695,6 +1707,7 @@ export function PostAccessToggles({
                 <div className="flex flex-wrap gap-2">
                   {lockTokens.map((tok) => (
                     <button
+                      aria-pressed={tempTokenSymbol === tok.symbol}
                       key={`${tok.symbol}-${tok.address}`}
                       type="button"
                       onClick={() => setTempTokenSymbol(tok.symbol)}

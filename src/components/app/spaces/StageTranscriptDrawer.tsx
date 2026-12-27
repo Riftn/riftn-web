@@ -1,4 +1,4 @@
-import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * StageTranscriptDrawer — phase 2
@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  *  - Host-only: speaker rename + privacy toggle (public / members / private)
  *  - Quote-as-post on text selection (prefills composer with deep-link)
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,9 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FileText, Loader2, Bot, Globe2 } from "lucide-react";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
-import Sparkles from "@/components/ui/cut-icons/assistant";
+import { Bot, Globe2 } from "lucide-react";
 import MoreHorizontal from "@/components/ui/cut-icons/more";
 import Copy from "@/components/ui/cut-icons/copy";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -52,8 +49,6 @@ import User from "@/components/ui/cut-icons/profile";
 import Search from "@/components/ui/cut-icons/search";
 import Download from "@/components/ui/cut-icons/download";
 import Share2 from "@/components/ui/cut-icons/feedshare";
-import Play from "@/components/ui/cut-icons/play";
-import Pause from "@/components/ui/cut-icons/pause";
 
 import { supabase } from '@/integrations/supabase/client';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
@@ -62,15 +57,19 @@ import { toast } from 'sonner';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatTimestamp, formatTxt, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { useAuth } from '@/contexts/AuthContext';
+import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useStagePlayback, seekStageRecordingToTime } from '@/lib/stage-playback';
 import { useStageRecordingLanguage, setStageRecordingLanguage } from '@/lib/stage-recording-language';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { StageRecordingPlayer } from '../stages/StageRecordingPlayer';
 import { primeSpeech } from '@/hooks/dub-preference';
 import { usePendingAction } from '@/hooks/use-pending-action';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { profilePath } from '@/lib/profile-path';
-import { personName, someone } from '@/lib/person-name';
+import { nameOrWait, someone } from '@/lib/person-name';
 
 interface Segment { speaker: string; text: string; start: number; end: number }
 interface Chapter { title: string; start: number; end: number }
@@ -184,7 +183,7 @@ function SpeakerHeader({
   const navigate = useNavigate();
   const overrideUser = override?.username;
   const isUser = !overrideUser && entry?.type === 'user' && !!entry.wallet;
-  const { data: profile } = useDeHubProfile({
+  const { data: profile, isLoading } = useDeHubProfile({
     address: isUser ? entry!.wallet : undefined,
     userId: isUser ? entry!.wallet : undefined,
     enabled: isUser,
@@ -203,7 +202,7 @@ function SpeakerHeader({
   const tsButton = (
     <button
       onClick={onSeek}
-      className="text-[10px] text-white/40 hover:text-white font-mono ml-auto px-1.5 py-0.5 rounded-md hover:bg-white/10 transition"
+      className="text-[11px] text-white/70 hover:text-white tabular-nums ml-auto px-1.5 py-0.5 rounded-md hover:bg-white/10 transition"
     >
       {formatTimestamp(timestamp)}
     </button>
@@ -219,7 +218,7 @@ function SpeakerHeader({
           </AvatarFallback>
         </Avatar>
         <button
-          onClick={() => navigate(profilePath(overrideUser.replace('@', '')))}
+          {...personMenu(overrideUser)} onClick={() => navigate(profilePath(overrideUser.replace('@', '')))}
           className="text-xs font-semibold text-white/90 hover:underline truncate max-w-[200px]"
         >
           @{overrideUser}
@@ -239,7 +238,7 @@ function SpeakerHeader({
         <span className="text-xs font-semibold text-white/90 truncate max-w-[200px]">
           {entry.label || t('stages.aiVoice')}
         </span>
-        <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/10 text-white/70 border border-white/10">
+        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-white/10 text-white/70 border border-white/10">
           {t("copy.11fb682be0a0", { defaultValue: "AI" })}
         </span>
         {tsButton}
@@ -248,12 +247,12 @@ function SpeakerHeader({
   }
 
   if (isUser) {
-    const name = personName(profile);
+    const name = nameOrWait(profile, entry!.wallet, isLoading);
     const handle = profile?.handle;
     return (
       <div className="flex items-center gap-2 mb-2">
         <button
-          onClick={() => handle && navigate(profilePath(handle.replace('@', '')))}
+          {...personMenu(handle)} onClick={() => handle && navigate(profilePath(handle.replace('@', '')))}
           className="flex items-center gap-2 group min-w-0"
           disabled={!handle}
         >
@@ -313,7 +312,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   /* ────── transcript ────── */
   const { data: transcript, refetch } = useQuery<StageTranscript | null>({
-    queryKey: ['stage-transcript', stageId],
+    queryKey: ['stage-transcript', stageId, walletAddress ?? null],
     enabled: open && !!stageId,
     refetchInterval: (q) => {
       const s = (q.state.data as StageTranscript | null)?.status;
@@ -323,7 +322,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
       // Stage and video transcripts share one table now. The columns are
       // aliased back to the names this drawer has always used, so only the
       // query moved.
-      const { data, error } = await supabase
+      const read = () => supabase
         .from('transcripts')
         .select(
           'id, stage_id:source_ref, status, source_language:source_lang, full_text, segments, ' +
@@ -331,8 +330,13 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
           'privacy:visibility, attempts, error',
         )
         .eq('source_kind', 'stage')
-        .eq('source_ref', stageId!)
-        .maybeSingle();
+        .eq('source_ref', stageId!);
+      let { data, error } = await read().maybeSingle();
+      // A transcript the host made private shows up only for the host, so ask
+      // again as this wallet. Public ones never wait for a signature.
+      if (!error && !data && walletAddress) {
+        ({ data, error } = await withWalletHeader(read(), walletAddress).maybeSingle());
+      }
       if (error) throw error;
       return (data as unknown as StageTranscript) || null;
     },
@@ -522,8 +526,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   const handleQuoteAsPost = (seg: Segment, text: string) => {
     const attribution = space?.title
-      ? t("copy.c027c6ac47af", { defaultValue: "— {{value1}} on {{value2}}", value1: speakerName(seg.speaker), value2: space.title })
-      : t("copy.4e9aaa863ddf", { defaultValue: "— {{value1}} on a stage", value1: speakerName(seg.speaker) });
+      ? t("copy.c027c6ac47af", { defaultValue: ", {{value1}} on {{value2}}", value1: speakerName(seg.speaker), value2: space.title })
+      : t("copy.4e9aaa863ddf", { defaultValue: ", {{value1}} on a stage", value1: speakerName(seg.speaker) });
     const quoted = `> "${text}"\n${attribution}\n${stageDeepLink(seg.start)}`;
     sessionStorage.setItem('composer-prefill', quoted);
     toast.success(t('stages.openingComposer'));
@@ -551,30 +555,38 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
     const next = { ...overrides };
     if (username) next[renamingFor] = { username };
     else delete next[renamingFor];
-    const { error } = await supabase
-      .from('transcripts')
-      .update({ speaker_overrides: next as never })
-      .eq('source_kind', 'stage')
-      .eq('source_ref', stageId!);
-    if (error) toast.error(t('stages.couldNotSave', { error: error.message }));
+    // Signed as the host, and checked for a row: a refused write comes back
+    // as no rows and no error, and used to be reported as saved.
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from('transcripts')
+        .update({ speaker_overrides: next as never })
+        .eq('source_kind', 'stage')
+        .eq('source_ref', stageId!)
+        .select('source_ref'),
+      walletAddress,
+    );
+    if (error || !saved?.length) toast.error(t('stages.couldNotSave', { error: error?.message ?? '' }));
     else toast.success(t('stages.speakerUpdated'));
     setRenamingFor(null);
     queryClient.invalidateQueries({ queryKey: ['stage-transcript', stageId] });
   };
 
-  // The rename sheet stays open until the write lands, so without a mark the
-  // Save button looks inert for the whole round trip.
   const { pending: isSavingRename, run: runSaveRename } = usePendingAction(saveRename);
 
   /* ────── privacy ────── */
   const setPrivacy = async (next: 'public' | 'members' | 'private') => {
     if (!stageId) return;
-    const { error } = await supabase
-      .from('transcripts')
-      .update({ visibility: next })
-      .eq('source_kind', 'stage')
-      .eq('source_ref', stageId);
-    if (error) toast.error(t('stages.couldNotUpdatePrivacy'));
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from('transcripts')
+        .update({ visibility: next })
+        .eq('source_kind', 'stage')
+        .eq('source_ref', stageId)
+        .select('source_ref'),
+      walletAddress,
+    );
+    if (error || !saved?.length) toast.error(t('stages.couldNotUpdatePrivacy'));
     else toast.success(
       next === 'private'
         ? t("copy.c637105c2e69", { defaultValue: "Transcript is now private" })
@@ -594,7 +606,6 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
         <DrawerHeader className="border-b-0 p-3 pb-1">
           <div className="flex items-center justify-between gap-2">
             <DrawerTitle className="text-white flex items-center gap-2 min-w-0">
-              <FileText className="w-5 h-5 shrink-0" />
               <span className="truncate">{t('stages.transcript')}</span>
             </DrawerTitle>
             <div className="flex items-center gap-1">
@@ -640,43 +651,44 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
         <div className="flex-1 overflow-hidden p-4 pt-2 space-y-3">
           {!hasRecording ? (
-            <div className="text-center text-white/60 py-12">
-              <FileText className="w-10 h-10 mx-auto mb-2 opacity-40" />
+            <div className="flex flex-col items-center gap-3 py-12 text-center text-white/60">
+              <ThemedIcon icon="stages" alt="" className="h-14 w-14 object-contain" />
               <p>{t('stages.noRecording')}</p>
             </div>
-          ) : !transcript || status === 'pending' || status === 'failed' || status === 'empty' ? (
-            <div className="text-center text-white/60 py-12 space-y-4">
-              {status === 'empty' ? (
+          ) : renamingFor ? (
+            <form className="space-y-3 py-2" onSubmit={(e) => { e.preventDefault(); void runSaveRename(); }}>
+              <p className="text-sm font-semibold text-white">{t('stages.renameSpeaker')}</p>
+              <Input
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+                placeholder={t('stages.usernamePlaceholder')}
+                aria-label={t('stages.renameSpeaker')}
+                className="h-11 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/40"
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <KitButton type="button" variant="quiet" onClick={() => setRenamingFor(null)}>{t('stages.cancel')}</KitButton>
+                <KitButton type="submit" variant="primary" disabled={isSavingRename}>{t('stages.save')}</KitButton>
+              </div>
+            </form>
+          ) : status === 'failed' || status === 'empty' ? (
+            <div className="flex flex-col items-center gap-4 py-12 text-center text-white/60">
+              <ThemedIcon icon="stages" alt="" className="h-14 w-14 object-contain" />
+              {status === 'empty' ? <p>{t('stages.nothingSpoken')}</p> : (
                 <>
-                  <FileText className="w-10 h-10 mx-auto opacity-40" />
-                  <p>{t('stages.nothingSpoken')}</p>
-                </>
-              ) : status === 'failed' ? (
-                <>
-                  <Sparkles className="w-10 h-10 mx-auto opacity-50" />
                   <p>
                     {transcript?.error
                       ? t('stages.transcriptUnavailableWith', { error: transcript.error })
                       : t('stages.transcriptUnavailable')}
                   </p>
-                  <Button
-                    onClick={() => handleTranscribe(false)}
-                    disabled={requesting}
-                    className="rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/10"
-                  >
-                    {requesting ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t('stages.retrying')}</>
-                    ) : (
-                      <><RefreshCw className="w-4 h-4 mr-2" /> {t('stages.tryAgain')}</>
-                    )}
-                  </Button>
+                  <KitButton variant="quiet" onClick={() => handleTranscribe(false)} disabled={requesting}>
+                    {requesting ? t('stages.retrying') : t('stages.tryAgain')}
+                  </KitButton>
                 </>
-              ) : (
-                <SkeletonSegments />
               )}
             </div>
-          ) : status === 'processing' ? (
-            <SkeletonSegments />
+          ) : !transcript || status === 'pending' || status === 'processing' ? (
+            <PageRowsLoading rows={5} bare className="py-2" />
           ) : (
             <>
               {/* Inline player */}
@@ -684,13 +696,12 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
               {/* AI Summary + chapters */}
               {(summary || chapters.length > 0 || transcript.summary_status === 'processing') && (
-                <div className="bg-white/5 border border-white/10 rounded-xl p-3 space-y-2">
+                <div className="space-y-2">
                   <div className="flex items-center gap-2 text-white/80">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span className="text-xs font-semibold uppercase tracking-wider">{t('stages.summary')}</span>
+                    <span className="text-xs font-semibold">{t('stages.summary')}</span>
                     {transcript.summary_status === 'processing' && (
-                      <span className="text-[10px] text-white/40 flex items-center gap-1">
-                        <Loader2 className="w-3 h-3 animate-spin" /> {t('stages.generating')}
+                      <span className="text-xs text-white/60">
+                        {t('stages.generating')}
                       </span>
                     )}
                   </div>
@@ -705,9 +716,9 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                         <button
                           key={i}
                           onClick={() => seekTo(c.start)}
-                          className="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white/85 transition"
+                          className="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white/85 transition-colors hover:bg-white/15"
                         >
-                          <span className="font-mono text-white/50 mr-1.5">{formatTimestamp(c.start)}</span>
+                          <span className="tabular-nums text-white/50 mr-1.5">{formatTimestamp(c.start)}</span>
                           {c.title}
                         </button>
                       ))}
@@ -764,21 +775,21 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
               </div>
 
               {language !== 'original' && translation?.status === 'processing' && (
-                <p className="text-[11px] text-white/50 flex items-center gap-1.5">
-                  <Loader2 className="w-3 h-3 animate-spin" /> {t('stages.translating')}
+                <p className="text-xs text-white/60">
+                  {t('stages.translating')}
                 </p>
               )}
               {language !== 'original' && translation?.status === 'failed' && (
-                <p className="text-[11px] text-rose-300/80">{t('stages.translationFailed')}</p>
+                <p className="text-xs text-white/75">{t('stages.translationFailed')}</p>
               )}
 
               <ScrollArea className="h-[50vh] pr-2">
                 {transcript.source_language && language === 'original' && (
-                  <p className="text-[10px] uppercase tracking-wider text-white/40 mb-3">
+                  <p className="text-xs text-white/55 mb-3">
                     {t('stages.detectedLanguage', { language: transcript.source_language })}
                   </p>
                 )}
-                <div className="space-y-3">
+                <div className="divide-y divide-white/10">
                   {filteredSegments.length ? filteredSegments.map((seg, i) => {
                     const idx = fallbackIndexMap.get(seg.speaker) ?? 0;
                     const entry = transcript.speaker_map?.[seg.speaker];
@@ -789,10 +800,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                         key={i}
                         onMouseUp={() => handleSelectionInside(seg)}
                         className={cn(
-                          'border rounded-xl p-3 transition',
-                          isActive
-                            ? 'bg-white/10 border-white/25'
-                            : 'bg-white/5 border-white/10 hover:bg-white/[0.07]',
+                          'px-3 py-3 transition-colors',
+                          isActive ? 'rounded-lg bg-white/10' : 'hover:bg-white/[0.04]',
                         )}
                       >
                         <SpeakerHeader
@@ -833,74 +842,12 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
             </Button>
           </div>
         )}
-
-        {/* Speaker rename popover (rendered inline so it positions near the button) */}
-        {renamingFor && (
-          <div
-            className="absolute inset-0 bg-black/40 z-40 flex items-center justify-center p-4"
-            onClick={() => setRenamingFor(null)}
-          >
-            <div
-              className="bg-black/80 backdrop-blur-[24px] border border-white/10 rounded-2xl p-4 w-full max-w-xs space-y-3"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className="text-sm font-semibold text-white">{t('stages.renameSpeaker')}</p>
-              <p className="text-xs text-white/60">
-                {t('stages.renameSpeakerHint')}
-              </p>
-              <Input
-                value={renameValue}
-                onChange={(e) => setRenameValue(e.target.value)}
-                placeholder={t('stages.usernamePlaceholder')}
-                className="bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-lg h-9"
-                autoFocus
-              />
-              <div className="flex gap-2 justify-end">
-                <Button
-                  variant="ghost"
-                  className="rounded-xl text-white/70 hover:bg-white/10 h-8 text-xs"
-                  onClick={() => setRenamingFor(null)}
-                >
-                  {t('stages.cancel')}
-                </Button>
-                <Button
-                  className="rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/15 h-8 text-xs"
-                  onClick={() => void runSaveRename()}
-                  loading={isSavingRename}
-                >
-                  {t('stages.save')}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
       </DrawerContent>
     </Drawer>
   );
 }
 
 /* ────────────────────────────── Helpers ────────────────────────────── */
-
-function SkeletonSegments() {
-  return (
-    <div className="space-y-3">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full theme-skeleton animate-pulse" />
-            <div className="h-3 w-24 theme-skeleton rounded animate-pulse" />
-            <div className="h-3 w-12 theme-skeleton rounded animate-pulse ml-auto" />
-          </div>
-          <div className="space-y-1.5">
-            <div className="h-3 theme-skeleton rounded animate-pulse" />
-            <div className="h-3 theme-skeleton rounded animate-pulse w-[85%]" />
-            <div className="h-3 theme-skeleton rounded animate-pulse w-[60%]" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function highlightMatches(text: string, query: string): React.ReactNode {
   const q = query.trim();

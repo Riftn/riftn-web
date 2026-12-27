@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AdCampaign, AdCreative, AdDailyStat } from '../povr';
-import { abPair, abState, adTotals, ctrText, daysLeft, perDay, postAd, reportCsv, viewRange } from '../manager';
+import { abPair, abState, adTotals, ctrText, daysLeft, perDay, postAd, reportCsv, stillOwed } from '../manager';
 
 const NOW = Date.parse('2026-12-22T12:00:00Z');
 const stat = (day: string, over: Partial<AdDailyStat> = {}): AdDailyStat => ({
@@ -24,11 +24,10 @@ describe('Ads Manager numbers', () => {
     expect(daysLeft({ end_at: null }, NOW)).toBeNull();
   });
 
-  it('prices views by who is in the audience and leaves out people with no ads', () => {
-    const rates = [{ name: 'none', min: 0, cpmUsd: 10 }, { name: 'Crab', min: 1, cpmUsd: 100 }];
-    expect(viewRange(10, { none: 1 }, rates)).toEqual([800, 1200]);
-    expect(viewRange(10, { Crab: 1, Megalodon: 50 }, rates)).toEqual([80, 120]);
-    expect(viewRange(10, {}, [])).toBeNull();
+  it('asks for the whole run, less what is already in the balance', () => {
+    expect(stillOwed({ total_budget_usd: 70, spent_usd: 0 }, 0)).toBe(70);
+    expect(stillOwed({ total_budget_usd: 70, spent_usd: 20.5 }, 10)).toBe(40);
+    expect(stillOwed({ total_budget_usd: 70, spent_usd: 0 }, 68)).toBe(5);
   });
 
   it('follows a test from waiting to won', () => {
@@ -43,7 +42,9 @@ describe('Ads Manager numbers', () => {
   });
 
   it('turns a post into an ad that fits', () => {
-    expect(postAd({ title: 'Night ride' }, 'https://x/a.jpg')).toEqual({ kind: 'image', media_url: 'https://x/a.jpg', headline: 'Night ride' });
+    expect(postAd({ title: 'Night ride' }, 'https://x/a.jpg')).toMatchObject({ kind: 'image', media_url: 'https://x/a.jpg', headline: 'Night ride' });
+    expect(postAd({ title: 'Clip', postType: 'video', videoInfo: { w: 1080, h: 1920 } }, 'https://x/a.jpg', 'https://x/a.mp4'))
+      .toMatchObject({ kind: 'video', media_url: 'https://x/a.mp4', thumbnail_url: 'https://x/a.jpg', width: 1080, height: 1920 });
     const long = postAd({ description: 'word '.repeat(40) }, undefined);
     expect(long.kind).toBe('text');
     expect(long.headline.length).toBeLessThanOrEqual(90);

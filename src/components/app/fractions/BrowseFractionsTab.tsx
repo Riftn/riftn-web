@@ -9,22 +9,24 @@
  * Search, sort and chains are picked above, in FractionsMarket.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { Tag, Loader2 } from "lucide-react";
 
 import { useMarketListings, useSellerStatsBatch, type MarketSort, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from './FractionListingCard';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort; search: string; chains: number[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<FractionListing | null>(null);
   const { walletAddress } = useAuth();
 
-  const { data: listings = [], isLoading } = useMarketListings(sort, search, chains);
+  const { data: listings = [], isLoading, isError, refetch } = useMarketListings(sort, search, chains);
   const { data: sellerStats = {} } = useSellerStatsBatch(listings.map(l => l.seller_address));
 
   const mine = walletAddress?.toLowerCase();
@@ -47,7 +49,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
       />
 
       {floor !== null && (
-        <p className="text-xs text-white/40">
+        <p data-on-scene className="text-xs text-white/60">
           {t('fractions.listingsFloor', { count: listings.length })}{' '}
           <span className="text-white/70">{floor.toLocaleString(undefined, { maximumFractionDigits: 4 })} <DhbCoin /></span>{' '}
           {t('fractions.perFraction')}
@@ -55,12 +57,12 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-        </div>
+        <PageRowsLoading rows={5} className="py-3" />
+      ) : isError && !listings.length ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-16">
-          <Tag className="w-10 h-10 text-white/15 mx-auto mb-3" />
+          <ThemedIcon icon="fractions" alt="" className="h-14 w-14 object-contain mx-auto mb-3" />
           <p className="text-white/40 text-sm">
             {t(search ? 'fractions.noSearchMatch' : 'fractions.noneForSale')}
           </p>

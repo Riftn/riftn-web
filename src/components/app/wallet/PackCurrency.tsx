@@ -4,6 +4,7 @@ import { BuyIcon } from './BuyShortcuts';
 import { fiatShortcuts } from './buyMethods';
 import { currencyChoices } from './packRates';
 import type { usePackRates } from './usePackRates';
+import { Check } from 'lucide-react';
 
 export function PackCurrency({ rates }: { rates: ReturnType<typeof usePackRates> }) {
   const { t, i18n } = useTranslation();
@@ -45,7 +46,7 @@ export function PackCurrency({ rates }: { rates: ReturnType<typeof usePackRates>
       <div className="pack-search-results">
         {results.map(({ code, name }) => <button key={code} type="button" aria-pressed={currency === code} onClick={() => change(code)}>
           <strong>{code}</strong><span className="min-w-0 flex-1">{name}</span>
-          {currency === code && <span aria-hidden>✓</span>}
+          {currency === code && <Check aria-hidden className="h-4 w-4 shrink-0" />}
         </button>)}
       </div>
       {!results.length && <p role="status" className="p-3 text-sm">{t('packPay.none')}</p>}

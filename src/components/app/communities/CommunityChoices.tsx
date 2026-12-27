@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { results, type ChoiceProps } from '@/lib/community-choices';
 import { formatCount } from '@/lib/format-count';
+import { Check } from 'lucide-react';
 
 export function CommunityChoices(props: ChoiceProps) {
   const [open, setOpen] = useState(false);
@@ -25,7 +26,8 @@ export function CommunityChoices(props: ChoiceProps) {
                 style={{ width: (total ? votes / total * 100 : 0) + '%' }} />
               <span>{key}</span>
               <span className="min-w-0 flex-1 text-start [overflow-wrap:anywhere]">{label}</span>
-              <span className="shrink-0 tabular-nums">{mine ? '✓ ' : ''}{formatCount(votes)}</span>
+              {mine && <Check aria-hidden className="h-3.5 w-3.5 shrink-0" />}
+              <span className="shrink-0 tabular-nums">{formatCount(votes)}</span>
             </button>
           ))}
         </div>

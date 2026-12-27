@@ -105,10 +105,36 @@ export function watchLiveProgress(
   };
 }
 
-/** Live edge of a native HLS element, a couple of seconds back so it can play. */
+/**
+ * How far behind the newest moment Safari's own player has to stand. Any
+ * closer and one late piece on an ordinary connection stops it for good: it
+ * keeps downloading, never plays, and no event says so. Timed in Safari on a
+ * 10 Mbit/s line: 2 s back froze again and again, 4 s back played on.
+ */
+export const NATIVE_LIVE_BACK_SEC = 4;
+
+/** Where "live" is for a native HLS element: far enough back to keep playing. */
 export function nativeLiveEdge(video: HTMLVideoElement): number | null {
   const ranges = video.seekable;
   if (!ranges || ranges.length === 0) return null;
   const end = ranges.end(ranges.length - 1);
-  return Number.isFinite(end) && end > 0 ? Math.max(ranges.start(0), end - 2) : null;
+  return Number.isFinite(end) && end > 0 ? Math.max(ranges.start(0), end - NATIVE_LIVE_BACK_SEC) : null;
+}
+
+/**
+ * Open every live this element loads by itself at a place it can keep playing
+ * from, instead of the very edge Safari picks. Covers reloads too. Returns the
+ * stop. Lives through WebRTC or hls.js are left alone: they pick their own.
+ */
+export function openNativeLiveSteady(video: HTMLVideoElement, isElsewhere?: () => boolean): () => void {
+  const onMetadata = () => {
+    if (video.srcObject || video.currentSrc.startsWith('blob:') || isElsewhere?.()) return;
+    const ranges = video.seekable;
+    // A live that only just began has nothing further back to open on.
+    if (!ranges?.length || ranges.end(ranges.length - 1) - ranges.start(0) <= NATIVE_LIVE_BACK_SEC + 2) return;
+    const edge = nativeLiveEdge(video);
+    if (edge != null) video.currentTime = edge;
+  };
+  video.addEventListener('loadedmetadata', onMetadata);
+  return () => video.removeEventListener('loadedmetadata', onMetadata);
 }

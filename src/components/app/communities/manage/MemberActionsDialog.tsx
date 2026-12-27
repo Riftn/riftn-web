@@ -45,7 +45,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { RestrictionDialog } from './RestrictionDialog';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 
 export interface MemberActionsDialogProps {
   community: Community;
@@ -113,7 +113,7 @@ export function MemberActionsDialog({
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
   const abilities = useCommunityAbilities(community, membership);
-  const { data: profile } = useDeHubProfile({ userId: target?.wallet_address });
+  const { data: profile, isLoading: profileLoading } = useDeHubProfile({ userId: target?.wallet_address });
 
   const unmuteMutation = useUnmuteMember();
   const unbanMutation = useUnbanMember();
@@ -126,8 +126,7 @@ export function MemberActionsDialog({
   const [kickConfirmOpen, setKickConfirmOpen] = useState(false);
 
   const wallet = target?.wallet_address ?? '';
-  const displayName =
-    personName(profile);
+  const displayName = nameOrWait(profile, wallet, profileLoading);
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl;
 
@@ -178,7 +177,7 @@ export function MemberActionsDialog({
             </p>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+              <div className="flex items-center gap-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <div className="w-9 h-9 rounded-lg bg-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
@@ -212,7 +211,7 @@ export function MemberActionsDialog({
                     <p className="text-red-400 text-xs mt-1">
                       {target.ban_reason
                         ? t('communities.manage.bannedWithReason', {
-                            defaultValue: 'Banned — {{reason}}',
+                            defaultValue: 'Banned: {{reason}}',
                             reason: target.ban_reason,
                           })
                         : t('communities.manage.banned', { defaultValue: 'Banned' })}
@@ -224,7 +223,7 @@ export function MemberActionsDialog({
               {open && (abilities.isOwner || abilities.isAdmin) && (
                 <MemberRightsPreview key={target.wallet_address} community={community} member={target} canRestrict={canRestrict} />
               )}
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+              <div className="divide-y divide-white/10 border-y border-white/10">
                 <ActionRow
                   icon={<ExternalLink className="w-3.5 h-3.5" />}
                   label={t('communities.manage.viewProfile', { defaultValue: 'View profile' })}

@@ -46,14 +46,14 @@ function Btn({ title, active, dimmed, onClick, children }: { title: string; acti
 }
 
 function Divider() {
-  return <span className="my-0.5 block h-px w-5 bg-white/10" />;
+  return <span className="my-0.5 block h-px w-5 bg-white/10 max-md:mx-0.5 max-md:my-0 max-md:h-5 max-md:w-px" />;
 }
 
 export default function CanvasToolbar({ activeTool, onToolChange, onAddNode, onUndo, onRedo, canUndo, canRedo, onShare, isPublic }: Props) {
   const { t } = useTranslation();
   return (
     <div
-      className="absolute left-4 top-1/2 z-[100] flex -translate-y-1/2 select-none flex-col items-center gap-0.5 rounded-2xl border border-white/10 bg-zinc-950/90 px-[5px] py-2 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+      className="absolute left-4 top-1/2 z-[100] flex -translate-y-1/2 select-none flex-col items-center gap-0.5 max-md:bottom-4 max-md:left-2 max-md:top-auto max-md:translate-y-0 max-md:flex-row rounded-2xl border border-white/10 bg-zinc-950/90 px-[5px] py-2 max-md:px-2 max-md:py-[5px] shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl"
       role="toolbar"
       aria-label={t('creatorFlow.toolbar')}
     >
@@ -85,7 +85,7 @@ export default function CanvasToolbar({ activeTool, onToolChange, onAddNode, onU
         <Redo2 size={15} strokeWidth={1.8} />
       </Btn>
 
-      <span className="my-1 block h-px w-full bg-white/10" />
+      <span className="my-1 block h-px w-full bg-white/10 max-md:mx-0.5 max-md:my-0 max-md:h-5 max-md:w-px" />
 
       <Btn title={t('creatorFlow.shareFlow')} active={isPublic} onClick={onShare}>
         <Share2 size={15} strokeWidth={1.8} />

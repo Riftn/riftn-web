@@ -1,11 +1,15 @@
 # Crownfall
 
+Based on King's Gambit by Alex Nguyen (MIT, LICENSE-KingsGambit.txt here). The
+menu, the Credits panel and the Arcade shelf all name the creator: keep it so.
+It is not a Riftn original.
+
 The arcade opens crown.html on both clients. The online lobby uses the same
 file with #online. Keep the kings-gambit slug and chess-game message source
 for existing links, match history and ratings. Only the host contacts the
 match service. A start replaces local state with the server position.
 
-The shared board uses original geometry in crown/sculpt.js and the eclipse
+crown/rival.js is the computer player and the hint. The shared board uses original geometry in crown/sculpt.js and the eclipse
 illustration in /arcade/crownfall.svg. The view renders on resize, input and
 during moves. No external art or audio downloads are needed for Crownfall.
 

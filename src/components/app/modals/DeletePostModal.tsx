@@ -107,7 +107,7 @@ function DeletePostModalBody({
         onSuccess?.();
         onOpenChange(false);
       } else {
-        toast.error(_copy("copy.95ff1729b2c2", { defaultValue: "Failed to delete post" }));
+        toast.error(_copy("copy.95ff1729b2c2", { defaultValue: "Couldn't delete post" }));
       }
     } catch (error: any) {
       console.error('[DeletePostModal] Error:', error);
@@ -116,7 +116,7 @@ function DeletePostModalBody({
         toast.error(_copy("copy.8bee577cd6f5", { defaultValue: "People own fractions of this post, so it can't be deleted." }));
         return;
       }
-      toast.error(error.message || _copy("copy.95ff1729b2c2", { defaultValue: "Failed to delete post" }));
+      toast.error(error.message || _copy("copy.95ff1729b2c2", { defaultValue: "Couldn't delete post" }));
     } finally {
       setIsDeleting(false);
     }
@@ -127,7 +127,7 @@ function DeletePostModalBody({
       <DrawerContent column glass className="max-h-[80dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete Post" })}</DrawerTitle>
+            <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete post" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">{moderator
             ? _copy('modDelete.postBody', { defaultValue: "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel." })
             : _copy("copy.b3661ad568df", { defaultValue: "This action cannot be undone. Your post will be permanently removed." })}</DrawerDescription>
@@ -136,7 +136,7 @@ function DeletePostModalBody({
         <div className="px-4 pb-6 space-y-4">
           {whole ? (
             <div className="animate-in fade-in duration-200">
-              <label data-delete-fractions-too className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+              <label data-delete-fractions-too className="flex cursor-pointer items-start gap-3 py-1">
                 <DeleteTick className="mt-0.5" checked={alsoFractions} disabled={isDeleting} onCheckedChange={(v) => { setAlsoFractions(v === true); setSure(false); }} />
                 <span className="min-w-0">
                   <span className="block text-[14px] font-medium text-white">{_copy('fractions.delAlso', { defaultValue: 'Delete its 1,000 fractions too' })}</span>
@@ -144,7 +144,7 @@ function DeletePostModalBody({
                 </span>
               </label>
               {both ? (
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-[13px] pt-1 text-[14px] text-white animate-in fade-in slide-in-from-top-1 duration-200">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 pt-1 text-[14px] text-white animate-in fade-in slide-in-from-top-1 duration-200">
                   <DeleteTick checked={sure} disabled={isDeleting} onCheckedChange={(v) => setSure(v === true)} />
                   <span>{_copy('fractions.delSure', { defaultValue: 'I understand this can’t be undone' })}</span>
                 </label>
@@ -172,7 +172,7 @@ function DeletePostModalBody({
               ) : both ? (
                 _copy('fractions.delBoth', { defaultValue: 'Delete both' })
               ) : (
-                _copy("copy.e139251e4f5b", { defaultValue: "Delete Post" })
+                _copy("copy.e139251e4f5b", { defaultValue: "Delete post" })
               )}
             </Button>
           </div>

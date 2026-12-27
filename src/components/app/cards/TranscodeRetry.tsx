@@ -80,7 +80,7 @@ export function TranscodeRetry({ tokenId, isOwner }: TranscodeRetryProps) {
               handleRetry();
             }}
             disabled={state === 'sending'}
-            className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-60 border border-white/20 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md transition-colors"
+            className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-60 border border-white/20 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md transition-colors"
           >
             {state === 'sending' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

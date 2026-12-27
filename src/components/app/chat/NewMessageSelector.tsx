@@ -11,7 +11,6 @@ import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
 import Quote from '@/components/ui/cut-icons/quote';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 
 interface NewMessageSelectorProps {
   open: boolean;
@@ -36,14 +35,12 @@ export function NewMessageSelector({ open, onOpenChange, onSelectDM, onSelectNot
       key: 'dm',
       icon: MessageCircle,
       title: t('communities.newChat.message', { defaultValue: 'New message' }),
-      detail: t('communities.newChat.messageDetail', { defaultValue: 'A private chat with one person' }),
       onSelect: onSelectDM,
     },
     onSelectGroup && {
       key: 'group',
       icon: Users,
       title: t('communities.newChat.newGroup', { defaultValue: 'New group' }),
-      detail: t('communities.newChat.groupDetail', { defaultValue: 'Chat with many people, public or private' }),
       onSelect: onSelectGroup,
     },
     onSelectChannel && {
@@ -53,7 +50,7 @@ export function NewMessageSelector({ open, onOpenChange, onSelectDM, onSelectNot
       detail: t('communities.newChat.channelDetail', { defaultValue: 'Broadcast to followers, free or paid' }),
       onSelect: onSelectChannel,
     },
-  ].filter(Boolean) as { key: string; icon: typeof Users; title: string; detail: string; onSelect: () => void }[];
+  ].filter(Boolean) as { key: string; icon: typeof Users; title: string; detail?: string; onSelect: () => void }[];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,26 +59,24 @@ export function NewMessageSelector({ open, onOpenChange, onSelectDM, onSelectNot
           <DialogTitle className="text-white text-center">{t('communities.newChat.title', { defaultValue: 'Start something' })}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2.5 pt-2">
+        <div className="divide-y divide-white/10">
           {options.map(({ key, icon: Icon, title, detail, onSelect }) => (
-            <Button
+            <button
               key={key}
-              variant="ghost"
+              type="button"
               data-new-message-option={key}
               onClick={() => {
                 onOpenChange(false);
                 onSelect();
               }}
-              className="w-full h-auto p-3.5 flex items-center gap-3.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl justify-start"
+              className="flex min-h-14 w-full items-center gap-3.5 py-3 text-start"
             >
-              <div className="w-11 h-11 shrink-0 rounded-xl bg-white/10 flex items-center justify-center">
-                <Icon className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-left min-w-0">
-                <p className="font-semibold text-white">{title}</p>
-                <p className="text-sm text-white/60 whitespace-normal">{detail}</p>
-              </div>
-            </Button>
+              <Icon className="size-5 shrink-0 text-white" />
+              <span className="min-w-0">
+                <span className="block font-semibold text-white">{title}</span>
+                {detail && <span className="block text-sm text-white/60">{detail}</span>}
+              </span>
+            </button>
           ))}
         </div>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Support Ticket Drawer
@@ -33,6 +34,7 @@ import {
   type SupportSeverity,
   type SupportTicket,
 } from '@/lib/api/dehub/support';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const SUPPORT_TICKETS_QUERY_KEY = ['support', 'tickets'] as const;
 
@@ -90,7 +92,7 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
   const updated = safeDistance(ticket.updatedAt);
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2">
+    <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-white font-medium truncate">{ticket.subject}</p>
@@ -212,9 +214,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
             )}
             {composing ? t('support.newTicket') : t('support.title')}
           </DrawerTitle>
-          <p className="text-xs text-white/40 text-left">
-            {composing ? t('support.newTicketHint') : t('support.subtitle')}
-          </p>
+          {composing && <p className="text-xs text-white/40 text-left">{t('support.newTicketHint')}</p>}
         </DrawerHeader>
 
         <ScrollArea className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)]">
@@ -326,13 +326,11 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 </button>
 
                 {isLoading && (
-                  <div className="flex items-center justify-center py-8 text-white/40">
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  </div>
+                  <PageRowsLoading rows={3} className="py-3" />
                 )}
 
                 {isError && !isLoading && (
-                  <p className="text-sm text-white/50 text-center py-6">{t('support.loadFailed')}</p>
+                  <LoadFailed onRetry={refetch} />
                 )}
 
                 {!isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0 && (
@@ -341,7 +339,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
 
                 {openTickets.length > 0 && (
                   <section className="space-y-2">
-                    <h3 className="text-xs uppercase tracking-wider text-white/40">
+                    <h3 className="text-xs text-white/55">
                       {t('support.openHeading', { n: openTickets.length })}
                     </h3>
                     {openTickets.map((ticket) => (
@@ -352,7 +350,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
 
                 {closedTickets.length > 0 && (
                   <section className="space-y-2">
-                    <h3 className="text-xs uppercase tracking-wider text-white/40">
+                    <h3 className="text-xs text-white/55">
                       {t('support.closedHeading', { n: closedTickets.length })}
                     </h3>
                     {closedTickets.map((ticket) => (

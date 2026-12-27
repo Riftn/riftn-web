@@ -18,6 +18,7 @@
 
 import { OVERLAY_ROOT_ID } from './overlay-root';
 
+/** Styled in index.css: inert, and past its entrance animations. */
 const GHOST_ATTR = 'data-overlay-ghost';
 const SLIDE_MS = 240;
 const POP_MS = 150;
@@ -26,16 +27,6 @@ const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const SCRIM = '[data-radix-dialog-overlay],[data-vaul-overlay],[data-overlay-scrim]';
 
 type Exit = { kind: 'slide'; dx: number; dy: number } | { kind: 'pop' };
-
-let styleInjected = false;
-function injectStyle() {
-  if (styleInjected) return;
-  styleInjected = true;
-  const style = document.createElement('style');
-  style.setAttribute('data-overlay-ghost-style', '');
-  style.textContent = `[${GHOST_ATTR}],[${GHOST_ATTR}] *{pointer-events:none!important;user-select:none!important}`;
-  document.head.appendChild(style);
-}
 
 function reducedMotion() {
   try {
@@ -185,38 +176,66 @@ export function isOverlayExiting(): boolean {
  * Call it while `node` is still in the document, just before React removes it.
  */
 export function ghostOverlayExit(node: HTMLElement | null | undefined): void {
-  try {
-    if (!node || !node.isConnected || ghosted.has(node)) return;
-    if (typeof document === 'undefined' || document.visibilityState === 'hidden') return;
-    // Already on its way out (a sheet that runs its own exit, e.g. LoginModal).
-    if (node.getAttribute('data-state') === 'closed') return;
-    if (reducedMotion() || typeof node.animate !== 'function') return;
-    const host = portalHost(node);
-    if (!host || ghosted.has(host)) return;
-    const rect = node.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    // Nothing on screen to move: a drag already carried it off.
-    if (rect.top >= vh || rect.bottom <= 0 || rect.left >= vw || rect.right <= 0) return;
-    const path = indexPath(host, node);
-    if (!path) return;
-    ghosted.add(node);
-    ghosted.add(host);
-    injectStyle();
+  ghostOverlayExits([node]);
+}
 
-    const isScrim = node.matches(SCRIM);
-    const exit: Exit = isScrim ? { kind: 'pop' } : exitFor(node, rect, vw, vh);
-    const surfaceStyle = getComputedStyle(node);
-    const baseTransform = stripMotion(surfaceStyle.transform);
-    const baseOpacity = surfaceStyle.opacity || '1';
-    const scrims = (isScrim ? [] : Array.from(host.querySelectorAll<HTMLElement>(SCRIM))).map((el) => ({
-      path: indexPath(host, el),
-      opacity: getComputedStyle(el).opacity || '1',
-    }));
+/**
+ * The same for everything one overlay has on screen (scrim and surface). All
+ * of it is measured before the first copy goes in: looking and changing in
+ * turns made the browser style and lay out the page again for each of them.
+ */
+export function ghostOverlayExits(nodes: Iterable<HTMLElement | null | undefined>): void {
+  const copies: Array<() => void> = [];
+  for (const node of nodes) {
+    try {
+      const copy = planExit(node);
+      if (copy) copies.push(copy);
+    } catch {
+      /* the overlay just closes the old way */
+    }
+  }
+  for (const copy of copies) {
+    try {
+      copy();
+    } catch {
+      /* as above */
+    }
+  }
+}
 
-    const clone = host.cloneNode(true) as HTMLElement;
-    const scrolls = freeze(host, clone);
+/** Measures a closing surface. The answer puts its copy in place and changes the page. */
+function planExit(node: HTMLElement | null | undefined): (() => void) | null {
+  if (!node || !node.isConnected || ghosted.has(node)) return null;
+  if (typeof document === 'undefined' || document.visibilityState === 'hidden') return null;
+  // Already on its way out (a sheet that runs its own exit, e.g. LoginModal).
+  if (node.getAttribute('data-state') === 'closed') return null;
+  if (reducedMotion() || typeof node.animate !== 'function') return null;
+  const host = portalHost(node);
+  if (!host || ghosted.has(host)) return null;
+  const rect = node.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  // Nothing on screen to move: a drag already carried it off.
+  if (rect.top >= vh || rect.bottom <= 0 || rect.left >= vw || rect.right <= 0) return null;
+  const path = indexPath(host, node);
+  if (!path) return null;
+  ghosted.add(node);
+  ghosted.add(host);
+
+  const isScrim = node.matches(SCRIM);
+  const exit: Exit = isScrim ? { kind: 'pop' } : exitFor(node, rect, vw, vh);
+  const surfaceStyle = getComputedStyle(node);
+  const baseTransform = stripMotion(surfaceStyle.transform);
+  const baseOpacity = surfaceStyle.opacity || '1';
+  const scrims = (isScrim ? [] : Array.from(host.querySelectorAll<HTMLElement>(SCRIM))).map((el) => ({
+    path: indexPath(host, el),
+    opacity: getComputedStyle(el).opacity || '1',
+  }));
+  const clone = host.cloneNode(true) as HTMLElement;
+  const scrolls = freeze(host, clone);
+
+  return () => {
     clone.setAttribute(GHOST_ATTR, '');
     clone.setAttribute('aria-hidden', 'true');
     clone.setAttribute('inert', '');
@@ -226,19 +245,6 @@ export function ghostOverlayExit(node: HTMLElement | null | undefined): void {
     for (const [el, top, left] of scrolls) {
       el.scrollTop = top;
       el.scrollLeft = left;
-    }
-    // The copy restarts every CSS entrance it carries (slide-in, fade-in).
-    // Jump them to their end so it shows the frame the reader just saw.
-    try {
-      for (const anim of clone.getAnimations({ subtree: true })) {
-        try {
-          anim.finish();
-        } catch {
-          /* endless loops (spinners) keep running */
-        }
-      }
-    } catch {
-      /* older engines: entrances replay, still better than vanishing */
     }
 
     const surface = follow(clone, path);
@@ -290,8 +296,6 @@ export function ghostOverlayExit(node: HTMLElement | null | undefined): void {
     Promise.all(anims.map((a) => a.finished)).then(remove, remove);
     // A throttled tab can stall the animation; never leave the copy behind.
     window.setTimeout(remove, ms + 1800);
-  } catch {
-    /* the overlay just closes the old way */
-  }
+  };
 }
 

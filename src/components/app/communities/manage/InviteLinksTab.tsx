@@ -46,6 +46,8 @@ import {
   useRevokeInvite,
   type CommunityInviteLink,
 } from '@/hooks/use-community-admin';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface InviteLinksTabProps {
   community: Community;
@@ -119,7 +121,7 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-white font-medium text-sm truncate">{label}</span>
           {!isActive && (
-            <span className="flex-shrink-0 text-[10px] uppercase tracking-wide text-zinc-500 border border-white/[0.08] rounded-md px-1.5 py-0.5">
+            <span className="flex-shrink-0 text-[11px] text-zinc-500 border border-white/[0.08] rounded-md px-1.5 py-0.5">
               {stateLabel}
             </span>
           )}
@@ -230,7 +232,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canInvite = abilities.can('invite_users');
 
-  const { data: invites = [], isLoading } = useCommunityInvites(community.id, canInvite);
+  const { data: invites = [], isLoading, isError, refetch } = useCommunityInvites(community.id, canInvite);
   const createMutation = useCreateInvite();
 
   const [name, setName] = useSurfaceDraft("components/app/communities/manage/InviteLinksTab.tsx:name", '', draftIdentity(community));
@@ -287,9 +289,9 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {/* Create */}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 space-y-3">
+      <div className="space-y-3">
         <h3 className="text-white font-medium text-sm">
           {t('communities.manage.invites.createTitle', { defaultValue: 'Create invite link' })}
         </h3>
@@ -305,7 +307,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
             onChange={e => setName(e.target.value)}
             maxLength={60}
             placeholder={t('communities.manage.invites.namePlaceholder', { defaultValue: 'e.g. Twitter drop' })}
-            className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+            className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
           />
         </div>
 
@@ -353,15 +355,10 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           </div>
         </div>
 
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-white text-sm block">
               {t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
-            </span>
-            <span className="text-zinc-500 text-xs">
-              {t('communities.manage.invites.approvalHint', {
-                defaultValue: 'People who use this link have to be approved before they can join.',
-              })}
             </span>
           </div>
           <Switch
@@ -384,15 +381,15 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
       </div>
 
       {/* List */}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+      <div>
         <h3 className="text-white font-medium text-sm mb-2">
           {t('communities.manage.invites.listTitle', { defaultValue: 'Invite links' })}
         </h3>
 
         {isLoading ? (
-          <p className="text-center text-zinc-500 text-sm py-6">
-            {t('communities.manage.invites.loading', { defaultValue: 'Loading invite links…' })}
-          </p>
+          <PageRowsLoading rows={3} label={t('communities.manage.invites.loading', { defaultValue: 'Loading invite links…' })} className="px-3 py-3" />
+        ) : isError && !invites.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : invites.length === 0 ? (
           <AppState
             icon="messages"

@@ -1,10 +1,16 @@
 import { useContext, useLayoutEffect, type RefObject } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
-const GLASS_NAV_THEMES = ['glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror', 'system', 'immersive'];
+// The bar on these is the same clear glass as every box on the page. Words or a
+// bright photo passing behind it would make its labels unreadable, so the page
+// ends at the bar's LOWER edge and only the scenery is ever behind the glass.
+const SCENE_THEMES = ['glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror'];
+const GLASS_NAV_THEMES = [...SCENE_THEMES, 'system', 'immersive'];
 // The feed stops below the pill's rounded top corners, so nothing peeks past
 // them. Falls back to this when the pill reports no radius.
 const PILL_CUT_INSET = 4;
+// How many frames ahead the per-frame cut makes room on the way back up.
+const RISE_FRAMES = 2;
 type TimelineConstructor = new (options: { source: Element; axis: 'block' }) => AnimationTimeline;
 
 function scrollSource(el: HTMLElement): HTMLElement {
@@ -60,6 +66,7 @@ export function useFeedSwallowClip(
     let findCut = true;
     let cutInset = PILL_CUT_INSET;
     let motionUntil = 0;
+    let lastTop: number | null = null;
     const cutLayer = el.querySelector<HTMLElement>(':scope > [data-feed-swallow-cut]');
     const motion = cutLayer?.querySelector<HTMLElement>(':scope > [data-feed-swallow-motion]');
     const inverseNavLayer = motion?.querySelector<HTMLElement>(':scope > [data-feed-swallow-content]');
@@ -94,6 +101,7 @@ export function useFeedSwallowClip(
     // a matching negative margin, and the driver becomes a flow root so the
     // margin cannot collapse through it: layout height is unchanged.
     const originalDisplay = el.style.display;
+    const originalOverflowY = el.style.overflowY;
     const writeShift = (y: number | null) => {
       if (!cutLayer || !motion) return;
       // Keep inverse translations on physical pixels so text is not
@@ -106,6 +114,10 @@ export function useFeedSwallowClip(
       shiftPx = y === null ? 0 : Number(y.toFixed(2));
       cutLayer.style.translate = value;
       cutLayer.style.overflow = y === null ? '' : 'clip';
+      // Shifted down, the layer's own bottom edge sinks below the page, and the
+      // document counts that as room to scroll: without this the page grew as
+      // fast as it scrolled and led on into an empty screen under the last post.
+      el.style.overflowY = y !== null && y > 0 ? 'clip' : originalOverflowY;
       motion.style.translate = y === null ? '' : `0 ${(-y).toFixed(2)}px`;
       const lift = y !== null && y < 0 ? -y : 0;
       if (lift) {
@@ -129,12 +141,18 @@ export function useFeedSwallowClip(
     // still blur the canvas behind them. Without the layers it keeps clip-path.
     // Only for a feed scrolled by an ancestor with the pill outside it: a
     // scrollport or a pill inside the layer would move with the shift.
-    const writeFrameCut = (cutY: number, y: number, shiftable: boolean) => {
+    //
+    // The page scrolls on without waiting for this, so the cut is always a frame
+    // or two behind. On the way down a post shows a little under the pill; on
+    // the way back up it left a gap where the next post should be, as high as
+    // the page is fast. `rise` opens the cut by as much as the page is about to
+    // move, and it closes again as soon as the page slows down.
+    const writeFrameCut = (cutY: number, y: number, shiftable: boolean, rise: number) => {
       if (shiftable && cutLayer && motion) {
         // Measured from the cut layer itself (it may sit below other children
         // of the driver), minus the shift it already carries.
         const layerY = cutY - (cutLayer.getBoundingClientRect().top - shiftPx);
-        writeClip('', cutLayer, layerY > 0.5 ? layerY : null);
+        writeClip('', cutLayer, layerY > 0.5 ? Math.max(1, layerY - rise) : null);
       } else {
         const rail = railCut();
         writeClip(rail && rail.y > 0.5 ? railShape(y, rail) : y > 0.5 ? shape(y) : '');
@@ -232,9 +250,10 @@ export function useFeedSwallowClip(
       const pr = cut.getBoundingClientRect();
       const cr = el.getBoundingClientRect();
       const nested = el.contains(cut);
-      // Profile headers explicitly request their bottom edge. Every feed pill
-      // uses one full-width line at the upper rim, including canvas themes.
-      const bottom = !nested && opts.edge === 'bottom';
+      // Profile headers explicitly request their bottom edge, and so does the
+      // clear bar of a scene theme. Any other pill uses one full-width line at
+      // its upper rim.
+      const bottom = !nested && (opts.edge === 'bottom' || SCENE_THEMES.includes(theme));
       const cutY = bottom ? pr.bottom : pr.top + Math.min(cutInset, pr.height / 2);
       const currentY = cutY - cr.top;
       const outer = cut.closest<HTMLElement>('[data-feed-nav-outer], [data-kit-island-outer]');
@@ -245,6 +264,9 @@ export function useFeedSwallowClip(
       // height below the pill.
       const viewportHeight = source === (document.scrollingElement || document.documentElement) ? Math.max(source.clientHeight, window.innerHeight) : source.clientHeight;
       const maxScroll = source.scrollHeight - viewportHeight;
+      const top = source.scrollTop;
+      const rise = lastTop === null ? 0 : Math.min(Math.max(lastTop - top, 0) * RISE_FRAMES, viewportHeight);
+      lastTop = top;
       // The scrollport itself has a stationary clip; its descendants already
       // scroll within that cut on the compositor (including post overlays).
       if (Timeline && outer && !nested && source !== el && maxScroll > 0 && motion && bounds && cutLayer && inverseNavLayer) {
@@ -317,12 +339,12 @@ export function useFeedSwallowClip(
             navAnimation = null; inverseNavAnimation = null; sourceNavAnimation = null;
           }
           lastFrames = key; writeClip('', cutLayer, y0); el.dataset.feedSwallowDriver = 'scroll-transform';
-        } else { writeFrameCut(cutY, currentY, source !== el && !nested); el.dataset.feedSwallowDriver = 'frame'; }
+        } else { writeFrameCut(cutY, currentY, source !== el && !nested, rise); el.dataset.feedSwallowDriver = 'frame'; }
       } else {
-        clearAnimation(); writeFrameCut(cutY, currentY, source !== el && !nested);
+        clearAnimation(); writeFrameCut(cutY, currentY, source !== el && !nested, rise);
         el.dataset.feedSwallowDriver = source === el && !nested ? 'scrollport' : 'frame';
       }
-      if (performance.now() < motionUntil) schedule();
+      if (performance.now() < motionUntil || (rise && !animation)) schedule();
     };
     const onScroll = (event: Event) => {
       const target = event.target;
@@ -362,6 +384,7 @@ export function useFeedSwallowClip(
       clearAnimation(); writeShift(null); clipTarget.style.clipPath = ''; el.style.clipPath = ''; delete el.dataset.feedSwallowDriver;
       cutLayer?.style.removeProperty('padding-bottom'); cutLayer?.style.removeProperty('margin-bottom');
       el.style.display = originalDisplay;
+      el.style.overflowY = originalOverflowY;
       if (bounds) bounds.style.overflow = originalOverflow;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

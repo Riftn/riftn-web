@@ -203,7 +203,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
       );
     }
     return (
-      <div data-page-bento className="flex flex-col gap-3 rounded-xl bg-zinc-900 p-3" data-auction-form>
+      <div className="flex flex-col gap-3" data-auction-form>
         <p className="text-[15px] font-semibold text-white">{t('collect.startAuction', { defaultValue: 'Start an auction' })}</p>
         <label className="flex flex-col gap-1.5">
           <span className="text-[12px] text-zinc-500">{t('collect.startPrice', { defaultValue: 'Lowest bid you accept (Tokens)' })}</span>
@@ -212,7 +212,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
             value={priceText}
             onChange={(e) => setPriceText(e.target.value.replace(/[^\d.]/g, ''))}
             placeholder="100"
-            className="w-full box-border rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white tabular-nums focus:outline-none focus:border-white/40"
+            className="w-full box-border rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white tabular-nums focus:outline-none"
           />
         </label>
         <div className="flex flex-col gap-1.5">
@@ -220,7 +220,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
           <GlowTabs
             value={String(hours)}
             onChange={(v) => setHours(Number(v) as typeof hours)}
-            tabs={DURATIONS.map((h) => ({ id: String(h), label: t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 }) }))}
+            tabs={DURATIONS.map((h) => ({ id: String(h), label: h === 24 ? t('createPage.poll.day', { defaultValue: '1 day' }) : t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 }) }))}
           />
         </div>
         <p className="text-[12px] text-zinc-500">
@@ -267,7 +267,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
             value={priceText}
             onChange={(e) => setPriceText(e.target.value.replace(/[^\d.]/g, ''))}
             placeholder={formatPrice(minimum.toString(), decimals)}
-            className="w-full box-border rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white tabular-nums focus:outline-none focus:border-white/40"
+            className="w-full box-border rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white tabular-nums focus:outline-none"
           />
           <p className="text-[12px] text-zinc-500">{t('collect.minBid', { defaultValue: 'At least {{price}}', price: fmt(minimum.toString()) })}</p>
           <div className="flex gap-2">

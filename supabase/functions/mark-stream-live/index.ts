@@ -22,7 +22,7 @@ const corsHeaders = {
 /**
  * Who made a post: the lowercase wallet, null when the API says there is no
  * such post, or "" when the API could not be asked (a heartbeat must not take
- * a broadcast down over a blip, so that case falls back to the holder check).
+ * a broadcast down over a blip, so the account already holding the row carries on).
  */
 async function postMinter(tokenId: string): Promise<string | null> {
   if (!/^\d{1,20}$/.test(tokenId)) return null;
@@ -109,6 +109,15 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "This stream is live under another account." }),
         { status: 403, headers: corsHeaders }
+      );
+    }
+
+    // Nobody could say who made the post, so only the account already on the row
+    // may keep it going. A first mark waits for the next heartbeat.
+    if (!minter && holder !== walletAddress) {
+      return new Response(
+        JSON.stringify({ error: "The stream could not be checked. Please retry." }),
+        { status: 503, headers: corsHeaders }
       );
     }
 

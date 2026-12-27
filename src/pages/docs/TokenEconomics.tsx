@@ -1,7 +1,7 @@
 import { useAppTheme } from '@/contexts/ThemeContext';
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
+import { PieChart, Pie, Cell, ResponsiveContainer,  Tooltip } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from 'next-themes';
@@ -44,14 +44,14 @@ const TokenEconomics = () => {
         <h1 className="text-4xl font-bold text-foreground mb-4">{t('tokenEconomics.title')}</h1>
       </div>
 
-      <div data-supply-grid className="grid gap-6">
+      <div data-supply-grid className="space-y-8">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">{t('tokenEconomics.supplyDistribution')}</CardTitle>
+            <CardTitle>{t('tokenEconomics.supplyDistribution')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="font-bold text-foreground text-center text-sm">{t('tokenEconomics.totalSupply')}</p>
-            <ChartContainer config={chartConfig} className="h-[400px] w-full">
+            <p className="text-sm text-muted-foreground">{t('tokenEconomics.totalSupply')}</p>
+            <ChartContainer config={chartConfig} className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={supplyData} cx="50%" cy="50%" labelLine={false} label={({ value, x, y, textAnchor }) => (
@@ -69,34 +69,24 @@ const TokenEconomics = () => {
                     }
                     return null;
                   }} />
-                  <Legend 
-                    verticalAlign="bottom" 
-                    height={immersive ? undefined : 36}
-                    content={(props) => {
-                      const { payload } = props;
-                      return (
-                        <div className="flex flex-wrap justify-center gap-4 mt-4">
-                          {payload?.map((entry: any, index: number) => (
-                            <div key={`legend-${index}`} className="flex items-center gap-2">
-                              <div className="w-10 h-6 flex items-center justify-center text-xs font-semibold rounded" style={{ backgroundColor: entry.color, color: parseInt(String(entry.color).slice(1, 3), 16) > 136 ? '#1a1a1a' : '#ffffff' }}>
-                                {entry.payload.value}%
-                              </div>
-                              <span className="text-sm text-muted-foreground">{entry.value}</span>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }}
-                  />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
+            <ul className="mx-auto w-fit space-y-2 text-sm">
+              {supplyData.map((entry) => (
+                <li key={entry.name} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-border" style={{ backgroundColor: entry.fill }} />
+                  <span className="font-semibold tabular-nums">{entry.value}%</span>
+                  <span className="text-muted-foreground">{entry.name}</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">{t('tokenEconomics.dilutionTitle')}</CardTitle>
+            <CardTitle>{t('tokenEconomics.dilutionTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground leading-relaxed">{t('tokenEconomics.dilutionDesc')}</p>
@@ -105,16 +95,16 @@ const TokenEconomics = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">{t('tokenEconomics.salesTitle')}</CardTitle>
+            <CardTitle>{t('tokenEconomics.salesTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground leading-relaxed">{t('tokenEconomics.salesDesc')}</p>
           </CardContent>
         </Card>
 
-        <Card className="docs-glass">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">{t('tokenEconomics.disclaimer')}</CardTitle>
+            <CardTitle>{t('tokenEconomics.disclaimer')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground leading-relaxed text-sm">{t('tokenEconomics.disclaimerText')}</p>

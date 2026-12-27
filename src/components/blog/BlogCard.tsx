@@ -1,10 +1,9 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, ArrowRight } from "lucide-react";
-import Calendar from "@/components/ui/cut-icons/events";
 
 import { BlogPost } from '@/types/blog';
+import { CARD_COVER } from '@/lib/article-top';
 import { formatDate } from '@/utils/blogUtils';
 import { getDocumentScrollTop } from '@/lib/document-scroll';
 import { BlogBanner } from '@/components/blog/BlogBanner';
@@ -14,6 +13,8 @@ import { localizedPageUrl } from '@/lib/seo/public-locales';
 interface BlogCardProps {
   post: BlogPost;
   featured?: boolean;
+  /** On the first screen: its cover doesn't wait. */
+  first?: boolean;
 }
 
 const generateExcerpt = (content: string, fallback: string) => {
@@ -58,7 +59,7 @@ const generateExcerpt = (content: string, fallback: string) => {
     return fallback;
 };
 
-const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
+const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, first = false }) => {
   const { t: _copy } = _useCopy();
   const translatedPage = usePublicPageLocale(`/guides/${post.slug}`);
   const title = translatedPage.data?.h1 || post.title;
@@ -94,33 +95,26 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
   };
 
   return (
-    <article className={`group bg-card rounded-xl border border-border hover:border-primary/40 transition-all duration-200 hover:shadow-lg overflow-hidden ${featured ? 'lg:col-span-2' : ''}`}>
+    <article className={`group min-w-0 ${featured ? 'lg:col-span-2' : ''}`}>
       <Link to={href} className="block" onClick={handleLinkClick}>
-        <div className="relative">
+        <div className="relative overflow-hidden rounded-xl">
           <BlogBanner
             src={getBannerImage()}
             width={736}
-            widths={[360, 480, 736, 1100]}
-            // One column below lg, two above it.
-            sizes="(min-width: 1024px) 560px, 100vw"
+            {...CARD_COVER}
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first ? 'high' : undefined}
             alt={translatedPage.data?.h1 || post.bannerImageAlt}
             imgClassName="transition-transform duration-200 group-hover:scale-105"
           />
         </div>
 
-        <div className={`px-6 pt-6 ${featured ? 'lg:px-8 lg:pt-8' : ''}`}>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-3">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              <span>{displayDate}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              <span>{_copy("copy.77aed61df729", { defaultValue: "{{value1}} min read", value1: post.readingTime })}</span>
-            </div>
-          </div>
+        <div className="pt-3">
+          <p className="text-sm text-muted-foreground mb-1">
+            {displayDate} · {_copy("copy.77aed61df729", { defaultValue: "{{value1}} min read", value1: post.readingTime })}
+          </p>
 
-          <h2 className={`font-bold text-foreground mb-3 group-hover:text-muted-foreground transition-colors duration-200 font-exo ${featured ? 'text-2xl lg:text-3xl' : 'text-xl'}`}>
+          <h2 className={`font-bold text-foreground mb-1 group-hover:text-muted-foreground transition-colors duration-200 font-exo ${featured ? 'text-2xl lg:text-3xl' : 'text-xl'}`}>
             {title}
           </h2>
 
@@ -129,34 +123,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
           </p>
         </div>
 
-        {/* Tag pills + Read More sit OUTSIDE the card's post-link so the tags can
-            be their own filter links without nesting anchors. */}
       </Link>
-
-      <div className={`px-6 pb-6 pt-4 ${featured ? 'lg:px-8 lg:pb-8' : ''}`}>
-        <div className="flex flex-wrap gap-2 mb-4">
-          {post.tags.slice(0, 3).map(tag => (
-            <Link
-              key={tag}
-              to={`/docs/blog?tag=${encodeURIComponent(tag)}`}
-              className="bg-muted text-foreground px-3 py-1 rounded-full text-sm font-medium hover:bg-muted/60 transition-colors duration-200 cursor-pointer"
-            >
-              {tag}
-            </Link>
-          ))}
-          {post.tags.length > 3 && (
-            <span className="text-muted-foreground text-sm self-center">
-              {_copy("copy.a40947644c97", { defaultValue: "+{{value1}} more", value1: post.tags.length - 3 })}</span>
-          )}
-        </div>
-
-        <Link
-          to={href}
-          onClick={handleLinkClick}
-          className="inline-flex items-center text-foreground hover:text-muted-foreground transition-colors duration-200 font-semibold"
-        >{_copy("copy.c29602f47757", { defaultValue: "Read More" })}<ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-200" />
-        </Link>
-      </div>
     </article>
   );
 };

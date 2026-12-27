@@ -67,7 +67,7 @@ export function confirmDmSend<T extends DmSendEcho>(
       }));
       unsubscribers.push(transport.on('error', (error: any) => {
         if (error?.dmId && error.dmId !== payload.dmId) return;
-        finish(undefined, new Error(error?.msg || error?.message || _translateCopy("copy.77873624411b", { defaultValue: "Failed to send message." })));
+        finish(undefined, new Error(error?.msg || error?.message || _translateCopy("copy.77873624411b", { defaultValue: "Couldn't send message." })));
       }));
       const disconnected = () => finish(undefined, new Error(
         _translateCopy("copy.8a074c213d18", { defaultValue: "Chat disconnected before confirming this message. Refresh the conversation before trying again." }),
@@ -76,7 +76,7 @@ export function confirmDmSend<T extends DmSendEcho>(
       unsubscribers.push(transport.on('disconnected', disconnected));
       transport.emit(payload);
     } catch (error) {
-      finish(undefined, error instanceof Error ? error : new Error(_translateCopy("copy.77873624411b", { defaultValue: "Failed to send message." })));
+      finish(undefined, error instanceof Error ? error : new Error(_translateCopy("copy.77873624411b", { defaultValue: "Couldn't send message." })));
     }
   });
 }

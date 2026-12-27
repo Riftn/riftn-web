@@ -83,7 +83,7 @@ export async function connectSolanaWallet(): Promise<string> {
   } catch (err: unknown) {
     const code = (err as { code?: number })?.code;
     if (code === 4001) throw new Error(_translateCopy('copy.a0c7a7192ad8', { defaultValue: 'Solana wallet connection was rejected' }));
-    throw err instanceof Error ? err : new Error(_translateCopy('copy.decf4d0b7c4e', { defaultValue: 'Failed to connect Solana wallet' }));
+    throw err instanceof Error ? err : new Error(_translateCopy('copy.decf4d0b7c4e', { defaultValue: "Couldn't connect Solana wallet" }));
   }
 }
 

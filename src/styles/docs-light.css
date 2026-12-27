@@ -208,8 +208,10 @@ html:not(.dark) .docs-root [class*="from-white/20"] {
   background-color: hsl(var(--primary)) !important;
   border-color: transparent !important;
 }
-html:not(.dark) .docs-root [class*="from-white/20"],
-html:not(.dark) .docs-root [class*="from-white/20"] svg {
+/* The six ids outrank System Light's own ink rule for white text, which left
+   these buttons black on black there. */
+html:not(.dark):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .docs-root [class*="from-white/20"],
+html:not(.dark):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .docs-root [class*="from-white/20"] svg {
   color: hsl(var(--primary-foreground)) !important;
 }
 

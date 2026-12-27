@@ -17,7 +17,7 @@ import type { NavigateFunction, NavigateOptions, To } from 'react-router-dom';
  *    back navigation.
  *
  * The router's own `navigate` is published here by <ClientNavigateBridge/>,
- * mounted once inside <BrowserRouter>.
+ * mounted once inside the router.
  */
 let routerNavigate: NavigateFunction | null = null;
 

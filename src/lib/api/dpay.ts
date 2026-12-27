@@ -62,6 +62,11 @@ function isExpiredStripeSession(tx: { status_stripe?: string; stripe_hooks?: unk
   );
 }
 
+/** Card purchases end as "complete", crypto ones as "succeeded". */
+function isPaidPurchase(status?: string): boolean {
+  return status === 'complete' || status === 'completed' || status === 'succeeded';
+}
+
 export interface OnrampSessionRequest {
   amount: number;
   currency: string;
@@ -85,9 +90,6 @@ export async function getDPayPrice(): Promise<DPayPrice> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/price`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -135,9 +137,6 @@ export async function getDPayPriceByChain(chainId: number): Promise<DPayPrice> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/price/${chainId}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -170,9 +169,6 @@ export async function getAvailableTokens(): Promise<DPayToken[]> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/tokens`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -246,7 +242,7 @@ export async function getTokenAvailableSupply(tokenSymbol: string, chainId?: num
   try {
     const response = await fetch(
       `${DEHUB_API_BASE}/api/dpay/available/tokens?token=${encodeURIComponent(tokenSymbol)}`,
-      { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+      { method: 'GET' }
     );
 
     if (!response.ok) {
@@ -309,41 +305,6 @@ export async function getTokenAvailableSupply(tokenSymbol: string, chainId?: num
   }
 }
 
-/**
- * The signed-in buyer's staking-badge discount on the gateway.
- *
- * Served rather than derived. The badge balance the UI renders from is
- * deliberately optimistic — `useSelfBadge` takes the higher of the server's
- * figure and a live wallet read, so it can promote a tier the gateway has
- * not seen yet — and quoting a discount the checkout would not honour is
- * worse than quoting none. A failure here means list price, never a blocked
- * purchase.
- */
-export async function getBadgeDiscount(): Promise<{ tier: string | null; rate: number; badgeBalance: number }> {
-  const none = { tier: null, rate: 0, badgeBalance: 0 };
-  const token = getAuthToken();
-  if (!token) return none;
-
-  try {
-    const response = await fetch(`${DEHUB_API_BASE}/api/dpay/discount`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) return none;
-
-    const data = await response.json();
-    const rate = Number(data?.rate);
-    if (!Number.isFinite(rate) || rate <= 0) return none;
-
-    return {
-      tier: typeof data?.tier === 'string' ? data.tier : null,
-      rate: Math.min(rate, 0.3),
-      badgeBalance: Number(data?.badgeBalance) || 0,
-    };
-  } catch {
-    return none;
-  }
-}
 
 /**
  * The gateway refuses a checkout when its own gas float on the buying chain
@@ -380,7 +341,6 @@ export async function getGatewayGasByChain(): Promise<Record<string, number>> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/gas`, {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
     });
     if (!response.ok) return {};
     const data = await response.json();
@@ -434,9 +394,6 @@ export async function getAvailableGasTokens(): Promise<DPayToken[]> {
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/available/gas`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {
@@ -476,7 +433,6 @@ export async function getDPaySessionStatus(sessionId: string): Promise<DPaySessi
   const response = await fetch(`${DEHUB_API_BASE}/api/dpay/tnxs?sid=${encodeURIComponent(sessionId)}`, {
     method: 'GET',
     headers: {
-      'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
   });
@@ -528,7 +484,6 @@ export async function getDPayTransactions(): Promise<DPayTransaction[]> {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/tnxs?limit=100`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     });
@@ -543,8 +498,7 @@ export async function getDPayTransactions(): Promise<DPayTransaction[]> {
     if (Array.isArray(transactions)) {
       return transactions
         .filter((tx: any) => {
-          const status = tx.status_stripe || tx.status || '';
-          return status === 'complete' || status === 'completed';
+          return isPaidPurchase(tx.status_stripe || tx.status);
         })
         .map((tx: any) => ({
           id: tx._id || tx.id,
@@ -582,7 +536,6 @@ export async function getAllDPayTransactions(params: { page?: number; limit?: nu
 
     const response = await fetch(url.toString(), {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
     });
 
     if (!response.ok) {
@@ -596,7 +549,7 @@ export async function getAllDPayTransactions(params: { page?: number; limit?: nu
       const transactions = raw
         .map((tx: any) => {
           const stripeStatus = tx.status_stripe || tx.status || '';
-          const isComplete = stripeStatus === 'complete' || stripeStatus === 'completed';
+          const isComplete = isPaidPurchase(stripeStatus);
           const expired = stripeStatus === 'expired' || isExpiredStripeSession(tx);
           const isFailed = stripeStatus === 'failed' && !expired;
           // Extract failure reason from stripe_hooks
@@ -648,9 +601,6 @@ export async function getDPayTotal(): Promise<{ totalVolume: number; totalTransa
   try {
     const response = await fetch(`${DEHUB_API_BASE}/api/dpay/total`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
     });
 
     if (!response.ok) {

@@ -78,7 +78,7 @@ export function ElementsPanel() {
 
   return (
     <div className="h-full overflow-y-auto p-3">
-      <p className="mb-3 px-0.5 text-[10px] leading-relaxed text-white/40">{t('editor.elements.hint')}</p>
+      <p className="mb-3 px-0.5 text-[11px] leading-relaxed text-white/55">{t('editor.elements.hint')}</p>
       {ELEMENT_CATEGORIES.map((category, index) => (
         <section key={category} className={index ? 'mt-5' : undefined}>
           <PanelHeading>{categories[category]}</PanelHeading>
@@ -100,7 +100,7 @@ export function ElementsPanel() {
       ))}
 
       <PanelHeading className="mt-5">{t('editor.draw.heading')}</PanelHeading>
-      <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="space-y-3 border-t border-white/10 py-3">
         <button
           type="button"
           aria-pressed={!!draw}
@@ -113,7 +113,7 @@ export function ElementsPanel() {
           <PenLine className="h-4 w-4" /> {draw ? t('editor.draw.stop') : t('editor.draw.start')}
         </button>
         <PenControls value={pen} onChange={updatePen} />
-        <p className="text-[10px] leading-relaxed text-white/40">{t('editor.draw.hint')}</p>
+        <p className="text-[11px] leading-relaxed text-white/55">{t('editor.draw.hint')}</p>
       </div>
     </div>
   );

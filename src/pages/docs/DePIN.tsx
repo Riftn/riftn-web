@@ -1,5 +1,4 @@
 import React from 'react';
-import { Network, Shield, Zap } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const DePIN = () => {
@@ -12,7 +11,7 @@ const DePIN = () => {
         <p className="text-lg text-muted-foreground">{t('depin.subtitle')}</p>
       </div>
 
-      <div className="bg-card rounded-2xl border p-8">
+      <div>
         <div className="prose prose-slate dark:prose-invert max-w-none">
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-4">{t('depin.abstract')}</h2>
@@ -48,18 +47,15 @@ const DePIN = () => {
             <h3 className="text-xl font-semibold text-foreground/90 mb-3">{t('depin.challengesTitle')}</h3>
             <p className="text-lg leading-relaxed text-muted-foreground mb-6">{t('depin.challengesDesc')}</p>
 
-            <div className="docs-glass p-6 rounded-xl mb-6">
-              <div className="flex items-start space-x-3">
-                <Network className="w-6 h-6 text-foreground mt-1 flex-shrink-0" />
-                <div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.solutionTitle')}</h3>
-                  <p className="text-muted-foreground mb-3">{t('depin.solutionDesc')}</p>
-                  <ul className="text-muted-foreground space-y-1 ml-4 list-disc">
-                    <li><strong>{t('depin.costEfficiency')}</strong> {t('depin.costEfficiencyDesc')}</li>
-                    <li><strong>{t('depin.scalability')}</strong> {t('depin.scalabilityDesc')}</li>
-                    <li><strong>{t('depin.sustainability')}</strong> {t('depin.sustainabilityDesc')}</li>
-                  </ul>
-                </div>
+            <div className="mb-6">
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.solutionTitle')}</h3>
+                <p className="text-muted-foreground mb-3">{t('depin.solutionDesc')}</p>
+                <ul className="text-muted-foreground space-y-1 ml-4 list-disc">
+                  <li><strong>{t('depin.costEfficiency')}</strong> {t('depin.costEfficiencyDesc')}</li>
+                  <li><strong>{t('depin.scalability')}</strong> {t('depin.scalabilityDesc')}</li>
+                  <li><strong>{t('depin.sustainability')}</strong> {t('depin.sustainabilityDesc')}</li>
+                </ul>
               </div>
             </div>
           </section>
@@ -67,19 +63,19 @@ const DePIN = () => {
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-6">{t('depin.coreComponents')}</h2>
             <div className="grid md:grid-cols-2 gap-6 mb-8">
-              <div className="docs-glass p-6 rounded-xl">
+              <div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.contributors')}</h3>
                 <p className="text-muted-foreground">{t('depin.contributorsDesc')}</p>
               </div>
-              <div className="docs-glass p-6 rounded-xl">
+              <div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.coordinator')}</h3>
                 <p className="text-muted-foreground">{t('depin.coordinatorDesc')}</p>
               </div>
-              <div className="docs-glass p-6 rounded-xl">
+              <div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.dehubApp')}</h3>
                 <p className="text-muted-foreground">{t('depin.dehubAppDesc')}</p>
               </div>
-              <div className="docs-glass p-6 rounded-xl">
+              <div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.clients')}</h3>
                 <p className="text-muted-foreground">{t('depin.clientsDesc')}</p>
               </div>
@@ -96,7 +92,7 @@ const DePIN = () => {
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-6">{t('depin.incentiveModel')}</h2>
-            <div className="docs-glass p-6 rounded-xl mb-6">
+            <div className="mb-6">
               <h3 className="text-lg font-semibold text-foreground mb-3">{t('depin.revenuePool')}</h3>
               <p className="text-muted-foreground mb-3">{t('depin.revenuePoolDesc')}</p>
               <ul className="text-muted-foreground space-y-1 ml-4 list-disc">
@@ -148,7 +144,7 @@ const DePIN = () => {
               </table>
             </div>
 
-            <div className="docs-glass p-6 rounded-xl mb-6">
+            <div className="mb-6">
               <h3 className="text-lg font-semibold text-foreground mb-3">{t('depin.softwareSetup')}</h3>
               <p className="text-muted-foreground">{t('depin.softwareSetupDesc')}</p>
               <ul className="text-muted-foreground space-y-1 ml-4 list-disc mt-2">
@@ -162,27 +158,21 @@ const DePIN = () => {
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-6">{t('depin.scalabilityAndSecurity')}</h2>
             <div className="grid md:grid-cols-2 gap-6 mb-6">
-              <div className="docs-glass p-6 rounded-xl">
-                <div className="flex items-start space-x-3">
-                  <Zap className="w-6 h-6 text-foreground mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.dynamicTaskAllocation')}</h3>
-                    <p className="text-muted-foreground mb-2">{t('depin.dynamicTaskDesc')}</p>
-                    <ul className="text-muted-foreground text-sm space-y-1 ml-4 list-disc">
-                      <li>{t('depin.dynamicTask1')}</li>
-                      <li>{t('depin.dynamicTask2')}</li>
-                      <li>{t('depin.dynamicTask3')}</li>
-                    </ul>
-                  </div>
+              <div>
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.dynamicTaskAllocation')}</h3>
+                  <p className="text-muted-foreground mb-2">{t('depin.dynamicTaskDesc')}</p>
+                  <ul className="text-muted-foreground text-sm space-y-1 ml-4 list-disc">
+                    <li>{t('depin.dynamicTask1')}</li>
+                    <li>{t('depin.dynamicTask2')}</li>
+                    <li>{t('depin.dynamicTask3')}</li>
+                  </ul>
                 </div>
               </div>
-              <div className="docs-glass p-6 rounded-xl">
-                <div className="flex items-start space-x-3">
-                  <Shield className="w-6 h-6 text-foreground mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.proofOfComputation')}</h3>
-                    <p className="text-muted-foreground">{t('depin.proofOfComputationDesc')}</p>
-                  </div>
+              <div>
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{t('depin.proofOfComputation')}</h3>
+                  <p className="text-muted-foreground">{t('depin.proofOfComputationDesc')}</p>
                 </div>
               </div>
             </div>

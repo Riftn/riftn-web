@@ -5,6 +5,7 @@
  * `lead` opens the wall with one wide picture and two beside it.
  */
 import { memo, useMemo, type ReactNode } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -64,7 +65,7 @@ const Tile = memo(function Tile({ entry, lead, eager }: { entry: ScrollerTileIte
       </Link>
       {caption && art ? <p data-tile-words>{caption}</p> : null}
       <Link to={creatorUsername ? `/${creatorUsername}` : `/app/post/${id}`} data-tile-by>
-        <Avatar><AvatarImage src={face} alt="" className="object-cover" /><AvatarFallback>{(name || '').charAt(0).toUpperCase()}</AvatarFallback></Avatar>
+        <Avatar><AvatarImage src={face} alt="" className="object-cover" /><AvatarFallback>{initialOf(name || '')}</AvatarFallback></Avatar>
         <span>{name}</span>
       </Link>
     </article>

@@ -74,8 +74,9 @@ export function anchorFromReadSpot(lines: ReadLine[], spot: ReadSpot, hasOlder: 
 }
 
 /**
- * The newest line whose top has come on screen in a scrolling chat. Walks the
- * candidates newest first and stops at the first one inside the box.
+ * The newest line whose top has come on screen in a scrolling chat. Asked on
+ * every frame of a scroll, so it halves its way there: lines are drawn in
+ * order, and a long way back there are hundreds of newer ones to pass.
  */
 export function newestLineOnScreen(
   container: HTMLElement,
@@ -87,15 +88,27 @@ export function newestLineOnScreen(
   // part that is actually on screen.
   const top = Math.max(box.top, 0);
   const bottom = Math.min(box.bottom, typeof window !== 'undefined' ? window.innerHeight : box.bottom);
-  for (const id of idsNewestFirst) {
-    const el = elementFor(id);
-    if (!el) continue;
-    const r = el.getBoundingClientRect();
-    if (r.height === 0 && r.width === 0) continue;
-    if (r.top < bottom - 12 && r.bottom > top) return id;
-    if (r.bottom <= top) return null;
+  let found: { id: string; bottom: number } | null = null;
+  let low = 0;
+  let high = idsNewestFirst.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    // A line that isn't drawn says nothing: ask the next older one.
+    let at = middle;
+    let rect: DOMRect | undefined;
+    for (; at < high; at += 1) {
+      rect = elementFor(idsNewestFirst[at])?.getBoundingClientRect();
+      if (rect && (rect.height !== 0 || rect.width !== 0)) break;
+      rect = undefined;
+    }
+    if (rect && rect.top >= bottom - 12) {
+      low = at + 1;
+    } else {
+      if (rect) found = { id: idsNewestFirst[at], bottom: rect.bottom };
+      high = middle;
+    }
   }
-  return null;
+  return found && found.bottom > top ? found.id : null;
 }
 
 /** True when `a` is a later spot than `b` (or `b` is missing). */

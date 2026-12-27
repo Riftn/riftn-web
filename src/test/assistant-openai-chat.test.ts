@@ -57,14 +57,17 @@ it('skips a model the account cannot use and keeps going down the ladder', async
   expect(requests.map(r => r.body.model)).toEqual(['gpt-6.1-sol', 'gpt-5.5']);
 });
 
-it('falls back to Pro, never the free tiers, when OpenAI is unavailable', async () => {
+it('falls back to Pro on the Gemini key, never the free tiers or Lovable, when OpenAI is unavailable', async () => {
   delete env.OPENAI_API_KEY;
   env.GROQ_API_KEY = 'fixture-groq-key';
+  env.GEMINI_API_KEY = 'fixture-google-key';
   const { postCompletion } = await import('../../supabase/functions/_shared/assistant-agent');
   await postCompletion(body, 'fixture-gateway-key', new AbortController().signal);
   expect(requests.some(r => r.url.includes('openai.com'))).toBe(false);
   expect(requests.some(r => r.url.includes('groq.com'))).toBe(false);
-  expect(requests.at(-1)?.body.model).toBe('google/gemini-2.5-pro');
+  expect(requests.some(r => r.url.includes('lovable'))).toBe(false);
+  expect(requests.at(-1)?.url).toContain('googleapis');
+  expect(requests.at(-1)?.body.model).toBe('gemini-2.5-pro');
 });
 
 it('reads the model ladder from CHAT_OPENAI_MODELS', async () => {

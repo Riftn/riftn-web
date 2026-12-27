@@ -25,6 +25,7 @@
  * @module lib/query-persist
  */
 
+import { FIRST_POSTS_KEY } from '@/boot/first-posts-record';
 import { QueryClient, dehydrate, hydrate } from '@tanstack/react-query';
 
 const PERSIST_KEY = 'dehub_rq_cache_v1';
@@ -39,7 +40,7 @@ const PERSIST_INTERVAL = 45_000; // at most one background write per 45s
  */
 // 'story-shelf': the Moments row at the top of Home. Without it the feed
 // painted from storage and the row dropped in a beat later, pushing it down.
-const PERSIST_ROOTS = new Set(['unified-feed', 'single-post', 'dehub-profile', 'story-shelf']);
+const PERSIST_ROOTS = new Set(['unified-feed', 'single-post', 'dehub-profile', 'story-shelf', 'pinned-post']);
 
 function isPersistable(queryKey: readonly unknown[]): boolean {
   const root = queryKey[0];
@@ -59,6 +60,9 @@ function isPersistable(queryKey: readonly unknown[]): boolean {
    * 2s refetch on opening a thread does not.
    */
   if (root === 'messages') return queryKey[1] === 'conversations';
+
+  // The boosted posts, so the one on top is there with the saved feed.
+  if (root === 'superpowers') return queryKey[1] === 'slots';
 
   /*
    * Notification list only. `unreadCount` is deliberately excluded — a count is
@@ -111,7 +115,10 @@ function trimInfinitePages(state: ReturnType<typeof dehydrate>): ReturnType<type
  */
 export function clearPersistedQueryCache(): void {
   if (typeof window === 'undefined') return;
-  try { localStorage.removeItem(PERSIST_KEY); } catch { /* nothing else to do */ }
+  try {
+    localStorage.removeItem(PERSIST_KEY);
+    localStorage.removeItem(FIRST_POSTS_KEY);
+  } catch { /* nothing else to do */ }
 }
 
 /**

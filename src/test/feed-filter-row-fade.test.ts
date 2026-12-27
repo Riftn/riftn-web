@@ -33,16 +33,14 @@ describe('feed filter row edge fade', () => {
 });
 
 describe('feed filter reset button', () => {
-  it('sits above the filter rows so the tap reaches it', () => {
-    // The rows are z-40 and overlap the reset button's corner; without a higher
-    // z-index the row swallows the click and the filters never reset.
-    for (const feed of FEEDS) {
-      const source = feedSource(feed);
-      const resetButtons = source.match(/className="absolute[^"]*p-1\.5 rounded-lg text-zinc-500[^"]*"/g) ?? [];
-      expect(resetButtons.length).toBeGreaterThan(0);
-      for (const button of resetButtons) {
-        expect(button).toContain('z-50');
-      }
-    }
+  it('is the shared one, above the filter rows so the tap reaches it', () => {
+    // The rows are z-40; without a higher z-index they swallow the click.
+    const reset = read('../components/app/feeds/FilterReset.tsx');
+    expect(reset).toContain('absolute z-50');
+    for (const feed of FEEDS) expect(feedSource(feed)).toContain('<FilterReset');
+  });
+
+  it('is only there while something is set', () => {
+    expect(read('../components/app/feeds/FilterReset.tsx')).toContain('if (!shown) return null;');
   });
 });

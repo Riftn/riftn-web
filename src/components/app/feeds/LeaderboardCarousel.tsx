@@ -18,8 +18,7 @@ import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { AppState } from '@/components/app/AppState';
+import { NameBadge } from '@/components/app/NameBadge';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 import { applyLeaderboardRules, formatLeaderboardNumber, isHidden } from '@/lib/leaderboard-rules';
@@ -35,6 +34,7 @@ import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const MEDALS = [medal1, medal2, medal3, medal4, medal5, medal6, medal7, medal8, medal9, medal10];
 
@@ -89,9 +89,7 @@ const LeaderboardCard = memo(function LeaderboardCard({
           <div className="flex items-center gap-0.5">
             <span className="inline-flex items-baseline gap-1 shrink min-w-0">
               <span className="text-sm font-semibold text-white truncate">{displayName}</span>
-              {!hidden && (
-                <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-              )}
+              <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
             </span>
           </div>
         </div>
@@ -120,7 +118,7 @@ export const LeaderboardCarousel = memo(function LeaderboardCarousel() {
 
   // Same key as the leaderboard page and the sidebar widget: whichever
   // surface fetched the all-time holdings row first feeds this one.
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['leaderboard', 'holdings', 'all'],
     queryFn: () => getLeaderboard('holdings', 'all'),
     staleTime: 5 * 60 * 1000,
@@ -153,8 +151,8 @@ export const LeaderboardCarousel = memo(function LeaderboardCarousel() {
               <div key={i} className="flex-shrink-0 w-[160px] h-[94px] rounded-xl theme-skeleton border border-white/[0.08] animate-pulse" />
             ))}
           </div>
-        ) : isError ? (
-          <AppState icon="trophy" title={t('leaderboard.failedToLoad')} size="compact" />
+        ) : isError && !data ? (
+          <LoadFailed onRetry={refetch} />
         ) : (
           <SwipeableCarousel fadeEdges className="flex gap-2 overflow-x-auto scrollbar-hide pr-8">
             {entries.map((entry) => (

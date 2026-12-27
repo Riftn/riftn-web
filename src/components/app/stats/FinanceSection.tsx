@@ -315,7 +315,7 @@ function FigureCard({ title, hint, figures }: { title: string; hint: string; fig
           const body: ReactNode = (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[11px] uppercase tracking-wide text-zinc-500">{figure.label}</span>
+                <span className="text-xs text-zinc-500">{figure.label}</span>
                 <span className="text-xl font-bold text-white tabular-nums">{figure.value}</span>
               </div>
               <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{figure.line}</p>
@@ -382,7 +382,7 @@ function SourceList({
           if (!rows.length) return null;
           return (
             <div key={group} className="mt-1">
-              <div className="text-[10px] uppercase tracking-wide text-zinc-500 pt-1">{groupLabels[group] ?? group}</div>
+              <div className="text-xs text-zinc-500 pt-1">{groupLabels[group] ?? group}</div>
               <div className="text-white">
                 {rows.map((s) => {
                   const row = (
@@ -454,11 +454,11 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
         <ul className="px-4 pb-4 pt-3 space-y-2 text-[13px] text-zinc-400 leading-relaxed border-t border-zinc-800">
           {stats.sources.map((s) => (
             <li key={s.id}>
-              <span className="text-zinc-300">{s.label.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit')).replace(/^./, (c) => c.toUpperCase())}</span> — {s.note.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit').toLowerCase())}
+              <span className="text-zinc-300">{s.label.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit')).replace(/^./, (c) => c.toUpperCase())}</span>: {s.note.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit').toLowerCase())}
             </li>
           ))}
           <li>
-            <span className="text-zinc-300">{t('stats.money.conversionTerm', 'Prices')}</span> —{' '}
+            <span className="text-zinc-300">{t('stats.money.conversionTerm', 'Prices')}</span>:{' '}
             {stats.provenance.conversion}{' '}
             {stats.dhb.priceSource === 'market'
               ? t('stats.money.dhbMarket', 'Tokens were ${{price}} at this read.', { price: stats.dhb.priceUsd.toPrecision(3) })

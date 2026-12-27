@@ -62,6 +62,7 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
           handleClick();
         }
       }}
+      data-station-row
       className={cn(
         'w-full bg-white/5 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10',
         'rounded-2xl p-3 sm:p-4 flex gap-3 sm:gap-4 items-center',
@@ -84,15 +85,15 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
           />
         ) : null}
         <div className={cn(
-          'absolute inset-0 flex items-center justify-center bg-zinc-800',
+          'absolute inset-0 bg-zinc-800',
           logoSrc && 'hidden'
         )}>
-          <Radio className="w-6 h-6 text-zinc-500" />
+          <Radio className="absolute inset-0 m-auto w-6 h-6 text-zinc-500" />
         </div>
         
         {/* Now Playing Indicator */}
         {isThisPlaying && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <div className="flex items-end gap-0.5 h-4">
               <div className="w-1 bg-white rounded-full animate-pulse" style={{ height: '60%', animationDelay: '0ms' }} />
               <div className="w-1 bg-white rounded-full animate-pulse" style={{ height: '100%', animationDelay: '150ms' }} />

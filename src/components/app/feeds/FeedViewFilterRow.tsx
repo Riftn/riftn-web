@@ -46,7 +46,7 @@ export function FeedViewFilterRow({ tab }: { tab: string }) {
 
   return (
     <div data-feed-view-filter={tab} className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('feedView.label', 'View')}</span>
+      <span className="text-xs text-zinc-500">{t('feedView.label', 'View')}</span>
       <div className="relative">
         <GlassFilterRow
           items={items}

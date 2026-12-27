@@ -1,8 +1,15 @@
-export const reasons = {
-  useful: 'Useful', irrelevant: 'Not for me', repeated: 'Seen too often', unclear: 'Unclear',
-} as const;
-export type Reaction = keyof typeof reasons;
-export const choices = Object.keys(reasons) as Reaction[];
+import { translateCopy } from '@/i18n/copy';
+
+export type Reaction = 'useful' | 'irrelevant' | 'repeated' | 'unclear';
+export const choices: Reaction[] = ['useful', 'irrelevant', 'repeated', 'unclear'];
+export function reasonLabel(reaction: Reaction): string {
+  switch (reaction) {
+    case 'useful': return translateCopy('ads.responseUseful', { defaultValue: 'Useful' });
+    case 'irrelevant': return translateCopy('ads.responseIrrelevant', { defaultValue: 'Not for me' });
+    case 'repeated': return translateCopy('ads.responseRepeated', { defaultValue: 'Seen too often' });
+    default: return translateCopy('ads.responseUnclear', { defaultValue: 'Unclear' });
+  }
+}
 export interface ResponseNote {
   id: number;
   campaign: string;
@@ -19,7 +26,12 @@ export interface Inbox {
   more: boolean;
 }
 type Daily = { day: string; impressions: number; clicks: number; spend_usd: number };
-export const metrics = ['Impressions', 'Clicks', 'Spend', 'Feedback'] as const;
+export const metricLabels = () => [
+  translateCopy('ads.impressions', { defaultValue: 'Impressions' }),
+  translateCopy('ads.clicks', { defaultValue: 'Clicks' }),
+  translateCopy('ads.spend', { defaultValue: 'Spend' }),
+  translateCopy('ads.tabFeedback', { defaultValue: 'Feedback' }),
+];
 export function showValue(index: number, value: number) {
   return index === 2 ? '$' + value.toFixed(2) : value.toLocaleString();
 }
@@ -45,12 +57,12 @@ export function week(inbox: Inbox | undefined, now = Date.now()) {
     target.values[3] += Number(row.responses);
     counts[row.reaction] += Number(row.responses);
   }
-  const totals = metrics.map((_, i) => days.reduce((sum, d) => sum + d.values[i], 0));
+  const totals = [0, 1, 2, 3].map(i => days.reduce((sum, d) => sum + d.values[i], 0));
   return { days, totals, counts };
 }
 
 export function submissionError(result: unknown) {
   if (result === 'sent' || result === 'duplicate') return '';
-  if (result === 'unavailable') return 'Keep the ad in view for a moment, then try again.';
-  return 'Could not send. Please try again.';
+  if (result === 'unavailable') return translateCopy('ads.responseWait', { defaultValue: 'Keep the ad in view for a moment, then try again.' });
+  return translateCopy('ads.loadFailed', { defaultValue: 'Something went wrong. Try again.' });
 }

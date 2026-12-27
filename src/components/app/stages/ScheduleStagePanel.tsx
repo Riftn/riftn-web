@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Schedule Stage Panel
  * ====================
@@ -170,7 +170,7 @@ export function ScheduleStagePanel({
               <span className="text-white/40"> · {stageUtcClock(at)}</span>
             </p>
           )}
-          <p className="text-xs text-white/40 max-w-[280px]">{_copy("copy.a03a5a2f0a5c", { defaultValue: "It's on the Upcoming shelf now. Share the link and it opens as a card wherever you paste it." })}</p>
+          <p className="text-xs text-white/40 max-w-[280px]">{_copy("copy.a03a5a2f0a5c", { defaultValue: "It's in Upcoming now. Share the link." })}</p>
         </div>
 
         <Button
@@ -178,8 +178,8 @@ export function ScheduleStagePanel({
             // Pre-filled, not published: the composer still asks for the mint.
             openPostModal(
               at
-                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}} — live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: format(at, 'EEE d MMM'), value3: stageUtcClock(at) })}\n\n${link}`
-                : `${_copy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}} — live on Stages", value1: scheduled.title })}\n\n${link}`,
+                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}}: live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: format(at, 'EEE d MMM'), value3: stageUtcClock(at) })}\n\n${link}`
+                : `${_copy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}}: live on Stages", value1: scheduled.title })}\n\n${link}`,
             );
             onDone();
           }}
@@ -237,11 +237,11 @@ export function ScheduleStagePanel({
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm text-white/60 flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5" />{_copy("copy.bdb2527c8a90", { defaultValue: "Starts at *" })}</label>
+        <label className="block text-sm text-white/60">{_copy("copy.bdb2527c8a90", { defaultValue: "Starts at *" })}</label>
         <button
           type="button"
           data-kit-chip
+          data-kit-worded
           onClick={() => setPickerOpen(true)}
           className="!h-11 w-full !justify-between !rounded-xl !px-3 text-left"
         >
@@ -261,15 +261,9 @@ export function ScheduleStagePanel({
         {when && !isValidTime && (
           <p className="text-xs text-red-400">{t('stages.pickFutureTime')}</p>
         )}
-        {/* The input is in the host's own timezone with nothing saying so —
-            echo the UTC the audience will be told, while it can still be changed. */}
-        {when && isValidTime && (
-          <p className="text-xs text-white/40">{_copy("copy.e33206790b48", { defaultValue: "Announced as {{value1}}", value1: stageUtcClock(new Date(when)) })}
-          </p>
-        )}
       </div>
 
-      <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] cursor-pointer" data-radio-show-toggle>
+      <label className="flex cursor-pointer items-start gap-3" data-radio-show-toggle>
         <input
           type="checkbox"
           checked={radioShow}
@@ -331,7 +325,7 @@ export function ScheduleStagePanel({
       <Button
         onClick={handleSchedule}
         disabled={!canSubmit}
-        className="w-full bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl"
+        className="w-full"
       >
         {isLoading || uploading ? (
           <Loader2 className="w-4 h-4 mr-2 animate-spin" />

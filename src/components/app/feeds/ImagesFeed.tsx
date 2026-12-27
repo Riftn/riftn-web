@@ -1,5 +1,10 @@
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideImagesColumnsFor } from '@/lib/feed-view-mode';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
@@ -19,8 +24,7 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
-import { Loader2, Ticket } from "lucide-react";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
+import { Ticket } from "lucide-react";
 
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
@@ -35,9 +39,11 @@ import { postTileMenuProps } from '@/lib/post-menu';
 import { imagePostMenuTarget } from '@/lib/post-menu-targets';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FilterReset } from './FilterReset';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
+import { IMAGE_TILE_WIDTHS } from '@/lib/page-posts';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { useAuth } from '@/contexts/AuthContext';
@@ -51,6 +57,7 @@ import { useUnifiedFeed, mapToImagePost } from '@/hooks/use-unified-feed';
 import type { ImagePost } from '@/types/feed.types';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /** Number of pages to pre-fetch for random mode cross-page shuffling */
 const RANDOM_PREFETCH_PAGES = 5;
 
@@ -62,65 +69,6 @@ const RANDOM_PREFETCH_PAGES = 5;
 // the user is already looking at what they asked for.
 const MOUNT_INITIAL = 3;
 const MOUNT_STEP = 4;
-
-/**
- * Infinite-scroll sentinel observer, one per caller.
- *
- * The collage and the scroll view are both mounted once the feed has been
- * opened, so they cannot share an observer — the second sentinel to render
- * would take it and leave the first view unable to page.
- */
-function useInfiniteLoaderRef(
-  hasNextPage: boolean | undefined,
-  fetchNextPage: () => Promise<unknown>,
-  isFetchingRef: React.MutableRefObject<boolean>,
-  pageCount: number,
-): React.RefCallback<HTMLDivElement> {
-  // Read through refs so the callback identity never changes: a new identity
-  // would detach and re-attach the observer on every render of the feed.
-  const hasNextPageRef = useRef(hasNextPage);
-  hasNextPageRef.current = hasNextPage;
-  const fetchNextPageRef = useRef(fetchNextPage);
-  fetchNextPageRef.current = fetchNextPage;
-
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-
-  // The observer only reports changes. When a page lands and the grid is still
-  // too short to push the sentinel out of view (twelve tiles on a phone), it
-  // never leaves and so never "enters" again, and paging stops for good.
-  // Re-observing after each page makes it report where the sentinel is now.
-  useEffect(() => {
-    const observer = observerRef.current;
-    const node = nodeRef.current;
-    if (!observer || !node || !hasNextPage) return;
-    observer.unobserve(node);
-    observer.observe(node);
-  }, [pageCount, hasNextPage]);
-
-  return useCallback((node: HTMLDivElement | null) => {
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-      observerRef.current = null;
-    }
-    nodeRef.current = node;
-    if (!node) return;
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPageRef.current && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPageRef.current().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { threshold: 0.1, rootMargin: '400px' },
-    );
-
-    observerRef.current.observe(node);
-  }, [isFetchingRef]);
-}
 
 // ============================================================================
 // TYPES
@@ -147,7 +95,7 @@ function SortFilterSection({ selected, onSelect }: { selected: SortOption; onSel
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
       <div className="relative">
         <GlassFilterRow
           items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -163,7 +111,7 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.label, label: o.value === 'all' ? t('filters.all') : o.label }))}
@@ -188,7 +136,7 @@ function ContentTypeFilterSection({
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
       <div className="relative">
         <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={fadeStyle}>
           {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -228,7 +176,6 @@ function ContentTypeFilterSection({
 // one at full size while the list moved. Tiles now ask for their own size
 // (a third, or two thirds for the big tile, of the column) and only the first
 // rows load before they are near the screen.
-const TILE_WIDTHS = [192, 256, 360, 480, 736];
 const EAGER_TILES = 9;
 
 /** CSS width of the feed column: the window on a phone, ~600px wider up, nearly the whole window when the feed is Wide. */
@@ -291,13 +238,13 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
               {...postTileMenuProps(() => imagePostMenuTarget(post))}
               onClick={() => onImageClick(post.id)}
               className={cn(
-                'relative aspect-square bg-zinc-800 rounded-xl overflow-hidden group cursor-pointer [contain:layout_paint]',
+                'relative aspect-square bg-[var(--skeleton-fill)] rounded-xl overflow-hidden group cursor-pointer [contain:layout_paint]',
                 isLargeTile && 'col-span-2 row-span-2'
               )}
             >
               <img
                 src={tileSrc(post.image, isLargeTile, cols, wide)}
-                srcSet={cdnImageSrcSet(post.image, TILE_WIDTHS)}
+                srcSet={cdnImageSrcSet(post.image, IMAGE_TILE_WIDTHS)}
                 sizes={tileSizes(isLargeTile, cols, wide)}
                 alt=""
                 loading={index < EAGER_TILES ? 'eager' : 'lazy'}
@@ -310,7 +257,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
               />
               {/* PPV overlay in collage */}
               {post.isPPV && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/30">
                   <div className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10">
                     <Ticket className="h-5 w-5 text-white" />
                   </div>
@@ -334,13 +281,14 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
       {/* Infinite scroll loader for collage */}
       <div ref={loaderRef} className="py-4 flex justify-center">
         {isFetchingNextPage && (
-          <div className="flex items-center gap-2 text-zinc-400">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">{t('common.loadingMore')}</span>
+          <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+            <div aria-hidden className="grid gap-0.5 sm:gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+              {Array.from({ length: cols }, (_, i) => <div key={i} className="theme-skeleton aspect-square rounded-xl" />)}
+            </div>
           </div>
         )}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+          <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
         )}
       </div>
     </div>
@@ -373,6 +321,7 @@ function EndlessScrollView({
   // the 'home' surface because the images tab is a home feed tab (it has no URL
   // of its own, it renders at /app), so it draws on inventory that already
   // exists rather than needing a new surface taught to the ads-serve function.
+  const holdPlace = useHoldFeedPlace();
   const { data: servedAdList = [] } = useServedAds('home', { count: 1 });
   const servedAd = servedAdList[0] ?? null;
 
@@ -435,7 +384,7 @@ function EndlessScrollView({
     // The scroll anchor is the first child, so space-y would hand the first
     // card a 12px top margin and the gap under the pill would double against
     // the home feed's. The card right after the anchor keeps no margin.
-    <div data-feed-root className={cn("p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0", wide && "md:mx-auto md:max-w-[46rem]")}>
+    <div ref={holdPlace} data-feed-root className={cn("p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0", wide && "md:mx-auto md:max-w-[46rem]")}>
       {/* Returning to the grid is the nav pill's left slot (it swaps its
           settings icon for a back arrow while this view is up), so there is no
           floating button over the feed. */}
@@ -443,7 +392,7 @@ function EndlessScrollView({
       {visiblePosts.map((post, index) => (
         <Fragment key={post.id}>
           <WindowedFeedItem
-            eager={index < 3} estimatedHeight={640}
+            eager={index < 3} estimatedHeight={isPhoneFeed() ? estimatePhoneRow({ type: 'image', data: post }) : 640}
             vanishOnDislike={post.id}
           >
             <RetainedPostSurface id={String(post.id)} frameProps={{
@@ -453,6 +402,7 @@ function EndlessScrollView({
           </WindowedFeedItem>
           {index === 0 && servedAd && (
             <div data-feed-item data-cinematic="ad" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+              <CardFrost />
               <SponsoredAdCard ad={servedAd} />
             </div>
           )}
@@ -463,13 +413,12 @@ function EndlessScrollView({
       {fullyMounted && (
         <div ref={loaderRef} className="py-4 flex justify-center">
           {isFetchingNextPage && (
-            <div className="flex items-center gap-2 text-zinc-400">
-              <Loader2 className="w-5 h-5 animate-spin" />
-              <span className="text-sm">{t('common.loadingMore')}</span>
+            <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+              <FeedCardSkeletonList count={2} />
             </div>
           )}
           {!hasNextPage && posts.length > 0 && (
-            <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+            <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
           )}
         </div>
       )}
@@ -626,9 +575,11 @@ export function ImagesFeed({
     onPostSelected?.(postId);
   };
 
-  const pageCount = (useUnifiedSource ? unifiedData?.pages.length : apiData?.pages.length) ?? 0;
-  const collageLoaderRef = useInfiniteLoaderRef(hasNextPage, fetchNextPage, isFetchingRef, pageCount);
-  const feedLoaderRef = useInfiniteLoaderRef(hasNextPage, fetchNextPage, isFetchingRef, pageCount);
+  // One each: the collage and the scroll view both stay mounted once the feed
+  // has been opened, so one shared ref would leave the first unable to page.
+  const nextPage = { hasNextPage, isFetchingNextPage, fetchNextPage, near: 400, busyRef: isFetchingRef };
+  const collageLoaderRef = useNextPageAhead(nextPage);
+  const feedLoaderRef = useNextPageAhead(nextPage);
 
   // Only animate after first render (when switching views)
   const shouldAnimate = hasAnimated.current;
@@ -652,16 +603,9 @@ export function ImagesFeed({
   }, [showFeedView]);
 
   // Empty state component
-  const EmptyState = () => (
-    <AppState
-      icon={isError ? 'notifications' : 'images'}
-      title={isError ? _translateCopy("copy.37c7145de50e", { defaultValue: "Images could not load" }) : _translateCopy("copy.0318e75932f9", { defaultValue: "No images yet" })}
-      description={isError ? _translateCopy("copy.0ab44d0aca8a", { defaultValue: "Try loading the image feed again." }) : _translateCopy("copy.ff00aefda574", { defaultValue: "Image posts will appear here." })}
-      kind={isError ? 'error' : 'empty'}
-      size="page"
-      primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-    />
-  );
+  const EmptyState = () => isError
+    ? <LoadFailed icon="images" size="page" onRetry={refetch} />
+    : <AppState icon="images" title={_translateCopy("copy.0318e75932f9", { defaultValue: "No images yet" })} size="page" />;
 
   const { isAutoRetrying } = useAutoRetryFeed({
     itemCount: imagePosts.length,
@@ -708,7 +652,7 @@ export function ImagesFeed({
                 onSelect={selectUploadDate}
               />
               <div className="flex flex-col gap-2">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+                <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
                 <div className="relative">
                   <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={fadeStyle}>
                     {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -734,14 +678,11 @@ export function ImagesFeed({
                 </div>
               </div>
               <div className="hidden md:block"><FeedViewFilterRow tab="images" /></div>
-              {/* Reset filters - bottom right */}
-              <button
-                onClick={resetAllFilters}
-                className="absolute z-50 bottom-3 right-3 sm:bottom-4 sm:right-4 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-                aria-label={t('filters.resetFilters')}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+              <FilterReset
+                className="right-3 top-3"
+                shown={selectedSort.value !== DEFAULT_FEED_SORT.value || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked}
+                onReset={resetAllFilters}
+              />
             </div>
           </motion.div>
         )}

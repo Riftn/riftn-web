@@ -1,5 +1,5 @@
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { initialOf } from '@/lib/person-name';
 import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace } from '@/components/app/stories/MomentFace';
 /**
@@ -13,16 +13,18 @@ import { MomentFace } from '@/components/app/stories/MomentFace';
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AtSign, CheckCircle, Lock } from 'lucide-react';
+import { AtSign, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAgentAvatarFallback } from '@/constants/agent-avatars.constants';
-import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
+import { VerifiedBadge } from '@/components/app/VerifiedBadge';
+import { BADGE_TAP_LINE } from '@/lib/name-badge-layout';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
+import { prefetchProfileOpen, readProfileOpen } from '@/hooks/use-dehub-profile';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -36,6 +38,7 @@ import type { PostVisibility } from '@/lib/api/dehub/types';
 import { useCoAuthors } from '@/lib/co-author-store';
 import { CoAuthorAvatarBadge, CoAuthorNames } from './CoAuthorByline';
 import { profilePath } from '@/lib/profile-path';
+import { whenPressed } from '@/lib/press-or-swipe';
 
 // Opened posts only: its profile read stays out of the feed's code.
 const PostFollowButton = lazy(() => import('./PostFollowButton').then(m => ({ default: m.PostFollowButton })));
@@ -43,6 +46,8 @@ const PostFollowButton = lazy(() => import('./PostFollowButton').then(m => ({ de
 interface CardHeaderProps {
   /** Display name or username */
   username: string;
+  /** The name is still on its way: its line waits empty instead of showing the handle first. */
+  nameLoading?: boolean;
   /** @handle for the user (optional, shown greyed next to username) */
   handle?: string;
   /** Seed for generating avatar image or actual avatar URL */
@@ -84,23 +89,12 @@ interface CardHeaderProps {
   className?: string;
 }
 
-/**
- * Badge configuration for each content type
- */
-const CONTENT_BADGES: Record<ContentType, { label: string; className: string }> = {
-  post: { get label() { return _translateCopy("copy.a5554622c655", { defaultValue: "Post" }); }, className: 'bg-zinc-500/20 text-zinc-400' },
-  video: { get label() { return _translateCopy("copy.d534be829e32", { defaultValue: "Video" }); }, className: 'bg-zinc-500/20 text-zinc-300' },
-  image: { get label() { return _translateCopy("copy.1aa4cb0bcca7", { defaultValue: "Image" }); }, className: 'bg-purple-500/20 text-purple-400' },
-  live: { get label() { return _translateCopy("copy.35e0d0360a0a", { defaultValue: "LIVE" }); }, className: 'bg-red-500 text-white' },
-  short: { get label() { return _translateCopy("copy.f5d61ead3eef", { defaultValue: "Short" }); }, className: 'bg-pink-500/20 text-pink-400' },
-};
-
 export function CardHeader({ 
   username, 
+  nameLoading = false,
   handle,
   avatarSeed, 
   verified = false, 
-  contentType,
   postPage = false,
   isLive = false,
   creatorId,
@@ -120,7 +114,6 @@ export function CardHeader({
   const { walletAddress: viewerAddress } = useAuth();
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const { users: coAuthors } = useCoAuthors(tokenId);
-  const badge = CONTENT_BADGES[contentType];
   const visibilityLabel =
     visibility === 'followers' ? t('postVisibility.followers') : visibility === 'direct' ? t('postVisibility.direct') : null;
 
@@ -134,7 +127,7 @@ export function CardHeader({
     // Seed profile cache with data we already have from the feed card
     const cleanUsername = creatorUsername?.replace('@', '');
     if (cleanUsername || creatorId) {
-      seedProfileCache(queryClient, {
+      readyProfile(queryClient, {
         address: creatorId,
         username: cleanUsername,
         displayName: username,
@@ -164,26 +157,26 @@ export function CardHeader({
   // lands, so the click shows the page instead of waiting on a download.
   const warmProfilePage = () => preloadRoute('/app/profile');
   // Desktop mouse: a short rest on the name or avatar also starts the profile's
-  // own reads, so the page opens from cache. Phones and pens are unchanged.
+  // own reads, so the page opens from cache. A finger or pen starts them with its
+  // press: the click itself keeps a slow phone too busy to send anything.
   const warmTimer = useRef<number | undefined>(undefined);
-  const warmProfileData = () => {
+  const warmProfileData = (read = prefetchProfileOpen) => {
     const name = creatorUsername?.replace('@', '') || undefined;
     if (!name && !creatorId) return;
     if (viewerAddress && creatorId && creatorId.toLowerCase() === viewerAddress.toLowerCase()) return;
-    // Loaded on demand: the profile reads ride in with the profile page's code.
-    void import('@/hooks/use-dehub-profile')
-      .then((m) => m.prefetchProfileOpen(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined }))
-      .catch(() => {});
+    read(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined, address: creatorId });
   };
   const onWarmEnter = (e: React.PointerEvent) => {
+    // A finger "enters" as it lands, so the press below answers for it.
+    if (e.pointerType === 'touch') return;
     warmProfilePage();
     if (e.pointerType !== 'mouse' || !isDesktopPointer()) return;
     window.clearTimeout(warmTimer.current);
-    warmTimer.current = window.setTimeout(warmProfileData, PROFILE_HOVER_WARM_MS);
+    warmTimer.current = window.setTimeout(() => warmProfileData(), PROFILE_HOVER_WARM_MS);
   };
   const onWarmDown = (e: React.PointerEvent) => {
-    warmProfilePage();
-    if (e.pointerType === 'mouse' && isDesktopPointer()) { window.clearTimeout(warmTimer.current); warmProfileData(); }
+    window.clearTimeout(warmTimer.current);
+    whenPressed(e.pointerType, () => { warmProfilePage(); warmProfileData(readProfileOpen); });
   };
   const onWarmLeave = () => window.clearTimeout(warmTimer.current);
   useEffect(() => () => window.clearTimeout(warmTimer.current), []);
@@ -191,7 +184,7 @@ export function CardHeader({
     <span className="relative flex">
       <Avatar className="w-9 h-9">
         {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setFailedAvatar(picture)} />}
-        <AvatarFallback className="bg-zinc-700 text-white font-medium">{username[0]?.toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-white font-medium">{initialOf(username)}</AvatarFallback>
       </Avatar>
       <CoAuthorAvatarBadge users={coAuthors} />
     </span>
@@ -200,7 +193,7 @@ export function CardHeader({
   return (
     // One gap under the name row for every post type, so photos, videos,
     // lives and text all start their media at the same height.
-    <div className={cn('flex items-center gap-3 pr-3 flex-1 min-w-0 pb-3', className)}>
+    <div data-card-author className={cn('flex items-center gap-3 pr-3 flex-1 min-w-0 pb-3', className)}>
       <ProfileHoverCard
         creatorId={creatorId}
         creatorUsername={creatorUsername}
@@ -253,11 +246,11 @@ export function CardHeader({
             disabled={!isClickable}
             className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
+            <span data-author-name className="font-semibold text-white truncate min-w-0 leading-5">{nameLoading ? '\u00a0' : username}</span>
           </button>
-          <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
+          {!nameLoading && <NameBadge cardTarget address={creatorId} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} />}
+          {verified && <span className="shrink-0" style={BADGE_TAP_LINE}><VerifiedBadge /></span>}
           <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
-          {verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
           <CoAuthorNames users={coAuthors} />
         </div>
         {(formattedHandle || timestamp || visibilityLabel) && (

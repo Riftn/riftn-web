@@ -78,7 +78,7 @@ For the Android and iOS clients, see [Riftn Mobile](https://git.riftn.com/Riftn/
 | Web3 | wagmi, viem, RainbowKit, ethers, in-house self-custody wallet (BIP-39 + AES-256-GCM/Argon2id), account abstraction (Safe via Pimlico/permissionless), MetaMask & Coinbase & WalletConnect SDKs, Solana web3.js |
 | Backend SDKs | Supabase JS (data, storage, edge functions) |
 | Realtime / media | Socket.IO, Agora RTC, hls.js, mp4-muxer / webm-muxer, Three.js |
-| Payments | Stripe |
+| Payments | Tokens, topped up by crypto or payment app |
 | i18n / content | i18next, react-markdown, react-helmet-async |
 | Tooling | ESLint 9, Vitest, Testing Library |
 | Infrastructure | Cloudflare Workers (SPA edge), Cloudflare R2 + CDN (media, zero egress), Akash Network (decentralized compute for the core API), Riftn DePIN nodes (storage/transcode/delivery) |
@@ -153,7 +153,6 @@ Copy `.env.example` to `.env` and fill in the values. All variables are **client
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/publishable key (RLS-guarded) |
 | `VITE_SUPABASE_PROJECT_ID` | Supabase project ref |
 | `VITE_WALLETCONNECT_PROJECT_ID` | WalletConnect project id |
-| `VITE_PAYMENTS_CLIENT_TOKEN` | Stripe **test** publishable key (`.env.development` only) |
 
 ## Available scripts
 

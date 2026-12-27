@@ -16,7 +16,8 @@ it('removes author notes while retaining route placeholders and inline code', ()
 
 it.each([true, false])('publishes one feed promise and defers only a covered phone (covered %s)', async covered => {
   const built = compactBootHead(html);
-  const start = built.indexOf('function fetchFirstFeed()');
+  const start = built.indexOf('function first(path, ask)');
+  expect(start).toBeGreaterThan(0);
   const end = built.indexOf('window.__DEHUB_FEED__.then(function (d)', start);
   const frames: Array<() => void> = [];
   const raf = (fn: () => void) => frames.push(fn);
@@ -38,7 +39,18 @@ it.each([true, false])('publishes one feed promise and defers only a covered pho
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false) {
+it.each([[{ result: [] }, 0], [null, 1]])('takes the posts the edge sent along with the page (%s)', async (sent, requests) => {
+  const built = compactBootHead(html);
+  const part = built.slice(built.indexOf('function first(path, ask)'), built.indexOf('window.__DEHUB_FEED__.then(function (d)'));
+  const fetch = vi.fn(async () => ({ ok: true, json: () => 123 }));
+  const win = { __DEHUB_FEED__: undefined as Promise<unknown> | undefined, __firstAnswer: vi.fn(async () => sent) };
+  new Function('document', 'window', 'fetch', 'h', part)({ documentElement: { dataset: {} } }, win, fetch, {});
+  await expect(win.__DEHUB_FEED__).resolves.toEqual(sent ?? 123);
+  expect(win.__firstAnswer).toHaveBeenCalledWith('feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all');
+  expect(fetch).toHaveBeenCalledTimes(requests);
+});
+
+function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false, wide = true) {
   const start = html.indexOf('window.__DEHUB_FEED__.then(function (d)');
   const end = html.indexOf('});', html.indexOf('/* hint only */', start));
   const links: HTMLLinkElement[] = [];
@@ -48,7 +60,7 @@ function firstMedia(item: Record<string, unknown>, covered = false, saveData = f
     head: { appendChild: (link: HTMLLinkElement) => links.push(link) },
   };
   const win = {
-    innerWidth: 1280, matchMedia: () => ({ matches: true }),
+    innerWidth: wide ? 1280 : 412, devicePixelRatio: wide ? 1 : 3, matchMedia: () => ({ matches: wide }),
     __DEHUB_FEED__: { then: (receive: (data: unknown) => void) => receive({ result: [item] }) },
   };
   new Function('document', 'window', 'navigator', 'location', 'sessionStorage', html.slice(start, end + 3))(
@@ -72,6 +84,13 @@ it('preloads just the first visible photo with the same candidates as the feed',
     { visibility: 'followers' }, { spoilerText: 'hidden' }, { imageUrls: ['https://other.example/x.jpg'] }]) {
     expect(firstMedia({ ...photo, ...flags })).toEqual([]);
   }
+});
+
+it('never asks for an uploaded original on a phone', () => {
+  const src = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/12.jpg';
+  const phone = (item: Record<string, unknown>) => firstMedia(item, false, false, false, false)[0];
+  expect(phone({ postType: 'feed-images', imageUrls: ['feed-images/12.jpg'] }).imageSrcset).toBe(src + '.w400.webp 400w, ' + src + '.w800.webp 800w');
+  expect(phone({ postType: 'video', imageUrl: 'images/3.jpg' }).href).toMatch(/images\/3\.jpg\.w800\.webp$/);
 });
 
 it('matches ImageCard for relative API photo keys without guessing restricted or external URLs', () => {

@@ -1,7 +1,7 @@
 {
   "name": "create-dehub-app",
   "version": "1.0.1",
-  "description": "Start a DeHub mini app: plain HTML, React + Vite, or a Node server with sign-in, payments and webhooks.",
+  "description": "Start a Riftn mini app: plain HTML, React + Vite, or a Node server with sign-in, payments and webhooks.",
   "license": "MIT",
   "homepage": "https://riftn.com/docs/examples",
   "repository": { "type": "git", "url": "https://github.com/Riftn/riftn-web.git", "directory": "packages/create-dehub-app" },

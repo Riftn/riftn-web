@@ -17,17 +17,18 @@ import { tokenLabel } from '@/lib/token-label';
  * every open — a listing can sit in the list for days and the seller can
  * reprice it. Nothing here computes an amount.
  *
- * There is no network picker either. The payment goes out on whichever chain
- * the buyer's DHB is actually sitting on, Base first, so the drawer only
- * reports which one that is.
+ * With in-app Tokens on, the price comes out of the balance and is held until
+ * the account has moved. Otherwise there is no network picker: the payment goes
+ * out on whichever chain the buyer's coins are actually sitting on, Base first,
+ * so the drawer only reports which one that is.
  */
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { CalendarClock, Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -43,6 +44,8 @@ import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBuyAccount, useCheckReceiveAddress } from '@/hooks/use-account-market';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { TokenPayRows } from '@/components/app/token-entry/TokenPayRows';
+import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { usePayChain } from '@/hooks/use-pay-chain';
 import { SUPPORTED_CHAINS } from '@/components/app/ChainSelector';
 import { accountSince, compactCount } from './AccountCard';
@@ -60,15 +63,17 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
-  const { getQuote, buy, stage } = useBuyAccount();
   const checkReceive = useCheckReceiveAddress();
+  const navigate = useNavigate();
   const [quote, setQuote] = useState<AccountQuote | null>(null);
+  const tokenPay = useTokenCheckout(quote?.priceDhb ?? 0, open, 'markets');
+  const { getQuote, buy, stage } = useBuyAccount(tokenPay.on);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [deliverToSelf, setDeliverToSelf] = useState(false);
   const [receiveAddress, setReceiveAddress] = useSurfaceDraft("components/app/accounts/BuyAccountDrawer.tsx:receiveAddress", '', draftIdentity(listing));
   const [check, setCheck] = useState<ReceiveCheck | null>(null);
-  const payChain = usePayChain(quote?.priceDhb, quote?.chains.map(c => c.chainId));
+  const payChain = usePayChain(tokenPay.on ? null : quote?.priceDhb, quote?.chains.map(c => c.chainId));
 
   const isOwn = !!walletAddress && walletAddress.toLowerCase() === listing?.seller.address.toLowerCase();
   const listingId = listing?.id;
@@ -134,8 +139,15 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
     !usingSelf && ADDRESS_SHAPE.test(debouncedAddress) &&
     (checkReceive.isPending || (receiveAddress.trim() !== debouncedAddress && !check));
 
+  // The tokens page takes cards, bank and crypto.
+  const buyTokens = () => {
+    onClose();
+    navigate('/app/buy');
+  };
+
   const handleBuy = async () => {
     if (!isAuthenticated) return openLoginModal();
+    if (tokenPay.short) return buyTokens();
     if (!quote || !receiveOk) return;
     const result = await buy
       .mutateAsync({
@@ -148,7 +160,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
   return (
     <>
-      <Drawer open={open} onOpenChange={o => { if (!o && !busy) onClose(); }}>
+      <Drawer open={open && !shareOpen} onOpenChange={o => { if (!o && !busy) onClose(); }}>
         <DrawerContent column className="bg-zinc-950 border-white/10">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white break-all">
@@ -169,7 +181,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
             )}
 
             {/* Price */}
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div>
               <p className="text-xs text-zinc-500 mb-1">{t('accounts.askingPrice')}</p>
               <p className="text-2xl font-bold text-white flex items-center gap-2">
                 <img src={dehubCoin} alt={tokenLabel()} className="w-6 h-6" />
@@ -184,11 +196,12 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
             {/* Where the account will land. */}
             {quote && (
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-2.5">
+              <div className="space-y-2.5 border-t border-white/10 pt-4">
                 <p className="text-xs text-zinc-500">{t('accounts.deliverAccountTo')}</p>
 
                 {quote.selfReceivable && (
                   <button
+                    aria-pressed={deliverToSelf}
                     disabled={busy}
                     onClick={() => setDeliverToSelf(v => !v)}
                     className={`w-full flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors disabled:opacity-50 ${
@@ -205,7 +218,6 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
                 {!usingSelf && (
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-zinc-400">{t('accounts.receivingWalletAddress')}</Label>
                     <div className="relative">
                       <Input
                         value={receiveAddress}
@@ -213,6 +225,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
                         spellCheck={false}
                         autoCapitalize="none"
                         placeholder="0x…"
+                        aria-label={t('accounts.receivingWalletAddress')}
                         disabled={busy}
                         className="pr-9 bg-black/60 border-white/10 rounded-xl text-white font-mono text-sm"
                       />
@@ -238,6 +251,13 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
               </div>
             )}
 
+            {tokenPay.on && quote && !isOwn && (
+              <TokenPayRows
+                balance={tokenPay.balance}
+                note={tokenPay.short ? t('appTokens.errorInsufficient') : t('tokenHold.account')}
+              />
+            )}
+
             {/* Network — reported, not chosen. */}
             {payChainMeta && (
               <p className="text-xs text-zinc-500 flex items-center gap-2">
@@ -260,7 +280,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
             <div className="flex gap-2">
               <Button
                 className="flex-1"
-                disabled={isOwn || busy || (isAuthenticated && (!quote || !receiveOk))}
+                disabled={isOwn || busy || (isAuthenticated && (!quote || (!receiveOk && !tokenPay.short)))}
                 onClick={handleBuy}
               >
                 {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
@@ -270,17 +290,27 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
                     ? t('accounts.transferringAccount')
                     : !isAuthenticated
                       ? t('accounts.signInToBuy')
-                      : t('accounts.buyHandle', { handle: listing.username })}
+                      : tokenPay.short
+                        ? t('badgeShowcase.buyTokens')
+                        : t('accounts.buyHandle', { handle: listing.username })}
               </Button>
-              <Button variant="outline" size="icon" onClick={() => setShareOpen(true)} disabled={busy}>
+              <Button variant="outline" size="icon" aria-label={t('postOptions.share')} onClick={() => setShareOpen(true)} disabled={busy}>
                 <Share2 className="w-4 h-4" />
               </Button>
             </div>
 
-            <p className="text-[11px] text-zinc-500 flex items-start gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" />
-              {t('accounts.transferGuarantee')}
-            </p>
+            {tokenPay.on && !tokenPay.short && !isOwn && (
+              <Button variant="ghost" className="w-full text-zinc-300 hover:text-white" disabled={busy} onClick={buyTokens}>
+                {t('agents.fee.otherCurrencies')}
+              </Button>
+            )}
+
+            {!tokenPay.on && (
+              <p className="text-[11px] text-zinc-500 flex items-start gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" />
+                {t('accounts.transferGuarantee')}
+              </p>
+            )}
           </div>
         </DrawerContent>
       </Drawer>
@@ -290,6 +320,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
         onOpenChange={setShareOpen}
         url={`${window.location.origin}/app/accounts?handle=${encodeURIComponent(listing.username)}`}
         shareTitle={t('accounts.shareTitle', { handle: listing.username })}
+        onLeave={onClose}
       />
     </>
   );

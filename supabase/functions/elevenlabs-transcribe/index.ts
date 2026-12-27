@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
     actionType: 'elevenlabs-transcribe',
     rateLimit: { limit: 30, windowMs: 60 * 60 * 1000 },
     free: true,
+    freePerDay: 60,
   });
   if (!charged.ok) return charged.response;
 

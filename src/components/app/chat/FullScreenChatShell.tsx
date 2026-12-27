@@ -37,6 +37,10 @@ export function FullScreenChatShell({
     if (!bounds?.width) return;
     setListShare(Math.min(60, Math.max(25, (clientX - bounds.left) / bounds.width * 100)));
   };
+  // A page that opens on a chat shows it in place: the slide is for a chat
+  // picked from the list, and here it threw the loading lines off screen first.
+  const openedHere = useRef(chatOpen);
+  if (!chatOpen) openedHere.current = false;
   // index.css lifts menus and sheets above this layer while it is up.
   useLayoutEffect(() => {
     if (inline) return;
@@ -56,7 +60,7 @@ export function FullScreenChatShell({
       style={style}
       className={cn(
         'flex overflow-hidden bg-black text-white',
-        inline ? 'relative h-[680px] w-full rounded-3xl border border-white/10' : 'fixed inset-0 z-[70] h-[100dvh]',
+        inline ? 'relative h-[680px] w-full rounded-2xl border border-white/10' : 'fixed inset-0 z-[70] h-[100dvh]',
       )}
     >
       <aside
@@ -98,6 +102,7 @@ export function FullScreenChatShell({
       <section
         data-fsc-chat
         data-fsc-chat-open={chatOpen ? '' : undefined}
+        data-fsc-chat-still={openedHere.current ? '' : undefined}
         className={cn('relative flex h-full min-h-0 min-w-0 flex-1 flex-col', !chatOpen && 'max-md:hidden')}
       >
         {chat ?? (

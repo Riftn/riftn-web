@@ -7,7 +7,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * paginated in pages of 30 rather than rendering an unbounded membership.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { rosterCopy, rosterFilters } from '@/lib/community-rights-reason';
 import { useMemberRoster } from '@/lib/use-member-roster';
@@ -38,12 +38,14 @@ import {
   useUnbanMember,
 } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { useMemberNameSearch } from '@/hooks/use-member-name-search';
 import { BadgedName } from '@/components/app/BadgedName';
 import { MemberActionsDialog } from './MemberActionsDialog';
 import { AdminRightsDialog } from './AdminRightsDialog';
 
 import { formatCount } from '@/lib/format-count';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 30;
 
 const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, member: 2 };
@@ -78,15 +80,15 @@ function SectionHeader({ title, count, open }: { title: string; count: number; o
 
 /** Reports the member's searchable text up to the tab so the filter can see it. */
 function useIndexedProfile(member: CommunityMember, onIndex: (address: string, text: string) => void) {
-  const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
   const address = member.wallet_address;
+  const { data: profile, isLoading } = useDeHubProfile({ userId: address });
 
   useEffect(() => {
     if (!profile) return;
     onIndex(address, `${profile.name ?? ''} ${profile.handle ?? ''}`.toLowerCase());
   }, [profile, address, onIndex]);
 
-  return profile;
+  return { profile, displayName: nameOrWait(profile, address, isLoading) };
 }
 
 function PendingRow({
@@ -99,11 +101,10 @@ function PendingRow({
   onIndex: (address: string, text: string) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
   const approveMutation = useApproveMember();
   const rejectMutation = useRejectMember();
 
-  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const busy = approveMutation.isPending || rejectMutation.isPending;
 
@@ -112,6 +113,7 @@ function PendingRow({
       <Avatar url={profile?.avatarUrl} />
       <div className="flex-1 min-w-0">
         <BadgedName
+          address={member.wallet_address}
           badgeBalance={profile?.badgeBalance}
           username={profile?.handle}
           className="text-white text-sm font-medium"
@@ -127,7 +129,7 @@ function PendingRow({
           variant="ghost"
           onClick={() => approveMutation.mutate(vars)}
           disabled={busy}
-          className="rounded-xl h-9 px-3 gap-1.5 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08]"
+          className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
         >
           {approveMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           {t('communities.manage.approve', { defaultValue: 'Approve' })}
@@ -157,9 +159,8 @@ function MemberRow({
   onSelect: (member: CommunityMember) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
 
-  const displayName = personName(profile);
   const isMuted = !!member.muted_until && new Date(member.muted_until).getTime() > Date.now();
 
   const roleIcon =
@@ -179,6 +180,7 @@ function MemberRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white text-sm font-medium"
@@ -217,10 +219,9 @@ function BannedRow({
   onIndex: (address: string, text: string) => void;
 }) {
   const { t } = useTranslation();
-  const profile = useIndexedProfile(member, onIndex);
+  const { profile, displayName } = useIndexedProfile(member, onIndex);
   const unbanMutation = useUnbanMember();
 
-  const displayName = personName(profile);
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
   const until = formatDate(member.banned_until);
 
@@ -229,6 +230,7 @@ function BannedRow({
       <Avatar url={profile?.avatarUrl} />
       <div className="flex-1 min-w-0">
         <BadgedName
+          address={member.wallet_address}
           badgeBalance={profile?.badgeBalance}
           username={profile?.handle}
           className="text-white text-sm font-medium"
@@ -254,7 +256,7 @@ function BannedRow({
             variant="ghost"
             onClick={() => unbanMutation.mutate(vars)}
             disabled={unbanMutation.isPending}
-            className="rounded-xl h-9 px-3 gap-1.5 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08]"
+            className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
           >
             {unbanMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
             {t('communities.manage.unban', { defaultValue: 'Unban' })}
@@ -281,7 +283,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRestrict = abilities.can('restrict_members');
 
-  const { data: members = [], isLoading } = useCommunityMembers(community.id);
+  const { data: members = [], isLoading, isError, refetch } = useCommunityMembers(community.id);
   const { data: pending = [] } = usePendingCommunityMembers(canRestrict ? community.id : undefined);
   const { data: banned = [] } = useBannedCommunityMembers(canRestrict ? community.id : undefined);
 
@@ -291,12 +293,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const [membersOpen, setMembersOpen] = useState(true);
   const [bannedOpen, setBannedOpen] = useState(false);
 
-  // Rows resolve their own profile; they hand the searchable text back up here
-  // so the filter can match a name the parent never fetched itself.
-  const [profileIndex, setProfileIndex] = useState<Record<string, string>>({});
-  const indexProfile = useCallback((address: string, text: string) => {
-    setProfileIndex(prev => (prev[address] === text ? prev : { ...prev, [address]: text }));
-  }, []);
+  const { index: indexProfile, matches, searching } = useMemberNameSearch(search);
 
   const [selected, setSelected] = useState<CommunityMember | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -320,13 +317,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
 
   const query = search.trim().toLowerCase();
   const narrowed = !!query || filter !== 'all';
-  const filtered = useMemo(() => {
-    if (!query) return roster;
-    return roster.filter(member => {
-      const address = member.wallet_address.toLowerCase();
-      return address.includes(query) || (profileIndex[member.wallet_address] ?? '').includes(query);
-    });
-  }, [roster, query, profileIndex]);
+  const filtered = useMemo(() => roster.filter(member => matches(member.wallet_address)), [roster, matches]);
 
   const shown = filtered.slice(0, visible);
 
@@ -345,7 +336,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
             open={requestsOpen}
           />
           <CollapsibleContent>
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+            <div>
               {pending.map(member => (
                 <PendingRow key={member.id} community={community} member={member} onIndex={indexProfile} />
               ))}
@@ -361,7 +352,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
           open={membersOpen}
         />
         <CollapsibleContent>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5 space-y-1.5">
+          <div className="space-y-1.5">
             <div className="relative p-1">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
@@ -369,7 +360,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                 onChange={event => setSearch(event.target.value)}
                 placeholder={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
                 aria-label={t('communities.manage.searchMembers', { defaultValue: 'Search members' })}
-                className="h-9 rounded-xl pl-8 bg-white/[0.04] border-white/[0.08] text-white text-sm placeholder:text-zinc-600 focus-visible:border-white/20"
+                className="h-9 rounded-xl pl-8 bg-white/[0.04] border-white/[0.08] text-white text-sm placeholder:text-zinc-600"
               />
             </div>
 
@@ -377,13 +368,13 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               {rosterFilters.map(key => (
                 <button key={key} type="button" aria-pressed={filter === key}
                   onClick={() => choose(key)}
-                  className={`min-h-9 rounded-full border px-3 text-xs font-medium focus-visible:outline ${filter === key
+                  className={`min-h-9 rounded-lg border px-3 text-xs font-medium focus-visible:outline ${filter === key
                     ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 text-zinc-300 hover:bg-white/10'}`}>
                   {labels[key]}
                 </button>
               ))}
             </div>
-            {isLoading ? (
+            {isLoading || (searching && shown.length === 0) ? (
               <div className="space-y-1.5 p-1">
                 {[0, 1, 2].map(row => (
                   <div key={row} className="flex items-center gap-3 p-2.5">
@@ -395,6 +386,8 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                   </div>
                 ))}
               </div>
+            ) : isError && !members.length ? (
+              <LoadFailed onRetry={refetch} size="section" />
             ) : shown.length === 0 ? (
               <AppState
                 icon={narrowed ? 'search' : 'accounts'}
@@ -436,7 +429,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
             open={bannedOpen}
           />
           <CollapsibleContent>
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+            <div>
               {banned.map(member => (
                 <BannedRow
                   key={member.id}

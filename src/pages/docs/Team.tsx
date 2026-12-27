@@ -1,9 +1,6 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { Linkedin } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
 
 import tiktokLogo from '@/assets/tiktok-logo.png';
 import xLogo from '@/assets/x-logo.png';
@@ -52,74 +49,54 @@ export default function Team() {
   }];
 
   return (
-    <div className="space-y-12 px-4 py-8">
-      <div className="text-center space-y-6">
-        <div className="flex items-center justify-center space-x-2">
-          <Users className="w-8 h-8 text-primary" />
-          <h1 className="text-4xl font-bold text-foreground">{t('team.title')}</h1>
-        </div>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">{t('team.subtitle')}</p>
-      </div>
+    <div>
+      <h1 className="text-4xl font-bold text-foreground">{t('team.title')}</h1>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-2 max-w-6xl mx-auto">
-        {teamMembers.map((member, index) => (
-          <Card key={index} className="hover:shadow-lg transition-shadow duration-300 h-full">
-            <CardHeader className="text-center space-y-6 pb-6">
-              <Avatar className="w-24 h-24 mx-auto">
+      <div className="mt-4 divide-y divide-border">
+        {teamMembers.map((member) => (
+          <section key={member.name} className="space-y-4 py-8">
+            <div className="flex items-center gap-4">
+              <Avatar className="w-16 h-16">
                 {member.photo ? <AvatarImage src={member.photo} alt={member.name} className="object-cover" /> : null}
-                <AvatarFallback className="text-lg font-semibold bg-muted text-foreground border border-border">
+                <AvatarFallback className="text-lg font-semibold bg-muted text-foreground">
                   {member.initials}
                 </AvatarFallback>
               </Avatar>
-              <div className="space-y-2">
-                <CardTitle className="text-2xl font-bold">{member.name}</CardTitle>
-                <p className="text-primary font-semibold text-lg">{member.role}</p>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-semibold text-foreground">{member.name}</h2>
+                <p className="text-muted-foreground">{member.role}</p>
               </div>
-            </CardHeader>
-            
-            <CardContent className="space-y-8 px-6 pb-6">
-              <div className="space-y-3">
-                <p className="text-muted-foreground leading-relaxed text-base">{member.bio}</p>
+              <div className="flex shrink-0 items-center">
+                {member.socials.map((social) => {
+                  const SocialIcon = socialIcons[social.platform as keyof typeof socialIcons];
+                  return (
+                    <a
+                      key={social.platform}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name}, ${social.platform}`}
+                      className="flex h-11 w-9 items-center justify-center text-foreground hover:opacity-70"
+                    >
+                      {social.platform === 'TikTok' ? (
+                        <img src={tiktokLogo} alt="" className="w-5 h-5" />
+                      ) : social.platform === 'X' ? (
+                        <img src={xLogo} alt="" className="w-5 h-5 invert-0 dark:invert" />
+                      ) : social.platform === 'Instagram' ? (
+                        <img src={instagramLogo} alt="" className="w-5 h-5" />
+                      ) : SocialIcon ? (
+                        <SocialIcon className="w-5 h-5" />
+                      ) : null}
+                    </a>
+                  );
+                })}
               </div>
-              
-              {member.experience && (
-                <div className="space-y-4">
-                  <h4 className="font-bold text-foreground text-lg border-b border-border pb-2">{t('team.experience')}</h4>
-                  <ul className="space-y-4">
-                    {member.experience.map((exp, idx) => (
-                      <li key={idx} className="text-sm text-muted-foreground flex leading-relaxed">
-                        <span className="text-primary mr-3 mt-1 text-base">•</span>
-                        <span className="flex-1">{exp}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              
-              {member.socials.length > 0 && (
-                <div className="flex flex-wrap gap-3 pt-6 border-t border-border">
-                  {member.socials.map((social, idx) => {
-                    const SocialIcon = socialIcons[social.platform as keyof typeof socialIcons];
-                    return (
-                      <Button key={idx} variant="outline" size="sm" asChild className="flex-1 min-w-0 bg-background text-foreground border-border hover:bg-background/90">
-                        <a href={social.url} className="flex items-center justify-center" target="_blank" rel="noopener noreferrer" aria-label={social.platform}>
-                          {social.platform === 'TikTok' ? (
-                            <img src={tiktokLogo} alt="TikTok" className="w-4 h-4" />
-                          ) : social.platform === 'X' ? (
-                            <img src={xLogo} alt="X" className="w-4 h-4 invert-0 dark:invert" />
-                          ) : social.platform === 'Instagram' ? (
-                            <img src={instagramLogo} alt="Instagram" className="w-4 h-4" />
-                          ) : SocialIcon ? (
-                            <SocialIcon className="w-4 h-4" />
-                          ) : null}
-                        </a>
-                      </Button>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            </div>
+            <p className="text-muted-foreground leading-relaxed">{member.bio}</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground leading-relaxed">
+              {member.experience.map((exp) => <li key={exp}>{exp}</li>)}
+            </ul>
+          </section>
         ))}
       </div>
     </div>

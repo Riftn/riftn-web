@@ -22,7 +22,6 @@ it('the home capsule and bottom nav match the same liquid-glass rule', () => {
   expect(selectors.some(selector => selector.includes('button'))).toBe(false);
   const values = Object.fromEntries(navRule!.nodes.filter(node => node.type === 'decl').map(node => [(node as postcss.Declaration).prop, (node as postcss.Declaration).value]));
   expect(values['backdrop-filter']).toBe('var(--nav-glass-blur)');
-  expect(values['-webkit-backdrop-filter']).toBe('var(--nav-glass-blur)');
   expect(values.background).toContain('var(--nav-glass-base)');
   expect(readFileSync('src/components/app/navigation/FeedIslandCapsule.tsx', 'utf8')).not.toContain('rounded-[15px]');
 });

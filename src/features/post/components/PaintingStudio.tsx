@@ -85,7 +85,7 @@ function Chip({ label, on, onClick, disabled }: { label: string; on: boolean; on
       disabled={disabled}
       aria-pressed={on}
       className={cn(
-        'h-10 shrink-0 rounded-full border px-3.5 text-xs transition-colors disabled:opacity-35',
+        'h-10 shrink-0 rounded-[10px] border px-3.5 text-xs transition-colors disabled:opacity-35',
         on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/70 hover:text-white',
       )}
     >
@@ -353,7 +353,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
         <ToolButton onClick={redo} disabled={!canRedo} label={t('painting.redo', { defaultValue: 'Redo' })}>
           <Redo2 className="h-4 w-4" />
         </ToolButton>
-        <button type="button" onClick={done} disabled={saving || blank} className="ml-1 min-w-[64px] rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-black disabled:opacity-50">
+        <button type="button" onClick={done} disabled={saving || blank} className="ml-1 min-w-[64px] rounded-[10px] bg-white px-4 py-2 text-[13px] font-semibold text-black disabled:opacity-50">
           {saving ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('painting.done', { defaultValue: 'Done' })}
         </button>
       </div>
@@ -366,7 +366,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
               type="button"
               aria-pressed={aspect === a}
               onClick={() => setAspect(a)}
-              className={cn('rounded-full border px-3 py-1 text-[11px] transition-colors', aspect === a ? 'border-white/60 bg-white/15 text-white' : 'border-white/15 text-white/60 hover:text-white')}
+              className={cn('rounded-lg border px-3 py-1 text-[11px] transition-colors', aspect === a ? 'border-white/60 bg-white/15 text-white' : 'border-white/15 text-white/60 hover:text-white')}
             >
               {t(`painting.aspect.${a}`, { defaultValue: ASPECT_FALLBACK[a] })}
             </button>
@@ -462,7 +462,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
       </div>
 
       {confirmDiscard && (
-        <div className="absolute inset-0 z-10 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setConfirmDiscard(false)}>
+        <div data-dim="" className="absolute inset-0 z-10 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setConfirmDiscard(false)}>
           <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-4" onClick={(e) => e.stopPropagation()}>
             <p className="mb-4 text-sm font-semibold text-white">{t('painting.discardTitle', { defaultValue: 'Discard this painting?' })}</p>
             <div className="flex gap-2">

@@ -153,6 +153,8 @@ export function usePostLinkCopyCount(tokenId?: string) {
     queryFn: () => loadLinkCopyCount(id),
     enabled: !isNaN(id),
     staleTime: 30_000,
+    // Drawn as 0 until it answers, so an answer of 0 changes nothing.
+    placeholderData: 0,
     // The counter is a public total, so it should track other people's copies.
     // There is no realtime feed for it: the table's RLS has no policies (reads
     // are aggregate-only through the RPC), and Postgres changefeeds honour RLS,

@@ -3,6 +3,7 @@ import { articleRestrictions } from '@/lib/article-translation';
  * Shared NFT → FeedItem mapper
  * Used by bookmarks, notifications, and anywhere we need to convert raw DeHubNFT to renderable feed cards.
  */
+import { shortWallet } from '@/lib/person-name';
 import { isReelVideo } from '@/lib/profile-reel';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { duetOfPost } from '@/lib/duet';
@@ -11,8 +12,7 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { resolveDislikeCount, resolveLikeCount, resolveMyReaction, resolveReactionCounts, resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { storedPostAspect } from '@/lib/video-aspect';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
 function detectPostType(nft: DeHubNFT): 'video' | 'image' | 'text' {
@@ -60,8 +60,7 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,
     storyboard: toStoryboard(nft.storyboard),
-    storedAspect: storedVideoAspect(nft.videoInfo),
-    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
+    ...storedPostAspect(nft),
     duration: formatDuration(nft.videoDuration || nft.duration),
     title: nft.name || nft.title || nft.description?.split('\n')[0] || '',
     description: nft.description || undefined,
@@ -204,7 +203,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     shopListingCount: (nft as any).shopListingCount,
     author: {
       id: nft.minter,
-      name: nft.minterDisplayName || nft.minterUsername || nft.mintername || _translateCopy('copy.b764cdc0eab7', { defaultValue: 'Unknown' }),
+      name: nft.minterDisplayName || nft.minterUsername || nft.mintername || shortWallet(nft.minter),
       handle: nft.minterUsername || nft.mintername || nft.minter,
       avatarSeed: avatarUrl,
       verified: false,

@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { StudioGroup } from './studio-groups';
 import { cn } from '@/lib/utils';
 import { getMyOverlay, saveMyOverlay, sendOverlayTest, type OverlayTestKind } from '@/lib/api/dehub/live-overlay';
@@ -57,6 +58,8 @@ import { StudioStage } from './StudioStage';
 import { WidgetSettings } from './WidgetSettings';
 import { VerticalCropPanel } from './VerticalCropPanel';
 import type { VerticalCrop } from '@/lib/live-overlay/vertical-crop';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export const myOverlayKey = ['my-overlay'] as const;
 
@@ -70,13 +73,13 @@ export function LiveStudio() {
   // Go Live sends a creator here with ?recap=<streamId> when they end a stream.
   const [params] = useSearchParams();
   const justEnded = params.get('recap');
-  const { data, isLoading, isError } = useQuery<CreatorOverlay>({
+  const { data, isLoading, isError, refetch } = useQuery<CreatorOverlay>({
     queryKey: myOverlayKey,
     queryFn: getMyOverlay,
     staleTime: 15_000,
     // Keeps "OBS connected" honest while the page is open: an OBS page checks
     // in every minute and the server forgets it after ninety seconds.
-    refetchInterval: 30_000,
+    refetchInterval: pollLoaded(30_000),
   });
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
@@ -242,13 +245,14 @@ export function LiveStudio() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 py-10 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" />
+      <div className="mx-auto w-full max-w-3xl space-y-3">
+        <PageSection title={t('liveStudio.controls.title')}><PageRowsLoading rows={3} bare oneLine label={t('common.loading')} /></PageSection>
+        <PageSection title={t('liveStudio.destinations.title')}><PageRowsLoading rows={2} /></PageSection>
       </div>
     );
   }
   if (isError || !data) {
-    return <p className="py-10 text-sm text-zinc-400">{t('liveStudio.loadFailed')}</p>;
+    return <LoadFailed size="section" onRetry={refetch} />;
   }
 
   const previewTabs = (
@@ -267,7 +271,7 @@ export function LiveStudio() {
     <div data-live-studio className="mx-auto w-full max-w-3xl space-y-10 pb-24">
       {justEnded && <RecapPanel address={walletAddress} streamId={justEnded} />}
 
-      <StudioGroup id="stream" title={t('liveStudio.groups.stream')} hint={t('liveStudio.groups.streamHint')}>
+      <StudioGroup id="stream" title={t('liveStudio.groups.stream')}>
         <QuickControls overlay={data} queryKey={myOverlayKey} />
         <DestinationsPanel address={walletAddress} />
         <ObsPanel
@@ -279,7 +283,7 @@ export function LiveStudio() {
         />
       </StudioGroup>
 
-      <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')} hint={t('liveStudio.intro')}>
+      <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')}>
         <PageSection title={t('liveStudio.preview')} action={previewTabs}>
           <OverlayEventContext.Provider value={bus}>
             <RuleBusContext.Provider value={ruleBus}>
@@ -302,7 +306,6 @@ export function LiveStudio() {
               </PollContext.Provider>
             </RuleBusContext.Provider>
           </OverlayEventContext.Provider>
-          <p className="mt-3 text-xs text-zinc-400">{t('liveStudio.layoutHint')}</p>
         </PageSection>
 
         <PageSection
@@ -317,9 +320,8 @@ export function LiveStudio() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 {OVERLAY_KINDS.map((kind) => (
-                  <DropdownMenuItem key={kind} onSelect={() => add(kind)} className="flex-col items-start gap-0.5">
-                    <span className="text-sm font-medium">{t(`liveStudio.kinds.${kind}`)}</span>
-                    <span className="text-xs text-zinc-500">{t(`liveStudio.hints.${kind}`)}</span>
+                  <DropdownMenuItem key={kind} onSelect={() => add(kind)} className="text-sm font-medium">
+                    {t(`liveStudio.kinds.${kind}`)}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -358,9 +360,8 @@ export function LiveStudio() {
               ))}
             </ul>
           )}
-          <div className="mt-4 border-t border-white/10 pt-4">
-            {selected ? (
-              <>
+          {selected && (
+            <div className="mt-4 border-t border-white/10 pt-4">
                 <h3 className="mb-3 text-sm font-semibold text-white">{t(`liveStudio.kinds.${selected.kind}`)}</h3>
                 {sizes.length > 0 && (
                   <fieldset className="mb-4">
@@ -381,11 +382,8 @@ export function LiveStudio() {
                   </fieldset>
                 )}
                 <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings })} />
-              </>
-            ) : (
-              <p className="text-sm text-zinc-400">{t('liveStudio.selectHint')}</p>
-            )}
-          </div>
+            </div>
+          )}
         </PageSection>
 
         <PageSection title={t('liveStudio.test')}>
@@ -410,7 +408,7 @@ export function LiveStudio() {
         <RulesPanel hasAlertWidget={widgets.some((w) => w.kind === 'rule_alert' && w.enabled)} />
       </StudioGroup>
 
-      <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')} hint={t('liveStudio.groups.viewersHint')}>
+      <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')}>
         <PollPanel poll={poll} onPoll={setPoll} />
         <SubathonPanel subathon={subathon} onChange={setSubathon} />
         <RewardsPanel />
@@ -419,12 +417,12 @@ export function LiveStudio() {
         <BadgesPanel />
       </StudioGroup>
 
-      <StudioGroup id="chat" title={t('liveStudio.groups.chat')} hint={t('liveStudio.groups.chatHint')}>
+      <StudioGroup id="chat" title={t('liveStudio.groups.chat')}>
         <StreamBotPanel />
         <ModerationPanel />
       </StudioGroup>
 
-      <StudioGroup id="replays" title={t('liveStudio.groups.replays')} hint={t('liveStudio.groups.replaysHint')}>
+      <StudioGroup id="replays" title={t('liveStudio.groups.replays')}>
         {!justEnded && <RecapPanel address={walletAddress} />}
         <HighlightsPanel address={walletAddress} />
       </StudioGroup>

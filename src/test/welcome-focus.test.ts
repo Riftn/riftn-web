@@ -1,8 +1,10 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, supportsPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { defaultTheme, DEFAULT_THEME_KEY } from '@/lib/default-theme';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
+import { VideosFeed, firstFeedTab } from '@/lib/feed-tabs-code';
 import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
 afterEach(() => {
@@ -52,6 +54,22 @@ it('waits through unrelated taps and handles a phone dismissal before or after m
   expect(resume).toHaveBeenCalledTimes(2);
 });
 
+it('uses the deferred phone feed for both defaults and leaves other layouts alone', () => {
+  const saved = localStorage.getItem(DEFAULT_THEME_KEY);
+  try {
+    localStorage.removeItem(DEFAULT_THEME_KEY);
+    expect(supportsPhoneWelcome(defaultTheme())).toBe(true);
+    localStorage.setItem(DEFAULT_THEME_KEY, 'system');
+    expect(supportsPhoneWelcome(defaultTheme())).toBe(true);
+  } finally {
+    if (saved === null) localStorage.removeItem(DEFAULT_THEME_KEY);
+    else localStorage.setItem(DEFAULT_THEME_KEY, saved);
+  }
+  for (const theme of ['immersive', 'scroller', 'war', 'glass']) {
+    expect(supportsPhoneWelcome(theme)).toBe(false);
+  }
+});
+
 it('loads the phone shell first only when the welcome card is present', async () => {
   const shell = { default: vi.fn() };
   vi.spyOn(HomePage, 'preload').mockResolvedValue(shell);
@@ -71,6 +89,28 @@ it('loads the phone shell first only when the welcome card is present', async ()
   await preloadHomePage();
   expect(feed).toHaveBeenCalledTimes(2);
   expect(moments).toHaveBeenCalledOnce();
+});
+
+it('waits for the tab it opens on instead of Home\'s cards', async () => {
+  vi.useFakeTimers();
+  try {
+    const page = { default: vi.fn() };
+    vi.spyOn(HomePage, 'preload').mockResolvedValue(page);
+    const cards = vi.spyOn(HomeFeed, 'preload').mockResolvedValue({ default: vi.fn() });
+    const videos = vi.spyOn(VideosFeed, 'preload').mockRejectedValue(new Error('offline'));
+    history.replaceState(null, '', '/videos');
+    expect(await preloadHomePage()).toBe(page);
+    expect(videos).toHaveBeenCalledOnce();
+    expect(cards).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(cards).toHaveBeenCalledOnce();
+    document.documentElement.dataset.theme = 'immersive';
+    expect(firstFeedTab('/shorts')).toBeUndefined();
+  } finally {
+    delete document.documentElement.dataset.theme;
+    history.replaceState(null, '', '/');
+    vi.useRealTimers();
+  }
 });
 
 it('keeps phone navigation available if Moments has not finished downloading', async () => {

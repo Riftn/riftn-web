@@ -1,6 +1,7 @@
 import { useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cdnImageSource } from '@/lib/media-url';
+import { firstPictureDecoding, takeDrawnPicture } from '@/lib/first-picture';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
 type Claim = {
@@ -206,9 +207,9 @@ export function HandoffImage(props: ImageProps) {
     if (!slot || !surfaceActive) return;
     let entry = images.get(props.mediaKey);
     if (!entry) {
-      const image = document.createElement('img');
+      const image = takeDrawnPicture(propsRef.current.src) ?? document.createElement('img');
       image.alt = '';
-      image.decoding = 'async';
+      image.decoding = firstPictureDecoding();
       image.draggable = false;
       entry = { image, claims: [] };
       images.set(props.mediaKey, entry);
@@ -239,7 +240,7 @@ export function HandoffImage(props: ImageProps) {
   });
   return <span ref={attach} data-image-slot onClick={props.onClick} onPointerDown={props.onPointerDown} onPointerMove={props.onPointerMove} onPointerUp={props.onPointerUp} onPointerCancel={props.onPointerCancel}
     style={{ position: 'relative', display: 'flex', maxWidth: '100%', overflow: props.fixedFrame ? 'hidden' : undefined, minWidth: failed && !props.fixedFrame ? 160 : undefined, minHeight: failed && !props.fixedFrame ? 160 : undefined, maxHeight: props.priority === 2 ? '100%' : props.fixedFrame ? props.style?.maxHeight : undefined, width: props.style?.width, height: props.style?.height, aspectRatio: props.style?.aspectRatio, backgroundColor: 'rgba(128,128,128,0.06)' }}>
-    {failed && <button type="button" className="absolute left-1/2 top-1/2 z-10 min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/70 px-5 text-white"
+    {failed && <button type="button" className="absolute left-1/2 top-1/2 z-10 min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-black/70 px-5 text-white"
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
       onClick={event => {
         event.stopPropagation();

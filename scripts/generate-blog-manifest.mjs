@@ -415,7 +415,7 @@ sm = sm.replace(/\s*<\/urlset>\s*$/, `\n${blogUrls}\n</urlset>\n`);
 const DOCS_META_ONLY = [
   'overview', 'dapps', 'games',
   'token/overview', 'token/economics', 'token/utility', 'token/where-to-buy',
-  'token/governance', 'token/stake', 'token/bridge',
+  'token/governance', 'token/stake',
   'advertising', 'team', 'security', 'roadmap', 'contact',
   'terms', 'terms-of-service', 'privacy', 'guidelines',
   'brand-assets', 'brand-guidelines', 'featured-in',

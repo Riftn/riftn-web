@@ -52,7 +52,7 @@ export function usePostingChain() {
       localStorage.setItem(STORAGE_KEY, String(next));
       window.dispatchEvent(new Event(CHANGE_EVENT));
     } catch {
-      toast.error(_copy("copy.b17c87d6ac6b", { defaultValue: "Could not save posting chain. Please try again." }));
+      toast.error(_copy("copy.b17c87d6ac6b", { defaultValue: "Could not save posting chain. Try again." }));
     } finally {
       setSaving(false);
     }

@@ -29,6 +29,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
 import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { DirectMessageChat } from './DirectMessageChat';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** A thread nobody has opened yet carries a placeholder id until the server hands one back. */
 const isVirtualId = (id: string) => id.startsWith('new_') || /^0x[0-9a-fA-F]{40}$/i.test(id);
@@ -191,16 +192,7 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
       </div>
       <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
         {failed ? (
-          <>
-            <p className="text-sm text-zinc-400">{t('messages.failedToLoad')}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { setFailed(false); setAttempt(n => n + 1); }}
-            >
-              {t('common.tryAgain')}
-            </Button>
-          </>
+          <LoadFailed onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />
         ) : (
           <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
         )}

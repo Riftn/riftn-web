@@ -23,7 +23,9 @@ import {
 import dehubCoin from '@/assets/dehub-coin.png';
 import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
 import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
-import { personHandle as nameHandle, personName as nameOf } from '@/lib/person-name';
+import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -36,6 +38,7 @@ const fmt = (amount: string | number) =>
 
 function personName(p?: AppTokenPerson) {
   if (!p) return '';
+  if (!p.address) return someone();
   return nameHandle(p, nameOf(p));
 }
 
@@ -47,13 +50,16 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
     ? `https://bscscan.com/nft/${receipt.contract}/${receipt.id}` : null;
   const label = {
     opening: t('appTokens.kindOpening'),
-    send: t('appTokens.kindSent', { name: who }),
-    receive: t('appTokens.kindReceived', { name: who }),
-    spend: t('appTokens.kindSpent'),
+    send: entry.purpose === 'group_gift' ? t('groupGift.title') : t('appTokens.kindSent', { name: who }),
+    // Held tokens that came back read as a refund, not as money from a person.
+    receive: entry.purpose?.endsWith('_refund') ? t('appTokens.kindRefund') : t('appTokens.kindReceived', { name: who }),
+    spend: entry.purpose === 'mint_storage' ? t('mintStorage.year') : t('appTokens.kindSpent'),
     refund: t('appTokens.kindRefund'),
     deposit: t('appTokens.kindDeposit'),
     adjust: t('appTokens.kindAdjust'),
-    reward: t('appTokens.kindReward', 'Storage node reward'),
+    reward: entry.purpose === 'depin_reward'
+      ? t('appTokens.kindReward', 'Storage node reward')
+      : t('appTokens.kindEarned', 'Earned on Riftn'),
     stake: t('appTokens.kindStaked', 'Staked'),
     unstake: t('appTokens.kindUnstaked', 'Unstaked'),
   }[entry.kind];
@@ -81,20 +87,23 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 /** The DHB row at the top of the wallet list, plus its drawer. */
 export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { t } = useTranslation();
-  const { data, isLoading } = useAppTokens();
+  const { data, isLoading, isError, refetch } = useAppTokens();
+  const unknown = isError && !data;
   const label = tokensWord();
+  // Not useAuth: the state gallery draws this without an AuthProvider.
+  const auth = useContext(AuthContext);
+  const walletAddress = auth?.walletAddress;
+  const banned = !!auth?.user?.isBanned;
   const [open, setOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
-  const canTopUp = useBankTopupPacks(open).data?.enabled === true;
-  const canBuyWithCrypto = useCryptoTopupEnabled();
+  const canTopUp = useBankTopupPacks(open && !banned).data?.enabled === true && !banned;
+  const canBuyWithCrypto = useCryptoTopupEnabled() && !banned;
   const [cryptoOpen, setCryptoOpen] = useState(false);
   const actionCount = 1 + (canTopUp ? 1 : 0) + (canBuyWithCrypto ? 1 : 0);
-  // Not useAuth: the state gallery draws this without an AuthProvider.
-  const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
     queryKey: ['rift-tip-credits', walletAddress],
     queryFn: getMyRiftTipCredits,
-    enabled: open && !!walletAddress,
+    enabled: open && !!walletAddress && !banned,
     retry: false,
   });
 
@@ -111,7 +120,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           <p className="text-xs text-zinc-500 truncate">{t('appTokens.rowHint')}</p>
         </div>
         <span className="text-sm font-medium text-white">
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : fmt(data?.balance ?? 0)}
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : unknown ? null : fmt(data?.balance ?? 0)}
         </span>
       </button>
 
@@ -121,14 +130,14 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            {unknown ? <LoadFailed onRetry={refetch} /> : <div>
               <p className="text-2xl font-bold text-white"><TokenAmount amount={fmt(data?.balance ?? 0)} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
-            </div>
+            </div>}
             {credits && (credits.balance > 0 || credits.received > 0) && (
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div className="border-t border-white/10 pt-4">
                 <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</p>
                 <p className="mt-2 text-sm text-zinc-400">
                   {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: fmt(credits.balance) })}
@@ -152,13 +161,13 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                   {t('bankTopup.addTokens')}
                 </Button>
               )}
-              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" onClick={() => { setOpen(false); onSend(); }}>
+              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" disabled={data?.held} onClick={() => { setOpen(false); onSend(); }}>
                 <Send className="w-4 h-4" />
                 {t('wallet.send')}
               </Button>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-zinc-500 mb-1">{t('appTokens.history')}</p>
+              <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">
                   {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
@@ -182,7 +191,10 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const queryClient = useQueryClient();
   const { data } = useAppTokens(open);
   // Not useAuth: the state gallery draws this without an AuthProvider.
-  const walletAddress = useContext(AuthContext)?.walletAddress;
+  const auth = useContext(AuthContext);
+  const walletAddress = auth?.walletAddress;
+  // A banned account can send its tokens, but not a message with them.
+  const banned = !!auth?.user?.isBanned;
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -202,7 +214,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const balance = Number(data?.balance ?? 0);
   const value = Number(amount);
   const tooMuch = value > balance;
-  const canSend = !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
+  const canSend = !data?.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
   const stepTitle = step === 'review' ? t('appTokens.reviewTransfer', 'Review transfer')
     : step === 'sent' ? t('appTokens.transferComplete', 'Transfer complete')
@@ -264,6 +276,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
         code === 'INSUFFICIENT' ? t('appTokens.errorInsufficient')
           : code === 'RATE_LIMIT' ? t('appTokens.errorRateLimit')
           : code === 'NO_RECIPIENT' ? t('appTokens.errorNoRecipient')
+          : code === 'WALLET_HELD' ? t('banned.held')
           : code === 'SELF' ? t('appTokens.errorSelf')
           : err?.message || t('appTokens.errorGeneric'),
       );
@@ -295,7 +308,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             ) : recipient ? (
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
                 {recipient.avatarImageUrl
-                  ? <img src={recipient.avatarImageUrl} alt="" className="w-6 h-6 rounded" />
+                  ? <img src={buildAvatarUrl(recipient.address, recipient.avatarImageUrl)} alt="" className="w-6 h-6 rounded" />
                   : <div className="w-6 h-6 rounded bg-white/10 flex items-center justify-center"><User className="w-3 h-3 text-zinc-400" /></div>}
                 <span className="text-sm text-white truncate">{recipient.displayName || personName(recipient)}</span>
                 {recipient.displayName && <span className="text-xs text-zinc-500 truncate">{personName(recipient)}</span>}
@@ -325,7 +338,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             {value > 0 && value < 1 && <p className="text-xs text-zinc-400">{t('appTokens.minimumTransfer', 'Minimum transfer is 1 token.')}</p>}
           </div>
 
-          <details open={note ? true : undefined}>
+          {!banned && <details open={note ? true : undefined}>
             <summary className="cursor-pointer text-sm text-zinc-400">{t('appTokens.addNote', 'Add a note')}</summary>
             <Input
               value={note}
@@ -335,8 +348,9 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
               placeholder={t('appTokens.notePlaceholder')}
               className="mt-2 bg-white/5 border-white/10 text-white"
             />
-          </details>
+          </details>}
 
+          {data?.held && <p className="text-sm text-zinc-400">{t('banned.held')}</p>}
           <Button type="submit" variant="glass" className="w-full h-12 rounded-xl" disabled={!canSend}>
             {t('appTokens.reviewTransfer', 'Review transfer')}
           </Button>
@@ -345,8 +359,8 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
 
       {step === 'review' && recipient && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
-            {recipient.avatarImageUrl && <img src={recipient.avatarImageUrl} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
+          <div className="py-2 text-center">
+            {recipient.avatarImageUrl && <img src={buildAvatarUrl(recipient.address, recipient.avatarImageUrl)} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
             <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 break-words text-sm text-zinc-400">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? ' · ' + personName(recipient) : ''}</p>
           </div>
@@ -367,7 +381,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
           <motion.div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-emerald-400/25 bg-emerald-400/15 text-emerald-300"
             initial={reducedMotion ? false : { scale: 0.68 }} animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 290, damping: 17 }}>
+            transition={{ type: 'spring', stiffness: 290, damping: 34 }}>
             <Check className="h-8 w-8" aria-hidden="true" />
           </motion.div>
           <div role="status">

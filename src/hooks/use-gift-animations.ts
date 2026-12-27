@@ -24,7 +24,7 @@ export interface IncomingGift {
   message?: string;
 }
 
-const MAX_CONCURRENT = 2;
+export const MAX_CONCURRENT = 2;
 
 export function useGiftAnimations(options?: {
   /** How long one stays on screen, when it is not the tier's own celebration that plays. */

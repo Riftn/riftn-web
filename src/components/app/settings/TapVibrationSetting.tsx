@@ -18,7 +18,6 @@ export function TapVibrationSetting() {
       icon={<Smartphone />}
       anchor="tap-vibration"
       title={t('settings.tapVibration')}
-      description={t('settings.tapVibrationDesc')}
       action={(
         <Switch
           checked={on}

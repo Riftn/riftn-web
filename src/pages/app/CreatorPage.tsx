@@ -1,11 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { SEOHead } from '@/components/SEOHead';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { planKey } from '@/components/pricing/plan-key';
 import { PricingSection } from '@/components/pricing/PricingSection';
@@ -15,20 +12,25 @@ import { MarketingWorkspace } from '@/components/app/creator/MarketingWorkspace'
 import { useMarketingHandoff } from '@/hooks/use-marketing-handoff';
 import { ModelMarquee } from '@/components/app/creator/ModelMarquee';
 import dehubIcon from '@/assets/dehub-logo-compact.png';
-import { ArrowUpRight, Bot, ChevronDown, ChevronRight, Clapperboard, Compass, Film, ImageIcon, Mic2, PanelsTopLeft, PenTool, Smartphone, Tag, Wand2, Workflow } from "lucide-react";
+import { ArrowUpRight, Bot, ChevronDown, ChevronRight, Clapperboard, Compass, Film, GraduationCap, ImageIcon, Mic2, PanelsTopLeft, PenTool, Smartphone, Tag, Wand2, Workflow } from "lucide-react";
 import Blocks from "@/components/ui/cut-icons/apps";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import Music2 from "@/components/ui/cut-icons/music";
-import Sparkles from "@/components/ui/cut-icons/assistant";
+import Users from "@/components/ui/cut-icons/communities";
 
 import { cn } from '@/lib/utils';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { CharactersLibrary } from '@/components/app/characters/CharactersLibrary';
+import '@/styles/creator-page.css';
 import { GenerationMosaic } from '@/components/app/creator/GenerationMosaic';
 import { CreatorBento, CreatorHeroWall, MediumDoors } from '@/components/app/creator/CreatorStage';
 
 const ScrollerRail = lazy(() => import('@/components/app/navigation/ScrollerMenu').then(m => ({ default: m.ScrollerRail })));
 
-const hot = '#ff2c91';
+/** Every section lines up with the composer. */
+const COLUMN = 'relative mx-auto w-full max-w-[1072px] px-3 pb-8 sm:px-4';
 type Preset = 'image' | 'edit' | 'video' | 'song' | 'poster' | 'skills' | 'chat' | 'voice';
 type ToolAction = { kind: 'assistant'; preset: Preset } | { kind: 'navigate'; to: string };
 
@@ -38,39 +40,47 @@ interface Tool {
   labelKey: string;
   descriptionKey: string;
   icon: React.ComponentType<{ className?: string }>;
-  category: 'Image' | 'Video' | 'Audio' | 'Studio' | 'Agents';
-  badge?: 'TRENDING' | 'NEW';
+  isNew?: boolean;
   action: ToolAction;
 }
 
-const navItems = ['Explore', 'Image', 'Video', 'Audio', 'Studio', 'Marketing', 'Agents', 'Apps'] as const;
+const navItems = ['Explore', 'Image', 'Video', 'Audio', 'Characters', 'Studio', 'Marketing', 'Agents', 'Apps'] as const;
 /** One glyph per menu row, like a native app menu. */
 const MENU_ICONS: Record<typeof navItems[number], React.ComponentType<{ className?: string }>> = {
-  Explore: Compass, Image: ImageIcon, Video: Film, Audio: Music2, Studio: Clapperboard, Marketing: Megaphone, Agents: Bot, Apps: Blocks,
+  Explore: Compass, Image: ImageIcon, Video: Film, Audio: Music2, Characters: Users, Studio: Clapperboard, Marketing: Megaphone, Agents: Bot, Apps: Blocks,
 };
-const categories = ['All', 'Image', 'Video', 'Audio', 'Studio', 'Agents'] as const;
 
-/*
- * The nav and category values double as filter keys — `activeCategory === category`
- * decides which tools render — so they stay English and are translated only at
- * the point they are drawn.
- */
+/** The page's tabs. `?tab=characters` opens one straight away. */
+const SECTIONS = [
+  { id: 'explore', labelKey: 'creator.navExplore' },
+  { id: 'characters', labelKey: 'creator.toolCharacters' },
+  { id: 'library', labelKey: 'creator.yourGenerations' },
+  { id: 'campaigns', labelKey: 'creator.navMarketing' },
+  { id: 'tools', labelKey: 'creator.moreTools' },
+] as const;
+type Section = typeof SECTIONS[number]['id'];
+const sectionFrom = (search: string): Section => {
+  const wanted = new URLSearchParams(search).get('tab');
+  return SECTIONS.find((entry) => entry.id === wanted)?.id ?? 'explore';
+};
+
+/* Nav values are ids: they stay English and are translated where they are drawn. */
 const NAV_KEYS: Record<string, string> = {
   Explore: 'creator.navExplore',
   Image: 'creator.navImage',
   Video: 'creator.navVideo',
   Audio: 'creator.navAudio',
-  Studio: 'creator.navStudio',
+  Characters: 'creator.toolCharacters',
+  Studio: 'creator.moreTools',
   Marketing: 'creator.navMarketing',
   Agents: 'creator.navAgents',
   Apps: 'creator.navApps',
-  All: 'creator.navAll',
 };
 
 const tools: Tool[] = [
   {
     id: 'remake', nameKey: 'creator.toolRemake', labelKey: 'creator.navVideo',
-    descriptionKey: 'creator.toolMaboroshiDesc', icon: Clapperboard, category: 'Video', badge: 'NEW',
+    descriptionKey: 'creator.toolMaboroshiDesc', icon: Clapperboard, isNew: true,
     action: { kind: 'navigate', to: '/creator/remake' },
   },
   {
@@ -79,7 +89,6 @@ const tools: Tool[] = [
     labelKey: 'creator.navApps',
     descriptionKey: 'creator.toolBuilderDesc',
     icon: PanelsTopLeft,
-    category: 'Studio',
     action: { kind: 'navigate', to: '/builder' },
   },
   {
@@ -88,26 +97,7 @@ const tools: Tool[] = [
     labelKey: 'creator.labelBrand',
     descriptionKey: 'creator.toolPosterDesc',
     icon: Megaphone,
-    category: 'Studio',
     action: { kind: 'assistant', preset: 'poster' },
-  },
-  {
-    id: 'image',
-    nameKey: 'creator.toolImageGenerator',
-    labelKey: 'creator.navImage',
-    descriptionKey: 'creator.toolImageGeneratorDesc',
-    icon: ImageIcon,
-    category: 'Image',
-    action: { kind: 'assistant', preset: 'image' },
-  },
-  {
-    id: 'video',
-    nameKey: 'creator.toolVideoGenerator',
-    labelKey: 'creator.navVideo',
-    descriptionKey: 'creator.toolVideoGeneratorDesc',
-    icon: Film,
-    category: 'Video',
-    action: { kind: 'assistant', preset: 'video' },
   },
   {
     id: 'skills',
@@ -115,7 +105,6 @@ const tools: Tool[] = [
     labelKey: 'creator.navAgents',
     descriptionKey: 'creator.toolSkillsDesc',
     icon: Blocks,
-    category: 'Agents',
     action: { kind: 'assistant', preset: 'skills' },
   },
   {
@@ -124,7 +113,6 @@ const tools: Tool[] = [
     labelKey: 'creator.navImage',
     descriptionKey: 'creator.toolImageEditDesc',
     icon: Wand2,
-    category: 'Image',
     action: { kind: 'assistant', preset: 'edit' },
   },
   {
@@ -133,7 +121,6 @@ const tools: Tool[] = [
     labelKey: 'creator.navAudio',
     descriptionKey: 'creator.toolSongStudioDesc',
     icon: Music2,
-    category: 'Audio',
     action: { kind: 'assistant', preset: 'song' },
   },
   {
@@ -142,7 +129,6 @@ const tools: Tool[] = [
     labelKey: 'creator.navAudio',
     descriptionKey: 'creator.toolVoiceAssistantDesc',
     icon: Mic2,
-    category: 'Audio',
     action: { kind: 'assistant', preset: 'voice' },
   },
   {
@@ -151,37 +137,7 @@ const tools: Tool[] = [
     labelKey: 'creator.navAgents',
     descriptionKey: 'creator.toolCreativeChatDesc',
     icon: Bot,
-    category: 'Agents',
     action: { kind: 'assistant', preset: 'chat' },
-  },
-  {
-    id: 'characters',
-    nameKey: 'creator.toolCharacters',
-    labelKey: 'creator.navStudio',
-    descriptionKey: 'creator.toolCharactersDesc',
-    icon: PenTool,
-    category: 'Studio',
-    action: { kind: 'navigate', to: '/app/settings?tab=characters' },
-  },
-
-  {
-    id: 'editor',
-    nameKey: 'creator.toolVideoEditor',
-    labelKey: 'creator.navStudio',
-    descriptionKey: 'creator.toolVideoEditorDesc',
-    icon: Clapperboard,
-    category: 'Video',
-    action: { kind: 'navigate', to: '/editor' },
-  },
-  {
-    id: 'automations',
-    nameKey: 'creator.toolAgentFlows',
-    labelKey: 'creator.navAgents',
-    descriptionKey: 'creator.toolAgentFlowsDesc',
-    icon: Sparkles,
-    category: 'Agents',
-    badge: 'TRENDING',
-    action: { kind: 'navigate', to: '/app/agents' },
   },
   {
     id: 'flow',
@@ -189,8 +145,7 @@ const tools: Tool[] = [
     labelKey: 'creator.navStudio',
     descriptionKey: 'creator.toolFlowDesc',
     icon: Workflow,
-    category: 'Studio',
-    badge: 'NEW',
+    isNew: true,
     action: { kind: 'navigate', to: '/creator/flow' },
   },
 ];
@@ -218,7 +173,7 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const row = 'flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[14px] font-medium transition-colors';
+  const row = 'flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium transition-colors';
   const pick = (fn: () => void) => () => { setOpen(false); fn(); };
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -228,7 +183,7 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={_copy('copy.b40b3713b43d', { defaultValue: 'Open menu' })}
-        className="flex h-10 items-center gap-1.5 rounded-[14px] border border-white/10 bg-white/[0.07] px-2.5 hover:bg-white/[0.11]"
+        className="flex h-10 items-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.07] px-2.5 hover:bg-white/[0.11]"
       >
         <span
           className="h-5 w-5"
@@ -243,13 +198,13 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
         <ChevronDown className={cn('h-3.5 w-3.5 text-white/60 transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <div role="menu" data-creator-logo-menu className="absolute left-0 top-full z-[80] mt-2 w-[272px] rounded-[20px] border border-white/10 bg-[#121316]/[0.98] p-1.5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <div role="menu" data-creator-logo-menu className="absolute left-0 top-full z-[80] mt-2 max-h-[calc(100dvh-88px)] w-[272px] overflow-y-auto rounded-2xl border border-white/10 bg-[#121316]/[0.98] p-1.5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           {navItems.map((item, index) => {
             const Icon = MENU_ICONS[item];
             const on = active === item;
             return (
               <div key={item}>
-                {index === 4 && <div className="mx-3 my-1.5 h-px bg-white/[0.08]" />}
+                {index === 5 && <div className="mx-3 my-1.5 h-px bg-white/[0.08]" />}
                 <button type="button" role="menuitem" aria-current={on ? 'page' : undefined} onClick={pick(() => onPick(item))} className={cn(row, on ? 'bg-white/[0.09] text-white' : 'text-white/85 hover:bg-white/[0.05]')}>
                   <span aria-hidden="true" className="flex shrink-0"><Icon className="h-[18px] w-[18px] opacity-90" /></span>
                   <span className="min-w-0 flex-1 truncate">{t(NAV_KEYS[item])}</span>
@@ -259,10 +214,10 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
             );
           })}
           <div className="mx-3 my-1.5 h-px bg-white/[0.08]" />
-          <button type="button" role="menuitem" data-menu-hot onClick={pick(onPricing)} className={cn(row, 'text-white hover:brightness-110')} style={{ backgroundColor: `${hot}1f` }}>
-            <Tag className="h-[18px] w-[18px] shrink-0" style={{ color: hot }} aria-hidden="true" />
+          <button type="button" role="menuitem" onClick={pick(onPricing)} className={cn(row, 'text-white/85 hover:bg-white/[0.05]')}>
+            <Tag className="h-[18px] w-[18px] shrink-0 opacity-90" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{t('creator.pricing')}</span>
-            <span className="shrink-0 rounded-full px-2 py-1 text-[10px] font-bold leading-none" style={{ backgroundColor: `${hot}33`, color: hot }}>{t('creator.thirtyOff')}</span>
+            <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-semibold leading-none">{t('creator.thirtyOff')}</span>
             <ChevronRight className="h-4 w-4 shrink-0 opacity-40" aria-hidden="true" />
           </button>
           <button type="button" role="menuitem" onClick={pick(onEditor)} className={cn(row, 'text-white/85 hover:bg-white/[0.05]')}>
@@ -288,7 +243,19 @@ export default function CreatorPage() {
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const { active: activeMarketingDraft, prepare: prepareMarketingDraft, leave: leaveMarketingDraft } = useMarketingHandoff(walletAddress);
-  const [activeCategory, setActiveCategory] = useState<typeof categories[number]>('All');
+  const { pathname, search } = useLocation();
+  const [section, setSection] = useState<Section>(() => sectionFrom(search));
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // This page stays mounted behind the editor, whose address has no tab.
+  useEffect(() => { if (pathname === '/creator') setSection(sectionFrom(search)); }, [pathname, search]);
+  const openSection = useCallback((next: Section, reveal = false) => {
+    const params = new URLSearchParams(window.location.search);
+    if (next === 'explore') params.delete('tab'); else params.set('tab', next);
+    const query = params.toString();
+    setSection(next);
+    navigate({ pathname: '/creator', search: query ? `?${query}` : '' }, { replace: true, preventScrollReset: true });
+    if (reveal) requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [navigate]);
   const [activeNav, setActiveNav] = useState<typeof navItems[number]>('Explore');
   /**
    * The studio composer parks directly under this header once it scrolls past,
@@ -323,10 +290,15 @@ export default function CreatorPage() {
     return () => ro.disconnect();
   }, []);
 
-  const visibleTools = useMemo(
-    () => activeCategory === 'All' ? tools : tools.filter(tool => tool.category === activeCategory),
-    [activeCategory]
-  );
+  // The open tab stays in view on phones, where the row is wider than the screen.
+  useEffect(() => {
+    const tab = document.querySelector<HTMLElement>('[data-creator-page] [data-glow-tabs] [aria-selected="true"]');
+    const row = tab?.parentElement;
+    if (tab && row) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 });
+  }, [section]);
+
+  // Plans sell on the browsing tabs, not under your own work.
+  const showPlans = section === 'explore' || section === 'tools';
 
   const runAction = (action: ToolAction) => {
     if (action.kind === 'navigate') {
@@ -345,23 +317,20 @@ export default function CreatorPage() {
   const pickNavigation = (item: typeof navItems[number]) => {
     setActiveNav(item);
     if (item === 'Image' || item === 'Video' || item === 'Audio') {
-      setActiveCategory(item);
       window.dispatchEvent(new CustomEvent('creator:mode', { detail: item.toLowerCase() }));
     } else if (item === 'Explore') {
-      setActiveCategory('All');
+      openSection('explore');
       document.querySelector('[data-creator-composer]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else if (item === 'Apps') navigate('/builder');
     else if (item === 'Agents') navigate('/app/agents');
-    else if (item === 'Marketing') {
-      document.querySelector('[data-creator-marketing]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    else {
-      setActiveCategory('Studio');
-      document.querySelector('[data-creator-tools]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    else openSection(item === 'Characters' ? 'characters' : item === 'Marketing' ? 'campaigns' : 'tools', true);
   };
 
-  const goPricing = () => document.querySelector('[data-creator-pricing]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const goPricing = () => {
+    if (!showPlans) openSection('explore');
+    // Next frame: the plans are hidden on the personal tabs until Explore opens.
+    requestAnimationFrame(() => document.querySelector('[data-creator-pricing]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   const logoMenu = (
     <CreatorLogoMenu
       active={activeNav}
@@ -413,7 +382,7 @@ export default function CreatorPage() {
                 // Subscription tokens: the balance AI generation here is paid from.
                 <SubscriptionCreditsPill />
               )}
-              <div className="hidden items-center gap-2 sm:flex">
+              <div className="flex items-center gap-2">
                 {/* Signed-in people get here from the app, so no "My account" /
                     "Open app" buttons; the logo still goes back to /app. */}
                 {!isAuthenticated && (
@@ -421,14 +390,14 @@ export default function CreatorPage() {
                     <button
                       type="button"
                       onClick={() => openLoginModal()}
-                      className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15"
+                      className="h-10 rounded-[10px] bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"
                     >
                       {t('creator.login')}
                     </button>
                     <button
                       type="button"
                       onClick={() => openLoginModal()}
-                      className="rounded-lg px-4 py-2 text-sm font-bold text-black hover:brightness-95"
+                      className="hidden h-10 rounded-[10px] px-4 text-sm font-bold text-black hover:brightness-95 sm:block"
                       style={planKey(theme)}
                     >
                       {t('creator.signUp')}
@@ -443,90 +412,67 @@ export default function CreatorPage() {
         {/* The hero's wall of community work sits behind the studio's headline and composer. */}
         <CreatorHeroWall />
         <CreatorStudio onOpenEditor={openEditor} stickyTop={headerHeight} onParkedChange={setComposerParked} compactLead={logoMenu} compactTrail={isAuthenticated ? <SubscriptionCreditsPill /> : null} generationDraft={activeMarketingDraft?.draft}
-          snapshotScope={activeMarketingDraft ? `campaign:${activeMarketingDraft.id}` : 'main'} generationDraftId={activeMarketingDraft?.id} />
-        {activeMarketingDraft && <button type="button" className="mx-4 mt-2 text-sm underline" onClick={leaveMarketingDraft}>{t('creator.marketing.return')}</button>}
-        <Link to="/creator/learn" className="mx-4 mt-5 inline-block rounded-xl border border-current px-4 py-2 text-sm">{t('creator.learn.title')}</Link>
-        <MarketingWorkspace onPrepare={(draft) => {
-          prepareMarketingDraft(draft);
-          document.querySelector('[data-creator-composer]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }} />
-        <div>
-        <MediumDoors />
-
-        <div style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}>
-          <GenerationMosaic preview />
-        </div>
-
-        <CreatorBento />
-
-        <section className="px-3 pb-4 sm:px-4">
-          <ModelMarquee />
-        </section>
-
-        <div data-creator-tools className="scroll-mt-28">
-        <section className="px-3 pb-6 sm:px-4">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-exo text-[22px] font-black tracking-tight text-white sm:text-[28px]">{t('creator.moreTools')}</h2>
-            <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  aria-pressed={activeCategory === category}
-                  className={cn(
-                    'shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors backdrop-blur-xl',
-                    activeCategory === category ? 'border-white/70 bg-white/20 text-white' : 'border-white/12 bg-white/[0.06] text-white/60 hover:text-white'
-                  )}
-                >
-                  {t(NAV_KEYS[category])}
-                </button>
-              ))}
+          snapshotScope={activeMarketingDraft ? `campaign:${activeMarketingDraft.id}` : 'main'} generationDraftId={activeMarketingDraft?.id}
+          section={section}
+          sectionTabs={<>
+            {activeMarketingDraft && <div className="mt-3"><KitButton variant="quiet" onClick={() => { leaveMarketingDraft(); openSection('campaigns'); }}>{t('creator.marketing.return')}</KitButton></div>}
+            <div ref={tabsRef} className="scroll-mt-20 pb-3 pt-6">
+              <GlowTabs label={t('commandCentre.creator')} value={section} onChange={(id) => openSection(id)} tabs={SECTIONS.map(({ id, labelKey }) => ({ id, label: t(labelKey) }))} />
             </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {section === 'explore' && <MediumDoors />}
+          </>}
+        />
 
-            {visibleTools.map((tool) => {
+        {section === 'explore' && <>
+          <div className="relative mx-auto max-w-[1072px]" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}>
+            <GenerationMosaic preview />
+          </div>
+          <section className={COLUMN}><ModelMarquee /></section>
+        </>}
+
+        {section === 'characters' && <section className={COLUMN}>
+          <CharactersLibrary onUse={(character) => window.dispatchEvent(new CustomEvent('creator:character', { detail: character }))} />
+        </section>}
+
+        {section === 'campaigns' && <section className={COLUMN}>
+          <MarketingWorkspace onPrepare={(draft) => {
+            prepareMarketingDraft(draft);
+            document.querySelector('[data-creator-composer]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }} />
+        </section>}
+
+        {section === 'tools' && <section className={cn(COLUMN, 'space-y-2.5 lg:space-y-3')}>
+          <CreatorBento />
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+            {tools.map((tool) => {
               const Icon = tool.icon;
               return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => runAction(tool.action)}
-                  className="group relative min-h-[128px] rounded-[22px] border border-white/12 bg-white/[0.06] p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 transition hover:-translate-y-0.5 hover:bg-white/[0.1]"
-                >
-                  {tool.badge && (
-                    <span
-                      className="absolute right-3 top-3 rounded px-1.5 py-0.5 text-[9px] font-black uppercase italic leading-none text-white"
-                      style={{ backgroundColor: hot }}
-                    >
-                      {tool.badge}
-                    </span>
-                  )}
-                  <div className="mb-6 flex items-center gap-3">
-                    <Icon className="h-6 w-6 text-white/[0.85]" />
-                    <span className="rounded-full bg-white/[0.08] px-2 py-1 text-xs text-white/60">{t(tool.labelKey)}</span>
-                  </div>
-                  <div className="pr-8">
-                    <h3 className="text-lg font-black text-white">{t(tool.nameKey)}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-white/45">{t(tool.descriptionKey)}</p>
-                  </div>
-                  <ArrowUpRight className="absolute bottom-4 right-4 h-4 w-4 text-white/30 transition-colors group-hover:text-white" />
+                <button key={tool.id} type="button" data-cr-tile onClick={() => runAction(tool.action)}>
+                  <span className="flex w-full items-center justify-between gap-2">
+                    <Icon className="h-5 w-5 shrink-0" />
+                    {tool.isNew && <span data-cr-badge>{t('follow.new')}</span>}
+                  </span>
+                  <span>
+                    <span data-cr-tile-title>{t(tool.nameKey)}</span>
+                    <span data-cr-tile-copy>{t(tool.descriptionKey)}</span>
+                  </span>
                 </button>
               );
             })}
+            <Link data-cr-tile to="/creator/learn">
+              <GraduationCap className="h-5 w-5" />
+              <span>
+                <span data-cr-tile-title>{t('creator.learn.title')}</span>
+                <span data-cr-tile-copy>{t('creator.learn.intro')}</span>
+              </span>
+            </Link>
           </div>
-        </section>
-        </div>
+        </section>}
 
-        <div id="pricing" data-creator-pricing className="scroll-mt-28" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 600px' }}>
+        <div id="pricing" data-creator-pricing hidden={!showPlans} className="scroll-mt-28" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 600px' }}>
           <PricingSection />
-        </div>
-
         </div>
       </main>
     </>
   );
 }
-
-const PAGE_SIZE = 18;

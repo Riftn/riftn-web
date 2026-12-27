@@ -16,13 +16,16 @@ import { Button } from '@/components/ui/button';
 import Trash from '@/components/ui/cut-icons/delete';
 import { customNotificationKeys } from '@/hooks/use-custom-notifications';
 import { notificationKeys } from '@/hooks/use-notifications';
-import { clearAllNotifications } from '@/lib/api/dehub/notifications';
+import { clearAllNotifications, type DeHubNotification } from '@/lib/api/dehub/notifications';
+import { clearCutoff } from '@/lib/notification-cutoff';
 
 type Confirmation = { wallet: string; through: number };
 const focusRing = 'focus-visible:ring-[color:var(--nf-ink)] focus-visible:ring-offset-[color:var(--nf-surface)]';
 
-export function ClearNotificationsControl({ wallet, disabled, trigger, onCleared }: {
+export function ClearNotificationsControl({ wallet, rows, disabled, trigger, onCleared }: {
   wallet: string;
+  /** What the list holds, so the newest of it is always included. */
+  rows: readonly Pick<DeHubNotification, 'createdAt' | 'updatedAt'>[];
   disabled: boolean;
   /** Opens the same confirmation from somewhere else (the select bar). */
   trigger?: ReactElement;
@@ -59,22 +62,18 @@ export function ClearNotificationsControl({ wallet, disabled, trigger, onCleared
       onOpenChange={(open) => {
         if (submitting.current) return;
         if (open) mutation.reset();
-        setConfirmation(open ? { wallet, through: Date.now() } : null);
+        setConfirmation(open ? { wallet, through: clearCutoff(rows) } : null);
       }}
     >
       <AlertDialogTrigger asChild>
-        {trigger ?? <Button
+        {trigger ?? <button
           type="button"
-          variant="secondary"
-          className={`h-auto min-h-11 w-full justify-start whitespace-normal px-4 py-3 disabled:opacity-70 ${focusRing}`}
+          className={`-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-2 text-start font-medium leading-5 text-white transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60 ${focusRing}`}
           disabled={disabled || pending}
         >
-          <Trash aria-hidden="true" />
-          <span className="text-left">
-            <span className="block text-[color:var(--nf-ink)]">{t('notifications.clearAll')}</span>
-            <span className="block text-[color:var(--nf-mute)]">{t('notifications.removeHistory')}</span>
-          </span>
-        </Button>}
+          <Trash aria-hidden="true" className="size-5 shrink-0 text-zinc-500" />
+          {t('notifications.clearAll')}
+        </button>}
       </AlertDialogTrigger>
       <AlertDialogContent
         overlayClassName="z-[110]"

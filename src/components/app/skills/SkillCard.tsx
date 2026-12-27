@@ -39,12 +39,12 @@ export function SkillCard({ skill, onClick, onDelete }: Props) {
         <p className="text-xs text-zinc-400 line-clamp-3">{skill.description || t('skills.noDescription')}</p>
         <div className="flex items-center justify-between mt-auto pt-2">
           <span className="text-[11px] text-zinc-500 truncate"><PersonName handle address={skill.creator_wallet_address} person={{ username: skill.creator_username }} /></span>
-          <span className="text-[10px] uppercase tracking-wider text-zinc-500">{t('skills.usesCount', { count: skill.usage_count })}</span>
+          <span className="text-xs text-zinc-500">{t('skills.usesCount', { count: skill.usage_count })}</span>
         </div>
       </div>
       {/* Use — full-width action along the bottom, optional delete alongside */}
       <div className="flex items-stretch border-t border-white/10">
-        <div className="flex-1 flex items-center justify-center gap-1 h-9 bg-white/5 group-hover:bg-white/15 transition-colors text-[11px] font-semibold uppercase tracking-wider text-white">
+        <div className="flex-1 flex items-center justify-center gap-1 h-9 bg-white/5 group-hover:bg-white/15 transition-colors text-xs font-semibold text-white">
           {t('skills.use')} <ArrowUpRight className="w-3.5 h-3.5" />
         </div>
         <SkillShareButton slug={skill.slug} />

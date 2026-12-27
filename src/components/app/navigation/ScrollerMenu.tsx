@@ -30,7 +30,7 @@ import { isHomePath } from '@/lib/home-path';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { menuPath } from '@/lib/menu-path';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
-import { personHandle, personName } from '@/lib/person-name';
+import { personHandle, personName, initialOf } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import { preloadRoute } from '@/lib/route-preload';
 import { scrollerPageLayout } from '@/lib/scroller-pages';
@@ -156,7 +156,7 @@ export function ScrollerMenu({ feed, onCreate }: {
           {people.map(person => (
             <Link key={person.address} to={profilePath(person.username)}>
               <Avatar><AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl || person.avatarUrl)} alt="" className="object-cover" />
-                <AvatarFallback>{personName(person).charAt(0).toUpperCase()}</AvatarFallback></Avatar>
+                <AvatarFallback>{initialOf(personName(person))}</AvatarFallback></Avatar>
               <span><b>{personName(person)}</b><small>{personHandle(person)}</small></span>
             </Link>
           ))}

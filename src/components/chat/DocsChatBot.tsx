@@ -7,7 +7,6 @@ import Send from "@/components/ui/cut-icons/send";
 import User from "@/components/ui/cut-icons/profile";
 
 import { Button } from '@/components/ui/button';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import robotAvatar from '@/assets/robot-avatar.png';
@@ -208,23 +207,17 @@ export const DocsChatBot = () => {
   return (
     <>
       {/* Chat Toggle Button */}
-      <div
-        role="button"
+      <button
+        type="button"
         aria-label={t('nav.docsChatOpen')}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen(true)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 transition-all duration-300 hover:scale-110",
-          isOpen && "scale-0 opacity-0"
+          "fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background text-foreground shadow-lg transition-[opacity,transform] duration-200 active:scale-[0.97]",
+          isOpen && "pointer-events-none scale-95 opacity-0"
         )}
       >
-        <LiquidGlassBubble2
-          label=""
-          icon={<MessageCircle className="w-6 h-6 text-background dark:text-white" />}
-          width="56px"
-          height="56px"
-          className="[&>div]:!bg-foreground dark:[&>div]:!bg-transparent"
-        />
-      </div>
+        <MessageCircle className="h-5 w-5 text-foreground" />
+      </button>
 
       {/* Chat Window */}
       <div

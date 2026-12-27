@@ -78,7 +78,7 @@ export function BulkSellDrawer({ positions, listings, open, onOpenChange, onDone
 
   return (
     <Drawer open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); }}>
-      <DrawerContent column glass className="px-4 pb-8" data-bulk-sell>
+      <DrawerContent scrollable column glass className="px-4 pb-8" data-bulk-sell>
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="text-lg text-white">{t('fractions.bulkTitle', { defaultValue: 'Sell together' })}</DrawerTitle>
           <DrawerDescription className="text-sm text-zinc-400">
@@ -86,7 +86,7 @@ export function BulkSellDrawer({ positions, listings, open, onOpenChange, onDone
           </DrawerDescription>
         </DrawerHeader>
         <div className="space-y-5">
-          <ul className="max-h-[30vh] divide-y divide-white/10 overflow-y-auto rounded-xl border border-white/10 bg-white/5 px-3">
+          <ul className="max-h-[30vh] divide-y divide-white/10 overflow-y-auto">
             {rows.map(({ position: p, quantity }) => (
               <li key={cardKey(p)} className="flex items-center gap-3 py-2">
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white/5">
@@ -124,7 +124,7 @@ export function BulkSellDrawer({ positions, listings, open, onOpenChange, onDone
                 disabled={busy}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-base text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-base text-white outline-none transition-colors placeholder:text-white/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2"><DhbCoin /></span>
             </span>

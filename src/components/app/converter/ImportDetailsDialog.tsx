@@ -36,6 +36,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import Volume2 from '@/components/ui/cut-icons/volume';
+import VolumeX from '@/components/ui/cut-icons/mute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -46,6 +48,7 @@ export interface ImportDetails {
   name: string;
   description: string;
   rotation: 0 | 90 | 180 | 270;
+  removeAudio: boolean;
 }
 
 interface Props {
@@ -62,9 +65,12 @@ interface Props {
 export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
-  const [name, setName] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:name", '');
-  const [description, setDescription] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:description", '');
+  // One draft per link. Kept per page, the words of the last import filled the
+  // next one, because a saved draft wins over what the link says.
+  const [name, setName] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:name", '', url);
+  const [description, setDescription] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:description", '', url);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
+  const [removeAudio, setRemoveAudio] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
 
   // Keyed on the URL rather than on `open`: reopening the dialog for a
@@ -78,6 +84,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     setName.initialize('');
     setDescription.initialize('');
     setRotation(0);
+    setRemoveAudio(false);
 
     previewImport(url)
       .then(result => {
@@ -98,6 +105,13 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
       cancelled = true;
     };
   }, [open, url, setDescription, setName]);
+
+  const confirm = () => {
+    // Sent, so importing this link again starts from its own words.
+    setName.clear();
+    setDescription.clear();
+    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio });
+  };
 
   const kindLabel = t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`);
 
@@ -159,6 +173,19 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
             </div>
           )}
 
+          {mediaKind === 'video' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant={removeAudio ? 'ghost' : 'glass'} aria-pressed={!removeAudio} onClick={() => setRemoveAudio(false)}>
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                {t('converter.keepSound')}
+              </Button>
+              <Button type="button" variant={removeAudio ? 'glass' : 'ghost'} aria-pressed={removeAudio} onClick={() => setRemoveAudio(true)}>
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+                {t('converter.removeSound')}
+              </Button>
+            </div>
+          )}
+
           {/* Only shown when the preview came back and said so. A live stream
               cannot be imported at all, and finding that out after queueing is
               a wasted trip. */}
@@ -173,7 +200,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           </Button>
           <Button
             variant="glass"
-            onClick={() => onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0 })}
+            onClick={confirm}
           >
             {t('converter.reviewConfirm')}
           </Button>

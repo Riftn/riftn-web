@@ -179,7 +179,7 @@ export function FeedFilterLine({
                 onChange={(e) => setName(e.target.value.slice(0, MAX_PRESET_NAME))}
                 placeholder={t('feedFilters.presetName', 'Preset name')}
                 aria-label={t('feedFilters.presetName', 'Preset name')}
-                className="h-8 min-w-0 flex-1 rounded-md border border-white/20 bg-transparent px-2.5 text-base text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                className="h-8 min-w-0 flex-1 rounded-md border border-white/20 bg-transparent px-2.5 text-base text-white placeholder:text-zinc-500 focus:outline-none"
                 enterKeyHint="done"
               />
               <button
@@ -250,7 +250,7 @@ export function FeedPresetsRow({
   return (
     <div data-feed-presets className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wider text-zinc-500">{t('feedFilters.myPresets', 'My presets')}</span>
+        <span className="text-xs text-zinc-500">{t('feedFilters.myPresets', 'My presets')}</span>
         {presets.length > 0 && (
           <button
             type="button"

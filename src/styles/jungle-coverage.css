@@ -26,17 +26,6 @@
    fade, both of which ship zinc gradients that read as grey smoke on timber.
    ========================================================================== */
 
-/* The sliding indicator behind the active nav item. Carved into the plank,
-   with the leaf marker riding on its left — the theme's active language,
-   identical to the feed nav and the filter chips. */
-html[data-theme='jungle'] [data-sidebar-active-indicator] {
-  border-radius: var(--jungle-r-card) !important;
-  background: rgb(var(--jungle-loam) / 0.75) !important;
-  box-shadow:
-    var(--jungle-edge-carved),
-    inset 3px 0 0 rgb(var(--jungle-leaf-c) / 0.7) !important;
-}
-
 /* The scroll fade at the bottom of the rail is a `from-zinc-900` gradient. */
 html[data-theme='jungle'] [data-sidebar-fade] {
   background-image: linear-gradient(
@@ -85,7 +74,7 @@ html[data-theme='jungle'] [data-sonner-toaster] {
    ========================================================================== */
 
 /* The strip around the box is bare: the box itself is the one field. */
-html[data-theme='jungle'] [data-comment-composer]:not([data-comment-composer-pin], [data-stage-composer]) {
+html[data-theme='jungle'] [data-comment-composer]:not([data-comment-composer-pin]) {
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -551,6 +540,13 @@ html[data-theme='jungle'] [data-jungle-game-missing] p:last-child {
   color: rgb(var(--jungle-sand));
 }
 
+/* A field drawn see-through sits inside a box that is already the well. A second
+   well here had its words flush against its own edge. */
+html[data-theme='jungle'] #app-root :is(input, textarea)[class~='bg-transparent']:not([class~='border']):not([class*='border-b']):not(#_) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 /* The comment box is the well. Its textarea draws no second one inside it. */
 html[data-theme='jungle'] #app-root [data-comment-field] textarea:not(#_) {
   background: transparent !important;
@@ -558,19 +554,8 @@ html[data-theme='jungle'] #app-root [data-comment-field] textarea:not(#_) {
   color: rgb(var(--jungle-bone)) !important;
   border-radius: 0 !important;
 }
-/* One flat field: a quiet fill and a hairline, no bark and no carving. */
-html[data-theme='jungle'] #app-root [data-comment-field]:not(#_) {
-  background: rgb(var(--jungle-loam) / 0.72) !important;
-  border: 1px solid rgb(var(--jungle-sand) / 0.18) !important;
-  border-radius: var(--jungle-r-input) !important;
-  box-shadow: none !important;
-}
-html[data-theme='jungle'] #app-root [data-comment-field]:not(#_):has(textarea:focus-visible) {
-  border-color: rgb(var(--jungle-leaf-c) / 0.62) !important;
-}
-
 /* Chat boxes: the words sit straight on their own bar, with no second trough. */
-html[data-theme='jungle'] #app-root :is([data-sidebar-chat-composer] :is(input, textarea), [data-chat-composer-input]):not(#_) {
+html[data-theme='jungle'] #app-root [data-chat-composer-input]:not(#_) {
   background: transparent !important;
   box-shadow: none !important;
 }

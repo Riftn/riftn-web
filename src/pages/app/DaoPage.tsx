@@ -38,6 +38,8 @@ import { DAO_TREASURY_ADDRESS, daoTxUrl, type DaoContributor, type DaoContributi
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -45,7 +47,7 @@ function formatDhb(amount: number): string {
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(2)}M`;
   if (amount >= 10_000) return Math.round(amount).toLocaleString();
   if (amount >= 1) return amount.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  return amount.toFixed(4);
+  return amount.toLocaleString(undefined, { maximumFractionDigits: 4 });
 }
 
 function formatShare(share: number): string {
@@ -76,11 +78,13 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
   return (
     <div className={`flex items-center gap-3 rounded-xl px-3 py-3 ${isSelf ? 'bg-white/10' : 'bg-white/[0.03]'}`}>
       <span className="w-6 text-center text-xs font-semibold text-zinc-500 tabular-nums">{rank}</span>
-      <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
+      <ProfileFaceLink person={{ address: row.address }} name={profile.name}>
+        <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
+      </ProfileFaceLink>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm font-semibold text-white truncate">{profile.name}</span>
-          {isSelf && <span className="text-[10px] uppercase tracking-wide text-zinc-400">{t('dao.you')}</span>}
+          {isSelf && <span className="text-xs text-zinc-400">{t('dao.you')}</span>}
         </div>
         <div className="text-xs text-zinc-500 truncate">
           {profile.handle} · {t('dao.transferCount', { count: row.txCount })}
@@ -329,11 +333,11 @@ export default function DaoPage() {
           '@type': 'WebPage',
           name: 'Riftn DAO Treasury',
           url: 'https://riftn.com/dao',
-          description: _copy("copy.9bab7b8fd081", { defaultValue: "The Riftn DAO treasury — live balance, contributors and their decision-making share." }),
+          description: _copy("copy.9bab7b8fd081", { defaultValue: "The Riftn DAO treasury: live balance, contributors and their decision-making share." }),
           isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' },
         }}
       />
-      <h1 className="sr-only">{_copy("copy.730f5eed0d6e", { defaultValue: "Riftn DAO Treasury — Decentralised, User Owned Social Media" })}</h1>
+      <h1 className="sr-only">{_copy("copy.730f5eed0d6e", { defaultValue: "Riftn DAO Treasury: Decentralised, User Owned Social Media" })}</h1>
 
       <PageIsland
         icon="dao"
@@ -356,7 +360,7 @@ export default function DaoPage() {
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs uppercase tracking-wide text-zinc-500">{t('dao.treasuryBalance')}</div>
+              <div className="text-xs text-zinc-500">{t('dao.treasuryBalance')}</div>
               <div className="text-3xl sm:text-4xl font-bold text-white tabular-nums mt-1">
                 {isLoading ? <Skeleton className="h-9 sm:h-10 w-44 rounded-lg" aria-hidden /> : <DhbAmount amount={formatDhb(data?.totalBalance ?? 0)} iconClassName="h-7 w-7 sm:h-8 sm:w-8" className="gap-2" />}
               </div>
@@ -386,16 +390,16 @@ export default function DaoPage() {
           </div>
 
           {isError && !data && (
-            <p className="text-sm text-red-400 mt-3">{t('dao.loadFailed')}</p>
+            <LoadFailed onRetry={refetch} />
           )}
         </section>
 
         <DaoProposalExperience proposeOpen={proposalDrawerOpen} onProposeOpenChange={setProposalDrawerOpen} />
 
         {/* Your share */}
-        {isAuthenticated && data && (
+        {isAuthenticated && data && (ownRow || !data.partial) && (
           <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-            <div className="text-xs uppercase tracking-wide text-zinc-500 mb-2">{t('dao.yourPower')}</div>
+            <div className="text-xs text-zinc-500 mb-2">{t('dao.yourPower')}</div>
             {ownRow ? (
               <div className="flex items-end justify-between gap-3">
                 <div>
@@ -427,7 +431,7 @@ export default function DaoPage() {
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold text-white">{t('dao.contributors')}</h2>
-            {data && (
+            {data && !data.partial && (
               <span className="text-xs text-zinc-500">
                 {t('dao.pooledTotal', { amount: formatDhb(data.totalContributed) })}
               </span>
@@ -443,8 +447,10 @@ export default function DaoPage() {
                 <ContributorRow key={row.address} row={row} rank={i + 1} isSelf={row.address === self} />
               ))}
             </div>
+          ) : data?.partial || (isError && !data) ? (
+            <LoadFailed onRetry={refetch} />
           ) : (
-            <p className="text-sm text-zinc-500">{t('dao.noContributors')}</p>
+            data && <p className="text-sm text-zinc-500">{t('dao.noContributors')}</p>
           )}
         </section>
 

@@ -95,7 +95,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
         >
           {myPlace >= 0 ? `${title} · ${placeLabel(myPlace)}` : title}
         </Link>
-        <p className="px-2 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide opacity-70">
+        <p className="px-2 pb-1.5 pt-1 text-xs font-semibold opacity-70">
           {t('features.earlySupporter.top', 'Top supporters')}
         </p>
         <ol className="flex flex-col gap-0.5">

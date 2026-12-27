@@ -171,6 +171,19 @@ html [data-feed-actions] > button:not(#_):not(#_) {
   -webkit-touch-callout: none;
 }
 
+/* A held finger opens the row's options, so it must not mark its text too. */
+@media (pointer: coarse) {
+  [data-notification-selectable] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  [data-notification-selectable] :is(input, textarea, [contenteditable="true"], [data-feed-reply]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 html [data-notification-row][data-feed-row][data-notification-selected]:not(#_):not(#_) {
   background-color: color-mix(in srgb, var(--nf-accent) 12%, transparent) !important;
 }

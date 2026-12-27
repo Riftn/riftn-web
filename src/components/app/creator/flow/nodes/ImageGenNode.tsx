@@ -16,6 +16,7 @@ import Download from "@/components/ui/cut-icons/download";
 import { useTranslation } from 'react-i18next';
 import type { NodeProps } from '@xyflow/react';
 import { IMAGE_MODEL_OPTIONS, IMAGE_MODELS, imageModelSupportsEdit } from '@/constants/image-models.constants';
+import { currentModelId } from '@/lib/creator/retiredModels';
 import { DEFAULT_IMAGE_MODEL } from '@/lib/creator/flow/runner';
 import type { FlowNode, GenEntry, NodeData } from '@/lib/creator/flow/types';
 import { uid } from '@/lib/creator/flow/types';
@@ -58,7 +59,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
   const [hoveredHandle, setHoveredHandle] = useState<'prompt' | 'image' | null>(null);
   useElevateWhileOpen(cardRef, modelOpen || ratioOpen);
 
-  const model = (data.model as string) || DEFAULT_IMAGE_MODEL;
+  const model = currentModelId((data.model as string) || DEFAULT_IMAGE_MODEL);
   const modelCfg = IMAGE_MODELS[model];
   const aspect = (data.aspectRatio as string) || '1:1';
   const status = data.status ?? 'idle';
@@ -153,7 +154,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
           </div>
         )}
         {busy && shownUrl && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
+          <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
             <Loader2 size={20} className="animate-spin text-white" />
           </div>
         )}
@@ -198,7 +199,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
               disabled={busy || isRunning}
               title={t('creatorFlow.generate')}
               className={cn(
-                'flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
+                'flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
                 busy || isRunning ? 'border-white/10 bg-white/5 text-white/40' : 'border-white/20 bg-white text-black hover:bg-zinc-200',
               )}
             >

@@ -1,4 +1,7 @@
+import { askConfirm } from '@/lib/ask';
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { walledRow } from '@/components/ErrorBoundary';
+import { CharCount } from '@/components/ui/CharCount';
 import { followSelection } from '@/lib/immersive-rail';
 import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -10,7 +13,7 @@ import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Feature Requests Page
  * =====================
@@ -20,7 +23,9 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { lazy, Suspense, useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { lazy, startTransition, Suspense, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import type { MutableRefObject } from 'react';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -32,7 +37,7 @@ import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { bindMouseDrag } from '@/hooks/use-wheel-sideways';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
-import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages } from "lucide-react";
+import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages, User } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -64,39 +69,21 @@ import { Button } from '@/components/ui/button';
 import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ActionBar } from '@/components/app/cards/ActionBar';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { useRequestTips } from '@/hooks/use-request-tips';
+import { toast } from 'sonner';
+import { createPortal } from 'react-dom';
+import { Arrival } from './hq/Arrival';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl, storageImage } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
-import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
+import { useWalletProfilesState } from '@/hooks/use-wallet-profiles';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { supabase } from '@/integrations/supabase/client';
-import {
-  useFeatureRequests,
-  useFeatureRequest,
-  useShippedFeatures,
-  useInProgressFeatures,
-  useOptionFeatures,
-  useNotFeasibleFeatures,
-  useUserVotes,
-  useFeatureCounts,
-  useSubmitFeatureRequest,
-  useVoteFeatureRequest,
-  useEditFeatureRequest,
-  useDeleteFeatureRequest,
-  useSetFeatureStatus,
-  useSetFeaturePrivate,
-  usePrivateFeatureRequests,
-  useFeatureDeviceInfoIds,
-  isFeatureStatusEditor,
-  CATEGORY_LABELS,
-  type FeatureCategory,
-  type FeatureSort,
-  type FeatureStatus,
-  type FeatureRequest,
-  useFeatureRequestsByIds,
-} from '@/hooks/use-feature-requests';
+import { useFeatureRequests, useFeatureRequest, useShippedFeatures, useInProgressFeatures, useOptionFeatures, useNotFeasibleFeatures, useUserVotes, useFeatureCounts, useSubmitFeatureRequest, useVoteFeatureRequest, useEditFeatureRequest, useDeleteFeatureRequest, useSetFeatureStatus, useSetFeaturePrivate, usePrivateFeatureRequests, useFeatureDeviceInfoIds, isFeatureStatusEditor, CATEGORY_LABELS, type FeatureCategory, type FeatureSort, type FeatureRequest, useFeatureRequestsByIds } from '@/hooks/use-feature-requests';
 import { savedRequestsForSection, toggleSavedRequest, useSavedRequests } from '@/lib/build-saved';
 import Bookmark from "@/components/ui/cut-icons/save";
 import {
@@ -115,6 +102,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { formatCount } from '@/lib/format-count';
 import { BuildPersonPicker } from '@/components/app/features/BuildPersonPicker';
 import { personHandle, someone } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 // Built per use so its messages are read in the reader's language at the time.
 const featureSchema = () => z.object({
   title: z.string().trim().min(1, _translateCopy("copy.d5b06872b556", { defaultValue: "Title is required" })).max(100, _translateCopy("copy.8b4f83e9c989", { defaultValue: "Title must be under 100 characters" })),
@@ -151,8 +139,8 @@ type CategoryChip = FeatureCategory | 'all' | typeof NOT_FEASIBLE;
 const SHIPPED_PAGE_SIZE = 20;
 
 const SORTS: { id: FeatureSort; labelKey: string }[] = [
-  { id: 'most_voted', labelKey: 'features.mostVoted' },
   { id: 'newest', labelKey: 'features.newest' },
+  { id: 'most_voted', labelKey: 'features.mostVoted' },
 ];
 
 /**
@@ -320,9 +308,10 @@ function SaveRequestButton({ id }: { id: string }) {
   );
 }
 
-function FeatureCard({
+const FeatureCard = walledRow(function FeatureCard({
   feature,
   authorDisplayName,
+  nameLoading = false,
   currentVote,
   onVote,
   voteDisabled,
@@ -333,6 +322,7 @@ function FeatureCard({
 }: {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
+  nameLoading?: boolean;
   currentVote: number | undefined;
   onVote: (featureId: string, voteType: 1 | -1, currentVote: number | undefined) => void;
   voteDisabled: boolean;
@@ -349,6 +339,8 @@ function FeatureCard({
   const { isTranslated, isLoading: isTranslateLoading, error: translateError, handleTranslate, handleShowOriginal } = useSharedTranslationControl();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [showMenu, setShowMenu] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
+  const { tips, waiting: tipsWaiting, addTip } = useRequestTips(feature.id, feature.author_wallet_address);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editTitle", feature.title, feature.id);
   const [editDescription, setEditDescription] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editDescription", feature.description, feature.id);
@@ -363,7 +355,6 @@ function FeatureCard({
   // Who sees it, changeable while editing too (Requests 1f66279c).
   const [editPrivate, setEditPrivate] = useState(false);
   const editFileRef = useRef<HTMLInputElement>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
 
@@ -427,6 +418,13 @@ function FeatureCard({
     onVote(feature.id, -1, currentVote);
   }, [feature.id, currentVote, onVote]);
 
+  // The poster's own button shows what came in; it has nobody to pay.
+  const handleTip = () => {
+    if (!isAuthenticated) openLoginModal();
+    else if (isAuthor) toast.info(t('tip.cannotTipSelf', "You can't tip yourself"));
+    else setTipOpen(true);
+  };
+
   const handleEdit = () => {
     setEditTitle(feature.title);
     setEditDescription(feature.description);
@@ -480,15 +478,11 @@ function FeatureCard({
     );
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setShowMenu(false);
-    setShowDeleteConfirm(true);
-  };
-
-  const confirmDelete = () => {
-    deleteMutation.mutate(feature.id, {
-      onSuccess: () => setShowDeleteConfirm(false),
-    });
+    if (await askConfirm(t('features.deleteConfirm', { defaultValue: 'Delete this request?' }), { action: t('common.delete'), danger: true })) {
+      deleteMutation.mutate(feature.id);
+    }
   };
 
   // Close menu on outside click
@@ -510,7 +504,8 @@ function FeatureCard({
       <div className="flex items-start">
         <CardHeader
           username={displayName || handle}
-          handle={displayName && feature.author_username ? handle : undefined}
+          nameLoading={!displayName && nameLoading}
+          handle={(displayName || nameLoading) && feature.author_username ? handle : undefined}
           avatarSeed={avatarUrl || ''}
           verified={false}
           contentType="post"
@@ -542,7 +537,7 @@ function FeatureCard({
                         disabled={statusMutation.isPending}
                         className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <QueuedIcon className="w-3.5 h-3.5" />{_copy("copy.63eb38b938b8", { defaultValue: "Mark Queued" })}</button>
+                        <QueuedIcon className="w-3.5 h-3.5" />{_copy("copy.63eb38b938b8", { defaultValue: "Mark queued" })}</button>
                     )}
                     {!isShipped && (
                       <button
@@ -551,7 +546,7 @@ function FeatureCard({
                         disabled={statusMutation.isPending}
                         className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <ShippedIcon className="w-3.5 h-3.5" />{_copy("copy.2fffca525795", { defaultValue: "Mark Shipped" })}</button>
+                        <ShippedIcon className="w-3.5 h-3.5" />{_copy("copy.2fffca525795", { defaultValue: "Mark shipped" })}</button>
                     )}
                     <button
                       type="button"
@@ -559,7 +554,7 @@ function FeatureCard({
                       disabled={statusMutation.isPending}
                       className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                     >
-                      <NotFeasibleIcon className="w-3.5 h-3.5" />{isNotFeasible ? _copy("copy.0d24977e6943", { defaultValue: "Edit reason" }) : _copy("copy.465fe84f18fc", { defaultValue: "Mark Not feasible" })}</button>
+                      <NotFeasibleIcon className="w-3.5 h-3.5" />{isNotFeasible ? _copy("copy.0d24977e6943", { defaultValue: "Edit reason" }) : _copy("copy.465fe84f18fc", { defaultValue: "Mark not feasible" })}</button>
                     {(isQueued || isShipped || isNotFeasible) && (
                       <button
                         type="button"
@@ -613,28 +608,6 @@ function FeatureCard({
         </div>
       )}
 
-      {/* Delete confirmation */}
-      {showDeleteConfirm && (
-        <div className="mb-3 p-3 rounded-lg border border-red-500/20 bg-red-500/5">
-          <p className="text-sm text-zinc-300 mb-2">{_copy("copy.bc9f6ccb582d", { defaultValue: "Are you sure you want to delete this feature request?" })}</p>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleteMutation.isPending}
-            >
-              {deleteMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.e2d0a54968ea", { defaultValue: "Delete" })}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setShowDeleteConfirm(false)}
-            >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-          </div>
-        </div>
-      )}
-
       {/* Owner's Not feasible reason, optional */}
       {reasonDraft !== null && (
         <div className="mb-3 p-3 rounded-lg border border-white/10 bg-white/[0.04] space-y-2">
@@ -651,7 +624,7 @@ function FeatureCard({
           />
           <div className="flex gap-2">
             <Button size="sm" variant="glass" onClick={saveNotFeasible} disabled={statusMutation.isPending}>
-              {statusMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.465fe84f18fc", { defaultValue: "Mark Not feasible" })}
+              {statusMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.465fe84f18fc", { defaultValue: "Mark not feasible" })}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setReasonDraft(null)}>{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           </div>
@@ -710,7 +683,7 @@ function FeatureCard({
                         aria-label={t('features.removeAttachment', 'Remove attachment')}
                         data-keep-dark
                         className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 ring-1 ring-white/50 text-white text-xs leading-none flex items-center justify-center"
-                      >×</button>
+                      ><X className="h-3 w-3" aria-hidden /></button>
                     </div>
                   ))}
                 </div>
@@ -734,7 +707,7 @@ function FeatureCard({
                     aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
                   {t('features.private.switch', 'Private')}
                 </label>
-                {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
+                {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it.')}</p>}
               </div>
             )}
             <div className="flex gap-2">
@@ -771,7 +744,7 @@ function FeatureCard({
           awaitingPick={awaitingPick}
           onPick={() => setShowComments(true)}
           categoryChip={
-          <span className="text-zinc-300 text-[10px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
+          <span className="text-zinc-300 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
             {CATEGORY_LABELS[feature.category]}
           </span>
           }
@@ -798,9 +771,24 @@ function FeatureCard({
           }}
         />
 
-        <div className="pt-1">
+        {/* Below the mark, only the poster sees how far along they are. */}
+        {isAuthor && tips?.shipped !== undefined && tips.shipped < tips.needed && (
+          <p data-request-tips-progress className="text-zinc-300 text-xs leading-relaxed">
+            {t('features.tipsProgress', {
+              defaultValue: '{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.',
+              shipped: tips.shipped,
+              needed: tips.needed,
+            })}
+          </p>
+        )}
+
+        {/* The tip button comes first, so the row waits until it is known. */}
+        <div className={cn('pt-1', tipsWaiting && 'invisible')}>
           <ActionBar
             postId={feature.id}
+            onTip={tips?.open ? handleTip : undefined}
+            tipCount={tips?.total}
+            tipped={tips?.mine}
             // A request is not a post: share its own board link, and drop the
             // bookmark / pin / info buttons, which only know /app/post/<id>.
             shareUrl={feature.is_private === false && !privacyMutation.isPending
@@ -819,6 +807,14 @@ function FeatureCard({
             commentCount={feature.comment_count}
           />
         </div>
+        <TipModalLazy
+          open={tipOpen}
+          onOpenChange={setTipOpen}
+          requestId={feature.id}
+          creatorAddress={feature.author_wallet_address}
+          creatorName={displayName || handle}
+          onTipped={addTip}
+        />
           </>
         )}
 
@@ -847,7 +843,7 @@ function FeatureCard({
       </div>
     </div>
   );
-}
+}, (props) => props.feature, 'FeatureCard');
 
 // ──────────────────────────────────────────────────
 // Submit Feature Drawer
@@ -946,6 +942,8 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     requestAnimationFrame(() => {
       const box = promptRef.current;
       if (!box) return;
+      // On a phone, focusing brings the keyboard back up over the Post button.
+      if (window.matchMedia?.('(pointer: coarse)').matches) return;
       box.focus({ preventScroll: true });
       box.setSelectionRange(box.value.length, box.value.length);
       box.scrollTop = box.scrollHeight;
@@ -991,8 +989,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>
       <h2 className="text-base sm:text-lg font-semibold text-white mb-1">{t('features.promptHeading', 'What should we build next?')}</h2>
-      <p className="text-xs text-zinc-400 mb-3">{t('features.promptHint', 'Describe it. Drop in a screenshot. Make it happen.')}</p>
-      <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors focus-within:border-white/40', dragging && 'ring-2 ring-current')}>
+      <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors', dragging && 'ring-2 ring-current')}>
         <textarea ref={promptRef} value={description} onChange={e => {
           const box = e.currentTarget;
           setDescription(box.value);
@@ -1005,7 +1002,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
           maxLength={FEATURE_PROMPT_MAX_LENGTH} rows={4} disabled={submitMutation.isPending}
           onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}
-          className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain outline-none disabled:opacity-60" />
+          className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain [@media(hover:none)]:overscroll-y-auto outline-none disabled:opacity-60" />
         {description.trim() && (
           <Button type="button" variant="ghost" size="sm" className="px-1" disabled={submitMutation.isPending || expansion.busy}
             onClick={() => {
@@ -1055,7 +1052,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
               aria-label={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
               title={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
               data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>
-            <p className="text-[10px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
+            <p className="text-[11px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
           </div>)}
         </div>}
         {markupIndex !== null && attachments[markupIndex]?.file.type.startsWith('video/') ? (
@@ -1084,10 +1081,10 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
             {t('features.promptPost', 'Post prompt')}
           </Button>
         </div>
-        {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
+        {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it.')}</p>}
       </div>
       <div className="flex justify-between gap-3 mt-2 text-[11px] text-zinc-500">
-        <span>{description.length}/{FEATURE_PROMPT_MAX_LENGTH}</span><span className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
+        <CharCount length={description.length} max={FEATURE_PROMPT_MAX_LENGTH} /><span data-keys-hint className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
       </div>
       {error && <p role="alert" className="text-sm text-red-400 mt-2">{error}</p>}
       <p data-device-info-note className="mt-1 text-[11px] text-zinc-500">{t('features.deviceInfoNote', 'Device info is attached to help us fix bugs.')}</p>
@@ -1104,74 +1101,12 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     </section>
   );
 }
-function FeatureSkeletons() {
+
+/** Requests on their way, in the shape of the cards that replace them. */
+function FeatureSkeletons({ count = 4 }: { count?: number }) {
   return (
     <div className="space-y-3">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div data-skeleton-group key={i} className="bg-zinc-900 rounded-2xl p-4 flex gap-3 animate-pulse">
-          <div className="flex flex-col items-center gap-1 min-w-[40px]">
-            <div className="w-8 h-8 rounded-lg bg-zinc-800" />
-            <div className="w-5 h-4 rounded bg-zinc-800" />
-            <div className="w-8 h-8 rounded-lg bg-zinc-800" />
-          </div>
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-3/4 rounded bg-zinc-800" />
-            <div className="h-3 w-full rounded bg-zinc-800" />
-            <div className="h-3 w-1/2 rounded bg-zinc-800" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ──────────────────────────────────────────────────
-// Shipped Feature Card (simpler, no voting)
-// ──────────────────────────────────────────────────
-function ShippedCard({ feature }: { feature: FeatureRequest }) {
-  const { t } = useI18n();
-  const { isTranslated: isShippedTranslated, isLoading: isShippedTranslateLoading, error: shippedTranslateError, handleTranslate: handleShippedTranslate, handleShowOriginal: handleShippedShowOriginal } = useSharedTranslationControl();
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <div
-      className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3 flex gap-3 cursor-pointer hover:bg-white/[0.05] transition-colors"
-      onClick={() => setExpanded(!expanded)}
-    >
-      <div className="flex flex-col items-center justify-center min-w-[40px]">
-        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-          <CheckCircle2 className="w-4 h-4 text-white/70" />
-        </div>
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start gap-2 mb-1.5">
-          <TranslatableText publicContent text={feature.title} className="text-white font-semibold text-sm leading-tight flex-1 min-w-0" as="h3" hideControls />
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap shrink-0 bg-white/10 text-white/70">
-            {t('features.shippedBadge')}
-          </span>
-        </div>
-
-        <TranslatableText publicContent text={feature.description} className={`text-zinc-400 text-xs leading-relaxed mb-2 ${expanded ? '' : 'line-clamp-2'}`} as="p" />
-
-        {/* Translate control */}
-        <PostMetadata
-          timestamp={feature.created_at}
-          translateControl={{
-            isTranslated: isShippedTranslated,
-            isLoading: isShippedTranslateLoading,
-            error: shippedTranslateError,
-            onTranslate: handleShippedTranslate,
-            onShowOriginal: handleShippedShowOriginal,
-          }}
-        />
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-lg text-[10px] font-medium">
-            {CATEGORY_LABELS[feature.category]}
-          </span>
-        </div>
-      </div>
+      {Array.from({ length: count }, (_, i) => <FeedCardSkeleton key={i} variant="text" className="rounded-xl pb-3" />)}
     </div>
   );
 }
@@ -1179,23 +1114,12 @@ function ShippedCard({ feature }: { feature: FeatureRequest }) {
 // ──────────────────────────────────────────────────
 // Infinite Scroll Sentinel
 // ──────────────────────────────────────────────────
-function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => void; isFetching: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && !isFetching) onIntersect(); },
-      { rootMargin: '200px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onIntersect, isFetching]);
+function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => unknown; isFetching: boolean }) {
+  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: isFetching, fetchNextPage: onIntersect, near: 1200 });
 
   return (
     <div ref={ref} className="flex justify-center py-4">
-      {isFetching && <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />}
+      {isFetching && <div className="w-full text-left"><FeatureSkeletons count={1} /></div>}
     </div>
   );
 }
@@ -1203,6 +1127,11 @@ function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () =
 // ──────────────────────────────────────────────────
 // Main Page
 // ──────────────────────────────────────────────────
+/** The line under a filter that is on: themes that draw no button box hid the state. */
+function FilterOnLine() {
+  return <span aria-hidden="true" data-filter-on-line="" className="pointer-events-none absolute inset-x-2.5 bottom-1 h-0.5 rounded-full bg-current" />;
+}
+
 export default function FeaturesPage() {
   const [params, setParams] = useSearchParams();
   if (params.get('tab') === 'git') {
@@ -1217,6 +1146,22 @@ export default function FeaturesPage() {
 
 const loadOffice = () => import('./hq/Office');
 const NightOffice = lazy(loadOffice);
+const TeamBrainDrawer = lazy(() => import('@/components/app/TeamBrainDrawer'));
+
+/** One request inside HQ: the same card as on the board, so everything you can do here you can do there. */
+function OfficeRequest({ id, vote, voting }: { id: string; vote: (id: string, voteType: 1 | -1, currentVote: number | undefined) => void; voting: boolean }) {
+  const { t } = useI18n();
+  const { data: feature, isLoading, isError, refetch } = useFeatureRequest(id);
+  const { data: votes } = useUserVotes();
+  if (isLoading) return <PageRowsLoading rows={4} round noTail label={t('hq.loading', 'Loading…')} />;
+  if (isError) return <RequestLoadError retry={() => { void refetch(); }} />;
+  if (!feature) return <p>{t('hq.empty', 'No matching requests')}</p>;
+  return (
+    <SharedTranslationProvider key={id}>
+      <FeatureCard feature={feature} currentVote={votes?.[id]} onVote={vote} voteDisabled={voting} defaultCommentsOpen />
+    </SharedTranslationProvider>
+  );
+}
 
 function BuildBoard() {
   const immersive = useImmersivePage();
@@ -1225,7 +1170,7 @@ function BuildBoard() {
   const [office, setOffice] = useState(false);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
-  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
+  const { isAuthenticated, isLoading: isSigningIn, openLoginModal, walletAddress } = useAuth();
   const wallet = isAuthenticated ? walletAddress?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
   // Saved: the requests this reader bookmarked, whatever tab or page they sit on.
@@ -1242,9 +1187,20 @@ function BuildBoard() {
     if (embedded) bridge?.postMessage('hq:exit');
     setOffice(false);
     const next = new URLSearchParams(searchParams);
-    next.delete('hq');
+    next.delete('hq'); next.delete('floor'); next.delete('drill');
     if (searchParams.has('hq')) setSearchParams(next, { replace: true });
   };
+  const wantsOffice = office || searchParams.has('hq');
+  // HQ is for people with an account: sign in first, then land on the floor you came for. The app does its own asking.
+  const lockedOut = wantsOffice && !embedded && !isSigningIn && !isAuthenticated;
+  useEffect(() => {
+    if (!lockedOut) return;
+    const floor = searchParams.get('floor');
+    leaveOffice();
+    openLoginModal({ path: '/build?hq=1' + (floor ? '&floor=' + encodeURIComponent(floor) : '') });
+    // Asked once each time someone tries the door.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lockedOut]);
   const { pathname, hash, state, key: locationKey } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -1285,6 +1241,41 @@ function BuildBoard() {
     onFeaturesCatScroll();
     onFeaturesSortScroll();
   }, [onFeaturesCatScroll, onFeaturesSortScroll]);
+  // Keep the opening view of Prompts on whole chips. The next chip stays
+  // in the same scroll row, including when fonts or translated labels change.
+  useLayoutEffect(() => {
+    const row = featuresCatFadeRef.current;
+    if (!row || activeTab !== 'requests' || typeof ResizeObserver === 'undefined') return;
+    const chips = Array.from(row.children) as HTMLElement[];
+    let edge: HTMLElement | undefined;
+    const fit = () => {
+      const width = row.clientWidth;
+      let remaining = width;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      let next: HTMLElement | undefined;
+      for (const chip of chips) {
+        if (remaining <= 0) break;
+        const size = chip.getBoundingClientRect().width;
+        if (size > remaining) {
+          if (remaining < width) next = chip;
+          break;
+        }
+        remaining -= size + gap;
+      }
+      if (edge && edge !== next) edge.style.marginInlineStart = '';
+      edge = next;
+      if (edge) edge.style.marginInlineStart = remaining + 'px';
+      onFilterRowScroll();
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    chips.forEach(chip => observer.observe(chip));
+    fit();
+    return () => {
+      observer.disconnect();
+      if (edge) edge.style.marginInlineStart = '';
+    };
+  }, [activeTab, showNotFeasible, featuresCatFadeRef, onFilterRowScroll]);
   const [searchInput, setSearchInput] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:searchInput", '');
   const searchLabel = t('common.search', 'Search');
   const search = useDebouncedValue(searchInput, 300);
@@ -1333,10 +1324,19 @@ function BuildBoard() {
     }
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
 
-  const { data: featuresData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const { data: featuresData, isLoading, isLoadingError: isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
   const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
-  const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
+  // Set once someone looks for a person: the names come from the whole board.
+  const [pickingPerson, setPickingPerson] = useState(false);
+  // While a search or category chip is on, Queued and Shipped count only what
+  // matches, so a prompt that moved off Prompts shows where it went.
+  const countsFollowFilters = search.trim().length > 0 || listCategory !== 'all';
+  const { data: shippedFeatures, complete: hasAllShipped, isLoading: isLoadingFirstShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } =
+    useShippedFeatures(authorWallet, activeTab === 'shipped' || countsFollowFilters || pickingPerson || wantsOffice);
+  // The newest rows alone can't answer a search, a category or Most voted.
+  const needsAllShipped = !hasAllShipped && (countsFollowFilters || sort === 'most_voted');
+  const isLoadingShipped = isLoadingFirstShipped || (needsAllShipped && !isShippedLoadError);
   const { data: inProgressFeatures, isLoading: isLoadingInProgress, isError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
   const { data: optionFeatures, isLoading: isLoadingOptions, isLoadingError: isOptionsLoadError, refetch: refetchOptions } = useOptionFeatures();
   const { data: notFeasibleFeatures, isLoading: isLoadingNotFeasible, isError: isErrorNotFeasible, refetch: refetchNotFeasible } = useNotFeasibleFeatures(authorWallet);
@@ -1349,7 +1349,15 @@ function BuildBoard() {
   // Notifications link ?request=<id>; the share buttons on web and in the app
   // hand out ?feature=<id>. Either one pins the card.
   const focusedRequestId = searchParams.get('request') ?? searchParams.get('feature');
-  const { data: focusedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
+  // A block hides requests both ways. The team still sees every one.
+  const blocked = useBlockedPeople();
+  const seesEveryone = !blocked.size || isFeatureStatusEditor(wallet);
+  const mayShow = useCallback(
+    (row: FeatureRequest) => seesEveryone || !blocked.has(row.author_wallet_address.toLowerCase()),
+    [seesEveryone, blocked],
+  );
+  const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
+  const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : null;
   const focusedCommentId = searchParams.get('comment');
   const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
   // A comment link implies the thread should be open, whether or not the row
@@ -1380,9 +1388,9 @@ function BuildBoard() {
   const showFocusedRequest = !savedOnly && activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
   const withoutFocused = useCallback(
-    <T extends { id: string }>(rows: T[] | undefined): T[] =>
-      focusedId ? (rows ?? []).filter((row) => row.id !== focusedId) : (rows ?? []),
-    [focusedId],
+    (rows: FeatureRequest[] | undefined): FeatureRequest[] =>
+      (rows ?? []).filter((row) => row.id !== focusedId && mayShow(row)),
+    [focusedId, mayShow],
   );
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
@@ -1417,14 +1425,14 @@ function BuildBoard() {
     [authorWallet],
   );
   const visibleOptions = useMemo(
-    () => sortRows((optionFeatures ?? []).filter(row => matchesPerson(row) && matchesFilters(row))),
-    [optionFeatures, matchesPerson, matchesFilters, sortRows],
+    () => sortRows((optionFeatures ?? []).filter(row => mayShow(row) && matchesPerson(row) && matchesFilters(row))),
+    [optionFeatures, mayShow, matchesPerson, matchesFilters, sortRows],
   );
   const visibleSaved = useMemo(() => activeTab === 'options'
     ? visibleOptions.filter(row => savedIds.includes(row.id))
     : savedRequestsForSection(
-      savedRows, savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
-    ), [savedRows, savedIds, showNotFeasible, activeTab, matchesFilters, sortRows, visibleOptions]);
+      savedRows.filter(mayShow), savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
+    ), [savedRows, savedIds, showNotFeasible, activeTab, mayShow, matchesFilters, sortRows, visibleOptions]);
   const privateByStatus = useMemo(() => {
     const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
       requests: [], shipping: [], shipped: [], declined: [],
@@ -1475,8 +1483,9 @@ function BuildBoard() {
   authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   if (savedOnly) authorWallets.push(...visibleSaved.map(row => row.author_wallet_address));
-  const authorProfiles = useWalletProfiles(authorWallets);
-  const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
+  const { profiles: authorProfiles, waiting: nameWaiting } = useWalletProfilesState(authorWallets);
+  // Drawn in slices, so the page keeps scrolling while the cards are added.
+  const showMoreShipped = useCallback(() => startTransition(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE)), []);
 
   // Bring the pinned card into view once it has actually rendered. Scrolling on
   // the id alone would fire before the row exists on a cold load.
@@ -1507,13 +1516,13 @@ function BuildBoard() {
   const { data: counts } = useFeatureCounts(authorWallet);
 
   const remainingCount = (counts?.open ?? features.length) + privateByStatus.requests.length;
-  // While a search or category chip is on, Queued and Shipped count only what
-  // matches, so a prompt that moved off Prompts shows where it went.
-  const countsFollowFilters = search.trim().length > 0 || listCategory !== 'all';
   const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
     ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
     : (rows?.length ?? 0) + privateRows.length;
-  const shippedCount = tabCount(shippedFeatures, privateByStatus.shipped);
+  // The newest rows alone say nothing about how many there are.
+  const shippedCount = countsFollowFilters
+    ? tabCount(shippedFeatures, privateByStatus.shipped)
+    : (counts?.shipped ?? 0) + privateByStatus.shipped.length;
   const inProgressCount = tabCount(inProgressFeatures, privateByStatus.shipping);
   const optionsCount = tabCount(optionFeatures?.filter(matchesPerson), NO_ROWS);
 
@@ -1548,15 +1557,11 @@ function BuildBoard() {
     <div data-requests-page className="min-h-screen">
       <SEOHead title={_copy("copy.5d2d9bc248a3", { defaultValue: "Build Riftn by talking to it | Riftn" })} description={_copy("copy.2c94a53da07c", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped." })} url="https://riftn.com/build" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Build Riftn', url: 'https://riftn.com/build', description: _copy("copy.d2c76d7df46f", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts and vote on what gets built next." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.64ce9ca9f7d1", { defaultValue: "Build: shape Riftn by talking to it" })}</h1>
-      {(office || searchParams.has('hq')) && (
-        <Suspense fallback={<div className="fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-6 bg-[#07141e] text-white">
-          <strong className="text-xl tracking-widest">Riftn HQ</strong>
-          <div className="h-7 w-7 rounded-full border-2 border-white/25 border-t-white motion-safe:animate-spin" role="status" aria-label={t('hq.loading','Loading…')} />
-          <button type="button" className="rounded-full border border-white/20 px-4 py-2" onClick={leaveOffice}>{t('hq.cancel', 'Cancel loading HQ')}</button>
-        </div>}>
-          <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
+      {wantsOffice && (embedded || isAuthenticated) && (
+        <Suspense fallback={createPortal(<Arrival loaded={0.4} leave={leaveOffice} />, document.body)}>
+          <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, hasAllShipped ? shippedFeatures : undefined]}
             errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
-            open={id => { setOffice(false); setSearchParams({feature:id}); }}
+            request={id => <OfficeRequest id={id} vote={handleVote} voting={voteMutation.isPending} />}
             draft={value => {
               if (embedded) { bridge?.postMessage('hq:draft:' + value); return true; }
               if (!receiveDraft.current?.(value)) return false;
@@ -1566,6 +1571,16 @@ function BuildBoard() {
               setComposerFocus(n => n + 1);
               return true;
             }} />
+        </Suspense>
+      )}
+      {/* The owner's settings for the team in HQ: /build?team=1. The server checks who asks. */}
+      {searchParams.has('team') && isFeatureStatusEditor(wallet) && (
+        <Suspense fallback={null}>
+          <TeamBrainDrawer close={() => {
+            const next = new URLSearchParams(searchParams);
+            next.delete('team');
+            setSearchParams(next, { replace: true });
+          }} />
         </Suspense>
       )}
       {/* Sticky nav pill. `data-feed-nav-outer` already rides the scroll on
@@ -1600,22 +1615,34 @@ function BuildBoard() {
               placeholder={searchLabel}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="block rounded-xl py-0 pl-10 text-white"
+              onKeyDown={(e) => { if (e.key === 'Escape') setSearchInput(''); }}
+              className={cn('block rounded-xl py-0 pl-10 text-white', searchInput && 'pr-10')}
             />
+            {searchInput && (
+              <button type="button" aria-label={t('sidebar.clearSearch')}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => { setSearchInput(''); e.currentTarget.parentElement?.querySelector('input')?.focus(); }}
+                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-muted-foreground">
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            )}
           </div>
           </PageSearch>
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
               onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
-              className={cn("min-w-0 max-w-[40%] shrink rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
+              className={cn("relative min-w-0 max-w-[40%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
+              <User aria-hidden="true" className={cn("h-4 w-4 shrink-0", mineOnly && "fill-current")} />
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
+              {mineOnly && <FilterOnLine />}
             </Button>
           )}
           <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
             onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
-            className={cn("min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
+            className={cn("relative min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
             <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
             <span className="truncate">{t('features.savedFilter')}</span>
+            {savedOnly && <FilterOnLine />}
           </Button>
         </div>
 
@@ -1646,7 +1673,7 @@ function BuildBoard() {
                 {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
                 <span className="truncate">{label}</span>
                 {count > 0 && (
-                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[10px] font-semibold leading-4 text-white/70 sm:px-1.5">
+                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[11px] font-semibold leading-4 text-white/70 sm:px-1.5">
                     {formatCount(count)}
                   </span>
                 )}
@@ -1669,6 +1696,8 @@ function BuildBoard() {
               <BuildPersonPicker
                 person={person}
                 onPick={(next) => { setPerson(next); if (next) { setMineOnly(false); setSavedOnly(false); } }}
+                onOpen={() => setPickingPerson(true)}
+                loading={!hasAllShipped && !isShippedLoadError}
                 rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
               />
             )}
@@ -1688,6 +1717,9 @@ function BuildBoard() {
                       <button
                         key={s.id}
                         ref={setFeaturesSortRef(s.id)}
+                        style={activeTab === 'requests' && s.id === 'most_voted'
+                          ? { flexShrink: 0, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                          : undefined}
                         type="button"
                         onClick={() => setSort(s.id)}
                         aria-pressed={sort === s.id}
@@ -1729,7 +1761,7 @@ function BuildBoard() {
                     >
                       <span className="relative z-10">{_copy("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}</span>
                       {notFeasibleCount > 0 && (
-                        <span className="relative z-10 text-[10px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
+                        <span className="relative z-10 text-[11px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
                           {formatCount(notFeasibleCount)}
                         </span>
                       )}
@@ -1782,6 +1814,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1804,6 +1837,7 @@ function BuildBoard() {
               <FeatureCard
                 feature={feature}
                 authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                nameLoading={nameWaiting(feature.author_wallet_address)}
                 currentVote={userVotes?.[feature.id]}
                 onVote={handleVote}
                 voteDisabled={voteMutation.isPending}
@@ -1821,6 +1855,7 @@ function BuildBoard() {
             <FeatureCard
               feature={focusedRequest}
               authorDisplayName={authorProfiles[focusedRequest.author_wallet_address]?.displayName}
+              nameLoading={nameWaiting(focusedRequest.author_wallet_address)}
               currentVote={userVotes?.[focusedRequest.id]}
               onVote={handleVote}
               voteDisabled={voteMutation.isPending}
@@ -1846,6 +1881,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1880,6 +1916,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1900,7 +1937,6 @@ function BuildBoard() {
                 <BrandIcon src={featuresLightbulb} alt={_copy("copy.c46c50e9cf58", { defaultValue: "No features yet" })} className="w-16 h-16 object-contain opacity-40" />
               </div>
               <h3 className="text-white font-semibold mb-1">{isFiltering ? t('filters.noMatches') : t('features.noRequestsYet')}</h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm mb-4">{t('features.beFirstIdea')}</p>}
               {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
               {isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
                 <div className="flex flex-wrap justify-center gap-2 mb-4">
@@ -1937,12 +1973,12 @@ function BuildBoard() {
             <RequestLoadError retry={() => refetchOptions()} />
           ) : visibleOptions.length > 0 ? (
             <div className="space-y-3">
-              <p className="px-1 text-[13px] leading-snug text-zinc-400">{t('features.optionsIntro')}</p>
               {visibleOptions.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1959,7 +1995,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.optionsEmptyTitle')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.optionsEmptyBody')}</p>}
             </div>
           )}
         </>
@@ -1979,6 +2014,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1994,7 +2030,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippingYet', 'Nothing in progress')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.shippingAppearHere', 'Requests being built will appear here.')}</p>}
             </div>
           )}
         </>
@@ -2006,7 +2041,7 @@ function BuildBoard() {
         <>
           {isLoadingShipped ? (
             <FeatureSkeletons />
-          ) : isShippedLoadError ? (
+          ) : isShippedLoadError && (needsAllShipped || !shippedFeatures) ? (
             <RequestLoadError retry={() => refetchShipped()} />
           ) : visibleShipped.length > 0 || privateRequests.length > 0 || focusedId ? (
             <div className="space-y-3">
@@ -2015,17 +2050,20 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
                   />
                 </SharedTranslationProvider>
               ))}
-              {renderedShipped.length < visibleShipped.length && (
-                <Button type="button" variant="outline" className="w-full" onClick={showMoreShipped}>
-                  {t('common.loadMore')}
-                </Button>
-              )}
+              {renderedShipped.length < visibleShipped.length ? (
+                <LoadsAhead onReach={showMoreShipped} shown={renderedShipped.length}>
+                  <Button type="button" variant="outline" className="w-full" onClick={showMoreShipped}>
+                    {t('common.loadMore')}
+                  </Button>
+                </LoadsAhead>
+              ) : hasAllShipped ? null : isShippedLoadError ? <RequestLoadError retry={() => refetchShipped()} /> : <FeatureSkeletons />}
             </div>
           ) : (
             <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
@@ -2035,7 +2073,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippedYet')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.shippedAppearHere')}</p>}
             </div>
           )}
         </>

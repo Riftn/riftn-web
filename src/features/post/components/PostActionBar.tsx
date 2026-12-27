@@ -32,13 +32,12 @@ import { rememberedTranslateLang } from '../post-translate';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AI_STYLE_OPTIONS } from '@/constants/ai-styles.constants';
-import { GoLiveModal } from '@/components/app/modals';
+import { GoLiveModal } from './on-use';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import type { LiveMode, LiveStreamHandoff } from '../types';
 import { clock, soundMix, soundWindow, type SoundMix } from '@/lib/sound-window';
@@ -109,6 +108,9 @@ interface PostActionBarProps {
   onTagPeople?: () => void;
   /** People tagged so far, shown beside the row. */
   tagCount?: number;
+  /** Attach a file from My Files, free or for tokens. */
+  onAddFile?: () => void;
+  hasFile?: boolean;
   /** Turn Comic mode on or off (photos post as collector cards). */
   onToggleComic?: () => void;
   isComic?: boolean;
@@ -175,6 +177,8 @@ export function PostActionBar({
   onToggleContentWarning,
   hasContentWarning,
   hasPoll,
+  onAddFile,
+  hasFile,
   onToggleComic,
   isComic,
   onOpenPainting,
@@ -305,7 +309,6 @@ export function PostActionBar({
               onClick={() => handleStyleSelect(style.id)}
               className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
             >
-              <span className="text-lg">{style.emoji}</span>
               {t(`aiStyles.${style.id}`)}
             </button>
           ))}
@@ -338,14 +341,14 @@ export function PostActionBar({
             onClick={handleSpellCheck}
             className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
           >
-            <SpellCheck className="w-5 h-5 text-white" />{_copy("copy.c7792f24e82b", { defaultValue: "Spell Check" })}</button>
+            <SpellCheck className="w-5 h-5 text-white" />{_copy("copy.c7792f24e82b", { defaultValue: "Spell check" })}</button>
           
           <button
             type="button"
             onClick={handleGrammar}
             className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
           >
-            <Type className="w-5 h-5 text-white" />{_copy("copy.687f9b07420c", { defaultValue: "Fix Grammar" })}</button>
+            <Type className="w-5 h-5 text-white" />{_copy("copy.687f9b07420c", { defaultValue: "Fix grammar" })}</button>
           
           <button
             type="button"
@@ -353,7 +356,7 @@ export function PostActionBar({
             className="flex items-center justify-between px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Palette className="w-5 h-5 text-white" />{_copy("copy.21b90e9de0f4", { defaultValue: "Change Style" })}</div>
+              <Palette className="w-5 h-5 text-white" />{_copy("copy.21b90e9de0f4", { defaultValue: "Change style" })}</div>
             <ChevronRight className="w-4 h-4 text-zinc-500" />
           </button>
 
@@ -382,7 +385,7 @@ export function PostActionBar({
             }}
             className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
           >
-            <MessageSquare className="w-5 h-5 text-white" />{_copy("copy.d0f3b9c25380", { defaultValue: "Generate Content" })}</button>
+            <MessageSquare className="w-5 h-5 text-white" />{_copy("copy.d0f3b9c25380", { defaultValue: "Generate content" })}</button>
         </>
       )}
     </div>
@@ -416,7 +419,7 @@ export function PostActionBar({
       data-golive-cta={isLive ? '' : undefined}
       data-scheduled={isLive && isScheduled ? '' : undefined}
       data-contrast-solid={isLive ? '' : undefined}
-      aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
+      aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
       disabled={(!canPost && !isLive) || isPosting}
       className={cn(
         "rounded-xl font-semibold text-sm",
@@ -433,7 +436,7 @@ export function PostActionBar({
         // being set up the spinner takes the icon's place.
         <span className="flex items-center gap-1.5">
           {isPosting ? <Loader2 className="w-4 h-4 animate-spin" /> : isScheduled ? <Calendar className="w-4 h-4" /> : <Radio className="w-4 h-4" />}
-          <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" })}</span>
+          <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.9e28dbaeb7ac", { defaultValue: "Go live" })}</span>
         </span>
       ) : isPosting ? (
         <Loader2 className="w-4 h-4 animate-spin" />
@@ -507,7 +510,7 @@ export function PostActionBar({
                 <button
                   type="button"
                   onClick={onAbandonMint}
-                  className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] text-white/80 transition-colors hover:bg-white/[0.12]"
+                  className="shrink-0 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] text-white/80 transition-colors hover:bg-white/[0.12]"
                 >{_copy("copy.61a3f68e5e7d", { defaultValue: "Post without minting" })}</button>
               </div>
             )}
@@ -517,7 +520,7 @@ export function PostActionBar({
   const fileInputs = (
       <>
         <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
-        <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
+        <input ref={videoInputRef} type="file" accept="video/*" multiple={!isLive && !quoteMode} onChange={onVideoSelect} className="hidden" />
         <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
         <input
           ref={attachmentInputRef}
@@ -529,14 +532,14 @@ export function PostActionBar({
         />
     </>
   );
-  const optionsButton = (!isLive && (onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
+  const optionsButton = (!isLive && (onAddFile || onTogglePoll || onToggleQuiz || onTagPeople || onToggleComic || onOpenPainting || onOpenFreeImages || onToggleContentWarning || extraTool)) && (
           <button
             type="button"
             onClick={() => setPostOptionsOpen(true)}
             aria-label={t('upload.postOptions', { defaultValue: 'Post options' })}
             aria-haspopup="dialog"
             aria-expanded={postOptionsOpen}
-            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
+            className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10', (hasPoll || hasQuiz || hasFile || tagCount > 0 || isComic || hasContentWarning || (extraTool && crossPostCount > 0)) && 'bg-white/20')}
           >
             <More className="h-5 w-5" />
             {extraTool && crossPostCount > 0 && (
@@ -551,6 +554,15 @@ export function PostActionBar({
               <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
             </DrawerHeader>
             <div className="overflow-y-auto p-4">
+              {!isLive && onAddFile && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onAddFile(); }}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasFile && 'bg-white/15')}
+                >
+                  <Upload className="h-5 w-5" />
+                  {hasFile ? t('postFile.change', { defaultValue: 'Change the file' }) : t('postFile.option', { defaultValue: 'File, free or for sale' })}
+                </button>
+              )}
               {!isLive && !isComic && onTogglePoll && (
                 <button type="button" aria-pressed={!!hasPoll}
                   onClick={() => { setPostOptionsOpen(false); onTogglePoll(); }}
@@ -654,7 +666,7 @@ export function PostActionBar({
               )}
               <DrawerTitle className="text-white flex items-center gap-2">
                 {langView ? <Languages className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
-                {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose Style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
+                {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
               </DrawerTitle>
             </DrawerHeader>
             {menuContent}
@@ -754,7 +766,7 @@ export function PostActionBar({
               disabled={!onOpenSoundPicker}
               className="min-w-0 flex-1 truncate text-left text-xs text-white/80"
             >
-              ♪ {attachedSound.title} — {attachedSound.creator}
+              ♪ {attachedSound.title} · {attachedSound.creator}
               {soundWindow(attachedSound.url) && (
                 <span className="text-white/45"> · {clock(soundWindow(attachedSound.url)!.start)}{soundWindow(attachedSound.url)!.end != null ? `–${clock(soundWindow(attachedSound.url)!.end!)}` : ''}</span>
               )}
@@ -778,7 +790,7 @@ export function PostActionBar({
             type="button"
             onClick={onOpenSoundPicker}
             data-add-sound
-            className="flex h-8 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+            className="flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
           >
             <Music className="w-3.5 h-3.5" />
             {_copy("copy.d14064f80f52", { defaultValue: "Add sound" })}
@@ -855,7 +867,7 @@ export function PostActionBar({
                     setAudioPopoverOpen(false);
                   }}
                   className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                  title={_copy("copy.31997f8069c4", { defaultValue: "Upload Audio" })}
+                  title={_copy("copy.31997f8069c4", { defaultValue: "Upload audio" })}
                 >
                   <Upload className="w-5 h-5 text-white" />
                 </button>
@@ -866,7 +878,7 @@ export function PostActionBar({
                     setAudioPopoverOpen(false);
                   }}
                   className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                  title={_copy("copy.ba70b10213ad", { defaultValue: "Record Audio" })}
+                  title={_copy("copy.ba70b10213ad", { defaultValue: "Record audio" })}
                 >
                   <Mic className="w-5 h-5 text-white" />
                 </button>
@@ -878,7 +890,7 @@ export function PostActionBar({
                       setAudioPopoverOpen(false);
                     }}
                     className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                    title={_copy("copy.05408027906c", { defaultValue: "Search Sounds" })}
+                    title={_copy("copy.05408027906c", { defaultValue: "Search sounds" })}
                   >
                     <Search className="w-5 h-5 text-white" />
                   </button>

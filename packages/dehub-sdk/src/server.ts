@@ -1,10 +1,10 @@
 /**
- * dehub-sdk/server — check what DeHub sends your server.
+ * dehub-sdk/server — check what Riftn sends your server.
  *
  *   import { verifyDehubToken } from 'dehub-sdk/server';
  *   const { wallet } = await verifyDehubToken(token, { domain: 'myapp.com' });
  *
- * Every DeHub token is an ES256 JWT (iss https://dehub.io) signed with the
+ * Every Riftn token is an ES256 JWT (iss https://dehub.io) signed with the
  * keys served at DEHUB_JWKS_URL. Needs `jose` (npm i jose).
  */
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
@@ -69,10 +69,10 @@ export interface DehubEvent {
   data: JWTPayload;
 }
 
-/** The JSON body DeHub posts to your webhookUrl: `{ event, token }`. Throws when it does not verify. */
+/** The JSON body Riftn posts to your webhookUrl: `{ event, token }`. Throws when it does not verify. */
 export async function verifyDehubWebhook(body: unknown, options: VerifyOptions): Promise<DehubEvent> {
   const b = (typeof body === 'string' ? JSON.parse(body) : body) as { event?: string; token?: string } | null;
-  if (!b || typeof b.token !== 'string') throw new Error('Not a DeHub webhook body.');
+  if (!b || typeof b.token !== 'string') throw new Error('Not a Riftn webhook body.');
   const p = await verify(b.token, options, 'event');
   if (p.event !== b.event) throw new Error('Event name does not match its token.');
   return { event: p.event as DehubEventName, wallet: p.sub as string, data: p };
@@ -100,6 +100,6 @@ export async function sendDehubNotification(options: NotifyOptions): Promise<{ s
     body: JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json?.error || `DeHub notify failed (${res.status}).`);
+  if (!res.ok) throw new Error(json?.error || `Riftn notify failed (${res.status}).`);
   return json;
 }

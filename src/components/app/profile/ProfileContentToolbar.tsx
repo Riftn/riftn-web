@@ -220,7 +220,7 @@ export function ProfileContentToolbar({
               }}
               placeholder={t('profile.searchThisChannel', 'Search this channel')}
               aria-label={t('profile.searchThisChannel', 'Search this channel')}
-              className="w-full h-9 pl-9 pr-9 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-zinc-500 focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden"
+              className="w-full h-9 pl-9 pr-9 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors [&::-webkit-search-cancel-button]:hidden"
             />
             <button
               type="button"
@@ -240,7 +240,7 @@ export function ProfileContentToolbar({
             transition={{ duration: 0.16, ease: 'easeOut' }}
           >
             {isMobile ? (
-              <div data-profile-quiet-row className="flex h-9 items-center gap-1">
+              <div data-profile-quiet-row data-scene-pane="line" className="flex h-9 items-center gap-1">
                 {showViewToggle && <ProfileViewToggle />}
                 <Popover open={isSortOpen} onOpenChange={setIsSortOpen}>
                   <PopoverTrigger asChild>
@@ -328,7 +328,7 @@ export function ProfileContentToolbar({
                 </button>
               </div>
             ) : (
-            <div data-profile-quiet-row data-profile-quiet-desktop className="-mx-1 flex h-9 min-w-0 items-center justify-start gap-1 overflow-x-auto scrollbar-hide whitespace-nowrap">
+            <div data-profile-quiet-row data-profile-quiet-desktop data-scene-pane="line" className="-mx-1 flex h-9 min-w-0 items-center justify-start gap-1 overflow-x-auto scrollbar-hide whitespace-nowrap">
 <button
 type="button"
 data-profile-quiet-icon
@@ -454,7 +454,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{categoryLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {filters.date !== 'all' && !!dateLabel && (
@@ -466,7 +466,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{dateLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {postTypeActive && !!postTypeLabel && (
@@ -478,7 +478,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{postTypeLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {accessChips.map((chip) => (
@@ -491,7 +491,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{t(chip.labelKey, chip.fallback)}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           ))}
           <button

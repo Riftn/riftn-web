@@ -25,6 +25,7 @@ import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
 import { postComment, reactToComment } from '@/lib/api/dehub';
 import type { DeHubNotification, NotificationComment } from '@/lib/api/dehub/notifications';
 import { useAuth } from '@/contexts/AuthContext';
+import { replyIsEmpty, replyMention } from '@/lib/reply-mention';
 import { cn } from '@/lib/utils';
 import { NOTIFICATION_COMMENT_ACTIONABLE as ACTIONABLE } from '@/lib/notification-comment';
 
@@ -62,7 +63,11 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (replyOpen) inputRef.current?.focus({ preventScroll: true });
+    const box = inputRef.current;
+    if (!replyOpen || !box) return;
+    box.focus({ preventScroll: true });
+    // Type after the name, not in front of it.
+    box.setSelectionRange(box.value.length, box.value.length);
   }, [replyOpen]);
 
   const text = (comment.content || '').trim();
@@ -95,7 +100,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
 
   const send = async () => {
     const body = draft.trim();
-    if (!body || sending || tokenId == null) return;
+    if (replyIsEmpty(body, replyTo) || sending || tokenId == null) return;
     setSending(true);
     try {
       // Replies land in the comment's own thread; a reply to a reply still
@@ -106,7 +111,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
       setReplies((n) => n + 1);
       toast.success(t('toasts.comment_posted', { defaultValue: 'Comment posted!' }));
     } catch (err) {
-      toast.error((err as Error)?.message || t('toasts.failed_to_post_comment', { defaultValue: 'Failed to post comment' }));
+      toast.error((err as Error)?.message || t('toasts.failed_to_post_comment', { defaultValue: "Couldn't post comment" }));
     } finally {
       setSending(false);
     }
@@ -151,9 +156,9 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
         <div data-feed-actions className="-ml-2 mt-1.5 flex items-center gap-1" onClick={stop}>
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); onEngaged?.(); setReplyOpen((v) => !v); }}
+            onClick={(e) => { e.stopPropagation(); onEngaged?.(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
             data-active={replyOpen ? '' : undefined}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('messages.reply', { defaultValue: 'Reply' })}
           >
             <MessageSquare className="h-[17px] w-[17px] shrink-0" />
@@ -164,7 +169,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
             onClick={toggleLike}
             data-active={liked ? '' : undefined}
             aria-pressed={liked}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('reactionInfo.labels.like', { defaultValue: 'Like' })}
           >
             <PostLikeIcon liked={liked} className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
@@ -173,7 +178,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEngaged?.(); setTipOpen(true); }}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('comments.tip', { defaultValue: 'Tip' })}
           >
             <TipGemIcon tipped={false} className="h-[17px] w-[17px]" plainClassName="" />
@@ -185,7 +190,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
               onEngaged?.();
               navigate(`/app/post/${tokenId}?comments=1&comment=${commentId}`);
             }}
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('agents.life.viewPost', { defaultValue: 'View post' })}
             title={t('agents.life.viewPost', { defaultValue: 'View post' })}
           >
@@ -195,9 +200,10 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
       )}
 
       {actionable && replyOpen && (
-        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl px-3 py-2" onClick={stop}>
+        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" onClick={stop}>
           <textarea
             ref={inputRef}
+            data-bare-field
             value={draft}
             rows={1}
             maxLength={500}
@@ -216,12 +222,12 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
             placeholder={replyTo
               ? t('features.replyingTo', { name: `@${replyTo}`, defaultValue: 'Replying to {{name}}' })
               : t('features.writeReply', { defaultValue: 'Write a reply...' })}
-            className="min-h-[24px] flex-1 resize-none bg-transparent text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
+            className="min-h-[32px] min-w-0 flex-1 resize-none bg-transparent px-0 py-[6px] text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
           />
           <button
             type="button"
             onClick={() => void send()}
-            disabled={!draft.trim() || sending}
+            disabled={replyIsEmpty(draft, replyTo) || sending}
             data-feed-pill="primary"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-40"
             aria-label={t('tip.send', { defaultValue: 'Send' })}

@@ -26,7 +26,7 @@ import { useWholeSales, shortLeft } from '@/hooks/use-whole-sales';
 import type { WholeSale } from '@/lib/api/dehub/whole-sales';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { fetchAuctions, fetchCurrentDrop } from '@/lib/api/dehub/collect';
-import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market';
+import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market-data';
 import { useMarketListings, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { cn } from '@/lib/utils';
@@ -39,7 +39,7 @@ import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useBrowseAccounts } from '@/hooks/use-account-market';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
-import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
+import { buildAvatarUrl, deviceWidth, sizedImage } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useBrowseListings } from '@/hooks/use-stores';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -195,7 +195,7 @@ function FractionsRow() {
   const { t } = useTranslation();
   const mine = String(useContext(AuthContext)?.walletAddress ?? '').toLowerCase();
   // Same query as the full Fractions view's default sort, so both share it.
-  const { data: listings = [], isLoading } = useMarketListings('newest', '');
+  const { data: listings = [], isLoading, isError } = useMarketListings('newest', '');
   const [selected, setSelected] = useState<FractionListing | null>(null);
   // Whole posts (all 1,000 fractions, fixed price or auction) lead the row.
   const { data: wholes = [] } = useWholeSales('live');
@@ -208,7 +208,7 @@ function FractionsRow() {
       {isLoading && !wholes.length ? (
         <RowFrame loading />
       ) : !rows.length && !wholes.length ? (
-        <RowFrame empty={<Empty icon={<Tag />} text={t('fractions.noneForSale')} />} />
+        <RowFrame empty={<Empty icon={<Tag />} text={isError ? t('common.failedToLoad') : t('fractions.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {wholes.slice(0, ROW_MAX).map((w) => (
@@ -363,7 +363,7 @@ function handleTilePx(length: number): number {
 function AccountsRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading } = useBrowseAccounts({ search: '', sort: 'newest', minPriceDhb: undefined, maxPriceDhb: undefined });
+  const { data, isLoading, isError } = useBrowseAccounts({ search: '', sort: 'newest', minPriceDhb: undefined, maxPriceDhb: undefined });
   const [selected, setSelected] = useState<AccountListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
@@ -377,7 +377,7 @@ function AccountsRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={<Empty icon={<Users />} text={t('accounts.noneForSale')} />} />
+        <RowFrame empty={<Empty icon={<Users />} text={isError ? t('common.failedToLoad') : t('accounts.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => {
@@ -475,11 +475,11 @@ interface StoreRowListing {
 function StoresRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the Stores browse grid's first load.
-  const { data, isLoading } = useBrowseListings('all', 'newest', '');
+  const { data, isLoading, isError } = useBrowseListings('all', 'newest', '');
   const [selected, setSelected] = useState<StoreRowListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = ((data ?? []) as StoreRowListing[]).slice(0, ROW_MAX);
-  const usd = (n: number | string) => `$${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  const usd = (n: number | string) => `$${Number(n).toLocaleString(undefined, { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
   return (
     <>
       {drawerWanted ? (
@@ -490,7 +490,7 @@ function StoresRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={<Empty icon={<Store />} text={t('fractions.storesNoneForSale', { defaultValue: 'Nothing in the stores yet' })} />} />
+        <RowFrame empty={<Empty icon={<Store />} text={isError ? t('common.failedToLoad') : t('fractions.storesNoneForSale', { defaultValue: 'Nothing in the stores yet' })} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => {
@@ -500,7 +500,7 @@ function StoresRow() {
                 key={l.id}
                 onClick={() => { setDrawerWanted(true); setSelected(l); }}
                 art={image ? (
-                  <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={sizedImage(image, 400)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center pb-10 text-zinc-500 [&>svg]:h-8 [&>svg]:w-8"><Store /></span>
                 )}
@@ -519,7 +519,7 @@ function PortfolioRow() {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
   const signedIn = !!auth?.isAuthenticated;
-  const { data: all = [], isLoading } = useFractionPortfolio(auth?.walletAddress, { enabled: signedIn });
+  const { data: all = [], isLoading, isError } = useFractionPortfolio(auth?.walletAddress, { enabled: signedIn });
   const positions = livePositions(all);
   if (!signedIn) {
     return (
@@ -539,7 +539,7 @@ function PortfolioRow() {
     );
   }
   if (isLoading) return <RowFrame loading />;
-  if (!positions.length) return <RowFrame empty={<Empty icon={<Wallet />} text={t('fractions.noneHeldYet')} />} />;
+  if (!positions.length) return <RowFrame empty={<Empty icon={<Wallet />} text={isError ? t('common.failedToLoad') : t('fractions.noneHeldYet')} />} />;
   return (
     <div className={ROW_CLASS}>
       {positions.slice(0, ROW_MAX).map((p) => (
@@ -563,7 +563,7 @@ const FEED_ROWS = 6;
 function ActivityPart({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
-  const { data, isLoading } = useMarketActivity();
+  const { data, isLoading, isError } = useMarketActivity();
   const events = data?.pages[0]?.items ?? [];
   // Fixed footprint: three rows on phones, three rows of two on desktop.
   const frame = 'grid grid-cols-1 gap-x-6 sm:grid-cols-2 [&>*:nth-child(n+4)]:hidden sm:[&>*:nth-child(n+4)]:flex';
@@ -577,7 +577,7 @@ function ActivityPart({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
         </ul>
         {!isLoading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-            <Empty icon={<Activity />} text={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />
+            <Empty icon={<Activity />} text={isError ? t('common.failedToLoad') : t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />
           </div>
         ) : null}
       </div>

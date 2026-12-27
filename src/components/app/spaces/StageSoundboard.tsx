@@ -42,7 +42,7 @@ export function StageSoundboard({ isVisible, onClose }: StageSoundboardProps) {
       onClose={onClose}
       playClip={playClip}
       stopClip={stopInject}
-      errorMessage={_copy("copy.3c415b527ee7", { defaultValue: "Could not play on stage — stay connected as host" })}
+      errorMessage={_copy("copy.3c415b527ee7", { defaultValue: "Could not play on stage. Stay connected as host" })}
       collapsed={collapsed}
       onToggleCollapsed={() => setCollapsed((c) => !c)}
     />

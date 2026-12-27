@@ -1,6 +1,6 @@
 import React from 'react';
 import { CallDuration } from './CallDuration';
-import { PhoneOff, RotateCcw } from 'lucide-react';
+import { PhoneOff, SwitchCamera } from 'lucide-react';
 import ChatIcon from '@/components/ui/cut-icons/chat';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Video from '@/components/ui/cut-icons/video';
@@ -17,6 +17,7 @@ import {
   CallDock,
   CallPill,
   usePeerIdentity,
+  useClearView,
 } from './CallChrome';
 import { CallPlaybackControl } from './CallPlaybackControl';
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
@@ -58,6 +59,7 @@ const VideoCallModal: React.FC = () => {
 
   const { t } = useTranslation();
   const messageCallPeer = useMessageCallPeer();
+  const clear = useClearView(isCallActive && peerScreenOn);
   const fxAvailable = useCallBackgroundAvailable();
   const [fxOpen, setFxOpen] = React.useState(false);
 
@@ -97,6 +99,7 @@ const VideoCallModal: React.FC = () => {
       peer={peer}
       video
       direct
+      clear={clear}
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
       live={isCallActive}
@@ -153,7 +156,7 @@ const VideoCallModal: React.FC = () => {
                 onClick={toggleCamera}
                 active={isCameraOff}
               />
-              <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
+              <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
           {isCallActive ? <ScreenShareControl /> : null}

@@ -8,7 +8,7 @@ export const CACHED = {
   'command-centre': '/command-centre', wallet: '/app/wallet', music: '/music', stages: '/stages', tv: '/tv',
   buy: '/buy', agents: '/agents', features: '/build', governance: '/governance', dao: '/dao', careers: '/jobs',
   glossary: '/glossary', stats: '/stats', 'live-studio': '/live-studio', planned: '/planned', feedback: '/feedback',
-  stake: '/stake', bridge: '/bridge', 'top-100': '/top-100', communities: '/communities', events: '/events',
+  stake: '/stake', 'top-100': '/top-100', communities: '/communities', events: '/events',
   stores: '/stores', fractions: '/fractions', usernames: '/usernames', accounts: '/accounts', work: '/work',
   affiliate: '/affiliate', ads: '/ads', arcade: '/arcade',
 };
@@ -36,8 +36,12 @@ export const ROUTES = {
   jackpot: '/christmasjackpot', 'binary-metal': '/music/binary-metal', wrapup: '/maldoteth/2026wrapup',
 };
 
-/** Pages that are a different page once signed in: measured twice. */
+/**
+ * Pages that are a different page once signed in, or that send a visitor
+ * away: measured with an account, under "<key>@in".
+ */
 export const SIGNED_IN = [
   'stake', 'ads', 'correspondence-chess', 'streamwich', 'sillycoin', 'books-new', 'packs', 'playcoins',
-  'friends', 'work-history', 'link-tv',
+  'friends', 'work-history', 'link-tv', 'settings', 'assistant', 'wallet', 'buy', 'affiliate', 'agents',
+  'earnings', 'fraction-earnings', 'files',
 ];

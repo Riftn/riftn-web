@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { TokenAmount } from '@/components/app/DhbAmount';
 /**
  * NFT sheet: everything you can do with one NFT on the market.
@@ -47,6 +48,8 @@ import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
 import type { Auction } from '@/lib/api/dehub/collect';
 import { PersonName } from '@/components/app/person/PersonName';
+import { formatCount } from '@/lib/format-count';
+import { deviceWidth, fitImage } from '@/lib/media-url';
 
 export interface NftSheetTarget {
   chainId: number;
@@ -57,6 +60,8 @@ export interface NftSheetTarget {
   image?: string | null;
   postTokenId?: string;
   collectionName?: string | null;
+  /** Opened from "Burn" in an NFT's menu: ask to burn it as soon as the wallet is seen to hold it. */
+  burn?: boolean;
 }
 
 const HOLD_IFACE = new Interface([
@@ -235,6 +240,8 @@ export function NftSheet({
   // Power first: it is what collectors compare.
   const traits = [...(nft?.attributes ?? [])].sort((a, b) => Number(/power/i.test(b.trait)) - Number(/power/i.test(a.trait)));
   const held = holding.data?.held ?? 0n;
+  const burnAsked = !!target?.burn && !isBundle && held > 0n;
+  useEffect(() => { if (burnAsked) setBurnOpen(true); }, [burnAsked, target]);
   const cheapest = listings.find((l) => l.maker !== me && isBuyable(l)) ?? null;
   const mine = [...listings, ...offers].filter((o) => o.maker === me);
 
@@ -341,53 +348,54 @@ export function NftSheet({
   const ready = isAuthenticated && priceWei > 0n && endValid && !!terms.data?.feeRecipient && !terms.isFetching;
   const priceNow = (o: MarketOrder) => (o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price);
 
+  // Where it lives, whose set it is from, and how many you have: one line.
+  const facts = [
+    CHAIN_LABEL[target?.chainId ?? 0],
+    detail.data?.isDehub ? t('nftMarket.dehubPost', { defaultValue: 'Riftn post' }) : collection,
+    held > 0n ? t('nftMarket.youHold', { defaultValue: 'You hold {{n}}', n: held.toString() }) : null,
+  ].filter(Boolean).join(' · ');
+
   return (
-    <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
+    <>
+    {/* The burn question takes this sheet's place instead of stacking on it. */}
+    <Drawer open={open && !burnOpen} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent data-nft-sheet className="max-h-[92vh] bg-zinc-950 border-white/10">
         <DrawerHeader className="sr-only">
           <DrawerTitle>{name}</DrawerTitle>
         </DrawerHeader>
         <div className="mx-auto w-full max-w-xl overflow-y-auto px-4 pb-8">
-          {/* The art leads, big, with its own colours glowing behind it. */}
-          <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
+          {/* The art leads, big, with its own colours glowing behind it. Forms put it away so the fields fit. */}
+          {mode === 'view' ? <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
             {!isBundle && image ? (
-              <img src={image} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+              <img src={fitImage(image, 60)} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
             ) : null}
             {isBundle ? (
               <div className="relative mx-auto grid aspect-square w-full max-w-[22rem] grid-cols-2 gap-0.5 overflow-hidden">
                 {bundle!.slice(0, 4).map((b) => <NftArt key={`${b.contract}:${b.tokenId}`} src={b.image ?? null} alt={b.name ?? ''} className="h-full w-full" />)}
               </div>
             ) : (
-              <NftArt key={`${target?.contract}:${target?.tokenId}`} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
+              <NftArt key={`${target?.contract}:${target?.tokenId}`} width={deviceWidth(352)} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
             )}
-          </div>
-          <div className="mt-3 flex min-w-0 flex-col gap-1">
+          </div> : null}
+          <div className={cn('flex min-w-0 flex-col gap-1', mode === 'view' ? 'mt-3' : 'mt-12')}>
             <p className="line-clamp-2 text-[20px] font-extrabold leading-tight text-white">{name}</p>
-            <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">
-              <span data-kit-chip data-size="sm" data-static><span>{CHAIN_LABEL[target?.chainId ?? 0]}</span></span>
-              {detail.data?.isDehub ? (
-                <span data-kit-chip data-size="sm" data-static><span>{t('nftMarket.dehubPost', { defaultValue: 'Riftn post' })}</span></span>
-              ) : collection ? (
-                <span data-kit-chip data-size="sm" data-static><span className="max-w-[12rem] truncate">{collection}</span></span>
-              ) : null}
-              {held > 0n ? (
-                <span data-kit-chip data-size="sm" data-static><span>{t('nftMarket.youHold', { defaultValue: 'You hold {{n}}', n: held.toString() })}</span></span>
-              ) : null}
-            </div>
+            <p className="truncate text-[13px] text-zinc-500">{facts}</p>
           </div>
 
           {detail.isLoading ? (
-            <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+            <div aria-busy="true" className="mt-4 flex animate-pulse flex-col gap-4 motion-reduce:animate-none">
+              <div className="h-[66px] rounded-xl bg-white/[0.06]" />
+              <div className="flex gap-2"><div className="h-[42px] w-32 rounded-[10px] bg-white/[0.06]" /><div className="h-[42px] w-24 rounded-[10px] bg-white/[0.06]" /></div>
+            </div>
           ) : mode === 'view' ? (
             <div className="mt-4 flex flex-col gap-4">
               {cheapest ? (
-                <div data-page-bento className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 p-3">
+                <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[12px] text-zinc-500">{t('nftMarket.buyNow', { defaultValue: 'Buy now' })}</p>
                     <p className="text-[18px] font-bold tabular-nums text-white">
                       <TokenAmount amount={formatPrice(priceNow(cheapest), cheapest.currencyDecimals)} currency={cheapest.currencySymbol} />
                     </p>
-                    {cheapest.amount !== '1' ? <p className="text-[12px] text-zinc-500">× {cheapest.amount}</p> : null}
+                    {cheapest.amount !== '1' ? <p className="text-[12px] text-zinc-500">×{formatCount(Number(cheapest.amount))}</p> : null}
                     {cheapest.endPrice && cheapest.endPrice !== cheapest.price ? (
                       <p className="text-[12px] text-zinc-500">
                         {t('nftMarket.dropsTo', {
@@ -458,14 +466,14 @@ export function NftSheet({
               {!isBundle && traits.length ? (
                 <section data-nft-traits className="flex flex-col gap-2">
                   <h3 className="text-[13px] font-semibold text-white">{t('nftMarket.traits', { defaultValue: 'Traits' })}</h3>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <dl className="divide-y divide-white/10">
                     {traits.map((a, i) => (
-                      <div key={`${a.trait}:${i}`} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
-                        <p className="truncate text-[11px] text-zinc-400">{a.trait || '—'}</p>
-                        <p className="truncate text-[13px] font-semibold text-white" title={a.value}>{a.value}</p>
+                      <div key={`${a.trait}:${i}`} className="flex min-w-0 items-baseline justify-between gap-3 py-2 text-[13px]">
+                        <dt className="min-w-0 truncate text-zinc-400">{a.trait || '·'}</dt>
+                        <dd className="min-w-0 truncate font-semibold text-white" title={a.value}>{a.value}</dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
                 </section>
               ) : null}
 
@@ -559,7 +567,7 @@ export function NftSheet({
                     ]}
                     onChange={(v) => setAlertScope(v as 'token' | 'collection')}
                   />
-                  <Chips value={currency} options={listCurs.map((c) => ({ id: c.address, label: c.symbol }))} onChange={(v) => setCurrency(String(v))} />
+                  {listCurs.length > 1 ? <Chips value={currency} options={listCurs.map((c) => ({ id: c.address, label: c.symbol }))} onChange={(v) => setCurrency(String(v))} /> : null}
                   <label className="flex flex-col gap-1">
                     <span className="text-[12px] text-zinc-500">{t('nftMarket.alertUnder', { defaultValue: 'Tell me when listed at or under ({{symbol}}, optional)', symbol: cur?.symbol ?? '' })}</span>
                     <input
@@ -568,7 +576,7 @@ export function NftSheet({
                       value={priceText}
                       onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ''))}
                       placeholder={t('nftMarket.anyPrice', { defaultValue: 'Any price' })}
-                      className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none focus:border-white/30"
+                      className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
                     />
                   </label>
                   <div className="flex gap-2">
@@ -590,7 +598,7 @@ export function NftSheet({
                 />
               ) : null}
               {mode !== 'alert' ? <>
-              {mode === 'list' ? (
+              {mode === 'list' && listCurs.length > 1 ? (
                 <Chips value={currency} options={listCurs.map((c) => ({ id: c.address, label: c.symbol }))} onChange={(v) => setCurrency(String(v))} />
               ) : null}
               <label className="flex flex-col gap-1">
@@ -605,7 +613,7 @@ export function NftSheet({
                   value={priceText}
                   onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ''))}
                   placeholder="0.0"
-                  className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none focus:border-white/30"
+                  className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
                 />
               </label>
               {mode === 'list' ? (
@@ -627,7 +635,7 @@ export function NftSheet({
                         value={endText}
                         onChange={(e) => setEndText(e.target.value.replace(/[^0-9.]/g, ''))}
                         placeholder="0.0"
-                        className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none focus:border-white/30"
+                        className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
                       />
                       {endText && !endValid ? (
                         <span className="text-[12px] text-red-400">{t('nftMarket.endBelowStart', { defaultValue: 'Must be below the starting price' })}</span>
@@ -644,7 +652,7 @@ export function NftSheet({
                     inputMode="numeric"
                     value={qty}
                     onChange={(e) => setQty(e.target.value.replace(/[^0-9]/g, ''))}
-                    className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none focus:border-white/30"
+                    className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
                   />
                 </label>
               ) : null}
@@ -685,17 +693,18 @@ export function NftSheet({
             </div>
           )}
         </div>
-        <BurnNftDialog
-          open={burnOpen}
-          onOpenChange={setBurnOpen}
-          name={name}
-          chain={CHAIN_LABEL[target?.chainId ?? 0] ?? ''}
-          copies={standard === 'erc1155' ? held : null}
-          riftnPost={!!target?.postTokenId}
-          busy={busy === 'burn'}
-          onConfirm={burn}
-        />
       </DrawerContent>
     </Drawer>
+      <BurnNftDialog
+        open={burnOpen}
+        onOpenChange={setBurnOpen}
+        name={name}
+        chain={CHAIN_LABEL[target?.chainId ?? 0] ?? ''}
+        copies={standard === 'erc1155' ? held : null}
+        riftnPost={!!target?.postTokenId}
+        busy={busy === 'burn'}
+        onConfirm={burn}
+      />
+    </>
   );
 }

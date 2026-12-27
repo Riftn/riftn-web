@@ -3,7 +3,8 @@
    page's tabs). */
 [data-chat-tabs] {
   --ct-accent: color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 62%, white);
-  --ct-accent-ink: #fff;
+  /* The accent is always pale on dark themes, so its count reads in ink. */
+  --ct-accent-ink: #0b0b0c;
   --ct-soft: rgb(255 255 255 / 0.09);
   --ct-ink: #fff;
   --ct-idle: rgb(161 161 170);
@@ -19,6 +20,8 @@ html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
 /* Light themes: zinc-400 on white was 2.6:1. */
 html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] { --ct-idle: rgb(11 11 13 / 0.7); }
 html[data-theme='osaka'] [data-chat-tabs] { --ct-accent: #ff6fb5; }
+/* Winter: grey was lost over the northern lights, so closed tabs are pale ice blue. */
+html[data-theme='winter'] [data-chat-tabs] { --ct-idle: hsl(206 80% 90%); }
 
 /* A sideways row only moves sideways. The underline hangs a pixel below its tab,
    which was enough to let a finger drag the whole row up and down. */
@@ -108,7 +111,7 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
 
 /* Search is the only wide Public Chat header button with a resting surface. */
 html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-fullscreen-chat] [data-chat-header]:has([data-public-chat-wide-tools])
+  [data-fullscreen-chat] [data-chat-header][data-wide-tools]
   button:not([data-chat-search-open], [data-group-call-join]) {
   background: transparent !important;
   border-color: transparent !important;
@@ -190,7 +193,6 @@ html:is([data-system-tone='light'], [data-theme='light']) [data-chat-groups-swit
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-stats-sections]:not(#_):not(#_):not(#_) {
   background: var(--theme-control-raised, color-mix(in srgb, var(--tint-accent, #fff) 14%, rgb(12 12 16 / 0.62)));
   backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
-  -webkit-backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
   border-bottom: 0;
   border-radius: 12px;
 }

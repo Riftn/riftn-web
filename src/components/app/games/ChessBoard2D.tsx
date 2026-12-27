@@ -152,7 +152,7 @@ export function ChessBoard2D({
         </svg>
       ) : null}
       {promo ? (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-black/60">
+        <div data-dim="" className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-black/60">
           <div className="flex gap-2 rounded-xl bg-zinc-900 p-3 ring-1 ring-white/10">
             {['q', 'r', 'b', 'n'].map((p) => (
               <button

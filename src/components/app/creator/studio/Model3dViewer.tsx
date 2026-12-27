@@ -318,7 +318,7 @@ export function Model3dViewer({ url, className, autoRotate = true }: Model3dView
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
-          <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium text-white/35">
+          <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-medium text-white/55">
             {t('creator.dragToOrbit')}
           </p>
         </>

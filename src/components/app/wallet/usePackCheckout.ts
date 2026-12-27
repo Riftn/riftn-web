@@ -4,7 +4,11 @@ import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { apiCall } from '@/lib/api/dehub/core';
 import { useAuth } from '@/contexts/AuthContext';
 
-type Options = { packs: number[]; methods: string[]; card: 'card' | 'peer_wallet' | null };
+type Options = {
+  packs: number[]; methods: string[]; card: 'card' | 'peer_wallet' | null;
+  /** Ads pay an exact amount, not a pack. Absent on an older server. */
+  ads?: { min: number; max: number; step: number };
+};
 type Receipt = { tokens: number; state: 'credited' | 'created' | 'pending' | 'cancelled' };
 
 /** `from`: where the shop sends the buyer back to. */
@@ -24,6 +28,9 @@ export function usePackCheckout(tokens: number, from: 'buy' | 'ads' = 'buy') {
     queryKey: ['fiat-pack-options'], retry: false, staleTime: 60000,
     queryFn: () => apiCall<Options>('/api/app-tokens/fiat/options'),
   });
+  const { packs = [], ads } = options.data ?? {};
+  const fits = packs.includes(tokens) ||
+    (from === 'ads' && !!ads && tokens >= ads.min && tokens <= ads.max && tokens % ads.step === 0);
   const status = useQuery({
     queryKey: ['fiat-pack-receipt', walletAddress, receipt], retry: false,
     enabled: !!receipt && !!walletAddress,
@@ -42,7 +49,7 @@ export function usePackCheckout(tokens: number, from: 'buy' | 'ads' = 'buy') {
     window.history.replaceState(window.history.state, '', url.href);
   }
   async function start(method: string, currency: string) {
-    if (!walletAddress || inFlight.current || !options.data?.packs.includes(tokens) ||
+    if (!walletAddress || inFlight.current || !fits ||
         (options.data?.card !== method && !options.data?.methods.includes(method))) return;
     inFlight.current = true;
     setBusy(true);
@@ -61,5 +68,5 @@ export function usePackCheckout(tokens: number, from: 'buy' | 'ads' = 'buy') {
       setBusy(false);
     }
   }
-  return { options: options.data, loading: options.isLoading, busy, error, start, receipt, status, dismiss };
+  return { options: options.data, fits, loading: options.isLoading, busy, error, start, receipt, status, dismiss };
 }

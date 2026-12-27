@@ -27,7 +27,7 @@ export function PredictionDetails({ preview }: { preview: LinkPreviewData }) {
         </div>
       ))}
       {data.totalMarkets > data.markets.length && <p className="text-xs text-white/60">+{data.totalMarkets - data.markets.length}</p>}
-      <p className="text-[10px] text-white/60">
+      <p className="text-[11px] text-white/60">
         {data.fetchedAt ? t('support.updatedAgo', { when: new Date(data.fetchedAt).toLocaleString(i18n.language) }) : t('common.failedToLoad')}
       </p>
     </div>

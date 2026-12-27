@@ -4,6 +4,7 @@ import { extractReplayUrl } from '@/lib/live-replay';
 import { isStreamLive } from '@/lib/live-status';
 
 type AccessFlags = {
+  isPrivateLive?: boolean;
   isPayPerView?: boolean;
   isPPV?: boolean;
   isLockContent?: boolean;
@@ -25,7 +26,7 @@ type LiveRow = LiveStream & AccessFlags & {
 };
 
 function hasGate(flags?: AccessFlags | null) {
-  return flags?.isPayPerView || flags?.isPPV || flags?.isLockContent || flags?.isLocked ||
+  return flags?.isPrivateLive || flags?.isPayPerView || flags?.isPPV || flags?.isLockContent || flags?.isLocked ||
     flags?.plans?.length || flags?.plansDetails?.length || flags?.subscriberPlans?.length;
 }
 

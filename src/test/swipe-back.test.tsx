@@ -5,8 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { canGoBackInApp, completesSwipeBack, findSwipeBackControl, pageSwipeAllowed } from '@/lib/swipe-back';
 
-const overlays = vi.hoisted(() => ({ open: false }));
-vi.mock('@/lib/overlay-open', () => ({ useAnyOverlayOpen: () => overlays.open }));
+const overlays = vi.hoisted(() => ({ open: false, changed: () => {} }));
+vi.mock('@/lib/overlay-open', () => ({
+  isAnyOverlayOpen: () => overlays.open,
+  onOverlayChange: (cb: () => void) => { overlays.changed = cb; return () => { overlays.changed = () => {}; }; },
+}));
 const back = vi.fn();
 function Harness() {
   useSwipeBack();
@@ -88,6 +91,13 @@ describe('swipe back', () => {
     overlays.open = true;
     render(<BrowserRouter><Harness /></BrowserRouter>);
     touch('touchstart', 12, 200); touch('touchend', 100, 200);
+    expect(back).not.toHaveBeenCalled();
+  });
+  it('ends a swipe when a sheet opens or closes under it', () => {
+    render(<BrowserRouter><Harness /></BrowserRouter>);
+    touch('touchstart', 12, 200); touch('touchmove', 45, 204);
+    act(() => overlays.changed());
+    touch('touchend', 100, 204);
     expect(back).not.toHaveBeenCalled();
   });
   it('closes profile photos from the photo surface and reserves the carousel at the edge', () => {

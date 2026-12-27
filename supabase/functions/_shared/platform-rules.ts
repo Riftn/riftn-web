@@ -106,7 +106,7 @@ const INVENTED_MECHANISMS: RegExp[] = [
   /guarantee/i,
   /slash(ed|ing)/i,
   /legal team|our lawyers/i,
-  /(contract|technical) specs?|finaliz(ing|e) the|actively designing|we('| a)re designing|drafting the/i,
+  /(contract|technical) specs?/i,
   // Same ideas in the board's other languages
   /emanet|hazine|iade|parmak izi/i,
   /derdengeld|schatkist|terugbetaling|vingerafdruk/i,
@@ -115,12 +115,18 @@ const INVENTED_MECHANISMS: RegExp[] = [
   /treuhand|rückerstattung|fingerabdruck/i,
 ];
 
+/**
+ * "We're designing it" is invented when the question was about money or rules,
+ * and simply true when someone asks how their new page is coming along.
+ */
+const RULE_IN_THE_MAKING = /finaliz(ing|e) the|actively designing|we('| a)re designing|drafting the/i;
+
 const NEGATION = /\b(no|not|n't|never|without|none|nor|geen|niet|nooit|yok|değil|yoktur|sin|ni|pas|aucun|kein|keine|nicht|لا|ليس)\b|n't\b/i;
 
 /** The first invented mechanism this reply describes as real, or null. */
-export function inventedClaim(reply: string): string | null {
+export function inventedClaim(reply: string, aboutRules = true): string | null {
   const text = (reply || '').normalize('NFKC');
-  for (const re of INVENTED_MECHANISMS) {
+  for (const re of aboutRules ? [...INVENTED_MECHANISMS, RULE_IN_THE_MAKING] : INVENTED_MECHANISMS) {
     const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     for (const m of text.matchAll(global)) {
       const before = text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0);
@@ -132,6 +138,49 @@ export function inventedClaim(reply: string): string | null {
     }
   }
   return null;
+}
+
+/** Words for a yes from the team, whoever is named as saying it. */
+const APPROVED =
+  /\bapproved\b|\bsigned (it |this |that )?off\b|\bgreen-?lit\b|\bgreen light\b|\bgo-?ahead\b|\bcleared by the\b|\bgoedgekeurd\b|onaylandı|onayladı|\baprobad[oa]\b|\baprobó\b|\bapprouvée?\b|\bgenehmigt\b|تمت الموافقة|وافق الفريق|وافق المالك/gi;
+
+/** Softer words that only report a decision when the team is the one doing it. */
+const TEAM_DECIDED =
+  /\b(team|owner|devs?|developers?|founders?|boss|we)( (has|have|had|just|already|all|both|officially)|'ve)* (agreed|decided|picked|chose|chosen|accepted|confirmed|promised|said yes|ok'?d|okayed)\b/gi;
+
+/** "Once it is approved", "needs to be approved": still open, so nothing is being reported. */
+const STILL_OPEN =
+  /\b(once|if|when|until|unless|before|after|whether|needs?|must|has to|have to|waiting|wait|awaiting|pending|can|could|will|would|should|may|might|to be|get|als|zodra|si|wenn|sobald|quand|cuando)\b/i;
+
+/** The team decision this text reports as already made, or null. */
+export function reportedDecision(text: string): string | null {
+  const t = (text || '').normalize('NFKC');
+  for (const re of [APPROVED, TEAM_DECIDED]) {
+    for (const m of t.matchAll(re)) {
+      const clause = t.slice(0, m.index ?? 0).split(/[.!?;\n]|,\s| — | - |\bbut\b/).pop() ?? '';
+      if (!NEGATION.test(clause) && !STILL_OPEN.test(clause)) return m[0];
+    }
+  }
+  return null;
+}
+
+/**
+ * A reply that tells someone the team said yes, when the thread has no line
+ * from the team saying so. `teamLines` must leave out the assistant's own
+ * automatic replies, or one wrong answer becomes the proof for the next.
+ */
+export function unrecordedDecision(reply: string, teamLines: string[]): string | null {
+  const claim = reportedDecision(reply);
+  return claim && !teamLines.some((line) => reportedDecision(line)) ? claim : null;
+}
+
+/** An answer this soon after the tag was written by the assistant alone. */
+const QUICK_REPLY_MS = 2 * 60_000;
+
+/** True when the assistant wrote this line by itself. A tag that can't be found counts as one. */
+export function isQuickReply(reply: { parent_id?: string | null; created_at: string }, tag?: { created_at: string } | null): boolean {
+  if (!reply.parent_id) return false;
+  return !tag || Date.parse(reply.created_at) - Date.parse(tag.created_at) < QUICK_REPLY_MS;
 }
 
 /** Rough language guess for the fixed fallback reply. The model's own handoff is preferred. */
@@ -163,6 +212,20 @@ const HANDOFF: Record<ReturnType<typeof guessLanguage>, string> = {
 
 export function teamHandoffReply(question: string): string {
   return HANDOFF[guessLanguage(question)];
+}
+
+const UNDECIDED: Record<ReturnType<typeof guessLanguage>, string> = {
+  en: "I can't see a decision from the team on this yet, so I won't say yes for them. It is on the list, and their answer will be posted here.",
+  nl: 'Ik zie hier nog geen besluit van het team, dus ik zeg geen ja namens hen. Het staat op de lijst en hun antwoord komt hier.',
+  tr: 'Ekibin bu konuda henüz bir kararını görmüyorum, o yüzden onların yerine evet diyemem. Listede duruyor, yanıtları burada paylaşılacak.',
+  es: 'Todavía no veo una decisión del equipo sobre esto, así que no diré que sí por ellos. Está en la lista y su respuesta se publicará aquí.',
+  fr: "Je ne vois pas encore de décision de l'équipe à ce sujet, donc je ne dirai pas oui à sa place. C'est sur la liste et sa réponse sera publiée ici.",
+  de: 'Ich sehe dazu noch keine Entscheidung vom Team, deshalb sage ich nicht für sie zu. Es steht auf der Liste und die Antwort kommt hier.',
+  ar: 'لا أرى قراراً من الفريق بشأن هذا بعد، لذلك لن أوافق نيابةً عنه. الطلب في القائمة وسيُنشر رد الفريق هنا.',
+};
+
+export function undecidedReply(question: string): string {
+  return UNDECIDED[guessLanguage(question)];
 }
 
 /** Drop a leading "@handle " the model wrote; the board adds its own. */

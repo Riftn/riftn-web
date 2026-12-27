@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { behindForRatio, formatBehind, isBehindLive, liveEdgeSnap, timeForBehind, timelineSnap, TIMESHIFT_WINDOW_SEC } from './timeshift';
+import { behindForRatio, formatBehind, isBehindLive, liveEdgeSnap, timeForBehind, timelineSnap, TIMESHIFT_WINDOW_SEC, windowForAge } from './timeshift';
 
 describe('live timeshift', () => {
   it('places the viewer on the last three minutes', () => {
@@ -15,6 +15,15 @@ describe('live timeshift', () => {
     expect(snap.windowSec).toBe(25);
     expect(snap.ratio).toBeCloseTo(15 / 25);
     expect(snap.paused).toBe(true);
+  });
+
+  it('spans the age of a young broadcast before the player knows it', () => {
+    expect(windowForAge(40)).toBe(40);
+    expect(windowForAge(3)).toBe(10);
+    expect(windowForAge(3600)).toBe(TIMESHIFT_WINDOW_SEC);
+    expect(windowForAge(null)).toBe(TIMESHIFT_WINDOW_SEC);
+    expect(liveEdgeSnap(false, 20, 40).ratio).toBe(0.5);
+    expect(liveEdgeSnap(false, 90, 40)).toMatchObject({ behind: 40, ratio: 0 });
   });
 
   it('counts a viewer ahead of the sync point as live', () => {

@@ -13,16 +13,18 @@ import type { TFunction } from 'i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
-import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { getEarnings, getEarningsTransactions } from '@/lib/api/dehub/earnings';
 import { getFractionEarnings, type FractionEarningsRole } from '@/lib/api/dehub/fraction-earnings';
 import { mergeLedger, paidRows, receivedRows, soldRows, type LedgerRow } from '@/lib/fraction-ledger';
-import { CHAIN_LABEL, fetchOrders, listingPostTokenId, type MarketOrder } from '@/lib/market/market';
+import { CHAIN_LABEL, fetchOrders, listingPostTokenId, type MarketOrder } from '@/lib/market/market-data';
 import { orderNet, soldOrders } from '@/lib/market/nft-sales';
 import type { NftTarget } from './FractionsOverview';
 import { FractionThumb } from './FractionThumb';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { deviceWidth } from '@/lib/media-url';
 
 /** Money keeps its exact amount: grouped, never shortened. */
 const money = (n: number, locale: string) => n.toLocaleString(locale, { maximumFractionDigits: 6 });
@@ -37,7 +39,7 @@ function dayOf(iso: string, locale: string): string {
   return at.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined });
 }
 
-const Spinner = () => <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>;
+const RowsLoading = () => <PageSection><PageRowsLoading rows={5} bare /></PageSection>;
 
 function Line({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
@@ -142,15 +144,11 @@ export function FractionEarnings() {
   ]), [received.data, received.hasNextPage, sold.data, sold.hasNextPage, paid.data, paid.hasNextPage]);
 
   const all = [summary, ...lists];
-  if (all.some((q) => q.isLoading)) return <Spinner />;
+  if (all.some((q) => q.isLoading)) return <RowsLoading />;
   // One missing part would make the total wrong, so it is all or nothing.
   if (all.some((q) => !q.data)) {
     return (
-      <PageEmpty
-        icon="fractions"
-        title={t('fractionEarnings.loadFailed', { defaultValue: "Couldn't load your fraction earnings" })}
-        action={<KitButton variant="quiet" onClick={() => all.forEach((q) => { if (!q.data) void q.refetch(); })}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-      />
+      <LoadFailed onRetry={() => Promise.all(all.filter((q) => !q.data).map((q) => q.refetch()))} size="section" icon="fractions" />
     );
   }
 
@@ -165,13 +163,13 @@ export function FractionEarnings() {
   const loadingMore = lists.some((q) => q.isFetchingNextPage);
 
   return (
-    <div data-fraction-earnings className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
-      <section>
-        <p className="text-[12px] text-zinc-400">
-          {since
-            ? t('fractions.earnKeptSince', { date: new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), defaultValue: 'Kept since {{date}}' })
-            : t('fractions.earnKept', { defaultValue: 'Kept so far' })}
-        </p>
+    <div data-fraction-earnings className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+      <PageSection>
+        {since ? (
+          <p className="text-[12px] text-zinc-400">
+            {t('stores.since', { date: new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), defaultValue: 'Since {{date}}' })}
+          </p>
+        ) : null}
         <p className="mb-3 mt-0.5 flex items-center gap-1.5 text-[28px] font-bold leading-tight tabular-nums text-white">
           {kept < 0 ? `−${money(-kept, locale)}` : money(kept, locale)} <DhbCoin className="h-7 w-7" />
         </p>
@@ -197,15 +195,14 @@ export function FractionEarnings() {
           <DhbAmount amount={`−${money(Number(out.paid), locale)}`} />
         </Line>
         <KitButton variant="quiet" className="mt-2 w-full" onClick={() => navigate('/app/earnings')}>
-          {t('fractions.earnOpenPage', { defaultValue: 'Open Earnings page' })}
+          {t('fractions.earnOpenPage', { defaultValue: 'Open earnings page' })}
         </KitButton>
-      </section>
-      <section>
-        <h2 className="mb-2 text-[15px] font-semibold text-white">{t('fractions.earnEvery', { defaultValue: 'Every transaction' })}</h2>
+      </PageSection>
+      <PageSection title={t('fractions.earnEvery', { defaultValue: 'Every transaction' })}>
         {ledger.rows.length ? (
           <ul>{ledger.rows.map((row) => <LedgerLine key={row.id} row={row} locale={locale} />)}</ul>
         ) : ledger.next.length ? null : (
-          <p className="border-t border-white/10 py-6 text-[13px] text-zinc-400">{t('fractions.earnNone', { defaultValue: 'Nothing yet. Shares of tips and unlocks, and your sales, show up here.' })}</p>
+          <p className="border-t border-white/10 py-6 text-[13px] text-zinc-400">{t('fractions.earnNone', { defaultValue: 'Nothing yet.' })}</p>
         )}
         {ledger.next.length ? (
           <div className="flex justify-center pt-3">
@@ -214,7 +211,7 @@ export function FractionEarnings() {
             </KitButton>
           </div>
         ) : null}
-      </section>
+      </PageSection>
     </div>
   );
 }
@@ -248,7 +245,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
   }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
   const { rows, totals } = useMemo(() => soldOrders(data?.pages.flatMap((p) => p.items) ?? []), [data]);
 
-  if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <Spinner />;
+  if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <RowsLoading />;
   if (!data || isFetchNextPageError) {
     return (
       <PageEmpty
@@ -271,8 +268,8 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
     <DhbAmount amount={formatPrice(wei.toString(), o.currencyDecimals)} currency={o.currencySymbol} />
   );
   return (
-    <div data-nft-earnings className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
-      <section>
+    <div data-nft-earnings className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+      <PageSection>
         <p className="mb-1 text-[12px] text-zinc-400">{t('fractions.nftEarnSold', { count: rows.length, defaultValue: 'Kept from {{count}} NFT sales' })}</p>
         {totals.map((c) => (
           <Line
@@ -283,9 +280,8 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
             {price(c.net, c)}
           </Line>
         ))}
-      </section>
-      <section>
-        <h2 className="mb-2 text-[15px] font-semibold text-white">{t('fractions.earnEvery', { defaultValue: 'Every transaction' })}</h2>
+      </PageSection>
+      <PageSection title={t('fractions.earnEvery', { defaultValue: 'Every transaction' })}>
         <ul>
           {rows.map((o) => {
             const cut = BigInt(o.price) - orderNet(o);
@@ -296,7 +292,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
                   onClick={() => onOpenNft({ chainId: o.chainId, contract: o.contract, tokenId: o.tokenId })}
                   className="flex min-h-[60px] w-full items-center gap-3 py-2.5 text-left"
                 >
-                  <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-10 w-10 shrink-0 rounded-lg" />
+                  <NftArt width={deviceWidth(40)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-10 w-10 shrink-0 rounded-lg" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium text-white">{o.nftName?.trim() || `#${o.tokenId}`}</span>
                     <span className="block truncate text-[12px] text-zinc-400">
@@ -316,7 +312,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
             );
           })}
         </ul>
-      </section>
+      </PageSection>
     </div>
   );
 }

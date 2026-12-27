@@ -10,4 +10,9 @@ describe('displayPostTitle', () => {
     expect(displayPostTitle('Garden notes', 'Basil grows well here.')).toBe('Garden notes');
     expect(displayPostTitle('Garden notes', undefined)).toBe('Garden notes');
   });
+
+  it('hides a stored title that ends in dots', () => {
+    expect(displayPostTitle('Merry Christmas Eve ✨   Be...', 'Merry Christmas Eve ✨ Bethlehem, where it began')).toBe('');
+    expect(displayPostTitle('Wait for it...', 'Three days in Lisbon')).toBe('Wait for it...');
+  });
 });

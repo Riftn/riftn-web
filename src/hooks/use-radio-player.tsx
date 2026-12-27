@@ -18,6 +18,7 @@ import {
   useEffect, 
   type ReactNode 
 } from 'react';
+import { useSteadyObject } from '@/hooks/use-steady-object';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { registerStationClick } from '@/lib/api/radio-browser';
 import { apiCall, getAuthToken } from '@/lib/api/dehub/core';
@@ -194,8 +195,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
         isLoading: false,
         error: 'Stream unavailable'
       }));
-      toast.error(_copy("copy.fb89f39a0240", { defaultValue: "Stream Error" }), {
-        description: _copy("copy.86e07faffa39", { defaultValue: "Unable to play this station. Try another one." }),
+      toast.error(_copy("copy.fb89f39a0240", { defaultValue: "Stream error" }), {
+        description: _copy("copy.86e07faffa39", { defaultValue: "Couldn't play this station. Try another one." }),
       });
     };
     
@@ -248,7 +249,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     const streamUrl = station.url_resolved || station.url;
     
     if (!streamUrl) {
-      toast.error(_copy("copy.7ca25367f903", { defaultValue: "No Stream URL" }), {
+      toast.error(_copy("copy.7ca25367f903", { defaultValue: "No stream URL" }), {
         description: _copy("copy.f9f8908630ad", { defaultValue: "This station does not have a valid stream." }),
       });
       return;
@@ -359,7 +360,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     }
   }, [state.isPlaying, state.currentStation, pause, resume]);
   
-  const value: RadioPlayerContextValue = {
+  const value = useSteadyObject<RadioPlayerContextValue>({
     ...state,
     play,
     pause,
@@ -368,7 +369,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     setVolume,
     togglePlayPause,
     getAnalyser,
-  };
+  });
   
   return (
     <RadioPlayerContext.Provider value={value}>

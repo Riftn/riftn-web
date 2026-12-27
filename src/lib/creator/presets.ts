@@ -818,7 +818,7 @@ export const MODEL3D_PRESETS: CreatorPreset[] = [
       '{subject}, a single self-contained game prop, clean readable silhouette, even wall thickness, no floating parts, neutral surface materials, modelled in a neutral upright orientation against a plain background',
     sample: 'a weathered iron lantern',
     hintKey: 'creator.presetGamePropHint',
-    model: 'tripo-2.5',
+    model: 'tripo-3.1',
   },
   {
     id: 'character-figure',
@@ -829,7 +829,7 @@ export const MODEL3D_PRESETS: CreatorPreset[] = [
       '{subject}, full body character in a neutral A-pose, arms clear of the torso, legs slightly apart, symmetrical proportions, no props held in hand, plain background, even diffuse lighting with no cast shadows',
     sample: 'a stylised explorer in a heavy coat',
     hintKey: 'creator.presetCharacterFigureHint',
-    model: 'tripo-2.5',
+    model: 'tripo-3.1',
   },
   {
     id: 'product-scan',
@@ -851,7 +851,7 @@ export const MODEL3D_PRESETS: CreatorPreset[] = [
       '{subject}, chunky stylised collectible figurine, exaggerated proportions with an oversized head, simplified rounded forms, bold flat colour blocking, sitting flat on an implied base',
     sample: 'a tiny astronaut hugging a helmet',
     hintKey: 'creator.presetStylisedCollectibleHint',
-    model: 'tripo-2.5',
+    model: 'tripo-3.1',
   },
   {
     id: 'hard-surface',
@@ -873,7 +873,7 @@ export const MODEL3D_PRESETS: CreatorPreset[] = [
       '{subject}, a single environment asset modelled as one connected piece, grounded flat at its base, believable material wear and surface damage, no surrounding scenery or terrain',
     sample: 'a collapsed stone archway',
     hintKey: 'creator.presetEnvironmentAssetHint',
-    model: 'tripo-2.5',
+    model: 'tripo-3.1',
   },
   {
     id: 'photo-to-mesh',
@@ -898,7 +898,7 @@ export const MODEL3D_PRESETS: CreatorPreset[] = [
     hintKey: 'creator.presetQuickBlockoutHint',
     // Tripo, not TRELLIS: TRELLIS has no text-to-3D path, so a preset that
     // supplies only text could never actually run on it.
-    model: 'tripo-2.5',
+    model: 'tripo-3.1',
   },
 ];
 
@@ -933,7 +933,7 @@ export const AUDIO_PRESETS: CreatorPreset[] = [
     audioTask: 'speech',
     group: 'Voiceover',
     template: '[excited] [upbeat] {subject}',
-    sample: 'Three days only — everything must go!',
+    sample: 'Three days only. Everything must go!',
     hintKey: 'creator.presetAdEnergeticHint',
   },
   {

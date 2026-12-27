@@ -1,7 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useMemo } from 'react';
-import { Loader2 } from "lucide-react";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import {
@@ -88,8 +88,7 @@ export function OfferPanel({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 p-10 text-sm text-zinc-500">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{_copy("copy.483a5cce9324", { defaultValue: "Checking where you can watch it…" })}</div>
+      <PageRowsLoading rows={2} bare />
     );
   }
 
@@ -124,7 +123,7 @@ export function OfferPanel({
       </header>
 
       {grouped.length === 0 && detail.upcoming.length === 0 && (
-        <p className="rounded-xl border border-white/10 p-6 text-sm text-zinc-500">{_copy("copy.7b4429f32dd9", { defaultValue: "Nothing streaming, renting or on sale in this country yet. Try another country — rights differ by territory." })}</p>
+        <p className="rounded-xl border border-white/10 p-6 text-sm text-zinc-500">{_copy("copy.7b4429f32dd9", { defaultValue: "Nothing streaming, renting or on sale in this country yet. Try another country. Rights differ by territory." })}</p>
       )}
 
       {grouped.map((section) => (
@@ -191,7 +190,7 @@ export function OfferPanel({
               return (
                 <li key={`${u.providerId}-${u.from}-${i}`} className="text-sm text-zinc-400">
                   <span className="text-white">{provider?.name ?? u.releaseType ?? _copy("copy.e020e3c67bd0", { defaultValue: "Release" })}</span>
-                  {u.from ? _copy("copy.2d72d565ea34", { defaultValue: " — from {{value1}}", value1: new Date(u.from).toLocaleDateString(locale.replace('_', '-')) }) : ''}
+                  {u.from ? _copy("copy.2d72d565ea34", { defaultValue: ", from {{value1}}", value1: new Date(u.from).toLocaleDateString(locale.replace('_', '-')) }) : ''}
                 </li>
               );
             })}

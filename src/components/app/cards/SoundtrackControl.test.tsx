@@ -23,14 +23,14 @@ beforeEach(() => { vi.stubGlobal('PointerEvent', MouseEvent); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 /** A playing 40 s song in the docked bar, its seek line laid out 200 px wide from x = 100. */
-function renderPlaying() {
+function renderPlaying(url?: string, at = 4) {
   const el = document.createElement('audio');
   Object.defineProperty(el, 'duration', { configurable: true, value: 40 });
-  el.currentTime = 4;
+  el.currentTime = at;
   const photo = { click: vi.fn(), pointerDown: vi.fn() };
   render(
     <div onClick={photo.click} onPointerDown={photo.pointerDown}>
-      <SoundtrackControl title="Song" playing loading={false} error={false} toggle={vi.fn()} audioRef={{ current: el }} layout="bar" />
+      <SoundtrackControl title="Song" url={url} playing loading={false} error={false} toggle={vi.fn()} audioRef={{ current: el }} layout="bar" />
     </div>,
   );
   const wave = screen.getByRole('slider');
@@ -56,4 +56,13 @@ it('seeks from the keyboard', () => {
   expect(el.currentTime).toBe(9);
   fireEvent.keyDown(wave, { key: 'Home' });
   expect(el.currentTime).toBe(0);
+});
+
+it("shows and seeks the post's part of the song, not the whole song", () => {
+  const { el, wave } = renderPlaying('https://x/a.wav#t=10&end=30', 15);
+  expect(wave.getAttribute('aria-valuemax')).toBe('20');
+  expect(wave.getAttribute('aria-valuenow')).toBe('5');
+  fireEvent.pointerDown(wave, { clientX: 200, pointerId: 1 });
+  fireEvent.pointerUp(wave, { clientX: 200, pointerId: 1 });
+  expect(el.currentTime).toBe(20);
 });

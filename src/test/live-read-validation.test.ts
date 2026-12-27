@@ -16,8 +16,13 @@ describe('live read requests', () => {
     vi.mocked(apiCall).mockResolvedValueOnce({ result: { title: 'Live' } }).mockResolvedValueOnce([]);
     await expect(getLiveStream(id)).resolves.toEqual({ result: { title: 'Live' } });
     await expect(getStreamActivities(id, { page: 2, unit: 50 })).resolves.toEqual({ result: [] });
-    expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}`);
+    // Without everything that happened in the room so far: hundreds of KB on a busy live.
+    expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}`, { params: { activities: 0 } });
     expect(apiCall).toHaveBeenCalledWith(`/api/live/${id}/activities`, { params: { limit: 50, skip: 50, order: 'desc' } });
+  });
+  it('reads the bare room the route answers with', async () => {
+    vi.mocked(apiCall).mockResolvedValueOnce({ _id: 'x', totalTips: 1200 });
+    await expect(getLiveStream('507f1f77bcf86cd799439011')).resolves.toEqual({ result: { _id: 'x', totalTips: 1200 } });
   });
   it('uses the recorded tip display name and hides anonymous profile details', async () => {
     const tip = { status: 'TIP', address: 'a', account: { username: 'fan', avatarUrl: 'face' },

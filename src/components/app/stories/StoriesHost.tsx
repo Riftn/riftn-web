@@ -19,9 +19,10 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
+import { StoryViewer } from './lazy-viewer';
+import { StoryOpening } from './StoryLoading';
 
-export const loadStoryViewer = () => import('./StoryViewer');
-const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryViewer })));
+export const loadStoryViewer = () => StoryViewer.preload();
 export const loadStoryCreator = () => import('./StoryCreator');
 const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.StoryCreator })));
 
@@ -63,7 +64,7 @@ export default function StoriesHost() {
   return (
     <>
       {viewer && (
-        <Suspense fallback={null}>
+        <Suspense fallback={covered ? null : <StoryOpening entry={viewer.entries[viewer.author]} item={viewer.item} plain={!!viewer.entries[viewer.author]?.items[viewer.item]?.activity?.year} onClose={closeViewer} />}>
           <StoryViewer
             key={`${viewer.entries[viewer.author]?.author.address}-${viewer.item}-${viewer.entries[viewer.author]?.items[viewer.item]?.id ?? ''}-${viewer.openComments}`}
             entries={viewer.entries}
@@ -77,7 +78,7 @@ export default function StoriesHost() {
       )}
       {creator && (
         <Suspense fallback={null}>
-          <StoryCreator onClose={closeCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} />
+          <StoryCreator onClose={closeCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} photo={creator.photo} seconds={creator.seconds} />
         </Suspense>
       )}
     </>

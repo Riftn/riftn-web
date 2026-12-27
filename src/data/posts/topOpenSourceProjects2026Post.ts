@@ -114,7 +114,7 @@ Some of the busiest projects are companies building their main product in public
 
 ![Riftn built in public: over 5,400 commits in 90 days from a small team](/media/fig-oss-dehub-riftn.jpg)
 
-We publish this index, so here is how our own open source code compares. Riftn's web and mobile apps landed **5,436 commits in the same 90 days**, more than PyTorch, TensorFlow or Kubernetes, and enough to place 22nd on commits alone. Riftn is not in the top 50 because the index also rewards the size of the crowd, and our core team is small. What makes up the difference is the community: anyone can file a request on [riftn.com/features](https://riftn.com/features) and watch it get built, often the same day.
+We publish this index, so here is how our own open source code compares. Riftn's web and mobile apps landed **5,436 commits in the same 90 days**, more than PyTorch, TensorFlow or Kubernetes, and enough to place 22nd on commits alone. Riftn is not in the top 50 because the index also rewards the size of the crowd, and our core team is small. What makes up the difference is the community: anyone can file a request on [riftn.com/build](https://riftn.com/build) and watch it get built, often the same day.
 
 > Disclosure: Riftn publishes this index. Riftn's own numbers come from its public repositories, measured in the same way as everyone else's.
 
@@ -148,8 +148,10 @@ Yes. Every project on this list accepts contributions, and most label easy start
 
 ## Build with us
 
-Riftn is a social media protocol that is built in public, every day. Open [riftn.com](https://riftn.com), post a feature request on [riftn.com/features](https://riftn.com/features), and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).`,
-  bannerImage: '/media/top-50-most-active-open-source-projects-2026-banner-manrope.jpg',
+Riftn is a social media protocol that is built in public, every day. Open [riftn.com](https://riftn.com), post a feature request on [riftn.com/build](https://riftn.com/build), and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
+
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+  bannerImage: '/media/top-50-most-active-open-source-projects-2026-card.jpg',
   bannerImageAlt: 'Top 50 most active open source projects 2026, ranked by GitHub activity, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-10-26T20:00:00.000Z',

@@ -135,7 +135,7 @@ describe('reviewing generation drafts from editor chat', () => {
     fireEvent.keyDown(field, { key: 'Enter', code: 'Enter' });
     expect(screen.getByText('easyTrade.reviewTitle · editor.video.video')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'editor.video.video' })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'editor.app.photo' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'chatSearch.photo' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'editor.assembly.matchConsent' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'editor.assembly.matchScenes' })).toBeDisabled();
     expect(askAgent).not.toHaveBeenCalled();

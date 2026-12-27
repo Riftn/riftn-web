@@ -9,6 +9,8 @@
  * The server enforces every switch (riftn-backend common/util/team-access.ts);
  * this screen only edits them and explains them.
  */
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { searchUsers } from '@/lib/api/dehub/users';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
@@ -49,7 +51,8 @@ import {
   type TeamRole,
 } from '@/lib/api/dehub/team';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const ROLES: TeamRole[] = ['admin', 'editor', 'contributor', 'custom'];
@@ -91,7 +94,7 @@ function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
       {person.avatarImageUrl && (
         <AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl, deviceWidth(size))} alt="" className="object-cover" />
       )}
-      <AvatarFallback className="bg-zinc-700 text-sm font-medium text-white">{name.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-700 text-sm font-medium text-white">{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -154,8 +157,8 @@ function RolePicker({ value, onChange, disabled }: { value: TeamRole; onChange: 
             data-team-role={role}
             onClick={() => onChange(role)}
             className={cn(
-              'relative rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50',
-              selected ? 'border-white/70 bg-white/[0.16]' : 'border-zinc-700 bg-zinc-800 [@media(hover:hover)]:hover:bg-zinc-700',
+              'relative rounded-lg px-3 py-2.5 text-left transition-colors disabled:opacity-50',
+              selected ? 'bg-white/[0.12]' : '[@media(hover:hover)]:hover:bg-white/[0.06]',
             )}
           >
             {selected && <Check className="absolute right-2.5 top-2.5 h-3.5 w-3.5 text-white" />}
@@ -374,10 +377,12 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
 
   const items = drafts.data?.items ?? [];
   if (!canApprove && !canWrite) return null;
+  // Someone who only approves has nothing to do here until a draft comes in.
+  if (!canWrite && items.length === 0 && !drafts.isLoadingError) return null;
 
   return (
     <section data-team-drafts>
-      <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.draftsHeading', 'Drafts waiting')}</h3>
+      <h3 className={SETTINGS_HEADING_CLASS}>{canWrite ? t('drafts.title', 'Drafts') : t('teamAccess.draftsHeading', 'Drafts waiting')}</h3>
       {canWrite && (
         <div className="mb-3 space-y-2">
           <Textarea
@@ -400,14 +405,15 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
           </div>
         </div>
       )}
-      {items.length === 0 ? (
-        <p className="text-[13px] text-zinc-400">{t('teamAccess.noDrafts', 'No drafts waiting.')}</p>
-      ) : (
-        <div className="space-y-2">
+      {drafts.isLoadingError ? <LoadFailed onRetry={() => void drafts.refetch()} /> : null}
+      {items.length > 0 && (
+        <div className="divide-y divide-white/10">
           {items.map((draft) => (
-            <div key={draft.id} data-team-draft className="rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+            <div key={draft.id} data-team-draft className="py-3 first:pt-0">
               <div className="mb-2 flex items-center gap-2">
-                <Face person={draft.author} size={24} />
+                <ProfileFaceLink person={draft.author} name={personName(draft.author)}>
+                  <Face person={draft.author} size={24} />
+                </ProfileFaceLink>
                 <span className="truncate text-[13px] text-zinc-400">
                   {t('teamAccess.draftBy', 'by @{{name}}', { name: personName({ username: draft.author.username }) })}
                 </span>
@@ -452,13 +458,19 @@ function ActivitySection() {
         <ChevronIcon className={cn('h-4 w-4 transition-transform duration-200', open && 'rotate-90')} />
       </button>
       {open && (
-        items.length === 0 ? (
+        activity.isLoading ? (
+          <PageRowsLoading rows={3} bare />
+        ) : activity.isLoadingError ? (
+          <LoadFailed onRetry={() => void activity.refetch()} />
+        ) : items.length === 0 ? (
           <p className="text-[13px] text-zinc-400">{t('teamAccess.noActivity', 'Nothing yet.')}</p>
         ) : (
           <ul className="divide-y divide-white/[0.06]">
             {items.map((item, i) => (
               <li key={i} className="flex items-center gap-3 py-2">
-                <Face person={item.actor} size={28} />
+                <ProfileFaceLink person={item.actor} name={personName(item.actor)}>
+                  <Face person={item.actor} size={28} />
+                </ProfileFaceLink>
                 <span className="min-w-0 flex-1 text-[13px] text-zinc-300">
                   <span className="font-medium text-white">{personHandle(item.actor, personName(item.actor))}</span>
                   {' · '}{teamPermCopy(t, item.perm).title}
@@ -494,7 +506,7 @@ function ActingView({ overview }: { overview: TeamOverview }) {
 
   return (
     <div className="space-y-6">
-      <div data-team-acting className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+      <div data-team-acting className="flex items-center gap-3">
         <Face person={acting.owner} />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-sm font-medium text-white">
@@ -592,7 +604,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
       ) : (
         <>
           <p className="text-sm text-zinc-400">
-            {t('teamAccess.intro', 'Let people help run your account without sharing your login or wallet. Pick what each person can do. You can change it or remove them any time.')}
+            {t('teamAccess.intro', 'Let people help run your account without sharing your login.')}
           </p>
 
           {invites.length > 0 && (
@@ -600,8 +612,10 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
               <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.invitesHeading', 'Invites for you')}</h3>
               <div className="space-y-2">
                 {invites.map((invite) => (
-                  <div key={invite.owner.address} className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
-                    <Face person={invite.owner} />
+                  <div key={invite.owner.address} className="flex items-center gap-3 py-1">
+                    <ProfileFaceLink person={invite.owner} name={personName(invite.owner)}>
+                      <Face person={invite.owner} />
+                    </ProfileFaceLink>
                     <PersonLine person={invite.owner} extra={roleCopy(t, invite.role).title} />
                     <Button type="button" variant="secondary" className={SETTINGS_CONTROL_CLASS} disabled={busy === invite.owner.address} onClick={() => void respond(invite.owner.address, false)}>
                       {t('teamAccess.decline', 'Decline')}
@@ -632,15 +646,15 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
           {teams.length > 0 && (
             <section data-team-teams>
               <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.teamsHeading', 'Accounts you help run')}</h3>
-              <div className="space-y-2">
+              <div className="divide-y divide-white/10">
                 {teams.map((team) => (
-                  <div key={team.owner.address} className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+                  <div key={team.owner.address} onClick={busy ? undefined : () => void open(team.owner.address)} className="flex cursor-pointer items-center gap-3 py-3">
                     <Face person={team.owner} />
                     <PersonLine person={team.owner} extra={roleCopy(t, team.role).title} />
-                    <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={() => void leave(team.owner.address)}>
+                    <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void leave(team.owner.address); }}>
                       {t('teamAccess.leave', 'Leave')}
                     </Button>
-                    <Button type="button" className="h-9 rounded-xl" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={() => void open(team.owner.address)}>
+                    <Button type="button" className="h-9 rounded-xl" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void open(team.owner.address); }}>
                       {t('teamAccess.open', 'Open')}
                     </Button>
                   </div>

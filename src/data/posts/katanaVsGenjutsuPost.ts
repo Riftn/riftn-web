@@ -101,7 +101,7 @@ Yes. Katana needs an active Higgsfield subscription and spends its credits. Rift
 Riftn is a social media protocol with a full AI studio built in. [Try Maboroshi](/creator/maboroshi).
 
 Higgsfield figures come from Higgsfield's Genjutsu, Katana and generation-time articles as checked in November 2026. Higgsfield changes its plans often, so check its live pricing before you compare.`,
-  bannerImage: '/media/higgsfield-katana-vs-genjutsu-banner-r2.jpg',
+  bannerImage: '/media/higgsfield-katana-vs-genjutsu-card.jpg',
   bannerImageAlt: 'Higgsfield Katana vs Genjutsu: what each does, price and speed in 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T22:30:00.000Z',

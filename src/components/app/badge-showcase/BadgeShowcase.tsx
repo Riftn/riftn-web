@@ -41,6 +41,7 @@ import { badgeMotion, shortDhb } from '@/lib/badge-motion';
 import { fetchVoiceClonePrice } from '@/lib/stage-voice-clone';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
+import { isAssistantHandle } from '@/lib/profile-path';
 import { fetchBadgeSource } from '@/lib/api/dehub/badges';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { teamUpLink } from '@/lib/team-up-link';
@@ -184,7 +185,7 @@ export default function BadgeShowcase({ tier, promotedFrom, anchor, holder, onCl
           scale={scale}
           owned={owned}
           promotedTo={intro ? originIndex : null}
-          source={holder && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
+          source={holder && !isAssistantHandle(holder) && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
         />
       )}
     </ShowcaseShell>
@@ -313,7 +314,7 @@ function HolderDetails({
     <>
       <div className="flex flex-col items-center gap-1.5 text-center lg:items-start lg:text-left">
         {lineKey && (
-          <p className="text-[10px] font-bold uppercase leading-3 tracking-[0.14em] text-emerald-300 [text-shadow:0_0_14px_rgba(110,231,183,0.45)]">
+          <p className="text-[12px] font-semibold leading-4 text-emerald-300 [text-shadow:0_0_14px_rgba(110,231,183,0.45)]">
             {t(lineKey)}
           </p>
         )}
@@ -345,7 +346,6 @@ function HolderDetails({
               ? t('badgeShowcase.youHaveThis')
               : t('badgeShowcase.toUnlock', { amount: nf.format(Math.ceil(remaining)) })
             : t('badgeShowcase.holdToUnlock')}
-          {price ? <span className="text-white/35"> (≈ {formatUsd(threshold * price)})</span> : null}
         </p>
         {source}
       </div>
@@ -353,7 +353,7 @@ function HolderDetails({
       {/* Token slider */}
       <div className={cn(BENTO, BENTO_IDLE, 'mt-3')}>
         <div className="flex h-5 items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/45">
+          <span className="min-w-0 truncate text-[12px] font-medium text-white/60">
             {t('badgeShowcase.sliderLabel')}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-bold tabular-nums lg:text-[16px]">
@@ -405,7 +405,7 @@ function HolderDetails({
         {/* "You" hangs directly under the green dot, like a you-are-here pin.
             The label clamps inside the bento; the pointer never does, so it
             always touches the dot. End labels step aside when it gets near. */}
-        <div className="relative mt-1.5 flex h-3 items-center justify-between text-[10px] tabular-nums leading-3 text-white/35">
+        <div className="relative mt-1.5 flex h-3 items-center justify-between text-[11px] tabular-nums leading-3 text-white/70">
           <span className={cn('transition-opacity', youPos !== null && youPos < 18 && 'opacity-0')}>
             {shortDhb(ladder[0].min)}
           </span>
@@ -431,7 +431,7 @@ function HolderDetails({
       </div>
 
       {/* What it grants */}
-      <h3 className="mt-3 hidden text-[10px] font-bold uppercase leading-3 tracking-[0.12em] text-white/45 lg:block">
+      <h3 className="mt-3 hidden text-[12px] font-medium leading-4 text-white/60 lg:block">
         {t('badgeShowcase.grants')}
       </h3>
       <ul className="mt-2 grid grid-cols-3 gap-2">
@@ -451,7 +451,7 @@ function HolderDetails({
                 up ? BENTO_LIT : BENTO_IDLE,
               )}
             >
-              <div className="flex min-w-0 items-start gap-1.5 text-[10px] leading-3 text-white/50">
+              <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-3 text-white/70">
                 <Icon className="h-3 w-3 shrink-0" />
                 <span className="line-clamp-2 h-6 min-w-0 break-words">{row.label}</span>
               </div>

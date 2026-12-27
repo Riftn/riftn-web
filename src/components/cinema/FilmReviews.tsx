@@ -1,7 +1,9 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useState } from 'react';
-import { Star, Loader2 } from "lucide-react";
+import { Star } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { toast } from 'sonner';
@@ -14,6 +16,7 @@ import {
 } from '@/hooks/use-film-reviews';
 import type { JustWatchTitleDetail, ObjectType } from '@/lib/api/justwatch';
 import { PersonName } from '@/components/app/person/PersonName';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const MAX_BODY = 4000;
 
@@ -152,8 +155,7 @@ export function FilmReviews({
       </div>
 
       {isPending && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-zinc-500">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{_copy("copy.510c765f211f", { defaultValue: "Loading reviews…" })}</div>
+        <PageRowsLoading rows={3} label={_copy("copy.510c765f211f", { defaultValue: "Loading reviews…" })} className="mt-4" />
       )}
 
       {/* Composer */}
@@ -172,13 +174,11 @@ export function FilmReviews({
                 rows={3}
                 placeholder={_copy("copy.8797e70cda54", { defaultValue: "Say what you thought (optional)" })}
                 aria-label={_copy("copy.44237ef936d0", { defaultValue: "Your review" })}
-                className="mt-3 w-full resize-y rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-white placeholder:text-zinc-600 focus:border-white/30 focus:outline-none"
+                className="mt-3 w-full resize-y rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none"
               />
 
               <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-xs text-zinc-600">
-                  {body.length}/{MAX_BODY}
-                </span>
+                <CharCount length={body.length} max={MAX_BODY} className="text-xs text-zinc-400" />
                 <div className="flex items-center gap-2">
                   {mine && (
                     <button
@@ -203,7 +203,11 @@ export function FilmReviews({
           )}
         </div>
       ) : (
-        <p className="mt-4 text-sm text-zinc-500">{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</p>
+        <button
+          type="button"
+          onClick={() => askSignIn()}
+          className="mt-4 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black"
+        >{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</button>
       )}
 
       {/* Everyone else */}
@@ -227,9 +231,6 @@ export function FilmReviews({
         </ul>
       )}
 
-      {!isPending && !summary?.count && me && (
-        <p className="mt-4 text-sm text-zinc-600">{_copy("copy.8d3f31ff21cf", { defaultValue: "Be the first to review this." })}</p>
-      )}
     </section>
   );
 }

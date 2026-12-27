@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -12,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Bot } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -25,7 +26,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 
 import Plus from "@/components/ui/cut-icons/add";
 
-import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import { canManageAgents, isAgentTeam } from '@/lib/agent-access';
 import { AgentActivity, AgentTasksPanel } from './AgentTasksPanel';
@@ -37,6 +38,7 @@ import { profilePath } from '@/lib/profile-path';
 import AgentFeeSheet, { agentFeesQueryKey } from '@/components/app/agents/AgentFeeSheet';
 import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
 import { fetchAgentFees, feeTokens, type AgentFeeState } from '@/lib/agent-fees';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface AIAgent {
   id: string;
@@ -285,8 +287,7 @@ export default function AgentsPage() {
         <PageBody>
           <PageEmpty
             icon="assistant"
-            title={t('agents.connectToManage')}
-            body={t('agents.signInToCreate')}
+            title={t('agents.signInToCreate')}
             action={<KitButton onClick={() => openLoginModal()}>{t('accounts.signIn')}</KitButton>}
           />
         </PageBody>
@@ -296,18 +297,15 @@ export default function AgentsPage() {
 
   return (
     <div className="min-h-screen">
-      <SEOHead title={_copy("copy.c3b249872662", { defaultValue: "AI Agents: Build & Manage Bots" })} description={_copy("copy.42739bad06c8", { defaultValue: "Create and manage AI-powered agents on Riftn. Automate posting, engage with your audience, and integrate with the Riftn API." })} url="https://riftn.com/app/agents" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Agents', url: 'https://riftn.com/app/agents', applicationCategory: 'DeveloperApplication', description: _copy("copy.056df2381a18", { defaultValue: "Create and manage AI-powered agents on Riftn." }), operatingSystem: 'Web' }} />
+      <SEOHead title={_copy("copy.c3b249872662", { defaultValue: "AI Agents: Build & Manage Bots" })} description={_copy("copy.42739bad06c8", { defaultValue: "Make AI agents that post, reply and run tasks for you on Riftn. You choose what each one can do and can stop it at any time." })} url="https://riftn.com/app/agents" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Agents', url: 'https://riftn.com/app/agents', applicationCategory: 'DeveloperApplication', description: _copy("copy.056df2381a18", { defaultValue: "Create and manage AI-powered agents on Riftn." }), operatingSystem: 'Web' }} />
       <h1 className="sr-only">{_copy("copy.69a9d7f732d3", { defaultValue: "Riftn AI Agents — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       <PageIsland back icon="assistant" title={t('agents.title')} />
 
       <PageBody>
         {/* Header with docs link */}
+        <PageSection>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-white/80 text-sm leading-relaxed">
-              {t('agents.description')}
-            </p>
-          </div>
+          <p className="text-sm leading-relaxed text-white">{t('agents.description')}</p>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="/connect"
@@ -324,18 +322,18 @@ export default function AgentsPage() {
             </a>
           </div>
         </div>
+        </PageSection>
 
         <AgentWorkspacePanel wallet={walletAddress} />
-        <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />
+        <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} agentsKnown={!!agents} team={team} />
 
-        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
+        {agentAllowance && <p data-scene-pane className="rounded-xl px-4 py-3 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` · ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
 
         {/* Create new agent */}
         {isCreating ? (
           <Card data-kit-section className="bg-white/5 border-white/10">
             <CardHeader>
               <CardTitle className="text-white">{t('agents.newAgent')}</CardTitle>
-              <CardDescription>{t('agents.createDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -404,15 +402,7 @@ export default function AgentsPage() {
             ))}
           </>
         ) : isError ? (
-          <PageEmpty
-            icon="assistant"
-            title={t('agents.loadFailed', "Couldn't load agents")}
-            action={
-              <KitButton variant="quiet" onClick={() => refetch()}>
-                {t('common.retry', 'Retry')}
-              </KitButton>
-            }
-          />
+          <PageSection><LoadFailed onRetry={refetch} size="section" icon="assistant" /></PageSection>
         ) : agents?.length === 0 ? (
           <PageEmpty icon="assistant" title={t('agents.noAgents')} />
         ) : (
@@ -430,7 +420,7 @@ export default function AgentsPage() {
                         <p className="text-sm leading-relaxed text-white/80">{agent.description}</p>
                       </div>
                     </Link>
-                    <Button size="sm" variant={agent.is_active ? 'default' : 'secondary'} className="rounded-full" aria-expanded={activityAgent === agent.id} aria-controls={`agent-activity-${agent.id}`}
+                    <Button size="sm" variant={agent.is_active ? 'default' : 'secondary'} className="rounded-lg" aria-expanded={activityAgent === agent.id} aria-controls={`agent-activity-${agent.id}`}
                       onClick={() => setActivityAgent(current => current === agent.id ? null : agent.id)}>
                       {agent.is_active ? t('agents.tasks.enabled') : t('agents.inactive')}
                     </Button>
@@ -442,7 +432,7 @@ export default function AgentsPage() {
                   <AgentProfilePanel wallet={walletAddress} agentId={agent.id} agentName={agent.name} />
                   {team && <AgentLifePanel wallet={walletAddress} agentId={agent.id} />}
                   <AgentWelcomePanel agentName={agent.name} />
-                  <details open={openConnections.has(agent.id)} className="mt-4 rounded-xl border border-white/15 bg-black/20 p-3">
+                  <details open={openConnections.has(agent.id)} className="mt-4 border-t border-white/10 pt-3">
                     <summary onClick={event => {
                       event.preventDefault();
                       setOpenConnections(previous => {
@@ -555,7 +545,7 @@ export default function AgentsPage() {
                         onClick={() =>
                           copyText(
                             agent.owner_wallet_address,
-                            t('agents.walletCopied', 'Wallet address copied'),
+                            t('agents.walletCopied', 'Address copied'),
                           )
                         }
                       >
@@ -584,8 +574,8 @@ export default function AgentsPage() {
                       size="sm"
                       variant="ghost"
                       className="h-6 text-red-400 hover:text-red-300 hover:bg-red-500/10 p-2"
-                      onClick={() => {
-                        if (confirm(t('agents.deleteConfirm'))) {
+                      onClick={async () => {
+                        if (await askConfirm(t('agents.deleteConfirm'), { action: t('agents.delete'), danger: true })) {
                           deleteAgentMutation.mutate(agent.id);
                         }
                       }}

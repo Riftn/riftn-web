@@ -113,7 +113,7 @@ function Avatar({ person }: { person: MarketActivityPerson }) {
 function ItemArt({ item }: { item: MarketActivityItem }) {
   if (!item.postId && !item.image) return <img src={coinArt} alt="" className="h-full w-full object-contain p-2.5" />;
   if (item.postId) return <FractionThumb tokenId={item.postId} imageUrl={item.image} title={item.name} width={120} className="h-full w-full" />;
-  return <NftArt src={item.image} alt={item.name || ''} className="h-full w-full object-cover" />;
+  return <NftArt width={deviceWidth(56)} src={item.image} alt={item.name || ''} className="h-full w-full object-cover" />;
 }
 
 export function ActivityRow({
@@ -171,7 +171,7 @@ export function ActivityRow({
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[13px] leading-[18px] text-white/70">
           <Link to={profilePath(handleOf(e.actor))} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
-            <BadgedName badgeBalance={e.actor.badgeBalance} badgeLock={e.actor.badgeLock} username={e.actor.username} wrapperClassName="align-baseline" className="max-w-[160px]">
+            <BadgedName address={e.actor.address} badgeBalance={e.actor.badgeBalance} badgeLock={e.actor.badgeLock} username={e.actor.username} wrapperClassName="align-baseline" className="max-w-[160px]">
               {nameOf(e.actor)}
             </BadgedName>
           </Link>{' '}
@@ -183,7 +183,7 @@ export function ActivityRow({
               {e.commentId
                 ? <>{t('fractions.feed.onComment', { defaultValue: 'for a comment on' })}{' '}</>
                 : personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
-              <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+              <button type="button" onClick={() => open(e.item)} className="text-start font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item, t)}
               </button>
             </>
@@ -191,7 +191,7 @@ export function ActivityRow({
           {e.item2 ? (
             <>
               {' '}{t('fractions.feed.for', { defaultValue: 'for' })}{' '}
-              <button type="button" onClick={() => open(e.item2!)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+              <button type="button" onClick={() => open(e.item2!)} className="text-start font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item2, t)}
               </button>
             </>

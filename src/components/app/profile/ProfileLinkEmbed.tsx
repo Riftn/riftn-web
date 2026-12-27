@@ -16,7 +16,8 @@ import { useContext, type ReactNode } from 'react';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { buildAvatarUrl, buildImageUrl } from '@/lib/media-url';
 import { getPublicPlaylists, publicPlaylistPath } from '@/lib/api/dehub/bookmarks';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
+import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
@@ -132,15 +133,9 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
         <div className="flex items-center gap-1.5">
           <span className="inline-flex items-baseline gap-1 shrink min-w-0">
             <span className="text-sm font-semibold text-white truncate">{displayName}</span>
-            <BadgeIcon
-              badgeBalance={user.badgeBalance ?? 0}
-              username={handle}
-              className="w-[1em] h-[1em]"
-            />
+            <NameBadge address={address} badgeBalance={user.badgeBalance ?? 0} username={handle} />
+            {(user.isVerified || user.is_verified) && <VerifiedBadge />}
           </span>
-          {(user.isVerified || user.is_verified) && (
-            <CheckCircle className="w-3.5 h-3.5 text-white shrink-0 ml-1" />
-          )}
         </div>
         <p className="text-xs text-zinc-500 truncate mt-0.5">@{handle}</p>
         {bio && <p className="text-xs text-slate-50 truncate mt-0.5">{bio}</p>}

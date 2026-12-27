@@ -2,10 +2,9 @@ import englishSections from '@/data/guide-english-sections.json';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { PenSquare, Bot, ArrowLeftRight, Tv, ShoppingCart, LogIn } from "lucide-react";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import { PenSquare, Bot, ArrowLeftRight, ShoppingCart, LogIn } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Landmark from "@/components/ui/cut-icons/dao";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
@@ -15,7 +14,6 @@ import Music from "@/components/ui/cut-icons/music";
 import BookOpen from "@/components/ui/cut-icons/docs";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
-import ChevronRight from "@/components/ui/cut-icons/next";
 import Menu from "@/components/ui/cut-icons/menu";
 import X from "@/components/ui/cut-icons/close";
 import Home from "@/components/ui/cut-icons/home";
@@ -32,18 +30,18 @@ import type { TFunction } from "i18next";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 // Guide screenshots
-import screenshotLanding from "@/assets/guide/landing.png";
-import screenshotHomeFeed from "@/assets/guide/home-feed.png";
-import screenshotExplore from "@/assets/guide/explore.png";
-import screenshotMessages from "@/assets/guide/messages.png";
-import screenshotAssistant from "@/assets/guide/assistant.png";
-import screenshotNotifications from "@/assets/guide/notifications.png";
-import screenshotLeaderboard from "@/assets/guide/leaderboard.png";
-import screenshotBookmarks from "@/assets/guide/bookmarks.png";
-import screenshotSettings from "@/assets/guide/settings.png";
-import screenshotGovernance from "@/assets/guide/governance.png";
-import screenshotCommandCentre from "@/assets/guide/command-centre.png";
-import screenshotTv from "@/assets/guide/tv.png";
+import screenshotLanding from "@/assets/guide/landing.webp";
+import screenshotHomeFeed from "@/assets/guide/home-feed.webp";
+import screenshotExplore from "@/assets/guide/explore.webp";
+import screenshotMessages from "@/assets/guide/messages.webp";
+import screenshotAssistant from "@/assets/guide/assistant.webp";
+import screenshotNotifications from "@/assets/guide/notifications.webp";
+import screenshotLeaderboard from "@/assets/guide/leaderboard.webp";
+import screenshotBookmarks from "@/assets/guide/bookmarks.webp";
+import screenshotSettings from "@/assets/guide/settings.webp";
+import screenshotGovernance from "@/assets/guide/governance.webp";
+import screenshotCommandCentre from "@/assets/guide/command-centre.webp";
+import screenshotTv from "@/assets/guide/tv.webp";
 import { SEOHead } from "@/components/SEOHead";
 import { ThemedIcon } from "@/components/app/war/WarHudIcon";
 import { useFeedSwallowClip } from "@/hooks/use-feed-swallow-clip";
@@ -97,7 +95,6 @@ const sectionDefs: GuideSectionDef[] = [
   { id: "bounties-stores", icon: ShoppingCart, steps: 5, tips: 3 },
   { id: "creator-studio", icon: PenSquare, steps: 5, tips: 3 },
   { id: "buying-dhb", icon: ShoppingCart, screenshot: screenshotCommandCentre, steps: 7, tips: 3 },
-  { id: "bridge", icon: ArrowLeftRight, screenshot: screenshotCommandCentre, steps: 7, tips: 3 },
   { id: "music-tv", icon: Music, screenshot: screenshotTv, steps: 6, tips: 2 },
   { id: "post-info", icon: BookOpen, screenshot: screenshotHomeFeed, steps: 6, tips: 3 },
   { id: "buying-fractions", icon: ShoppingCart, screenshot: screenshotHomeFeed, steps: 7, tips: 3 },
@@ -209,12 +206,10 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
       <div
         ref={ref}
         id={section.id}
-        className="bg-white/5 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6 md:p-8 scroll-mt-24"
+        className="border-t border-white/10 py-8 first:border-t-0 first:pt-0 scroll-mt-24"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-            <Icon className="w-5 h-5 text-white" />
-          </div>
+          <Icon className="w-5 h-5 text-white shrink-0" />
           <h2 className="min-w-0 break-words text-xl md:text-2xl font-bold text-white">
             <HighlightText text={section.title} tokens={tokens} />
           </h2>
@@ -248,17 +243,11 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
         </div>
 
         {section.tips && section.tips.length > 0 && (
-          <div className="bg-yellow-500/5 border border-yellow-500/10 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Lightbulb className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm font-semibold text-yellow-400">{t("guide.proTips")}</span>
-            </div>
-            <ul className="space-y-1.5">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-white">{t("guide.proTips")}</p>
+            <ul className="list-disc space-y-1.5 pl-5">
               {section.tips.map((tip, i) => (
-                <li key={i} className="text-sm text-white/60 flex gap-2">
-                  <ChevronRight className="w-3.5 h-3.5 mt-0.5 shrink-0 text-yellow-400/50" />
-                  <span><HighlightText text={tip} tokens={tokens} /></span>
-                </li>
+                <li key={i} className="text-sm text-white/70"><HighlightText text={tip} tokens={tokens} /></li>
               ))}
             </ul>
           </div>
@@ -379,7 +368,7 @@ const GuidePage: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("guide.searchPlaceholder")}
-                className="w-full h-9 pl-9 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-white/20 focus:bg-white/[0.08] transition-all"
+                className="w-full h-9 pl-9 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:bg-white/[0.08] transition-all"
               />
               {searchQuery ? (
                 <button
@@ -390,7 +379,7 @@ const GuidePage: React.FC = () => {
                   <X className="w-3 h-3" />
                 </button>
               ) : (
-                <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-[10px] text-white/20 font-mono">
+                <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-xs text-white/60 font-mono">
                   <span className="px-1 py-0.5 rounded bg-white/5 border border-white/10">⌘K</span>
                 </kbd>
               )}
@@ -418,7 +407,7 @@ const GuidePage: React.FC = () => {
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
-                    activeId === s.id ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80"
+                    activeId === s.id ? "bg-white/10 text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -432,22 +421,22 @@ const GuidePage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto flex gap-8 px-4 md:px-8 py-8">
         {/* Desktop TOC sidebar */}
-        <aside className="hidden md:block w-60 shrink-0">
-          <nav className="sticky top-24 space-y-0.5 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 scrollbar-thin">
+        <aside className="hidden md:block w-64 shrink-0">
+          <nav data-scene-pane="" className="sticky top-24 space-y-0.5 max-h-[calc(100vh-8rem)] overflow-y-auto p-2 scrollbar-thin">
             {filteredSections.map(s => {
               const Icon = s.icon;
               return (
                 <button
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-left transition-all ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left transition-colors ${
                     activeId === s.id
                       ? "bg-white/10 text-white font-medium"
-                      : "text-white/40 hover:text-white/70 hover:bg-white/5"
+                      : "text-white/70 hover:text-white hover:bg-white/5"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{s.title}</span>
+                  <span>{s.title}</span>
                 </button>
               );
             })}
@@ -460,19 +449,16 @@ const GuidePage: React.FC = () => {
 <FeedSwallowMotion className="space-y-6">
           {/* Hero */}
           {!isSearching && (
-            <div className="bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-10 mb-2">
-              <h1 className="text-3xl md:text-4xl font-bold mb-3">
+            <div data-scene-pane className="px-4 pt-2 md:px-8">
+              <h1 className="text-2xl md:text-3xl font-bold">
                 {t("guide.heroTitle")}
               </h1>
-              <p className="text-white/60 text-lg leading-relaxed max-w-2xl">
-                {t("guide.heroBody")}
-              </p>
             </div>
           )}
 
           {/* Search results count */}
           {isSearching && (
-            <div className="flex items-center gap-2 text-sm text-white/40 px-1">
+            <div className="flex items-center gap-2 text-sm text-white/70 px-1">
               <Search className="w-3.5 h-3.5" />
               <span>
                 {filteredSections.length === 0
@@ -482,7 +468,7 @@ const GuidePage: React.FC = () => {
               </span>
               <button
                 onClick={() => setSearchQuery.complete(searchQuery, "")}
-                className="ml-auto text-white/30 hover:text-white/60 underline underline-offset-2 text-xs"
+                className="ml-auto text-xs text-white/70 hover:text-white"
               >
                 {t("guide.clearSearch")}
               </button>
@@ -491,16 +477,19 @@ const GuidePage: React.FC = () => {
 
           {/* Empty state */}
           {isSearching && filteredSections.length === 0 && (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-10 text-center">
+            <div className="p-10 text-center">
               <ThemedIcon icon="search" alt="" className="w-14 h-14 object-contain mx-auto mb-4 opacity-55" />
-              <p className="text-white/40 text-sm mb-2">{t("guide.noMatchingSections")}</p>
-              <p className="text-white/20 text-xs">{t("guide.tryDifferentKeywords")}</p>
+              <p className="text-white/70 text-sm">{t("guide.noMatchingSections")}</p>
             </div>
           )}
 
-          {filteredSections.map(s => (
-            <SectionCard key={s.id} section={s} tokens={tokens} />
-          ))}
+          {filteredSections.length > 0 && (
+            <div data-page-bento className="rounded-2xl bg-zinc-900 px-4 pt-6 md:px-8 md:pt-8">
+              {filteredSections.map(s => (
+                <SectionCard key={s.id} section={s} tokens={tokens} />
+              ))}
+            </div>
+          )}
         </FeedSwallowMotion>
 </main>
 </div>

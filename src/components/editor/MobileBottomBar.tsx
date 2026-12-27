@@ -77,7 +77,7 @@ export function MobileBottomBar() {
           className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white"
         >
           <Home className="h-[18px] w-[18px]" />
-          <span className="text-[9px] font-medium leading-none">{t('editor.rail.home')}</span>
+          <span className="text-[10px] font-medium leading-none">{t('editor.rail.home')}</span>
         </Link>
 
         {tabs.map((tab) => {
@@ -97,7 +97,7 @@ export function MobileBottomBar() {
               )}
             >
               <Icon className="h-[18px] w-[18px]" />
-              <span className="text-[9px] font-medium leading-none">{t(tab.labelKey)}</span>
+              <span className="text-[10px] font-medium leading-none">{t(tab.labelKey)}</span>
               {badge !== null && (
                 <span className="absolute right-2 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-white px-1 text-[8px] font-bold tabular-nums text-black">
                   {badge}

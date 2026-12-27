@@ -18,8 +18,9 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { toast } from 'sonner';
-import { ArrowRight, ChevronLeft, ChevronRight, Eye, EyeOff, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
+import { ArrowRight, Ban, ChevronLeft, ChevronRight, Eye, EyeOff, Flag, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Trash2, UserMinus, UserRound, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
@@ -33,7 +34,7 @@ import { Button } from '@/components/ui/button';
 import Music from '@/components/ui/cut-icons/music';
 import { useAuth } from '@/contexts/AuthContext';
 import { isContentModerator } from '@/lib/content-moderator';
-import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useStoriesStore } from '@/store/storiesStore';
 import {
@@ -49,9 +50,10 @@ import {
 } from '@/lib/api/dehub/stories';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
+import { rowFace, StoryLoading } from './StoryLoading';
 import { sendStoryReply } from './story-reply';
 import { muteUser } from '@/lib/api/dehub/mutes';
-import { unfollowUser, voteOnPost } from '@/lib/api/dehub/social';
+import { unfollowUser } from '@/lib/api/dehub/social';
 import { StoryComments } from './StoryComments';
 import { MomentCaption } from './MomentCaption';
 import { translateMoment, type MomentTranslation } from './moment-translate';
@@ -61,19 +63,25 @@ import Languages from '@/components/ui/cut-icons/language';
 import { setFollowOverride, toggleFollowFor, useFollow } from '@/hooks/use-follow';
 import { useFollowStatuses } from '@/hooks/use-follow-status';
 import '@/styles/live-audience.css';
-import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
-import { ActivityPage } from './ActivityPage';
+import { MomentComment, MomentHeart } from './moment-icons';
+import { pullOf, turnsOver, yearTurn } from './year/year-turn';
+import { ActivityPage, PeekPicture } from './ActivityPage';
+import { CardMelt, CardTag, CardWords } from './CardWords';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
+import { storyGem, useGiftInAir, usePostGift } from '@/lib/post-gift';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { markActivityViewed } from '@/lib/activity-viewed';
-import { hideLabel, playLabel, viewedKey } from './activity-play';
+import { hideLabel, peekTitle, viewedKey } from './activity-play';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { activityLabel, colors as activityColors } from './activity';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
+import { YearShareSheet } from './year/YearShareSheet';
+import { type Cube, cubeFace, holdCube, turnCube } from './story-cube';
 
 interface Props {
   entries: ShelfEntry[];
@@ -140,6 +148,14 @@ const REPORT_REASONS = [
   ['other', 'Something else'],
 ] as const;
 
+/** The post a story shares: whose it is and what it says. */
+const sharedPostQuery = (tokenId: number | null | undefined, me: string | undefined) => ({
+  queryKey: ['story-source-post', tokenId, me],
+  queryFn: () => getPostMomentDetails(tokenId!),
+  staleTime: 60_000,
+  retry: false,
+});
+
 export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, covered = false, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -151,13 +167,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [authorIdx, setAuthorIdx] = useState(startAuthor);
   const [itemIdx, setItemIdx] = useState(() => (startItem >= 0 ? startItem : startIndex(initial[startAuthor])));
   const [videoSize, setVideoSize] = useState<{ id: string; width: number; height: number } | null>(null);
-  const [progress, setProgress] = useState(0);
+  // Only the bar itself redraws as it fills, not this whole page 60 times a second.
+  const bar = useRef<((p: number) => void) | null>(null);
+  const setProgress = useCallback((p: number) => bar.current?.(p), []);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
-  const [replayVideo, setReplayVideo] = useState<HTMLVideoElement | null>(null);
-  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate'>(openComments ? 'comments' : null);
+  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip' | 'year'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
   // The same sound switch as feed and post videos: a viewer who turned video
@@ -172,6 +189,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setAutoMuted(false);
     setMediaMuted(!muted);
   };
+  const refuseSound = useCallback(() => setAutoMuted(true), []);
   const toggleMutedRef = useRef(toggleMuted);
   toggleMutedRef.current = toggleMuted;
   // Which moment has its picture in, by id: a cached image can report in before
@@ -218,7 +236,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const followState = entry && followStates[entry.author.address.toLowerCase()];
   const { isFollowing: followOverride } = useFollow(entry?.author.address);
   const following = !!me && (followOverride ?? followState?.isFollowing ?? entry?.following ?? false);
-  const canFollow = !own && !entry?.own && !following && (!me || followOverride === false || (!!followState && !followState.isFollowRequestPending));
+  const house = item?.activity?.house;
+  const canFollow = !own && !house && !entry?.own && !following && (!me || followOverride === false || (!!followState && !followState.isFollowRequestPending));
   const audience = useInfiniteQuery({
     queryKey: ['moment-viewers', item?.id, me],
     queryFn: ({ pageParam }) => getStoryViewers(item!.id, pageParam),
@@ -233,14 +252,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
   const viewsLabel = t('stories.viewsCount', { count: viewCount, formatted: formatCount(viewCount) });
   const linkedPostId = item?.postTokenId;
-  const linkedPost = useQuery({
-    queryKey: ['story-source-post', linkedPostId, me],
-    queryFn: () => getPostMomentDetails(linkedPostId!),
-    enabled: linkedPostId != null,
-    staleTime: 60_000,
-    retry: false,
-  });
-  const paused = covered || held || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
+  const linkedPost = useQuery({ ...sharedPostQuery(linkedPostId, me), enabled: linkedPostId != null });
+  // The gift lands in the story it was sent to, before the next one comes.
+  const gemId = item ? storyGem(item.id) : '';
+  const gift = usePostGift(gemId);
+  const giftInAir = useGiftInAir(gemId);
+  const [giftLandings, setGiftLandings] = useState(0);
+  useEffect(() => { if (giftInAir) return () => setGiftLandings(n => n + 1); }, [giftInAir]);
+  const paused = covered || held || giftInAir || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
 
   const yearSong = useYearSong(!!item?.activity?.year && !covered);
 
@@ -279,12 +298,22 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     onClose();
   }, [onClose, refreshShelf]);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  /** The page being left, copied just before the next person's draws over it. */
+  const leavingFace = useRef<HTMLElement | null>(null);
+  /** The next person coming round under a finger, and the way back if it lets go early. */
+  const pull = useRef<{ dir: 1 | -1; back: { authorIdx: number; itemIdx: number; elapsed: number }; x: number; at: number; speed: number; width: number; progress: number; cube?: Cube; still?: HTMLElement | null; landing?: boolean } | null>(null);
   const goAuthor = useCallback((dir: 1 | -1) => {
     const next = authorIdx + dir;
     if (next < 0 || next >= entries.length) {
       if (dir === 1) close();
       return;
     }
+    // Avoid cloning the page and copying video frames for a turn we won't show.
+    leavingFace.current = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      ? null
+      : cubeFace(pageRef.current);
+    pull.current = null;
     setAuthorIdx(next);
     setItemIdx(dir === 1 ? startIndex(entries[next]) : 0);
   }, [authorIdx, entries, close]);
@@ -297,22 +326,31 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setItemIdx(next);
   }, [entry, itemIdx, goAuthor]);
 
-  const pageRef = useRef<HTMLDivElement>(null);
   const previousAuthor = useRef(authorIdx);
   useLayoutEffect(() => {
     const direction = Math.sign(authorIdx - previousAuthor.current);
     previousAuthor.current = authorIdx;
     const page = pageRef.current;
+    const leaving = leavingFace.current;
+    leavingFace.current = null;
     if (!direction || !page?.animate) return;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (motion?.matches) return;
 
-    // Individual translate leaves desktop centering and the drag transform intact.
-    const arrival = page.animate([
-      { translate: `${direction * 24}px 0`, opacity: 0.75 },
-      { translate: '0px 0', opacity: 1 },
-    ], { duration: 180, easing: 'ease-out' });
-    const cancel = () => arrival.cancel();
+    let cancel: () => void;
+    if (pull.current?.landing) {
+      // Back to the person it started from: their still copy covers their page until it is drawn.
+      if (!leaving || !page.parentElement) return;
+      page.after(leaving);
+      const id = window.setTimeout(() => leaving.remove(), 250);
+      pull.current = null;
+      cancel = () => { window.clearTimeout(id); leaving.remove(); };
+    } else if (pull.current) {
+      const cube = holdCube(page, leaving, direction as 1 | -1);
+      pull.current.cube = cube;
+      cube.pose(pull.current.progress);
+      cancel = cube.cancel;
+    } else cancel = turnCube(page, leaving, direction as 1 | -1);
     motion?.addEventListener?.('change', cancel);
     return () => {
       motion?.removeEventListener?.('change', cancel);
@@ -321,9 +359,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   }, [authorIdx]);
 
   const elapsedRef = useRef(0);
+  /** Where a Story carries on after a swipe that was let go early. */
+  const resume = useRef(0);
   const previousPosition = useRef({ authorIdx, itemIdx });
   useEffect(() => {
-    elapsedRef.current = 0;
+    elapsedRef.current = resume.current;
+    resume.current = 0;
     setProgress(0);
     if (previousPosition.current.authorIdx !== authorIdx || previousPosition.current.itemIdx !== itemIdx) {
       previousPosition.current = { authorIdx, itemIdx };
@@ -354,10 +395,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   // ── Counting the view ─────────────────────────────────────────────
   // Its tile in the activity bar loses its ring, for every kind and signed out too.
   useEffect(() => {
-    if (item && loaded) markActivityViewed([viewedKey(item)]);
-  }, [item, loaded]);
+    if (item && loaded && !held) markActivityViewed([viewedKey(item)]);
+  }, [item, loaded, held]);
   useEffect(() => {
-    if (!item || !loaded || own || !isAuthenticated || viewedRef.current.has(item.id)) return;
+    if (!item || !loaded || held || own || !isAuthenticated || viewedRef.current.has(item.id)) return;
     viewedRef.current.add(item.id);
     changedRef.current = true;
     setEntries(list => list.map((e, i) => i !== authorIdx ? e : {
@@ -366,7 +407,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       seen: e.items.every(it => it.id === item.id || it.viewed),
     }));
     if (!item.activity) markStoryViewed(item.id).catch(() => {});
-  }, [item, loaded, own, isAuthenticated, authorIdx]);
+  }, [item, loaded, held, own, isAuthenticated, authorIdx]);
 
   // ── The clock ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -387,7 +428,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [item, paused, goItem]);
+  }, [item, paused, goItem, setProgress]);
 
   // Video drives its own progress.
   useEffect(() => {
@@ -412,12 +453,18 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     }
   }, [item]);
 
-  // ── Preload the next picture ──────────────────────────────────────
+  // ── Preload the next pictures, both ways ──────────────────────────
   useEffect(() => {
     const after = entries[authorIdx + 1];
-    const next = entry?.items[itemIdx + 1] ?? (after ? after.items[startIndex(after)] : undefined);
-    if (next?.posterUrl) new Image().src = next.posterUrl;
-  }, [entry, entries, authorIdx, itemIdx]);
+    for (const next of [entry?.items[itemIdx + 1], after?.items[startIndex(after)], entries[authorIdx - 1]?.items[0]]) {
+      const picture = next?.type === 'photo' ? next.mediaUrl ?? next.posterUrl : next?.posterUrl;
+      if (picture) new Image().src = picture;
+    }
+    // And the words of a post shared in the next one.
+    for (const next of [entry?.items[itemIdx + 1], after?.items[startIndex(after)]]) {
+      if (next?.postTokenId != null) void queryClient.prefetchQuery(sharedPostQuery(next.postTokenId, me));
+    }
+  }, [entry, entries, authorIdx, itemIdx, me, queryClient]);
 
   // Covered by the post: the tap that opened it lets go, so Back finds the
   // Moment playing on from where it was.
@@ -445,7 +492,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         return;
       }
       if (sheet || openingOriginal || (e.target as HTMLElement | null)?.closest?.('button, a, input')) return;
-      if (e.key === 'Enter' && item?.activity) item.activity.main.run();
+      if (e.key === 'Enter' && item?.activity) { if (item.activity.yearShare) setSheet('year'); else item.activity.main.run(); }
       else if (e.key === 'ArrowRight') goItem(1);
       else if (e.key === 'ArrowLeft') goItem(-1);
       else if (e.key === ' ') { e.preventDefault(); setHeld(h => !h); }
@@ -464,9 +511,18 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   // ── Touch: tap, hold, swipe ───────────────────────────────────────
   const press = useRef<{ x: number; y: number; t: number; timer: number; onViewers: boolean; onCard: boolean } | null>(null);
+  /** A page of the year in someone's hand: which way, from which page, and how fast. */
+  const turning = useRef<{ way: 1 | -1; from: number; x: number; at: number; speed: number; width: number } | null>(null);
+  const letGo = (over: boolean) => {
+    const hand = turning.current;
+    turning.current = null;
+    if (!hand) return;
+    yearTurn.undo = over ? null : () => setItemIdx(hand.from);
+    yearTurn.pull = null;
+  };
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
-    if (sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
+    if (pull.current || sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
       || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a, [data-sv-slide]')) return;
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS);
     press.current = { x: e.clientX, y: e.clientY, t: performance.now(), timer,
@@ -478,14 +534,84 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (!p) return;
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
-    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+    if (pull.current || Math.abs(dx) > 10 || Math.abs(dy) > 10) {
       window.clearTimeout(p.timer);
+      const hand = turning.current;
+      if (hand) {
+        const now = performance.now();
+        const speed = (-(e.clientX - hand.x) * hand.way) / hand.width / Math.max(0.008, (now - hand.at) / 1000);
+        Object.assign(hand, { x: e.clientX, at: now, speed: hand.speed * 0.6 + speed * 0.4 });
+        yearTurn.pull = pullOf(dx, hand.way, hand.width);
+        return;
+      }
+      const pulled = pull.current;
+      if (pulled) {
+        if (pulled.landing) return;
+        const now = performance.now();
+        const speed = (-(e.clientX - pulled.x) * pulled.dir) / Math.max(8, now - pulled.at);
+        Object.assign(pulled, { x: e.clientX, at: now, speed: pulled.speed * 0.6 + speed * 0.4 });
+        pulled.progress = Math.min(1, Math.max(0, -dx * pulled.dir / pulled.width));
+        pulled.cube?.pose(pulled.progress);
+        return;
+      }
+      const way = dx < 0 ? 1 : -1;
+      if (item?.activity?.year && yearTurn.live && Math.abs(dx) > Math.abs(dy) && entry?.items[itemIdx + way]) {
+        Object.assign(yearTurn, { way, pull: 0, undo: null });
+        turning.current = { way, from: itemIdx, x: e.clientX, at: performance.now(), speed: 0, width: Math.min(900, (e.currentTarget as HTMLElement).clientWidth) };
+        setHeld(true);
+        setDrag(null);
+        setItemIdx(itemIdx + way);
+        return;
+      }
+      const near = entries[authorIdx + way];
+      if (near && !docked && !drag && !item?.activity?.year && Math.abs(dx) > Math.abs(dy)
+        && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && pageRef.current?.animate) {
+        const width = Math.max(1, pageRef.current.clientWidth);
+        pull.current = { dir: way, back: { authorIdx, itemIdx, elapsed: elapsedRef.current }, x: e.clientX, at: performance.now(), speed: 0, width, progress: Math.min(1, Math.abs(dx) / width) };
+        leavingFace.current = pull.current.still = cubeFace(pageRef.current);
+        setHeld(true);
+        setAuthorIdx(authorIdx + way);
+        setItemIdx(way === 1 ? startIndex(near) : 0);
+        return;
+      }
       setDrag({ x: Math.abs(dx) > Math.abs(dy) ? dx : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.max(0, dy) : 0 });
     }
+  };
+  /** The finger is off: on to the next person, or back to the one before. */
+  const releasePull = (over: boolean) => {
+    const pulled = pull.current;
+    if (!pulled || pulled.landing) return;
+    if (over) {
+      pull.current = null;
+      setHeld(false);
+      pulled.cube?.land(true);
+      return;
+    }
+    const restore = () => {
+      if (authorIdx !== pulled.back.authorIdx) resume.current = pulled.back.elapsed;
+      setAuthorIdx(pulled.back.authorIdx);
+      setItemIdx(pulled.back.itemIdx);
+      setHeld(false);
+    };
+    if (!pulled.cube) {
+      // A cancel can beat the layout effect. There is no turn to animate back.
+      pull.current = null;
+      leavingFace.current = null;
+      previousAuthor.current = pulled.back.authorIdx;
+      restore();
+      return;
+    }
+    pulled.landing = true;
+    pulled.cube.land(false, () => {
+      leavingFace.current = pulled.still ?? null;
+      restore();
+    });
   };
   const cancelPress = () => {
     if (press.current) window.clearTimeout(press.current.timer);
     press.current = null;
+    if (pull.current) return releasePull(false);
+    letGo(false);
     setHeld(false);
     setDrag(null);
   };
@@ -496,9 +622,19 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     window.clearTimeout(p.timer);
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
+    const pulled = pull.current;
+    if (pulled) {
+      const speed = performance.now() - pulled.at > 120 ? 0 : pulled.speed;
+      return releasePull((-dx * pulled.dir > 70 && speed > -0.1) || (-dx * pulled.dir > 24 && speed > 0.35));
+    }
     const wasHold = held;
     setHeld(false);
     setDrag(null);
+    const hand = turning.current;
+    if (hand) {
+      const still = performance.now() - hand.at > 120;
+      return letGo(turnsOver(pullOf(dx, hand.way, hand.width), still ? 0 : hand.speed));
+    }
     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 90) {
       if (dy > 0) close();
       else if (item?.activity) { if (!item.activity.year) item.activity.main.run(); }
@@ -647,6 +783,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     navigate(`/app/profile?id=${address}`);
   };
 
+  // A person's face opens their profile, Riftn's own page opens itself.
+  const openAuthor = () => (house ? item!.activity!.main.run() : openProfile(entry!.author.address));
+
   const openFilter = (id: string) => {
     close();
     navigate(`/filter/${id}`);
@@ -730,21 +869,22 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         : cur));
     }
   };
-  const copyLink = async () => {
+  const copyLink = async (url = momentUrl) => {
     try {
-      await navigator.clipboard.writeText(momentUrl);
+      await navigator.clipboard.writeText(url);
       dismissSheet();
       toast.success(t('stories.linkCopied', { defaultValue: 'Link copied' }));
     } catch {
       toast.error(t('stories.copyLinkFailed', { defaultValue: "Couldn't copy the story link." }));
     }
   };
-  const shareOutside = async () => {
+  const shareLink = async (url = momentUrl) => {
+    if (typeof navigator.share !== 'function') return copyLink(url);
     try {
-      await navigator.share({ url: momentUrl });
+      await navigator.share({ url });
       dismissSheet();
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) await copyLink();
+      if (!(error instanceof DOMException && error.name === 'AbortError')) await copyLink(url);
     }
   };
   const openOriginal = async () => {
@@ -773,11 +913,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       }
     }
   };
-  const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
+  const face = house ? house.face : a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
   const nextEntry = entries[authorIdx + 1];
   const size = videoSize?.id === item.id ? videoSize : item;
   const fit = item.type === 'video' && (!size.width || !size.height)
     ? 'contain' : fitFor(size.width, size.height, frameSize);
+  /** Free height above (and below) a picture shown whole. */
+  const edge = fit === 'contain' && frameSize ? Math.max(0, (frameSize.h - frameSize.w / (size.width && size.height ? size.width / size.height : 9 / 16)) / 2) : 0;
   const seek = (fraction: number) => {
     let seconds: number;
     if (item.type === 'video') {
@@ -797,6 +939,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   };
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
   const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
+  /** Every photo and video Story carries the words of a card, whether it was shared from a post or not. */
+  const words = !item.activity && !(linkedPostId != null && linkedKind === 'text');
+  const boxed = words && linkedPostId != null && !item.postFill;
   const photoRatio = item.width && item.height ? item.width / item.height : 9 / 16;
   const mentionTargets = item.mentions.length > 0 && (
     <div data-sv-mention-frame style={{ '--linked-photo-ratio': photoRatio } as React.CSSProperties}>
@@ -817,13 +962,31 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       ))}
     </div>
   );
+  /** Where the Story came from: the filter it wears, the Story it was made from. */
+  const credits = (item.filter || item.remixSourceId) && (
+    <>
+      {item.filter && (
+        <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
+          aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
+          <Wand2 className="w-4 h-4" />
+          <span className="truncate">{item.filter.name}</span>
+        </button>
+      )}
+      {item.remixSourceId && (
+        <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
+          <Repeat2 className="w-4 h-4" />
+          {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
+        </button>
+      )}
+    </>
+  );
   const media = item.type === 'video' ? (
     <video
       key={item.id}
       ref={videoRef}
       data-sv-media
       src={item.mediaUrl ?? undefined}
-      poster={item.posterUrl ?? undefined}
+      poster={item.posterUrl || (pull.current && !loaded ? rowFace(entry, itemIdx) : null) || undefined}
       style={fit === 'contain' ? { objectFit: 'contain', objectPosition: 'center' } : undefined}
       onLoadedMetadata={({ currentTarget: video }) => {
         if (video.videoWidth && video.videoHeight) {
@@ -878,7 +1041,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         data-sv-page
         style={drag ? { transform: `${window.innerWidth >= 768 && !item.activity?.year ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
       >
-        <div data-sv-media-frame ref={frameRef} data-fit={fit}>
+        <div data-sv-media-frame ref={frameRef} data-fit={fit} style={{ '--sv-edge': `${edge}px` } as React.CSSProperties}>
+          {/* Their face, already here from the row, until the picture is: never a black page. */}
+          {face && <img data-sv-face src={rowFace(entry, itemIdx) ?? face} alt="" draggable={false} />}
+          {/* Whatever the picture leaves free is its own blur, never a black bar. */}
+          {words && (boxed || fit === 'contain') && item.posterUrl && <img data-sv-around src={item.posterUrl} alt="" draggable={false} />}
           {linkedPostId != null ? (
             <>
               {linkedKind === 'text' && media}
@@ -900,7 +1067,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </SharedMomentCard>
             </>
           ) : item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted} onReady={setLoaded} onVideo={setReplayVideo} />
+            <ActivityPage key={item.id} play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} covered={covered} onReady={setLoaded} onSoundRefused={refuseSound} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -914,28 +1081,34 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             />
           )}
           <div data-sv-shade />
-          {!loaded && (
-            <div className="absolute inset-0 grid place-items-center z-[1]">
-              <Loader2 className="w-7 h-7 animate-spin text-white/80" />
-            </div>
-          )}
+          {!loaded && <StoryLoading face={rowFace(entry, itemIdx)} />}
 
           {!boxedPhoto && mentionTargets}
+          {words && (
+            <>
+              {!boxed && <CardMelt src={item.posterUrl} soft={linkedPostId == null} />}
+              {/* All of them at once: a title that came later pushed the label up. */}
+              {(item.caption || linkedPostId == null || !linkedPost.isPending) && <CardWords kind="moment"
+                title={item.caption
+                  ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
+                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || linkedPost.data?.authorName || item.postAuthorName : nameOf(a)}
+                size={!item.caption || item.caption.length <= 40 ? undefined : item.caption.length <= 90 ? 'medium' : 'long'}
+                faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : face]}
+                line={linkedPostId != null
+                  ? [linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
+                    ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')
+                  : item.caption ? nameOf(a) : a.username ? `@${a.username}` : null}>
+                {credits}
+              </CardWords>}
+            </>
+          )}
         </div>
 
         <div data-sv-timing dir="ltr">
           {entry.items.map((story, index) => (
             <span key={story.id} data-played={index < itemIdx}>
               {index === itemIdx ? (
-                <>
-                  <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
-                  <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
-                    aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
-                    aria-valuetext={entry.items.length > 1
-                      ? `${t('stories.nOfM', { n: itemIdx + 1, m: entry.items.length, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
-                      : `${Math.round(progress * 100)}%`}
-                    onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
-                </>
+                <StoryBar key={item.id} fill={bar} at={itemIdx + 1} of={entry.items.length} onSeek={seek} />
               ) : (
                 <button type="button" onClick={() => setItemIdx(index)}
                   aria-label={t('stories.jumpTo', { defaultValue: 'Go to story {{number}}', number: index + 1 })} />
@@ -948,8 +1121,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         {/* Who posted it, straight on the picture like the live player: the
             face with Follow as a small glass +, name and age, then bare icons. */}
         <div data-sv-head>
-          <span data-sv-face>
-            <button type="button" onClick={() => openProfile(a.address)} aria-label={nameOf(a)}>
+          <span data-sv-face data-house={house ? 'true' : undefined}>
+            <button type="button" onClick={openAuthor} aria-label={nameOf(a)}>
               {face ? <img src={face} alt="" /> : <span />}
             </button>
             {canFollow && (
@@ -958,13 +1131,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </button>
             )}
           </span>
-          <button type="button" data-sv-who onClick={() => openProfile(a.address)}>
-            <b>{own && !item.activity?.year ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+          <button type="button" data-sv-who onClick={openAuthor}>
+            <b data-badged={item.activity?.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><NameBadgeStill src={item.activity.badge} /></> : own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
-              <small>
-                <span data-sv-activity-chip style={{ '--activity-dark': activityColors[item.activity.kind][0] } as React.CSSProperties}>{playLabel(item.activity.kind, t)}</span>
-                {item.activity.detail ? ` · ${item.activity.detail}` : ''}
-              </small>
+              <small>{item.activity.when ?? item.activity.detail}</small>
             ) : (
             <small>
               {/* Other languages bring their own "ago" ("9 sa. önce"); "now" never takes one. */}
@@ -981,7 +1151,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </small>
             )}
           </button>
-          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === 'replay' ? (
+          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === 'replay' || item.activity?.show?.type === 'tv' ? (
             <button type="button" data-sv-icon onClick={toggleMuted} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>
@@ -1001,12 +1171,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
         {/* Status on one line, text on the picture like the live pills. */}
         <div data-sv-status>
-          {!item.activity && (
-            <span data-sv-pill>
-              <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'STORY' })}</span>
-            </span>
-          )}
-          {own && !item.activity?.year && (
+          {own && !item.activity && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
               <Eye className="w-3.5 h-3.5" />
               {viewsLabel}
@@ -1021,21 +1186,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           )}
         </div>
 
-        {(item.caption || item.remixSourceId || item.filter) && (
+        {!item.activity && !words && (item.caption || credits) && (
           <div data-sv-caption>
-            {item.filter && (
-              <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
-                aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
-                <Wand2 className="w-4 h-4" />
-                <span className="truncate">{item.filter.name}</span>
-              </button>
-            )}
-            {item.remixSourceId && (
-              <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
-                <Repeat2 className="w-4 h-4" />
-                {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
-              </button>
-            )}
+            {credits}
             {item.caption && <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />}
           </div>
         )}
@@ -1048,10 +1201,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
 
         {item.activity ? (
-          <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
+          <div data-sv-reply data-row={item.activity.year ? undefined : 'true'} style={sheet ? { visibility: 'hidden' } : undefined}>
             {item.activity.year ? (
               <>
-                <button type="button" data-sv-cta onClick={item.activity.main.run}>
+                <button type="button" data-sv-cta onClick={() => setSheet('year')} aria-haspopup="dialog">
                   {CTA_ICONS[item.activity.main.icon]}
                   {item.activity.main.label}
                 </button>
@@ -1070,63 +1223,70 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {item.activity.heart && <HeartKey key={item.id} tokenId={item.activity.heart} />}
               </>
             ) : (
-              <>
-                <button type="button" className="sr-only" onClick={item.activity.main.run}>{item.activity.main.label}</button>
-                <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
-                  following={following} video={replayVideo} onFocus={setFocus} />
-              </>
+              <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
+                following={following} onFocus={setFocus} />
             )}
           </div>
         ) : (
-        <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
-          {own ? (
-            <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
-              <Eye className="w-[18px] h-[18px]" />
-              {viewsLabel}
-              {(item.likeCount ?? 0) > 0 && (<><MomentHeart className="w-4 h-4 ml-1.5" filled />{formatCount(item.likeCount ?? 0)}</>)}
+        <div data-sv-reply data-row="true" style={sheet ? { visibility: 'hidden' } : undefined}>
+          <div data-sv-bar>
+            {own ? (
+              <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
+                <Eye className="w-[18px] h-[18px]" />
+                {viewsLabel}
+                {(item.likeCount ?? 0) > 0 && (<><MomentHeart className="w-4 h-4 ml-1.5" filled />{formatCount(item.likeCount ?? 0)}</>)}
+              </button>
+            ) : !isAuthenticated ? (
+              <button type="button" data-sv-field onClick={() => openLoginModal()}>
+                {t('messages.reply', { defaultValue: 'Reply' })}
+              </button>
+            ) : item.allowReplies ? (
+              <input
+                key={item.id}
+                ref={replyInput}
+                data-sv-field
+                value={reply}
+                maxLength={500}
+                readOnly={sending}
+                onChange={e => setReply(e.target.value)}
+                onFocus={() => setTyping(true)}
+                onBlur={() => setTyping(false)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
+                placeholder={t('messages.reply', { defaultValue: 'Reply' })}
+                aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
+              />
+            ) : (
+              <span data-sv-field data-off>{t('stories.repliesOff', { defaultValue: 'Replies are off' })}</span>
+            )}
+            {/* Makes room for the words while a reply is being typed. */}
+            {!own && !typing && !reply && !sending && (
+              <button type="button" data-sv-key data-sv-tip data-tip-post={gemId} onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
+                <TipGemIcon tipped={false} burstKey={giftLandings} gift={gift} className="w-[22px] h-[22px]" />
+              </button>
+            )}
+            {!own && (
+              <button type="button" data-sv-key data-on={item.liked ? 'true' : 'false'} onClick={toggleLike} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={item.liked}>
+                <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
+              </button>
+            )}
+            <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
+              <MomentComment className="w-[22px] h-[22px]" />
+              {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
             </button>
-          ) : !isAuthenticated ? (
-            <button type="button" data-sv-field onClick={() => openLoginModal()}>
-              {t('stories.signInToReply', { defaultValue: 'Sign in to reply' })}
-            </button>
-          ) : item.allowReplies ? (
-            <input
-              key={item.id}
-              ref={replyInput}
-              data-sv-field
-              value={reply}
-              maxLength={500}
-              readOnly={sending}
-              onChange={e => setReply(e.target.value)}
-              onFocus={() => setTyping(true)}
-              onBlur={() => setTyping(false)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
-              placeholder={t('stories.privateReply', { defaultValue: 'Send a private reply…' })}
-              aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
-            />
-          ) : (
-            <span data-sv-field data-off>{t('stories.repliesOff', { defaultValue: 'Replies are off' })}</span>
-          )}
-          {!own && (
-            <button type="button" data-sv-key data-on={item.liked ? 'true' : 'false'} onClick={toggleLike} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={item.liked}>
-              <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
-            </button>
-          )}
-          <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
-            <MomentComment className="w-[22px] h-[22px]" />
-            {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
-          </button>
+          </div>
           {!own && isAuthenticated && item.allowReplies && (typing || reply || sending) ? (
             <Button type="button" size="icon" data-sv-key data-sv-send onPointerDown={e => e.preventDefault()}
               onClick={submitReply} disabled={!reply.trim()} loading={sending}
               aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}>
               {!sending && <Send className="!size-5" />}
             </Button>
-          ) : shareable ? (
-            <button type="button" data-sv-key onClick={() => setSheet('share')} aria-label={t('stories.share', { defaultValue: 'Share' })}>
-              <MomentShare className="w-[22px] h-[22px]" />
-            </button>
-          ) : null}
+          ) : linkedPostId != null ? (
+            <button type="button" data-sv-open onClick={() => void openLinkedPost()}>{t('stories.do.open', { defaultValue: 'Open' })}</button>
+          ) : own && shareable ? (
+            <button type="button" data-sv-open onClick={() => setSheet('share')}>{t('stories.share', { defaultValue: 'Share' })}</button>
+          ) : (
+            <button type="button" data-sv-open onClick={openAuthor}>{t('nav.profile', { defaultValue: 'Profile' })}</button>
+          )}
         </div>
         )}
 
@@ -1146,13 +1306,17 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             result={translation.result}
           />
         )}
-        {sheet && sheet !== 'share-dm' && sheet !== 'translate' && (
+        {!own && (
+          <TipModalLazy key={`tip-${a.address}`} open={sheet === 'tip'} onOpenChange={open => { if (!open) setSheet(null); }}
+            creatorAddress={a.address} creatorName={nameOf(a)} gemSpot={gemId} aboveMoment />
+        )}
+        {sheet && sheet !== 'share-dm' && sheet !== 'translate' && sheet !== 'tip' && (
           <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={dismissSheet}>
             <div ref={sheetRef} data-sv-sheet onClick={e => e.stopPropagation()}>
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}
               {sheet === 'comments' && (
                 <StoryComments
-                  key={item.id}
+                  key={`story-comments:${item.id}`}
                   item={item}
                   signedIn={isAuthenticated}
                   onOpen={openProfile}
@@ -1163,23 +1327,23 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   }}
                 />
               )}
+              {sheet === 'year' && item.activity?.yearShare && <YearShareSheet key={`year-share:${item.id}`} {...item.activity.yearShare} onClose={dismissSheet} />}
               {sheet === 'share' && shareable && (
                 <div className="flex flex-col">
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}
-                  <SheetButton onClick={copyLink}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
-                  {typeof navigator.share === 'function' && <SheetButton onClick={shareOutside}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
+                  <SheetButton onClick={() => void copyLink()}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
+                  {typeof navigator.share === 'function' && <SheetButton onClick={() => void shareLink()}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                   <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Story' })}</SheetButton>
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
               {sheet === 'more' && item.activity && (
                 <div className="flex flex-col">
-                  <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t)}</SheetButton>
+                  {item.activity.share && <SheetButton onClick={() => void shareLink(new URL(item.activity!.share!, window.location.origin).href)}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
+                  <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
-                  {!own && !entry.own && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && !entry.own && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
-                  {!own && !entry.own && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
+                  {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}><UserRound className="size-[18px]" />{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}><Ban className="size-[18px]" />{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                 </div>
               )}
               {sheet === 'more' && !item.activity && (
@@ -1187,32 +1351,32 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {!own && <SheetButton onClick={() => hideCurrent([`story:${item.id}`])}><EyeOff className="w-[18px] h-[18px]" />{hideLabel('moment', t)}</SheetButton>}
                   {shareable && (
                     <>
+                      {!(own && linkedPostId == null) && <SheetButton onClick={() => setSheet('share')}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                       <SheetButton onClick={remix}><Repeat2 className="w-[18px] h-[18px]" />{t('stories.remix', { defaultValue: 'Remix' })}</SheetButton>
-                      <SheetButton onClick={copyLink}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
+                      <SheetButton onClick={() => void copyLink()}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                     </>
                   )}
                   <SheetButton onClick={() => void translateItem()}><Languages className="size-[18px]" />{t('stories.translate', { defaultValue: 'Translate' })}</SheetButton>
                   {own ? (
                     <>
-                      <SheetButton onClick={() => setSheet('viewers')}>{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
-                      <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
+                      <SheetButton onClick={() => setSheet('viewers')}><Eye className="size-[18px]" />{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
+                      <SheetButton danger onClick={() => setSheet('delete')}><Trash2 className="size-[18px]" />{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
                     </>
                   ) : (
                     <>
-                      <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>
+                      <SheetButton onClick={() => openProfile(a.address)}><UserRound className="size-[18px]" />{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>
                       {isAuthenticated && following && (
-                        <SheetButton onClick={() => unfollowAuthor(a.address)}>{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
+                        <SheetButton onClick={() => unfollowAuthor(a.address)}><UserMinus className="size-[18px]" />{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
                       )}
                       {isAuthenticated && (
-                        <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
+                        <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
                       )}
-                      <SheetButton danger onClick={() => setSheet('report')}>{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
+                      <SheetButton danger onClick={() => setSheet('report')}><Flag className="size-[18px]" />{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
                       {isAuthenticated && isContentModerator(walletAddress) && (
-                        <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
+                        <SheetButton danger onClick={() => setSheet('delete')}><Trash2 className="size-[18px]" />{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
                       )}
                     </>
                   )}
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
               {sheet === 'report' && (
@@ -1246,26 +1410,26 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             const e = entries[authorIdx + step];
             if (!e) return null;
             const first = e.items[startIndex(e)] ?? e.items[0];
-            const peekFace = e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
             const kind = first?.activity?.kind ?? 'moment';
             const cover = first?.posterUrl || (first?.type === 'photo' ? first.mediaUrl : null);
+            const face = first?.activity?.house ? first.activity.house.face : e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
             const detail = first?.activity ? first.activity.detail : first ? (ageLabel(first.createdAt) === 'now' ? localAge(first.createdAt, i18n.language) : t('stories.agoLabel', { time: ageLabel(first.createdAt), defaultValue: '{{time}} ago' })) : null;
             return (
               <button
-                key={e.author.address}
+                key={first?.activity?.house ? first.id : e.author.address}
                 type="button"
                 data-sv-peek={step}
+                data-kind={kind}
                 data-seen={e.seen ? 'true' : undefined}
                 onClick={() => { setAuthorIdx(authorIdx + step); setItemIdx(startIndex(e)); }}
                 aria-label={nameOf(e.author)}
               >
-                {cover && <img data-sv-peek-cover src={cover} alt="" draggable={false} onError={ev => { ev.currentTarget.style.display = 'none'; }} />}
-                <span data-sv-peek-face>{peekFace && <img src={peekFace} alt="" draggable={false} />}</span>
-                <b>{nameOf(e.author)}</b>
-                <small style={{ color: activityColors[kind][0] }}>
-                  {kind === 'moment' ? t('stories.play.story', { defaultValue: 'Story' }) : activityLabel(kind, t)}
-                  {detail ? ` · ${detail}` : ''}
-                </small>
+                <PeekPicture show={first?.activity?.show} cover={cover} face={face ?? null} />
+                <span data-sv-peek-words>
+                  <CardTag kind={kind} />
+                  <b dir="auto">{(first?.activity && peekTitle(first.activity)) || nameOf(e.author)}</b>
+                  {detail && <small>{detail}</small>}
+                </span>
               </button>
             );
           })}
@@ -1294,6 +1458,26 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   );
 
   return createPortal(body, document.body);
+}
+
+/** The bar of the Story on screen. `fill` moves it. */
+function StoryBar({ fill, at, of, onSeek }: { fill: React.MutableRefObject<((p: number) => void) | null>; at: number; of: number; onSeek: (fraction: number) => void }) {
+  const { t } = useTranslation();
+  const [progress, setProgress] = useState(0);
+  useLayoutEffect(() => {
+    fill.current = setProgress;
+    return () => { if (fill.current === setProgress) fill.current = null; };
+  }, [fill]);
+  const percent = `${Math.round(progress * 100)}%`;
+  return (
+    <>
+      <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
+      <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
+        aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
+        aria-valuetext={of > 1 ? `${t('stories.nOfM', { n: at, m: of, defaultValue: '{{n}} of {{m}}' })}, ${percent}` : percent}
+        onChange={e => onSeek(e.currentTarget.valueAsNumber / 1000)} />
+    </>
+  );
 }
 
 const CTA_ICONS = {
@@ -1360,7 +1544,7 @@ function ViewersList({
               <Button key={v.address} type="button" variant="ghost" className="grid h-auto min-h-11 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-items-start gap-3 px-2 py-2 text-start focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0" onClick={() => onOpen(v.address)}>
                 <Avatar className="size-9">
                   {face && <AvatarImage src={face} alt="" className="object-cover" />}
-                  <AvatarFallback className="bg-white/15 text-[13px] text-white">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-white/15 text-[13px] text-white">{initialOf(name)}</AvatarFallback>
                 </Avatar>
                 <span className="w-full min-w-0 overflow-hidden">
                   <span className="block text-[14px] font-medium truncate">{name}</span>

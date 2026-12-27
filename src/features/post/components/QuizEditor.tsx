@@ -44,7 +44,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
   return (
     <div data-quiz-editor className="mb-1 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-white/70">{t('quiz.title', 'Quiz')}</span>
+        <span className="text-xs font-semibold text-white/70">{t('quiz.title', 'Quiz')}</span>
         <button type="button" onClick={onRemove} aria-label={t('quiz.remove', 'Remove quiz')} className="rounded-lg p-1 transition-colors hover:bg-white/10">
           <X className="h-3.5 w-3.5 text-white/50" />
         </button>
@@ -56,7 +56,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
             value={quiz.topic}
             onChange={(e) => onChange({ ...quiz, topic: e.target.value.slice(0, 200) })}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void write(); } }}
-            placeholder={t('quiz.topicPlaceholder', 'Describe your quiz in a few words')}
+            placeholder={t('quiz.topicPlaceholder', 'What is it about?')}
             className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/40 focus:outline-none"
           />
           <button
@@ -69,13 +69,16 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
             {quiz.questions.length ? t('quiz.rewrite', 'Write again') : t('quiz.write', 'Write questions')}
           </button>
         </div>
-        <p className="text-xs text-white/50">{t('quiz.editorHint', 'Check every question before posting. Each person gets one go.')}</p>
-        <p className="text-xs text-white/50">{t('quiz.dailyHint', 'One quiz a day. People who play your quizzes days in a row build a streak and earn bonus points.')}</p>
+        <p className="text-xs text-white/50">
+          {quiz.questions.length
+            ? t('quiz.editorHint', 'Check every question before posting. Each person gets one go.')
+            : t('quiz.dailyHint', 'One quiz a day.')}
+        </p>
       </div>
 
-      <ol className="space-y-3 p-3">
+      <ol className="space-y-5 p-3">
         {quiz.questions.map((question, qi) => (
-          <li key={qi} className="space-y-1.5 rounded-xl border border-white/10 p-2.5">
+          <li key={qi} className="space-y-1.5">
             <div className="flex items-start gap-2">
               <span className="pt-2 text-xs text-white/50">{qi + 1}.</span>
               <textarea

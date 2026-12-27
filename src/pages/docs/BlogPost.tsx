@@ -9,6 +9,7 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { useQuery } from '@tanstack/react-query';
 import { getPostBySlug, getNewPostBySlug, excludedTitles, formatDate } from '@/utils/blogUtils';
+import { articleDates } from '@/lib/article-top';
 import { SEOHead } from '@/components/SEOHead';
 import { BlogSEOHelper } from '@/components/blog/BlogSEOHelper';
 import { BlogPostHeader } from '@/components/blog/BlogPostHeader';
@@ -115,10 +116,7 @@ const BlogPost = () => {
     banner: fullImageUrl,
   });
 
-  const displayDate =
-    post.slug === 'dream-big-the-1m-home-crypto-raffle-by-dehub'
-      ? formatDate('2022-07-11T12:00:00Z', translatedPage.language)
-      : formatDate(post.publishedAt, translatedPage.language);
+  const { displayDate, revisedDate } = articleDates(post, translatedPage.language);
 
   return (
     <>
@@ -139,6 +137,7 @@ const BlogPost = () => {
           description: post.seoDescription || post.excerpt,
           image: shareImage,
           datePublished: post.publishedAt,
+          dateModified: post.updatedAt || post.publishedAt,
           author: {
             '@type': 'Person',
             name: post.author.name,
@@ -162,6 +161,7 @@ const BlogPost = () => {
           <BlogPostHeader 
             post={post} 
             displayDate={displayDate} 
+            revisedDate={revisedDate}
             shareUrl={shareUrl} 
             imageUrl={fullImageUrl || undefined}
           />

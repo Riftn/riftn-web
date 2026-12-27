@@ -1,4 +1,5 @@
 import { fetchStageRecordings, hasStageRecording, searchStageRecordings } from '@/lib/stage-recordings';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Stages Carousel for Music Feed
@@ -25,6 +26,7 @@ import Plus from "@/components/ui/cut-icons/add";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveSpaces, useScheduledSpaces, useStage } from '@/contexts/StageContext';
 import { ChartDesk } from '@/components/app/music/ChartDesk';
@@ -49,7 +51,7 @@ interface StagesCarouselProps {
   onOpenStages: () => void;
 }
 
-function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClick: () => void; wide?: boolean }) {
+const StageCard = walledRow(function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClick: () => void; wide?: boolean }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const totalListeners = (space.speaker_count || 1) + (space.listener_count || 0);
@@ -63,7 +65,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
 
   return (
     <button
-      onClick={onClick}
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`} onClick={onClick}
       className={cn(wide ? 'w-full' : 'flex-shrink-0 w-[260px] self-start', 'rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden text-left hover:border-white/20 transition-all group')}
     >
       {/* The host's cover, or the stage's generated poster when there is none. */}
@@ -104,8 +106,9 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-zinc-500 text-[10px]">{t('stages.hostedBy')}</p>
+            <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
             <BadgedName
+              address={space.host_wallet_address}
               lookupId={space.host_username || space.host_wallet_address}
               className="text-white text-xs font-medium group-hover/host:underline"
             >
@@ -127,7 +130,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
       </div>
     </button>
   );
-}
+}, (props) => props.space, 'StageCard');
 
 export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
   const { t: _copy } = _useCopy();
@@ -150,7 +153,7 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
   // Recorded rooms, fetched only once we know there is nothing live to show
   // instead. Shares the ['past-stages'] key with the /stages page, so opening
   // "See all" from here does not refetch what this carousel already has.
-  const { data: pastSpaces = [] } = useQuery({
+  const { data: pastSpaces = [], isLoading: pastLoading } = useQuery({
     queryKey: ['past-stages'],
     enabled: liveSpaces.length === 0,
     queryFn: () => fetchStageRecordings(),
@@ -190,6 +193,12 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
               />
             ))}
           </SwipeableCarousel>
+        </div>
+      ) : liveSpaces.length === 0 && pastLoading ? (
+        // Hold the recordings' space, so "No live stages" never shows for a
+        // moment and then grows into a row of cards.
+        <div className="flex gap-3 overflow-hidden" aria-hidden>
+          {[0, 1].map(i => <Skeleton key={i} className="h-[322px] w-[260px] flex-shrink-0 rounded-xl" />)}
         </div>
       ) : liveSpaces.length === 0 ? (
         <button
@@ -244,7 +253,7 @@ function UpcomingStagePanel({ space }: { space: AudioSpace }) {
   return (
     <button
       type="button"
-      onClick={() => navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)}
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`} onClick={() => navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)}
       className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden text-left hover:bg-white/[0.06] transition-colors"
     >
       <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
@@ -303,6 +312,7 @@ export function StagesChart(_props: StagesCarouselProps) {
     title: space.title,
     subtitle: subtitle(space),
     thumb: space.cover_image_url || undefined,
+    face: buildAvatarUrl(space.host_wallet_address || '', space.host_avatar) || buildAvatarCdnFallbackUrl(space.host_wallet_address || '') || undefined,
   });
 
   return (

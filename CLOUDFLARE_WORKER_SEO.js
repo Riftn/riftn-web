@@ -1,15 +1,18 @@
-import { guideCompanions } from './src/components/blog/guide-companions.js';
+import { guideCompanions, guidesInTopic } from './src/components/blog/guide-companions.js';
+import { sectionGuidesHtml } from './server/section-guides.js';
 import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
 import { renderLocaleBody } from './src/lib/seo/locale-routes.js';
 import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
-import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
+import { jobsDirectoryCopy, localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
-import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
+import { INVITE_EDITION, inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
 import { passStyle, backgroundId, withPass } from './src/lib/guestPass.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
+import { jobCardFacts } from './server/job-share-card.js';
+import { findJob, jobCardUrl, jobPath } from './src/lib/careers-links.ts';
 import { yearShareImageUrl } from './server/year-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
@@ -23,6 +26,7 @@ import { handleDomainHandoff } from './server/domain-handoff.js';
 import { isMediaPath, serveMediaWithRanges } from './server/media-range.js';
 import { profileFieldLinks, verifiedGithubUrl } from './server/profile-fields.js';
 import { apRelayTarget, handleApRelay } from './server/activitypub-relay.js';
+import { TRAFFIC_SPLIT, readTrafficSources, trafficDay } from './server/traffic-sources.js';
 import { handleMastodonRelay, mastodonRelayTarget } from './server/mastodon-relay.js';
 import { embedRoute, handleEmbedPage, handleOembed, oembedLinkTag } from './server/post-embed.js';
 import { chatEmbedRoute, handleChatEmbed } from './server/chat-embed.js';
@@ -52,7 +56,7 @@ export { EditorPresenceRoom } from './server/editor-presence.ts';
 // esbuild can bundle it here and vite can bundle it there). SYSTEM_ROUTES below
 // is derived from it — see the comment there.
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from './src/lib/reserved-usernames.js';
-import { FEATURES, PLATFORMS, SOURCES, STATUS_LABELS, entryFor } from './src/data/platform-comparison.ts';
+import { FEATURES, PLATFORMS, SOURCES, UPDATES_REVIEWED_ON, entryFor, featureTotals, markFor } from './src/data/platform-comparison.ts';
 import { edgeMaintenanceResponse } from './server/edge-maintenance.mjs';
 import { CONSOLIDATED_GUIDES, MILESTONE_REDIRECTS, RETIRED_GUIDES, cleanBlogSlug, localizedGuideRedirect } from './src/lib/blog-redirects.js';
 import { STREAM_LINKS, STREAM_PAGE, streamFaqLd } from './src/lib/streamer-page.js';
@@ -116,8 +120,8 @@ export function isFilePath(pathname) {
   return FILE_EXTENSION.test(segments[segments.length - 1]);
 }
 
-/** Someone's year, riftn.com/<username>/2026wrapup. Private to them, so never indexed. */
-const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,40})\/(2026)wrapup\/?$/i;
+/** Someone's year, riftn.com/<link>/2026wrapup. Private to them, so never indexed. A wallet (42 characters) counts too: the app opens it that way. */
+const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,42})\/(2026)wrapup\/?$/i;
 
 /**
  * The SPA shell under a noindex, saying so in both places. index.html carries
@@ -140,6 +144,40 @@ async function noindexShell(resp) {
   }
   out.headers.set('X-Robots-Tag', 'noindex, follow');
   return out;
+}
+
+/**
+ * What a search engine gets in place of the app shell on a screen that is
+ * under a noindex anyway (messages, wallet, settings). Bing keeps the shell and
+ * renders it hours later, when the release it came from is gone, so every
+ * script it names answers 404: most of the crawl errors it listed for the site.
+ * This page loads nothing.
+ */
+function appScreenHtml(pathname) {
+  const segment = pathname.replace(/^\/app(?=\/|$)/, '').split('/')[1] || '';
+  // Only a plain word: an id or a wallet address is nobody's page title.
+  const name = /^[a-z]+(?:-[a-z]+)*$/.test(segment) && segment.length <= 30
+    ? segment.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+    : 'Home';
+  const canonicalUrl = `${APP_URL}${pathname.replace(/\/+$/, '') || '/'}`;
+  const title = `${name}: a screen inside the Riftn app`;
+  const description = `${name} opens inside the Riftn app, on the web and on your phone. To look around without an account, start with Explore, the guides or the docs.`;
+  return entityHtml({
+    canonicalUrl,
+    title,
+    description,
+    image: shareImage('fallback'),
+    noindex: true,
+    heading: title,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a>`,
+    bodyHtml: `<p>${escHtml(description)}</p>
+<ul>
+<li><a href="${APP_URL}/explore">Explore</a></li>
+<li><a href="${APP_URL}/guides">Guides</a></li>
+<li><a href="${APP_URL}/docs">Docs</a></li>
+</ul>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalUrl },
+  });
 }
 
 const SUPABASE_FN_BASE = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1';
@@ -175,17 +213,17 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
 // served by the ASSETS binding. Key = the canonical route path without its
-// leading slash; 'home' and 'fallback' are the two pages with no route of
-// their own. Before this, every /docs page, every product page and the blog
+// leading slash; 'home', 'fallback' and 'invite' (an invite link whose code has
+// no member behind it) have no route of their own. Before this, every /docs page, every product page and the blog
 // index shared one card, so a feed full of Riftn links showed one repeated
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'arcade/faultline', 'compare', 'link',
-  'home', 'fallback', 'blog', 'docs',
+  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'compare', 'link',
+  'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
-  'docs/token/governance', 'docs/token/bridge', 'docs/roadmap', 'docs/faq',
+  'docs/token/governance', 'docs/roadmap', 'docs/faq',
   'docs/team', 'docs/contact', 'docs/privacy', 'docs/terms',
   'docs/developers',
   'docs/terms-of-service', 'docs/advertising', 'docs/security', 'docs/featured-in',
@@ -195,10 +233,10 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
-  'glossary', 'bridge', 'agents', 'assistant',
-  'creators', 'jobs', 'apk', 'download', 'admin-manual',
+  'glossary', 'agents', 'assistant',
+  'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
   'raffle', 'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
@@ -223,7 +261,7 @@ const OG_CARD_ROUTES = new Set([
 /** Bump when the cards in public/og are re-rendered: X, Facebook, LinkedIn and
  *  Telegram cache a share image by its URL, so new art under the old URL keeps
  *  showing the old picture until their cache expires. */
-const OG_CARD_REV = '5';
+const OG_CARD_REV = '7';
 
 /** A route's own share card, or the shared one when it has none. */
 function shareImage(key) {
@@ -323,7 +361,7 @@ const ORG_JSONLD = {
   alternateName: FORMER_NAMES,
   url: APP_URL,
   logo: ORG_LOGO,
-  description: 'Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.',
+  description: 'Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship, monetize without permission, build unstoppable communities and set your creativity free. Open source and building publicly since 2021.',
   sameAs: ORG_SAME_AS,
 };
 // Browser SPA <title> in index.html — bot HTML must carry the same string so
@@ -334,7 +372,7 @@ const HOME_TITLE_PREVIOUS = 'Riftn | Open Source, User Owned Social Media';
 // What the deployed fn still writes: old name, long dash, either escaping.
 const FN_HOME_TITLE = /(?:DeHub|Riftn) (?:—|&mdash;) Open Source, User Owned (?:&amp;|&) Censorship Resistant Media/g;
 // Browser SPA <meta name="description"> in index.html, for the same reason.
-const HOME_DESCRIPTION = 'Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.';
+const HOME_DESCRIPTION = 'Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship and monetize without permission.';
 
 // Signed-out introduction on "/". MIRRORS src/components/app/HomeIntro.tsx —
 // keep the prose identical in both, or the bot and browser variants diverge and
@@ -457,7 +495,6 @@ const DOCS_PAGES = {
   'token/utility': { title: 'Token Utility & Holder Benefits | Riftn Docs', description: 'See how $RIFT is used in Riftn for tips, unlocks and rewards. The on-chain token has yet to launch, and governance voting is free.' },
   'token/where-to-buy': { title: '$RIFT On-Chain Launch Status | Riftn Docs', description: '$RIFT is available inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.' },
   'token/governance': { title: 'Riftn Governance: Voting & Proposals', description: 'Vote for free on Riftn governance proposals. See how staking badges affect vote weight, how quorum works and how proposals pass.' },
-  'token/bridge': { title: 'Legacy Token Bridge: Base & BNB | Riftn Docs', description: 'The Riftn bridge documentation covers legacy assets on Base and BNB Chain. There is no on-chain $RIFT to bridge yet.' },
   'featured-in': { title: 'Riftn in the Press: Featured In', description: 'Press and media coverage of Riftn, including US Weekly, Yahoo Finance, Entrepreneur and Investing.com.' },
   'brand-assets': { title: 'Riftn Brand Assets: Logos & Downloads', description: 'Official Riftn brand assets: logos, icons, graphics and marketing materials available to download.' },
   'brand-guidelines': { title: 'Riftn Brand Guidelines', description: 'How to use the Riftn brand: identity, logo usage, colour and design standards.' },
@@ -504,6 +541,7 @@ const DOCS_REDIRECTS = {
   'e2e-encryption': '/docs/dapps#encryption',
   'ai-toolkits': '/docs/dapps#ai-suite',
   'token': '/docs/token/overview',
+  'token/bridge': '/docs/token/overview',
   'installation': '/dehub-app',
   // Folded into the developer docs (src/data/developer-docs.json).
   'best-practices': '/docs/developers#best-practices',
@@ -764,8 +802,10 @@ async function blogCardResponse(request, env, post) {
   return new Response(null, { status: 302, headers: { Location: transformUrl, 'Cache-Control': 'public, max-age=300' } });
 }
 
+/** Bump when the guide banners are redrawn, so apps fetch the new picture. */
+const BLOG_CARD_REV = '2';
 function buildBlogShareImage(post) {
-  return APP_URL + '/_og/blog-card/' + encodeURIComponent(post.slug) + '.jpg';
+  return APP_URL + '/_og/blog-card/' + encodeURIComponent(post.slug) + '.jpg?v=' + BLOG_CARD_REV;
 }
 
 /**
@@ -857,7 +897,7 @@ async function getBlogContent(request, env, slug) {
   return content;
 }
 
-function relatedPostsHtml(manifest, currentSlug, limit = 4) {
+function relatedPostsHtml(manifest, currentSlug, limit = 5) {
   const posts = [...manifest.values()].sort((a, b) =>
     Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
   const at = posts.findIndex(p => p.slug === currentSlug);
@@ -868,10 +908,23 @@ function relatedPostsHtml(manifest, currentSlug, limit = 4) {
   const curated = guideCompanions(currentSlug, manifest);
   const others = [...new Set([...curated, ...neighbours, ...tagged, ...posts])]
     .filter(p => p && p.slug !== currentSlug).slice(0, limit);
-  if (!others.length) return '';
-  const items = others.map((p) =>
-    `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
-  return `<nav aria-label="More from the Riftn blog"><h2>More from the Riftn Blog</h2><ul>${items}</ul></nav>`;
+  const list = (name, heading, rows) => {
+    if (!rows.length) return '';
+    const items = rows.map((p) =>
+      `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
+    return `<nav aria-label="${name}"><h2>${heading}</h2><ul>${items}</ul></nav>`;
+  };
+  // The main guide on a topic also links down to every narrower one.
+  const topic = guidesInTopic(currentSlug, manifest).filter(p => !others.includes(p));
+  return list('More from the Riftn blog', 'More from the Riftn Blog', others) + list('More on this topic', 'More on this topic', topic);
+}
+
+/** The posts a page in this language lists. Old company news keeps its
+ *  translations for readers but out of search, so a translated page spends its
+ *  links on the ones search engines may show. */
+function listedPosts(manifest, lang, table) {
+  if (!lang || lang === 'en') return manifest;
+  return new Map([...manifest].filter(([slug]) => !table[`/guides/${slug}`]?.[lang]?.readerOnly));
 }
 
 /**
@@ -974,7 +1027,7 @@ export function postVideoLd(contentHtml, post) {
   };
 }
 
-function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount) {
+function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount, listed = manifest) {
   const image = buildBlogShareImage(post);
   const title = blogTitle(post);
   const longDescription = (post.seoDescription || post.excerpt || `${post.title}, read on Riftn.`).replace(/\s+/g, ' ').trim();
@@ -1072,7 +1125,7 @@ ${tagMeta}
 ${banner ? `<img src="${escHtml(banner)}" alt="${escHtml(imageAlt)}"${bannerDims} fetchpriority="high" decoding="async" style="max-width:100%;height:auto">` : ''}
 <!--hl-body-->${body}<!--/hl-body-->
 </article>
-${manifest ? relatedPostsHtml(manifest, post.slug) : ''}
+${manifest ? relatedPostsHtml(listed, post.slug) : ''}
 </main>
 <p><a href="${APP_URL}/docs/blog">← All Riftn blog posts</a> · <a href="${APP_URL}/">Riftn home</a></p>
 </body>
@@ -1168,12 +1221,20 @@ const PRIMARY_NAV = [
 // sliver of an already second-hand signal. Sits beside the section nav rather
 // than inside HOME_INTRO_HTML, which mirrors the SPA panel word for word.
 const HOME_GUIDE_LINKS = [
+  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralized social media platforms in 2026'],
+  ['/guides/top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'],
+  ['/guides/top-50-decentralized-social-apps-2026', 'Top 50 decentralized social apps, ranked'],
+  ['/guides/decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['/guides/what-is-a-social-media-protocol', 'What is a social media protocol?'],
+  ['/guides/first-user-built-social-network', 'The first user-built social network'],
+  ['/guides/first-user-owned-social-network', 'The first user-owned social network'],
+  ['/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Bluesky, Farcaster and Nostr compared for creators'],
+  ['/compare', 'Social media platforms compared: 12 apps'],
+  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'A decentralized Twitch alternative for live streaming'],
   ['/guides/what-is-watch-to-earn', 'What is watch-to-earn?'],
   ['/guides/best-watch-to-earn-platforms-2026', 'Best watch-to-earn platforms 2026'],
   ['/guides/is-watch-to-earn-legit', 'Is watch-to-earn legit?'],
   ['/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn', 'Cheelee alternative: Riftn vs Cheelee, Theta.tv and XCAD'],
-  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'Web3 live streaming: a decentralised Twitch alternative'],
-  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralised social media platforms 2026'],
   ['/guides/higgsfield-genjutsu-alternative', 'Higgsfield Genjutsu alternative: swap anyone in a video'],
   ['/guides/how-does-higgsfield-genjutsu-work', 'How does Higgsfield Genjutsu work? Step by step'],
   ['/dehub-app', 'Get the Riftn app'],
@@ -1229,6 +1290,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
+<li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
@@ -1319,7 +1381,7 @@ ${primaryNavHtml(`/${key}`)}
  *  result — that needs a SoftwareApplication co-type plus a rating or review,
  *  which a free browser game with no reviews cannot honestly supply — so it
  *  is never reported as an invalid item. Never co-type it. */
-function arcadeGameLd(art) {
+function arcadeGameLd(art, creator) {
   return {
     jsonLdType: 'VideoGame',
     jsonLdExtra: {
@@ -1329,6 +1391,7 @@ function arcadeGameLd(art) {
       operatingSystem: 'Any',
       playMode: 'SinglePlayer',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      ...(creator ? { creator: { '@type': 'Person', name: creator } } : {}),
     },
   };
 }
@@ -1405,7 +1468,7 @@ const MARKETING_PAGES = {
     heading: 'Connect Riftn to your AI assistant',
     bodyHtml: `<p>Riftn ships a Model Context Protocol (MCP) server at riftn.com/mcp. Any MCP app can browse public Riftn posts, search topics and look up creator profiles without an account.</p>
 <h2>Sign in to act on your account</h2>
-<p>Sign in once and your assistant can post, reply, react, repost, follow, save bookmarks, read notifications, edit your profile and create media with your credits. You choose the permissions, and every connection can be removed at any time.</p>
+<p>Sign in once and your assistant can post, reply, message people, run communities, events, books and a shop, see your numbers, make pictures and video, and pay with your Tokens inside a daily limit you pick. You choose each permission, and every connection can be removed at any time.</p>
 <h2>Run your agents</h2>
 <p>Allow "Act as your agents" and the same tools work as any agent you own, so one assistant can run all of your agents. It can never act as an account you do not own, and daily limits apply across your account and agents.</p>
 <h2>Personal keys</h2>
@@ -1432,17 +1495,17 @@ const MARKETING_PAGES = {
   },
   'connect/claude': {
     title: 'Riftn for Claude: Use Riftn inside Claude (MCP Connector)',
-    description: 'Add Riftn to Claude in one click. Browse posts, look up profiles and pull trending topics from the Riftn decentralized social network directly inside Claude.',
+    description: 'Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat.',
     heading: 'Use Riftn inside Claude',
     bodyHtml: `<ol>
-<li><strong>Open the Riftn connector in Claude</strong>: Claude opens directly on the Riftn connector inside Settings → Connectors.</li>
-<li><strong>Enable the connector</strong>: turn Riftn on and approve access so Claude can browse public posts, profiles and trending topics.</li>
-<li><strong>Start a chat</strong>: mention Riftn in your message and Claude calls the connector automatically.</li>
+<li><strong>Add Riftn to Claude</strong><br>The button opens Claude with everything filled in. Press Add.</li>
+<li><strong>Connect your account</strong><br>Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection.</li>
+<li><strong>Ask away</strong><br>In a chat, open the + menu, turn Riftn on under Connectors and ask.</li>
 </ol>
 <h2>FAQ</h2>
-<p><strong>Is it free?</strong> The connector is free to add; you need a Claude plan that supports custom connectors (Pro, Team or Enterprise).</p>
-<p><strong>What can it do?</strong> Browse public Riftn posts, search topics and look up creator profiles. Sign in to post, reply, react, follow and edit your profile, as yourself or as the agents you own.</p>
-<p><strong>Do I need a Riftn account?</strong> No, reading public content works without one.</p>`,
+<p><strong>Is the Riftn Claude connector free?</strong><br>Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector.</p>
+<p><strong>What can Claude do with Riftn?</strong><br>Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time.</p>
+<p><strong>Do I need a Riftn account to use it?</strong><br>No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens.</p>`,
   },
   'pricing': {
     title: 'Pricing | Riftn Creator Studio',
@@ -1495,9 +1558,12 @@ const MARKETING_PAGES = {
     heading: 'Riftn Arcade',
     bodyHtml: `<p>A collection of Riftn built and open sourced games, worlds or experiences. They run in the browser tab, nothing to install, nothing to buy, all served from Riftn itself.</p>
 <ul>
+<li><a href="${APP_URL}/square">Town Hall Square</a>, a live 3D square where anyone can host a town hall as a giant hologram.</li>
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
+<li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
+<li><a href="${APP_URL}/arcade/home-for-christmas">Home for Christmas</a>, a run through the snow as a squirrel mum with three babies on her back.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
-<li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
+<li><a href="${APP_URL}/arcade/kings-gambit">Crownfall</a>, 3D chess beneath an eclipse, based on King's Gambit by Alex Nguyen.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
 <li><a href="${APP_URL}/arcade/jungle-trail">Jungle Trail</a>, a walk through a procedurally generated rainforest, with no score and no timer.</li>
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
@@ -1541,28 +1607,30 @@ const MARKETING_PAGES = {
 <p><a href="${APP_URL}/arcade/gods-eye">Open the globe</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/kings-gambit': {
-    title: "King's Gambit | Riftn Arcade",
-    description: "Play King's Gambit on Riftn, cinematic 3D chess where three rigged civilisations march, strike and fall across a marble board. Free, in your browser, no install.",
-    heading: "King's Gambit: Cinematic 3D Chess",
-    ...arcadeGameLd('/arcade/kings-gambit.webp'),
-    bodyHtml: `<p>Chess with an army behind every piece. Three rigged civilisations, the Ivory Kingdom, the Sun Empire and the Grande Armée, march, strike and fall across a marble board in four battlegrounds.</p>
+    title: 'Crownfall | Riftn Arcade',
+    description: "Play Crownfall, 3D chess online, against the computer or with a friend. Based on King's Gambit by Alex Nguyen. Free, in your browser, no install.",
+    heading: 'Crownfall: 3D Chess Beneath An Eclipse',
+    ...arcadeGameLd('/arcade/kings-gambit.webp', 'Alex Nguyen'),
+    bodyHtml: `<p>Challenge a player online, face the computer at three strengths, or share the board with a friend.</p>
+<p>Based on the open-source <a href="https://github.com/alexngdev99/rork-medieval-3d-chess" rel="nofollow">King's Gambit</a> by Alex Nguyen (MIT). The original game is in the menu too.</p>
+<p>Chess with an army behind every piece. Three rigged civilisations, the Ivory Kingdom, the Sun Empire and the Grande Armée, march, strike and fall across a marble board in four battlegrounds.</p>
 <p>Full rules including castling, en passant and promotion; three engine strengths; a two-player hotseat; and an AI vs AI mode you can just sit and watch.</p>
-<p><a href="${APP_URL}/arcade/kings-gambit">Play King's Gambit</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+<p><a href="${APP_URL}/arcade/kings-gambit">Play Crownfall</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/claude-of-duty': {
     title: 'Riftoff | Riftn Arcade',
-    description: 'Play Riftoff on Riftn, a browser first-person shooter that ships no art at all and generates every mesh, texture and sound on your machine. Free, no install.',
-    heading: 'Riftoff: A Browser FPS With No Assets',
-    ...arcadeGameLd('/arcade/riftoff.webp'),
-    bodyHtml: `<p>A first-person shooter that ships no art at all: every mesh, texture and sound is generated in JavaScript on your machine while the level loads.</p>
+    description: 'Play Riftoff free in your browser: a fast first-person shooter with five solo modes, a boss fight and online rooms for eight players. No install.',
+    heading: 'Riftoff: A Free Browser Shooter in a Broken Neon City',
+    ...arcadeGameLd('/arcade/riftoff-2.webp'),
+    bodyHtml: `<p>A fast first-person shooter in a city torn open by a rift. Five solo modes, a boss, five guns, rift grenades and online rooms for eight players.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
 <h2>Controls</h2>
 <ul>
 <li>Move with W, A, S, D or the arrow keys. Look and shoot with the mouse.</li>
-<li>Space jumps, Shift sprints, C crouches and Z goes prone.</li>
-<li>R reloads, G throws a grenade, V is melee, and Q and E lean.</li>
-<li>1, 2 or Tab swap weapons. T is the flashlight. Escape pauses.</li>
-<li>On a phone, move with the on-screen stick and drag to look around.</li>
+<li>Space jumps, Shift sprints and C crouches. Press C while you sprint to slide.</li>
+<li>E dashes, G throws a rift grenade, V is melee and R reloads.</li>
+<li>1, 2 or Tab swap guns. F starts Overdrive when it is charged. Escape pauses.</li>
+<li>On a phone, move with the stick on the left, drag to look around and tap the buttons on the right.</li>
 </ul>
 <p><a href="${APP_URL}/arcade/claude-of-duty">Play Riftoff</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
@@ -1664,6 +1732,22 @@ const MARKETING_PAGES = {
     ...arcadeGameLd('/og/arcade-faultline.jpg'),
     bodyHtml: `<p>Choose your grid, rotate the falling pair and join four crystals of one colour. When a group breaks, the crystals above fall and can start another chain.</p>`,
   },
+  'arcade/tide-crown': {
+    title: 'Tide Crown Strategy Game | Riftn Arcade',
+    heading: 'Tide Crown',
+    description: 'Build an island kingdom, train knights and sail to new shores. Play up to four computer rivals or pass one screen between four friends. Free, by arnoud.',
+    ...arcadeGameLd('/arcade/tide-crown-2.jpg'),
+    bodyHtml: `<p>Start with one city and one knight. Claim gold, iron, wheat and fish, grow your cities, build walls and ships, and settle the outer isles. Play a random map or draw your own.</p>
+<p>Capture every rival city, or lead on points after 60 rounds. New here? The game has a guided preview and a full manual. Made by @arnoud, a member of the Riftn community.</p>`,
+  },
+  'arcade/home-for-christmas': {
+    title: 'Home for Christmas, a Squirrel Run | Riftn Arcade',
+    heading: 'Home for Christmas',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum, and get your three babies to the Christmas tree. A free 3D browser game on Riftn.',
+    ...arcadeGameLd('/arcade/home-for-christmas.webp'),
+    bodyHtml: `<p>A squirrel mum has three babies on her back and one night to get them home. Run through the storm, dodge the owl, cross thin ice, outrun an avalanche and glide over the rooftops to the tree. Catch your babies when they slip.</p>
+<p>It never ends, and every night is harder. Steer with the arrow keys, press Space to jump and hold it to glide. On a phone, drag to steer and swipe up to jump. Nothing to install.</p>`,
+  },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',
     description: 'Roll the die and drop a checker into that column. Fill the bottom row to clear it, Tetris style, and do not let any column reach the top. A free retro arcade game on Riftn with a top 10.',
@@ -1715,6 +1799,18 @@ const MARKETING_PAGES = {
 <p>It starts where a new account starts: signing in with an email, a social account, a passkey or a wallet, and the wallet Riftn creates for you with gas sponsored so the first follow, reaction and tip cost nothing. From there it walks the home feed and its filters, the video, shorts and music lanes, and the post composer, including what minting a post on-chain does and why it is optional.</p>
 <p>The second half is the parts people ask about: direct messages and group chats, live audio Stages, the wallet and how tokens moves in and out of it, staking for a badge and what each badge unlocks, and the governance page where token holders vote on what gets built. Each screen is shown as it looks in the app, with the controls labelled.</p>
 <p><a href="${APP_URL}/guide">Open the full visual guide</a> or start with the <a href="${APP_URL}/docs">documentation</a>.</p>`,
+  },
+  'square': {
+    title: 'Town Hall Square: Walk In and Host in Live 3D | Riftn',
+    description: 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.',
+    heading: 'Town Hall Square',
+    bodyHtml: `<p>Town Hall Square is a live 3D place on Riftn. Walk in from your browser or the app, stand with other people, and listen to whoever is talking near you.</p>
+<h2>Listen in</h2>
+<p>Several town halls run at once, each on its own corner of the square. You hear the one you are standing at, and you can jump between them from the bar at the top. Up to 1,000 people share one square, and a second one opens when it fills up.</p>
+<h2>Host from your camera</h2>
+<p>Any free corner is yours. Step up, name your town hall and go live: you appear over the crowd as a giant hologram. Only you are shown, and the room behind you never leaves your device.</p>
+<h2>Take part</h2>
+<p>Chat with everyone in the square, wave, clap and dance, and change your look whenever you like. Listening needs no account.</p>`,
   },
   // The download page. It leads with the app for the visitor's device
   // (Windows .exe, Mac .dmg, Linux AppImage, Android APK, iPhone App Store);
@@ -1932,15 +2028,16 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   },
   'premium': {
     title: 'Riftn Extra: Premium Membership',
-    description: 'Unlock Riftn Extra: bigger uploads, priority AI credits, exclusive drops and creator perks across Riftn.',
+    description: 'Riftn without ads, a blue tick, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.',
     heading: 'Riftn Extra',
     bodyHtml: `<ul>
-<li>Larger video and image upload limits.</li>
-<li>Priority AI credits and faster queue times in the Creator Studio.</li>
-<li>Extra bookmark folders, saved prompts and profile customisation.</li>
-<li>Exclusive drops, badges and community events.</li>
+<li>No ads in your feed.</li>
+<li>A blue tick beside your name.</li>
+<li>Timeline boosts every two weeks.</li>
+<li>Profile visitors and the followers who engage most.</li>
+<li>AI Tokens every paid month: 3,300 on Extra, 7,900 on Family, 33,300 on Extra Large.</li>
 </ul>
-<p>Riftn Extra is billed monthly and unlocks across the whole network, social, video, music and TV. For Creator Studio plans instead, see <a href="${APP_URL}/pricing">pricing</a>.</p>`,
+<p>Extra is 4,990 Tokens a month, Family 11,990 for you and up to 5 people, Extra Large 50,000 for you and up to 20. 1,000 Tokens is $1. Plans renew from your Token balance and can be cancelled any time.</p>`,
   },
   'dao': {
     title: 'DAO Treasury: Fund Riftn and Earn a Say',
@@ -2017,6 +2114,21 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     description: "See who's leading on Riftn. Track top holders, biggest tippers, most followed creators, and trending accounts across all time periods.",
     heading: 'Riftn Leaderboard',
     bodyHtml: `<p>The leaderboard ranks Riftn's biggest creators, tippers and token stakers across BNB Chain and Base. Snapshots are taken daily, and the top ranks unlock silhouette badges, profile overlays and larger platform rewards.</p>`,
+  },
+  // The engagement checker for X accounts. Copy mirrors en.json botCheckPage, which
+  // BotCheckPage.tsx renders.
+  'botcheck': {
+    title: "Engagement checker: do an X account's likes match its replies? | Riftn",
+    description: "Type any X handle or paste a post link and get a score from 0 (typical engagement) to 100 (unusual engagement), based on how the likes compare with supportive replies. Free.",
+    heading: "Engagement checker",
+    bodyHtml: `<p>See how the likes on a post compare with the replies that back it up.</p>
+<h2>How the score works</h2>
+<ul><li>It reads up to 6 recent posts with 200 or more likes, the 25 most liked replies on each, and up to 100 people who reposted.</li>
+<li>The biggest part of the score is how many likes supportive replies get next to the likes on the post. Then come the number of supportive replies, reposters with new or near-empty accounts, and reposts.</li>
+<li>Each number is ranked against posts with similar likes from 29 big accounts. It only adds to the score when it's more unusual than half of them.</li>
+<li>Likes per view doesn't count against an account. A high number there just means strong engagement.</li></ul>
+<p>This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.</p>
+<p><a href="${APP_URL}/botcheck">Check an account</a></p>`,
   },
   // The podcast partner kit. Copy mirrors en.json podcastersPage, which
   // PodcastersPage.tsx renders.
@@ -2124,12 +2236,6 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Compare Riftn',
     bodyHtml: `<p>Compare publishing, live video and audio, creator income, communities, studio tools, ownership, automation, safety and entertainment across Riftn and eleven other platforms.</p><p>Choose a platform, search for a feature or browse every category. Each documented entry links to a first-party source. Conditional features and related products are distinguished from native capabilities. An unverified entry is a research gap, not a claim that a feature is absent.</p><p>Riftn web, Android and iOS capabilities differ. Crypto purchase and reward actions are unavailable in the iOS app. This growing research catalogue was reviewed on 27 October 2026.</p>`,
   },
-  'bridge': {
-    title: 'Bridge: Transfer tokens Cross-Chain',
-    description: 'Bridge your tokens between Base and BNB Chain seamlessly on Riftn. Fast, secure cross-chain transfers with live transaction tracking.',
-    heading: 'Riftn Bridge',
-    bodyHtml: `<p>The Riftn Bridge moves tokens between BNB Chain and Base from inside the platform wallet, with live transaction tracking. Balances round down to two decimals to match on-chain settlement, and every transfer is verified before your balance updates.</p>`,
-  },
   'agents': {
     title: 'AI Agents: Build & Manage Bots',
     description: 'Create and manage AI-powered agents on Riftn. Automate posting, engage with your audience, and integrate with the Riftn API.',
@@ -2171,6 +2277,8 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <h2>Claiming a prize</h2>
 <p>Winners are notified in-app and have 14 days to claim. Token prizes settle to the winner's Riftn wallet on Base; physical prizes are arranged with the team directly. Draws are void where local law prohibits them, and Riftn staff are not eligible.</p>`,
   },
+  // Frozen input for the versioned locale catalog. The live directory uses
+  // jobsDirectoryCopy in buildMarketingHtml and localizePage.
   'jobs': {
     title: 'Careers: Join the Riftn Team',
     description: 'Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social.',
@@ -2300,28 +2408,89 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   },
 };
 
-const COMPARE_HIGHLIGHT_IDS = [
-  'text', 'video', 'shorts', 'articles', 'polls', 'live', 'screen-share', 'tip',
-  'subscriptions', 'ppv', 'e2ee', 'video-editor', 'export', 'communities', 'launchpad',
+// English copy for /compare. The translated pages keep MARKETING_PAGES.compare,
+// which is the source text their translations are matched against.
+const COMPARE_TITLE = `Social Media Platforms Compared: 12 Apps, ${FEATURES.length} Features`;
+const COMPARE_DESCRIPTION = 'YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster and Riftn side by side: live video, tips, polls, data export and who lets you leave.';
+const COMPARE_TABLES = [
+  {
+    heading: 'Decentralized and alternative social apps compared',
+    platforms: ['dehub', 'mastodon', 'bluesky', 'farcaster'],
+    features: [
+      'open-network', 'third-party-clients', 'account-migration', 'domain-handles', 'account-export',
+      'chronological-feed', 'feeds', 'video', 'live', 'polls', 'edit-posts', 'dm', 'communities', 'tips',
+      'subs', 'scheduled', 'translate', 'alt-text',
+    ],
+  },
+  {
+    heading: 'The biggest social media platforms compared',
+    platforms: ['dehub', 'youtube', 'tiktok', 'instagram', 'facebook', 'x', 'twitch', 'kick', 'rumble'],
+    features: [
+      'video', 'shorts', 'live', 'live-chat', 'articles', 'polls', 'edit-posts', 'chronological-feed', 'dm',
+      'calls', 'encrypted-text', 'communities', 'tips', 'subs', 'gated-posts', 'ppv', 'ad-revenue',
+      'scheduled', 'timeline', 'generate-image', 'translate', 'account-export', 'community-notes',
+    ],
+  },
 ];
+const COMPARE_MARKS = { yes: 'Yes', partial: 'Partly', no: 'No', unknown: 'Not confirmed' };
 
-function comparisonHighlights() {
-  const rows = FEATURES.filter(feature => COMPARE_HIGHLIGHT_IDS.includes(feature.id));
-  return '<section><h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.</p><a href="' + escHtml(SOURCES.bsky2026.url) + '">' + escHtml(SOURCES.bsky2026.title) + '</a></section><section aria-label="Comparison highlights"><h2>Comparison highlights</h2>' + rows.map(feature => {
-    const entries = [{ id: 'dehub', name: 'Riftn' }, ...PLATFORMS.filter(platform =>
-      feature.peers[platform.id]?.source &&
-      ['documented', 'limited', 'ecosystem'].includes(feature.peers[platform.id].status))];
-    return '<h3>' + escHtml(feature.name) + '</h3><ul>' + entries.map(platform => {
-      const entry = entryFor(feature, platform.id);
-      const source = SOURCES[entry.source];
-      return '<li><strong>' + escHtml(platform.name) + '</strong> (' + escHtml(STATUS_LABELS[entry.status]) +
-        '): ' + escHtml(entry.note) + (source ? ' <a href="' + escHtml(source.url) + '">' +
-        escHtml(source.title) + '</a>' : '') + '</li>';
-    }).join('') + '</ul>';
-  }).join('') + '</section>';
+function compareTable(head, rows) {
+  return '<div style="overflow-x:auto" tabindex="0"><table><thead><tr>' +
+    head.map(cell => '<th scope="col">' + escHtml(cell) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(([label, ...cells]) => '<tr><th scope="row">' + escHtml(label) + '</th>' +
+      cells.map(cell => '<td>' + escHtml(String(cell)) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+}
+
+function compareBody() {
+  const names = { dehub: 'Riftn', ...Object.fromEntries(PLATFORMS.map(platform => [platform.id, platform.name])) };
+  const sources = new Map();
+  const tables = COMPARE_TABLES.map(({ heading, platforms, features }) => {
+    // A feature that leaves the shared list takes its row with it.
+    const rows = features.map(id => FEATURES.find(entry => entry.id === id)).filter(Boolean).map(feature => {
+      return [feature.name, ...platforms.map(platform => {
+        const entry = entryFor(feature, platform);
+        const source = SOURCES[entry.source];
+        if (source && markFor(entry) !== 'unknown') sources.set(source.url, source.title);
+        return COMPARE_MARKS[markFor(entry)];
+      })];
+    });
+    return `<h2>${escHtml(heading)}</h2>` + compareTable(['Feature', ...platforms.map(id => names[id])], rows);
+  });
+  const reviewed = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATES_REVIEWED_ON));
+  const totals = featureTotals();
+  const ranked = Object.keys(names).sort((a, b) => totals[b].yes - totals[a].yes);
+  const guide = (slug, text) => `<li><a href="${APP_URL}/guides/${slug}">${escHtml(text)}</a></li>`;
+  return `<p>Twelve social media platforms, checked against the same list of ${FEATURES.length} features. The tables below show the ones people ask about most, and the full chart has the rest.</p>
+<p>Riftn publishes this page, so read our column with that in mind. "Yes" can come with conditions such as your age, country or follower count. "Partly" means a separate app, or a feature that is announced but not out yet. "Not confirmed" means the platform's own help pages didn't tell us, so it may still exist. We last updated the list on ${reviewed}.</p>
+${tables.join('')}
+<h2>How many features each platform has</h2>
+<p>This counts every "Yes" in the full list of ${FEATURES.length}. Riftn leads partly because the list includes our built-in video, design and chart editors, which the others ship as separate apps or not at all.</p>
+${compareTable(['Platform', 'Features confirmed', 'Share of the list'], ranked.map(id => [names[id], totals[id].yes, Math.round(totals[id].yes / FEATURES.length * 100) + '%']))}
+<h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&amp;A inside the same app, start on Riftn. <a href="${escHtml(SOURCES.bsky2026.url)}">${escHtml(SOURCES.bsky2026.title)}</a></p>
+<h2>Read more before you choose</h2><ul>${[
+    guide('best-decentralised-social-media-platforms-2026', 'The best decentralized social media platforms, compared'),
+    guide('top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'),
+    guide('bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Privacy on Bluesky, Mastodon, Farcaster and Riftn'),
+    guide('how-monetization-works-on-social-media-apps', 'What each platform takes from tips and subscriptions'),
+  ].join('')}</ul>
+<h2>Sources</h2><ul>${[...sources].map(([url, title]) => `<li><a href="${escHtml(url)}">${escHtml(title)}</a></li>`).join('')}</ul>`;
+}
+
+function englishComparePage(html) {
+  const page = MARKETING_PAGES.compare;
+  return html
+    .replaceAll(page.title, COMPARE_TITLE)
+    .replaceAll(page.description, COMPARE_DESCRIPTION)
+    .replace(`<h1>${page.heading}</h1>`, '<h1>Social media platforms compared</h1>')
+    .replace(page.bodyHtml, compareBody);
 }
 
 function buildMarketingHtml(key, meta) {
+  if (key === 'jobs') {
+    const page = jobsDirectoryCopy('en');
+    meta = { ...meta, title: page.title, heading: page.h1, description: page.description, bodyHtml: page.body, cta: page.seeRoles };
+  }
   // `path` for the pages that live only under /app: `/${key}` would name a URL
   // the router has no route for, and a canonical pointing at a page that does
   // not exist is worse than none.
@@ -2384,7 +2553,7 @@ ${(meta.extraJsonLd || []).map((node) => `<script type="application/ld+json">${j
 <h1>${escHtml(meta.heading)}</h1>
 <!--hl-body-->${meta.bodyHtml || `<p>${escHtml(meta.description)}</p>`}<!--/hl-body-->
 ${primaryNavHtml()}
-<p style="margin-top:24px"><a class="dh-cta" href="${appHref(canonicalUrl)}" rel="nofollow">Open ${escHtml(meta.heading)} on Riftn</a></p>
+<p style="margin-top:24px"><a class="dh-cta" href="${appHref(canonicalUrl)}" rel="nofollow">${escHtml(meta.cta || `Open ${meta.heading} on Riftn`)}</a></p>
 </body>
 </html>`;
 }
@@ -3104,9 +3273,9 @@ function servedLocales(route, table) {
     .sort();
 }
 
-/** One <link rel="alternate"> per served language, English as the bare URL, plus x-default. */
+/** One <link rel="alternate"> per language search engines are offered, English as the bare URL, plus x-default. */
 function hreflangLinks(route, table) {
-  const langs = servedLocales(route, table);
+  const langs = servedLocales(route, table).filter((l) => !table[route][l].readerOnly);
   if (!langs.length) return '';
   return [...langs, 'en']
     .sort()
@@ -3174,8 +3343,15 @@ function jsonLdText(s) {
 function localizePage(html, route, hl, table) {
   const langs = servedLocales(route, table);
   if (!langs.length) return html;
+  const row = hl && langs.includes(hl) ? table[route][hl] : null;
+  // An old news translation stays readable but is not offered to search.
+  if (row?.readerOnly) {
+    html = html
+      .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '')
+      .replace(/(<meta name="robots" content=")[^"]*(">)/i, '$1noindex, follow$2');
+  }
   const noindex = NOINDEX_META.test(html);
-  const t = hl && langs.includes(hl) ? table[route][hl] : null;
+  const t = row && route === '/jobs' ? jobsDirectoryCopy(hl) : row;
   if (noindex && !t) return html;
   let out = noindex ? html : html.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '').replace('</head>', () => `${hreflangLinks(route, table)}\n</head>`);
   out = withOgLocale(out, t ? hl : 'en', noindex ? [hl] : ['en', ...langs]);
@@ -3244,6 +3420,21 @@ async function fetchFeedRowsOrNull(query, limit = 12) {
 }
 
 /** The account behind a handle (address, displayName, uploads), or null on any failure. */
+/**
+ * Whose wrap up a link opens, or null. The API answers only for a link whose
+ * owner lets it show their name, and a username is never such a link.
+ */
+async function fetchYearOwner(link, year) {
+  if (!/^[A-Za-z0-9]{18}$/.test(link)) return null;
+  try {
+    const res = await fetch(`${DEHUB_API}/post-stats/year/link/${link}?year=${year}`, { signal: AbortSignal.timeout(5000) });
+    const owner = res.ok ? (await res.json())?.result : null;
+    return owner && typeof owner.address === 'string' ? owner : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchAccountInfo(handle) {
   try {
     const res = await fetch(`${DEHUB_API}/account_info/${encodeURIComponent(handle)}`, {
@@ -3283,8 +3474,8 @@ export async function refreshReferralCard(html, pathname, requestUrl) {
   const design = passStyle(requestedPass);
   const styled = requestedPass || background !== 'cover';
   const baseImage = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify([
-    profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background,
-  ]))) : shareImage('fallback');
+    profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background, INVITE_EDITION,
+  ]))) : shareImage('invite');
   const image = profile && styled ? withPass(baseImage, design, background) : baseImage;
   let out = html.replace(/https:\/\/[^"'<\s]+\/functions\/v1\/affiliate-share-image\?[^"'<\s]+/g, () => image);
   const title = profile ? profile.name + ' invited you to Riftn' : 'Join Riftn';
@@ -3469,7 +3660,9 @@ function commentsHtml(record, nodes = threadNodes(record)) {
       const who = node.author && escHtml(node.author.name);
       const by = node.author?.url ? '<a href="' + escHtml(node.author.url) + '">' + who + '</a>' : who;
       const id = node.url?.split('#')[1];
-      const link = id ? ' <a href="' + escHtml(node.url) + '">Permalink</a>' : '';
+      // The comment is on this page, so its link stays on it. A ?c= address
+      // is the same post again, and gave crawlers one more copy per comment.
+      const link = id ? ' <a href="#' + id + '">Permalink</a>' : '';
       const date = node.datePublished ? ' <time datetime="' + escHtml(node.datePublished) + '">' + escHtml(String(node.datePublished).slice(0, 10)) + '</time>' : '';
       return '<li' + (id ? ' id="' + id + '"' : '') + '>' + (by ? '<strong>' + by + '</strong>: ' : '') +
         escHtml(node.text).replace(/\n/g, '<br>') + date + link + (node.comment ? list(node.comment) : '') + '</li>';
@@ -3523,7 +3716,8 @@ function injectPostByline(html, record, isProfile) {
   const name = String((record && (record.minterDisplayName || record.displayName)) || '').replace(/\s+/g, ' ').trim();
   const label = name && name.toLowerCase() !== username.toLowerCase() ? `${name} (@${username})` : `@${username}`;
   const byline = `<p class="dh-byline">By <a href="${APP_URL}/${encodeURIComponent(username)}">${escHtml(label)}</a></p>`;
-  return html.replace(/<\/h1>/i, `</h1>\n    ${byline}`);
+  // A function, so a `$&` in somebody's name stays the text it is.
+  return html.replace(/<\/h1>/i, () => `</h1>\n    ${byline}`);
 }
 
 /** Seconds as an ISO 8601 duration (`PT1H1M18S`), or '' when unknown. */
@@ -3795,7 +3989,7 @@ function shareCardImage(url) {
   // Already a 1200x630 card: one of ours, or one this function made.
   if (url.startsWith(`${APP_URL}/og/`) || url === SHARE_IMAGE) return url;
   if (url.startsWith(`${APP_URL}/_og/stage/`)) return url;
-  if (/^https:\/\/riftn\.com\/_og\/(?:event|community|clip|dex|costream)\/v\d+\//.test(url)) return url;
+  if (/^https:\/\/riftn\.com\/_og\/(?:event|community|clip|dex|costream|pack)\/v\d+\//.test(url)) return url;
   if (url.startsWith(`${IMAGE_TRANSFORM_BASE}fit=`)) return url;
   // Undo an earlier transform (the fn's avatar crop, repairProxiedImages'
   // scale-down) so the card is cut from the original.
@@ -3901,7 +4095,9 @@ function profilePageLd(value, handle, verified = []) {
  * platform, in place of the fn's Article. Article fields carry over; the
  * author gains the profile URL Google recommends; the post's own text, like
  * and comment counts come off the record the post branch already fetched. A
- * video's VideoObject is nested as `video` exactly as the fn wrote it.
+ * video leads the graph as its own VideoObject and the post points at it:
+ * nested inside the post it read as an attachment, and Google leaves out a
+ * video that is not what its page is about ("Video isn't on a watch page").
  */
 function socialPostingLd(value, record, comments = [], bylineHandle = '') {
   const nodes = Array.isArray(value['@graph']) ? value['@graph'] : [value];
@@ -3944,8 +4140,10 @@ function socialPostingLd(value, record, comments = [], bylineHandle = '') {
   if (comments.length) posting.comment = comments;
   if (videoNode) {
     const { '@context': _videoContext, ...video } = videoNode;
-    posting.video = video;
-    if (video['@id']) posting.mainEntity = { '@id': video['@id'] };
+    if (!video['@id']) return { ...posting, video };
+    const ref = { '@id': video['@id'] };
+    const { '@context': context, ...post } = posting;
+    return { '@context': context, '@graph': [video, { ...post, video: ref, mainEntity: ref }] };
   }
   return posting;
 }
@@ -3985,6 +4183,7 @@ function homeJsonLd(value) {
     }
     if (node['@type'] === 'Organization') {
       node.logo = ORG_LOGO;
+      node.description = ORG_JSONLD.description;
       changed = true;
     }
     // The company keeps its former names so "DeHub" searches still find it.
@@ -4279,12 +4478,14 @@ async function careersRead(path) {
 }
 
 /** Every company page with open jobs, linked from /jobs so crawlers can reach it. */
-export function careersListHtml(companies) {
+export function careersListHtml(companies, lang = 'en') {
+  const copy = jobsDirectoryCopy(lang);
+  const label = name => escHtml(copy.careersAt.replace('{{company}}', () => name));
   const items = (Array.isArray(companies) ? companies : []).slice(0, 200).map((c) =>
-    `<li><a href="${APP_URL}/careers/${encodeURIComponent(c.slug)}">Careers at ${escHtml(truncate(c.name, 60))}</a>, open roles: ${Number(c.openRoles) || 0}</li>`);
-  return `<h2>Companies hiring on Riftn</h2>
-<p>Every company here confirmed a work email on its own domain. Apply with your Riftn account, interview on Riftn video, and never pay to apply.</p>
-<ul><li><a href="${APP_URL}/careers/riftn">Careers at Riftn</a></li>${items.join('')}</ul>`;
+    `<li><a href="${APP_URL}/careers/${encodeURIComponent(c.slug)}">${label(truncate(c.name, 60))}</a>, ${escHtml(copy.openRoles.replace('{{total}}', String(Number(c.openRoles) || 0)))}</li>`);
+  return `<h2>${escHtml(copy.companiesHiring)}</h2>
+<p>${escHtml(copy.interviewBody)}</p>
+<ul><li><a href="${APP_URL}/careers/riftn">${label('Riftn')}</a></li>${items.join('')}</ul>`;
 }
 
 /** riftn.com/careers/<company>: the company and its open jobs. */
@@ -4295,8 +4496,8 @@ export function buildCompanyCareersHtml(company) {
   const description = jobs.length
     ? `Open jobs at ${name}: ${jobs.slice(0, 5).map((j) => j.title).join(', ')}. Apply with your Riftn account and interview on Riftn video.`
     : `Careers at ${name} on Riftn. No open jobs right now.`;
-  const list = jobs.map((j) => `<h2>${escHtml(j.title)}</h2>
-<p>${escHtml([j.location, j.workplace === 'onsite' ? 'On site' : j.workplace, String(j.employment || '').replace('_', ' '), j.salary].filter(Boolean).join(', '))}</p>
+  const list = jobs.map((j) => `<h2>${j.id ? `<a href="${APP_URL}${jobPath(company.slug, j)}">${escHtml(j.title)}</a>` : escHtml(j.title)}</h2>
+<p>${escHtml([jobCardFacts(j), j.salary].filter(Boolean).join(' · '))}</p>
 <p>${escHtml(truncate(j.description, 1200))}</p>`).join('\n');
   return entityHtml({
     canonicalUrl,
@@ -4316,6 +4517,43 @@ ${list}`,
       description,
       about: { '@type': 'Organization', name, ...(company.domain ? { url: `https://${company.domain}` } : {}) },
       isPartOf: { '@type': 'WebSite', name: 'Riftn', url: APP_URL },
+    },
+  });
+}
+
+const JOB_TYPES = { full_time: 'FULL_TIME', part_time: 'PART_TIME', contract: 'CONTRACTOR', internship: 'INTERN' };
+
+/** riftn.com/careers/<company>/<job>: one job. */
+export function buildJobHtml(company, job) {
+  const canonicalUrl = `${APP_URL}${jobPath(company.slug, job)}`;
+  const name = truncate(company.name, 60);
+  const facts = [jobCardFacts(job), job.salary].filter(Boolean).join(' · ');
+  const text = escHtml(job.description).replace(/\n+/g, '<br>');
+  const place = truncate(job.location, 80);
+  return entityHtml({
+    canonicalUrl,
+    title: `${job.title} at ${name} | Riftn`,
+    description: `${facts}. ${job.description}`,
+    image: jobCardUrl(company.slug, job),
+    heading: `${job.title} at ${name}`,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/jobs">Careers</a> › <a href="${APP_URL}/careers/${company.slug}">${escHtml(name)}</a>`,
+    bodyHtml: `<p>${escHtml(facts)}</p>
+<p>${text}</p>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'JobPosting',
+      title: job.title,
+      description: text,
+      url: canonicalUrl,
+      identifier: { '@type': 'PropertyValue', name, value: job.id },
+      datePosted: job.createdAt,
+      ...(job.expiresAt ? { validThrough: job.expiresAt } : {}),
+      ...(JOB_TYPES[job.employment] ? { employmentType: JOB_TYPES[job.employment] } : {}),
+      hiringOrganization: { '@type': 'Organization', name, ...(company.domain ? { sameAs: `https://${company.domain}` } : {}) },
+      ...(job.workplace === 'remote' ? { jobLocationType: 'TELECOMMUTE' } : {}),
+      ...(place && job.workplace !== 'remote' ? { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: place } } } : {}),
+      ...(place && job.workplace === 'remote' ? { applicantLocationRequirements: { '@type': 'AdministrativeArea', name: place } } : {}),
+      directApply: true,
     },
   });
 }
@@ -4426,7 +4664,7 @@ function eventOrganizerLd(event) {
  * anon), so the unfurl shows the same: its banner or picture, name and size.
  * Never indexed: an invite code is a key, not a page.
  */
-function buildCommunityInviteHtml(code, invite) {
+function buildCommunityInviteHtml(code, invite, isPublic) {
   const canonicalUrl = `${APP_URL}/communities/join/${encodeURIComponent(code)}`;
   const name = invite.name || 'a community';
   const members = Number(invite.member_count) || 0;
@@ -4439,7 +4677,10 @@ function buildCommunityInviteHtml(code, invite) {
     canonicalUrl,
     title,
     description,
-    image: absolutize(invite.banner_url) || absolutize(invite.avatar_url) || (invite.slug ? entityShareImageUrl('community', invite.slug) : shareImage('communities')),
+    // A public community shares its own card. A private one has none, so its
+    // link keeps the picture the invited person sees on the page.
+    image: isPublic && invite.slug ? entityShareImageUrl('community', invite.slug)
+      : absolutize(invite.banner_url) || absolutize(invite.avatar_url) || shareImage('communities'),
     noindex: true,
     heading: title,
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/communities">Communities</a>`,
@@ -5195,8 +5436,8 @@ function buildCreatorFlowHtml(flow) {
 }
 
 /**
- * A single creator pack, /packs/<slug>. The pack's cover is its first item,
- * which is exactly the art a share card should show.
+ * A single creator pack, /packs/<slug>. Its card shows the first few items
+ * under its name; the bare cover was one tiny sticker, 200px at most.
  */
 function buildCreatorPackHtml(pack) {
   const canonicalUrl = `${APP_URL}/packs/${pack.slug}`;
@@ -5208,7 +5449,7 @@ function buildCreatorPackHtml(pack) {
     canonicalUrl,
     title: `${name}: Riftn ${kind}`,
     description,
-    image: pack.cover_url || shareImage('packs'),
+    image: count ? entityShareImageUrl('pack', pack.slug) : shareImage('packs'),
     heading: name,
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/packs">Packs</a>`,
     bodyHtml: `<p>${escHtml(description)}</p>
@@ -5480,7 +5721,7 @@ function buildFallbackHtml(pathname, canonicalUrl) {
   const title = postId
     ? 'Post on Riftn'
     : 'Riftn | Open Source, User Owned & Censorship Resistant Media';
-  const description = 'Open source, user owned and censorship resistant media.';
+  const description = HOME_DESCRIPTION;
   const image = shareImage('fallback');
   // Canonical must never echo mirror hostnames or query strings.
   const url = `${APP_URL}${canonicalizePath(pathname)}`;
@@ -5535,6 +5776,9 @@ const SYSTEM_ROUTES = new Set([
 const SPA_REDIRECTS = {
   '/radio': '/music',
   '/app/radio': '/music',
+  // The bridge is gone (App.tsx redirects it the same way).
+  '/bridge': '/buy',
+  '/app/bridge': '/buy',
   '/mcp': '/connect',
   '/app/mcp': '/connect',
   // Short address for the developer hub (App.tsx redirects it the same way).
@@ -5607,7 +5851,7 @@ export function isAiTrainingBotUa(ua) {
  * know what Riftn is and that DeHub became Riftn. Nothing a member posted is
  * in here. public/robots.txt carries the same list as Allow lines.
  */
-const AI_TRAINING_OPEN_PATH = /^\/(?:$|robots\.txt$|llms(?:-full)?\.txt$|rss\.xml$|(?:docs|guides|blog|connect)(?:\/|$)|(?:compare|glossary|pricing|premium|bridge|creator|converter|migrate-youtube|dehub-app)$)/;
+const AI_TRAINING_OPEN_PATH = /^\/(?:$|robots\.txt$|llms(?:-full)?\.txt$|rss\.xml$|(?:docs|guides|blog|connect)(?:\/|$)|(?:compare|glossary|pricing|premium|creator|converter|migrate-youtube|dehub-app)$)/;
 
 export function aiTrainingBotRefusal(request) {
   if (!isAiTrainingBotUa(request.headers.get('User-Agent'))) return null;
@@ -5824,9 +6068,19 @@ th{color:#fff;font-weight:700}
 // Site-wide links on every crawler page point at canonical URLs: /app/explore
 // canonicalises to /explore and /guides 301s to /docs/blog, so linking either
 // spent a hop or a duplicate on every page.
-const PRERENDER_HEADER = `<header class="dh-head"><a href="${APP_URL}/"><img src="${APP_URL}/dehub-header-logo.png" alt="Riftn" width="270" height="81"></a><a class="dh-open" href="${APP_URL}/explore">Open Riftn</a></header><main class="dh-main">`;
+const PRERENDER_HEADER = `<header class="dh-head"><a href="${APP_URL}/"><img src="${APP_URL}/brand/riftn-wordmark-white.png" alt="Riftn" width="720" height="213"></a><a class="dh-open" href="${APP_URL}/explore">Open Riftn</a></header><main class="dh-main">`;
 
-const PRERENDER_FOOTER = `</main><footer class="dh-foot">Riftn (formerly DeHub) | open source, user owned and censorship resistant media.<br><a href="${APP_URL}/docs">Docs</a> · <a href="${APP_URL}/docs/blog">Blog</a> · <a href="${APP_URL}/glossary">Glossary</a> · <a href="${APP_URL}/compare">Compare</a> · <a href="${APP_URL}/explore">Explore</a></footer>`;
+// The main guide for each search we want to be found for. Every page links to
+// them; keep the list short, and the names in LINK_LABELS.
+const FOOTER_GUIDES = [
+  ['best-decentralised-social-media-platforms-2026', 'Decentralized social media platforms'],
+  ['top-10-alternative-social-media-apps-2026', 'Alternative social media apps'],
+  ['decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['first-user-built-social-network', 'First user-built social network'],
+  ['top-50-decentralized-social-apps-2026', 'Top 50 decentralized apps'],
+];
+
+const PRERENDER_FOOTER = `</main><footer class="dh-foot">Riftn (formerly DeHub) | open source, user owned and censorship resistant media.<br><a href="${APP_URL}/docs">Docs</a> · <a href="${APP_URL}/docs/blog">Blog</a> · <a href="${APP_URL}/glossary">Glossary</a> · <a href="${APP_URL}/compare">Compare</a> · <a href="${APP_URL}/explore">Explore</a> · <a href="${APP_URL}/download">Download</a><br>${FOOTER_GUIDES.map(([slug, label]) => `<a href="${APP_URL}/guides/${slug}">${label}</a>`).join(' · ')}</footer>`;
 
 /**
  * The other half of the problem: every builder in this file, and the ssr-seo
@@ -5900,13 +6154,30 @@ export function appHref(url) {
   return `${url}${url.includes('?') ? '&' : '?'}${APP_ESCAPE_PARAM}=1`;
 }
 
+/**
+ * The same links without the escape, for search engines. robots.txt keeps them
+ * out of every `?app=1` address, so each "Open on Riftn" button was one more
+ * page Bing listed as blocked. Nobody is reading these copies to press it.
+ */
+export function withoutAppEscape(html) {
+  return html.replace(/(\shref=")([^"]*)"/gi, (whole, attr, href) => {
+    const at = href.search(/[?#]/);
+    if (at < 0 || href[at] === '#') return whole;
+    const [, query, hash] = href.slice(at + 1).match(/^([^#]*)(.*)$/s);
+    const parts = query.split(/&amp;|&/);
+    const kept = parts.filter((part) => part !== `${APP_ESCAPE_PARAM}=1`);
+    if (kept.length === parts.length) return whole;
+    return `${attr}${href.slice(0, at)}${kept.length ? `?${kept.join('&amp;')}` : ''}${hash}"`;
+  });
+}
+
 // Static marketing/app routes that need per-route OG meta (bots only).
 // Kept in sync with the STATIC_ROUTES map inside supabase/functions/ssr-seo.
 const SSR_STATIC_ROUTES = new Set([
   'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
-  'music', 'radio', 'tv', 'bridge', 'agents',
+  'music', 'radio', 'tv', 'agents',
   'assistant', 'creators', 'jobs',
   // Same reason as 'arcade' below: /app/usernames and /usernames are the same
   // page, and without this the /app twin self-canonicalizes and indexes as a
@@ -6541,6 +6812,8 @@ function shouldServeSSR(pathname) {
   if (/^\/app\/files\/?$/.test(pathname)) return true;
   if (/^\/f\/[A-Za-z0-9_-]{6,32}\/?$/.test(pathname)) return true;
   if (/^\/(?:app\/)?events\/\d+/.test(pathname)) return true;
+  // A company's jobs, and one job. `careers` is a reserved ROUTE_SEGMENT.
+  if (/^\/(?:app\/)?careers\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname)) return true;
   // A co-stream invite link, rendered from PostgREST below.
   if (/^\/app\/live\/join\/[0-9a-fA-F-]{36}\/?$/.test(pathname)) return true;
   // A single governance proposal, rendered from PostgREST below.
@@ -7066,7 +7339,53 @@ async function handleStatsRequest(request, env, isRaw) {
   return response;
 }
 
+/** /api/stats/sources?date= — one day of page views split by who asked for them. */
+async function handleTrafficSources(request, env) {
+  const reply = (status, payload, maxAge) => new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': maxAge ? `public, max-age=${maxAge}, s-maxage=${maxAge}` : 'no-store',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+  if (request.method !== 'GET') return reply(405, { ok: false, reason: 'method_not_allowed' });
+  const token = env && env.CF_ANALYTICS_TOKEN;
+  if (!token) return reply(501, { ok: false, reason: 'unconfigured' });
+  const url = new URL(request.url);
+  const day = trafficDay(url.searchParams.get('date'));
+  if (!day) return reply(400, { ok: false, reason: 'bad_date' });
+
+  // Keyed on the day alone, so extra parameters cannot force a fresh read.
+  const cache = caches.default;
+  const cacheKey = new Request(`${url.origin}/api/stats/sources?date=${day.date}&split=${TRAFFIC_SPLIT}`, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const tags = await Promise.all(STATS_ZONES.map((zone) => statsResolveZoneTag(token, zone, env)));
+    const payload = await readTrafficSources(day, tags, (query, variables) => statsGraphql(token, query, variables));
+    // A day that has been over for a few hours no longer changes.
+    const settled = Date.now() > Date.parse(day.until) + 6 * 3600000;
+    const response = reply(200, payload, settled ? 86400 : 1800);
+    await cache.put(cacheKey, response.clone());
+    return response;
+  } catch (err) {
+    return reply(502, { ok: false, reason: 'upstream_error', message: String((err && err.message) || err).replace(/[0-9a-f]{32}/gi, '…') });
+  }
+}
+
 const API_RELAY_PREFIX = '/_api';
+
+/**
+ * What the two relays pass on is read by fetch() and by image, video and audio
+ * tags, which take no notice of these headers. Opened as a page of its own, a
+ * file keeps its look but runs nothing, the same rule /_og/storage has.
+ */
+function relayedAsData(headers) {
+  headers.set('Content-Security-Policy', "default-src 'none'; img-src data:; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+  headers.set('X-Content-Type-Options', 'nosniff');
+}
 
 /**
  * Carry ordinary API traffic over the apex hostname visitors have already
@@ -7104,6 +7423,7 @@ export async function proxyApiRequest(request) {
       redirect: 'manual',
     });
     const response = new Response(upstream.body, upstream);
+    relayedAsData(response.headers);
     response.headers.set('X-DeHub-Relay', 'dehub.io');
     return response;
   } catch {
@@ -7222,6 +7542,7 @@ export async function proxySupabaseRequest(request) {
     if (upstream.status === 101) return upstream;
     const response = new Response(upstream.body, upstream);
     for (const header of HOP_BY_HOP_HEADERS) response.headers.delete(header);
+    relayedAsData(response.headers);
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('X-Robots-Tag', 'noindex');
     response.headers.set('X-DeHub-Relay', 'dehub.io');
@@ -7524,6 +7845,59 @@ const ENTITY_SITEMAPS = {
 };
 
 /**
+ * The pages members make, listed on the page of the section they belong to.
+ * Without these the sitemap was the only way to reach them. Each list holds
+ * what the sitemap would, by the same rule.
+ */
+const DIRECTORY_LISTS = {
+  build: {
+    heading: 'Recent requests',
+    query: 'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,vote_count,comment_count&order=created_at.desc&limit=300',
+    kind: 'features',
+    limit: 40,
+    // The ten newest, which lead back through the older ones, then the ones
+    // most people asked for.
+    order: (rows) => [...rows.slice(0, 10), ...rows.slice(10).sort((a, b) => (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0))],
+  },
+  communities: {
+    heading: 'Public communities',
+    query: 'communities?is_private=eq.false&select=slug,name,description,member_count&order=member_count.desc&limit=200',
+    kind: 'communities',
+    limit: 60,
+  },
+  packs: {
+    heading: 'Packs to add',
+    query: 'creator_packs?item_count=gt.0&select=slug,name&order=updated_at.desc&limit=100',
+    kind: 'packs',
+    limit: 60,
+  },
+  stores: {
+    heading: 'Stores on Riftn',
+    query: 'stores?is_active=eq.true&select=id,name,description,banner_url,avatar_url&order=updated_at.desc&limit=100',
+    kind: 'stores',
+    limit: 60,
+  },
+};
+
+export function directoryListHtml(key, rows, { heading, limit, order } = DIRECTORY_LISTS[key]) {
+  const { entry } = ENTITY_SITEMAPS[DIRECTORY_LISTS[key].kind][0];
+  const nameOf = (row) => String(row.title || row.name || '').replace(/\s+/g, ' ').trim();
+  const listed = (rows || []).filter((row) => nameOf(row) && entry(row));
+  const items = (order ? order(listed) : listed).slice(0, limit).map((row) =>
+    `<li><a data-creator-copy href="${escHtml(entry(row).loc)}">${escHtml(truncate(nameOf(row), 90))}</a></li>`);
+  return items.length ? `<section class="dh-list"><h2>${escHtml(heading)}</h2><ul>${items.join('')}</ul></section>` : '';
+}
+
+/** Requests filed just before this one, so the older ones stay in reach. */
+async function earlierRequestsHtml(feature) {
+  const rows = await supabaseRows(
+    `feature_requests?status=neq.declined&is_private=not.is.true&created_at=lt.${encodeURIComponent(feature.created_at)}` +
+    '&select=id,title,description,status,vote_count,comment_count&order=created_at.desc&limit=80',
+  );
+  return directoryListHtml('build', rows, { heading: 'Earlier requests', limit: 5 });
+}
+
+/**
  * One entity sitemap from its rows, one array per part. Exported for its
  * tests: the indexability rules are the point of the file and invisible in
  * any single response.
@@ -7751,7 +8125,9 @@ export function postSlugCachePut(ctx, tokenId, slug) {
  * `load` resolves to the value, or `undefined` when it could not be read,
  * which is never stored. `freshSeconds` and `keepSeconds` may be functions of
  * the value, so an answer that can flip (a handle nobody has taken yet) is
- * held only briefly.
+ * held only briefly. A copy past `keepSeconds` is not an answer any more, but
+ * for `lastSeconds` in all `onLast` still gets to see it, unless a read said
+ * `null` since: what it was about is gone, and so is the copy.
  */
 const EDGE_READ_FRESH_SECONDS = 300;
 const EDGE_READ_KEEP_SECONDS = 86400;
@@ -7769,11 +8145,11 @@ const NOT_THERE_SECONDS = 60;
  * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
  * @param {string} name
  * @param {() => Promise<T | undefined>} load
- * @param {{ freshSeconds?: number | ((value: T) => number), keepSeconds?: number | ((value: T) => number), waitMs?: number }} [hold]
+ * @param {{ freshSeconds?: number | ((value: T) => number), keepSeconds?: number | ((value: T) => number), waitMs?: number, lastSeconds?: number, onLast?: (value: T) => void }} [hold]
  * @returns {Promise<T | undefined>}
  */
 export async function edgeHeldRead(ctx, name, load, hold = {}) {
-  const { freshSeconds = EDGE_READ_FRESH_SECONDS, keepSeconds = EDGE_READ_KEEP_SECONDS, waitMs = 0 } = hold;
+  const { freshSeconds = EDGE_READ_FRESH_SECONDS, keepSeconds = EDGE_READ_KEEP_SECONDS, waitMs = 0, lastSeconds = 0, onLast } = hold;
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
   const key = new Request(`${APP_URL}/__edge-read/${encodeURIComponent(name)}`, { method: 'GET' });
   let held;
@@ -7786,6 +8162,10 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
         held = (await stored.json()).value;
         ageSeconds = (Date.now() - Number(stored.headers.get(EDGE_READ_AT_HEADER))) / 1000;
         hit = Number.isFinite(ageSeconds);
+        if (hit && lastSeconds && ageSeconds >= secondsFor(keepSeconds, held)) {
+          hit = false;
+          onLast(held);
+        }
       }
     } catch {
       hit = false;
@@ -7795,12 +8175,14 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
 
   const read = (async () => {
     const value = await load();
-    const keep = value === undefined ? 0 : secondsFor(keepSeconds, value);
+    const gone = value === null && lastSeconds > 0;
+    if (cache && gone) await cache.delete(key);
+    const keep = value === undefined || gone ? 0 : secondsFor(keepSeconds, value);
     if (cache && keep > 0) {
       await cache.put(key, new Response(JSON.stringify({ value }), {
         headers: {
           'Content-Type': 'application/json',
-          'Cache-Control': `public, s-maxage=${keep}`,
+          'Cache-Control': `public, s-maxage=${Math.max(keep, lastSeconds)}`,
           [EDGE_READ_AT_HEADER]: String(Date.now()),
         },
       }));
@@ -7815,6 +8197,250 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
   if (hit) return held;
   if (!(waitMs > 0)) return read;
   return Promise.race([read, new Promise((resolve) => setTimeout(() => resolve(undefined), waitMs))]);
+}
+
+/**
+ * The first answers of a page, sent along with it.
+ *
+ * A page came from around the corner and then stood empty while the phone
+ * looked up api.dehub.io, connected to it and asked: four trips to London
+ * before the first post, over a second from Sydney. The edge asks the moment
+ * the page is asked for, over a line that is already open, and writes the
+ * answer into the same document: at the top when one is held, else at the very
+ * end as soon as it is there, so nothing of the page ever waits for it.
+ *
+ * What is sent is what everybody gets without signing in. `__firstAnswer`
+ * keeps it from anyone who is signed in or in kids mode, and answers null for
+ * whatever did not come, so the page asks by itself as it always did
+ * (index.html, src/boot/). With a second argument members get it as well: only
+ * to draw the first cards from, while their own answer is on its way.
+ *
+ * With nothing held, Home gets the posts that were sent some hours ago at the
+ * top instead, as `__lastAnswers`: something to draw from when the API is slow.
+ * A post or a profile gets its older copy only at the end, once the API gave
+ * no answer at all, and never when it said that the thing is gone. The app
+ * itself takes neither for an answer.
+ */
+const HOME_FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
+const HOME_BOOSTS_PATH = 'superpowers/slots';
+const FIRST_ANSWER_FRESH_SECONDS = 10;
+const FIRST_ANSWER_KEEP_SECONDS = 60;
+const FIRST_ANSWER_LAST_SECONDS = 6 * 3600;
+/** Posts of an older list that go along: enough for a screen, with some left out. */
+const FIRST_ANSWER_LAST_ROWS = 4;
+/** The end of the document stays open this long at most. */
+const FIRST_ANSWER_TAIL_MS = 2500;
+/** Back to a page from longer ago can show it from the browser's own store: then it asks anew. */
+const FIRST_ANSWER_OLD_MS = 5 * 60_000;
+
+async function publicAnswer(path) {
+  const answer = await fetch(`${DEHUB_API}/${path}`, {
+    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(FIRST_ANSWER_TAIL_MS),
+  });
+  if (answer.ok) return answer.json();
+  answer.body?.cancel().catch(() => {});
+  // Gone, or not for everybody. Anything else says nothing about it.
+  return [401, 403, 404, 410].includes(answer.status) ? null : undefined;
+}
+
+/** Home's posts, and the boosted post that stands on top of them. */
+async function homeAnswers(ctx) {
+  const [feed, boosts] = await Promise.all([publicAnswer(HOME_FEED_PATH), publicAnswer(HOME_BOOSTS_PATH).catch(() => undefined)]);
+  if (!feed) return undefined;
+  const top = Array.isArray(boosts?.result) && boosts.result.find((boost) => !(Date.parse(boost.endsAt) <= Date.now()));
+  const boosted = top && await answerOf(`nft_info/${top.tokenId}`).catch(() => undefined);
+  const rows = Array.isArray(feed.result) ? feed.result.slice(0, 3) : [];
+  return {
+    [HOME_FEED_PATH]: feed,
+    ...(boosts && { [HOME_BOOSTS_PATH]: boosts }),
+    ...boosted,
+    ...await firstLinks(ctx, [...Object.values(boosted || {}).map((post) => post.result || post), ...rows]),
+  };
+}
+
+/** Sites whose links get a card of their own in the app, made from more than the page's own tags. */
+const OWN_CARD_HOSTS = /(?:^|\.)(?:riftn\.com|dehub\.io|x\.com|twitter\.com|youtube\.com|youtu\.be|spotify\.com|spotify\.link|polymarket\.com|kalshi\.com|snapshot\.org|snapshot\.box|defillama\.com|audius\.co|ens\.domains|ipfs\.io|dweb\.link)$|\.eth$/;
+const FIRST_LINK_FRESH_SECONDS = 6 * 3600;
+const FIRST_LINK_KEEP_SECONDS = 24 * 3600;
+
+/** The link whose card stands under a post's words, picked as the app does (extractShareUrls). */
+export function firstLinkOf(post) {
+  if (!post || post.postType !== 'feed-simple' || post.articleBody || post.isQuotePost) return undefined;
+  for (const token of String(post.description || '').split(/[\s<>]+/)) {
+    const link = token.replace(/^[("'\[]+/, '').replace(/[.,;:!?)}\]"']+$/, '');
+    if (!/^https?:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s<>\u0080-\uffff]*)?$/i.test(link) || link.includes('@')) continue;
+    if (Array.isArray(post.hiddenLinkPreviews) && post.hiddenLinkPreviews.includes(link)) continue;
+    return OWN_CARD_HOSTS.test(new URL(link).hostname) ? undefined : link;
+  }
+  return undefined;
+}
+
+async function linkFound(link) {
+  const answer = await fetch(`${SUPABASE_FN_BASE}/fetch-link-preview`, {
+    method: 'POST', body: JSON.stringify({ url: link }), signal: AbortSignal.timeout(12000),
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+  });
+  if (!answer.ok) return undefined;
+  const { title, description, image, siteName, error } = await answer.json();
+  return error ? undefined : { title, description, image, siteName };
+}
+
+/**
+ * What the links of the first posts are about, so their cards stand there from
+ * the start instead of pushing the posts below them down. Never waited for: a
+ * link nobody asked about yet is there for the next visitor.
+ */
+async function firstLinks(ctx, posts) {
+  const links = [...new Set(posts.map(firstLinkOf).filter(Boolean))];
+  const found = await Promise.all(links.map((link) => edgeHeldRead(ctx, `link:${link}`, () => linkFound(link), {
+    freshSeconds: FIRST_LINK_FRESH_SECONDS, keepSeconds: FIRST_LINK_KEEP_SECONDS, waitMs: 1,
+  })));
+  const known = links.flatMap((link, i) => (found[i] ? [[link, found[i]]] : []));
+  return known.length ? { links: Object.fromEntries(known) } : {};
+}
+
+/** Nothing on it is locked, hidden or for some people only. */
+export function openToAll(post) {
+  const gate = post?.streamInfo || {};
+  const safe = (rated) => !rated?.contentRating || rated.contentRating === 'safe' || rated.contentRating === 'general';
+  return !(gate.isLockContent || gate.isPayPerView || gate.isAddBounty || post?.plansDetails?.length || post?.spoilerText || post?.isHidden
+    || post?.stream?.privateLive || (post?.visibility && post.visibility !== 'public')) && safe(post) && safe(post?.stream) && safe(post?.quotedPost);
+}
+
+/** What may still be drawn of older answers: the first posts that everybody could see. */
+const olderOf = (answers) => Object.fromEntries(Object.entries(answers).flatMap(([path, answer]) => {
+  if (path.startsWith('nft_info/')) return openToAll(answer.result || answer) ? [[path, answer]] : [];
+  // By now it can be over.
+  if (path.startsWith('live/')) return [];
+  if (!path.startsWith('feed?')) return [[path, answer]];
+  return [[path, { ...answer, result: (answer.result || []).filter(openToAll).slice(0, FIRST_ANSWER_LAST_ROWS) }]];
+}));
+
+async function answerOf(path, read = publicAnswer(path)) {
+  const value = await read;
+  return value ? { [path]: value } : value;
+}
+
+/**
+ * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
+ * @param {string} name
+ * @param {string[]} paths what the page is going to ask for
+ * @param {() => Promise<Record<string, unknown> | null | undefined>} load `null` when it is gone, `undefined` when there was no answer
+ * @returns {Promise<{ head: string, tail: Promise<string> | null }>} for the start of `<head>`, and for the end of the document.
+ */
+export async function firstAnswers(ctx, name, paths, load) {
+  let running;
+  let older = '';
+  const from = Date.now();
+  const held = await edgeHeldRead(ctx, `first:${name}`, () => (running = load()), {
+    freshSeconds: FIRST_ANSWER_FRESH_SECONDS, keepSeconds: FIRST_ANSWER_KEEP_SECONDS, waitMs: 1,
+    lastSeconds: FIRST_ANSWER_LAST_SECONDS, onLast: (answers) => { older = `__olderAnswers(${jsonLdScript(olderOf(answers))});`; },
+  });
+  const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
+  const atOnce = held ? put(held) : name === 'home' ? older : '';
+  return {
+    head: `<script>(function(w,a,r){var n=w.performance.getEntriesByType("navigation")[0],old=n&&n.type==="back_forward"&&Math.abs(Date.now()-${from})>${FIRST_ANSWER_OLD_MS};`
+      + `w.__firstAnswer=function(p,m){try{var s=w.localStorage;return old||!m&&s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
+      + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;if(v.links)w.__firstLinks=v.links;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
+      + `w.__olderAnswers=function(v){if(!old)w.__lastAnswers=v};`
+      + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
+      + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${atOnce}</script>`,
+    tail: held ? null : Promise.race([
+      Promise.resolve(running).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, FIRST_ANSWER_TAIL_MS)),
+    ]).then((answers) => `<script>${answers === undefined && !atOnce ? older : ''}${put(answers)}</script>`),
+  };
+}
+
+const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id}`], async () => {
+  const answers = await answerOf(`nft_info/${id}`);
+  const post = answers?.[`nft_info/${id}`];
+  return post ? { ...answers, ...await firstLinks(ctx, [post.result || post]) } : answers;
+});
+
+/**
+ * A live has an address of its own, the id of its stream, and that is the one in
+ * the address bar while people watch. Its post has the readable one, which
+ * search engines and link cards get.
+ */
+const LIVE_LINK = /^\/(?:app\/)?(?:post|video)\/((?=\d*[a-f])[a-f\d]{24})\/?$/i;
+/** Without what happened in the room, which is hundreds of KB on a busy live. */
+const livePath = (id) => `live/${id}?activities=0`;
+
+async function liveAnswer(id) {
+  const answer = await publicAnswer(livePath(id));
+  if (!answer) return answer;
+  const { activities: _activities, ...live } = answer.result || answer;
+  return live;
+}
+
+const liveAnswers = (ctx, id) => firstAnswers(ctx, `live:${id}`, [livePath(id)], async () => {
+  const live = await liveAnswer(id);
+  if (!live) return live;
+  const post = live.tokenId && await answerOf(`nft_info/${live.tokenId}`).catch(() => undefined);
+  return { [livePath(id)]: live, ...post };
+});
+
+/** The number of a live's post: null when there is no such live or no post, undefined when there was no answer. */
+const livePostNumber = (ctx, id) => edgeHeldRead(ctx, `live-post:${id}`, async () => {
+  const live = await liveAnswer(id);
+  return live ? (/^[1-9]\d{0,14}$/.test(String(live.tokenId)) ? String(live.tokenId) : null) : live;
+}, {
+  freshSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
+  keepSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
+});
+
+const CODE_BY_NAME = /^\/assets\/by-name\/([\w-]{8})\/([\w~.-]+)$/;
+
+/**
+ * A code file for a browser without import maps (before 2023). Files name each
+ * other without the part that changes, and everyone else's browser fills that
+ * in from a list in the page (src/boot/code-names.ts). Here the same list, by
+ * its id, does it: an address stands for one build and can be kept for good.
+ */
+async function codeByName(env, request, id, name) {
+  const at = (file) => new URL(`/assets/${file}`, request.url);
+  const list = await env.ASSETS.fetch(at(`names-${id}.json`));
+  // A list from a build that is gone comes back as the page itself.
+  const names = await list.json().catch(() => null);
+  if (!names) return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  return env.ASSETS.fetch(new Request(at(Object.hasOwn(names, name) ? names[name] : name), request));
+}
+
+/** `shell`, with its first answers in it. */
+export async function withFirstAnswers(ctx, shell, first) {
+  if (!first || !shell.ok || !shell.body) return shell;
+  const { head, tail } = await first;
+  const headers = new Headers(shell.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) headers.delete(name);
+  const { readable, writable } = new TransformStream();
+  const send = (async () => {
+    const writer = writable.getWriter();
+    const bytes = new TextEncoder();
+    const text = new TextDecoder('latin1');
+    const joined = (...parts) => {
+      const all = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
+      parts.reduce((at, part) => { all.set(part, at); return at + part.length; }, 0);
+      return all;
+    };
+    let start = new Uint8Array(0);
+    let placed = false;
+    const reader = shell.body.getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      if (!start) { await writer.write(part.value); continue; }
+      start = joined(start, part.value);
+      const end = text.decode(start.subarray(0, 4096)).indexOf('<head>') + 6;
+      placed = end > 5;
+      if (!placed && start.length < 4096) continue;
+      await writer.write(placed ? joined(start.subarray(0, end), bytes.encode(head), start.subarray(end)) : start);
+      start = null;
+    }
+    if (start) await writer.write(start);
+    if (placed && tail) await writer.write(bytes.encode(await tail));
+    await writer.close();
+  })().catch(() => { /* The visitor left. */ });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(send);
+  return new Response(readable, { status: shell.status, headers });
 }
 
 // The standby copy of riftn.com on the DigitalOcean server (ops/STANDBY.md)
@@ -7851,22 +8477,51 @@ const INITIAL_PUBLIC_ROUTES = new Set([
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
 
-async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders, resolvedPost = null) {
-  if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
-  const html = await shell.text();
-  const root = '<div id="root">';
-  if (!html.includes(root)) return new Response(html, shell);
+const NO_SCRIPT_STYLE = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
+
+/** The public slug the edge already resolved, for the app to ask for the post
+ *  at once. Viewer permissions and media still come from the normal
+ *  authenticated request. */
+function postHint(post) {
+  return post && /^[a-z0-9-]{1,121}$/.test(post.slug) && /^[1-9]\d{0,14}$/.test(post.id)
+    ? '<meta name="riftn-post" content="' + post.slug + ':' + post.id + '">' : '';
+}
+
+/** What a prerendered page adds to the app's own document. */
+function publicContentParts(page, showThread) {
   const head = page.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
   const metadata = (head.match(PAGE_META_TAGS) || []).join('\n');
   const graph = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
     .flatMap(([, source]) => {
       try { const node = JSON.parse(source); return node['@graph'] || [node]; } catch { return []; }
     });
-  // Pass only the public slug mapping the edge already resolved. Viewer
-  // permissions and media still come from the normal authenticated request.
-  const hint = pageStatus === 200 && showThread && resolvedPost &&
-    /^[a-z0-9-]{1,121}$/.test(resolvedPost.slug) && /^[1-9]\d{0,14}$/.test(resolvedPost.id)
-    ? '<meta name="riftn-post" content="' + resolvedPost.slug + ':' + resolvedPost.id + '">' : '';
+  const jsonLd = graph.length
+    ? '<script id="seo-jsonld" type="application/ld+json">' +
+      jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
+    : '';
+  const content = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
+  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}
+#root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#root .edge-public-content .dh-head img{width:auto;height:26px}
+#root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
+#root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
+</style>` + watchPlayerStyle(content);
+  // The app paints its own first screen on every one of these pages. Drawn
+  // in the open, the readable page sat there as plain text until the app
+  // started and then swapped for a different layout. It stays as the
+  // fallback for browsers without JavaScript, with its metadata in the head.
+  const readable = showThread ? content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : content;
+  const body = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
+  return { graph, metadata, jsonLd, body, style };
+}
+
+async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders, resolvedPost = null) {
+  if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
+  const html = await shell.text();
+  const root = '<div id="root">';
+  if (!html.includes(root)) return new Response(html, shell);
+  const { graph, metadata, jsonLd, body, style } = publicContentParts(page, showThread);
+  const hint = pageStatus === 200 && showThread ? postHint(resolvedPost) : '';
   // Start the same fetch as BlogPost during HTML parsing, before the app boots.
   const article = graph.find(node => node?.['@type'] === 'BlogPosting');
   const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
@@ -7880,30 +8535,13 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   ).join(', ');
   const heroHint = candidates ? '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' +
     candidates + '" imagesizes="(min-width: 896px) 896px, 100vw">' : '';
-  const meta = hint + preload + metadata + (graph.length
-    ? '<script id="seo-jsonld" type="application/ld+json">' +
-      jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
-    : '');
-  const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
+  const meta = hint + preload + metadata + jsonLd;
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
-  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}
-#root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#root .edge-public-content .dh-head img{width:auto;height:26px}
-#root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
-#root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
-</style>`;
-  const fallbackStyle = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
-  // The app paints its own first screen on every one of these pages. Drawn
-  // in the open, the readable page sat there as plain text until the app
-  // started and then swapped for a different layout. It stays as the
-  // fallback for browsers without JavaScript, with its metadata in the head.
-  const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
-  const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
-    .replace('<head>', () => '<head>' + meta + style + watchPlayerStyle(body) + fallbackStyle)
+    .replace('<head>', () => '<head>' + meta + style + NO_SCRIPT_STYLE)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
-    .replace(root, () => root + initialBody);
+    .replace(root, () => root + body);
   const response = new Response(result, { status: pageStatus, headers: shell.headers });
   for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) response.headers.delete(name);
   response.headers.append('Vary', 'User-Agent');
@@ -7914,7 +8552,109 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   return response;
 }
 
-async function handleRequest(request, env, ctx) {
+/**
+ * A post's readable page for someone in a browser, held at the edge.
+ *
+ * The app draws the post itself. What this page adds is the title, the share
+ * card and the words for readers without JavaScript, and every visit waited
+ * for all of it before the first byte left: 0.6 to 1.3 s on a post's address
+ * against 0.05 s on Home (Dec 25 2026). So it is held for five minutes, then
+ * served while it is built again. With nothing held the app leaves at once,
+ * and the page follows at the end of the same answer.
+ */
+const POST_ID_FRESH_SECONDS = 6 * 60 * 60;
+const POST_ID_KEEP_SECONDS = 7 * 86400;
+const POST_PAGE_FRESH_SECONDS = 300;
+/** Kept no longer than this, so a post taken down doesn't linger. */
+const POST_PAGE_KEEP_SECONDS = 3600;
+/** The app starts when its document ends, so a slow page gives up its place. */
+const POST_PAGE_TAIL_MS = 1500;
+const POST_PAGE_HEADER = 'x-dh-post-page';
+
+/** The finished page as data, for `heldPostDocument` to keep. */
+function postPageData(html, status, headers, post) {
+  const kept = {};
+  for (const name of ['X-Robots-Tag', 'tdm-reservation', 'Content-Signal']) {
+    if (headers.has(name)) kept[name] = headers.get(name);
+  }
+  return Response.json({ html, status, headers: kept, post, live: headers.get(POST_PAGE_HEADER) === 'live' }, { headers: { [POST_PAGE_HEADER]: '1' } });
+}
+
+/**
+ * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
+ * @param {{ url: URL, slug?: string, number?: string, shell: () => Promise<Response>, render: () => Promise<Response> }} post
+ * @returns {Promise<Response | null>} null when the slug has no known post, for the caller to answer.
+ */
+export async function heldPostDocument(ctx, { url, slug, number, shell, render }) {
+  const id = number || await edgeHeldRead(ctx, `post-id:${slug}`, () => resolveArticleSlugTokenId(slug, 1500), {
+    freshSeconds: (found) => (found ? POST_ID_FRESH_SECONDS : NOT_THERE_SECONDS),
+    keepSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
+    waitMs: BROWSER_CHECK_WAIT_MS,
+  });
+  if (!id) return null;
+  const first = postAnswers(ctx, id);
+  let building;
+  const page = await edgeHeldRead(ctx, `post-page:${url.host}/${slug || '#' + number}?${requestedLocale(url) || ''}`, () => {
+    building = render().then(async (answer) => {
+      if (answer.headers.get(POST_PAGE_HEADER)) return answer.json();
+      if (answer.status === 301) return { status: 301, location: answer.headers.get('Location') };
+      // The app without a page beside it: a post that is not for everyone.
+      return answer.status === 200 ? { status: 200 } : undefined;
+    });
+    return building;
+  }, {
+    freshSeconds: (held) => (held.status === 200 ? POST_PAGE_FRESH_SECONDS : NOT_THERE_SECONDS),
+    keepSeconds: (held) => (held.live ? 0 : held.status === 200 ? POST_PAGE_KEEP_SECONDS : NOT_THERE_SECONDS),
+    waitMs: 1,
+  });
+  if (page?.location) {
+    const to = new URL(page.location);
+    to.search = url.search;
+    return new Response(null, { status: 301, headers: { Location: to.href } });
+  }
+  if (page?.html) return withFirstAnswers(ctx, await withInitialPublicContent(await shell(), page.html, page.status, true, new Headers(page.headers), page.post), first);
+  const answer = await shell();
+  if (page || !answer.ok || !answer.body) return answer;
+  return withPublicContentAfter(ctx, answer, building, { slug, id }, await first);
+}
+
+/** The app now, its readable page at the end of the same document. */
+async function withPublicContentAfter(ctx, shell, building, post, first) {
+  const html = await shell.text();
+  const headers = new Headers(shell.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) headers.delete(name);
+  headers.append('Vary', 'User-Agent');
+  const end = html.lastIndexOf('</body>');
+  if (end < 0) return new Response(html, { status: shell.status, headers });
+  // The site's own title and card would be read first, so they wait with the
+  // page and only go in when it doesn't come. The boot script reads robots.
+  const own = [];
+  const start = html.slice(0, end)
+    .replace(PAGE_META_TAGS, (tag) => (/["']robots["']/i.test(tag) ? tag : (own.push(tag), '')))
+    .replace('<head>', () => '<head>' + first.head + postHint(post) + NO_SCRIPT_STYLE);
+  const { readable, writable } = new TransformStream();
+  const send = (async () => {
+    const writer = writable.getWriter();
+    const bytes = new TextEncoder();
+    await writer.write(bytes.encode(start));
+    // Whichever is there first goes first.
+    const answered = first.tail?.then((script) => writer.write(bytes.encode(script)));
+    const page = await Promise.race([
+      Promise.resolve(building).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, POST_PAGE_TAIL_MS)),
+    ]);
+    const parts = page?.html && publicContentParts(page.html, true);
+    // It stands beside #root here, not in it.
+    const after = parts ? parts.metadata + parts.jsonLd + parts.style.replaceAll('#root ', 'body ') + parts.body : own.join('\n');
+    await answered;
+    await writer.write(bytes.encode(after + html.slice(end)));
+    await writer.close();
+  })().catch(() => { /* The visitor left. */ });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(send);
+  return new Response(readable, { status: shell.status, headers });
+}
+
+async function handleRequest(request, env, ctx, postPageOnly = false) {
   const acme = standbyAcmeChallenge(request);
   if (acme) return acme;
   const aiRefusal = aiTrainingBotRefusal(request);
@@ -7925,10 +8665,10 @@ async function handleRequest(request, env, ctx) {
   const maintenance = await edgeMaintenanceResponse(request, env);
   if (maintenance) return maintenance;
   const cardUrl = new URL(request.url);
-  if (cardUrl.origin === APP_URL && cardUrl.pathname === X_CARD_PATH && ['GET', 'HEAD'].includes(request.method)) {
+  if (cardUrl.origin === APP_URL && /^\/_og\/x-card\/v[12]\.jpg$/.test(cardUrl.pathname) && ['GET', 'HEAD'].includes(request.method)) {
     return xCardAsset(cardUrl, env);
   }
-  if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env);
+  if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env, ctx);
   if (new URL(request.url).pathname.startsWith('/api/editor/presence/')) {
     return handleEditorPresence(canonicalOriginRequest(request), env);
   }
@@ -7960,7 +8700,10 @@ async function handleRequest(request, env, ctx) {
   // /app/post/<slug>, so search engines never see two copies. Anything it does
   // not know falls through to the profile handling below.
   const handlePost = pathname.match(/^\/@?([a-z0-9_.-]{1,40})\/([a-z0-9][a-z0-9-]{0,120})\/?$/i);
-  if (handlePost && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
+  // Our own files in a folder (Binary Metal's renderer, the light TV page) are
+  // nobody's post, and must open while the API is slow or down.
+  if (handlePost && !/^(?:binary-metal|tv-lite)$/i.test(handlePost[1])
+    && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
     && couldBeProfileSegment(handlePost[1].toLowerCase(), SYSTEM_ROUTES) && handlePost[2].toLowerCase() !== 'live' && !YEAR_PAGE.test(pathname)) {
     const target = await resolveHandlePostLink(handlePost[1], handlePost[2].toLowerCase());
     if (target) return new Response(null, { status: 301, headers: {
@@ -8013,6 +8756,9 @@ async function handleRequest(request, env, ctx) {
     if (!isCanonicalHost) resp.headers.set('X-Robots-Tag', 'noindex');
     if (!(resp.headers.get('Content-Type') || '').includes('text/html')) return resp;
     let html = stylePrerendered(await resp.text());
+    // The proxied pages still carry the request board's old address in the
+    // nav on every post and profile, one redirect short of the page.
+    html = html.replaceAll(`<a href="${APP_URL}/app/features">Features</a>`, `<a href="${APP_URL}/build">Build</a>`);
     const route = canonicalizePath(pathname).replace(/^\/docs\/blog\//, '/guides/');
     let catalogPage = false;
     if (resp.status === 200) {
@@ -8064,7 +8810,7 @@ async function handleRequest(request, env, ctx) {
       html = html.replaceAll(MARKETING_PAGES['tv-app'].jsonLdExtra.significantLink, TV_APK_URL);
     }
     if (route === '/compare' && !requestedLocale(url)) {
-      html = html.replace('</main>', comparisonHighlights() + '</main>');
+      html = englishComparePage(html);
     }
     const proposal = '/app/governance/1';
     const guide = '/guides/is-riftn-the-same-as-dehub';
@@ -8091,9 +8837,16 @@ async function handleRequest(request, env, ctx) {
       const link = '<p class="dh-related"><a href="' + APP_URL + related[0] + '">' + escHtml(related[1]) + '</a></p>';
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
     }
+    if (resp.status === 200 && !url.searchParams.has('feature')) {
+      const guides = sectionGuidesHtml(route, requestedLocale(url), await seoI18nTable(env, request.url));
+      if (guides) html = html.replace(/<\/(main|body)>/i, match => guides + match);
+    }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, pageHeaders,
-        searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null);
+      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) {
+        const post = searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null;
+        if (postPageOnly) return postPageData(html, resp.status, pageHeaders, post);
+        return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, pageHeaders, post);
+      }
       html = html.replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     return new Response(html, {
@@ -8132,7 +8885,7 @@ async function handleRequest(request, env, ctx) {
     arcade: '/arcade',
     games: '/arcade',
     staking: '/stake',
-    bridge: '/bridge',
+    bridge: '/buy',
     stream: '/videos',
     'beta-stream': '/videos',
     dapps: '/build',
@@ -8344,6 +9097,7 @@ async function handleRequest(request, env, ctx) {
   if (pathname === '/api/finance-stats') return handleFinanceRequest(request, env);
   if (isCanonicalHost && pathname === '/api/creator-motion-source') return handleCreatorMotionSource(request, env);
 
+  if (pathname === '/api/stats/sources') return handleTrafficSources(request, env);
   if (pathname === '/api/stats' || pathname === '/api/stats/raw') {
     return handleStatsRequest(request, env, pathname.endsWith('/raw'));
   }
@@ -8624,11 +9378,16 @@ async function handleRequest(request, env, ctx) {
     }
   }
   const guardNext = async () => {
+    if (postPageOnly) return new Response(null, { status: 200 });
     const resp = await env.ASSETS.fetch(request);
     const isHtml = (resp.headers.get('Content-Type') || '').toLowerCase().startsWith('text/html');
     if (isHtml) {
       // The SPA shell names this deployment's chunks. Reusing an older shell
       // after a deploy can leave the editor importing files that no longer exist.
+      // So it is asked for on every visit, whole: without a name for this copy
+      // (ETag) the browser can't be told to use the one it has. `no-store` would
+      // go further than that: the browser may then not even keep the page for
+      // Back, and coming back from another site loaded everything again.
       // Hidden images still load during HTML parsing. Strip the homepage
       // welcome panel from chat, Docs and posts before its art loads.
       const stripHomeIntro = (initialPath === '/chat' || isDocsDocument || postDocument) && resp.ok && resp.body;
@@ -8636,9 +9395,10 @@ async function handleRequest(request, env, ctx) {
         ? (await resp.text()).replace(/<!--home-intro-start-->[\s\S]*?<!--home-intro-end-->/, '')
         : resp.body, resp);
       if (stripHomeIntro) {
-        for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) fresh.headers.delete(name);
+        for (const name of ['Content-Length', 'Content-Encoding']) fresh.headers.delete(name);
       }
-      fresh.headers.set('Cache-Control', 'no-store');
+      for (const name of ['ETag', 'Last-Modified']) fresh.headers.delete(name);
+      fresh.headers.set('Cache-Control', 'private, no-cache');
       fresh.headers.set('CDN-Cache-Control', 'no-store');
       fresh.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
       if (!isCanonicalHost) fresh.headers.set('X-Robots-Tag', 'noindex');
@@ -8828,6 +9588,12 @@ async function handleRequest(request, env, ctx) {
   // otherwise mint a fresh cache key, and with it a fresh build, per request.
   const sitemapRequest = new Request(`${url.origin}${pathname}`);
 
+  // Names other sites use for a sitemap, asked for by crawlers that never read
+  // robots.txt. They answered 404.
+  if (/^\/(?:sitemap_index\.xml|sitemaps\.xml|sitemap-index\.xml|sitemap\.txt|sitemap\.xml\.gz)$/.test(pathname)) {
+    return redirect301(`${APP_URL}/sitemap.xml`);
+  }
+
   // The index, built here with a real date on every child (see
   // buildSitemapIndex). Falls through to the sitemap-index function below
   // only when there is no cached copy and the build failed.
@@ -8969,7 +9735,8 @@ async function handleRequest(request, env, ctx) {
   // for. Nothing under /assets/ is ever an HTML document, so content-type is a
   // safe tell that the SPA fallback answered instead of a real file.
   if (pathname.startsWith('/assets/')) {
-    const resp = await guardNext();
+    const named = CODE_BY_NAME.exec(pathname);
+    const resp = await (named ? codeByName(env, request, named[1], named[2]) : guardNext());
     const contentType = (resp.headers.get('Content-Type') || '').toLowerCase();
     if (contentType.startsWith('text/html')) {
       return new Response('Not Found', {
@@ -9007,7 +9774,7 @@ async function handleRequest(request, env, ctx) {
     const { handleInviteImage } = await import('./server/invite-share-image.js');
     return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo, fetchShareBadgePrice);
   }
-  const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8)\/([1-9]\d{0,14})\.png$/);
+  const textPostCard = pathname.match(/^\/_og\/post\/v\d{1,2}\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {
     const { handlePostShareImage } = await import('./server/post-share-image.js');
     return handlePostShareImage(request, env, ctx, textPostCard[1], fetchPostRecord, {
@@ -9015,29 +9782,43 @@ async function handleRequest(request, env, ctx) {
       price: fetchShareBadgePrice,
     });
   }
-  const profileCard = pathname.match(/^\/_og\/profile\/v(?:1|2|3|4)\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
+  // What "Screenshot post" draws, for the site and the app (server/post-shot.js).
+  const postShot = pathname.match(/^\/_shot\/([1-9]\d{0,14})\.json$/);
+  if (postShot) {
+    const { handlePostShot } = await import('./server/post-shot.js');
+    const comment = url.searchParams.get('comment');
+    return handlePostShot(request, postShot[1], /^[1-9]\d{0,14}$/.test(comment || '') ? comment : '', fetchPostRecord, {
+      rows: supabaseRows, price: fetchShareBadgePrice,
+    });
+  }
+  const profileCard = pathname.match(/^\/_og\/profile\/v\d{1,2}\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
   if (profileCard) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
-    return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
+    return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo, { rows: supabaseRows, price: fetchShareBadgePrice });
   }
-  const yearCard = pathname.match(/^\/_og\/year\/v[123]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  const yearCard = pathname.match(/^\/_og\/year\/v\d{1,2}\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
   if (yearCard) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
-    return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchAccountInfo, fetchShareBadgePrice);
+    return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchYearOwner, fetchAccountInfo, fetchShareBadgePrice);
   }
-  const stageCard = pathname.match(/^\/_og\/stage\/v[1-7]\/([0-9a-fA-F-]{16,64})\.png$/);
+  const stageCard = pathname.match(/^\/_og\/stage\/v[1-8]\/([0-9a-fA-F-]{16,64})\.png$/);
   if (stageCard) {
     const { handleStageShareImage } = await import('./server/stage-share-image.js');
     return handleStageShareImage(request, env, ctx, stageCard[1], supabaseLookup);
   }
   // Monolith cards for events, communities, clips, DEX tokens and co-stream
   // invites that have no picture of their own (server/entity-share-card.js).
-  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v1\/([A-Za-z0-9_~%-]{1,120})\.png$/);
+  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream|pack)\/v[1-3]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
   if (entityCard) {
     const { handleEntityShareImage } = await import('./server/entity-share-image.js');
     let id = entityCard[2];
     try { id = decodeURIComponent(id); } catch { /* keep raw; the query check rejects it */ }
     return handleEntityShareImage(request, env, ctx, entityCard[1], id, supabaseLookup);
+  }
+  const jobCard = pathname.match(/^\/_og\/job\/v1\/([a-z0-9-]{1,80})~([a-z0-9-]{1,80})\.png$/);
+  if (jobCard) {
+    const { handleJobShareImage } = await import('./server/job-share-image.js');
+    return handleJobShareImage(request, env, ctx, jobCard[1], jobCard[2], (slug) => careersRead(`/companies/${slug}`));
   }
   const blogCardMatch = pathname.match(/^\/_og\/blog-card\/([a-z0-9-]+)\.jpg$/);
   if (blogCardMatch) {
@@ -9105,9 +9886,25 @@ async function handleRequest(request, env, ctx) {
     }));
   }
 
-  if (!shouldServeSSR(pathname)) {
-    return noindexShell(await guardNext());
-  }
+  const appScreen = async () => {
+    const shell = await noindexShell(await guardNext());
+    const isPage = shell.status === 200 && (shell.headers.get('Content-Type') || '').toLowerCase().startsWith('text/html');
+    if (!isPage) return shell;
+    if (!isSearchBotUa(request.headers.get('User-Agent') || '')) {
+      shell.headers.append('Vary', 'User-Agent');
+      return shell;
+    }
+    return guard(new Response(appScreenHtml(pathname), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Vary': 'User-Agent',
+        'X-Robots-Tag': 'noindex, follow',
+      },
+    }));
+  };
+  if (!shouldServeSSR(pathname)) return appScreen();
 
   // A profile deep path, /<user>/<anything>. The SPA has no such route (it
   // renders Not Found) and crawlers were served the profile under a canonical,
@@ -9128,26 +9925,39 @@ async function handleRequest(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
-  // The page itself only opens for its owner, so a preview says whose year it
-  // is and nothing about what is in it.
+  const liveLink = ['GET', 'HEAD'].includes(request.method) && pathname.match(LIVE_LINK);
+  if (liveLink && isBot) {
+    const number = await livePostNumber(ctx, liveLink[1].toLowerCase());
+    if (number) return redirect301(`${APP_URL}/app/post/${number}${url.search}`);
+  } else if (liveLink && !forceApp && request.headers.get('Accept')?.includes('text/html')) {
+    const first = request.method === 'GET' && liveAnswers(ctx, liveLink[1].toLowerCase());
+    const page = await guardNext();
+    page.headers.set('X-Robots-Tag', 'noindex, follow');
+    page.headers.append('Vary', 'User-Agent');
+    return withFirstAnswers(ctx, page, first);
+  }
+  // The page itself only opens for its owner. A preview names nobody until that
+  // person switches their link picture on, and never says what is in the year.
   const yearPage = pathname.match(YEAR_PAGE);
   if (yearPage && ['GET', 'HEAD'].includes(request.method) && couldBeProfileSegment(yearPage[1].toLowerCase(), SYSTEM_ROUTES)) {
     if (!isBot) return noindexShell(await guardNext());
-    const [, handle, year] = yearPage;
-    const title = `@${handle}'s ${year} on Riftn`;
+    const [, link, year] = yearPage;
+    const handle = (await fetchYearOwner(link, year))?.username;
+    const shared = !!handle;
+    const title = shared ? `@${handle}'s ${year} on Riftn` : `Your ${year} on Riftn`;
     const description = `A look back at ${year} on Riftn: hours watched, favourite people, the biggest post and more.`;
     return guard(new Response(entityHtml({
-      canonicalUrl: `${APP_URL}/${handle}/${year}wrapup`,
+      canonicalUrl: `${APP_URL}/${link}/${year}wrapup`,
       title,
       description,
-      image: yearShareImageUrl(handle, year),
-      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${handle}/${year}wrapup` },
-      breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>`,
+      image: shared ? yearShareImageUrl(link, year) : shareImage('fallback'),
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${link}/${year}wrapup` },
+      breadcrumb: `<a href="${APP_URL}">Riftn</a>${shared ? ` › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>` : ''}`,
       heading: title,
-      bodyHtml: `<p>${description}</p><p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>`,
+      bodyHtml: `<p>${description}</p>${shared ? `<p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>` : ''}`,
       noindex: true,
     }), { status: 200, headers: {
-      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=3600', 'Vary': 'User-Agent', 'X-Robots-Tag': 'noindex, follow',
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Vary': 'User-Agent', 'X-Robots-Tag': 'noindex, follow',
     } }));
   }
   // Consolidate only the public landing pages. Preserve TV mode, deep links,
@@ -9161,7 +9971,7 @@ async function handleRequest(request, env, ctx) {
   // Search Console a pile of "alternate page with proper canonical" URLs.
   if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
       ['/app/music', '/app/explore', '/app/top-100', '/app/stages', '/app/jobs', '/app/agents',
-        '/app/governance', '/app/glossary', '/app/bridge', '/app/stake', '/app/communities',
+        '/app/governance', '/app/glossary', '/app/stake', '/app/communities',
         '/app/affiliate', '/app/migrate-youtube'].includes(pathname)) {
     return redirect301(APP_URL + pathname.replace(/^\/app/, ''));
   }
@@ -9189,6 +9999,17 @@ async function handleRequest(request, env, ctx) {
       'X-Robots-Tag': 'noindex',
     },
   }));
+  // The same miss, opened by a person: the app answers it better than a bare
+  // page can (a free username is offered to them there), so they get the app
+  // under the same 404.
+  const missingInApp = async () => {
+    const shell = await noindexShell(await guardNext());
+    if (shell.status !== 200) return shell;
+    const response = new Response(shell.body, { status: 404, headers: shell.headers });
+    response.headers.set('X-Robots-Tag', 'noindex');
+    response.headers.append('Vary', 'User-Agent');
+    return response;
+  };
   // A post the API confirms is gone answers 410, so search engines drop it
   // on the first visit instead of re-checking a 404 for weeks.
   const entityGone = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
@@ -9200,7 +10021,7 @@ async function handleRequest(request, env, ctx) {
       'X-Robots-Tag': 'noindex',
     },
   }));
-  const entityUnavailable = () => (isSearchBotUa(userAgent)
+  const entityUnavailable = () => (postPageOnly ? new Response(null, { status: 503 }) : isSearchBotUa(userAgent)
     ? guard(new Response('Temporarily unavailable', {
       status: 503,
       headers: {
@@ -9228,7 +10049,11 @@ async function handleRequest(request, env, ctx) {
   // which causes an infinite reload loop on every route (/, /app/communities/x,
   // /app/post/x, /username, etc.). The React SPA handles all routing itself.
   if (!isBot && !browserPublicDocument) {
+    let first;
     if (!forceApp && request.method === 'GET' && request.headers.get('Accept')?.includes('text/html')) {
+      const numbered = pathname.match(/^\/(?:app\/)?(?:post|video|posts)\/([1-9]\d{0,14})\/?$/);
+      if (pathname === '/') first = firstAnswers(ctx, 'home', [HOME_FEED_PATH, HOME_BOOSTS_PATH], () => homeAnswers(ctx));
+      else if (numbered) first = postAnswers(ctx, numbered[1]);
       // Both checks are held at the edge (see edgeHeldRead): asked fresh on
       // every visit, they put a round trip to the API in front of every
       // profile and article link.
@@ -9243,20 +10068,26 @@ async function handleRequest(request, env, ctx) {
           const id = await resolveArticleSlugTokenId(slug, 1200);
           return id === undefined ? undefined : id !== null;
         }, checkHold);
-        if (there === false) return entityNotFound();
+        if (there === false) return missingInApp();
       }
       const segment = pathname.split('/').filter(Boolean);
       if (segment.length === 1 && couldBeProfileSegment(segment[0], SYSTEM_ROUTES)) {
         const handle = segment[0].replace(/^(?:@|%40)/i, '');
-        const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => {
-          const result = await fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
-            signal: AbortSignal.timeout(1500),
-          }).catch(() => null);
-          if (result?.body) result.body.cancel().catch(() => {});
-          if (result?.status === 404) return false;
-          return result?.ok ? true : undefined;
-        }, checkHold);
-        if (there === false) return entityNotFound();
+        // Asked once, for the check and for the page's first answer alike.
+        let asked;
+        const ask = () => (asked ??= fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
+          signal: AbortSignal.timeout(FIRST_ANSWER_TAIL_MS),
+        }).then(async (result) => {
+          if (result.ok) return { there: true, account: await result.json() };
+          result.body?.cancel().catch(() => {});
+          return { there: result.status === 404 ? false : undefined };
+        }).catch(() => ({})));
+        if (/^[\w.-]+$/.test(handle)) {
+          const path = 'account_info/' + handle;
+          first = firstAnswers(ctx, path, [path], async () => answerOf(path, ask().then(({ there, account }) => (there === false ? null : account))));
+        }
+        const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => (await ask()).there, checkHold);
+        if (there === false) return missingInApp();
       }
     }
     // These URLs serve different bodies per UA; without Vary a fronting CDN
@@ -9272,7 +10103,7 @@ async function handleRequest(request, env, ctx) {
     // ?app=1 is a duplicate of the canonical URL: keep it out of the index,
     // while still letting a crawler follow the links on the page it lands on.
     if (forceApp) return noindexShell(varied);
-    return varied;
+    return withFirstAnswers(ctx, varied, first);
   }
 
   // Blog (edge-built, no Supabase SSR involved). Canonical URL for every post
@@ -9310,7 +10141,8 @@ async function handleRequest(request, env, ctx) {
   if (cleanPath === '/docs/blog') {
     const manifest = await getBlogManifest(request, env);
     if (manifest.size) {
-      return guard(new Response(buildBlogIndexHtml(manifest), { status: 200, headers: blogHeaders }));
+      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      return guard(new Response(buildBlogIndexHtml(listed), { status: 200, headers: blogHeaders }));
     }
     return guardNext();
   }
@@ -9349,7 +10181,8 @@ async function handleRequest(request, env, ctx) {
     if (post) {
       const canonical = `${APP_URL}/guides/${encodeURIComponent(slug)}`;
       const content = await getBlogContent(request, env, slug);
-      return guard(new Response(buildBlogHtml(post, canonical, content && content.html, manifest, content && content.wordCount), {
+      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      return guard(new Response(buildBlogHtml(post, canonical, content && content.html, manifest, content && content.wordCount, listed), {
         status: 200,
         headers: blogHeaders,
       }));
@@ -9402,9 +10235,7 @@ async function handleRequest(request, env, ctx) {
         headers: blogHeaders,
       }));
     }
-    if (DOCS_COMING_SOON.has(route)) {
-      return noindexShell(await guardNext());
-    }
+    if (DOCS_COMING_SOON.has(route)) return appScreen();
     // Unknown docs subpage: previously fell through to the SPA shell, which
     // answered 200 with homepage meta — a soft-404 that let any typo'd URL mint
     // another homepage duplicate (Google indexed /docs/quick-start this way).
@@ -9520,11 +10351,14 @@ async function handleRequest(request, env, ctx) {
       if (feature) {
         // Use the same anonymous access as public board readers. Omit markup
         // for empty threads and keep the request readable if replies fail.
-        const replies = featureIsIndexable(feature) && Number(feature.comment_count) > 0
-          ? await supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
-              '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
-          : [];
-        return guard(new Response(buildFeatureRequestHtml(feature, replies || []), {
+        const [replies, earlier] = await Promise.all([
+          featureIsIndexable(feature) && Number(feature.comment_count) > 0
+            ? supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
+                '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
+            : [],
+          featureIsIndexable(feature) ? earlierRequestsHtml(feature) : '',
+        ]);
+        return guard(new Response(injectBeforeCta(buildFeatureRequestHtml(feature, replies || []), earlier), {
           status: 200,
           headers: !featureIsIndexable(feature)
             ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
@@ -9550,7 +10384,7 @@ async function handleRequest(request, env, ctx) {
       );
       if (rows && rows.length) {
         const items = rows.map((j) => `<li style="margin:6px 0"><a href="${APP_URL}/bounty/${j.job_number}">${escHtml(truncate(j.title || `Bounty #${j.job_number}`, 90))}</a>, ${escHtml(Number(j.total_budget).toLocaleString('en-US', { maximumFractionDigits: 4 }))} ${escHtml(j.currency || '')}</li>`).join('');
-        html = html.replace('</body>', `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Open bounties</h2><ul style="list-style:none;padding:0">${items}</ul></section></body>`);
+        html = html.replace('</body>', () => `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Open bounties</h2><ul style="list-style:none;padding:0">${items}</ul></section></body>`);
       }
     }
     // The TV page's bot HTML described the guide without naming one channel,
@@ -9561,9 +10395,12 @@ async function handleRequest(request, env, ctx) {
         'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
       )));
     }
+    if (Object.hasOwn(DIRECTORY_LISTS, sectionKey) && !browserPublicDocument) {
+      html = injectBeforeCta(html, directoryListHtml(sectionKey, await supabaseRows(DIRECTORY_LISTS[sectionKey].query)));
+    }
     // Company pages hang off /jobs, so its bot HTML links to each of them.
     if (sectionKey === 'jobs') {
-      html = injectBeforeCta(html, careersListHtml(await careersRead('/companies')));
+      html = injectBeforeCta(html, careersListHtml(await careersRead('/companies'), requestedLocale(url)));
     }
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
@@ -9594,6 +10431,20 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: company.jobs?.length ? blogHeaders : { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
     }));
+  }
+
+  // One job. Links it had before a rename move to the current one.
+  const jobMatch = cleanPath.match(/^\/(?:app\/)?careers\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,80})$/i);
+  if (jobMatch) {
+    const slug = jobMatch[1].toLowerCase();
+    if (slug === 'riftn') return redirect301(`${APP_URL}/careers/riftn`);
+    const company = await careersRead(`/companies/${encodeURIComponent(slug)}`);
+    if (!company) return entityMiss(company);
+    const job = findJob(company.jobs ?? [], jobMatch[2]);
+    if (!job) return entityNotFound();
+    const path = jobPath(company.slug, job);
+    if (path !== cleanPath.replace(/^\/app/, '')) return redirect301(`${APP_URL}${path}`);
+    return guard(new Response(buildJobHtml(company, job), { status: 200, headers: blogHeaders }));
   }
 
   // Stores and shop items. `?listing=<id>` is the item; the bare path is the
@@ -9729,7 +10580,10 @@ async function handleRequest(request, env, ctx) {
   if (inviteMatch) {
     const invite = await supabaseRpc('community_preview_invite', { _code: inviteMatch[1] });
     if (invite && invite.name) {
-      return guard(new Response(buildCommunityInviteHtml(inviteMatch[1], invite), {
+      const community = invite.slug
+        ? await supabaseRow(`communities?slug=eq.${encodeURIComponent(invite.slug)}&select=is_private&limit=1`)
+        : null;
+      return guard(new Response(buildCommunityInviteHtml(inviteMatch[1], invite, community?.is_private === false), {
         status: 200,
         headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
       }));
@@ -9850,6 +10704,21 @@ async function handleRequest(request, env, ctx) {
   const ssrHit = isBot ? await ssrCacheGet(ssrKey) : null;
   if (ssrHit) return ssrHit;
 
+  const browserSlug = browserPublicDocument && !postPageOnly && !(Number(url.searchParams.get('replies')) > 0) && articleSlugOf(pathname);
+  const heldPost = (post) => {
+    // Built from the address alone: what is held here is served to everyone.
+    const plain = new URL(url.origin + pathname);
+    if (requestedLocale(url)) plain.searchParams.set('hl', url.searchParams.get('hl'));
+    return heldPostDocument(ctx, {
+      url, ...post, shell: guardNext,
+      render: () => handleRequest(new Request(plain, { headers: { Accept: 'text/html', 'User-Agent': userAgent } }), env, ctx, true),
+    });
+  };
+  if (browserSlug) {
+    const held = await heldPost({ slug: browserSlug });
+    if (held) return held;
+  }
+
   // A post asked for by number whose slug this colo already knows moves
   // there at once (see postSlugCacheGet).
   const numberedPost = pathname.match(/^\/(?:app\/)?post\/(\d+)\/?$/);
@@ -9858,6 +10727,8 @@ async function handleRequest(request, env, ctx) {
     if (knownSlug) {
       return guard(new Response(null, { status: 301, headers: { Location: `${APP_URL}/app/post/${knownSlug}${new URL(request.url).search}` } }));
     }
+    // A post without a title keeps its number for an address.
+    if (browserPublicDocument && !postPageOnly && !(Number(url.searchParams.get('replies')) > 0)) return heldPost({ number: numberedPost[1] });
   }
 
   let ssrPath = pathname;
@@ -10078,6 +10949,23 @@ async function handleRequest(request, env, ctx) {
       proxiedSegments.length === 1 && couldBeProfileSegment(firstSegmentOf(cleanPath), SYSTEM_ROUTES)
         ? ((html.match(/<link rel="canonical" href="https:\/\/(?:riftn\.com|dehub\.io)\/([^"/?#]+)">/) || [])[1] || proxiedSegments[0])
         : '';
+    // An old handle and a wallet address answer with the person's page, whose
+    // address is /<handle>. Send crawlers there instead of serving a copy:
+    // Search Console listed the copies as alternate pages.
+    if (proxiedHandle && proxiedSegments.length === 1) {
+      let asked = proxiedSegments[0];
+      try { asked = decodeURIComponent(asked); } catch { /* keep raw */ }
+      if (asked.replace(/^@/, '').toLowerCase() !== proxiedHandle.toLowerCase() && couldBeProfileSegment(proxiedHandle.toLowerCase(), SYSTEM_ROUTES)) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: `${APP_URL}/${proxiedHandle}`,
+            'Cache-Control': 'public, s-maxage=3600',
+            'Vary': 'User-Agent',
+          },
+        });
+      }
+    }
     let postShareRecord = null;
     let profileShareAccount = null;
     let aiReserved = false;
@@ -10168,6 +11056,9 @@ async function handleRequest(request, env, ctx) {
         }
         if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
       }
+      // Point the button at the post's own address: the numbered one it
+      // arrives with redirects here.
+      html = html.replace(/(<a class="dh-cta" href=")[^"]*(")/, (_, open, close) => open + appHref(postUrl) + close);
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
@@ -10218,6 +11109,7 @@ async function handleRequest(request, env, ctx) {
     // and test or empty ones are thin — the same gate as stores and events.
     // The fn's HTML says neither, so one row read decides. A failed read
     // leaves the page as it was.
+    let communityRow = null;
     const communitySlug = (ssrPath.match(/^\/app\/communities\/([^/?#]+)/) || [])[1];
     if (communitySlug) {
       html = fixCommunityPossessive(html);
@@ -10226,6 +11118,7 @@ async function handleRequest(request, env, ctx) {
       const community = await supabaseRow(
         `communities?slug=eq.${encodeURIComponent(slug)}&select=name,description,avatar_url,banner_url,is_private&limit=1`,
       );
+      communityRow = community;
       if (
         community &&
         (community.is_private ||
@@ -10260,13 +11153,15 @@ async function handleRequest(request, env, ctx) {
       const verifiedLinks = [verifiedGithubUrl(profileShareAccount)].filter(Boolean);
       html = rewriteJsonLd(html, (ld) => profilePageLd(ld, proxiedHandle, verifiedLinks));
     } else if (proxiedCommunity) {
-      html = cardProxiedImage(rewriteJsonLd(html, communityPageLd));
-      // No avatar or banner: the community's own Monolith card, not the brand one.
-      const ownSlug = (ssrPath.match(/^\/app\/communities\/([^/?#]+)/) || [])[1];
-      if (ownSlug && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ownSlug)) {
+      // A public community shares its own card: name, size and picture. The bare
+      // avatar sat between two black bars, and with none only the logo showed.
+      // A private one, or a failed read, keeps the page's own picture.
+      const ownSlug = communitySlug || '';
+      if (communityRow && !communityRow.is_private && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ownSlug)) {
         const card = entityShareImageUrl('community', ownSlug);
-        html = html.replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")https:\/\/riftn\.com\/og\/riftn-share\.png(")/g, (_, a, b) => `${a}${card}${b}`);
+        html = html.replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")[^"]*(">)/g, (_, a, b) => `${a}${card}${b}`);
       }
+      html = cardProxiedImage(rewriteJsonLd(html, communityPageLd));
     }
 
 
@@ -10384,7 +11279,7 @@ async function handleRequest(request, env, ctx) {
               const authorUser = couldBeProfileSegment(authorUserRaw.toLowerCase(), SYSTEM_ROUTES) ? authorUserRaw : '';
               return `<li style="margin:6px 0"><a href="${APP_URL}/app/post/${postLinkSegment(p)}">${t}</a>${authorUser ? ` by <a href="${APP_URL}/${authorUser}">${authorName}</a>` : ''}</li>`;
             }).join('');
-            html = html.replace('</body>', `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Latest on Riftn</h2><ul style="list-style:none;padding:0">${links}</ul></section></body>`);
+            html = html.replace('</body>', () => `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Latest on Riftn</h2><ul style="list-style:none;padding:0">${links}</ul></section></body>`);
           }
         }
       } catch (e) {
@@ -10414,13 +11309,13 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': isBot && !liveShareState(postShareRecord)
-          ? 'public, s-maxage=300, stale-while-revalidate=600'
-          : 'no-store',
+        'Cache-Control': !isBot ? 'private, no-cache' : liveShareState(postShareRecord) ? 'no-store'
+          : 'public, s-maxage=300, stale-while-revalidate=600',
         'Vary': 'User-Agent',
         'X-Powered-By': 'DeHub-Edge-SEO',
         ...(robotsHeader ? { 'X-Robots-Tag': robotsHeader } : {}),
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
+        ...(postPageOnly && liveShareState(postShareRecord) ? { [POST_PAGE_HEADER]: 'live' } : {}),
       },
     }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
     if (isBot && rendered.status === 200 && !liveShareState(postShareRecord)) ssrCachePut(ctx, ssrKey, rendered);
@@ -10442,7 +11337,7 @@ async function handleRequest(request, env, ctx) {
 
 // Keep X's image URL on Riftn. Only the existing, fixed card transforms
 // may be fetched, never an arbitrary URL supplied by a reader.
-const X_CARD_PATH = '/_og/x-card/v1.jpg';
+const X_CARD_PATH = '/_og/x-card/v2.jpg';
 function trustedCardTransform(value) {
   if (!value?.startsWith(IMAGE_TRANSFORM_BASE) || value.length > 2048) return false;
   const rest = value.slice(IMAGE_TRANSFORM_BASE.length);
@@ -10453,21 +11348,42 @@ function trustedCardTransform(value) {
   return source.startsWith(CDN_ORIGIN + '/') || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
 }
 
+/** A picture X can show, or null. `manual`: Workers has no redirect: 'error', and asking for it threw on every call. */
+async function xCardPicture(href, cf) {
+  try {
+    const response = await fetch(href, { redirect: 'manual', signal: AbortSignal.timeout(4500), ...(cf ? { cf } : {}) });
+    if (response.status !== 200 || Number(response.headers.get('content-length')) >= 5000000) {
+      await response.body?.cancel();
+      return null;
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const type = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 ? 'image/jpeg'
+      : bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 ? 'image/png'
+        : bytes[0] === 82 && bytes[1] === 73 && bytes[8] === 87 && bytes[9] === 69 ? 'image/webp' : '';
+    return type && bytes.length < 5000000 ? { bytes, type } : null;
+  } catch { return null; }
+}
+
 async function xCardAsset(url, env) {
   const source = url.searchParams.get('image');
   if (!trustedCardTransform(source)) return new Response(null, { status: 404 });
-  try {
-    const image = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(4500) });
-    if (image.status === 200 && /^image\/jpeg\b/i.test(image.headers.get('content-type') || '') &&
-        Number(image.headers.get('content-length')) < 5000000) {
-      const bytes = new Uint8Array(await image.arrayBuffer());
-      if (bytes.length < 5000000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
-        return new Response(bytes, { headers: {
-          'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
-        } });
-      }
+  // The worker cannot load its own zone's /cdn-cgi/image/ URL, so the resize is
+  // asked for on the fetch of the picture itself; the file as uploaded is next.
+  const rest = source.slice(IMAGE_TRANSFORM_BASE.length);
+  // Stored pictures are read where they live: /_og/storage/ is this worker again.
+  const picture = rest.slice(rest.indexOf('/') + 1)
+    .replace(TRANSFORM_SOURCE_ORIGIN + OG_SOURCE_PREFIX + 'storage/', SUPABASE_STORAGE_PUBLIC + '/');
+  const image = rest.startsWith('fit=pad')
+    ? { fit: 'pad', width: 1200, height: 630, background: '#000000', format: 'jpeg', quality: 80 }
+    : { fit: 'cover', width: 1200, height: 630, format: 'jpeg', quality: 80 };
+  for (const cf of [{ image }, null]) {
+    const card = await xCardPicture(picture, cf);
+    if (card) {
+      return new Response(card.bytes, { headers: {
+        'Content-Type': card.type, 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
+      } });
     }
-  } catch { /* A timed-out thumbnail should still have a card. */ }
+  }
   const fallback = await env.ASSETS.fetch(new Request(shareImage('fallback')));
   return new Response(fallback.body, { status: fallback.status, headers: {
     'Content-Type': fallback.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'no-store',
@@ -10520,12 +11436,14 @@ export default {
       headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
       if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
     }
-    if (twitter && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
+    const searchBot = isSearchBotUa(request.headers.get('User-Agent') || '');
+    if ((twitter || searchBot) && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
       headers.delete('content-length');
       headers.delete('content-encoding');
       headers.delete('etag');
       if (!/user-agent/i.test(headers.get('vary') || '')) headers.append('Vary', 'User-Agent');
-      return new Response(xCardHead(await response.text(), url), { headers });
+      const html = await response.text();
+      return new Response(twitter ? xCardHead(html, url) : withoutAppEscape(html), { headers });
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },

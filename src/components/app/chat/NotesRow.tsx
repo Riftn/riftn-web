@@ -32,7 +32,8 @@ import {
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { activityMenuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import { getActivityShelfPreferences, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { useLateArrival } from '@/hooks/use-late-arrival';
 
 const StatusMenu = lazy(() => import('../stories/ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 const statusKey = (entry: NoteEntry) => `status:${entry.note.id}`;
@@ -191,7 +192,7 @@ export function NoteTile({ author, note, label, own, onClick, inCard }: { author
         ) : (
           <Avatar className="h-14 w-14">
             {avatar && <AvatarImage src={avatar} />}
-            <AvatarFallback className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
           </Avatar>
         )}
         {note && <NoteRing left={left} />}
@@ -307,7 +308,7 @@ function StageHead({ author, title, sub, onClose }: { author: StoryAuthor; title
     <div className="mt-3 flex items-center gap-2.5">
       <Avatar style={{ borderRadius: 11 }} className="h-9 w-9 shrink-0">
         {avatar && <AvatarImage src={avatar} style={{ borderRadius: 11 }} className="object-cover" />}
-        <AvatarFallback style={{ borderRadius: 11 }} className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback style={{ borderRadius: 11 }} className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate text-[15px] font-bold text-white">{title}</span>
@@ -464,7 +465,7 @@ function NotePage({ entry, onSend, onTyping }: { entry: NoteEntry; onSend: (text
           maxLength={1000}
           placeholder={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
           aria-label={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
-          className="h-12 min-w-0 flex-1 rounded-[14px] border border-white/25 bg-black/20 px-4 text-[15px] text-white outline-none backdrop-blur-md focus:border-white/50"
+          className="h-12 min-w-0 flex-1 rounded-[14px] border border-white/25 bg-black/20 px-4 text-[15px] text-white outline-none backdrop-blur-md"
         />
         {text.trim() ? (
           <button type="submit" data-note-ink aria-label={t('notes.send', { defaultValue: 'Send' })} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] animate-in fade-in zoom-in-90 duration-150" style={{ background: '#fff', color: '#0b0b0c' }}>
@@ -653,7 +654,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
               placeholder={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
               aria-label={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
               style={{ fontSize: size, ['--note-size' as string]: `${size}px`, caretColor: '#fff', textShadow: WORD_SHADOW }}
-              className="block w-full resize-none overflow-hidden bg-transparent text-center font-extrabold leading-[1.18] text-white outline-none"
+              className="-mb-1 block w-full resize-none overflow-hidden bg-transparent pb-1 text-center font-extrabold leading-[1.18] text-white outline-none"
             />
             <span data-note-dim className="text-[12px] tabular-nums text-white/65">{t('notes.charsLeft', { defaultValue: '{{count}} left', count: NOTE_TEXT_MAX - text.length })}</span>
             {song && (
@@ -823,7 +824,7 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
         ) : (
           <Avatar style={{ borderRadius: 17 }} className="h-[60px] w-[60px]">
             {avatar && <AvatarImage src={avatar} style={{ borderRadius: 17 }} className="object-cover" />}
-            <AvatarFallback style={{ borderRadius: 17 }} className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback style={{ borderRadius: 17 }} className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
           </Avatar>
         )}
         {note && <NoteRing left={left} size={68} radius={19} />}
@@ -839,6 +840,10 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
 }
 
 /** The Status row at the top of Chat, for signed-in people. */
+/** Last height of the row on this device, so the chats below don't drop when it loads. */
+const STATUS_HEIGHT_KEY = 'riftn.statusRowHeight';
+const savedStatusHeight = () => { try { return Math.min(Number(localStorage.getItem(STATUS_HEIGHT_KEY)) || 0, 200); } catch { return 0; } };
+
 export function StatusRow({ me }: { me: StoryAuthor | null }) {
   const { t } = useTranslation();
   const data = useNotes();
@@ -847,6 +852,15 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
   const self = mine?.author ?? me;
   const { statusesHidden } = useActivityShelfPreferences();
   const { request, open, close } = useActivityMenu();
+  const [heldHeight] = useState(savedStatusHeight);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const shown = !!self && (!!mine || notes.length > 0);
+  const waiting = heldHeight > 0 && (!data || !self);
+  useLateArrival(boxRef, shown || waiting);
+  useEffect(() => {
+    if (!data) return;
+    try { localStorage.setItem(STATUS_HEIGHT_KEY, String(shown ? boxRef.current?.scrollHeight ?? 0 : 0)); } catch { /* the row slides in next time */ }
+  }, [data, shown, statusesHidden]);
   const statusScrollCleanup = useRef<(() => void) | null>(null);
   const bindStatusScroll = useCallback((row: HTMLDivElement | null) => {
     statusScrollCleanup.current?.();
@@ -862,9 +876,10 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
     row.addEventListener('wheel', scrollSideways, { passive: false });
     statusScrollCleanup.current = () => row.removeEventListener('wheel', scrollSideways);
   }, []);
-  if (!self || (!mine && notes.length === 0)) return null;
+  if (!shown) return waiting ? <div aria-hidden style={{ height: heldHeight }} /> : null;
   return (
     <>
+      <div ref={boxRef} className="flow-root">
       {statusesHidden ? (
         <div data-status-gap className="h-4 w-full" {...activityMenuEvents(open)} />
       ) : (
@@ -876,6 +891,7 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
           ))}
         </div>
       )}
+      </div>
       {request !== undefined && <Suspense fallback={null}><StatusMenu request={request} onClose={close} bar="status" onModerated={refreshNotes} /></Suspense>}
     </>
   );

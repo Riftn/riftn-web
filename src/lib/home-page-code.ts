@@ -1,5 +1,6 @@
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
+import { firstFeedTab } from '@/lib/feed-tabs-code';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 
@@ -27,6 +28,13 @@ export async function preloadHomePage() {
     return ready;
   }
   if (isWelcomeFocused()) return page;
+  const tab = firstFeedTab(location.pathname);
+  if (tab) {
+    const [ready] = await Promise.all([page, tab.preload().catch(() => undefined)]);
+    // Home's cards follow once the tab is up, for the first tap on Home.
+    window.setTimeout(() => { void HomeFeed.preload().catch(() => undefined); }, 3000);
+    return ready;
+  }
   const [ready] = await Promise.all([page, HomeFeed.preload()]);
   return ready;
 }

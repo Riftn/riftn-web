@@ -24,6 +24,24 @@
          (postLinkCodePlugin, vite.config.ts); a dev server leaves the marker
          as it is and nothing extra is asked for. -->
     <script>
+      // Signed out, on a page that is only about one's own account: that is Home
+      // with the sign-in sheet over it (src/components/app/AuthGate.tsx). Start
+      // as Home, so the page is not empty until the app finds out. Only in a
+      // fresh tab: one that is on its way through a sign-in keeps its address.
+      (function () {
+        try {
+          if (!/^\/(?:app\/)?(?:messages|notifications|settings|assistant|bookmarks|affiliate|live-studio)\/?$|^\/app\/wallet\/?$/.test(location.pathname) ||
+            location.search || location.hash || sessionStorage.length) return;
+          for (var i = 0; i < localStorage.length; i++) {
+            // Anything a sign-in could come back from (nobodySignedInHere, src/contexts/AuthProvider.tsx).
+            if (/^sb-.*-auth-token|^dehub_(?:(?:refresh_)?token|user|wallet|supabase_uid|connection_source|last_session)$/.test(localStorage.key(i))) return;
+          }
+          window.__signInFor = location.pathname;
+          history.replaceState(history.state, '', '/');
+        } catch (e) { /* the app does it */ }
+      })();
+    </script>
+    <script>
       (function () {
         try {
           var m = location.pathname.match(/^\/(?:app\/)?(?:post|video|posts)\/(\d+)(?:\/b(?:\/[^/]+)?)?\/?$/);
@@ -57,7 +75,9 @@
                 l.href = href;
                 fragment.appendChild(l);
               }
-              document.head.appendChild(fragment);
+              // While the first posts load, code waits its turn (src/boot/first-posts.ts).
+              if (window.__queueCode) window.__queueCode(fragment);
+              else document.head.appendChild(fragment);
               // Keep speculative hints from flooding the connection in a
               // single frame. Actual route imports never wait for this loop.
               if (i < files.length) {
@@ -90,19 +110,12 @@
                 .catch(function () { return null; })
                 .finally(function () { clearTimeout(timer); })
             };
-            if (params.get('chat') === 'public' && !params.has('msg') && !params.has('with') &&
-              window.matchMedia('(max-width: 767px)').matches) {
-              var history = window.__publicChatHistory.promise;
-              import('/chat-startup-preview.js').then(function (preview) {
-                return preview.showPublicChatPreview(history);
-              }).catch(function () {});
-            }
             return;
           }
           // Ordinary app routes still fetch the feed layout alongside the
           // shared entry, even though full-screen chat can now skip it.
           var appLayoutCode = "__APP_LAYOUT_CODE__";
-          var sidebarCode = "__SIDEBAR_CODE__";
+          var sidebarCode = "__SIDEBAR_CODE__", menuCode = "__COMPUTER_MENU_CODE__";
           var bottomNavCode = "__BOTTOM_NAV_CODE__";
           if (Array.isArray(appLayoutCode) && Array.isArray(bottomNavCode) &&
               !window.matchMedia('(min-width: 1024px)').matches) {
@@ -121,6 +134,25 @@
           // the other pages that stand alone start without it (the pattern is
           // src/lib/home-code-route.ts, written in at build).
           var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
+          // Explore, Build and the other pages start with their own small file:
+          // it draws the page's shape, asks for its first answers and lists its
+          // code (src/build/page-code.ts), so Home carries none of it.
+          // /wallet is a member's handle; the wallet is only /app/wallet.
+          var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z][a-z\d-]*)\/?$/) || location.pathname.match(/^(\/)[^/]+\/(2026wrapup)\/?$/);
+          // One Stage, one community: `stages-one`, `communities-one`. `arcade-one` is the street in the phone app.
+          var one = location.pathname.match(/^\/(app\/)?(stages(?=\/\d+\/?$)|communities|arcade(?=\/street\/?$))\/[a-z\d-]+\/?$/);
+          if (one) page = [one[0], one[1], one[2] + '-one'];
+          // A plain script, not a module: modules wait for the names of the
+          // code files, further down (src/boot/code-names.ts).
+          var pageList = page && pageCode.n && pageCode.n.indexOf(page[2]) >= 0 && (page[1] || page[2] !== 'wallet') &&
+            !(conn && conn.saveData) && new Promise(function (done) {
+              var s = document.createElement('script');
+              s.src = '/assets/page-' + page[2] + '-' + (window.matchMedia('(max-width: 600px)').matches ? 'phone' :
+                window.matchMedia('(max-width: 1023px)').matches ? 'tablet' : 'desktop') + '-' + pageCode.h + '.js';
+              s.fetchPriority = 'high';
+              s.onload = s.onerror = function () { done(window.__pageFiles); };
+              document.head.appendChild(s);
+            });
           var feedCode = "__HOME_FEED_CODE__";
           var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           // This full-screen player imports its own route and no feed shell.
@@ -130,7 +162,9 @@
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
             window.__preloadRouteCode = function () {
               var layout = document.documentElement.dataset.phoneWelcome === 'on' || !Array.isArray(sidebarCode)
-                ? appLayoutCode : appLayoutCode.concat(sidebarCode);
+                ? appLayoutCode : appLayoutCode.concat(sidebarCode, Array.isArray(menuCode) && window.matchMedia('(min-width: 1024px)').matches ? menuCode : []);
+              if (pageList) pageList.then(function (files) { if (files) want(files); });
+              if (pageList && !page[1] && pageCode.a.indexOf(page[2]) >= 0) return;
               if (!withHome) return want(layout);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
@@ -158,33 +192,65 @@
             postId = resolved[1];
             window.__initialPostSlug = { slug: resolved[0], id: postId, at: Date.now() };
           }
-          if (!postId) return;
-          if (code) want(code.r);
+          // A live's own address has the id of its stream: that answer says which post it is.
+          var liveId = !postId && (location.pathname.match(/^\/(?:app\/)?(?:post|video)\/((?=\d*[a-f])[a-f\d]{24})\/?$/i) || [])[1];
+          if (!postId && !liveId) return;
+          // Phones draw the post before its code arrives, so the code waits for
+          // that script (src/build/first-posts-plugin.ts).
+          var linkCode = code && (liveId ? code.r.concat(code.l) : code.r);
+          if (code && window.matchMedia('(max-width: 639px)').matches) window.__postCode = function () { want(linkCode); };
+          else if (code) want(linkCode);
           if (!window.fetch) return;
           var ls = window.localStorage, h = { Accept: 'application/json' };
           var tok = ls.getItem('dehub_token');
+          // What everybody gets to see of it is enough to draw a member's first
+          // card from, also when their sign-in has to be renewed first.
+          var livePath = liveId && 'live/' + liveId.toLowerCase() + '?activities=0';
+          var sentLive = livePath && window.__firstAnswer && window.__firstAnswer(livePath, true);
+          var numberOf = function (live) { return live && live.tokenId ? String(live.tokenId) : null; };
+          if (sentLive) window.__postSent = sentLive.then(function (live) {
+            return numberOf(live) && window.__firstAnswer('nft_info/' + numberOf(live), true);
+          });
+          else if (postId && window.__firstAnswer) window.__postSent = window.__firstAnswer('nft_info/' + postId, true);
           if (tok) {
             var exp = parseInt(ls.getItem('dehub_token_expires_at') || '', 10);
             if (!(exp > Date.now() + 5000)) return;
             h.Authorization = 'Bearer ' + tok;
           }
           if (ls.getItem('dhb_kids_mode') === '1') h['X-Kids-Mode'] = '1';
-          window.__postPrefetch = {
-            id: postId,
-            at: Date.now(),
-            signedIn: !!tok,
-            p: fetch('https://api.dehub.io/api/nft_info/' + postId, { headers: h, cache: 'no-store' })
-              .then(function (r) { return r.ok ? r.json() : null; })
+          // The edge sends it along with the page when it can (firstAnswers in
+          // CLOUDFLARE_WORKER_SEO.js).
+          var first = function (path) {
+            var sent = window.__firstAnswer && window.__firstAnswer(path);
+            var ask = function () {
+              return fetch('https://api.dehub.io/api/' + path, { headers: h, cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.json() : /^(40[134]|410)$/.test(r.status) ? { gone: true } : null; });
+            };
+            return sent ? sent.then(function (j) { return j || ask(); }) : ask();
+          };
+          var post = window.__postPrefetch = { id: postId, at: Date.now(), signedIn: !!tok };
+          if (liveId) {
+            var live = window.__livePrefetch = { id: liveId.toLowerCase(), at: post.at, signedIn: !!tok };
+            live.p = first(livePath).then(function (j) {
+              j = j && (j.result || j);
+              // Before anyone who waits for the live asks for its post.
+              if (numberOf(j)) post.id = numberOf(j);
+              return j;
+            }).catch(function () { return null; });
+          }
+          post.p = (postId ? first('nft_info/' + postId) : Promise.resolve(sentLive).then(function (sent) {
+              return numberOf(sent) || live.p.then(numberOf);
+            }).then(function (id) { return id && first('nft_info/' + id); }))
               .then(function (j) {
                 try {
                   var n = j && (j.result || j);
                   // Same test as the post page's getContentType.
                   if (code && n && (n.postType === 'live' || n.isLive !== undefined)) want(code.l);
+                  else if (code && n && n.articleBody) want(code.a);
                 } catch (e) {}
                 return j;
               })
-              .catch(function () { return null; })
-          };
+              .catch(function () { return null; });
         } catch (e) {}
       })();
     </script>
@@ -196,11 +262,20 @@
          as ugly black boxes until the effect ran. Must be a classic (non-module)
          script so it runs inline at parse time, not deferred. Keys/migration/
          defaults mirror ThemeContext.tsx — keep them in sync. -->
-    <script>
+    <script data-look>
       (function () {
         try {
           var d = document.documentElement;
-          var t = localStorage.getItem('dehub.theme') || 'system';
+          // No saved theme means the default: Winter Drops, or System where it was
+          // turned off (mirrors startingTheme in src/lib/default-theme.ts).
+          var t = localStorage.getItem('dehub.theme');
+          var defTheme = localStorage.getItem('dehub.defaultTheme');
+          if (t === 'system' && defTheme === null) {
+            var acct = null;
+            try { acct = JSON.parse(localStorage.getItem('dehub.prefs::' + localStorage.getItem('dehub.prefs.lastWallet')) || 'null'); } catch (e) {}
+            if (!acct || acct.theme !== 'system') t = null;
+          }
+          t = t || (defTheme === 'system' ? 'system' : 'winter');
           if (t === 'christmas') t = 'winter'; // legacy name migration
           // Halloween 2026: Horror until local midnight unless this device opted
           // out by picking a theme (mirrors src/lib/halloween-override.ts).
@@ -246,9 +321,19 @@
           // waiting for the render-blocking stylesheet that normally carries it.
           // Values mirror the settled `background-color` of <html> per theme —
           // keep them in sync with index.css if a theme's backdrop changes.
-          var BG = { glass: '#082a30', light: '#f9f8f4', osaka: '#0a0812', jungle: '#16110c' };
+          var BG = { winter: '#071423', glass: '#082a30', light: '#f9f8f4', osaka: '#0a0812', jungle: '#16110c' };
           d.style.setProperty('--boot-bg', tone === 'light' ? '#fff' : BG[t] || '#000');
           d.style.setProperty('--boot-fg', t === 'light' || tone === 'light' ? '#09090b' : '#fff');
+
+          // Winter's sky fills a wide screen (index.css): it comes before the code.
+          if (t === 'winter' && window.matchMedia('(min-aspect-ratio: 1/1)').matches) {
+            var sky = document.createElement('link');
+            sky.rel = 'preload';
+            sky.as = 'image';
+            sky.href = '/brand-kit/bg/winter-landscape-first.webp';
+            sky.setAttribute('fetchpriority', 'high');
+            document.head.appendChild(sky);
+          }
 
           // An OBS browser source (/overlay/<token>, ObsOverlayPage). The page
           // is composited over somebody's live stream, so NOTHING may paint
@@ -301,8 +386,9 @@
           // first load with no payoff. 767px matches the mobile breakpoint
           // used elsewhere in index.css.
           // "Would HomeIntro render?" — shared by the prerendered panel below and
-          // the frost. Signed in means an sb-* Supabase session OR a live wallet
-          // token (see the note above on why dehub_token alone is not enough).
+          // the frost. Signed in means an sb-* Supabase session OR a wallet
+          // token that is live or can be renewed (see the note above on why
+          // dehub_token alone is not enough).
           var introDismissed = localStorage.getItem('dehub.homeIntroDismissed') === '1';
           var introSignedIn = false;
           for (var fi = 0; fi < localStorage.length; fi++) {
@@ -312,13 +398,18 @@
           if (!introSignedIn) {
             var ftk = localStorage.getItem('dehub_token');
             var fex = parseInt(localStorage.getItem('dehub_token_expires_at') || '0', 10);
-            introSignedIn = !!ftk && (!fex || Date.now() < fex);
+            // It runs out after a day, and the app renews it while Home loads.
+            introSignedIn = !!ftk && (!fex || Date.now() < fex || !!localStorage.getItem('dehub_refresh_token'));
           }
           // The welcome panel is prerendered into the boot skeleton at build
           // (prerenderHomeIntroPlugin, vite.config.ts) so its plate — the page's
           // LCP element — paints with the first frame instead of after the
           // bundle. Hide it exactly when HomeIntro itself would return null.
           if (location.pathname !== '/' || introDismissed || introSignedIn) d.dataset.homeIntro = 'off';
+          // The welcome panel wears its Christmas tree until the end of 6 January,
+          // local time (same end as src/lib/christmas-decor.ts). Decided here, not
+          // in the component, so the prerendered card has it in the first frame.
+          if (Date.now() < new Date(2027, 0, 7).getTime()) d.dataset.welcomeTree = 'on';
           if (location.pathname === '/' && (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash && !introDismissed && !introSignedIn) {
             var phoneViewport = window.matchMedia('(max-width: 767px)');
             if (phoneViewport.matches) {
@@ -336,6 +427,10 @@
           var shelfSeat = localStorage.getItem('dehub.shelfShown');
           if (!/^\/(app)?\/?$/.test(location.pathname) || shelfSeat === '0') d.dataset.bootShelf = 'off';
           else if (shelfSeat === 'ask' || shelfSeat === 'both') d.dataset.bootShelf = shelfSeat;
+          // Round faces or full pills (src/lib/activity-first-paint.ts).
+          var rowLook = localStorage.getItem('riftn.activityLook');
+          if (rowLook ? rowLook.indexOf('pills') === 0 : window.matchMedia('(min-width: 1024px)').matches) d.dataset.bootLook = 'pills';
+          if (rowLook && /:1$/.test(rowLook)) d.dataset.bootCreate = '';
 
           // Use the CSS breakpoint without forcing layout after the theme writes.
           if (location.pathname === '/' && window.matchMedia('(min-width: 768px)').matches) {
@@ -415,7 +510,7 @@
          can tell the light theme apart. -->
     <meta name="color-scheme" content="dark light" />
     <title>Riftn | Open Source, User-Owned Social Media</title>
-    <meta name="description" content="Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.">
+    <meta name="description" content="Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship and monetize without permission.">
     <meta name="author" content="Riftn" />
     <meta name="robots" content="index, follow">
     <!-- Preview mirror hosts serve this same build
@@ -442,7 +537,7 @@
       "alternateName": ["DeHub", "dehub.io"],
       "url": "https://riftn.com",
       "logo": { "@type": "ImageObject", "url": "https://riftn.com/icon-512.png", "width": 512, "height": 512 },
-      "description": "Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.",
+      "description": "Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship, monetize without permission, build unstoppable communities and set your creativity free. Open source and building publicly since 2021.",
       "sameAs": [
         "https://www.wikidata.org/wiki/Q140518527",
         "https://x.com/riftn_com",
@@ -492,7 +587,7 @@
     <meta property="og:site_name" content="Riftn" />
     
     
-    <meta property="og:image" content="https://riftn.com/og/home.jpg?v=5">
+    <meta property="og:image" content="https://riftn.com/og/home.jpg?v=7">
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <!-- No og:url: this shell is served for every SPA route, so a fixed one
@@ -503,7 +598,7 @@
     <meta name="twitter:site" content="@riftn_com" />
     
     
-    <meta name="twitter:image" content="https://riftn.com/og/home.jpg?v=5">
+    <meta name="twitter:image" content="https://riftn.com/og/home.jpg?v=7">
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon.ico?v=7" sizes="48x48">
@@ -581,7 +676,15 @@
             // Match the first HomeIntroPanel image so it starts before the
             // parser reaches the feed. The other slides load with React.
             var hero = document.createElement("link");
-            if ("imageSrcset" in hero) {
+            // The Christmas card shows its tree instead of the globe and the plate.
+            var tree = document.documentElement.dataset.welcomeTree === "on";
+            if (tree) {
+              hero.rel = "preload";
+              hero.as = "image";
+              hero.href = window.matchMedia("(max-width: 639px), (min-width: 1024px) and (max-width: 1154px)").matches ? "/brand-kit/bg/welcome-tree-phone.webp" : "/brand-kit/bg/welcome-tree.webp";
+              hero.setAttribute("fetchpriority", "high");
+              document.head.appendChild(hero);
+            } else if ("imageSrcset" in hero) {
               hero.rel = "preload";
               hero.as = "image";
               hero.imageSrcset = "/brand-kit/icons/globe-240.webp 240w, /brand-kit/icons/globe-480.webp 480w";
@@ -595,7 +698,7 @@
             plate.href = "/brand-kit/bg/bg-16.jpg";
             plate.setAttribute("fetchpriority", "high");
             // Phones never show this plate: they draw the inline crop below.
-            if (!window.matchMedia("(max-width: 639px)").matches) document.head.appendChild(plate);
+            if (!tree && !window.matchMedia("(max-width: 639px)").matches) document.head.appendChild(plate);
           }
 
           if (p === "/" || p === "/app" || p === "/app/") {
@@ -611,11 +714,23 @@
             // The phone welcome draws from inline HTML. Give it the first
             // frame before starting the speculative feed request. Publish
             // the promise immediately so early dismissal still joins it.
-            function fetchFirstFeed() {
+            // The edge sends the answers along with the page when it can
+            // (firstAnswers in CLOUDFLARE_WORKER_SEO.js).
+            function first(path, ask) {
+              var sent = window.__firstAnswer && window.__firstAnswer(path);
+              return sent ? sent.then(function (d) { return d || ask(); }) : ask();
+            }
+            var feedPath = "feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all";
+            // Immersive's Home is videos only (videoHome in HomeFeed.tsx).
+            if (document.documentElement.dataset.theme === "immersive" && localStorage.getItem("dhb_kids_mode") !== "1") {
+              window.__DEHUB_FEED_TYPE__ = "video";
+              feedPath += "&postType=video";
+            }
+            function askFeed() {
               var feedAbort = new AbortController();
               var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
               return fetch(
-                "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
+                "https://api.dehub.io/api/" + feedPath,
                 { headers: h, signal: feedAbort.signal,
                   priority: document.documentElement.dataset.phoneWelcome === "on" ||
                     (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
@@ -624,6 +739,7 @@
                .catch(function () { return null; })
                .finally(function () { clearTimeout(feedTimer); });
             }
+            function fetchFirstFeed() { return first(feedPath, askFeed); }
             window.__DEHUB_FEED__ = document.documentElement.dataset.phoneWelcome === "on" &&
               !document.hidden && window.requestAnimationFrame
               ? new Promise(function (resolve) {
@@ -633,6 +749,16 @@
                   });
                 }).then(fetchFirstFeed).catch(function () { return null; })
               : fetchFirstFeed();
+            // The boosted post stands on top of these, so the first cards wait
+            // for this answer too (src/boot/first-posts.ts).
+            if (document.documentElement.dataset.homeIntro === "off" && document.documentElement.dataset.theme !== "scroller" &&
+                !(window.__DEHUB_FEED_TYPE__ && window.matchMedia("(min-width: 640px)").matches)) {
+              window.__DEHUB_SLOTS__ = first("superpowers/slots", function () {
+                return fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
+                  .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+              });
+              window.__DEHUB_SLOTS__.catch(function () {});
+            }
 
             // First poster: on phones the first feed card's <video poster> is
             // the LCP, and the app only names it after the entry bundle has
@@ -680,7 +806,8 @@
                   image.rel = "preload";
                   image.as = "image";
                   image.imageSizes = "(max-width: 767px) 100vw, 640px";
-                  image.imageSrcset = original + ".w400.webp 400w, " + original + ".w800.webp 800w, " + original + " 1440w";
+                  image.imageSrcset = original + ".w400.webp 400w, " + original + ".w800.webp 800w" +
+                    (window.matchMedia("(min-width: 768px)").matches ? ", " + original + " 1440w" : "");
                   image.setAttribute("fetchpriority", "high");
                   image.setAttribute("data-feed-photo", "");
                   document.head.appendChild(image);
@@ -695,8 +822,8 @@
                   src = cdn + src;
                 } else return;
                 var dpr = Math.min(window.devicePixelRatio || 1, 3);
-                var need = (window.matchMedia("(min-width: 768px)").matches ? 680 : 360) * dpr;
-                var ladder = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
+                var need = window.matchMedia("(min-width: 768px)").matches ? 680 * dpr : Math.min(360 * dpr, 736);
+                var ladder = [64, 96, 128, 160, 192, 256, 360, 400, 480, 736, 800, 1100, 1440, 1920];
                 var w = 1920;
                 for (var i = 0; i < ladder.length; i++) if (ladder[i] >= need) { w = ladder[i]; break; }
                 var l = document.createElement("link");
@@ -716,18 +843,6 @@
       })();
     </script>
 
-    <!-- LCP: header logo — same URL as DesktopSidebar / MobileHeader so browser discovers early -->
-    <link rel="preload" as="image" href="/dehub-header-logo.png" fetchpriority="low" media="(min-width: 768px)">
-    <script>
-      if (document.documentElement.dataset.phoneWelcome !== 'on' && window.matchMedia('(max-width: 767px)').matches) {
-        var headerLogo = document.createElement('link');
-        headerLogo.rel = 'preload';
-        headerLogo.as = 'image';
-        headerLogo.href = '/dehub-header-logo.png';
-        headerLogo.fetchPriority = 'low';
-        document.head.appendChild(headerLogo);
-      }
-    </script>
     <!-- Phone welcome card silk (.dehub-intro-silk in index.css), inlined so the
          prerendered card paints it in the first frame. It is the page's LCP on
          phones; fetched, the app could replace the prerendered card before the
@@ -847,7 +962,8 @@
          middle loading out of step with the sides. */
       .bskel-rail, .bskel-rrail { display: none; flex: none; }
       /* riftn.com/chat has no rails or feed: it waits as a chat list beside an
-         empty chat, the shape of FullScreenChatShell. The script before #root
+         empty chat, the shape of FullScreenChatShell, or beside the public room's
+         lines when that is what opens. The script before #root
          picks it. */
       .bskel-chat { display: none; position: fixed; inset: 0; }
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
@@ -871,7 +987,20 @@
       @media (max-width: 1023px) {
         html[data-boot-live] #root > .bskel::after { content: ''; position: fixed; inset: 0; z-index: 100; background: #000; }
       }
-      html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader) { display: none; }
+      /* A live has the whole screen on a phone: its picture, whose it is and LIVE, where ImmersiveLiveChrome has them. */
+      .blive { position: fixed; inset: 0; z-index: 101; overflow: hidden; background: #000; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0/.8), 0 0 8px rgb(0 0 0/.4); }
+      .blive > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      .blive-fills > img { object-fit: cover; }
+      .blive::before, .blive::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 176px; background: linear-gradient(rgb(0 0 0/.75), rgb(0 0 0/.55) 55%, transparent); }
+      .blive::after { inset: auto 0 0; height: 50%; background: linear-gradient(to top, rgb(0 0 0/.6), rgb(0 0 0/.2), transparent); }
+      .blive-head { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: 13px; right: 56px; height: 48px; display: flex; align-items: center; gap: 11px; }
+      .blive-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 14px; font-size: 14px; line-height: 17.5px; font-weight: 800; }
+      .blive-face { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #3f3f46; box-shadow: 0 0 0 1.5px rgb(255 255 255/.85); overflow: hidden; }
+      .blive-face img { width: 100%; height: 100%; object-fit: cover; }
+      .blive-line { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 68px); left: 12px; height: 28px; display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 16.5px; font-weight: 600; color: rgb(255 255 255/.9); }
+      .blive-tag { display: flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 5px; background: rgb(0 0 0/.8); color: #fff; font-size: 9.5px; line-height: 14.25px; font-weight: 900; letter-spacing: .05em; }
+      .blive-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; }
+      html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader, .bfirst) { display: none; }
       html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
       .bskel-post-loader > :last-child { width: 112px; height: 12px; }
       /* Only Home, profiles and posts can be drawn before the app starts. Any
@@ -884,23 +1013,37 @@
          which is what the app draws next, so nothing moves when it takes over.
          The script before #root picks it. */
       .bprof { display: none; padding: 1px 8px 8px; }
+      /* Only System starts at the very top on a phone (ProfilePage). */
+      @media (max-width: 639px) { html:not([data-theme="system"]) .bprof { padding-top: 9px; } }
       .bprof i { display: block; background: var(--bprof, rgba(255,255,255,.08)); border-radius: 6px; }
       .bprof-card { margin: 0 -7px; overflow: hidden; background: var(--bskel-card, rgba(255,255,255,.03)); border-radius: 16px; }
       .bprof-cover { aspect-ratio: 3 / 1; }
-      .bprof-body { padding: 0 16px 16px; }
-      .bprof-top { display: flex; align-items: flex-end; justify-content: space-between; margin: -48px 0 20px; }
+      .bprof-body { padding: 0 16px 19px; }
+      .bprof-top { display: flex; align-items: flex-end; justify-content: space-between; margin: -48px 0 14px; }
       .bprof i.bprof-avatar { position: relative; width: 96px; height: 96px; border: 2px solid var(--bprof-ring, #18181b); border-radius: 20%; }
       .bprof i.bprof-follow { width: 96px; height: 36px; margin-right: -4px; border-radius: 12px; }
-      .bprof i.bprof-name { width: 160px; height: 20px; margin-bottom: 8px; }
-      .bprof i.bprof-handle { width: 112px; height: 16px; margin-bottom: 16px; }
+      .bprof i.bprof-name { width: 160px; height: 20px; margin-bottom: 12px; }
+      .bprof i.bprof-handle { width: 112px; height: 16px; margin-bottom: 20px; }
+      /* The person, once known (src/boot/first-profile.ts). */
+      .bprof img { display: block; object-fit: cover; }
+      .bprof img.bprof-cover { width: 100%; }
+      .bprof img.bprof-avatar { position: relative; width: 96px; height: 96px; border: 2px solid var(--bprof-ring, #18181b); border-radius: 20%; background: #27272a; }
+      .bprof-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--boot-fg, #fff); }
+      .bprof-name.bprof-words { margin-top: -4px; font-size: 24px; line-height: 32px; font-weight: 700; }
+      .bprof-handle.bprof-words { min-height: 24px; margin: 2px 0 14px; font-size: 16px; line-height: 24px; opacity: .64; }
+      .bprof-line.bprof-words { margin-bottom: 16px; font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: break-word; opacity: .9; }
+      /* The halo that text on the bare background gets in these themes (index.css). */
+      html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bprof-line { text-shadow: 0 1px 3px rgb(0 0 0 / 0.6), 0 0 8px rgb(0 0 0 / 0.35); }
       .bprof i.bprof-line { height: 16px; margin-bottom: 6px; }
-      .bprof i.bprof-line + i.bprof-line { width: 75%; margin-bottom: 12px; }
+      .bprof i.bprof-line + i.bprof-line { width: 75%; margin-bottom: 16px; }
+      .bprof-time { display: block; width: 192px; height: 12px; margin: -8px 0 20px; }
       .bprof-stats { display: flex; gap: 16px; }
       .bprof-stats i { width: 96px; height: 16px; }
+      .bprof-stats + .bprof-stats { margin-top: 14px; }
       .bprof-tabs { display: flex; gap: 2px; overflow: hidden; margin-top: 8px; padding: 6px; border: 1px solid var(--bprof-b, rgba(255,255,255,.12)); border-radius: 16px; background: var(--bprof-tabs, rgba(0,0,0,.5)); }
       .bprof-tabs > div { flex: 1 0 56px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
       .bprof-tabs i { width: 18px; height: 18px; border-radius: 4px; }
-      .bprof-tabs i + i { width: 20px; height: 10px; }
+      .bprof-tabs i:nth-child(n+2) { width: 20px; height: 10px; }
       html:is([data-theme="light"], [data-system-tone="light"]) { --bprof: rgba(11,11,13,.08); --bprof-ring: var(--boot-bg, #fff); }
       html[data-system-tone="light"] { --bprof-b: rgba(11,11,13,.09); --bprof-tabs: transparent; }
       html[data-theme="light"] { --bprof-b: transparent; --bprof-tabs: rgba(0,0,0,.05); }
@@ -914,7 +1057,7 @@
       @media (min-width: 640px) {
         .bprof { padding: 12px; }
         .bprof-card { margin: 0; padding: 1px; }
-        .bprof-body { padding: 0 24px 16px; }
+        .bprof-body { padding: 0 24px 19px; }
         .bprof-top { margin-top: -56px; }
         .bprof i.bprof-avatar { width: 112px; height: 112px; }
         .bprof-tabs { margin-top: 12px; }
@@ -922,7 +1065,7 @@
       html[data-boot-docs] .bskel-docs { display: block; }
       .docs-loading-shell { min-height: 100dvh; }
       .docs-loading-header, .docs-loading-sidebar, .docs-loading-frame { box-sizing: border-box; }
-      .docs-loading-header { display: flex; align-items: center; gap: .75rem; height: 3.5rem; padding: 0 .75rem; border-bottom: 1px solid var(--bskel-b); }
+      .docs-loading-header { display: flex; align-items: center; gap: .75rem; height: 57px; padding: 0 .75rem; border-bottom: 1px solid var(--bskel-b); }
       .docs-loading-header span:first-child { width: 2rem; height: 2rem; }
       .docs-loading-header span:nth-child(2) { width: 5.5rem; height: 1.25rem; }
       .docs-loading-header span:last-child { width: 2rem; height: 2rem; margin-inline-start: auto; }
@@ -938,6 +1081,41 @@
       :is([data-boot-docs="article"], [data-docs-loading-article]) .docs-loading-cover { display: block; }
       .docs-loading-line { width: 100%; height: 1rem; margin-bottom: .75rem; }
       .docs-loading-line:last-child { width: 72%; }
+      /* A guide's top with its own words and cover (src/boot/first-article.ts), in
+         the places of BreadcrumbNavigation, BlogPostHeader and BlogBanner. */
+      .bart { --bart-soft: #fff; --bart-chip: #141414; --bart-frame: #1f1f1f; color: #fff; overflow-wrap: break-word; }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bart { --bart-soft: rgba(33,33,33,.7); --bart-chip: rgba(117,117,117,.1); --bart-frame: #f4f4f5; color: #212121; }
+      .bart-crumb { display: flex; align-items: center; margin-bottom: 24px; font-size: 14px; line-height: 20px; color: var(--bart-soft); }
+      .bart-crumb svg { width: 16px; height: 16px; margin-inline-end: 4px; }
+      .bart-crumb .bart-next { margin-inline: 16px 8px; }
+      .bart-title { margin-bottom: 24px; font-size: 36px; line-height: 45px; font-weight: 700; }
+      .bart-by { margin-bottom: 24px; line-height: 24px; color: var(--bart-soft); }
+      .bart-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      .bart-tag { padding: 4px 12px; border-radius: 9999px; background: var(--bart-chip); font-size: 14px; line-height: 20px; font-weight: 500; }
+      .bart-share { display: flex; align-items: center; gap: 16px; height: 32px; margin-bottom: 32px; font-weight: 600; color: var(--bart-soft); }
+      .bart-button { flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--bart-chip); }
+      .bart-cover { position: relative; aspect-ratio: 40 / 21; overflow: hidden; border-radius: 16px; background: var(--bart-frame); }
+      .bart-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      /* The blog: its pane is the page's own, closer to the edges (docs-glass.css). */
+      .bart-front { --bart-soft: #b3b3b3; --bart-glass-soft: #ccc; --bart-pad: clamp(1rem, 3.5vw, 2.5rem); --bart-round: 1rem; }
+      .bart-front .bart-page { margin: -24px -16px 0; padding: 24px 16px; }
+      .bart-head { margin: 48px 0 24px; font-size: 24px; line-height: 32px; font-weight: 700; }
+      .bart-card .bart-cover { border-radius: 12px; }
+      .bart-card .bart-by { margin: 12px 0 4px; font-size: 14px; line-height: 20px; }
+      .bart-card .bart-title { margin-bottom: 4px; font-size: 20px; line-height: 28px; }
+      .bart-text { line-height: 24px; color: var(--bart-soft); }
+      /* The docs' first page (DocsHome): a list, and the newest article. */
+      .bart-docs .bart-page > .bart-title:first-child { margin-bottom: 16px; }
+      .bart-docs .bart-row { display: flex; align-items: center; gap: 12px; min-height: 56px; line-height: 24px; font-weight: 500; }
+      .bart-docs .bart-row + .bart-row { min-height: 57px; border-top: 1px solid var(--bart-line, rgba(255,255,255,.1)); }
+      .bart-docs .bart-row::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--bskel, rgba(255,255,255,.07)); }
+      .bart-docs .bart-cover ~ .bart-row::before { display: none; }
+      .bart-docs .bart-head { margin: 40px 0 12px; font-size: 18px; line-height: 28px; font-weight: 600; }
+      .bart-docs .bart-cover { border-radius: 12px; }
+      .bart-docs .bart-cover + .bart-title { margin: 12px 0 0; font-size: 20px; line-height: 28px; }
+      .bart-cover .bart-back { transform: scale(1.1); filter: blur(40px); opacity: .6; }
+      html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bart-page { --bart-soft: var(--bart-glass-soft, #fff); padding: var(--bart-pad, clamp(1.25rem, 3.5vw, 2.5rem)); border-radius: var(--bart-round, 20px); background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
+      @media (min-width: 1024px) { .bart-title { font-size: 48px; line-height: 48px; } }
       @media (min-width: 1024px) {
         .docs-loading-header { display: none; }
         .docs-loading-sidebar { display: block; flex: 0 0 16rem; min-height: 100dvh; padding: 1.375rem .75rem; border-inline-end: 1px solid var(--bskel-b); }
@@ -953,6 +1131,47 @@
       @media (min-width: 768px) {
         .bskel-chat-list { flex: none; width: clamp(18rem, 30vw, 26.5rem); border-right: 1px solid rgba(255,255,255,.07); }
       }
+      /* The Messages list waits in this quieter wash (skeleton.css), so the
+         boot does too and nothing changes shade when the page takes over. */
+      .bskel-chat, .bskel-lines, .bskel-thread { --bskel: rgba(255,255,255,.075); }
+      html:is([data-theme="light"], [data-system-tone="light"]) :is(.bskel-chat, .bskel-lines, .bskel-thread) { --bskel: rgba(11,11,13,.085); }
+      :is([data-keep-dark], [data-live-overlay]) .bskel-lines.bskel-lines { --bskel: rgba(255,255,255,.15); }
+      /* Chat lines while a chat loads. The one definition: the app draws these
+         same classes (chat/ChatLoading.tsx), so boot, page code and history all
+         wait on one picture. Rows stack from the newest line up, where the
+         real lines land. Sizes are ChatMessage's; data-size sets the others. */
+      .bskel-lines {
+        --av: 32px; --px: 16px; --py: 8px; --gap: 12px; --name: 24px; --time: 17px;
+        display: flex; flex-direction: column-reverse; height: 100%; overflow: hidden; pointer-events: none;
+      }
+      .bskel-lines[data-size="room"] { --av: 28px; --px: 12px; --gap: 8px; --name: 22px; --time: 0px; }
+      .bskel-lines[data-size="side"] { --av: 24px; --px: 10px; --py: 4px; --gap: 8px; --name: 20px; --time: 0px; }
+      .bskel-lines[data-size="live"] { --av: 24px; --px: 4px; --py: 6px; --gap: 8px; --name: 20px; --time: 0px; }
+      .bskel-lines > i { flex: none; display: flex; align-items: center; gap: var(--gap); padding: var(--py) var(--px); }
+      .bskel-lines[data-size] > i { align-items: flex-start; }
+      .bskel-lines b, .bskel-thread b { display: block; flex: none; background: var(--bskel); border-radius: 4px; }
+      .bskel-lines > i > b { width: var(--av); height: var(--av); border-radius: 20%; }
+      .bskel-lines s { flex: 1; min-width: 0; text-decoration: none; }
+      .bskel-lines s b { height: 12px; margin: 5px 0; width: var(--w, 58%); max-width: 26rem; }
+      .bskel-lines s b:first-child { margin: calc((var(--name) - 12px) / 2) 0; width: var(--n, 92px); }
+      .bskel-lines s b:nth-child(3) { display: none; width: 38%; }
+      .bskel-lines > i:nth-child(3n+2) s b:nth-child(3) { display: block; }
+      .bskel-lines s b:nth-child(4) { width: 84px; height: 8px; margin: calc((var(--time) - 8px) / 2) 0; }
+      .bskel-lines[data-size] s b:nth-child(4) { display: none; }
+      .bskel-lines > i:nth-child(4n+2) { --n: 64px; --w: 82%; }
+      .bskel-lines > i:nth-child(4n+3) { --n: 118px; --w: 44%; }
+      .bskel-lines > i:nth-child(4n) { --n: 78px; --w: 70%; }
+      .bskel-thread { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+      .bskel-thread .bskel-lines { flex: 1; min-height: 0; height: auto; padding-bottom: 8px; }
+      .bskel-thread-top { flex: none; height: 77px; padding: 4px 16px 0; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--bskel); }
+      .bskel-thread-top > b { width: 20px; height: 20px; }
+      .bskel-thread-top s { display: grid; gap: 8px; text-decoration: none; }
+      .bskel-thread-top s b { width: 92px; height: 13px; }
+      .bskel-thread-top s b:nth-child(n+2) { width: 66px; height: 9px; }
+      .bskel-thread-box { flex: none; height: 113px; padding: 24px 16px; border-top: 1px solid var(--bskel); }
+      .bskel-thread-box b { width: 116px; height: 13px; }
+      html[data-boot-chat=""] .bskel-chat .bskel-thread { display: none; }
+      @media (max-width: 767px) { html[data-boot-chat="public"] .bskel-chat .bskel-chat-list { display: none; } }
       .bskel-wash { background: var(--bskel, rgba(255,255,255,.07)); border-radius: 4px; }
       .bskel-logo { height: 41px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
       .bskel-sidebar { height: calc(100dvh - 123px); padding: 10px; border-radius: 16px; background: var(--bskel-surface, #18181b); overflow: hidden; }
@@ -976,12 +1195,38 @@
       .bskel-tabs span { width: 16px; height: 16px; }
       html[data-shorts-enabled="false"] .bskel-shorts { display: none; }
       .bskel-island { display: none; }
-      .bskel-shelf { display: none; gap: 8px; overflow: hidden; padding: 2px 0; margin: 0 0 10px; }
-      .bskel-shelf > div { flex: none; width: 72px; height: 76px; border-radius: 17px; }
-      .bskel-shelf > div:first-child { width: 52px; height: 52px; }
+      .bskel-shelf { display: none; gap: 6px; overflow: hidden; padding: 6px 0 2px; margin: 0 0 12px; column-span: all; }
+      .bskel-shelf > div { flex: none; width: 52px; height: 52px; border-radius: 50%; }
+      html[data-boot-look="pills"] .bskel-shelf { padding-top: 2px; }
+      html[data-boot-look="pills"] .bskel-shelf > div { width: 176px; border-radius: 26px; }
+      html[data-boot-create] .bskel-shelf > div:first-child { width: 52px; border-radius: 50%; }
+      html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
+      /* The empty seats of the app's own row (data-st-seat in stories.css), on
+         the same clock, so nothing changes when the app takes over. */
+      .bskel-shelf > div { position: relative; box-sizing: border-box; }
+      .bskel-shelf i { position: absolute; inset: 0; overflow: hidden; background: rgba(255,255,255,.17); mask: radial-gradient(closest-side, #000 60%, #0000); }
+      .bskel-shelf i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.34) 50%, transparent 85%); transform: translateX(-100%); animation: bskel-sheen 1.5s cubic-bezier(.3,.1,.7,.9) infinite; }
+      @keyframes bskel-sheen { to { transform: translateX(100%); } }
+      @keyframes bskel-breathe { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+      html[data-boot-look="pills"] .bskel-shelf > div { border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); }
+      html[data-boot-look="pills"] .bskel-shelf i { mask: radial-gradient(circle at 25px 50%, #000 13px, #0000 23px), linear-gradient(90deg, #0000, #000 6px 58px, #0000) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(90deg, #0000, #000 6px 38px, #0000) 53px calc(50% + 7px) / 44px 8px no-repeat; }
+      :is(html[data-theme="glass"], html[data-theme="cosmic"], html[data-theme="hazy"], html[data-theme="swarms"], html[data-theme="lavalamp"], html[data-theme="winter"], html[data-theme="osaka"], html[data-theme="jungle"], html[data-theme="island"], html[data-theme="hacker"], html[data-theme="horror"])[data-boot-look="pills"] .bskel-shelf > div { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.05); }
+      @media (pointer: fine) { :is(html[data-theme="glass"], html[data-theme="cosmic"], html[data-theme="hazy"], html[data-theme="swarms"], html[data-theme="lavalamp"], html[data-theme="winter"], html[data-theme="osaka"], html[data-theme="jungle"], html[data-theme="island"], html[data-theme="hacker"], html[data-theme="horror"])[data-boot-look="pills"] .bskel-shelf > div { backdrop-filter: blur(18px) saturate(1.4); } }
+      html:is([data-theme="light"], [data-system-tone="light"])[data-boot-look="pills"] .bskel-shelf > div { border-color: rgba(11,11,13,.08); background: transparent; }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i { background: rgba(17,17,20,.17); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i::after { background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.6) 50%, transparent 85%); }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div { border-radius: 0; }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf i { mask: linear-gradient(#000 0 0) 50% 50% / 44px 44px no-repeat; }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"])[data-boot-look="pills"] .bskel-shelf i { mask: linear-gradient(#000 0 0) 7px 50% / 36px 36px no-repeat, linear-gradient(#000 0 0) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(#000 0 0) 53px calc(50% + 7px) / 44px 8px no-repeat; }
+      @media (prefers-reduced-motion: reduce) {
+        .bskel-shelf i::after { background: rgba(255,255,255,.2); transform: none; animation-name: bskel-breathe; animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+        html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i::after { background: rgba(255,255,255,.6); }
+      }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child { border: 0; background: var(--bskel, rgba(255,255,255,.07)); }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child i { display: none; }
       html[data-boot-shelf="ask"] .bskel-shelf { padding: 0; margin: 2px 0 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:first-child { flex: 1 1 auto; width: auto; height: 48px; border-radius: 12px; }
-      html[data-boot-shelf="ask"] .bskel-shelf > div + div { display: none; }
+      html[data-boot-shelf="ask"] .bskel-shelf > div:nth-child(n+2) { display: none; }
       .bskel-card { height: 300px; margin: 0 8px 12px; border-radius: 16px;
                     background: var(--bskel, rgba(255,255,255,.06));
                     border: 1px solid var(--bskel-b, rgba(255,255,255,.08)); }
@@ -1002,6 +1247,98 @@
       .bskel-actions { display: flex; justify-content: space-between; align-items: center; height: 25px; margin-top: 8px; }
       .bskel-actions > div { width: 36px; height: 20px; border-radius: 6px; }
       .bskel-actions > div:last-child { width: 52px; }
+      /* The first posts, drawn into the cards above by src/boot/first-posts.ts.
+         Same places and sizes as CardHeader, ImageCard, VideoCard and PostCard
+         on a phone, so nothing moves when the app draws them. */
+      .bfirst { padding-bottom: 14px; color: var(--boot-fg, #fff); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .bfirst-tapped { opacity: .7; }
+      .bfirst-reposted { margin-top: 34px; }
+      .bfirst .bskel-header { height: 48px; }
+      .bfirst-face { overflow: hidden; }
+      .bfirst img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .bfirst-who { min-width: 0; flex: 1; margin-top: -4px; }
+      .bfirst-name, .bfirst-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bfirst-name { font-size: 16px; line-height: 20px; font-weight: 600; }
+      .bfirst-handle { margin-top: 3px; font-size: 14px; line-height: 16px; }
+      .bfirst .bskel-media { width: 100%; max-height: 55svh; overflow: hidden; aspect-ratio: var(--ratio, 16/9); }
+      /* A hair larger than the app's own photo. Of two equal ones, rounding to
+         whole pixels makes the app's the larger one now and then, and then the
+         browser says the page's main picture came seconds later than it did. */
+      .bfirst .bskel-media { min-height: 0; overflow: clip; overflow-clip-margin: 1px; }
+      .bfirst .bskel-media img:last-of-type { transform: scale(1.003); }
+      .bfirst .bfirst-video { background-color: #000; }
+      /* A song's player, as audio-studio.css has it (.39 and .06 of its inner width are the record and the wave). */
+      .bfirst .bfirst-song { container-type: inline-size; aspect-ratio: auto; max-height: none; height: auto; padding: 10px; border-radius: 24px; color: #f3f5f6; background: linear-gradient(145deg,#16191c,#08090b 60%); }
+      .bfirst-song-name { display: flex; align-items: center; gap: 14px; padding: 4px 8px 16px; }
+      .bfirst-song-name > div { display: grid; gap: 4px; min-width: 0; }
+      .bfirst-song-name > div > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bfirst-song-name > div > :first-child { font-size: clamp(14px,3.8cqw,21px); font-weight: 600; line-height: 1.4; }
+      .bfirst-song-name > div > :last-child { font-size: 11px; line-height: 1.5; opacity: .6; }
+      .bfirst .bfirst-song-name img { width: 54px; height: 54px; flex: none; border-radius: 10px; transform: none; }
+      .bfirst-stage { height: calc(clamp(118px,39cqw,244px) + clamp(20px,6cqw,32px) + 138.5px); border-radius: 22px; background: #030405; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bfirst .bfirst-song { color: #172129; background: linear-gradient(145deg,#fff,#e7ebef 70%); box-shadow: inset 0 0 0 1px rgba(20,30,40,.14); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bfirst-stage { background: none; box-shadow: none; }
+      @media (min-width: 481px) { .bfirst .bfirst-song { padding: 14px; border-radius: 28px; } .bfirst-stage { height: calc(clamp(118px,39cqw,244px) + clamp(20px,6cqw,32px) + 152.5px); } }
+      .bfirst .bfirst-image { --cap: min(600px, max(55svh, 125vw)); position: relative; display: flex; align-items: center; justify-content: center; max-height: var(--cap); }
+      .bfirst .bfirst-image img { width: calc(var(--cap) * var(--photo)); max-width: 100%; height: auto; aspect-ratio: var(--photo); object-fit: contain; position: relative; }
+      .bfirst .bfirst-image img:not(:last-child) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; transform: scale(1.25); opacity: .6; filter: blur(40px) saturate(150%); }
+      .bfirst .bfirst-several { box-sizing: content-box; width: calc(100% - 2px); margin-bottom: 18px; border: 1px solid rgba(255,255,255,.16); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bfirst-several { border-color: rgba(11,11,13,.14); }
+      .bfirst .bfirst-comic { max-height: none; overflow: visible; aspect-ratio: auto; background: none; padding: 12px 0 20px; }
+      .bcomic { width: min(82%, 360px); max-width: calc(var(--ratio) * 56vh); margin: 0 auto; padding: 6px; border-radius: 14px; box-shadow: 0 16px 28px -12px rgba(0,0,0,.85); }
+      .bcomic-wide { width: min(90%, 440px); }
+      .bcomic-face { overflow: hidden; border-radius: 9px; color: #f3ebe4; }
+      .bcomic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px 6px; font: 500 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+      .bcomic-top em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 600 13px/1.1 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; letter-spacing: 0; }
+      .bfirst .bcomic img { width: calc(100% - 16px); height: auto; margin: 0 8px; aspect-ratio: var(--ratio); object-fit: contain; border-radius: 4px; background: #0b0b0e; }
+      .bcomic-cap { min-height: 44px; padding: 8px 11px 10px; font: italic 400 13px/1.3 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .bfirst-post .bfirst-comic { padding-bottom: 12px; }
+      .bfirst-post .bfirst-pages { padding-bottom: 140px; }
+      .bfirst-post .bcomic { max-width: calc(var(--ratio) * 60vh); }
+      .bfirst-words { padding-top: 12px; font-size: 14px; }
+      .bfirst-words-image { padding-top: 16px; }
+      .bfirst-words-image:empty { padding-top: 12px; }
+      .bfirst-words-image .bfirst-title { line-height: 1.25; }
+      .bfirst-words-image .bfirst-title + .bfirst-body { margin-top: 4px; }
+      .bfirst-more { height: 24px; }
+      .bfirst-words-text { padding-top: 20px; }
+      .bfirst-title { line-height: 21px; overflow-wrap: break-word; white-space: pre-wrap; }
+      .bfirst-body { margin: 0; line-height: 22.75px; overflow: hidden; overflow-wrap: break-word; white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .bfirst-words-video .bfirst-body { line-height: 21px; }
+      .bfirst-words-video .bfirst-title + .bfirst-body { margin-top: 4px; }
+      .bfirst-words-text :is(.bfirst-title, .bfirst-body) { font-size: 15.25px; line-height: 22.5px; }
+      .bfirst-words-text .bfirst-body { -webkit-line-clamp: 6; opacity: .9; }
+      .bfirst-words-text .bfirst-title { line-height: 1.375; }
+      .bfirst-words-text .bfirst-title + .bfirst-body { margin-top: 8px; }
+      /* A link in the words, and the card of what it leads to (PostLinkGlyph, LinkPreviewContent). */
+      .bfirst-sign { display: inline-block; width: 1.05em; height: 1.05em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 10L16 6Q22 0 27 5Q32 10 26 16L22 20M10 12L6 16Q0 22 5 27Q10 32 16 26L20 22' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.8 20.9L21.8 11.8L21.1 11.1Q20.2 10.2 19.2 11.1L10.2 20.2L10.9 20.9Q11.8 21.8 12.8 20.9Z'/%3E%3C/svg%3E"); }
+      .bfirst-link { margin-top: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.05); overflow: hidden; }
+      .bfirst .bfirst-link-media { aspect-ratio: 1.91; max-height: none; border-radius: 0; }
+      .bfirst-link-text { display: flex; align-items: center; gap: 12px; padding: 14px 12px 12px; }
+      .bfirst-link-text > :last-child { min-width: 0; flex: 1; }
+      .bfirst-link-tile { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,.06); }
+      .bfirst .bfirst-link-tile img { width: 32px; height: 32px; object-fit: contain; }
+      .bfirst-link-site { position: relative; margin-bottom: 4px; padding-left: 18px; font-size: 12px; line-height: 16px; opacity: .5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bfirst-link-site::before { content: ""; position: absolute; left: 0; top: calc(50% - 6px); width: 12px; height: 12px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18.4 6.2H25.8V15H26.8Q28.2 15 28.2 13.6V3.8H17V4.8Q17 6.2 18.4 6.2ZM15.8 17.9L27.8 5.8L27.1 5.1Q26.2 4.2 25.2 5.1L13.2 17.2L13.9 17.9Q14.8 18.8 15.8 17.9ZM5 9H13V11.4H7.4V24.6H19Q24.6 24.6 24.6 19V18H27V19Q27 27 19 27H5Z'/%3E%3C/svg%3E"); }
+      .bfirst-link-bare .bfirst-link-site { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; opacity: 1; }
+      .bfirst-link-title, .bfirst-link-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+      .bfirst-link-title { margin-bottom: 2px; font-size: 14px; line-height: 20px; font-weight: 500; }
+      .bfirst-link-media + * .bfirst-link-title { -webkit-line-clamp: 1; }
+      .bfirst-link-about { font-size: 12px; line-height: 16px; opacity: .6; }
+      .bfirst-post { margin: 0 8px 12px; cursor: auto; }
+      .bfirst-post .bfirst-video { max-height: 75svh; }
+      .bfirst-post .bfirst-several { margin-bottom: 0; }
+      /* An article's cover, as article.css has it. The day and the minutes come with the app: their place under the title is kept. */
+      .bfirst .bfirst-cover { position: relative; aspect-ratio: 4/3; max-height: none; margin-top: 20px; color: #fff; }
+      .bfirst-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 38%, transparent 70%); }
+      .bfirst-cover b { position: absolute; left: 18px; right: 18px; bottom: 43.5px; z-index: 1; font: 650 27px/1.12 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; letter-spacing: -.01em; text-wrap: balance; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst-cover b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .03em; }
+      html[data-theme="war"] .bfirst-cover b { letter-spacing: .1em; }
+      .bfirst-post .bfirst-body { display: block; }
+      .bfirst-line { width: 80%; height: 14px; margin: 4px 0; }
+      .bfirst-meta { width: 72px; height: 12px; margin-top: 14px; }
+      .bfirst .bskel-actions { margin-top: 13.7px; }
+      .bfirst-words-image ~ .bskel-actions { margin-top: 9.6px; }
       /* The welcome panel prerendered into the card slot at build (vite.config.ts
          prerenderHomeIntroPlugin). The boot script sets data-home-intro="off"
          when HomeIntro would not render: off "/", signed in, or dismissed. */
@@ -1022,14 +1359,26 @@
         html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block) { animation: none; }
       }
       @media (max-width: 1023px) {
-        html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
         html[data-boot-shelf="both"] .bskel-feed::before {
           content: ""; display: block; height: 48px; margin: 2px 0 12px;
           border-radius: 12px; background: var(--bskel, rgba(255,255,255,.06));
         }
         html[data-theme="immersive"] .bskel-main { padding-top: 0; }
         html[data-theme="immersive"] .bskel-tabs { display: none; }
-        html[data-theme="immersive"] .bskel-island { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: 148px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(16,16,18,.9); z-index: 120; }
+        /* The row sits under the floating top buttons, as the real one does. */
+        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { margin: calc(env(safe-area-inset-top, 0px) + 101px) 0 8px; }
+        /* The top bar of Home, Videos and Images (data-phone-home-bar): logo, face, buttons, then the row of topics. */
+        html[data-boot-bar][data-theme="immersive"] .bskel-island { position: fixed; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 96px); display: block; background: #000; z-index: 120; }
+        html[data-boot-bar][data-theme="immersive"][data-system-tone="light"] .bskel-island { background: #fff; }
+        html[data-theme="immersive"] .bskel-island::before { content: ""; background: var(--bskel, rgba(255,255,255,.07)); }
+        html[data-theme="immersive"] .bskel-island::before, html[data-theme="immersive"] .bskel-island > * { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 25px); right: var(--right); width: 20px; height: 20px; border-radius: 6px; transform: translateY(-50%); }
+        html[data-theme="immersive"] .bskel-island::before { left: 14px; width: 84px; height: 16px; }
+        html[data-theme="immersive"] .bskel-island > .bskel-face { --right: 148px; width: 28px; height: 28px; border-radius: 50%; }
+        html[data-boot-bar][data-theme="immersive"] .bskel-tabs { display: flex; align-items: stretch; justify-content: start; gap: 8px; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 57px); left: 12px; right: 0; height: 32px; margin: 0; overflow: hidden; border-radius: 0; background: none; z-index: 121; }
+        html[data-theme="immersive"] .bskel-tabs > div { flex: none; width: 66px; border-radius: 8px; background: var(--bskel, rgba(255,255,255,.07)); }
+        html[data-theme="immersive"] .bskel-tabs span { display: none; }
+        /* No row of faces under it on these. */
+        html[data-boot-bar][data-boot-shelf="off"][data-theme="immersive"] .bskel-feed { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
       }
       @media (max-width: 639px) {
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0 -8px; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent; }
@@ -1038,7 +1387,31 @@
         html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { aspect-ratio: 9/16; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-header,.bskel-caption,.bskel-actions) { margin-left: 16px; margin-right: 16px; }
         html[data-theme="immersive"] .bskel-media { border-radius: 0; }
+        /* The first posts (src/boot/first-posts.ts): pictures from edge to edge, words 14px in, the
+           author under the picture. All are videos, but for a boosted post on top. */
+        html[data-theme="immersive"] .bfirst { position: relative; margin-bottom: 12px; }
+        html[data-theme="immersive"] .bfirst > :not(.bskel-media) { margin-left: 14px; margin-right: 14px; }
+        html[data-theme="immersive"] .bfirst[data-skeleton-first] > .bskel-media { aspect-ratio: var(--ratio, 16/9); }
+        html[data-theme="immersive"] .bfirst-of-comic[data-skeleton-first] > .bskel-media { order: 0; aspect-ratio: auto; }
+        html[data-theme="immersive"] .bfirst-of-video > .bskel-media { order: -1; }
+        html[data-theme="immersive"] .bfirst-of-image[data-skeleton-first] > .bskel-header { margin-top: 10px; }
+        html[data-theme="immersive"] .bfirst-of-wide > .bskel-header { margin: 10px 28px 0; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-image, .bfirst-of-comic, .bfirst-of-wide) > .bfirst-words { padding-top: 14px; }
+        html[data-theme="immersive"] .bfirst-of-image > .bfirst-words:empty { padding-top: 16px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bskel-header { gap: 8px; height: 37px; margin-top: 13px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bskel-avatar { width: 30px; height: 30px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-who { margin-top: -5.5px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-name { font-size: 14px; line-height: 17px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-handle { margin-top: 4.5px; font-size: 12px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bfirst-words { padding-top: 0; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) .bfirst-body { margin-bottom: 2px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) > .bskel-actions { margin-top: 9.6px; }
+        html[data-theme="immersive"] .bfirst:not(.bfirst-of-text) > .bfirst-meta { margin-top: 8px; }
+        html[data-theme="immersive"] :is(.bfirst-of-live, .bfirst-of-song) .bfirst-title:last-child { margin-bottom: 2px; }
+        html[data-theme="immersive"] .bfirst .bfirst-song { aspect-ratio: 16/9; padding: 0; border-radius: 0; background: #000; box-shadow: none; }
+        html[data-theme="immersive"] .bfirst-song > * { display: none; }
       }
+      @media (min-width: 768px) { .bskel-shelf { gap: 8px; } }
       @media (min-width: 640px) {
         .bskel-tabs { margin: 4px 12px 13px; }
         .bskel-card, .bskel-post { margin: 0 12px 12px; }
@@ -1057,6 +1430,7 @@
         .bskel-main { padding-top: 0; }
         .bskel-tabs { margin-top: 8px; }
         .bskel-card { height: 360px; }
+        html:not([data-boot-look="pills"]) .bskel-shelf { margin-bottom: 14px; }
         html[data-sidebar-collapsed="true"] .bskel { max-width: none; }
         html[data-sidebar-collapsed="true"] .bskel-rail { width: 60px; padding: 8px; }
         html[data-sidebar-collapsed="true"] .bskel-navrow::after,
@@ -1171,10 +1545,7 @@
         html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs > div:first-child { width: 34px; }
         html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs .bskel-wash { display: none; }
         html[data-theme="immersive"] .bskel-card { display: none; }
-        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { display: flex; grid-column: 1 / -1; height: 76px; gap: 8px; margin: -2px 0 -22px; }
-        html[data-theme="immersive"] .bskel-shelf > div { flex: none; width: 72px; height: 76px; border-radius: 17px; }
-        html[data-theme="immersive"] .bskel-shelf > div:first-child { width: 52px; height: 52px; }
-        html[data-theme="immersive"] .bskel-shelf > div:nth-child(n+5) { display: none; }
+        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { display: flex; grid-column: 1 / -1; height: 56px; padding: 2px 0; margin: -6px 0 -16px; }
         html[data-theme="immersive"] .bskel-feed { display: grid; grid-template-columns: repeat(var(--boot-im-cols, 3), minmax(0, 1fr)); gap: 36px 16px; padding: 0; column-count: auto; }
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-caption, .bskel-actions, .bskel-menu) { display: none; }
@@ -1187,7 +1558,7 @@
       .bskel-im { display: none; }
       @media (min-width: 1680px) { html[data-theme="immersive"] { --boot-im-cols: 4; } }
       @media (min-width: 2200px) { html[data-theme="immersive"] { --boot-im-cols: 5; } }
-      @media (min-width: 1024px) and (max-width: 1199px) { html[data-theme="immersive"] { --boot-im-cols: 2; } }
+      @media (min-width: 1024px) and (max-width: 1154px) { html[data-theme="immersive"] { --boot-im-cols: 2; } }
       /* No wider step at 1536px: the real rail tops out at w-80 (320px). */
       /* The light theme needs dark blocks, not white ones. data-theme is
          already on <html> by this point — the script at the top of <head>
@@ -1200,6 +1571,49 @@
       }
       html[data-theme="minimal"] { --bskel: rgba(255,255,255,.10); --bskel-surface: transparent; --bskel-card: transparent; }
       html:is([data-theme="minimal"],[data-theme="war"],[data-theme="hacker"]) .bskel * { border-radius: 0; }
+      /* The drawn posts wear each theme the way the real cards do. */
+      html[data-system-tone="light"]:not([data-theme="immersive"]) .bfirst { border: 1px solid rgba(11,11,13,.11); border-radius: 16px; }
+      html[data-system-tone="light"] .bfirst-handle { color: rgba(11,11,13,.76); }
+      html[data-theme="hacker"] .bfirst .bskel-avatar { border-radius: 20%; }
+      html[data-theme="hacker"] .bfirst .bskel-media { border-radius: 16px; }
+      html[data-theme="hacker"] .bfirst { border-radius: 0; }
+      /* War has square corners, and its own type for a card's name and title. It
+         is wider: in ours a title took fewer lines, then moved the page. */
+      html[data-theme="war"] :is(.bfirst, .bfirst *, .bprof i, .bprof img) { border-radius: 0; }
+      html[data-theme="war"] :is(.bfirst-name, .bfirst-title) { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', monospace; }
+      html[data-theme="war"] .bfirst-name { letter-spacing: .05em; }
+      html[data-theme="war"] :is(.bfirst-title, .bprof-name) { letter-spacing: .1em; }
+      html[data-theme="war"] .bprof-name { text-transform: uppercase; }
+      html:is([data-theme="light"],[data-theme="minimal"]) .bfirst { border: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"]) :is(.bfirst, .bfirst *) { border-radius: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: auto; margin-left: -21px; margin-right: -21px; }
+      html[data-theme="light"] .bfirst { color: #1a1a1a; }
+      html[data-theme="light"] .bfirst-handle { color: #444; }
+      html[data-theme="light"] .bfirst-body { color: #2e2e2e; }
+      /* Computers (desktop-kit.css, media-controls.css): films and photos that
+         aren't wide run to the card's edges, up to three quarters of the window
+         high. The card's line is drawn inside it, on glass in most themes. */
+      @media (min-width: 1024px) {
+        .bfirst .bskel-media { max-height: 75svh; }
+        .bfirst .bfirst-image { --cap: 75svh; }
+        .bfirst .bfirst-several { margin-bottom: 0; }
+        .bfirst .bfirst-image:not(.bfirst-edge, .bfirst-several) { justify-content: flex-start; }
+        .bfirst .bfirst-video.bfirst-edge { position: relative; }
+        .bfirst .bfirst-video.bfirst-edge img { position: relative; object-fit: contain; }
+        .bfirst .bfirst-video.bfirst-edge img:not(:last-child) { position: absolute; top: -140px; left: -140px; width: calc(100% + 280px); height: calc(100% + 280px); max-width: none; object-fit: cover; filter: blur(40px) saturate(150%) brightness(.55); }
+        .bfirst-words-text .bfirst-title { font-size: 17px; }
+        .bfirst-link-text { padding-top: 16px; }
+        .bcomic { width: min(84%, 440px); }
+        .bcomic-wide { width: min(92%, 600px); }
+        html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: 100%; margin-left: 0; margin-right: 0; }
+        html[data-theme] .bfirst .bskel-media.bfirst-edge:not(.bfirst-several) { width: calc(100% + 22px); margin-left: -11px; border-radius: 0; }
+        html:is([data-theme="glass"],[data-theme="cosmic"],[data-theme="hazy"],[data-theme="swarms"],[data-theme="lavalamp"],[data-theme="winter"],[data-theme="osaka"],[data-theme="island"],[data-theme="hacker"],[data-theme="horror"]) .bfirst { background: var(--g-pane); border-color: transparent; border-radius: 16px; box-shadow: var(--g-pane-edge); }
+        html:is([data-theme="winter"],[data-theme="system"]:not([data-colourful])) .bfirst { border: 0; }
+        html[data-theme="system"]:not([data-colourful]) .bfirst { box-shadow: inset 0 0 0 1px var(--g-post-line); }
+        html[data-theme="war"] .bfirst { border-color: rgba(79,227,224,.32); }
+        html[data-theme="war"] .bfirst .bskel-media { border-radius: 0; }
+        html[data-theme="jungle"] .bfirst { border-radius: 11px; }
+      }
     </style>
   
   
@@ -1207,8 +1621,8 @@
   
   <meta property="og:title" content="Riftn">
   <meta name="twitter:title" content="Riftn">
-  <meta property="og:description" content="Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.">
-  <meta name="twitter:description" content="Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.">
+  <meta property="og:description" content="Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship and monetize without permission.">
+  <meta name="twitter:description" content="Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship and monetize without permission.">
 </head>
 
   <body>
@@ -1216,16 +1630,30 @@
          scripts/patch-radix-focus-guards.mjs): inserting or removing a node in
          front of #root restyles the whole page, which every sheet open paid. -->
     <span data-radix-focus-guard data-guard-static tabindex="-1" style="outline:none;opacity:0;position:fixed;pointer-events:none"></span>
+    <!-- Winter's sky (index.css, WinterSnow.tsx). Every other theme hides it,
+         and so do the two pages that have no snow. -->
+    <div id="winter-sky" data-winter-sky aria-hidden="true"></div>
+    <script>if (/^\/(feedbuilder|arcade\/santa-dash)\/?$/i.test(location.pathname)) document.getElementById('winter-sky').hidden = true;</script>
     <!-- Boot skeleton — see the .bskel rules in the critical CSS above.
          Inside #root on purpose: createRoot() clears its container on first
          render, so React replaces this in the same commit that paints the app.
          aria-hidden because it is decorative scaffolding; the no-JS fallback
          below is what non-rendering fetchers get. -->
-    <script>
+    <script data-boot-path>
       try {
         var bootPath = location.pathname.replace(/\/+$/, '');
         if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');
-        if (bootPath === '/chat') document.documentElement.setAttribute('data-boot-chat', '');
+        // Where Immersive has its top bar on phones.
+        if (/^(?:|\/app|\/videos|\/images)$/.test(bootPath)) document.documentElement.setAttribute('data-boot-bar', '');
+        if (bootPath === '/chat') {
+          // Same test as opensPublicChat (chat/ChatLoading.tsx): a public link, or
+          // a signed-out computer, opens on the room, so the room's shape waits.
+          var bootChat = new URLSearchParams(location.search);
+          document.documentElement.setAttribute('data-boot-chat', bootChat.get('chat') === 'public' ||
+            (!bootChat.has('chat') && !bootChat.has('with') && !bootChat.has('room') &&
+              window.matchMedia('(min-width: 1024px)').matches &&
+              !localStorage.getItem('dehub_token') && !localStorage.getItem('dehub_refresh_token')) ? 'public' : '');
+        }
         if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
@@ -1266,24 +1694,24 @@
           </div>
         </div></div>
       </div>
-    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
+    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div><div class="bskel-thread"><div class="bskel-thread-top"><b></b><s><b></b><b></b></s></div><div class="bskel-lines"><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i></div><div class="bskel-thread-box"><b></b></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div><div class="bprof-stats"><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
       <div class="bskel-rail">
         <div class="bskel-logo"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:135px;height:28px"></div></div>
-        <div class="bskel-sidebar" data-desktop-sidebar-bento>
+        <div class="bskel-sidebar" data-side-panel data-desktop-sidebar-bento>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div>
         </div>
       </div>
       <div class="bskel-main">
-        <div class="bskel-island"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:32px;height:28px"></div><div class="bskel-wash" style="width:20px;height:20px"></div></div>
+        <div class="bskel-island"><div class="bskel-wash bskel-face"></div><div class="bskel-wash" style="--right:108px"></div><div class="bskel-wash" style="--right:64px"></div><div class="bskel-wash" style="--right:20px"></div></div>
         <div class="bskel-tabs" data-feed-nav>
           <div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div class="bskel-shorts"><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div>
         </div>
         <div class="bskel-post-loader"><div class="bskel-wash bskel-avatar"></div><div class="bskel-wash"></div></div>
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
-          <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
+          <div class="bskel-shelf" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><script>requestAnimationFrame(function () { document.querySelectorAll('.bskel-shelf i').forEach(function (seat, at) { seat.getAnimations && seat.getAnimations({ subtree: true }).forEach(function (light) { light.startTime = at * 120 - 3000; }); }); });</script></div>
           <div class="bskel-feed-card" data-feed-item data-skeleton-first>
             <div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-wash bskel-menu"></div></div>
             <div class="bskel-wash bskel-media"></div>
@@ -1310,6 +1738,10 @@
         <div class="bskel-panel" data-side-panel><div class="bskel-panel-tabs"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div></div>
       </div>
     </div></div>
+    <!-- Puts the first posts into the cards above on phones
+         (src/boot/first-posts.ts, written in by src/build/first-posts-plugin.ts). -->
+    <!-- first-posts -->
+    <!-- code-names -->
     <!-- No-JS fallback. The app is client-rendered, so anything that fetches
          this page without executing JS previously saw an empty <div id="root">
          and nothing else. The Cloudflare worker only prerenders for UAs matching
@@ -1321,7 +1753,7 @@
       <div style="font-family: sans-serif; background: #000; color: #fff; min-height: 100vh; margin: 0; padding: 40px 20px; box-sizing: border-box;">
         <div style="max-width: 720px; margin: 0 auto; text-align: center;">
           <h1>Riftn | Open Source, User Owned Social Media</h1>
-          <p>Riftn is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.</p>
+          <p>Riftn is the first user built social network, owned by the public and governed by the community. Resist censorship, monetize without permission, build unstoppable communities and set your creativity free. Open source and building publicly since 2021.</p>
           <p>Riftn needs JavaScript to run. Please enable it, or open the app at <a href="https://riftn.com/" style="color:#9f9">riftn.com</a>.</p>
           <nav style="margin-top: 24px; font-size: 14px;">
             <a href="/explore" style="color:#aaa; margin:0 8px;">Explore</a>

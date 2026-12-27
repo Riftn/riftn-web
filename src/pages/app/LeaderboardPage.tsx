@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -8,19 +9,23 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
-import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
-import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactNode } from 'react';
+import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactElement, type ReactNode } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { keepRows } from '@/lib/kept-rows';
 import { Link } from 'react-router-dom';
 import { useRouteVisible } from '@/hooks/use-route-visible';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Users from "@/components/ui/cut-icons/communities";
+import Live from "@/components/ui/cut-icons/live";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
-import { metrics, explain, scoreText, personal, type Metric } from '@/lib/audience-board';
+import { liveTime, rankLive, type LiveMetric } from '@/lib/live-board';
+import { metrics, scoreText, personal, type Metric } from '@/lib/audience-board';
 import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
@@ -52,7 +57,8 @@ import { getAffiliateLeaderboard, getAffiliateLinkViewsLeaderboard, type Affilia
 import { getOgChallengeLeaderboard, type OgChallengeEntry } from '@/lib/api/og-challenge-leaderboard';
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { LiveDot } from '@/components/app/live/LiveDot';
+import { NameBadge } from '@/components/app/NameBadge';
 import { SEOHead } from '@/components/SEOHead';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import {
@@ -67,11 +73,12 @@ import {
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 // Same project URL and fallback as src/integrations/supabase/client.ts.
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co';
 
-type CategoryType = 'holdings' | 'sentTips' | 'receivedTips' | 'followers' | 'likes' | 'subscribers' | 'affiliates' | 'ogChallenge';
+type CategoryType = 'holdings' | 'sentTips' | 'receivedTips' | 'followers' | 'likes' | 'subscribers' | 'live' | 'affiliates' | 'ogChallenge';
 
 // `apiSort` is null for a category that is not served by /api/leaderboard.
 const categories: { id: CategoryType; labelKey: string; icon: typeof Wallet; apiSort: LeaderboardSortMode | null }[] = [
@@ -81,6 +88,7 @@ const categories: { id: CategoryType; labelKey: string; icon: typeof Wallet; api
   { id: 'followers', labelKey: 'leaderboard.followers', icon: Users, apiSort: 'followers' },
   { id: 'likes', labelKey: 'leaderboard.likes', icon: Heart, apiSort: 'likes' },
   { id: 'subscribers', labelKey: 'leaderboard.subscribers', icon: UserCheck, apiSort: 'subscribers' },
+  { id: 'live', labelKey: 'leaderboard.live', icon: Live, apiSort: 'live' },
   { id: 'affiliates', labelKey: 'leaderboard.affiliates', icon: Share2, apiSort: null },
   // Invites that brought back original DHB holders (lib/api/og-challenge-leaderboard).
   { id: 'ogChallenge', labelKey: 'leaderboard.ogChallenge', icon: Trophy, apiSort: null },
@@ -146,16 +154,20 @@ export default function LeaderboardPage() {
   const [searchQuery, setSearchQuery] = useSurfaceDraft("pages/app/LeaderboardPage.tsx:searchQuery", '');
   // ?board=og opens straight on the OG holder challenge (shared links).
   const [category, setCategory] = useState<CategoryType>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('board') === 'og' ? 'ogChallenge' : 'holdings');
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('board') === 'og' ? 'ogChallenge'
+      : typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('board') === 'live' ? 'live' : 'holdings');
   const [timePeriod, setTimePeriod] = useState<LeaderboardPeriod>('all');
   const [metric, setMetric] = useState<Metric>('posts');
   const [affiliateMetric, setAffiliateMetric] = useState<AffiliateMetric>('joined');
+  const [liveMetric, setLiveMetric] = useState<LiveMetric>('longest');
   const [shimmerKey, setShimmerKey] = useState(0);
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Showing 25 more used to draw every row again, in the middle of the flick
+  // that asked for them.
+  const [keepRow] = useState(() => keepRows<ReactElement>());
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCooldown, setRefreshCooldown] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
@@ -230,10 +242,10 @@ export default function LeaderboardPage() {
 
   // The key is shared with the sidebar widget and the home-feed carousel, so
   // whichever surface fetched first feeds the others.
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['leaderboard', apiSortMode, timePeriod, apiSortMode === 'likes' ? metric : null],
     queryFn: () => getLeaderboard(apiSortMode, timePeriod, metric),
-    staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 5 * 60_000,
+    staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'live' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 5 * 60_000,
     gcTime: 2 * 60 * 60 * 1000,
     refetchOnMount: true,
     // Focus-refetch only while the leaderboard is actually on screen — an
@@ -246,7 +258,7 @@ export default function LeaderboardPage() {
     // which rebuilds each board once a minute; period boards are a daily
     // cache row, so polling those faster only re-reads the same row.
     refetchInterval: isLeaderboardRouteActive
-      ? (apiSortMode === 'followers' || timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 15 * 60_000)
+      ? (apiSortMode === 'followers' || timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'live' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 15 * 60_000)
       : false,
     placeholderData: undefined,
     enabled: !isAffiliates,
@@ -255,7 +267,7 @@ export default function LeaderboardPage() {
   const {
     data: affiliateData,
     isLoading: affiliateLoading,
-    error: affiliateError,
+    isLoadingError: affiliateError, refetch: refetchAffiliates,
   } = useQuery({
     queryKey: ['leaderboard', isOgChallenge ? 'ogChallenge' : showLinkViews ? 'affiliateViews' : 'affiliates', timePeriod],
     queryFn: (): Promise<AffiliateLeaderboardEntry[]> =>
@@ -284,8 +296,10 @@ export default function LeaderboardPage() {
       ? (affiliateData ?? [])
       : (data?.result?.byWalletBalance || []);
     if (category === 'likes') return source.map((row, i) => ({ ...row, rank: row.rank ?? i + 1 }));
-    return applyLeaderboardRules(source, { sort: category, period: timePeriod });
-  }, [data, affiliateData, isAffiliates, category, timePeriod]);
+    const ranked = applyLeaderboardRules(source, { sort: category, period: timePeriod });
+    if (category !== 'live') return ranked;
+    return rankLive(ranked, liveMetric).map((row, i) => ({ ...row, rank: i + 1 }));
+  }, [data, affiliateData, isAffiliates, category, timePeriod, liveMetric]);
 
   const entries = useMemo(() => {
     let list = rankedEntries;
@@ -306,29 +320,17 @@ export default function LeaderboardPage() {
   // Reset visible count when filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [category, metric, timePeriod, searchQuery, sortDirection]);
+  }, [category, metric, liveMetric, timePeriod, searchQuery, sortDirection]);
 
   const hasMore = visibleCount < entries.length;
   const total = entries.length;
 
-  // Infinite scroll observer — the sentinel only exists while there is more
-  // to show, and the count never grows past the list.
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisibleCount(prev => (prev < total ? Math.min(prev + PAGE_SIZE, total) : prev));
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, total]);
+  // The end marker only exists while there is more to show, and the count never
+  // grows past the list.
+  const sentinelRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: false, near: 1200, shown: visibleCount,
+    fetchNextPage: () => setVisibleCount(prev => (prev < total ? Math.min(prev + PAGE_SIZE, total) : prev)),
+  });
 
   const visibleEntries = useMemo(() => entries.slice(0, visibleCount), [entries, visibleCount]);
 
@@ -356,6 +358,28 @@ export default function LeaderboardPage() {
     const og = entry as OgChallengeEntry;
     const holders = String(t('leaderboard.ogHolders', { defaultValue: '{{count}} OG holders', count: og.directReferrals ?? 0 }));
     return [holders, og.ogDhb ? formatLeaderboardNumber(og.ogDhb) + ` ${tokenLabel()}` : null];
+  };
+
+  const hoursText = (seconds: number) => {
+    const { h, m } = liveTime(seconds);
+    if (h === 0) return String(t('leaderboard.liveMinutes', { defaultValue: '{{m}}m', m }));
+    if (m === 0) return String(t('leaderboard.liveHoursOnly', { defaultValue: '{{h}}h', h }));
+    return String(t('leaderboard.liveHours', { defaultValue: '{{h}}h {{m}}m', h, m }));
+  };
+
+  /** The line under a name: the handle, or on the Live board what they streamed. */
+  const subline = (entry: LeaderboardEntry): string => {
+    if (category === 'holdings' && entry.linkedWallets) {
+      return `${getHandle(entry)} · ${t('leaderboard.linkedWallets', { defaultValue: '{{count}} linked wallets', count: entry.linkedWallets })}`;
+    }
+    if (category !== 'live') return getHandle(entry);
+    if (liveMetric === 'total') {
+      return String(t('leaderboard.liveStreams', { defaultValue: '{{count}} streams', count: entry.liveStreams ?? 0 }));
+    }
+    const day = entry.liveAt
+      ? new Date(entry.liveAt).toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' })
+      : '';
+    return [day, entry.liveTitle].filter(Boolean).join(' · ') || getHandle(entry);
   };
 
   const formatDisplayValue = (entry: LeaderboardEntry): string => {
@@ -386,6 +410,9 @@ export default function LeaderboardPage() {
       });
       return String(direct) + ' · ' + String(secondary);
     }
+    if (category === 'live') {
+      return hoursText((liveMetric === 'longest' ? entry.liveLongest : entry.liveTotal) ?? 0);
+    }
     // The balance itself is what a hidden account withheld; counts on the
     // other boards are still public.
     if (category === 'holdings' && isHidden(entry)) {
@@ -403,14 +430,15 @@ export default function LeaderboardPage() {
   };
 
   const valueTone = (entry: LeaderboardEntry): string => {
-    if (!isTimeDelta || !hasDelta(entry, category, timePeriod)) return 'text-white';
+    if (category === 'live' || !isTimeDelta || !hasDelta(entry, category, timePeriod)) return 'text-white';
     const value = getEntryValue(entry, category, timePeriod);
     if (Math.abs(value) <= 0.01) return 'text-white';
     return value > 0 ? 'text-green-400' : 'text-red-400';
   };
 
   const currentCategory = categories.find(c => c.id === category);
-  const valueHeading = category === 'likes' ? metrics[metric] : showLinkViews
+  const valueHeading = category === 'likes' ? t(metrics[metric]) : category === 'live'
+    ? (liveMetric === 'longest' ? t('leaderboard.liveLongest', { defaultValue: 'Longest stream' }) : t('leaderboard.liveTotal', { defaultValue: 'Total hours' })) : showLinkViews
     ? t('leaderboard.linkViews', { defaultValue: 'Link views' })
     : currentCategory ? t(currentCategory.labelKey) : t('leaderboard.value');
 
@@ -424,16 +452,29 @@ export default function LeaderboardPage() {
     setSortDirection('desc');
   };
 
+  const liveMetricTabs = [
+    { id: 'longest' as const, label: t('leaderboard.liveLongest', { defaultValue: 'Longest stream' }) },
+    { id: 'total' as const, label: t('leaderboard.liveTotal', { defaultValue: 'Total hours' }) },
+  ];
+  const pickLiveMetric = (key: LiveMetric) => {
+    setLiveMetric(key);
+    setShimmerKey(k => k + 1);
+    setSortDirection('desc');
+  };
+
   // The two sources are mutually exclusive — one query is always disabled —
   // so the page's states just follow whichever is live.
   const listLoading = isAffiliates ? affiliateLoading : isLoading;
-  const listError = isAffiliates ? affiliateError : error;
+  // Only when nothing is on screen: a refresh that failed behind a loaded board keeps the board.
+  const listError = isAffiliates ? affiliateError : isLoadingError;
 
   const sortToggleLabel = sortDirection === 'desc' ? t('leaderboard.highestFirst') : t('leaderboard.lowestFirst');
 
   // Phones get the app's layout: the categories as labelled chips under the
   // pill (lit one first), the periods, a "Highest first" line, then flat rows.
   const phone = usePhonePill();
+  // Everything a row reads besides its own entry. Something new it uses goes in here too.
+  const rowsDrawnFrom = [category, metric, liveMetric, timePeriod, showLinkViews, phone, isLightTheme, shimmerKey, t, i18n.language];
   const pickCategory = (key: CategoryType) => {
     setCategory(key);
     setSortDirection('desc');
@@ -450,7 +491,7 @@ export default function LeaderboardPage() {
     setTimePeriod(key); setShimmerKey(k => k + 1); setSortDirection('desc');
   };
   const mine = walletAddress && category === 'likes'
-    ? personal(rankedEntries.filter(row => row.account.toLowerCase() === walletAddress.toLowerCase()), metric) : '';
+    ? personal(rankedEntries.filter(row => row.account.toLowerCase() === walletAddress.toLowerCase()), metric, t) : '';
 
   return (
     <div className="min-h-screen">
@@ -465,7 +506,6 @@ export default function LeaderboardPage() {
       <PageIsland
         icon={<BrandIcon src={trophyIcon} alt="" className="h-8 w-8 object-contain" />}
         title={t('leaderboard.title')}
-        subtitle={t('leaderboard.subtitle')}
         tabs={phone ? undefined : (
           <ScrollableTabs>
             <PageTabs<CategoryType>
@@ -484,6 +524,10 @@ export default function LeaderboardPage() {
             onChange={pickAffiliateMetric}
             tabs={affiliateMetricTabs}
           />
+        )}
+        {/* Live: rank on the longest single stream or on all live time */}
+        {!phone && category === 'live' && (
+          <PageTabs<LiveMetric> size="sm" value={liveMetric} onChange={pickLiveMetric} tabs={liveMetricTabs} />
         )}
         {/* Time Period Tabs + Sort Toggle */}
         {!phone && (
@@ -556,6 +600,9 @@ export default function LeaderboardPage() {
               tabs={affiliateMetricTabs}
             />
           )}
+          {category === 'live' && (
+            <PageTabs<LiveMetric> size="sm" value={liveMetric} onChange={pickLiveMetric} tabs={liveMetricTabs} />
+          )}
           <PageTabs<LeaderboardPeriod>
             size="sm"
             value={timePeriod}
@@ -565,7 +612,9 @@ export default function LeaderboardPage() {
           <button
             type="button"
             onClick={() => setSortDirection(d => d === 'desc' ? 'asc' : 'desc')}
-            className={cn('flex items-center gap-1 px-1 pt-1 text-xs text-zinc-400', FOCUS_RING)}
+            data-kit-chip
+            data-size="sm"
+            className={cn('flex w-fit items-center gap-1', FOCUS_RING)}
             aria-pressed={sortDirection === 'asc'}
           >
             {sortDirection === 'desc' ? <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -582,14 +631,13 @@ export default function LeaderboardPage() {
               <PageTabs<Metric> value={metric} onChange={(next) => {
                 setMetric(next); setSearchQuery(''); setSortDirection('desc');
                 if (next === 'rising') setTimePeriod('week');
-              }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: metrics[id] }))} />
+              }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: t(metrics[id]) }))} />
             </ScrollableTabs>
-            <p className="text-xs text-zinc-400">{explain(metric)}</p>
             {mine && <p className="text-sm font-semibold tabular-nums">{mine}</p>}
           </div>
         )}
         {isOgChallenge && (
-          <div data-og-challenge-note className={cn('mb-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300', phone && 'mx-3')}>
+          <div data-og-challenge-note data-kit-section className={cn('mb-3 bg-zinc-900 px-4 py-3 text-sm text-zinc-300', phone && 'mx-3')}>
             <p className="font-semibold text-white">{t('leaderboard.ogChallengeTitle', 'Bring back the OG holders')}</p>
             <p className="mt-1">{t('leaderboard.ogChallengeBody', 'Invite people who still hold tokens. When they join with your invite link and keep their tokens in their Riftn wallet, they count for you here.')}</p>
             <Link to="/app/affiliate" className={cn('mt-2 inline-block font-semibold text-white underline underline-offset-4', FOCUS_RING)}>
@@ -605,9 +653,7 @@ export default function LeaderboardPage() {
 
         {/* Error State */}
         {listError && (
-          <div role="alert">
-            <PageEmpty icon="trophy" title={t('leaderboard.failedToLoad')} />
-          </div>
+          <LoadFailed icon="trophy" size="section" onRetry={isAffiliates ? refetchAffiliates : refetch} />
         )}
 
         {/* Empty State */}
@@ -632,7 +678,7 @@ export default function LeaderboardPage() {
               </div>
             </div>
             <div role="rowgroup">
-            {visibleEntries.map((entry) => {
+            {visibleEntries.map((entry) => keepRow(entry.streamId || entry.account, [entry, ...rowsDrawnFrom], entries.length * 2 + 20, () => {
               const rank = entry.rank;
               if (category === 'likes') {
                 const target = entry.streamId && entry.tokenId != null ? '/app/post/' + entry.tokenId
@@ -654,7 +700,7 @@ export default function LeaderboardPage() {
                   </span>
                 </>;
                 const props = { role: 'row', className: 'flex items-center gap-3 px-3 py-3 text-sm' };
-                return target ? <Link key={entry.streamId || entry.account} to={target} {...props}>{content}</Link>
+                return target ? <Link key={entry.streamId || entry.account} to={target} data-item-menu={target} {...props}>{content}</Link>
                   : <div key={entry.account} {...props}>{content}</div>;
               }
               const hidden = isHidden(entry);
@@ -683,11 +729,10 @@ export default function LeaderboardPage() {
                     <div className="min-w-0">
                       <span className="flex min-w-0 items-baseline gap-1">
                         <span className="min-w-0 truncate text-sm font-semibold text-white">{displayName}</span>
-                        {!hidden && (
-                          <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="h-[1em] w-[1em] shrink-0" />
-                        )}
+                        <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
+                        {category === 'live' && entry.isLive && <OnAirTag label={t('leaderboard.live')} />}
                       </span>
-                      <span className="block truncate text-xs text-zinc-500">{getHandle(entry)}</span>
+                      <span className="block truncate text-xs text-zinc-500">{subline(entry)}</span>
                     </div>
                   </div>
                   <div role="cell" className={`shrink-0 ${showLinkViews ? "max-w-[45%] [overflow-wrap:anywhere]" : "whitespace-nowrap"} text-right text-sm font-bold tabular-nums ${valueTone(entry)}`}>
@@ -743,12 +788,11 @@ export default function LeaderboardPage() {
                       <div className="flex items-center gap-1">
                         <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                           <span className="font-semibold text-white truncate">{displayName}</span>
-                          {!hidden && (
-                            <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-                          )}
+                          <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
                         </span>
+                        {category === 'live' && entry.isLive && <OnAirTag label={t('leaderboard.live')} />}
                       </div>
-                      <span className="text-zinc-500 text-sm">{getHandle(entry)}</span>
+                      <span className="block truncate text-zinc-500 text-sm">{subline(entry)}</span>
                     </div>
                   </div>
 
@@ -763,6 +807,7 @@ export default function LeaderboardPage() {
                 <Link
                   key={entry.account}
                   to={profileHref}
+                  data-item-menu={profileHref}
                   role="row"
                   aria-label={`${t('leaderboard.rankN', { rank })} · ${displayName}`}
                   className={rowClass}
@@ -774,22 +819,30 @@ export default function LeaderboardPage() {
                   {rowContent}
                 </div>
               );
-            })}
+            }))}
             </div>
           </div>
         )}
 
         {/* Infinite scroll sentinel — only while there is more to load */}
         {!listLoading && !listError && hasMore && (
-          <div ref={sentinelRef} className="py-4 flex justify-center" aria-hidden="true">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-          </div>
+          <div ref={sentinelRef}><PageRowsLoading rows={2} round className="px-4 py-4" /></div>
         )}
       </div>
       </PageBody>
 
       <AuthPrompt isOpen={isAuthOpen} onClose={closeAuth} />
     </div>
+  );
+}
+
+/** Marks someone who is on air right now. */
+function OnAirTag({ label }: { label: string }) {
+  return (
+    <span data-keep-dark className="inline-flex shrink-0 items-center gap-1 self-center ms-1 rounded-[5px] bg-black/80 px-1.5 py-px text-[11px] font-bold text-white">
+      <LiveDot className="size-[5px]" />
+      {label}
+    </span>
   );
 }
 

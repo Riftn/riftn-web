@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
@@ -391,7 +392,7 @@ function DexPageMarket() {
   async function handleWithdraw(item: VerifiedPosition) {
     if (!walletAddress || busyRef.current || withdrawing) return;
     if (walletLocked) { requestWalletUnlock(); return; }
-    if (!window.confirm(t('dex.withdrawReview', { dhb: formatSize(item.amountDhb), usdc: formatSize(item.amountUsdc), chain: DEX_CHAINS[item.chain_id as DexChainId].name }))) return;
+    if (!(await askConfirm(t('dex.withdrawReview', { dhb: formatSize(item.amountDhb), usdc: formatSize(item.amountUsdc), chain: DEX_CHAINS[item.chain_id as DexChainId].name }), { action: t('dex.withdraw') }))) return;
     setWithdrawing(`${item.chain_id}:${item.token_id}`);
     try { await withdrawSellPosition(item, walletAddress); toast.success(t('dex.withdrawn')); await loadPositions(); setBalanceRevision((n) => n + 1); }
     catch (error) { toast.error(dexActionError(error, t('dex.withdrawFailed'))); }
@@ -399,7 +400,7 @@ function DexPageMarket() {
   }
   const refresh = () => { primeDiscovery(); void loadPositions(); if (!busy) setBalanceRevision((n) => n + 1); };
   const submitLabel = busy ? (isSmartWalletSession() && smartStageText[stage] || stageText[stage])
-    : !walletAddress ? t('dex.connectWallet')
+    : !walletAddress ? t('accounts.signIn')
     : pending ? t(pending.txHash ? 'dex.resume' : 'dex.resumeMint')
     : review && walletLocked ? t('dex.unlockWallet')
     : review ? t(side === 'buy' ? 'dex.confirmBuy' : 'dex.confirmSell')

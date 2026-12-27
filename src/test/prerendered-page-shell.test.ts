@@ -93,7 +93,7 @@ describe('stylePrerendered applies the site look', () => {
     expect(out).toContain('class="dh-head"');
     expect(out).toContain('class="dh-main"');
     expect(out).toContain('class="dh-foot"');
-    expect(out).toContain('dehub-header-logo.png');
+    expect(out).toContain('/brand/riftn-wordmark-white.png');
   });
 
   it('loads Manrope and inlines the stylesheet, so the page renders from one request', () => {

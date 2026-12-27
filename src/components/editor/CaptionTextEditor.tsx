@@ -19,6 +19,7 @@ export function CaptionTextEditor({ disabled }: { disabled: boolean }) {
     const state = useEditorStore.getState(); state.setIsPlaying(false); state.setCurrentTime(clip.start); state.selectClip(clip.id);
   });
   const field = "w-full rounded border border-white/10 bg-black p-2 text-xs text-white";
+  if (!editor.captions.length) return null;
   return <details className="border-t border-white/10 pt-3">
     <summary className="cursor-pointer text-[11px] font-semibold text-white/70">{t("editor.captions.textPanel", { defaultValue: "Edit captions" })} · {editor.captions.length}</summary>
     <div className="mt-3 space-y-2">

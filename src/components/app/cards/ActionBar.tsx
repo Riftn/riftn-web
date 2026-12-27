@@ -19,7 +19,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState, useCallback, useEffect, useRef, useImperativeHandle, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Code, ImageDown } from "lucide-react";
+import { Code } from "lucide-react";
+import Camera from "@/components/ui/cut-icons/camera";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import type { PostVisibility, QuotePolicy } from '@/lib/api/dehub/types';
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
@@ -93,7 +94,8 @@ import { TipGemIcon } from './TipGemIcon';
 import { CommentedIcon } from './CommentedIcon';
 import { useViewerCommentedPost } from '@/hooks/use-viewer-commented-post';
 import { subscribePostTipped } from '@/lib/tip-events';
-import { useViewerTippedPost } from '@/hooks/use-post-tip-count';
+import { usePostTopGifts, useViewerTippedPost } from '@/hooks/use-post-tip-count';
+import { giftPicture, usePostGift } from '@/lib/post-gift';
 import {
   Drawer,
   DrawerContent,
@@ -104,6 +106,7 @@ import type { PostStageValue } from '@/components/app/post-stage/post-stage-cont
 const RepostShareSheet = lazy(() => import('@/components/app/post-stage/RepostShareSheet').then(m => ({ default: m.RepostShareSheet })));
 import { viewerLiveShareUrl, viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import { openPostShot, setPostShotClosed } from '@/lib/post-shot';
 import { POST_MENU_EVENT, type PostMenuBridgeDetail } from '@/lib/post-menu';
 
 interface ActionBarProps {
@@ -202,12 +205,19 @@ interface ActionBarProps {
   tipCount?: number;
   /** Handler for tip action */
   onTip?: () => void;
+  /** This viewer has tipped it, where the caller knows (a Build request is not a post). */
+  tipped?: boolean;
   /** Handler for see engagements action */
   onSeeEngagements?: () => void;
   /** Whether voting buttons should be disabled (e.g. mutation pending) */
   disabled?: boolean;
-  /** Handler for share-as-image action (text posts only) */
-  onShareAsImage?: () => Promise<void>;
+  /**
+   * Whether the post can be made into a picture ("Screenshot post"): open to
+   * everyone, signed out. Omitted on things that are not posts.
+   */
+  canScreenshot?: boolean;
+  /** The post's player, so the picture can show the frame it is on. */
+  screenshotVideo?: React.RefObject<HTMLVideoElement>;
   canShareToMoment?: boolean;
   /** A public stream that can be shared as a linked Moment. */
   streamMomentTokenId?: number;
@@ -430,8 +440,10 @@ export function ActionBar({
   liveShare,
   tipCount,
   onTip,
+  tipped = false,
   onSeeEngagements,
-  onShareAsImage,
+  canScreenshot,
+  screenshotVideo,
   canShareToMoment,
   streamMomentTokenId,
   disabled: externalDisabled = false,
@@ -513,26 +525,9 @@ export function ActionBar({
   // Same reason: whether this bar has a tray at all is worked out below.
   const reactionsEnabledRef = useRef(false);
   const [reactionInfoOpen, setReactionInfoOpen] = useState(false);
-  const [isSharingImage, setIsSharingImage] = useState(false);
   // Track when user voted locally so we don't let stale API refetches overwrite optimistic state
   const lastVoteTimeRef = useRef(cachedVote ? Date.now() : 0);
   const VOTE_GUARD_MS = 10000; // ignore prop syncs for 10s after a local vote
-
-  const handleShareAsImage = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!onShareAsImage || isSharingImage) return;
-    // Blur focused element before closing to prevent aria-hidden conflict
-    (document.activeElement as HTMLElement)?.blur();
-    setIsSharingImage(true);
-    setSheetOpen(false);
-    // Wait for drawer close animation before capturing
-    await new Promise((r) => setTimeout(r, 350));
-    try {
-      await onShareAsImage();
-    } finally {
-      setIsSharingImage(false);
-    }
-  };
 
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // Left-handed mode mirrors the whole row so the thumb lands on the left.
@@ -764,7 +759,7 @@ export function ActionBar({
           );
         }
         if (!hasExternalHandler) voteFailuresRef.current += 1;
-      toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
+      toast.error(_copy("copy.520424cf959c", { defaultValue: "Couldn't react. Try again." }));
       } finally {
         if (hasExternalHandler) {
           voteInFlightRef.current = false;
@@ -892,7 +887,13 @@ export function ActionBar({
   const likeTray = useReactionTray(reactionsEnabled);
   reactionsEnabledRef.current = reactionsEnabled;
 
-  const viewerTipped = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
+  const tippedPost = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
+  const viewerTipped = tipped || tippedPost;
+  const tipPostId = tokenId != null ? String(tokenId) : postId;
+  /** The gift they sent, which took the diamond's place. A live's row keeps its diamond. */
+  const postGift = usePostGift(compact ? null : tipPostId);
+  /** The biggest gifts this post was given, for everyone. Their own already sits in the diamond's place. */
+  const topGifts = usePostTopGifts(compact || tokenId == null ? undefined : String(tokenId)).filter((key) => key !== postGift);
   // Lit like a liked thumb once this viewer has commented here.
   const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
@@ -963,7 +964,7 @@ export function ActionBar({
   const handleCopyLink = () => {
     const url = getShareUrl();
     navigator.clipboard.writeText(url);
-    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Post URL copied to clipboard" }));
+    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Link copied" }));
     // A copy is a share: it counts once per actor per post, next to reposts.
     trackLinkCopy(postId, walletAddress, linkCopyCount);
     setSheetOpen(false);
@@ -973,6 +974,15 @@ export function ActionBar({
   const isPublicPost = !visibility || visibility === 'public';
   const publicTokenId = isPublicPost && tokenId != null && tokenId > 0 && Number.isSafeInteger(tokenId)
     && postId === String(tokenId) ? tokenId : undefined;
+  const screenshotTokenId = canScreenshot ? publicTokenId : undefined;
+  useEffect(() => {
+    if (canScreenshot !== undefined && postId) setPostShotClosed(postId, !canScreenshot);
+  }, [canScreenshot, postId]);
+  const handleScreenshot = () => {
+    if (screenshotTokenId == null) return;
+    setSheetOpen(false);
+    openPostShot({ tokenId: screenshotTokenId, video: screenshotVideo?.current });
+  };
   const momentTokenId = streamMomentTokenId ?? (canShareToMoment ? publicTokenId : undefined);
   const canNativeShare = (!!nativeShare || publicTokenId != null) && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const handleNativeShare = () => {
@@ -1117,16 +1127,6 @@ export function ActionBar({
         <span className="font-medium"><TranslationText name="copy.eb4cdebd82bf" fallback={"Quote"} /></span>
       </button>
       )}
-      {onShareAsImage && (
-        <button
-          onClick={handleShareAsImage}
-          disabled={isSharingImage}
-          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200 disabled:opacity-50"
-        >
-          <ImageDown className="w-5 h-5" />
-          <span className="font-medium">{isSharingImage ? _copy("copy.58c753bf3fe8", { defaultValue: "Capturing..." }) : _copy("copy.c431035b32d3", { defaultValue: "Share as Image" })}</span>
-        </button>
-      )}
       {momentTokenId != null && (
         <Button
           type="button"
@@ -1185,6 +1185,15 @@ export function ActionBar({
         <Link className="w-5 h-5" />
         <span className="font-medium"><TranslationText name="copy.724e78a3254c" fallback={"Copy Link"} /></span>
       </button>
+      {screenshotTokenId != null && (
+        <button
+          onClick={(e) => { e.stopPropagation(); handleScreenshot(); }}
+          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
+        >
+          <Camera className="w-5 h-5" />
+          <span className="font-medium">{_copy('postShot.post', 'Screenshot post')}</span>
+        </button>
+      )}
       {publicTokenId != null && (
         <button
           onClick={(e) => {
@@ -1229,15 +1238,23 @@ export function ActionBar({
         <button
           onClick={(e) => { e.stopPropagation(); onTip(); }}
           data-room-tip={compact ? '' : undefined}
+          data-tip-post={compact ? undefined : tipPostId}
           data-tipped={viewerTipped || tipBurst > 0 ? '' : undefined}
           className={cn('flex items-center gap-0 text-white hover:text-zinc-400 transition-colors', compact && COMPACT_BUTTON_CLASS)}
           aria-label={_copy("copy.3838a4d8cb8c", { defaultValue: "Tips" })}
         >
-          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} className={FEED_ICON_CLASS.tip} />
+          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} gift={postGift} className={FEED_ICON_CLASS.tip} />
           {/* Counts come off over a video: the icons are the controls, and a
               tally beside each one is three more numbers on someone's frame. */}
           {!compact && (
             <span className="text-xs text-zinc-400 relative z-10" style={{ marginLeft: '2.5px' }}>{formatCount(tipCount)}</span>
+          )}
+          {topGifts.length > 0 && (
+            <span data-tip-top-gifts aria-hidden="true" className="relative z-10 ml-1.5 flex items-center">
+              {topGifts.map((key, i) => (
+                <img key={key} src={giftPicture(key)} alt="" draggable={false} decoding="async" className={cn('h-[18px] w-[18px] shrink-0 select-none object-contain', i > 0 && '-ml-1.5')} />
+              ))}
+            </span>
           )}
         </button>
       ) : null}
@@ -1382,8 +1399,8 @@ export function ActionBar({
           className={cn(THUMB_BUTTON_CLASS, compact && COMPACT_BUTTON_CLASS)}
           aria-label={
             myPositiveReaction || (reactionsEnabled && myNegativeReaction)
-              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionLabel((myPositiveReaction ?? myNegativeReaction)!) })
-              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionLabel(showHeart ? "love" : resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
+              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}}: hold to change your reaction", value1: reactionLabel((myPositiveReaction ?? myNegativeReaction)!) })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}}: hold to react", value1: reactionLabel(showHeart ? "love" : resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
           }
           aria-haspopup={reactionsEnabled ? 'menu' : undefined}
           aria-expanded={reactionsEnabled ? likeTray.open : undefined}
@@ -1443,6 +1460,7 @@ export function ActionBar({
           canRepost={isPublicPost}
           shareUrl={getShareUrl()}
           onCopyLink={handleCopyLink}
+          onScreenshot={screenshotTokenId != null ? handleScreenshot : undefined}
           quoteCount={stage.quoteCount}
           repostCount={Math.max(0, stage.repostCount + repostDelta)}
           onViewQuotes={() => { setSheetOpen(false); stage.openQuotes(); }}

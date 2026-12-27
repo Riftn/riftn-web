@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import Check from "@/components/ui/cut-icons/check";
 import Copy from "@/components/ui/cut-icons/copy";
 
@@ -60,7 +61,7 @@ export function SolanaWalletSettings() {
 
   const handleConnect = async () => {
     if (!walletAddress) {
-      toast.error(t('settings.solanaNeedsSignIn', 'Sign in first'));
+      askSignIn();
       return;
     }
 

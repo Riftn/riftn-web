@@ -47,7 +47,7 @@ describe('Immersive feed and post routes', () => {
     const css = readFileSync('src/styles/immersive-responsive.css', 'utf8');
     expect(css).toContain('[data-im-path=bookmarks] [data-im-actions] { grid-area: 1 / 3 / 3 / 4; }');
     const cinema = readFileSync('src/pages/CinemaPage.tsx', 'utf8');
-    expect(cinema).toContain("immersivePhone && <PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'}");
+    expect(cinema).toContain("<PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'}");
   });
 
   it('keeps ordinary shared video links out of the phone Shorts viewer', () => {

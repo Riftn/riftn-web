@@ -20,19 +20,19 @@ function tile(sheet: Storyboard, seconds: number) {
   };
 }
 
-export default function WatchChapters({ video, player }: { video: VideoItem; player: HTMLVideoElement }) {
+export default function WatchChapters({ video, player, auto = true }: { video: VideoItem; player: HTMLVideoElement; auto?: boolean }) {
   const { t } = useTranslation();
   const { transcript } = useVideoTranscript(Number(video.id));
   const duration = player.duration;
   const chapters = useMemo(() => watchChapters(
-    video.description ?? '', transcript?.status === 'ready' ? transcript.chapters : [], duration,
-  ), [video.description, transcript, duration]);
+    video.description ?? '', auto && transcript?.status === 'ready' ? transcript.chapters : [], duration,
+  ), [video.description, transcript, duration, auto]);
   const second = useVideoSecond(player);
   if (!chapters.length) return null;
   return (
     <section data-watch-chapters className="mt-5">
       <h2 className="mb-2 text-sm font-semibold">{t('copy.7adf0298ab5e', { defaultValue: ' Chapters' }).trim()}</h2>
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x p-1">
+      <div className="-mx-1 flex items-start gap-3 overflow-x-auto scrollbar-hide snap-x scroll-px-1 p-1">
         {chapters.map(({ start, title }, i) => (
           <button
             key={start}

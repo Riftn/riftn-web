@@ -61,3 +61,13 @@ it('skips a brief disconnect and hides the pill on reconnection', () => {
   act(() => { window.dispatchEvent(new Event('online')); });
   expect(shown()).toBe(false);
 });
+
+it('leaves the header it lies on after a few seconds', () => {
+  vi.useFakeTimers();
+  vi.mocked(resolveLanguage).mockReturnValue('en');
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  render(<MemoryRouter><OfflineConnectionToast /></MemoryRouter>);
+  expect(shown()).toBe(true);
+  act(() => vi.advanceTimersByTime(5000));
+  expect(shown()).toBe(false);
+});

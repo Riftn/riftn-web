@@ -4,18 +4,18 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { socialReachQueryKey } from '@/hooks/use-social-reach';
 import { syncSocialReach } from '@/lib/social-reach';
 import { toast } from 'sonner';
-import { Clock, Unlink } from "lucide-react";
+import { toastTokensShort } from '@/lib/riftn-pay';
+import { Check, Clock, Loader2, Unlink } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Link2 from "@/components/ui/cut-icons/link";
 
 import Plus from "@/components/ui/cut-icons/add";
-import Share2 from "@/components/ui/cut-icons/feedshare";
 
 
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useAuth } from '@/contexts/AuthContext';
-import { SOCIAL_CONFIGS } from '@/components/app/profile/ProfileSocialLinks';
+import { MULTIPOST_QUERY_KEY, PlatformIcon } from '@/components/app/settings/platform-icon';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS, SettingsRow } from '@/components/app/settings/SettingsRow';
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
@@ -25,30 +25,8 @@ import {
 } from '@/lib/multipost';
 import { MULTIPOST_CHANNEL, MULTIPOST_POPUP_PARAM, openMultipostWindow, type MultipostPopupResult } from '@/lib/multipost-popup';
 import { useCrossPostStore } from '@/store/crossPostStore';
-
-const ICON_KEY: Record<string, string> = {
-  twitter: 'twitterLink', instagram: 'instagramLink', tiktok: 'tiktokLink',
-  youtube: 'youtubeLink', discord: 'discordLink', facebook: 'facebookLink',
-};
-
-const FARCASTER_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M4 3h16v3h-1.5v14H20v1h-5.5v-1H16v-6.2a4 4 0 0 0-8 0V20h1.5v1H4v-1h1.5V6H4V3Z" />
-  </svg>
-);
-
-export function PlatformIcon({ platform }: { platform: string }) {
-  if (platform === 'farcaster') return <span className="[&_svg]:h-4 [&_svg]:w-4">{FARCASTER_ICON}</span>;
-  const config = SOCIAL_CONFIGS.find((c) => c.key === ICON_KEY[platform]);
-  if (config) return <span className="[&_svg]:h-4 [&_svg]:w-4">{config.icon}</span>;
-  return (
-    <span className="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-[10px] font-bold uppercase">
-      {(PLATFORM_NAMES[platform] ?? platform).charAt(0)}
-    </span>
-  );
-}
-
-export const MULTIPOST_QUERY_KEY = ['multipost', 'status'];
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** Connections here are the same ones the profile's total reach counts. */
 function refreshReach(qc: QueryClient, wallet: string | null | undefined) {
@@ -79,7 +57,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
     staleTime: 30_000,
     refetchOnWindowFocus: true,
     // Farcaster approval happens in another app, so keep checking while it's pending.
-    refetchInterval: (query) => (query.state.data?.accounts.some((a) => a.pending) ? 5000 : false),
+    refetchInterval: (query) => (query.state.data?.accounts?.some((a) => a.pending) ? 5000 : false),
   });
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: MULTIPOST_QUERY_KEY }), [qc]);
 
@@ -181,7 +159,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
       toast.success(t('multiPost.bought', { count: credits }));
       refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : String(err));
     } finally {
       setBuying(false);
     }
@@ -227,10 +205,7 @@ export function MultiPostSettings() {
 
   return (
     <div className="space-y-8" data-setting-anchor="multipost">
-      <div>
-        <h2 className="mb-1 text-lg font-semibold text-white">{t('multiPost.title')}</h2>
-        <p className="text-sm text-zinc-400">{t('multiPost.intro')}</p>
-      </div>
+      <h2 className="text-lg font-semibold text-white">{t('multiPost.title')}</h2>
 
       <section>
         <h3 className={SETTINGS_HEADING_CLASS}><Coins className="h-4 w-4" />{t('multiPost.creditsHeading')}</h3>
@@ -244,7 +219,7 @@ export function MultiPostSettings() {
             </>
           }
         />
-        <div className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-800/40 p-4">
+        <div className="mt-4 border-t border-white/10 pt-4">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-sm font-medium text-white">{t('multiPost.topUpTitle')}</span>
             <span className="text-sm text-emerald-400">
@@ -261,7 +236,7 @@ export function MultiPostSettings() {
             aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
           />
           <div className="mt-1 flex justify-between text-[11px] text-zinc-500">
-            {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}k` : s}</span>)}
+            {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}K` : s}</span>)}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -280,36 +255,38 @@ export function MultiPostSettings() {
       <section>
         <h3 className={SETTINGS_HEADING_CLASS}><Link2 className="h-4 w-4" />{t('multiPost.connectedHeading')}</h3>
         {status.isLoading ? (
-          <p className="text-sm text-zinc-500">…</p>
+          <PageRowsLoading rows={2} />
         ) : status.isError ? (
-          <p className="text-sm text-red-400">{t('multiPost.loadFailed')}</p>
+          <LoadFailed onRetry={status.refetch} />
         ) : accounts.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('multiPost.noAccounts')}</p>
         ) : (
-          accounts.map((account) => (
-            <SettingsRow
-              key={account.id}
-              icon={<PlatformIcon platform={account.platform} />}
-              title={PLATFORM_NAMES[account.platform] ?? account.platform}
-              description={
-                account.pending
-                  ? t('multiPost.pendingApproval')
-                  : account.username ? `@${account.username.replace(/^@/, '')}` : undefined
-              }
-              action={
-                <div className="flex gap-2">
-                  {account.pending && account.approvalUrl && (
-                    <Button className={SETTINGS_CONTROL_CLASS} onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}>
-                      <Clock className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.approve')}
+          <div className="space-y-4">
+            {accounts.map((account) => (
+              <SettingsRow
+                key={account.id}
+                icon={<PlatformIcon platform={account.platform} />}
+                title={PLATFORM_NAMES[account.platform] ?? account.platform}
+                description={
+                  account.pending
+                    ? t('multiPost.pendingApproval')
+                    : account.username ? `@${account.username.replace(/^@/, '')}` : undefined
+                }
+                action={
+                  <div className="flex gap-2">
+                    {account.pending && account.approvalUrl && (
+                      <Button className={SETTINGS_CONTROL_CLASS} onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}>
+                        <Clock className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.approve')}
+                      </Button>
+                    )}
+                    <Button className={SETTINGS_CONTROL_CLASS} onClick={() => handleDisconnect(account.id)}>
+                      <Unlink className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.disconnect')}
                     </Button>
-                  )}
-                  <Button className={SETTINGS_CONTROL_CLASS} onClick={() => handleDisconnect(account.id)}>
-                    <Unlink className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.disconnect')}
-                  </Button>
-                </div>
-              }
-            />
-          ))
+                  </div>
+                }
+              />
+            ))}
+          </div>
         )}
       </section>
 
@@ -325,15 +302,14 @@ export function MultiPostSettings() {
             <button
               key={platform}
               type="button"
+              aria-label={connectedPlatforms.has(platform) ? undefined : `${t('multiPost.connect')} ${PLATFORM_NAMES[platform]}`}
               onClick={() => handleConnect(platform)}
               disabled={connecting !== null || status.data?.hasPaidAccess === false}
               className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-left text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
             >
-              <PlatformIcon platform={platform} />
-              <span className="flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
-              {connectedPlatforms.has(platform)
-                ? <Share2 className="h-3.5 w-3.5 text-emerald-400" aria-label={t('multiPost.connectedLabel')} />
-                : <span className="text-xs text-zinc-400">{connecting === platform ? '…' : t('multiPost.connect')}</span>}
+              <span className="shrink-0"><PlatformIcon platform={platform} /></span>
+              <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
+              {connecting === platform ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : connectedPlatforms.has(platform) && <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />}
             </button>
           ))}
         </div>

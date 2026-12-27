@@ -21,7 +21,7 @@ import { formatTimeAgo } from '@/lib/feed-utils';
 import { roomPreviewLine } from '@/lib/room-chat-read';
 import type { RoomSummary } from '@/hooks/use-room-chat-summaries';
 
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 export function GroupChatRow({ community, onClick, pref, reactions, selected, selecting = false, checked = false, onLongPress, summary, me = '' }: {
   community: Community;
   /** Newest line and unread number (hooks/use-room-chat-summaries). */
@@ -44,12 +44,12 @@ export function GroupChatRow({ community, onClick, pref, reactions, selected, se
   const kind = communityKindOf(community);
   const KindIcon = kind === 'channel' ? Megaphone : Users;
   const price = entryPriceOf(community);
-  const members = { count: community.member_count ?? 0, formattedCount: formatCount(community.member_count ?? 0) };
-  const subtitle = kind === 'channel'
-    ? t('communities.newChat.channelRow', { defaultValue: 'Channel · {{formattedCount}} members', ...members })
+  const kindWord = kind === 'channel'
+    ? t('communities.newChat.channel', { defaultValue: 'Channel' })
     : kind === 'group'
-      ? t('communities.newChat.groupRow', { defaultValue: 'Group · {{formattedCount}} members', ...members })
-      : t('communities.newChat.communityRow', { defaultValue: 'Community · {{formattedCount}} members', ...members });
+      ? t('communities.newChat.group', { defaultValue: 'Group' })
+      : t('profile.gridCard.community', { defaultValue: 'Community' });
+  const subtitle = `${kindWord} · ${memberCountLabel(t, community.member_count)}`;
 
   const unread = selected ? 0 : (summary?.unread ?? 0);
   const preview = summary?.last ? roomPreviewLine(summary.last, me, (key, options) => t(key, options)) : '';

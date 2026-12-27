@@ -1,8 +1,10 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
-import { Loader2 } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Users from "@/components/ui/cut-icons/communities";
 
@@ -35,6 +37,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -65,7 +68,7 @@ function errorMessage(error: unknown, fallback: string) {
 
 function PrivateBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-300">
       <Lock className="w-2.5 h-2.5" aria-hidden="true" />
       {label}
     </span>
@@ -149,6 +152,10 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
     setEditing(true);
   };
 
+  // Once the team is on screen the search row is done saying so.
+  const { reset: resetJoin } = join;
+  useEffect(() => { if (team?.id) resetJoin(); }, [team?.id, resetJoin]);
+
   const sendJoin = (target: TeamUpTeam, message?: string) => join.mutate(
     { teamId: target.id, message },
     {
@@ -190,7 +197,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
         </DrawerHeader>
 
         {!isAuthenticated ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 flex flex-col gap-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 flex flex-col gap-3">
             <p className="text-sm text-zinc-300">{t('superpowers.teamUp.signInPrompt')}</p>
             <Button onClick={() => openLoginModal()} className="self-start">{t('superpowers.teamUp.signIn')}</Button>
           </div>
@@ -203,7 +210,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
         ) : team && !browsing ? (
           <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-4">
             <Button variant="outline" onClick={() => setBrowsing(true)}>{t('superpowers.teamUp.searchPlaceholder')}</Button>
-            <section className="rounded-xl border border-white/15 bg-white/[0.05] p-4 flex flex-col gap-3">
+            <section className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-white font-semibold flex items-center gap-2 min-w-0">
@@ -285,7 +292,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
 
             {isOwner && team.isPrivate && (
               <section className="flex flex-col gap-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                <h3 className="text-xs font-semibold text-zinc-500">
                   {t('superpowers.teamUp.joinRequests')}
                   {team.pendingCount > 0 && (
                     <span className="ml-2 normal-case tracking-normal text-zinc-400">
@@ -351,7 +358,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             )}
 
             <section className="flex flex-col gap-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-semibold text-zinc-500">
                 {t('superpowers.teamUp.members')}
               </h3>
               {team.members.map(member => {
@@ -377,8 +384,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => {
-                          if (!window.confirm(t('superpowers.teamUp.removeBody', { name: accountName(member), team: team.name }))) return;
+                        onClick={async () => {
+                          if (!(await askConfirm(t('superpowers.teamUp.removeBody', { name: accountName(member), team: team.name }), { action: t('common.remove'), danger: true }))) return;
                           remove.mutate(
                             { teamId: team.id, address: member.address },
                             { onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.removeFailed'))) },
@@ -398,8 +405,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
               type="button"
               variant="outline"
               disabled={busy}
-              onClick={() => {
-                if (!window.confirm(t('superpowers.teamUp.leaveBody', { name: team.name }))) return;
+              onClick={async () => {
+                if (!(await askConfirm(t('superpowers.teamUp.leaveBody', { name: team.name }), { action: t('superpowers.teamUp.leave'), danger: true }))) return;
                 leave.mutate(undefined, {
                   onSuccess: () => toast.success(t('superpowers.teamUp.left')),
                   onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.leaveFailed'))),
@@ -415,8 +422,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                 variant="outline"
                 disabled={busy}
                 data-team-up-delete
-                onClick={() => {
-                  if (!window.confirm(t('superpowers.teamUp.deleteBody', { name: team.name }))) return;
+                onClick={async () => {
+                  if (!(await askConfirm(t('superpowers.teamUp.deleteBody', { name: team.name }), { action: t('superpowers.teamUp.deleteTeam'), danger: true }))) return;
                   disband.mutate(team.id, {
                     onSuccess: () => toast.success(t('superpowers.teamUp.deleted')),
                     onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.deleteFailed'))),
@@ -433,7 +440,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             {team ? (
               <Button variant="outline" onClick={() => setBrowsing(false)}>{team.name}</Button>
             ) : (
-              <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col gap-3">
+              <section className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 flex flex-col gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-white">{t('superpowers.teamUp.make')}</h3>
                   <p className="text-[12px] text-zinc-500 mt-1">{t('superpowers.teamUp.makeHint')}</p>
@@ -456,7 +463,6 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                     aria-label={t('superpowers.teamUp.descriptionPlaceholder')}
                     className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 resize-none"
                   />
-                  <p className="text-[11px] text-zinc-500 mt-1">{t('superpowers.teamUp.descriptionHint')}</p>
                 </div>
                 <PrivacyToggle checked={isPrivate} onCheckedChange={setIsPrivate} disabled={busy} />
                 <Button
@@ -497,7 +503,9 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                 />
               </div>
               {teams.isLoading ? (
-                <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-zinc-500" /></div>
+                <PageRowsLoading rows={3} className="py-2" />
+              ) : teams.isLoadingError ? (
+                <LoadFailed onRetry={teams.refetch} />
               ) : (teams.data ?? []).length === 0 ? (
                 <div className="rounded-xl border border-white/10 px-4 py-7 text-center">
                   <Users className="w-6 h-6 text-zinc-600 mx-auto" aria-hidden="true" />
@@ -508,6 +516,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                   {(teams.data ?? []).map(candidate => {
                     const full = candidate.memberCount >= candidate.maxMembers;
                     const pending = !team && candidate.myRequestPending === true;
+                    const joined = !team && !candidate.isPrivate && join.variables?.teamId === candidate.id && (join.isPending || join.isSuccess);
                     const composing = !team && requesting === candidate.id;
                     return (
                       <div key={candidate.id} className="rounded-xl bg-white/[0.03] px-3.5 py-3 flex flex-col gap-2">
@@ -519,14 +528,18 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                             </p>
                             <p className="text-[11px] text-zinc-500 mt-0.5">
                               {t('superpowers.teamUp.teamMeta', {
-                                count: candidate.memberCount,
+                                count: candidate.memberCount + Number(joined),
                                 max: candidate.maxMembers,
                                 tier: tierLabel(candidate.tier),
                                 amount: formatPooled(candidate.pooledBadgeBalance),
                               })}
                             </p>
                           </div>
-                          {full ? (
+                          {joined ? (
+                            <span role="status" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-semibold text-black">
+                              <ConfirmTick cheer={1} />{t('communities.joined')}
+                            </span>
+                          ) : full ? (
                             <Button size="sm" variant="outline" disabled>{t('superpowers.teamUp.full')}</Button>
                           ) : team ? null : pending ? (
                             <Button

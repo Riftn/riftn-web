@@ -1,3 +1,5 @@
+import { ProfileGridLoading } from '@/components/app/profile/ProfileGridLoading';
+import { COVER_SIZES, COVER_WIDTHS, LATE_PROFILE, firstProfileSeed } from '@/boot/first-profile';
 import { cdnImageSrcSet } from '@/lib/media-url';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
@@ -8,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { FEED_TABS } from '@/constants/app.constants';
+import { expectedRowLook } from '@/lib/activity-first-paint';
 import { expectedShelfSeat, isShelfPath } from '@/lib/story-shelf-seat';
 import { ScrollerSkeleton, scrollerHomeLoading } from './feeds/ScrollerSkeleton';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
@@ -106,13 +109,13 @@ export function ShelfSeatSkeleton() {
   if (seat === 'none') return null;
   const ask = <div data-shelf-seat="ask" aria-hidden="true" className="home-skeleton-block h-12 mt-[2px] mb-3 rounded-xl" />;
   if (seat === 'ask') return ask;
+  const { faces, count, create } = expectedRowLook(window.matchMedia?.('(min-width: 1024px)').matches ?? false);
   return (
     <>
       {seat === 'both' && ask}
-      <div data-shelf-seat="row" aria-hidden="true" className="flex gap-2 overflow-hidden py-[2px] mb-[10px]">
-        <div className="home-skeleton-block flex-none w-[52px] h-[52px] rounded-[17px]" />
-        {[0, 1, 2, 3].map(index => (
-          <div key={index} className="home-skeleton-block flex-none w-[72px] h-[76px] rounded-[17px]" />
+      <div data-shelf-seat="row" aria-hidden="true" className={cn('flex gap-[6px] md:gap-2 overflow-hidden pb-[2px] mb-3', faces ? 'pt-[6px] lg:mb-[14px]' : 'pt-[2px]')}>
+        {Array.from({ length: create ? count + 1 : count }, (_, index) => (
+          <div key={index} className={cn('home-skeleton-block flex-none h-[52px] rounded-full', faces || (create && index === 0) ? 'w-[52px]' : 'w-[176px]')} />
         ))}
       </div>
     </>
@@ -141,8 +144,8 @@ export function FeedSkeleton() {
  * Feed body only — no tab bar. Use this inside HomeFeed where the real
  * sticky tab bar above it is already mounted by HomePage.
  */
-export function FeedBodySkeleton({ count }: { count?: number } = {}) {
-  return <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0"><FeedCardSkeletonList count={count} /></div>;
+export function FeedBodySkeleton({ count, words }: { count?: number; words?: boolean } = {}) {
+  return <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0"><FeedCardSkeletonList count={count} words={words} /></div>;
 }
 
 /** Left desktop sidebar shell — mirrors real DesktopSidebar geometry exactly */
@@ -296,9 +299,20 @@ export interface ProfileSkeletonSeed {
   handle?: string;
   avatarUrl?: string;
   coverUrl?: string;
+  bio?: string;
+  customs?: Record<string, unknown>;
 }
 
-export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
+function onLateProfile(look: () => void) {
+  window.addEventListener(LATE_PROFILE, look);
+  return () => window.removeEventListener(LATE_PROFILE, look);
+}
+
+export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
+  // A profile link: index.html already shows who it is.
+  const drawn = useSyncExternalStore(onLateProfile, () => firstProfileSeed());
+  const seed = given ?? drawn;
+  const cover = seed?.coverUrl || drawn?.defaultCover;
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
   const { theme, themeChoice } = useAppTheme();
   if (theme === 'scroller' || theme === 'immersive') {
@@ -320,16 +334,16 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
     );
   }
   return (
-    <div className="p-2 max-sm:pt-px sm:p-3 lg:pt-2 space-y-2 sm:space-y-3">
-      {/* Profile Card Bento. Seated like the real header (top edge on phones,
-          12px down on tablets, 8px on desktop, inside its 1px border), so the photo lands
+    <div className={cn('p-2 sm:p-3 space-y-2 sm:space-y-3', theme === 'system' ? 'max-sm:pt-px lg:pt-2' : 'max-sm:pt-[9px]')}>
+      {/* Profile Card Bento. Seated like the real header (8px down on phones, at the very top in System,
+          12px down on wider screens, 8px in System on desktop, inside its 1px border), so the photo lands
           in exactly the spot the placeholder held instead of 4-8px higher. */}
       <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
-        {seed?.coverUrl ? (
+        {cover ? (
           <img
-            src={seed.coverUrl}
-            srcSet={cdnImageSrcSet(seed.coverUrl, [480, 736, 1100, 1500])}
-            sizes="(min-width: 1024px) 700px, 100vw"
+            src={cover}
+            srcSet={cdnImageSrcSet(seed?.coverUrl, COVER_WIDTHS)}
+            sizes={COVER_SIZES}
             fetchPriority="high"
             alt=""
             className="aspect-[3/1] w-full object-cover"
@@ -338,8 +352,8 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
         ) : (
           <Skeleton className={`aspect-[3/1] w-full ${SK}`} />
         )}
-        <div className="px-4 sm:px-6 pb-4">
-          <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-4">
+        <div className="px-4 sm:px-6 pb-[19px] sm:pb-[17px]">
+          <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-1.5">
             {seed?.avatarUrl ? (
               <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-avatar border-2 border-zinc-900 object-cover bg-zinc-800" decoding="async" />
             ) : seed?.name ? (
@@ -352,43 +366,52 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
             <Skeleton className={`-mr-1 h-9 w-24 rounded-xl ${SK}`} />
           </div>
           {seed?.name || handle ? (
-            <div data-profile-seed-name className="min-w-0">
-              {seed?.name && <div className="text-xl font-bold text-white truncate leading-7">{seed.name}</div>}
+            <div data-profile-seed-name className="min-w-0 space-y-0.5 py-1">
+              {seed?.name && <div className="text-2xl font-bold text-white truncate">{seed.name}</div>}
               {handle && <div className="text-zinc-400 truncate leading-6">{handle}</div>}
             </div>
           ) : (
-            // 52px, the height of the name and handle lines above, so the
-            // rows below stay put when the name arrives.
-            <div className="py-1 space-y-2">
+            // As high as the name and handle lines above, so the rows below
+            // stay put when the name arrives.
+            <div className="py-[9px] space-y-3">
               <Skeleton className={`h-5 w-40 ${SK}`} />
               <Skeleton className={`h-4 w-28 ${SK}`} />
             </div>
           )}
-          <div className="mt-3 space-y-1.5">
-            <Skeleton className={`h-4 w-full ${SK}`} />
-            <Skeleton className={`h-4 w-3/4 ${SK}`} />
-          </div>
-          <div className="flex gap-4 mt-3">
-            <Skeleton className={`h-4 w-24 ${SK}`} />
-            <Skeleton className={`h-4 w-24 ${SK}`} />
-          </div>
-        </div>
-      </div>
-
-      {/* Profile Tabs Bento — icon + count stacks */}
-      <div className="bg-black/50 backdrop-blur-[24px] border border-white/[0.12] rounded-2xl p-1.5">
-        <div className="flex gap-0.5 overflow-hidden">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex-1 flex flex-col items-center justify-center gap-0.5 h-11 min-w-14">
-              <Skeleton className={`w-[18px] h-[18px] rounded ${SK}`} />
-              <Skeleton className={`w-5 h-[10px] rounded ${SK}`} />
+          {seed?.bio?.trim() ? (
+            <p data-profile-seed-bio dir="auto" className="mt-2.5 text-white/90 text-base leading-6 whitespace-pre-wrap break-words">{seed.bio.trim()}</p>
+          ) : (
+            <div className="mt-2.5 space-y-1.5">
+              <Skeleton className={`h-4 w-full ${SK}`} />
+              <Skeleton className={`h-4 w-3/4 ${SK}`} />
             </div>
-          ))}
+          )}
+          {/* Where their local time stands, for people who show it. */}
+          {!!seed?.customs?.publicTimeZone && <Skeleton className={`mb-5 mt-2 h-3 w-48 ${SK}`} />}
+          <div className="flex gap-4 mt-4">
+            <Skeleton className={`h-4 w-24 ${SK}`} />
+            <Skeleton className={`h-4 w-24 ${SK}`} />
+          </div>
+          <Skeleton className={`h-4 w-32 mt-3.5 ${SK}`} />
         </div>
       </div>
 
-      {/* Content */}
-      <ContentLoader minHeight="38vh" />
+      {/* The tab row in the real row's own glass, seat and size (ProfilePage). */}
+      <div data-feed-nav-outer className="-mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1">
+        <div data-page-bento data-feed-nav className="relative p-1 bg-zinc-900 rounded-xl">
+          <div data-nav-glass-backdrop aria-hidden />
+          <div className="relative z-20 flex overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex h-11 min-w-14 flex-1 flex-col items-center justify-center gap-1">
+                <Skeleton className={`size-5 rounded ${SK}`} />
+                <Skeleton className={`h-2 w-4 rounded ${SK}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <ProfileGridLoading toolbar />
     </div>
   );
 }
@@ -421,7 +444,7 @@ export function NotificationRowsSkeleton() {
     <div className="pt-6">
       {Array.from({ length: 9 }, (_, i) => (
         <div key={i} className="flex items-center gap-3 py-3 pl-[18px] pr-4">
-          <div className={`h-[46px] w-[46px] shrink-0 rounded-full ${SK}`} />
+          <div className={`h-[46px] w-[46px] shrink-0 rounded-avatar ${SK}`} />
           <div className="min-w-0 flex-1">
             <div className={`mb-2 h-3.5 w-2/3 rounded ${SK}`} />
             <div className={`h-3 w-1/3 rounded ${SK}`} />

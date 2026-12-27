@@ -1,8 +1,10 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { useState } from 'react';
-import { Loader2, Clock, CheckCheck, XCircle } from "lucide-react";
+import { Loader2, CheckCheck, XCircle } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 
@@ -28,6 +30,8 @@ import { AppState } from '@/components/app/AppState';
 import { BadgedName } from '@/components/app/BadgedName';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface FollowRequestsDrawerProps {
   open: boolean;
@@ -39,10 +43,10 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   const queryClient = useQueryClient();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
-  const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
+  const [processingIds, setProcessingIds] = useState<Map<string, 'accept' | 'reject'>>(new Map());
   const [bulkProcessing, setBulkProcessing] = useState<'accept' | 'reject' | null>(null);
 
-  const { data: requests = [], isLoading } = useQuery({
+  const { data: requests = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['follow-requests'],
     queryFn: getFollowRequests,
     enabled: open,
@@ -54,6 +58,18 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
     queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
   };
 
+  const settle = (requestId: string) => setProcessingIds(prev => {
+    const next = new Map(prev);
+    next.delete(requestId);
+    return next;
+  });
+  // Answered: the row goes at once, the list is read again behind it.
+  const answered = (requestId: string) => {
+    queryClient.setQueryData<FollowRequestItem[]>(['follow-requests'], (rows) => rows?.filter((row) => (row.id || row.address) !== requestId));
+    invalidateRequests();
+    settle(requestId);
+  };
+
   const approveMutation = useMutation({
     mutationFn: async (requestId: string) => {
       const { result } = await approveFollowRequest(requestId);
@@ -61,48 +77,24 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       recordAcceptedFollow(walletAddress, requestId);
     },
     onMutate: (requestId) => {
-      setProcessingIds(prev => new Set(prev).add(requestId));
+      setProcessingIds(prev => new Map(prev).set(requestId, 'accept'));
     },
-    onSuccess: (_, requestId) => {
-      invalidateRequests();
-      toast.success(_copy("copy.761747747547", { defaultValue: "Follow request approved" }));
-      setProcessingIds(prev => {
-        const next = new Set(prev);
-        next.delete(requestId);
-        return next;
-      });
-    },
+    onSuccess: (_, requestId) => answered(requestId),
     onError: (_, requestId) => {
-      toast.error(_copy("copy.c97583fe9025", { defaultValue: "Failed to approve request" }));
-      setProcessingIds(prev => {
-        const next = new Set(prev);
-        next.delete(requestId);
-        return next;
-      });
+      toast.error(_copy("copy.c97583fe9025", { defaultValue: "Couldn't approve request" }));
+      settle(requestId);
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: (requestId: string) => rejectFollowRequest(requestId),
     onMutate: (requestId) => {
-      setProcessingIds(prev => new Set(prev).add(requestId));
+      setProcessingIds(prev => new Map(prev).set(requestId, 'reject'));
     },
-    onSuccess: (_, requestId) => {
-      invalidateRequests();
-      toast.success(_copy("copy.962b110538f3", { defaultValue: "Follow request rejected" }));
-      setProcessingIds(prev => {
-        const next = new Set(prev);
-        next.delete(requestId);
-        return next;
-      });
-    },
+    onSuccess: (_, requestId) => answered(requestId),
     onError: (_, requestId) => {
-      toast.error(_copy("copy.ba4a26dec014", { defaultValue: "Failed to reject request" }));
-      setProcessingIds(prev => {
-        const next = new Set(prev);
-        next.delete(requestId);
-        return next;
-      });
+      toast.error(_copy("copy.ba4a26dec014", { defaultValue: "Couldn't reject request" }));
+      settle(requestId);
     },
   });
 
@@ -115,7 +107,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       setBulkProcessing(null);
     },
     onError: () => {
-      toast.error(_copy("copy.ad46eff2b5c5", { defaultValue: "Failed to accept all requests" }));
+      toast.error(_copy("copy.ad46eff2b5c5", { defaultValue: "Couldn't accept all requests" }));
       setBulkProcessing(null);
     },
   });
@@ -129,7 +121,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       setBulkProcessing(null);
     },
     onError: () => {
-      toast.error(_copy("copy.b15062e529ef", { defaultValue: "Failed to reject all requests" }));
+      toast.error(_copy("copy.b15062e529ef", { defaultValue: "Couldn't reject all requests" }));
       setBulkProcessing(null);
     },
   });
@@ -149,9 +141,9 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg font-bold flex items-center gap-2">
-            <UserPlus className="w-5 h-5" />{_copy("copy.da8adbe77105", { defaultValue: "Follow Requests" })}{requests.length > 0 && (
+            <UserPlus className="w-5 h-5" />{_copy("copy.da8adbe77105", { defaultValue: "Follow requests" })}{requests.length > 0 && (
               <span className="px-2 py-0.5 text-xs font-medium bg-white/10 text-white rounded-lg">
-                {requests.length}
+                {formatCount(requests.length)}
               </span>
             )}
           </DrawerTitle>
@@ -172,7 +164,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               ) : (
                 <CheckCheck className="w-3.5 h-3.5" />
               )}
-              <span className="text-xs">{_copy("copy.3e86b1723088", { defaultValue: "Accept All" })}</span>
+              <span className="text-xs">{_copy("copy.3e86b1723088", { defaultValue: "Accept all" })}</span>
             </Button>
             <Button
               size="sm"
@@ -186,21 +178,20 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               ) : (
                 <XCircle className="w-3.5 h-3.5" />
               )}
-              <span className="text-xs">{_copy("copy.9c4f23ca0026", { defaultValue: "Reject All" })}</span>
+              <span className="text-xs">{_copy("copy.9c4f23ca0026", { defaultValue: "Reject all" })}</span>
             </Button>
           </div>
         )}
 
         <div className="overflow-y-auto max-h-[60vh] space-y-2">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-            </div>
+            <PageRowsLoading rows={5} round className="py-3" />
+          ) : isError && !requests.length ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : requests.length === 0 ? (
             <AppState
               icon="accounts"
               title={_copy("copy.883a9f47c79e", { defaultValue: "No pending requests" })}
-              description={_copy("copy.64554f876be0", { defaultValue: "Follow requests will appear here." })}
               size="drawer"
             />
           ) : (
@@ -213,10 +204,10 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               return (
                 <div
                   key={requestId}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10"
+                  className="flex items-center gap-3 rounded-[10px] px-2 py-2"
                 >
                   <button
-                    onClick={() => handleNavigateToProfile(request)}
+                    {...personMenu(request.username, request.address)} onClick={() => handleNavigateToProfile(request)}
                     className="flex-shrink-0"
                   >
                     <Avatar className="w-12 h-12">
@@ -229,27 +220,23 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
 
                   <div className="flex-1 min-w-0">
                     <button
-                      onClick={() => handleNavigateToProfile(request)}
+                      {...personMenu(request.username, request.address)} onClick={() => handleNavigateToProfile(request)}
                       className="text-left"
                     >
                       {/* A request row carries no balance, so the badge is looked up by
                           name — the same path stage hosts and community owners use. */}
                       <BadgedName
+                        address={request.address}
                         lookupId={request.username || request.address}
                         username={request.username}
                         className="text-white font-medium text-sm truncate"
                       >
                         {displayName}
                       </BadgedName>
-                      {request.username && (
-                        <p className="text-zinc-500 text-xs">@{request.username.replace('@', '')}</p>
-                      )}
-                    </button>
-                    {request.createdAt && (
-                      <p className="text-zinc-600 text-xs mt-0.5">
-                        {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
+                      <p className="truncate text-xs text-zinc-500">
+                        {[request.username && `@${request.username.replace('@', '')}`, request.createdAt && formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })].filter(Boolean).join(' · ')}
                       </p>
-                    )}
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -260,7 +247,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                       className="rounded-xl h-8 px-3 gap-1"
                       variant="glass"
                     >
-                      {processingIds.has(requestId) ? (
+                      {processingIds.get(requestId) === 'accept' ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
                         <Check className="w-3.5 h-3.5" />
@@ -274,7 +261,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                       disabled={isProcessing}
                       className="rounded-xl border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      {processingIds.get(requestId) === 'reject' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
                       <span className="text-xs">{_copy("copy.ab604a360777", { defaultValue: "Reject" })}</span>
                     </Button>
                   </div>

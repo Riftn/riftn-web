@@ -20,8 +20,10 @@ import { findMotionClip, type MotionClip } from '@/lib/creator/motionLibrary';
 import { maboroshiStudioUrl } from '@/lib/maboroshi-studio';
 import { isMaboroshiDelivery, maboroshiAssetId, maboroshiAspect } from '@/lib/maboroshi-delivery';
 import { saveCloudGeneration } from '@/lib/creator/cloudLibrary';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const ORIGIN = 'https://live.dehub.io';
+const STUDIO_WAIT_MS = 12_000;
 
 export default function MaboroshiPage({ remake = false }: { remake?: boolean }) {
   const [searchParams] = useSearchParams();
@@ -33,9 +35,12 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const frame = useRef<HTMLIFrameElement>(null);
   const [connected, setConnected] = useState(false);
+  // The studio said nothing: offer another try instead of the browser's blank error page.
+  const [silent, setSilent] = useState(false);
   const [selectedClip, setSelectedClip] = useState<MotionClip | null>(null);
   const selectedClipRef = useRef(selectedClip); selectedClipRef.current = selectedClip;
   const [attempt, setAttempt] = useState(0);
+  const reload = () => { setConnected(false); setAttempt(value => value + 1); };
   const [quote, setQuote] = useState<MaboroshiQuote | null>(null);
   const [paying, setPaying] = useState(false);
   const pending = useRef<string | null>(null);
@@ -98,6 +103,12 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
   }, [session, reply, t]);
   useEffect(() => { session(); }, [session]);
   useEffect(() => {
+    setSilent(false);
+    if (connected) return;
+    const timer = setTimeout(() => setSilent(true), STUDIO_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [connected, attempt, walletAddress, remake]);
+  useEffect(() => {
     const clipId = searchParams.get('clip');
     if (!clipId || !/^[a-f0-9]{20}$/.test(clipId)) return;
     let cancelled = false;
@@ -129,7 +140,7 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
       <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <Link to="/creator" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium"><ArrowLeft className="h-4 w-4" />{t('creator.srHeading')}</Link>
         <div className="flex items-center gap-3">
-          <button type="button" disabled={!!quote || paying} onClick={() => { setConnected(false); setAttempt(value => value + 1); }} aria-label={t('common.refresh', 'Refresh')} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/10"><RefreshCw className="h-4 w-4" /></button>
+          <button type="button" disabled={!!quote || paying} onClick={reload} aria-label={t('common.refresh', 'Refresh')} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/10"><RefreshCw className="h-4 w-4" /></button>
           {!isAuthenticated && <button type="button" onClick={() => openLoginModal()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black">{t('creator.login', 'Login')}</button>}
         </div>
       </header>
@@ -139,9 +150,14 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
       </details>
       {deliveryStatus && <p role="status" className="px-4 py-3 text-sm">{deliveryStatus} <Link to="/creator" className="underline">{t('creator.referenceLibrary')}</Link>{savedAsset && <> · <Link to="/editor" state={{ remakeAssetId: savedAsset.id, wallet: savedAsset.wallet }} className="underline">{t('creator.editInTimeline')}</Link></>}</p>}
       <div className="relative flex flex-1">
-      {!connected && <p role="status" className="pointer-events-none absolute top-0 inset-x-0 px-4 py-3 text-sm text-white/60">{t('common.loading', 'Loading…')}{_copy("copy.8f3a26244094", { defaultValue: " Maboroshi" })}</p>}
+      {!connected && (
+        <div role="status" className="absolute inset-x-0 top-0 p-3">
+          {silent ? <div data-scene-pane><LoadFailed size="section" onRetry={reload} /></div>
+            : <div aria-label={t('common.loading', 'Loading…')} className="theme-skeleton h-[60dvh] rounded-2xl" />}
+        </div>
+      )}
       <iframe key={`${walletAddress || 'guest'}:${attempt}:${remake}`} ref={frame} src={studioUrl} title={studioName}
-        className="w-full flex-1 border-0" style={{ minHeight: 'calc(100dvh - 65px)' }}
+        className={`w-full flex-1 border-0 ${connected ? '' : 'invisible'}`} style={{ minHeight: 'calc(100dvh - 65px)' }}
         allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" referrerPolicy="no-referrer" />
       </div>
       <Dialog open={!!quote} onOpenChange={open => {

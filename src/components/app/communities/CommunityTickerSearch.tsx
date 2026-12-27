@@ -137,7 +137,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
                 <button
                   key={`${pair.chainId}-${pair.pairAddress}`}
                   onClick={() => onSelect(pair)}
-                  className="w-full flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition-colors text-left"
+                  className="w-full flex items-center gap-3 hover:bg-white/[0.08] transition-colors text-left rounded-[10px] px-2 py-2"
                 >
                   {pair.info?.imageUrl && (
                     <img src={pair.info.imageUrl} alt="" className="w-8 h-8 rounded-full bg-zinc-700 shrink-0" />
@@ -145,19 +145,19 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-white text-sm font-medium">${pair.baseToken.symbol}</span>
-                      <span className="text-zinc-500 text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded">{pair.chainId.toUpperCase()}</span>
+                      <span className="text-zinc-400 text-[11px] bg-zinc-800 px-1.5 py-0.5 rounded">{pair.chainId.toUpperCase()}</span>
                     </div>
-                    <p className="text-zinc-500 text-[10px] truncate">{pair.baseToken.name}</p>
-                    <p className="text-zinc-600 text-[9px] font-mono truncate mt-0.5">{pair.baseToken.address}</p>
+                    <p className="text-zinc-500 text-[11px] truncate">{pair.baseToken.name}</p>
+                    <p className="text-zinc-400 text-[11px] font-mono truncate mt-0.5">{pair.baseToken.address}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-white text-xs font-medium">{formatPrice(pair.priceUsd)}</p>
                     {change24h != null && (
-                      <p className={cn("text-[10px]", isPos ? "text-emerald-400" : "text-red-400")}>
+                      <p className={cn("text-[11px]", isPos ? "text-emerald-400" : "text-red-400")}>
                         {isPos ? '+' : ''}{change24h.toFixed(2)}%
                       </p>
                     )}
-                    <p className="text-zinc-600 text-[9px]">{_copy("copy.1b8bd41c66cf", { defaultValue: "Vol: " })}{formatCompact(pair.volume?.h24)}</p>
+                    <p className="text-zinc-400 text-[11px]">{_copy("copy.1b8bd41c66cf", { defaultValue: "Vol: " })}{formatCompact(pair.volume?.h24)}</p>
                   </div>
                 </button>
               );

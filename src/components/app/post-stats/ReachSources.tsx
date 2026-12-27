@@ -162,7 +162,7 @@ export function ReachSources({ stats, range, custom: shared, onCustom }: {
         ? t('postStats.rangeTitleCustom', { defaultValue: '{{from}} to {{to}}', from: dayLabel(custom.from), to: dayLabel(custom.to) })
         : t('postStats.rangeTitleDays', { defaultValue: 'Last {{n}} days', n: range });
   const newChip = (
-    <span className="ms-1 rounded-full bg-white px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-black">
+    <span className="ms-1 rounded-full bg-white px-1.5 py-px text-[11px] font-bold text-black">
       {t('postStats.new', 'New')}
     </span>
   );

@@ -49,6 +49,8 @@ interface Props {
   photos: StudioPhoto[];
   startIndex: number;
   startTab?: StudioTab;
+  /** Keeps every crop at this width / height (a profile banner); the shape chips go. */
+  lockRatio?: number;
   zIndex?: number;
   onClose: () => void;
   onDone: (results: StudioResult[]) => void;
@@ -119,7 +121,7 @@ function Chip({ label, on, onClick, dot }: { label: string; on: boolean; onClick
       onClick={onClick}
       aria-pressed={on}
       className={cn(
-        'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors',
+        'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors',
         on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
       )}
     >
@@ -163,7 +165,7 @@ function Slider({ value, min, max, onChange, label }: { value: number; min: numb
   );
 }
 
-export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, onClose, onDone, descriptions, onDescriptions }: Props) {
+export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio, zIndex, onClose, onDone, descriptions, onDescriptions }: Props) {
   const [alts, setAlts] = useState<string[]>(() => photos.map((_, i) => descriptions?.[i] ?? ''));
   const { t: _copy } = _useCopy();
   const [index, setIndex] = useState(startIndex);
@@ -261,7 +263,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
 
   // ── crop ──
   const ratioValue = (id: CropRatioId, tz = turned): number | null =>
-    id === 'original' ? tz.w / tz.h : RATIOS.find((r) => r.id === id)?.value ?? null;
+    lockRatio ?? (id === 'original' ? tz.w / tz.h : RATIOS.find((r) => r.id === id)?.value ?? null);
 
   const fitRect = (ratio: number | null, tz = turned) => {
     if (!ratio) return { x: 0, y: 0, w: 1, h: 1 };
@@ -274,6 +276,13 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
   };
 
+  // A held shape starts on the biggest crop that fits, once the picture is known.
+  useEffect(() => {
+    if (!pic || !lockRatio || photos[index].edits) return;
+    setEdits((e) => ({ ...e, crop: { ...e.crop, rect: fitRect(lockRatio, turnedSize(pic.full.naturalWidth, pic.full.naturalHeight, e.crop.quarter)) } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pic, lockRatio]);
+
   const pickRatio = (id: CropRatioId) =>
     setEdits((e) => ({ ...e, crop: { ...e.crop, ratio: id, rect: id === 'free' ? e.crop.rect : fitRect(ratioValue(id)) } }));
 
@@ -281,7 +290,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     setEdits((e) => {
       const quarter = (e.crop.quarter + 1) % 4;
       const tz = turnedSize(W, H, quarter);
-      const r = e.crop.ratio === 'free' ? null : ratioValue(e.crop.ratio, tz);
+      const r = e.crop.ratio === 'free' && !lockRatio ? null : ratioValue(e.crop.ratio, tz);
       return { ...e, crop: { ...e.crop, quarter, rect: fitRect(r, tz) } };
     });
 
@@ -294,7 +303,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
     const r0 = { ...edits.crop.rect };
     const crop = edits.crop;
     const tz = turned;
-    const ratio = crop.ratio === 'free' ? null : ratioValue(crop.ratio);
+    const ratio = crop.ratio === 'free' && !lockRatio ? null : ratioValue(crop.ratio);
     const move = (e: PointerEvent) => {
       const dx = (e.clientX - x0) / box.w;
       const dy = (e.clientY - y0) / box.h;
@@ -576,7 +585,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
             </button>
           </div>
         ) : <span />}
-        <button type="button" onClick={done} disabled={saving} className="min-w-[64px] rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-black disabled:opacity-70">
+        <button type="button" onClick={done} disabled={saving} className="min-w-[64px] rounded-[10px] bg-white px-4 py-2 text-[13px] font-semibold text-black disabled:opacity-70">
           {saving ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : _copy('copy.studio.done', { defaultValue: 'Done' })}
         </button>
       </div>
@@ -584,7 +593,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
       {/* Stage */}
       <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
         {!pic || !box ? (
-          <Loader2 className="h-6 w-6 animate-spin text-white/60" />
+          <div data-page-loading aria-hidden className="absolute inset-4 animate-pulse rounded-lg bg-white/5" />
         ) : (
           <div
             ref={boxRef}
@@ -664,7 +673,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
 
             {tab === 'draw' && selected !== null && edits.items[selected]?.kind === 'text' ? (() => {
               const b = textBox(edits.items[selected] as StudioText, box.w, box.h);
-              return <div className="pointer-events-none absolute rounded-lg border border-dashed border-white/80" style={{ left: b.x - 4, top: b.y - 4, width: b.w + 8, height: b.h + 8 }} />;
+              return <div data-keep-white className="pointer-events-none absolute rounded-lg border border-dashed border-white/80" style={{ left: b.x - 4, top: b.y - 4, width: b.w + 8, height: b.h + 8 }} />;
             })() : null}
 
             {pendingText ? (
@@ -714,7 +723,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
             </div>
             <div className="flex items-center gap-2">
               <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scrollbar-hide">
-                {RATIOS.map((r) => (
+                {(lockRatio ? [] : RATIOS).map((r) => (
                   <Chip
                     key={r.id}
                     on={edits.crop.ratio === r.id}
@@ -767,8 +776,8 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
               onChange={(e) => { const v = e.target.value; setAlts((a) => a.map((x, i) => (i === index ? v : x))); }}
               maxLength={1000}
               rows={3}
-              placeholder={_copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
-              className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none"
+              placeholder={_copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
+              className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
             />
             <p className="text-[11px] text-white/45">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
           </div>
@@ -840,10 +849,10 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
 
             {tool === 'sticker' ? (
               <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
-                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '@', true)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white">
+                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '@', true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white">
                   <AtSign className="h-3.5 w-3.5" />{_copy('copy.studio.mention', { defaultValue: 'Mention' })}
                 </button>
-                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '$', true)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white">
+                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '$', true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white">
                   <DollarSign className="h-3.5 w-3.5" />{_copy('copy.studio.ticker', { defaultValue: 'Ticker' })}
                 </button>
                 {EMOJI.map((em) => (
@@ -871,7 +880,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
                     type="button"
                     aria-pressed={font === f.id}
                     onClick={() => { setFont(f.id); styleSelected({ font: f.id }); }}
-                    className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs', font === f.id ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
+                    className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs', font === f.id ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
                     style={f.css}
                   >
                     {_copy(`copy.studio.font.${f.id}`, { defaultValue: f.label })}
@@ -881,7 +890,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', zIndex, on
                   type="button"
                   aria-pressed={textBg}
                   onClick={() => { setTextBg(!textBg); styleSelected({ bg: !textBg }); }}
-                  className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs', textBg ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
+                  className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs', textBg ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
                 >
                   {_copy('copy.studio.textBg', { defaultValue: 'Background' })}
                 </button>

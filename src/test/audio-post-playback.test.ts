@@ -10,7 +10,10 @@ vi.mock('@/lib/media-session', () => ({
 import { claimMediaSession, releaseMediaSession } from '@/lib/media-session';
 import {
   getAudioPostPlaybackState,
+  playAudioQueue,
+  playAudioQueueAt,
   popOutAudioPost,
+  queueAfterAudioPost,
   seekAudioPost,
   stopAudioPost,
   takeBackAudioPost,
@@ -169,5 +172,36 @@ describe('lib/audio-post-playback', () => {
     expect(first.pause).toHaveBeenCalledOnce();
     expect(second.play).toHaveBeenCalledOnce();
     expect(getAudioPostPlaybackState().tokenId).toBe('43');
+  });
+
+  it('gives a song playing on its own the songs after it, without touching the song', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const { el, play } = fakeElement();
+    popOutAudioPost({ track, graph: { el, source: null, analyser: null } });
+    expect(getAudioPostPlaybackState().tracks).toEqual([]);
+
+    const song = (id: string) => ({ ...track, tokenId: id, audioUrl: `https://cdn.example/${id}.mp3` });
+    queueAfterAudioPost([song('7'), song('42'), song('8')]);
+    const state = getAudioPostPlaybackState();
+    expect(state.tracks.map(t => t.tokenId)).toEqual(['42', '7', '8']);
+    expect(state).toMatchObject({ tokenId: '42', queuePos: 0, queueLength: 3, isPlaying: true, currentTime: 25 });
+    expect(play).toHaveBeenCalledOnce();
+
+    el.dispatchEvent(new Event('ended'));
+    expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: '7', queuePos: 1 });
+    playAudioQueueAt(2);
+    expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: '8', queuePos: 2 });
+
+    // A playlist that is already going keeps its own order.
+    queueAfterAudioPost([song('9')]);
+    expect(getAudioPostPlaybackState().tracks.map(t => t.tokenId)).toEqual(['42', '7', '8']);
+
+    // One song played from a profile still gets songs after it.
+    playAudioQueue([song('5')]);
+    queueAfterAudioPost([song('6')]);
+    expect(getAudioPostPlaybackState().tracks.map(t => t.tokenId)).toEqual(['5', '6']);
+    stopAudioPost();
+    expect(getAudioPostPlaybackState().tracks).toEqual([]);
   });
 });

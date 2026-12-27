@@ -828,6 +828,7 @@ function SubtitleMenu(props: SubtitleMenuProps) {
               key={s.key}
               type="button"
               onClick={(e) => { e.stopPropagation(); setSize(s.key); }}
+              aria-pressed={size === s.key}
               className={cn(
                 'flex-1 h-6 rounded-md border text-[10px] font-medium transition',
                 size === s.key

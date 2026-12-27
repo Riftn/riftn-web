@@ -54,6 +54,8 @@ export interface PostMenuTarget {
   onAir?: boolean;
   visibility?: PostVisibility | null;
   quotePolicy?: QuotePolicy | null;
+  /** The post is open to everyone, so it can be made into a picture. */
+  screenshot?: boolean;
   myReaction?: PostReaction | null;
   isReposted?: boolean;
   /** The author turned tips off. */
@@ -284,10 +286,10 @@ function keepBrowserMenu(target: Element, root: Element) {
 
 /**
  * Surfaces inside a post with a menu of their own: comments, live chat,
- * another menu, a player's subtitle menu. (The own-profile background and
+ * another menu, a player's subtitle menu, a person or page (lib/item-menu). (The own-profile background and
  * article pickers are an item in this menu instead.)
  */
-const OWN_MENU = '[data-comment-id], [data-msg-menu], [data-chat-message], [data-post-menu-skip]';
+const OWN_MENU = '[data-comment-id], [data-msg-menu], [data-chat-message], [data-post-menu-skip], [data-item-menu]';
 
 function shouldOpen(event: ReactMouseEvent, touch: boolean): boolean {
   if (event.defaultPrevented) return false;

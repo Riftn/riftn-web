@@ -1,5 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
+import { ARNOUD, COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
  * The Arcade registry.
  * ====================
@@ -63,7 +63,7 @@ export interface ArcadeGameCredit {
    * saying nothing. `src/test/arcade.test.ts` asserts the shape when it is set.
    */
   url?: string;
-  /** Who wrote it, for the entries with no repository to name them. */
+  /** Who wrote it, as they sign their own work. */
   author?: string;
   /** SPDX-ish short name, or 'Proprietary' for the commissioned one. */
   licence: string;
@@ -74,10 +74,12 @@ export interface ArcadeGameCredit {
 /** What the host must tell the player before it hands over the viewport. */
 export interface ArcadeGameCapability {
   ok: boolean;
-  /** Short, shouty reason. Rendered as the panel's kicker. */
+  /** Short, shouty reason. Rendered as the panel's kicker; '' for none. */
   reason: string;
   /** A sentence a non-technical player can act on. */
   detail: string;
+  /** It would run, only slowly: the panel offers to start it anyway. */
+  canTry?: boolean;
 }
 
 export interface ArcadeGame {
@@ -99,6 +101,8 @@ export interface ArcadeGame {
   action: string;
   /** Card art: a real capture from the game, not marketing material. */
   art: string;
+  /** The art already carries the game's name, so the card does not print it again. */
+  artTitled?: boolean;
   /**
    * Optional looping clip for the card, with `art` as its poster. A video
    * rather than a GIF: the God's Eye capture was a 6.2 MB GIF, the same loop
@@ -162,6 +166,16 @@ export interface ArcadeGame {
    * has both; kept separate so a game can have one bridge without the other.
    */
   exitSource?: string;
+  /**
+   * The game asks this page to keep its unfinished match, under its
+   * `exitSource` name, because its frame has no storage. See lib/game-save-bridge.
+   */
+  saves?: boolean;
+  /**
+   * The game has its own manual, which its page opens on `#manual`. The card
+   * grows a quiet "How to play" button that goes straight there.
+   */
+  manual?: boolean;
   /** Extra `allow` permissions beyond the baseline. */
   allow: string;
   /**
@@ -215,8 +229,6 @@ export interface ArcadeGameBoard {
   kind: 'run' | 'ladder';
   /** i18n key: heading, and the name of the figure in the right-hand column. */
   valueLabelKey: string;
-  /** i18n key: one line on what the board measures and how to move up it. */
-  blurbKey: string;
   /** i18n key: what an empty board says. A prompt, not an apology. */
   emptyLineKey: string;
   /**
@@ -258,7 +270,7 @@ function requireHardwareWebgl(what: string, needsWebgl2: boolean): ArcadeGameCap
     return {
       ok: false,
       reason: _translateCopy("copy.c87d62b143c8", { defaultValue: "NO WEBGL" }),
-      detail: _translateCopy("copy.ec00487a8201", { defaultValue: "This browser is not giving any page a WebGL context. Hardware acceleration is most likely switched off in the browser settings." }),
+      detail: _translateCopy("copy.ec00487a8201", { defaultValue: "This browser can't show 3D. Turn on hardware acceleration in its settings." }),
     };
   }
   if (needsWebgl2 && !gpu.webgl2) {
@@ -271,8 +283,9 @@ function requireHardwareWebgl(what: string, needsWebgl2: boolean): ArcadeGameCap
   if (gpu.software) {
     return {
       ok: false,
-      reason: _translateCopy("copy.54fc1b88ffd3", { defaultValue: "SOFTWARE RENDERING" }),
-      detail: _translateCopy("copy.7e12ec04a5ea", { defaultValue: "The GPU is not being used ({{value1}}). {{value2}} would run at a few frames per second. Enable hardware acceleration in the browser settings, then restart it.", value1: gpu.renderer, value2: what }),
+      reason: '',
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser isn\'t using your graphics card. Turn on hardware acceleration in its settings, or play anyway.' }),
+      canTry: true,
     };
   }
 
@@ -359,6 +372,26 @@ export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 
 export const ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'home-for-christmas',
+    creator: 'riftn',
+    title: 'Home for Christmas',
+    tagline: 'Get three baby squirrels home through the snow.',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
+    action: 'Play',
+    art: '/arcade/home-for-christmas.webp',
+    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    credit: { name: 'Home for Christmas', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
+    // It draws its own loading bar and shows the controls on its title screen.
+    bootTauMs: 6000,
+    hasOwnBootScreen: true,
+    buildUrl: () => '/home-for-christmas-game/index.html',
+    exitSource: 'home-for-christmas-game',
+    // The best distance: the frame has no storage of its own.
+    saves: true,
+    allow: 'fullscreen; autoplay; gamepad',
+    checkCapability: () => requireHardwareWebgl('Home for Christmas', true),
+  },
+  {
     slug: 'faultline',
     // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
     creator: COCHRANIZ3R,
@@ -372,6 +405,24 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     bootTauMs: 200,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',
+    allow: 'fullscreen',
+    checkCapability: () => ({ ok: true, reason: '', detail: '' }),
+  },
+  {
+    slug: 'tide-crown',
+    creator: ARNOUD,
+    title: 'Tide Crown',
+    tagline: 'Build an island kingdom in 60 rounds.',
+    description: 'Raise cities, train knights and sail to the outer isles. Take on up to four computer rivals, share one screen with three friends, or draw your own map.',
+    action: 'Play',
+    art: '/arcade/tide-crown-2.jpg',
+    artAlt: 'A castle and a knight on the Tide Crown isles, with a river running past to the sea',
+    credit: { name: 'Tide Crown', author: 'arnoud', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
+    bootTauMs: 200,
+    buildUrl: () => '/tide-crown-game/index.html',
+    exitSource: 'tide-crown-game',
+    saves: true,
+    manual: true,
     allow: 'fullscreen',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),
   },
@@ -486,23 +537,22 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     leaderboard: {
       kind: 'run',
       valueLabelKey: 'arcade.streetSlayerBoardTitle',
-      blurbKey: 'arcade.streetSlayerBoardBlurb',
       emptyLineKey: 'arcade.streetSlayerBoardEmpty',
       runSource: 'street-slayer',
     },
   },
   {
     slug: 'kings-gambit',
-    creator: 'riftn',
     slowHref: '/arcade/correspondence-chess',
     title: 'Crownfall',
     tagline: 'Live 3D chess beneath an eclipse.',
-    description: 'Challenge a player online, face the computer or share the board with a friend. Command ivory and blue steel in this Riftn original.',
+    description: "Challenge a player online, face the computer or share the board with a friend. Based on King's Gambit, the open-source 3D chess game by Alex Nguyen.",
     get action() { return _translateCopy("copy.436e61016e26", { defaultValue: "Play" }); },
     art: '/arcade/crownfall.svg',
     artAlt: 'Two kings beneath a golden eclipse over the spires of Crownfall',
     credit: {
       name: "King's Gambit",
+      author: 'Alex Nguyen',
       url: 'https://github.com/alexngdev99/rork-medieval-3d-chess',
       licence: 'MIT',
       licenceFile: 'LICENSE-KingsGambit',
@@ -527,7 +577,6 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     leaderboard: {
       kind: 'ladder',
       valueLabelKey: 'arcade.kingsGambitBoardTitle',
-      blurbKey: 'arcade.kingsGambitBoardBlurb',
       emptyLineKey: 'arcade.kingsGambitBoardEmpty',
     },
   },
@@ -535,21 +584,22 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'claude-of-duty',
     creator: 'riftn',
     get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
-    get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
-    get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
+    get tagline() { return _translateCopy("copy.3a948d29fc74", { defaultValue: "Shoot, dash and portal your way through a broken neon city." }); },
+    get description() { return _translateCopy("copy.89d3d656c1f2", { defaultValue: "A fast first-person shooter in a city torn open by a rift. Five solo modes, a boss, five guns, rift grenades and online rooms for eight players." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: '/arcade/riftoff.webp',
+    art: '/arcade/riftoff-2.webp',
+    artTitled: true,
     // Read off the engine's own default bindings, not written from memory.
     get controls() {
       return [
       _translateCopy("copy.ff73efa451e4", { defaultValue: "Move with W, A, S, D or the arrow keys. Look and shoot with the mouse." }),
-      _translateCopy("copy.c718a21950e6", { defaultValue: "Space jumps, Shift sprints, C crouches and Z goes prone." }),
-      _translateCopy("copy.7d1b81c85706", { defaultValue: "R reloads, G throws a grenade, V is melee, and Q and E lean." }),
-      _translateCopy("copy.34669ebeeac1", { defaultValue: "1, 2 or Tab swap weapons. T is the flashlight. Escape pauses." }),
-      _translateCopy("copy.febe50b0a46e", { defaultValue: "On a phone, move with the on-screen stick and drag to look around." }),
+      _translateCopy("copy.0be1d645103b", { defaultValue: "Space jumps, Shift sprints and C crouches. Press C while you sprint to slide." }),
+      _translateCopy("copy.97f4103fbc7d", { defaultValue: "E dashes, G throws a rift grenade, V is melee and R reloads." }),
+      _translateCopy("copy.dc6c21ed7e17", { defaultValue: "1, 2 or Tab swap guns. F starts Overdrive when it is charged. Escape pauses." }),
+      _translateCopy("copy.ede9325a7987", { defaultValue: "On a phone, move with the stick on the left, drag to look around and tap the buttons on the right." }),
       ];
     },
-    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
+    get artAlt() { return _translateCopy("copy.8caca541423c", { defaultValue: "First-person view of a white rifle firing at a red armoured boss in front of a glowing portal in a neon city" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',
@@ -557,10 +607,8 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       licenceFile: 'LICENSE-ClaudeOfDuty',
     },
     /**
-     * `q=` picks the preset; the engine defaults to "ultra" when it is absent,
-     * and ultra is what made first load take the better part of a minute on a
-     * black screen. `prewarm=0` is not an optimisation but a hang fix — see the
-     * long note in WarGameLauncher, which owns this URL's history.
+     * `q=` picks the graphics preset. The game picks for itself when it is
+     * absent, but only the page can see the graphics card's name.
      */
     buildUrl: () => {
       const sep = WAR_URL.includes('?') ? '&' : '?';
@@ -577,15 +625,16 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       // Unknown GPU lands on medium rather than high: guessing low costs some
       // fidelity, guessing high costs playability, and that is not symmetric.
       else q = renderer ? 'high' : 'medium';
-      return `${WAR_URL}${sep}q=${q}&prewarm=0`;
+      return `${WAR_URL}${sep}q=${q}`;
     },
-    // 25-60s of procedural baking with no loading UI of its own, and it renders
-    // black throughout. Without a readout that is indistinguishable from a crash,
-    // which is exactly how it was first reported.
+    // The city and its shaders are built before the menu shows, so nothing has
+    // to load during a match. The game has no loading screen of its own.
     bootTauMs: 22000,
     readySource: 'war-game',
     exitSource: 'war-game',
     online: true,
+    // Settings and best scores.
+    saves: true,
     allow: 'pointer-lock; fullscreen; gamepad; autoplay',
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.afb8a55cade5", { defaultValue: "The game" }), true),
   },
@@ -593,7 +642,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'jungle-trail',
     get title() { return _translateCopy("copy.b4c84bb16148", { defaultValue: "Jungle Trail" }); },
     get tagline() { return _translateCopy("copy.31d619c4fc45", { defaultValue: "Walk a rainforest that is built the moment you arrive." }); },
-    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest — a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
+    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest: a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
     get action() { return _translateCopy("copy.9596e412512f", { defaultValue: "Walk in" }); },
     art: '/arcade/jungle-trail.webp',
     get artAlt() { return _translateCopy("copy.38d4c602d69c", { defaultValue: "A path through dense procedurally generated rainforest canopy in Jungle Trail" }); },

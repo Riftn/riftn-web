@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -10,6 +11,7 @@ import { useEditorStore } from "@/store/editorStore";
 import { clipAudio } from "@/lib/editor/captions";
 import { wavFromSamples } from "@/lib/editor/speakers";
 import { editorErrorText } from "@/lib/editor/editorErrorText";
+import { toastTokensShort } from "@/lib/riftn-pay";
 import { fetchVoiceCloneStatus, purchaseStageVoice, releaseStageVoice, VoiceCloneError, type VoiceCloneStatus } from "@/lib/stage-voice-clone";
 
 /** Longest sample we take from a clip: ElevenLabs wants one to two minutes of clean speech. */
@@ -95,7 +97,7 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
       onOpenChange(false);
     } catch (error) {
       const paid = error instanceof VoiceCloneError && error.paid;
-      toast.error(paid ? t("editor.voiceClone.paidFailed") : editorErrorText(error, t("editor.voiceClone.failed")));
+      if (!toastTokensShort(error)) toast.error(paid ? t("editor.voiceClone.paidFailed") : editorErrorText(error, t("editor.voiceClone.failed")));
     } finally { setBusy(false); }
   };
 
@@ -111,7 +113,7 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
           <DialogDescription className="text-white/60">{t("editor.voiceClone.description")}</DialogDescription>
         </DialogHeader>
         {!walletAddress ? <p className="text-sm text-white/70">{t("editor.signInToGenerate")}</p> : loading || !status ? (
-          <Loader2 className="mx-auto h-5 w-5 animate-spin text-white/60" aria-label={t("common.loading")} />
+          <PageRowsLoading rows={2} label={t("common.loading")} />
         ) : (
           <div className="space-y-3">
             {status.owned ? (

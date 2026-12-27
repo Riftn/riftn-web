@@ -47,7 +47,7 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"], [data-theme="immersive"])[data-system-tone="light"] { --sl-page: #ffffff; --sl-card: #f4f4f6; --sl-ink: #0b0b0d; --sl-ink-2: rgba(11,11,13,.76); --sl-line: rgba(11,11,13,.09); --sl-bento-line: rgba(11,11,13,.11); }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] body, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #root,
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #app-root, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #app-root > div:not([data-bottom-nav]),
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main > div { background-color: var(--sl-page) !important; color: var(--sl-ink) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main:not(:where([data-keep-dark], [data-keep-dark] *)), html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] main > div:not(:where([data-keep-dark], [data-keep-dark] *)) { background-color: var(--sl-page) !important; color: var(--sl-ink) !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-black, .bg-zinc-950, .bg-zinc-900, [class*="bg-black/"]):not([data-media-full]):not([data-media-full] *):not([data-feed-video-frame]):not([data-keep-dark]):not([data-keep-dark] *) { background-color: var(--sl-page) !important; }
 /* Ink */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.text-white, [class*="text-white/"], .text-zinc-100, .text-zinc-200, .text-zinc-300):not([data-keep-dark]):not([data-keep-dark] *) { color: var(--sl-ink) !important; }
@@ -55,12 +55,20 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_) svg { color: inherit; }
 /* Hairlines and washes */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-white/"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-zinc-8"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-zinc-7"] { border-color: var(--sl-line) !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="bg-white/"]:not([data-on-media]):not([data-on-media] *) { background-color: rgba(11,11,13,.045) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="bg-white/"]:not(.bg-white):not([data-on-media], [data-kit-section]):not([data-on-media] *) { background-color: rgba(11,11,13,.045) !important; }
 /* The wash above matches the class string, so it also caught hover-only
    utilities (hover:bg-white/10) and painted them at rest. A static token
-   starts the string or follows a space; a hover one follows a colon. */
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]) { background-color: transparent !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]):hover { background-color: rgba(11,11,13,.045) !important; }
+   starts the string or follows a space; a hover one follows a colon.
+   A solid bg-white button keeps its own fill: cleared, its white label sat on
+   nothing and the button looked empty. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]):not(.bg-white) { background-color: transparent !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]):not(.bg-white):hover { background-color: rgba(11,11,13,.045) !important; }
+/* Same trap for every other state utility (focus:, aria-pressed:, active:,
+   data-[state=open]:): all menu rows sat in a grey box, and a picked button
+   looked like the ones next to it. Clear at rest, washed only in its state. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class*=":bg-white/"], [class*=":!bg-white/"]):not([class*="hover:bg-white/"]):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: transparent !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_):not(#_) :is([class*="focus:bg-white/"]:focus, [class*="focus-visible:bg-white/"]:focus-visible, [class*="active:bg-white/"]:active, [class*="data-[highlighted]:bg-white/"][data-highlighted], [class*="even:bg-white/"]:nth-child(even)):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: rgba(11,11,13,.045) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_):not(#_) :is([class*="aria-pressed:bg-white/"][aria-pressed="true"], [class*="aria-selected:bg-white/"][aria-selected="true"], [class*="data-[state=open]:bg-white/"][data-state="open"]):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: rgba(11,11,13,.1) !important; }
 /* Bento cards: soft grey plates, no glow */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_) [data-feed-item] { background: var(--sl-card) !important; border-color: transparent !important; box-shadow: none !important; }
 /* Liquid glass pills: frosted white */
@@ -83,6 +91,8 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] header:not([data-docs-header]) img[alt*="Riftn" i], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] [data-island-logo] img { filter: invert(1); }
 /* Media keeps its own white chrome */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is([data-media-full], [data-on-media], [data-video-controls], [data-video-topbar]) :is(*, svg):not([data-shorts-panel] *) { color: #fff !important; }
+/* One step up for words written white: the ink rule above counts #root and won. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-media-full], [data-on-media], [data-video-controls]) .text-white:not([data-shorts-panel] *) { color: #fff !important; }
 /* The profile back arrow keeps the media white over a cover, but once it rides
    the pale pinned bar it is ink like the tab icons next to it. */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-profile-single-row], [data-profile-collapse][data-collapsed="true"]) [data-swipe-back] { background: transparent !important; }
@@ -108,12 +118,12 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is([data-sidebar-active-indicator], [data-theme-control-surface]):not([data-media-full] *) { background: #fff !important; background-image: none !important; border-color: rgba(11,11,13,.08) !important; box-shadow: 0 2px 10px rgba(0,0,0,.07) !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-primary-cta] { background: #0b0b0d !important; background-image: none !important; color: #fff !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-primary-cta] * { color: #fff !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] input::placeholder, html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] textarea::placeholder { color: rgba(11,11,13,.6) !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is(input, textarea) { color: #0b0b0d !important; }
+/* Not in a part that stays dark: ink on its dark field could not be read. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is(input, textarea):not(:where([data-keep-dark] :not([class*='bg-zinc-'], [data-keep-dark] [class*='bg-zinc-'] *))) { color: #0b0b0d !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [class*="lg:bg-zinc-800"] { background-color: rgba(11,11,13,.05) !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [data-primary-cta] { border-color: transparent !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is(.w-10.h-10.bg-zinc-800, .w-9.h-9.bg-zinc-800) { background-color: rgba(11,11,13,.05) !important; background-image: none !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(input, textarea)::placeholder { color: rgba(11,11,13,.6) !important; -webkit-text-fill-color: rgba(11,11,13,.6) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is(input, textarea):not(:where([data-keep-dark] :not([class*='bg-zinc-'], [data-keep-dark] [class*='bg-zinc-'] *)))::placeholder { color: rgba(11,11,13,.6) !important; -webkit-text-fill-color: rgba(11,11,13,.6) !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) input.bg-zinc-900 { background-color: rgba(11,11,13,.045) !important; }
 /* Posts keep System's bento shape, outlined by a thin grey line (white on
    white made the card edge disappear). */
@@ -144,7 +154,7 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav] .z-20 > button:first-child:not([data-feed-tab-btn]):not([data-kit-pill-lead]) { margin-right: 6px; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav] .z-20 > button:first-child:not([data-feed-tab-btn]):not([data-kit-pill-lead])::after { content: ""; position: absolute; right: -3px; top: 25%; bottom: 25%; width: 1px; background: rgba(11,11,13,.10); }
 /* Logo row: a touch more air */
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) header { background: #fff !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) header:not(:where([data-keep-dark] *, [data-on-media] *)) { background: #fff !important; }
 /* Bottom bar shares the same depth recipe, cast upward: the bar sits 8px
    off the bottom edge, and on iPhones a drop shadow under it was cut off in
    a straight line there. Lifted, it fades out before the bar's bottom edge. */
@@ -190,7 +200,12 @@ html:is([data-theme="light"], :is([data-theme="system"], [data-theme="scroller"]
 /* Standalone pages (docs, premium, admin manual, creator flow) paint their own
    near-black shells with arbitrary hex classes the theme maps above miss. */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #root:not(#_):not(#_):not(#_) :is([class*="bg-[#090a0b]"], [class*="bg-[#08080b]"], [class*="bg-[#111214]"], [class*="bg-[#0a0a0a]"]):not([data-media-full]):not([data-media-full] *):not([data-keep-dark]):not([data-keep-dark] *) { background-color: var(--sl-page) !important; color: var(--sl-ink) !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root { --background: 0 0% 100%; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root {
+  /* Plain white page like the rest of the theme, not the paper look of Minimal Light. */
+  --background: 0 0% 100%; --secondary: 240 5% 96%; --muted: 240 5% 96%; --accent: 240 5% 93%; --border: 240 6% 90%; --input: 240 6% 88%;
+  background-image: none;
+}
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root .bg-card { box-shadow: none; }
 
 /* Dex terminal: its own dark palette, written as fixed hex. */
 html:is([data-theme="light"], [data-system-tone="light"]) :is(.dex-terminal, .dex-modal) { --dex-panel: #fff; --dex-line: rgba(11,11,13,.09); --dex-muted: rgba(11,11,13,.74); --dex-buy: #047857; --dex-sell: #be123c; color: #0b0b0d; }
@@ -251,6 +266,9 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
 html[data-system-tone="light"] [data-dark-decor] { display: none !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"]):not(#_):not(#_):not(#_) :is([class*="text-[#fff]"], [class*="text-[#ffffff]"], [class*="text-[#FFF]"]):not([data-media-full] *):not([data-keep-dark]):not([data-keep-dark] *):not([data-on-media] *) { color: var(--sl-ink) !important; }
 html[data-system-tone="light"] [data-builder-backdrop] header img { filter: invert(1); }
+/* The editor's own bars and rulers are neutral-950, not zinc: they stayed black
+   under ink labels. The project itself keeps its colours. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] [data-glass-editor]:not(#_):not(#_) :is(.bg-neutral-950, .bg-neutral-950\/90, .bg-neutral-950\/95):not([role="status"]):not([data-keep-dark]):not([data-keep-dark] *) { background-color: var(--sl-page) !important; }
 /* Desktop shorts viewer: the light themes thin every black scrim to 5%, which
    left the feed, chat and trending panels showing straight through the viewer
    and its comments. Here the scrim is the page itself, frosted. */

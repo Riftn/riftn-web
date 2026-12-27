@@ -32,8 +32,20 @@ export function useLiveViewerActions(): React.ReactNode {
 /** Only the side-by-side desktop room fills the discussion column. */
 export const LiveWatchPanelContext = createContext(false);
 
+/** One of two chats under its own tab: no title row, and the live's buttons sit beside the box. */
+export const LiveTabChatContext = createContext(false);
+
 /** Only saved streams in the full-bleed viewer need an inline chat toggle. */
 export const ReplayChatOverlayContext = createContext(false);
+
+/**
+ * With the screen cleared, the newest chat line stays small at the foot of the
+ * picture. The player hands over the element to draw it in, null otherwise.
+ */
+export const LiveClearedLineContext = createContext<HTMLElement | null>(null);
+
+/** Clears the phone viewer's screen, for a hold and drag at the top of the chat. Null when there is nothing to clear. */
+export const LiveClearScreenContext = createContext<(() => void) | null>(null);
 
 /** The player sees broadcast endings before the post cache refreshes. */
 export const LiveRoomOfflineContext = createContext<boolean | null>(null);

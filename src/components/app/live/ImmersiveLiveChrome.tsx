@@ -23,6 +23,7 @@
  * are bare icons with no box, so no blur is needed anywhere; see CIRCLE.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import Next from '@/components/ui/cut-icons/next';
@@ -38,7 +39,7 @@ import Plus from "@/components/ui/cut-icons/add";
 
 import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,7 +51,8 @@ import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet, audienceAvatar, audienceName } from './LiveAudienceSheet';
 import { profilePath } from '@/lib/profile-path';
 import { formatReplayTime } from '@/lib/live-replay';
-import { LiveTag, LiveTimelineLine, useTimeshiftSnap, type LiveTimeshift } from './LiveTimeline';
+import { LiveTag, LiveTimelineLine, useTimeshiftSnap } from './LiveTimeline';
+import type { LiveTimeshift } from '@/lib/live/timeshift-control';
 
 const compact = (n: number) => {
   try {
@@ -150,6 +152,8 @@ export interface ImmersiveLiveChromeProps {
   onClose?: () => void;
   /** Keep the live playing in a corner window while the viewer browses. */
   onMinimise?: () => void;
+  /** The streamer's own way to who is waiting, on a private live. */
+  privateSlot?: React.ReactNode;
   /** Pause, rewind and back-to-live for a broadcast on air. */
   timeshift?: LiveTimeshift;
 }
@@ -178,6 +182,7 @@ export function ImmersiveLiveChrome({
   streamId,
   onClose,
   onMinimise,
+  privateSlot,
   timeshift,
 }: ImmersiveLiveChromeProps) {
   const { t } = useTranslation();
@@ -241,7 +246,7 @@ export function ImmersiveLiveChrome({
 
 
   const [audienceOpen, setAudienceOpen] = useState(false);
-  const { data: audience, isLoading: audienceLoading } = useLiveAudience(streamId, {
+  const { data: audience } = useLiveAudience(streamId, {
     open: audienceOpen,
     enabled: !hidden || audienceOpen,
   });
@@ -302,7 +307,7 @@ export function ImmersiveLiveChrome({
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/70 to-transparent transition-opacity duration-300',
+          'pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-black/75 via-black/55 via-55% to-transparent transition-opacity duration-300',
           hidden && 'opacity-0'
         )}
       />
@@ -350,7 +355,7 @@ export function ImmersiveLiveChrome({
           <button type="button" onClick={openCreatorProfile} className={cn('min-w-0 shrink text-left', TEXT_SHADOW)}>
             <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-extrabold leading-tight text-white">
               <span className="truncate">{streamerName}</span>
-              <BadgeIcon badgeBalance={badgeBalance} username={creatorUsername} className="-top-px shrink-0" />
+              <NameBadge address={creatorId} badgeBalance={badgeBalance} username={creatorUsername} />
             </span>
             {startedLabel ? (
               <span className="block truncate text-[11px] font-semibold leading-tight text-white/80">{startedLabel}</span>
@@ -361,6 +366,7 @@ export function ImmersiveLiveChrome({
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           <button
             type="button"
+            data-live-sound
             onClick={onToggleMute}
             aria-label={isMuted ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
             className={CIRCLE}
@@ -409,6 +415,7 @@ export function ImmersiveLiveChrome({
           </span>
         ) : null}
 
+        {privateSlot}
         {/* Who's here: newest faces and the head count. Tap for the sheet. */}
         {streamId ? (
           <button
@@ -422,7 +429,7 @@ export function ImmersiveLiveChrome({
                 {faces.map((f, i) => (
                   <Avatar key={f.address} className={cn('!rounded-full h-[18px] w-[18px] border-[1.5px] border-black/55', i > 0 && '-ml-1.5')}>
                     <AvatarImage src={audienceAvatar(f)} alt="" />
-                    <AvatarFallback className="bg-zinc-700 text-[8px] text-white">{audienceName(f)[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-700 text-[8px] text-white">{initialOf(audienceName(f))}</AvatarFallback>
                   </Avatar>
                 ))}
               </span>
@@ -514,7 +521,7 @@ export function ImmersiveLiveChrome({
         <LiveTimelineLine timeshift={timeshift} snap={timeshiftSnap} hidden={hidden} />
       ) : null}
 
-      <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} loading={audienceLoading} />
+      <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} />
     </>
   );
 }

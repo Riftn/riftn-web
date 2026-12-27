@@ -1,5 +1,6 @@
-import { yearEntry } from '@/components/app/stories/year/year';
-import { SAMPLE_YEAR, SAMPLE_YEAR_AUTHOR } from '@/components/app/stories/year/year-sample';
+import { prepareYearSlide, saveYearCard, yearThumb } from '@/components/app/stories/year/year-card';
+import { yearEntry, type YearSlide } from '@/components/app/stories/year/year';
+import { SAMPLE_YEAR, SAMPLE_YEAR_AUTHOR, SAMPLE_YEAR_BADGE } from '@/components/app/stories/year/year-sample';
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
@@ -20,8 +21,14 @@ import { NewGroupChannelSheet, type NewChatKind } from '@/components/app/chat/Ne
 import { ProfileArrangeSheet, type ArrangeRow } from '@/components/app/profile/ProfileArrangeSheet';
 import { ProfileSelectSheet } from '@/components/app/profile/ProfileSelectSheet';
 import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
+import { ColdWalletGallery, LinkedWalletsGallery } from '@/components/app/settings/cold-wallet/ColdWalletGallery';
 import { ResetWalletSettings, type ResetWalletReadiness } from '@/components/app/settings/ResetWalletSettings';
 import PersonalKeys from '@/components/PersonalKeys';
+import ApproveConnection from '@/components/connect/ApproveConnection';
+import ApprovePayment from '@/components/connect/ApprovePayment';
+import PlugIn from '@/components/connect/PlugIn';
+import WhatTheyDid from '@/components/connect/WhatTheyDid';
+import { PERMISSIONS, type PaymentRequest } from '@/lib/account-connector';
 import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicker, postBgHostProps, usePostBgHold } from '@/components/app/profile/PostBackground';
 import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/profile/ArticleTile';
 import type { ArticleTileLook } from '@/lib/article-tile';
@@ -51,7 +58,7 @@ import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { DropsTab } from '@/components/app/collect/DropsTab';
 import { AuctionBox } from '@/components/app/nft-market/AuctionBox';
 import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
-import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/cards';
+import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/card-data';
 import type { Auction, Drop, MarketStats, Unlockable } from '@/lib/api/dehub/collect';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
@@ -59,6 +66,7 @@ import { EarnNftRow, EarnTab } from '@/components/app/earn/EarnNft';
 import { CreateEarnNftForm } from '@/components/app/earn/CreateEarnNftForm';
 import type { EarnNft } from '@/lib/api/dehub/earn';
 import PayWithCoinSheet from '@/components/app/credits/PayWithCoinSheet';
+import TopUpAndCreate from '@/components/app/credits/TopUpAndCreate';
 import AgentFeeSheet from '@/components/app/agents/AgentFeeSheet';
 import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
 import type { AgentFeeOverview } from '@/lib/agent-fees';
@@ -107,6 +115,7 @@ import { ArticleReader } from '@/components/app/article/ArticleReader';
 import { ArticleComposer } from '@/features/post/components/ArticleComposer';
 import { BADGE_ORDER, badgeImage } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { BadgeMuseumGallery } from '@/components/app/profile/BadgeMuseumGallery';
 import { FanBadgeGallery } from '@/components/app/fan-badge/FanBadgeGallery';
 import { PlanCard } from '@/components/app/subscriptions/PlanCard';
@@ -143,6 +152,8 @@ import { RadioPlayerProvider } from '@/hooks/use-radio-player';
 import { useSpotifyPlayer } from '@/lib/spotify-player';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AvatarPromptSheet } from '@/components/app/AvatarPromptSheet';
+import { MatureAgeSheetView } from '@/components/app/MatureAgeSheet';
+import { birthFromIso } from '@/lib/birth-date';
 import { NonFollowerOfferSheet, type NonFollowerOfferStage } from '@/components/app/NonFollowerOfferSheet';
 import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/FollowAllOfferSheet';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
@@ -156,8 +167,10 @@ import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { ChoiceRow } from '@/features/post/components/PostAccessToggles';
 import { CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
+import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
+import type { WalletToken } from '@/lib/wallet/tokens';
 import { BankTopupDialog } from '@/components/app/wallet/BankTopup';
 import { CryptoTokenBuyDialog } from '@/components/app/wallet/CryptoTokenBuy';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
@@ -168,7 +181,7 @@ import { AltTextButton } from '@/features/post/components/AltTextEditor';
 import type { PollData } from '@/features/post/types';
 import { LiveClearedLayer } from '@/components/app/live/LiveClearedLayer';
 import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
-import type { LiveTimeshift } from '@/components/app/live/LiveTimeline';
+import type { LiveTimeshift } from '@/lib/live/timeshift-control';
 import { LivePostChat } from '@/components/app/cards/LivePostChat';
 import type { LiveStream } from '@/types/feed.types';
 import { LiveCard } from '@/components/app/cards/LiveCard';
@@ -344,7 +357,7 @@ function UsernameReserveGallery() {
       <div className="grid gap-6 sm:grid-cols-2">
         {states.map((s) => (
           <div key={s.state} className="flex flex-col items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{s.label}</p>
+            <p className="text-xs font-semibold text-zinc-500">{s.label}</p>
             <UsernameReserve username="nova" preview={{ state: s.state, secondsLeft: s.secondsLeft }} />
           </div>
         ))}
@@ -371,7 +384,7 @@ function OwnKeysGallery() {
 }
 
 const MCP_KEY_ROWS = [
-  { id: 'k1', client_name: 'Posting bot', scopes: ['dehub:read', 'dehub:social', 'dehub:agents'], expires_at: Date.UTC(2026, 11, 9), kind: 'key', hint: '7f3a' },
+  { id: 'k1', client_name: 'Posting bot', scopes: ['dehub:read', 'dehub:social', 'dehub:agents', 'dehub:spend'], expires_at: Date.UTC(2026, 11, 9), kind: 'key', hint: '7f3a', daily_tokens: 5_000, spent_today: 1_200 },
   { id: 'k2', client_name: 'Cursor', scopes: ['dehub:read'], expires_at: Date.UTC(2026, 11, 2), kind: 'key', hint: 'c0de' },
 ];
 
@@ -379,7 +392,7 @@ const ARRANGE_ROWS: ArrangeRow[] = [
   { tokenId: 6, title: 'Start here: what this channel is about', image: GALLERY_COMIC_PAGES[0], kind: 'video' },
   { tokenId: 5, title: 'Episode 1, the bed grows legs', image: GALLERY_COMIC_PAGES[1], kind: 'video' },
   { tokenId: 4, title: 'Episode 2, over the rooftops', image: GALLERY_COMIC_PAGES[2], kind: 'video' },
-  { tokenId: 3, title: 'Behind the pages', image: GALLERY_COMIC_PAGES[3], kind: 'image' },
+  { tokenId: 3, title: 'Behind the pages', image: GALLERY_COMIC_PAGES[3], kind: 'image', hidden: true },
   { tokenId: 2, title: 'A note to everyone who has been reading along since the first page went up', kind: 'text' },
   { tokenId: 1, title: 'Episode 3, the moon', image: GALLERY_COMIC_PAGES[4], kind: 'video' },
 ];
@@ -405,8 +418,37 @@ function ProfileArrangeGallery() {
 function McpKeysGallery() {
   return (
     <section data-mcp-keys-gallery className="mb-5 grid gap-5 lg:grid-cols-2">
-      <PersonalKeys preview={{ keys: MCP_KEY_ROWS }} />
+      <PersonalKeys preview={{ keys: MCP_KEY_ROWS, scopes: ['dehub:read', 'dehub:social', 'dehub:spend'] }} />
       <PersonalKeys preview={{ keys: [], made: { key: `dhk_${'3f9c'.repeat(16)}`, name: 'Posting bot' } }} />
+    </section>
+  );
+}
+
+const CONNECT_SCOPES = PERMISSIONS.map(({ scope }) => scope);
+const CONNECT_PAYMENT: PaymentRequest = { id: 'pay', app: 'Claude', what: 'Tip Luna Park', to: 'Luna Park', tokens: 25_000, status: 'needs_approval' };
+
+/** What an app asks for, what it may not pay by itself, what apps did, and the line of connected apps. */
+function ConnectGallery() {
+  return (
+    <section data-connect-gallery className="mb-5 grid items-start gap-5 lg:grid-cols-2">
+      <ApproveConnection requestId="gallery" preview={{ client_name: 'Claude', callback_origin: 'https://claude.ai', trusted: true, scopes: CONNECT_SCOPES, suggested: CONNECT_SCOPES.slice(0, 8) }} />
+      <ApproveConnection requestId="gallery" preview={{ client_name: 'Night Owl Notes', callback_origin: 'https://nightowl.example', scopes: ['dehub:read', 'dehub:social', 'dehub:spend'], suggested: ['dehub:read', 'dehub:social', 'dehub:spend'] }} />
+      <div className="grid gap-5">
+        <ApprovePayment paymentId="gallery" preview={CONNECT_PAYMENT} />
+        <ApprovePayment paymentId="gallery" preview={{ ...CONNECT_PAYMENT, status: 'done' }} />
+      </div>
+      <WhatTheyDid preview={[
+        { at: Date.UTC(2026, 10, 28, 9, 12), app: 'Claude', title: 'Post on Riftn', ok: true, url: 'https://riftn.com/app/post/1' },
+        { at: Date.UTC(2026, 10, 28, 9, 2), app: 'Claude', title: 'Comment on a post', ok: true, as: 'mybot' },
+        { at: Date.UTC(2026, 10, 27, 20, 30), app: 'ChatGPT', title: 'Edit your profile', ok: false },
+      ]} />
+      <div className="lg:col-span-2">
+        <PlugIn preview={[
+          { id: 'a1', client_name: 'Claude', host: 'claude.ai', scopes: CONNECT_SCOPES, expires_at: Date.UTC(2026, 11, 28), used_at: Date.UTC(2026, 10, 28, 9, 12), daily_tokens: 5_000, spent_today: 1_250 },
+          { id: 'a2', client_name: 'ChatGPT', host: 'chatgpt.com', chatgpt: true, scopes: CONNECT_SCOPES.slice(0, 5), expires_at: Date.UTC(2026, 11, 20), used_at: Date.UTC(2026, 10, 20, 18, 40) },
+          { id: 'a3', client_name: 'Night Owl Notes', host: 'nightowl.example', scopes: CONNECT_SCOPES.slice(0, 2), expires_at: Date.UTC(2026, 11, 12), used_at: Date.UTC(2026, 10, 12, 8, 5) },
+        ]} />
+      </div>
     </section>
   );
 }
@@ -422,20 +464,20 @@ function ComicGallery() {
     <section data-comic-gallery className="mb-5 space-y-6">
       <h2 className="text-sm font-semibold">Comic posts</h2>
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">In the feed</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">In the feed</p>
         <ComicDeck images={GALLERY_COMIC_PAGES} captions={GALLERY_COMIC_CAPTIONS} descriptions={GALLERY_COMIC_ALTS} title="The Walking Bed" onOpen={noop} />
       </div>
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">On the post page</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">On the post page</p>
         <ComicDeck images={GALLERY_COMIC_PAGES} captions={GALLERY_COMIC_CAPTIONS} descriptions={GALLERY_COMIC_ALTS} title="The Walking Bed" full />
       </div>
       <div className="rounded-2xl bg-zinc-950 p-3">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Comic tab</p>
+        <p className="mb-1 text-xs font-semibold text-zinc-500">Comic tab</p>
         <ComicPagesEditor media={media} limit={50} onAddPages={noop} onRemove={noop} onMove={noop} onCaption={noop} onAlt={noop} />
         <div className="mt-3"><ComicBorderPicker value={pickedBorder} onChange={setPickedBorder} cover={GALLERY_COMIC_PAGES[0]} title="The Walking Bed" /></div>
       </div>
       <div data-comic-borders>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Border presets</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">Border presets</p>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {COMIC_BORDERS.map(border => (
             <div key={border} data-comic-border-sample={border}>
@@ -823,8 +865,8 @@ function FullScreenChatGallery() {
       </div>
       <h3 className="text-sm font-semibold">Unread marker + jump button</h3>
       <div data-unread-jump-gallery className="grid gap-3 sm:grid-cols-2">
-        {[{ up: true, count: 3 }, { up: false, count: 2 }].map(({ up, count }) => (
-          <div key={String(up)} className="relative h-[26rem] overflow-hidden rounded-2xl border border-white/10">
+        {[{ up: true, count: 3, reaction: false }, { up: false, count: 2, reaction: false }, { up: true, count: 0, reaction: true }].map(({ up, count, reaction }) => (
+          <div key={count} className="relative h-[26rem] overflow-hidden rounded-2xl border border-white/10">
             <div data-chat-wallpaper className="chat-text-zone h-full overflow-y-auto px-4 pb-4">
               {thread.map(({ m, mine, first, last, day }) => (
                 <div key={m._id}>
@@ -834,7 +876,7 @@ function FullScreenChatGallery() {
                 </div>
               ))}
             </div>
-            <UnreadJumpButton up={up} count={count} onClick={noop} className="absolute bottom-4 right-4 z-10" />
+            <UnreadJumpButton up={up} count={count} reaction={reaction} onClick={noop} className="absolute bottom-4 right-4 z-10" />
           </div>
         ))}
       </div>
@@ -1223,7 +1265,7 @@ function AuthorThreadGallery() {
       {([['author', GALLERY_THREAD_AUTHOR_AUTH], ['reader', GALLERY_AUTH]] as const).map(([who, auth]) => (
         <AuthContext.Provider key={who} value={auth}>
           <div data-author-thread-view={who} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">{who}</h2>
+            <h2 className="mb-2 text-xs font-semibold text-zinc-500">{who}</h2>
             <GalleryPostCard
               post={post}
               threadSlot={<AuthorThread tokenId="990001" authorAddress={GALLERY_THREAD_AUTHOR} />}
@@ -1383,8 +1425,11 @@ import { formatCount } from '@/lib/format-count';
 import { PetCard } from '@/components/app/pet/PetCard';
 import { PetSprite } from '@/components/app/pet/PetSprite';
 import StreamPetCorner from '@/components/app/pet/StreamPetCorner';
+import { PetOnAir } from '@/components/app/pet/PetOnAir';
+import { PET_MOMENT_MS, type PetMoment } from '@/components/app/pet/pet-moments';
+import { PetInvite } from '@/components/app/pet/PetInvite';
 import { PetPanel, PetHatch } from '@/components/app/live/studio/PetPanel';
-import { primeChatPets, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { PET_COLORS, PET_LOOKS, PET_STAGES, primeChatPets, type MyPet, type PetLook, type StreamPet } from '@/lib/api/dehub/stream-pet';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { CoStreamInviteCard } from '@/components/app/live/costream/CoStreamInviteCard';
 import { CoStreamAskButton } from '@/components/app/live/costream/CoStreamAskButton';
@@ -1399,7 +1444,7 @@ const SAMPLE_PHRASE = 'abandon abandon abandon abandon abandon abandon abandon a
 const SAMPLE_ARTICLE = {
   get title() { return _translateCopy("copy.b91b0545d5a2", { defaultValue: "Why we moved our streams on-chain" }); },
   summary: 'After two years of takedowns and payout freezes, here is what changed when our audience started paying us directly.',
-  cover: '/media/ai-creator-studio-banner-r2.jpg',
+  cover: '/media/ai-creator-studio-card.jpg',
   body: [
     'The first time a platform froze our payouts, we lost three weeks of income over a copyright claim that turned out to be wrong.',
     'Moving to Riftn was not about crypto. It was about owning the relationship with the people who watch us every night.',
@@ -1424,19 +1469,19 @@ function ArticleGallery({ onAction }: { onAction: () => void }) {
     <section data-article-gallery className="mb-5 grid gap-5 lg:grid-cols-2">
       <div className="space-y-5">
         <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.572fbffbb7a7", { defaultValue: "Article in the feed" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.572fbffbb7a7", { defaultValue: "Article in the feed" })}</p>
           <ArticleFeedCover title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} coverUrl={SAMPLE_ARTICLE.cover} onOpen={onAction}>
             <p className="article-ink-2 text-[15.25px] leading-[22.5px]">{SAMPLE_ARTICLE.summary}</p>
           </ArticleFeedCover>
         </div>
         <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.88bd6a8020c0", { defaultValue: "Article without a cover" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.88bd6a8020c0", { defaultValue: "Article without a cover" })}</p>
           <ArticleFeedCover title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} onOpen={onAction}>
             <p className="article-ink-2 text-[15.25px] leading-[22.5px]">{SAMPLE_ARTICLE.summary}</p>
           </ArticleFeedCover>
         </div>
         <div data-feed-item className="flex h-[720px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
-          <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.3ab556ac9956", { defaultValue: "Writing an article" })}</p>
+          <p className="px-4 pt-3 text-xs font-semibold text-zinc-500">{_copy("copy.3ab556ac9956", { defaultValue: "Writing an article" })}</p>
           <ArticleComposer
             title={title} setTitle={setTitle} summary={summary} setSummary={setSummary} body={body} setBody={setBody}
             coverPreview={SAMPLE_ARTICLE.cover} onCoverChange={onAction} onOpenFreeImages={onAction} onSaveDraft={onAction} onPublish={onAction}
@@ -1445,7 +1490,7 @@ function ArticleGallery({ onAction }: { onAction: () => void }) {
         </div>
       </div>
       <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3" data-article-reader-sample>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.fd5dcf90c053", { defaultValue: "Reading an article" })}</p>
+        <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.fd5dcf90c053", { defaultValue: "Reading an article" })}</p>
         <ArticleReader
           title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} coverUrl={SAMPLE_ARTICLE.cover}
           createdAt="2026-09-28T12:00:00Z" shareUrl="https://riftn.com/app/post/1" onComment={onAction} onTip={onAction}
@@ -1587,7 +1632,7 @@ function MenuReorderGallery() {
           aria-label={t('sidebar.searchMenu')}
           data-menu-search
           data-search-surface
-          className="mb-3 w-full h-[42px] px-4 rounded-xl bg-white/5 border border-white/10 text-[15px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30"
+          className="mb-3 w-full h-[42px] px-4 rounded-xl bg-white/5 border border-white/10 text-[15px] text-white placeholder:text-zinc-500 outline-none"
         />
       )}
       <MobileMenuLayout layout={layout} groups={groups} flatItems={items} searching={!!query.trim()} activeTab={tab} onTabChange={setTab}
@@ -1939,7 +1984,7 @@ function AltPillGallery() {
       <h2 className="mb-3 text-sm font-semibold">Alt text pill</h2>
       <div className="grid max-w-md grid-cols-2 gap-3">
         {saved.map((on, i) => (
-          <div key={i} className="relative h-36 overflow-hidden rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(${i ? '/og-image.png' : '/dehub-header-logo.png'})`, backgroundColor: i ? '#f4f1ea' : '#1b2a3a' }}>
+          <div key={i} className="relative h-36 overflow-hidden rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(${i ? '/og-image.png' : '/brand/riftn-wordmark-white.png'})`, backgroundColor: i ? '#f4f1ea' : '#1b2a3a' }}>
             <AltTextButton hasText={on} onClick={() => setSaved((s) => s.map((v, j) => (j === i ? !v : v)))} className="absolute bottom-2 right-2" />
           </div>
         ))}
@@ -1966,12 +2011,22 @@ function VoiceNotesGallery() {
   );
 }
 
+const SENDABLE_COINS: WalletToken[] = [
+  { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, balance: 250_500_000n, formattedBalance: '250.5', chainId: 8453 },
+  { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', name: 'Tether', decimals: 18, balance: 80n * 10n ** 18n, formattedBalance: '80', chainId: 56 },
+  { address: '0x0', symbol: 'SOL', name: 'Solana', decimals: 9, balance: 1_250_000_000n, formattedBalance: '1.25', isNative: true, chainId: 101 },
+  { address: '0x0', symbol: 'ETH', name: 'Ethereum', decimals: 18, balance: 42n * 10n ** 15n, formattedBalance: '0.042', isNative: true, chainId: 1 },
+];
+
 /** App tokens: the wallet's DHB row, its drawer and the send dialog, with a sample history. */
 function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
   const [cryptoOpen, setCryptoOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [coinOpen, setCoinOpen] = useState(false);
+  const [coin, setCoin] = useState<WalletToken | null>(null);
   useState(() => queryClient.setQueryData(['app-tokens-config'], {
     ...(queryClient.getQueryData(['app-tokens-config']) as object | undefined),
     enabled: true, symbol: 'RIFT', deposits: false, bankTopup: true, cryptoTopup: true,
@@ -1999,6 +2054,11 @@ function AppTokensGallery() {
       <BankTopupDialog open={bankOpen} onOpenChange={setBankOpen} />
       <Button variant="glass" className="mt-2 ml-2" data-crypto-topup-open onClick={() => setCryptoOpen(true)}>Buy tokens with crypto</Button>
       <CryptoTokenBuyDialog open={cryptoOpen} onOpenChange={setCryptoOpen} />
+      <Button variant="glass" className="mt-2 ml-2" data-send-coin-open onClick={() => setPickerOpen(true)}>Send any coin</Button>
+      <SendCoinPicker open={pickerOpen} onOpenChange={setPickerOpen} coins={SENDABLE_COINS} tokensBalance="1204500.5"
+        onPick={picked => { setPickerOpen(false); setCoin(picked); setCoinOpen(true); }}
+        onPickTokens={() => { setPickerOpen(false); setSendOpen(true); }} />
+      <SendCoinDialog open={coinOpen} onOpenChange={setCoinOpen} coin={coin} builtInWallet evmAddress={null} solanaAddress={null} />
     </section>
   );
 }
@@ -2249,7 +2309,7 @@ function LockedDmGallery() {
   });
   const cell = (label: string, node: ReactNode) => (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</span>
+      <span className="text-xs text-zinc-500">{label}</span>
       {node}
     </div>
   );
@@ -2276,7 +2336,7 @@ function UnlockRevealGallery() {
   const [phase, setPhase] = useState<UnlockPhase | null>(null);
   const tile = (kind: UnlockRevealKind, label: string) => (
     <div className="flex flex-col gap-1.5" key={kind}>
-      <span className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</span>
+      <span className="text-xs text-zinc-500">{label}</span>
       <div data-reveal-tile={kind} className="relative w-[200px] overflow-hidden rounded-lg" style={{ aspectRatio: '4 / 5' }}>
         <img src={real} alt="" className="h-full w-full object-cover" />
         {plays[kind] > 0 && (
@@ -2398,6 +2458,7 @@ function AgentFeeGallery() {
 function CoinPayGallery() {
   const [open, setOpen] = useState(false);
   const [anyView, setAnyView] = useState<null | 'list' | 'send'>(null);
+  const [topUp, setTopUp] = useState(false);
   return (
     <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-coin-pay-gallery>
       <h2 className="mb-3 text-sm font-semibold">Not enough tokens</h2>
@@ -2415,6 +2476,7 @@ function CoinPayGallery() {
         }}
       />
       <div className="mt-3 flex gap-2">
+        <Button variant="glass" size="sm" data-open-top-up onClick={() => setTopUp(true)}>Top up and create</Button>
         <Button variant="glass" size="sm" data-open-any-coin="list" onClick={() => setAnyView('list')}>Any coin</Button>
         <Button variant="glass" size="sm" data-open-any-coin="send" onClick={() => setAnyView('send')}>Any coin: send</Button>
       </div>
@@ -2433,6 +2495,12 @@ function CoinPayGallery() {
           anyIntent: anyView === 'send' ? GALLERY_ANY_INTENT : undefined,
         }}
       />
+      <TopUpAndCreate preview open={topUp} onClose={() => setTopUp(false)} onFunded={() => setTopUp(false)} cost={1600} held={520}
+        job={{
+          kind: 'video', name: 'Veo 3.1 Fast', detail: '8 seconds', prompt: 'Snow falls as the tree lights up',
+          models: [{ id: 'kling', name: 'Kling 2.5 Turbo', note: '5 seconds', tokens: 467 }, { id: 'ltx', name: 'LTX', note: '5 seconds', tokens: 114 }],
+          onModel: () => setTopUp(false),
+        }} />
     </section>
   );
 }
@@ -2650,7 +2718,7 @@ function MintChainGallery() {
         <Button variant="glass" size="sm" data-open-mint-sheet="dehub" onClick={() => setOpen('dehub')}>Riftn wallet</Button>
         <Button variant="glass" size="sm" data-open-mint-sheet="own" onClick={() => setOpen('own')}>Own wallet</Button>
       </div>
-      <MintChainSheet editionOpen open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} defaultChainId={8453} sponsored={open === 'dehub'} homeAllowance={{ mintsPerDay: 3, homeMintsRemaining: 2 }} onConfirm={() => setOpen(null)} />
+      <MintChainSheet editionOpen open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} defaultChainId={8453} sponsored={open === 'dehub'} homeAllowance={{ mintsPerDay: 3, homeMintsRemaining: 2 }} storageTokens={224} onConfirm={() => setOpen(null)} />
     </section>
   );
 }
@@ -3132,7 +3200,7 @@ const THEMES = [
 ] as const;
 
 const ICONS: ThemeIconKey[] = [
-  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
+  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'botcheck', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'debates', 'deep-current',
   'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row', 'glossary', 'governance',
   'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'notifications', 'pinned', 'podcasters',
@@ -3265,6 +3333,18 @@ function MultiPostSheetGallery({ initiallyOpen, empty }: { initiallyOpen: boolea
         buying={false}
         onBuy={() => {}}
       />
+    </section>
+  );
+}
+
+/** The date of birth step before mature content turns on. */
+function MatureAgeGallery({ initiallyOpen, saved }: { initiallyOpen: boolean; saved: string | null }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const [birth, setBirth] = useState(() => birthFromIso(saved));
+  return (
+    <section data-mature-age-gallery className="mb-5">
+      <Button onClick={() => setOpen(true)}>Mature content date of birth</Button>
+      <MatureAgeSheetView open={open} onOpenChange={setOpen} saved={birth} onConfirm={setBirth} onKeepOff={() => setOpen(false)} />
     </section>
   );
 }
@@ -3447,7 +3527,16 @@ const YearStoryViewer = lazy(() => import('@/components/app/stories/StoryViewer'
 function YearGallery({ start }: { start: number }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
-  const entry = useMemo(() => yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, { share: () => {}, save: () => {}, open: () => {} }, t), [t]);
+  const entry = useMemo(() => {
+    let shown = false;
+    const frame = { t, locale: 'en', year: '2026', name: SAMPLE_YEAR_AUTHOR.displayName || '', badge: SAMPLE_YEAR_BADGE, face: null, tier: (tier: string) => tier };
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, frame);
+    return yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, {
+      picture, post: () => {}, story: () => {}, save: () => {}, open: () => {},
+      film: { thumb: slide => yearThumb(slide, frame), make: async (chosen, options) => (await import('@/components/app/stories/year/year-film')).makeYearFilm(chosen, frame, options), save: saveYearCard },
+      link: 'https://riftn.com', linkShown: () => shown, showLink: async next => (shown = next),
+    }, t, SAMPLE_YEAR_BADGE);
+  }, [t]);
   if (!open) return null;
   return <AuthContext.Provider value={GALLERY_AUTH}><Suspense fallback={null}><YearStoryViewer entries={[entry]} startAuthor={0} startItem={start} onClose={() => setOpen(false)} /></Suspense></AuthContext.Provider>;
 }
@@ -3507,13 +3596,14 @@ export default function StateGalleryPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">{_copy("copy.fa03600217af", { defaultValue: "Universal app states" })}</p>
+            <p className="text-xs font-semibold text-zinc-500">{_copy("copy.fa03600217af", { defaultValue: "Universal app states" })}</p>
             <h1 className="mt-2 text-3xl font-semibold capitalize">{themeChoice.replace('-', ' ')}{_copy("copy.ac06016aec14", { defaultValue: " theme" })}</h1>
             <p className="mt-2 max-w-xl text-sm text-zinc-500">{_copy("copy.b061895ebdc1", { defaultValue: "One semantic system, with the icon material owned by the active theme." })}</p>
           </div>
           <div className="flex max-w-2xl flex-wrap justify-end gap-2">
             {THEMES.map((item) => (
               <button
+                aria-pressed={item === themeChoice}
                 key={item}
                 type="button"
                 onClick={() => chooseTheme(item)}
@@ -3529,6 +3619,8 @@ export default function StateGalleryPage() {
 
         {params.get('predictions') === '1' && <PredictionGallery />}
         {params.get('spotify') === '1' && <SpotifyGallery />}
+        {params.get('coldwallet') && <ColdWalletGallery step={params.get('coldwallet')} />}
+        {params.get('linkedwallets') && <LinkedWalletsGallery step={params.get('linkedwallets')} />}
         {params.get('resetwallet') && (
           <section data-reset-wallet-gallery className="mb-5 max-w-xl">
             <ResetWalletSettings preview={(['ready', 'no-login', 'signed-in-with-wallet', 'done'] as const).find((s) => s === params.get('resetwallet')) ?? ('ready' as ResetWalletReadiness)} />
@@ -3551,6 +3643,7 @@ export default function StateGalleryPage() {
         {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
+        <MatureAgeGallery initiallyOpen={params.get('sheet') === 'mature-age'} saved={params.get('born')} />
 
         <NonFollowerOfferGallery
           initialStage={params.get('sheet') === 'non-followers'
@@ -3576,6 +3669,7 @@ export default function StateGalleryPage() {
 
         <OwnKeysGallery />
         <McpKeysGallery />
+        <ConnectGallery />
         <ProfileArrangeGallery />
         <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} categoryWord={params.get('categoryword') === '1'} badgeSource={params.get('badgesource')} />
         <ComicGallery />
@@ -3649,8 +3743,8 @@ export default function StateGalleryPage() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-4" data-badge-font-inheritance>
-            <BadgedName badgeBalance={50_000_000} className="text-xs font-semibold">{_copy("copy.dbbdf8b3a103", { defaultValue: "H Compact name" })}</BadgedName>
-            <BadgedName badgeBalance={50_000_000} className="text-2xl font-bold">{_copy("copy.5331015e914e", { defaultValue: "H Profile name" })}</BadgedName>
+            <BadgedName badgeBalance={50_000_000} className="text-xs font-semibold">{_copy("copy.dbbdf8b3a103", { defaultValue: "H compact name" })}</BadgedName>
+            <BadgedName badgeBalance={50_000_000} className="text-2xl font-bold">{_copy("copy.5331015e914e", { defaultValue: "H profile name" })}</BadgedName>
           </div>
         </section>
         {badge && <Suspense fallback={null}>
@@ -3659,7 +3753,7 @@ export default function StateGalleryPage() {
         </Suspense>}
 
         <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.d08726f3e653", { defaultValue: "Semantic icon family" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.d08726f3e653", { defaultValue: "Semantic icon family" })}</p>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8" data-theme-icon-grid>
             {ICONS.map((icon) => (
               <div key={icon} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
@@ -3784,7 +3878,6 @@ export default function StateGalleryPage() {
             <AppState
               icon="communities"
               title={_copy("copy.46ff381b91e6", { defaultValue: "No communities yet" })}
-              description={_copy("copy.f88ed969d454", { defaultValue: "Communities you join will appear here." })}
               size="section"
               primaryAction={{ label: _copy("copy.9ee9a4e1de2e", { defaultValue: "Explore communities" }), onClick: () => undefined }}
             />
@@ -3843,7 +3936,11 @@ const GALLERY_STREAM_ID = 'gallery-live-stream';
 // A live 50 s behind, so the timeline along the foot of the picture shows.
 const GALLERY_TIMESHIFT: LiveTimeshift = {
   snapshot: () => ({ behind: 50, ratio: 0.72, windowSec: 180, paused: false }),
+  subscribe: () => noop,
+  prepare: noop,
+  lookAt: noop,
   seek: noop,
+  jump: () => true,
   goLive: noop,
   togglePlay: noop,
 };
@@ -4167,9 +4264,11 @@ function LivePointsGallery({ initiallyOpen = false }: { initiallyOpen?: boolean 
   );
 }
 
+const PET_EGGS: PetLook[] = ['dragon', 'serpent', 'wolf'];
 const GALLERY_PET: StreamPet = {
   owner: '0x00000000000000000000000000000000000000a1',
   name: 'Mochi',
+  look: 'halo',
   color: 'violet',
   hatchedAt: '2026-11-01T12:00:00.000Z',
   stage: 'teen',
@@ -4203,15 +4302,15 @@ const GALLERY_PET: StreamPet = {
 
 /** Stream pets: every stage and mood, the profile card, the stream corner, and Live Studio. */
 const PET_NAME_ROWS = [
-  { owner: '0x00000000000000000000000000000000000000e1', name: 'Mochi', color: 'violet', stage: 'baby', mood: 'happy', user: 'Luna', handle: 'xluna', balance: 60_000 },
-  { owner: '0x00000000000000000000000000000000000000e2', name: 'Bean', color: 'mint', stage: 'grown', mood: 'hungry', user: 'Rafa', handle: 'rafa', balance: 3_000_000 },
-  { owner: '0x00000000000000000000000000000000000000e3', name: 'Halo', color: 'sun', stage: 'legend', mood: 'happy', user: 'Kai', handle: 'kai', balance: 900_000_000 },
-  { owner: '0x00000000000000000000000000000000000000e4', name: 'Eggy', color: 'sky', stage: 'egg', mood: 'egg', user: 'Nova', handle: 'nova', balance: 12_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e1', name: 'Mochi', look: 'dragon', color: 'violet', stage: 'baby', mood: 'happy', user: 'Luna', handle: 'xluna', balance: 60_000 },
+  { owner: '0x00000000000000000000000000000000000000e2', name: 'Bean', look: 'halo', color: 'mint', stage: 'grown', mood: 'hungry', user: 'Rafa', handle: 'rafa', balance: 3_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e3', name: 'Finn', look: 'serpent', color: 'sun', stage: 'legend', mood: 'happy', user: 'Kai', handle: 'kai', balance: 900_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e4', name: 'Eggy', look: 'wolf', color: 'sky', stage: 'egg', mood: 'egg', user: 'Nova', handle: 'nova', balance: 12_000_000 },
 ] as const;
 
 /** Pets by a name sit level with the badge beside it, at the badge's size. */
 function PetByNameGallery() {
-  useState(() => primeChatPets(PET_NAME_ROWS.map((r) => ({ owner: r.owner, name: r.name, color: r.color, stage: r.stage, mood: r.mood }))));
+  useState(() => primeChatPets(PET_NAME_ROWS.map((r) => ({ owner: r.owner, name: r.name, look: r.look, color: r.color, stage: r.stage, mood: r.mood }))));
   const ago = new Date(Date.now() - 3 * 60_000);
   const noop = () => {};
   return (
@@ -4233,7 +4332,7 @@ function PetByNameGallery() {
           <div key={r.owner} className="flex items-baseline gap-1.5">
             <span className="inline-flex items-baseline gap-1">
               <span className="font-semibold text-white">{r.user}</span>
-              <BadgeIcon badgeBalance={r.balance} username={r.handle} className="w-[1em] h-[1em]" />
+              <NameBadge address={r.owner} badgeBalance={r.balance} username={r.handle} />
               <ChatPetBadge address={r.owner} fit />
             </span>
             <span className="text-white/70">gm, the pet sits by my badge</span>
@@ -4244,37 +4343,84 @@ function PetByNameGallery() {
   );
 }
 
+/** The question asked while setting up a live: no pet yet, and one that is hidden. */
+function PetInviteGallery({ pet }: { pet: typeof GALLERY_PET | null }) {
+  const [client] = useState(() => {
+    const c = new QueryClient();
+    c.setQueryData<MyPet>(['my-stream-pet'], { pet, feeders: [], eggs: PET_EGGS });
+    return c;
+  });
+  return (
+    <QueryClientProvider client={client}>
+      <PetInvite />
+    </QueryClientProvider>
+  );
+}
+
+/** What plays on the live: a treat, a gift eaten as a meal, and growing up. Tap one to play it again. */
+function PetMomentsGallery() {
+  const by = { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova' };
+  const [run, setRun] = useState(1);
+  const grownUp: StreamPet = { ...GALLERY_PET, look: 'dragon', stage: 'grown', stageIndex: 4 };
+  return (
+    <button type="button" data-stream-pet-moments onClick={() => setRun((n) => n + 1)} className="mt-4 flex w-full flex-wrap items-end justify-around gap-6 rounded-2xl bg-[#2a1240] px-3 pb-4 pt-20">
+      {([
+        { pet: GALLERY_PET, moment: { id: run, ms: PET_MOMENT_MS.treat, kind: 'treat', by } },
+        { pet: GALLERY_PET, moment: { id: run, ms: PET_MOMENT_MS.meal, kind: 'meal', by } },
+        { pet: grownUp, moment: { id: run, ms: PET_MOMENT_MS.grew, kind: 'grew', from: 'teen', to: 'grown' } },
+      ] as Array<{ pet: StreamPet; moment: PetMoment }>).map(({ pet, moment }) => (
+        <span key={moment.kind} data-stream-pet-corner className="flex w-48 justify-end">
+          <PetOnAir pet={pet} queue={[moment]} />
+        </span>
+      ))}
+    </button>
+  );
+}
+
 function StreamPetGallery() {
   const queryClient = useQueryClient();
   useState(() => {
-    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID], GALLERY_PET);
+    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID, true], {
+      pet: GALLERY_PET,
+      freeSnack: true,
+      topToday: [
+        { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova', snacks: 25 },
+        { address: '0x00000000000000000000000000000000000000c4', username: 'kai', snacks: 6 },
+        { address: '0x00000000000000000000000000000000000000c5', username: 'rafa', displayName: 'Rafa', snacks: 1 },
+      ],
+    });
     queryClient.setQueryData(['live-points', GALLERY_STREAM_ID], GALLERY_POINTS_BALANCE);
-    queryClient.setQueryData(['my-stream-pet'], {
+    queryClient.setQueryData<MyPet>(['my-stream-pet'], {
       pet: { ...GALLERY_PET, streamingNow: false },
+      eggs: PET_EGGS,
       feeders: [
         { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova', snacks: 14 },
         { address: '0x00000000000000000000000000000000000000c4', username: 'kai', snacks: 6 },
       ],
     });
   });
-  const stages = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'] as const;
-  const colors = ['violet', 'pink', 'mint', 'sky', 'sun', 'coral'] as const;
   return (
     <section data-page-bento data-stream-pet-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-3 text-sm font-semibold">Stream pet</h2>
-      <div data-stream-pet-stages className="flex flex-wrap items-end justify-center gap-3">
-        {stages.map((stage, i) => (
-          <div key={stage} className="flex flex-col items-center gap-1">
-            <PetSprite color={colors[i]} stage={stage} mood={stage === 'egg' ? 'egg' : 'happy'} size={84} />
-            <span className="text-[11px] text-white/60">{stage}</span>
-          </div>
+      <div data-stream-pet-stages className="grid grid-cols-3 justify-items-center gap-x-3 gap-y-5 sm:grid-cols-6">
+        {PET_LOOKS.flatMap((look) =>
+          PET_STAGES.map((stage) => (
+            <div key={`${look}-${stage}`} className="flex flex-col items-center gap-1">
+              <PetSprite look={look} color="violet" stage={stage} mood={stage === 'egg' ? 'egg' : 'happy'} size={104} alive />
+              <span className="text-[11px] text-white/60">
+                {look} {stage}
+              </span>
+            </div>
+          )),
+        )}
+      </div>
+      <div className="mt-5 grid grid-cols-3 justify-items-center gap-3 sm:grid-cols-6">
+        {PET_COLORS.map((color) => (
+          <PetSprite key={color} look="halo" color={color} stage="grown" mood="happy" size={88} />
         ))}
-        {(['happy', 'hungry', 'asleep'] as const).map((mood) => (
-          <div key={mood} className="flex flex-col items-center gap-1">
-            <PetSprite color="mint" stage="grown" mood={mood} size={84} />
-            <span className="text-[11px] text-white/60">{mood}</span>
-          </div>
-        ))}
+      </div>
+      <div className="mt-5 grid grid-cols-4 justify-items-center gap-3">
+        {PET_LOOKS.flatMap((look) => (['hungry', 'asleep'] as const).map((mood) => <PetSprite key={`${look}-${mood}`} look={look} color="mint" stage="teen" mood={mood} size={88} alive />))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div data-stream-pet-profile>
@@ -4284,6 +4430,7 @@ function StreamPetGallery() {
           <PetCard pet={{ ...GALLERY_PET, name: 'Pip', color: 'coral', stage: 'kid', stageIndex: 2, food: 30, stageFood: 12, nextStageFood: 60, progress: 18 / 48, mood: 'asleep', streamingNow: false, sleepsAt: null, requestFoodToday: 0, requestsWaiting: 1, postMealToday: false }} own onHide={() => {}} />
         </div>
       </div>
+      <PetMomentsGallery />
       <AuthContext.Provider value={GALLERY_POINTS_AUTH}>
         <div className="mt-4 flex flex-wrap items-start justify-center gap-4">
           <div
@@ -4295,7 +4442,9 @@ function StreamPetGallery() {
           </div>
           <div data-stream-pet-studio className="w-[420px] max-w-full space-y-4">
             <PetPanel />
-            <PetHatch onHatched={() => undefined} />
+            <PetHatch eggs={PET_EGGS} onHatched={() => undefined} />
+            <PetInviteGallery pet={null} />
+            <PetInviteGallery pet={{ ...GALLERY_PET, showOnStream: false }} />
           </div>
         </div>
       </AuthContext.Provider>
@@ -4598,6 +4747,8 @@ const GRID_CARD_ENTRIES = [
   }),
   pillText('9106', 'Meetup Friday, rooftop, bring a camera https://riftn.com/app/events/12'),
   pillText('9107', 'The best breakdown of the new lens I have seen https://www.youtube.com/watch?v=gallery'),
+  pillText('9118', 'Six years in https://x.com/maldoteth/status/21'),
+  pillText('9119', 'Worth a read this weekend https://example.com/night-lenses'),
   pillImage('gc-photo', pillArtF),
   pillText('9109', 'Join the crew, we post every night https://riftn.com/communities/night-shooters'),
   pillImage('gc-comic', pillArtA, { layout: 'comic', imageUrls: [pillArtA, pillArtB, pillArtC] }),
@@ -4624,6 +4775,8 @@ function seedGridCards(qc: ReturnType<typeof useQueryClient>) {
   qc.setQueryData(['stage-by-id', 'short:2'], { id: 'gallery-stage-2', short_id: 2, title: 'Late night radio', status: 'live', started_at: pillAgo(1), host_username: 'marco_v', speaker_count: 3, listener_count: 35, cover_image_url: null });
   qc.setQueryData(['polls', 9103], { _id: 'p', tokenId: 9103, address: '0x', question: 'Which theme should we drop next?', options: [{ index: 0, text: 'Neon', voteCount: 58 }, { index: 1, text: 'Paper', voteCount: 27 }, { index: 2, text: 'Forest', voteCount: 15 }], totalVotes: 100, isActive: true, isMultipleChoice: false, createdAt: pillAgo(5) });
   qc.setQueryData(['event-by-number', 12], { title: 'Rooftop photo walk', starts_at: new Date(Date.now() + 3 * 86_400_000).toISOString(), cover_image_url: pillAbs(pillArtD) });
+  qc.setQueryData(['grid-link-preview', 'https://x.com/maldoteth/status/21'], { url: 'https://x.com/maldoteth/status/21', title: 'Grateful for everyone still here. Approaching 6 years now. I said from the start we are here for life.', description: 'mal (@maldoteth)', image: null, siteName: '@maldoteth · X' });
+  qc.setQueryData(['grid-link-preview', 'https://example.com/night-lenses'], { url: 'https://example.com/night-lenses', title: 'Five lenses that make night streets look like day', description: '', image: null, siteName: 'example.com' });
   qc.setQueryData(['grid-link-preview', 'https://www.youtube.com/watch?v=gallery'], { url: 'https://www.youtube.com/watch?v=gallery', title: 'Full review: the 35mm that does it all', description: '', image: 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/7389-article-1.jpg', siteName: 'YouTube' });
   qc.setQueryData(['communities', 'slug', 'night-shooters'], { id: 'c1', slug: 'night-shooters', name: 'Night Shooters', banner_url: pillAbs(galleryCommunityArt), avatar_url: null, member_count: 1240 });
   qc.setQueryData(['store-listing', PILL_LISTING], { id: PILL_LISTING, store_id: PILL_STORE, title: 'A3 print: Rain City', price: 25, images: [pillAbs(pillArtB)], stores: { name: 'Marco prints' } });
@@ -5136,7 +5289,7 @@ function PageKitGallery() {
           <KitButton>{_copy("copy.efe10c80ec8a", { defaultValue: "Primary" })}</KitButton>
           <KitButton variant="quiet">{_copy("copy.c0ebb7d6b693", { defaultValue: "Quiet" })}</KitButton>
         </div>
-        <PageEmpty icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} body="Be the first to sell something." />
+        <PageEmpty icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} />
       </div>
     </section>
   );

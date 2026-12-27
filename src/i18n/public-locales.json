@@ -1,5 +1,5 @@
 {
-  "version": "0882e064fada1481",
+  "version": "09eec02780a13036",
   "routes": {
     "/": [
       "ar",
@@ -113,6 +113,13 @@
       "nl",
       "tr"
     ],
+    "/arcade/home-for-christmas": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/arcade/jungle-trail": [
       "ar",
       "es",
@@ -176,6 +183,13 @@
       "nl",
       "tr"
     ],
+    "/arcade/tide-crown": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/arcade/trenchstar": [
       "ar",
       "es",
@@ -190,7 +204,7 @@
       "nl",
       "tr"
     ],
-    "/bridge": [
+    "/botcheck": [
       "ar",
       "es",
       "fr",
@@ -608,13 +622,6 @@
       "nl",
       "tr"
     ],
-    "/docs/token/bridge": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr"
-    ],
     "/docs/token/economics": [
       "ar",
       "es",
@@ -1013,7 +1020,8 @@
       "es",
       "fr",
       "nl",
-      "tr"
+      "tr",
+      "pt"
     ],
     "/guides/decentralization-in-practice-the-fansite-fork-story": [
       "ar",
@@ -1240,6 +1248,13 @@
       "tr"
     ],
     "/guides/first-livestream-tip-token-reward-and-bank-payout": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/first-user-built-social-network": [
       "ar",
       "es",
       "fr",
@@ -2133,7 +2148,8 @@
       "es",
       "fr",
       "nl",
-      "tr"
+      "tr",
+      "pt"
     ],
     "/guides/top-100-crypto-projects-2026": [
       "ar",
@@ -2458,6 +2474,13 @@
       "tr"
     ],
     "/shorts": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/square": [
       "ar",
       "es",
       "fr",

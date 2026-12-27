@@ -7,7 +7,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Bot, Check, Smile } from 'lucide-react';
 import AssistantIcon from '@/components/ui/cut-icons/assistant';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,14 +48,13 @@ export function AssistantDmMenu({ className, compact }: { className?: string; co
       <DropdownMenuContent align="end" className="z-[150] min-w-[220px] bg-zinc-800 border-zinc-700">
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className={ITEM}>
-            <span className="w-4 text-center leading-none">{currentStyle.emoji}</span>
+            <Smile className="w-4 h-4" />
             {t('assistant.aiPersonality')}
             <span className="ml-auto pl-3 text-xs opacity-60">{t(`aiStyles.${currentStyle.id}`, { defaultValue: currentStyle.label })}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="z-[160] max-h-[60vh] overflow-y-auto bg-zinc-800 border-zinc-700">
             {AI_ASSISTANT_STYLE_OPTIONS.map((s) => (
               <DropdownMenuItem key={s.id} className={ITEM} onSelect={() => setStyle(s.id)}>
-                <span className="w-4 text-center leading-none">{s.emoji}</span>
                 {t(`aiStyles.${s.id}`, { defaultValue: s.label })}
                 {s.id === style && <Check className="ml-auto w-4 h-4" />}
               </DropdownMenuItem>
@@ -64,14 +63,13 @@ export function AssistantDmMenu({ className, compact }: { className?: string; co
         </DropdownMenuSub>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className={ITEM}>
-            <span className="w-4 text-center leading-none">{currentModel.emoji}</span>
+            <Bot className="w-4 h-4" />
             {t('assistant.chatModel')}
             <span className="ml-auto pl-3 text-xs opacity-60">{currentModel.name}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="z-[160] bg-zinc-800 border-zinc-700">
             {CHAT_MODEL_OPTIONS.map((m) => (
               <DropdownMenuItem key={m.id} className={ITEM} onSelect={() => setModel(m.id)}>
-                <span className="w-4 text-center leading-none">{m.emoji}</span>
                 <span className="flex flex-col">
                   <span>{m.name}</span>
                   <span className="text-xs opacity-60">{m.description}</span>

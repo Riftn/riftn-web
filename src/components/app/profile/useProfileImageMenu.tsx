@@ -1,9 +1,9 @@
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardPaste, Copy, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Copy, Crop, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
 import './profile-image-menu.css';
-import { BannerCropDialog } from './BannerCropDialog';
+import { ProfileCropDialog } from './ProfileCropDialog';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { useMenuPoint } from '@/components/app/chat/message-menu-kit';
@@ -13,6 +13,7 @@ import {
   copyImageToClipboard,
   imageFromPasteEvent,
   isTypingTarget,
+  fetchProfileImage,
   prepareProfileImage,
   readClipboardImage,
   type ProfileImageKind,
@@ -37,7 +38,7 @@ export interface ProfileImageMenuOptions {
 
 /**
  * Right-click (computer) or hold (phone) on a profile picture or banner opens
- * a small glass menu: Change, Paste, Copy, Delete for the owner, Copy for
+ * a small glass menu: Change, Edit, Paste, Copy, Delete for the owner, Copy for
  * everyone else. Ctrl/Cmd+V while pointing at it, or with it focused, pastes
  * an image straight in, and an image file can be dropped on it.
  *
@@ -50,7 +51,7 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
   const boxRef = useRef<HTMLElement | null>(null);
   const hovered = useRef(false);
   const hold = useRef<{ timer: number; x: number; y: number; id: number; fired: boolean } | null>(null);
-  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const label = kind === 'avatar'
@@ -67,7 +68,7 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
       toast.error(kind === 'avatar' ? t('settings.imageTooLarge5') : t('settings.imageTooLarge10'));
       return;
     }
-    if (kind === 'cover' && ready.type !== 'image/gif') setBannerFile(ready);
+    if (ready.type !== 'image/gif') setCropFile(ready);
     else await onFile(ready);
   }, [kind, onFile, t]);
 
@@ -114,12 +115,25 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
     }
   }, [imageUrl, t]);
 
+  const editCurrent = useCallback(async () => {
+    if (!imageUrl) return;
+    try {
+      setCropFile(await fetchProfileImage(imageUrl));
+    } catch {
+      toast.error(t('settings.failedUpdateProfile'));
+    }
+  }, [imageUrl, t]);
+
   const actions: MessageMenuAction[] = [];
   if (onView) {
     actions.push({ key: 'view', label: t('profileImage.view', 'View photo'), icon: <Maximize2 />, onSelect: onView });
   }
   if (canEdit) {
     actions.push({ key: 'change', label: t('profileImage.change', 'Change'), icon: <ImagePlus />, onSelect: () => inputRef.current?.click() });
+    // A moving picture would come out of the editor as a still one.
+    if (hasImage && imageUrl && !/\.gif(?:$|\?)/i.test(imageUrl)) {
+      actions.push({ key: 'edit', label: t('common.edit', { defaultValue: 'Edit' }), icon: <Crop />, onSelect: () => { void editCurrent(); } });
+    }
     actions.push({ key: 'paste', label: t('profileImage.paste', 'Paste'), icon: <ClipboardPaste />, onSelect: () => { void pasteFromMenu(); } });
   }
   if (imageUrl) {
@@ -227,9 +241,9 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
           }}
         />
       )}
-      {canEdit && bannerFile && (
-        <BannerCropDialog file={bannerFile} onCancel={() => setBannerFile(null)}
-          onApply={async cropped => { await onFile(cropped); setBannerFile(null); }} />
+      {canEdit && cropFile && (
+        <ProfileCropDialog kind={kind} file={cropFile} onCancel={() => setCropFile(null)}
+          onApply={async cropped => { setCropFile(null); await onFile(await prepareProfileImage(cropped, kind)); }} />
       )}
       {enabled && (
         <MessageMenu

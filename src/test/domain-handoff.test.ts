@@ -33,4 +33,14 @@ describe('riftn.com hand-off pages', () => {
       expect(html).toContain('await (window.__shown || 0)');
     }
   });
+
+  it('only ever continues to a page on its own address', async () => {
+    const html = await handleDomainHandoff(new URL('https://riftn.com/_handoff'))!.text();
+    const source = html.match(/const safePath = .*;/)![0];
+    const safePath = new Function('location', `${source} return safePath;`)({ origin: 'https://riftn.com' }) as (p: unknown) => string;
+    expect(safePath('/app/post/12?x=1#top')).toBe('/app/post/12?x=1#top');
+    for (const bad of ['//other.example', '/\\other.example', '/\t/other.example', 'https://other.example', '/_handoff', null]) {
+      expect(safePath(bad)).toBe('/');
+    }
+  });
 });

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Trash2 } from 'lucide-react';
@@ -10,7 +11,9 @@ import { addStoryComment, deleteStoryComment, getStoryComments, type StoryCommen
 import { localAge } from './story-utils';
 import { MomentComment } from './moment-icons';
 import { BoldText } from '@/lib/bold-markup';
-import { personName } from '@/lib/person-name';
+import { askConfirm } from '@/lib/ask';
+import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Public comments under a moment: everyone who can see it can read them. */
 export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCount }: {
@@ -31,18 +34,21 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   // The comment a reply goes under, while the person is answering one.
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setFailed(false);
     getStoryComments(item.id, undefined, signedIn, true).then(r => {
       if (!alive) return;
       setRows(r.comments);
       setNext(r.next);
       setCount(r.commentCount);
       setAllow(r.allowComments);
-    }).catch(() => alive && setRows([]));
+    }).catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [item.id, signedIn]);
+  }, [item.id, signedIn, attempt]);
 
   const more = async () => {
     if (!next) return;
@@ -74,6 +80,11 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   };
 
   const remove = async (c: StoryComment) => {
+    if (!(await askConfirm(t('governance.discussion.deleteTitle', { defaultValue: 'Delete this comment?' }), {
+      action: t('common.delete'),
+      danger: true,
+      body: c.replies?.length ? t('governance.discussion.deleteDescription', { defaultValue: 'This removes the comment and its replies for everyone.' }) : undefined,
+    }))) return;
     // A top comment takes its replies with it.
     const gone = 1 + (c.parentId ? 0 : c.replies?.length ?? 0);
     setRows(list => (list ?? [])
@@ -99,7 +110,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         <button type="button" onClick={() => onOpen(a.address)} aria-label={name}>
           <Avatar className={reply ? 'size-6' : 'size-8'}>
             {face && <AvatarImage src={face} alt="" className="object-cover" />}
-            <AvatarFallback className="bg-white/15 text-[12px] text-white">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-white/15 text-[12px] text-white">{initialOf(name)}</AvatarFallback>
           </Avatar>
         </button>
         <div className="min-w-0">
@@ -135,10 +146,12 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         </button>
       </div>
       <div className="max-h-[min(22cqh,200px)] overflow-y-auto overscroll-contain">
-        {rows === null ? (
-          <div className="py-6 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin opacity-70" /></div>
+        {rows === null && failed ? (
+          <LoadFailed onRetry={() => setAttempt(n => n + 1)} />
+        ) : rows === null ? (
+          <PageRowsLoading rows={3} round className="py-3" />
         ) : rows.length === 0 ? (
-          <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet. Say something everyone can see.' })}</p>
+          <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet.' })}</p>
         ) : (
           <div className="flex flex-col">
             {rows.map(c => (
@@ -152,7 +165,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         )}
       </div>
       {!signedIn ? (
-        <button type="button" data-st-dark-glass className="mt-2 h-11 w-full rounded-full px-4 text-[14px] text-left text-white/80" onClick={onSignIn}>
+        <button type="button" data-st-dark-glass className="mt-2 h-11 w-full rounded-lg px-4 text-[14px] text-left text-white/80" onClick={onSignIn}>
           {t('stories.signInToComment', { defaultValue: 'Sign in to comment' })}
         </button>
       ) : allow ? (
@@ -169,7 +182,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
           <input
             ref={input}
             data-st-dark-glass
-            className="h-11 flex-1 min-w-0 rounded-full px-4 text-[14px] bg-transparent outline-none"
+            className="h-11 flex-1 min-w-0 rounded-lg px-4 text-[14px] bg-transparent outline-none"
             value={text}
             maxLength={300}
             onChange={e => setText(e.target.value)}

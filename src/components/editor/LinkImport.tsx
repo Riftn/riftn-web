@@ -73,7 +73,7 @@ export function LinkImport() {
     );
   }
   return (
-    <div className="mx-3 mb-2 space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-2.5" data-link-import>
+    <div className="mx-3 mb-2 space-y-2" data-link-import>
       <Input value={url} onChange={e => setUrl(e.target.value)} disabled={busy} inputMode="url" autoFocus
         placeholder={t("editor.linkImport.placeholder")} aria-label={t("editor.linkImport.placeholder")}
         onKeyDown={e => { if (e.key === "Enter") void start(); }}

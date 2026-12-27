@@ -178,8 +178,7 @@ function PlatformMark({ platform, className }: { platform: DevicePlatform; class
   }
 }
 
-const BUTTON_CLASS =
-  "group mt-[clamp(1.25rem,4vh,2.5rem)] inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-7 py-4 text-base font-bold backdrop-blur-xl transition-all duration-200 [@media(hover:hover)]:hover:scale-105 [@media(hover:hover)]:hover:border-white/40 [@media(hover:hover)]:hover:bg-white/20 [@media(hover:hover)]:hover:shadow-[0_0_28px_rgba(255,255,255,0.22)] active:scale-[0.97] sm:px-9 sm:py-5 sm:text-lg";
+const BUTTON_GAP = "mt-[clamp(1.25rem,4vh,2.5rem)]";
 
 export default function DownloadPage() {
   const { t } = useTranslation();
@@ -400,7 +399,8 @@ export default function DownloadPage() {
           ))}
         </div>
 
-        <h1 className="mt-[clamp(0.75rem,3vh,1.75rem)] max-w-[15ch] text-[clamp(2.25rem,min(9vw,8vh),4.5rem)] font-black italic leading-[0.95] tracking-tight">
+        <div data-scene-pane="roomy" className="mt-[clamp(0.75rem,3vh,1.75rem)] flex max-w-full flex-col items-center">
+        <h1 className="max-w-[15ch] text-[clamp(2.25rem,min(9vw,8vh),4.5rem)] font-black italic leading-[0.95] tracking-tight">
           {installedHere ? t("download.installed.title") : view.title}
         </h1>
 
@@ -409,7 +409,7 @@ export default function DownloadPage() {
         </p>
 
         {installedHere ? (
-          <span className={cn(BUTTON_CLASS, "cursor-default opacity-80 [@media(hover:hover)]:hover:scale-100")}>
+          <span className={cn(BUTTON_GAP, "inline-flex items-center gap-2 text-base font-semibold")}>
             <Check className="h-5 w-5" />
             {t("apk.installed")}
           </span>
@@ -417,19 +417,20 @@ export default function DownloadPage() {
           <a
             href={view.href}
             data-download-button
+            data-kit-button="primary"
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className={BUTTON_CLASS}
+            className={BUTTON_GAP}
           >
             {platform === "ios" ? (
               <PlatformMark platform="ios" className="h-5 w-5" />
             ) : (
-              <Download className="h-5 w-5 transition-transform duration-200 group-hover:translate-y-0.5" />
+              <Download className="h-5 w-5" />
             )}
             {view.button}
           </a>
         )}
 
-        <p className="mt-[clamp(0.75rem,2.2vh,1.25rem)] font-mono text-[11px] tracking-wider text-white/55 sm:text-xs">
+        <p className="mt-[clamp(0.75rem,2.2vh,1.25rem)] text-[11px] text-white/55 sm:text-xs">
           {installedHere && desktopApp ? `v${desktopApp.version}` : view.meta}
         </p>
         {!installedHere && view.hint ? (
@@ -470,6 +471,7 @@ export default function DownloadPage() {
           >
             {t("apk.useInBrowser")}
           </Link>
+        </div>
         </div>
       </main>
 

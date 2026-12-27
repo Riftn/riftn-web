@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
@@ -20,9 +21,11 @@ import {
   type PointsGiving,
 } from '@/lib/api/dehub/live-rewards';
 import { PointsIcon } from './PointsIcon';
+import { useRewardNames } from './useRewardNames';
 import { GivePointsSheet } from './GivePointsSheet';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -30,11 +33,13 @@ interface Props {
   balance: PointsBalance;
   rewards: LiveReward[];
   loadingRewards?: boolean;
+  /** Set when the rewards could not load. */
+  retryRewards?: () => unknown;
   /** When the creator lets viewers give each other points. */
   giving?: PointsGiving;
 }
 
-export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, loadingRewards, giving }: Props) {
+export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, loadingRewards, retryRewards, giving }: Props) {
   const [giveOpen, setGiveOpen] = useState(false);
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
@@ -49,6 +54,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
     }
   }, [open]);
 
+  const nameOf = useRewardNames(rewards);
   const reward = rewards.find((r) => r.id === picked) ?? null;
   const redeem = useMutation({
     mutationFn: () => redeemReward(streamId, reward!.id, reward!.needsText ? text.trim() : undefined),
@@ -57,7 +63,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
         prev ? { ...prev, balance: res.balance, spent: prev.spent + (reward?.cost ?? 0) } : prev,
       );
       void qc.invalidateQueries({ queryKey: ['live-points', streamId] });
-      toast.success(t('livePoints.redeemed', { title: reward?.title ?? '' }));
+      toast.success(t('livePoints.redeemed', { title: reward ? nameOf(reward.title) : '' }));
       onOpenChange(false);
     },
     onError: (err) => toast.error(t(redeemErrorKey(err))),
@@ -86,7 +92,11 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
           </div>
 
           {loadingRewards ? (
-            <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
+            <div className="grid grid-cols-2 gap-2" aria-busy>
+              {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)}
+            </div>
+          ) : retryRewards ? (
+            <LoadFailed onRetry={retryRewards} />
           ) : rewards.length === 0 ? (
             <p className="py-4 text-center text-sm text-zinc-400">{t('livePoints.noRewards')}</p>
           ) : (
@@ -117,7 +127,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
                           selected ? 'opacity-100' : 'opacity-0',
                         )}
                       />
-                      <span className="line-clamp-2 text-sm font-medium text-white">{r.title}</span>
+                      <span className="line-clamp-2 text-sm font-medium text-white">{nameOf(r.title)}</span>
                       <span className="inline-flex items-center gap-1 text-xs tabular-nums text-zinc-300">
                         <PointsIcon className="h-3.5 w-3.5" />
                         {fmt(r.cost)}

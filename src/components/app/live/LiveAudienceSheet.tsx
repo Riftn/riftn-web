@@ -25,12 +25,13 @@ import { useDrawerPullDismiss } from '@/hooks/use-drawer-pull-dismiss';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestream';
 import { profilePath } from '@/lib/profile-path';
 import { LiveAudienceProfileContext } from './live-audience-profile';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const compact = (n: number) => {
   try {
@@ -83,14 +84,12 @@ function Row({ account, meta, right, large, onOpen }: RowProps) {
     >
       <Avatar className={large ? 'h-9 w-9' : 'h-8 w-8'}>
         <AvatarImage src={audienceAvatar(account)} alt={name} />
-        <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{name[0]?.toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{initialOf(name)}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-bold" data-live-audience-ink>
           <span className="truncate">{name}</span>
-          {!account.hideBadgeAndBalance ? (
-            <BadgeIcon badgeBalance={account.badgeBalance} username={account.username} className="h-[11px] w-[11px] shrink-0" />
-          ) : null}
+          <NameBadge address={account.address} hidden={account.hideBadgeAndBalance} badgeBalance={account.badgeBalance} username={account.username} />
         </span>
         <span className="flex items-center gap-1 text-[12px]" data-live-audience-muted>{meta}</span>
       </span>
@@ -103,10 +102,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   audience: LiveAudience | undefined;
-  loading: boolean;
 }
 
-export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Props) {
+export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openLiveAudienceProfile = useContext(LiveAudienceProfileContext);
@@ -128,10 +126,6 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
   const active = audience?.mostActive ?? [];
   const here = audience?.here ?? [];
 
-  const rank = (i: number) => (
-    <span className="min-w-4 text-right text-[13px] font-extrabold" data-live-audience-muted>{i + 1}</span>
-  );
-
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideClose className="max-h-[min(82dvh,calc(100dvh_-_env(safe-area-inset-top,0px)))] pb-[max(1rem,env(safe-area-inset-bottom))]" data-live-audience>
@@ -139,9 +133,15 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
           <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" />
           <div className="flex shrink-0 items-center gap-2 pl-[calc(1rem_+_env(safe-area-inset-left,0px))] pr-[calc(0.375rem_+_env(safe-area-inset-right,0px))] [overflow-wrap:anywhere]">
             <DrawerTitle className="min-w-0 flex-1 text-base font-extrabold" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
-            <span className="flex min-w-0 max-w-[50%] items-center gap-1.5 text-[13px] font-semibold" data-live-audience-muted>
-              <Eye className="h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0">{t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}</span>
+            <span
+              role="img"
+              aria-label={t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}
+              title={t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}
+              className="flex min-w-0 max-w-[50%] items-center gap-1.5 text-[13px] font-semibold"
+              data-live-audience-muted
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span className="min-w-0">{compact(audience?.watching ?? 0)}</span>
             </span>
             <button
               type="button"
@@ -175,7 +175,7 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
                     account={p}
                     onOpen={openProfile}
                     meta={<><img src={dehubCoin} alt="" className="h-[11px] w-[11px]" />{compact(p.total)}</>}
-                    right={i === 0 ? <Crown className="h-4 w-4" data-live-audience-accent /> : rank(i)}
+                    right={i === 0 ? <Crown className="h-4 w-4" data-live-audience-accent /> : null}
                   />
                 ))}
               </section>
@@ -184,13 +184,12 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
             {active.length ? (
               <section data-live-audience-section>
                 <h4 data-live-audience-label>{t('liveAudience.mostActive', 'Most active')}</h4>
-                {active.slice(0, 5).map((p, i) => (
+                {active.slice(0, 5).map((p) => (
                   <Row
                     key={p.address}
                     account={p}
                     onOpen={openProfile}
                     meta={<><MessageCircle className="h-[11px] w-[11px]" />{compact(p.messages)}</>}
-                    right={rank(i)}
                   />
                 ))}
               </section>
@@ -207,8 +206,10 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
                     meta={t('liveAudience.joinedAgo', { time: ago(p.joinedAt) ?? '', defaultValue: 'joined {{time}}' })}
                   />
                 ))
+              ) : audience ? (
+                <p className="py-2 text-[13px]" data-live-audience-muted>{t('liveAudience.nobodyYet', 'No one yet')}</p>
               ) : (
-                <p className="py-2 text-[13px]" data-live-audience-muted>{loading ? '…' : t('liveAudience.nobodyYet', 'No one yet')}</p>
+                <PageRowsLoading rows={4} round noTail className="py-2" />
               )}
             </section>
           </div>

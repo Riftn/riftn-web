@@ -66,7 +66,7 @@ export function useStageChat(
   const isHost =
     !!walletAddress && !!hostWallet && walletAddress.toLowerCase() === hostWallet.toLowerCase();
 
-  const { data, isLoading } = useQuery<StageChatData>({
+  const { data, isLoading, isLoadingError: failed, refetch } = useQuery<StageChatData>({
     queryKey: [QUERY_KEY, spaceId],
     queryFn: async () => {
       if (!spaceId) return { messages: [], unavailable: false };
@@ -155,6 +155,17 @@ export function useStageChat(
           }
         },
       )
+      // A DELETE cannot be filtered by room unless the table publishes whole
+      // old rows, so a removed message is also listened for by id alone. The
+      // id either matches a message in this room or it matches nothing.
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: TABLE },
+        (payload) => {
+          const gone = payload.old as { id?: string };
+          if (gone?.id) patch((old) => (old.some((m) => m.id === gone.id) ? old.filter((m) => m.id !== gone.id) : old));
+        },
+      )
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') queryClient.invalidateQueries({ queryKey: [QUERY_KEY, spaceId] });
       });
@@ -197,7 +208,7 @@ export function useStageChat(
       if (error) {
         console.error('[StageChat] Send error:', error);
         toast.error(
-          isMissingTable(error) ? _translateCopy("copy.bdca14f3e1d4", { defaultValue: "Stage chat is not set up yet" }) : _translateCopy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }),
+          isMissingTable(error) ? _translateCopy("copy.bdca14f3e1d4", { defaultValue: "Stage chat is not set up yet" }) : _translateCopy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }),
         );
         throw error;
       }
@@ -205,45 +216,59 @@ export function useStageChat(
     [spaceId, walletAddress],
   );
 
-  const writeReactions = useCallback(
-    async (messageId: string, reactions: Record<string, string[]>) => {
+  /**
+   * Add or remove this person's reaction.
+   *
+   * Decided in the database (set_stage_chat_reaction), one call at a time per
+   * message. The older path read the whole reactions object, changed it here
+   * and wrote it back, so two people reacting in the same moment lost one. It
+   * is kept only as the fallback for a database that does not have the
+   * function yet.
+   */
+  const setReaction = useCallback(
+    async (messageId: string, emoji: string, on: boolean) => {
       if (!walletAddress) return;
+      const me = walletAddress.toLowerCase();
+      const msg = rawMessages.find((m) => m.id === messageId);
+      if (!msg) return;
+      const reactions = { ...(msg.reactions || {}) };
+      const others = (reactions[emoji] || []).filter((a) => a.toLowerCase() !== me);
+      const had = others.length !== (reactions[emoji] || []).length;
+      if (on === had) return;
+      if (on) reactions[emoji] = [...others, me];
+      else if (others.length) reactions[emoji] = others;
+      else delete reactions[emoji];
       patch((old) => old.map((m) => (m.id === messageId ? { ...m, reactions } : m)));
+
+      const { data, error } = await withWalletHeader(
+        supabase.rpc('set_stage_chat_reaction' as never, { p_message_id: messageId, p_emoji: emoji, p_on: on } as never),
+        walletAddress,
+      );
+      if (!error) {
+        if (data && typeof data === 'object') {
+          const saved = data as unknown as Record<string, string[]>;
+          patch((old) => old.map((m) => (m.id === messageId ? { ...m, reactions: saved } : m)));
+        }
+        return;
+      }
+      const missing = error.code === 'PGRST202' || error.code === '42883' || /could not find the function/i.test(error.message || '');
+      if (!missing) return;
       await withWalletHeader(
         supabase.from(TABLE as never).update({ reactions } as never).eq('id', messageId),
         walletAddress,
       );
     },
-    [walletAddress, patch],
+    [rawMessages, walletAddress, patch],
   );
 
   const addReaction = useCallback(
-    (messageId: string, emoji: string) => {
-      if (!walletAddress) return;
-      const msg = rawMessages.find((m) => m.id === messageId);
-      if (!msg) return;
-      const reactions = { ...(msg.reactions || {}) };
-      const addresses = reactions[emoji] || [];
-      if (addresses.some((a) => a.toLowerCase() === walletAddress.toLowerCase())) return;
-      reactions[emoji] = [...addresses, walletAddress.toLowerCase()];
-      void writeReactions(messageId, reactions);
-    },
-    [rawMessages, walletAddress, writeReactions],
+    (messageId: string, emoji: string) => { void setReaction(messageId, emoji, true); },
+    [setReaction],
   );
 
   const removeReaction = useCallback(
-    (messageId: string, emoji: string) => {
-      if (!walletAddress) return;
-      const msg = rawMessages.find((m) => m.id === messageId);
-      if (!msg) return;
-      const reactions = { ...(msg.reactions || {}) };
-      reactions[emoji] = (reactions[emoji] || []).filter(
-        (a) => a.toLowerCase() !== walletAddress.toLowerCase(),
-      );
-      if (reactions[emoji].length === 0) delete reactions[emoji];
-      void writeReactions(messageId, reactions);
-    },
-    [rawMessages, walletAddress, writeReactions],
+    (messageId: string, emoji: string) => { void setReaction(messageId, emoji, false); },
+    [setReaction],
   );
 
   const editMessage = useCallback(
@@ -265,7 +290,7 @@ export function useStageChat(
         );
         if (error) {
           console.error('[StageChat] Edit error:', error);
-          toast.error(_copy("copy.da8e926af644", { defaultValue: "Failed to edit message" }));
+          toast.error(_copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" }));
           void queryClient.invalidateQueries({ queryKey: [QUERY_KEY, spaceId] });
           return false;
         }
@@ -293,7 +318,7 @@ export function useStageChat(
         const { error } = await withWalletHeader(query, walletAddress);
         if (error) {
           console.error('[StageChat] Delete error:', error);
-          toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" }));
+          toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" }));
           void queryClient.invalidateQueries({ queryKey: [QUERY_KEY, spaceId] });
         }
       })();
@@ -305,6 +330,8 @@ export function useStageChat(
     messages,
     isLoading: isLoading && !unavailable,
     unavailable,
+    failed,
+    refetch,
     isHost,
     sendMessage,
     editMessage,

@@ -22,6 +22,7 @@ import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { fractionSaleContent, notificationDisplayText } from '@/lib/notification-content';
 import { acceptedFollowRows, useAcceptedFollows } from '@/lib/accepted-follow-requests';
 import { buildDigest, type DigestItem } from '@/lib/notification-digest';
+import { growingPage } from '@/lib/growing-page';
 
 import { applyMarkedAllRead, rememberRead } from './notification-read-state';
 
@@ -42,15 +43,17 @@ export const notificationKeys = {
 export function prefetchNotificationsList(queryClient: QueryClient, walletAddress: string | null | undefined, types?: string[]): Promise<void> {
   return queryClient.prefetchInfiniteQuery({
     queryKey: notificationKeys.list(undefined, types, walletAddress),
-    queryFn: ({ pageParam = 1 }) => getNotifications(pageParam as number, PAGE_SIZE, undefined, false, types, false),
+    queryFn: ({ pageParam = 1 }) => {
+      const { page, limit } = notificationPage(pageParam as number);
+      return getNotifications(page, limit, undefined, false, types, false);
+    },
     initialPageParam: 1,
     staleTime: LIST_STALE_MS,
   });
 }
 
-// 15 a page: the first paint is half the rows it was, and the next 15 load as
-// the reader nears the end (LoadMoreSentinel, 1.5 screens ahead).
-const PAGE_SIZE = 15;
+/** 15 rows for the first paint, then 15, 30, 60, 60... */
+const notificationPage = (n: number) => growingPage(n, 15, 60);
 /** A list this fresh is shown as it is; older, it is shown and refreshed quietly behind. */
 const LIST_STALE_MS = 5 * 60 * 1000;
 /** Each tab's rows stay in memory this long after the page closes. */
@@ -102,7 +105,8 @@ export function useNotifications(
   const query = useInfiniteQuery({
     queryKey: options?.filtered ? [...notificationKeys.list(category, types, walletAddress), 'filtered'] : notificationKeys.list(category, types, walletAddress),
     queryFn: async ({ pageParam = 1 }) => {
-      return getNotifications(pageParam, PAGE_SIZE, category, false, types, !!options?.filtered);
+      const { page, limit } = notificationPage(pageParam);
+      return getNotifications(page, limit, category, false, types, !!options?.filtered);
     },
     placeholderData: types?.length && !options?.filtered ? () => tabPlaceholder(queryClient, walletAddress, category, types) : undefined,
     getNextPageParam: (lastPage, allPages) => {

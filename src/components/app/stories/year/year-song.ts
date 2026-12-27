@@ -12,6 +12,10 @@ const FROM = 0.5;
 const LOUD = 0.7;
 const KEY = 'riftn.yearSong';
 
+/** Sent by the phone app when another of its screens covers this page, or stops covering it (`__riftnYearAway`). */
+const YEAR_AWAY = 'riftn-year-away';
+const away = () => document.hidden || !!(window as { __riftnYearAway?: boolean }).__riftnYearAway;
+
 /** Their own choice for the song; until they make one, whoever keeps videos silent gets silence here too. */
 const wanted = () => {
   let kept: string | null = null;
@@ -47,11 +51,12 @@ export function useYearSong(open: boolean) {
     const wake = (e?: Event) => {
       // The sound button decides for itself.
       if (e?.target instanceof Element && e.target.closest('[data-year-sound]')) return;
-      if (!document.hidden) void ctx.resume().catch(() => {});
+      if (!away()) void ctx.resume().catch(() => {});
     };
-    const seen = () => void (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
+    const seen = () => void (away() ? ctx.suspend() : ctx.resume()).catch(() => {});
     ctx.addEventListener('statechange', state);
     document.addEventListener('visibilitychange', seen);
+    window.addEventListener(YEAR_AWAY, seen);
     for (const type of ['pointerup', 'touchend', 'keydown']) window.addEventListener(type, wake, { capture: true, passive: true, signal: stop.signal });
     state();
     wake();
@@ -78,6 +83,7 @@ export function useYearSong(open: boolean) {
       deck.current = null;
       ctx.removeEventListener('statechange', state);
       document.removeEventListener('visibilitychange', seen);
+      window.removeEventListener(YEAR_AWAY, seen);
       const now = ctx.currentTime;
       if (since !== null) at.current = (at.current + now - since) % ROUND;
       gain.gain.cancelScheduledValues(now);

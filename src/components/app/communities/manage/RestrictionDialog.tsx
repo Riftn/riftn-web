@@ -1,4 +1,5 @@
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { CharCount } from '@/components/ui/CharCount';
 /**
  * RestrictionDialog
  * =================
@@ -24,7 +25,7 @@ import {
 } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 
 const REASON_MAX = 200;
 
@@ -40,7 +41,7 @@ export interface RestrictionDialogProps {
 
 export function RestrictionDialog({ community, membership, target, mode, open, onOpenChange }: RestrictionDialogProps) {
   const { t } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: target?.wallet_address });
+  const { data: profile, isLoading: profileLoading } = useDeHubProfile({ userId: target?.wallet_address });
   const abilities = useCommunityAbilities(community, membership);
   // Purging messages needs delete_messages, which banning does not imply.
   const canPurge = abilities.can('delete_messages');
@@ -65,8 +66,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
     }
   }, [open, mode, wallet, setReason]);
 
-  const displayName =
-    personName(profile);
+  const displayName = nameOrWait(profile, target?.wallet_address, profileLoading);
 
   const isBan = mode === 'ban';
   const isPending = isBan
@@ -117,7 +117,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
                 })}
           </p>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
             <p className="text-white font-medium text-sm mb-2.5">
               {t('communities.manage.duration', { defaultValue: 'Duration' })}
             </p>
@@ -166,10 +166,10 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
                   placeholder={t('communities.manage.reasonPlaceholder', {
                     defaultValue: 'Only moderators see this',
                   })}
-                  className="mt-1.5 min-h-[72px] rounded-xl border-white/[0.08] bg-white/[0.04] text-white placeholder:text-zinc-600 resize-none focus-visible:border-white/20"
+                  className="mt-1.5 min-h-[72px] rounded-xl border-white/[0.08] bg-white/[0.04] text-white placeholder:text-zinc-600 resize-none"
                 />
                 <p className="text-zinc-500 text-xs mt-1 text-right">
-                  {reason.length}/{REASON_MAX}
+                  <CharCount length={reason.length} max={REASON_MAX} />
                 </p>
               </div>
 

@@ -1,10 +1,9 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Link } from 'react-router-dom';
-import { Heart, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
-import Landmark from "@/components/ui/cut-icons/dao";
 
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -17,13 +16,11 @@ const Donate = () => {
   const addresses = [
     {
       network: t('donate.evmNetwork'),
-      address: '0xb6FCACda06676B775188Dfc9c4D7C4AEb564d3c4',
-      icon: '⟠'
+      address: '0xb6FCACda06676B775188Dfc9c4D7C4AEb564d3c4'
     },
     {
       network: t('donate.btcNetwork'),
-      address: 'bc1qldncd2fejalxjjpa4z5rhkd8rnd0lmchvpdxr2',
-      icon: '₿'
+      address: 'bc1qldncd2fejalxjjpa4z5rhkd8rnd0lmchvpdxr2'
     }
   ];
 
@@ -38,19 +35,16 @@ const Donate = () => {
 
   return (
     <div className="space-y-8">
-      <div className="text-center space-y-4">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full docs-glass mb-4">
-          <Heart className="w-8 h-8 text-foreground" />
-        </div>
+      <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground font-exo">{t('donate.title')}</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-lg text-muted-foreground max-w-2xl">
           {t('donate.subtitle')}
         </p>
       </div>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground font-exo">{t('donate.aboutTitle')}</CardTitle>
+          <CardTitle className="font-exo">{t('donate.aboutTitle')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-muted-foreground">
           <p>{t('donate.aboutP1')}</p>
@@ -59,14 +53,13 @@ const Donate = () => {
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-foreground font-exo">{t('donate.donationAddresses')}</h2>
+        <h2 className="text-xl font-semibold text-foreground font-exo">{t('donate.donationAddresses')}</h2>
         <div className="grid gap-4">
           {addresses.map((item) => (
-            <Card key={item.network} className="border-border hover:border-primary/30 transition-colors">
-              <CardContent className="p-6">
+            <Card key={item.network}>
+              <CardContent>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl">{item.icon}</span>
                     <h3 className="font-semibold text-foreground">{item.network}</h3>
                   </div>
                   <div className="flex items-center gap-2">
@@ -93,30 +86,16 @@ const Donate = () => {
         </div>
       </div>
 
-      <Card className="docs-glass">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-muted shrink-0">
-              <Landmark className="w-6 h-6 text-foreground" />
-            </div>
-            <div className="space-y-2 min-w-0">
-              <h3 className="font-semibold text-foreground font-exo">{t('donate.daoTitle')}</h3>
-              <p className="text-muted-foreground text-sm">{t('donate.daoBody')}</p>
-              <Button asChild variant="outline" size="sm" className="mt-1">
-                <Link to="/dao">
-                  {t('donate.daoLink')}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            </div>
+      <Card>
+        <CardContent>
+          <div className="space-y-2">
+            <h2 className="text-xl font-semibold text-foreground font-exo">{t('donate.daoTitle')}</h2>
+            <p className="text-muted-foreground">{t('donate.daoBody')}</p>
+            <Link to="/dao" className="inline-flex items-center gap-1 font-semibold text-foreground underline underline-offset-4 hover:opacity-80">
+              {t('donate.daoLink')}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-        </CardContent>
-      </Card>
-
-      <Card className="docs-glass">
-        <CardContent className="p-6 text-center">
-          <Heart className="w-8 h-8 text-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground">{t('donate.thankYou')}</p>
         </CardContent>
       </Card>
     </div>

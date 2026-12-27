@@ -14,9 +14,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
-import { FractionPostNumber } from '@/components/app/fractions/FractionPostNumber';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
@@ -29,6 +29,7 @@ import {
   type FractionEarningsRole,
 } from '@/lib/api/dehub/fraction-earnings';
 import { personName as nameOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Money keeps exact numbers: grouped, never shortened. */
 export function exactTokens(amount: string, locale: string): string {
@@ -89,7 +90,6 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
         <Link to={`/app/post/${item.tokenId}`} className="block truncate text-[14px] font-semibold leading-5 text-white">
           {title}
         </Link>
-        {!item.post?.deleted && <FractionPostNumber title={item.post?.name} tokenId={item.tokenId} />}
         <p className="truncate text-[12px] leading-[18px] text-zinc-400">
           {sourceLabel(t, item.source)} ·{' '}
           <Link to={profilePath(item.counterparty.username || item.counterparty.address)} className="text-zinc-300">
@@ -118,8 +118,7 @@ function Total({ label, value, unit }: { label: string; value: string; unit?: st
   return (
     <div className="min-w-0 flex-1">
       <p className="truncate text-[12px] font-semibold text-zinc-400">{label}</p>
-      <p className="truncate text-[20px] font-bold leading-[28px] tabular-nums text-white">{value}</p>
-      {unit ? <p className="truncate text-[12px] leading-[16px] text-zinc-400">{unit}</p> : null}
+      <p className="truncate text-[20px] font-bold leading-[28px] tabular-nums text-white">{value}{unit ? <span className="text-[12px] font-medium text-zinc-400"> {unit}</span> : null}</p>
     </div>
   );
 }
@@ -160,10 +159,9 @@ export default function FractionEarningsPage() {
           backFallback="/fractions"
           icon="fractions"
           title={t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}
-          subtitle={t('fractionEarnings.subtitle', { defaultValue: 'Shares of post earnings' })}
         />
         <PageBody>
-          <div className="flex flex-col gap-3">
+          <div data-kit-flat-skip className="flex flex-col gap-3">
             {!signedIn ? (
               <PageSection>
                 <PageEmpty
@@ -184,13 +182,9 @@ export default function FractionEarningsPage() {
                 />
                 {query.isLoading ? (
                   <PageSection><PageRowsLoading /></PageSection>
-                ) : query.isError || !first ? (
+                ) : !first ? (
                   <PageSection>
-                    <PageEmpty
-                      icon="fractions"
-                      title={t('fractionEarnings.loadFailed', { defaultValue: "Couldn't load your fraction earnings" })}
-                      action={<KitButton variant="quiet" onClick={() => void query.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-                    />
+                    <LoadFailed onRetry={query.refetch} size="section" icon="fractions" />
                   </PageSection>
                 ) : (
                   <>
@@ -218,9 +212,6 @@ export default function FractionEarningsPage() {
                         title={role === 'holder'
                           ? t('fractionEarnings.emptyHolderTitle', { defaultValue: 'No fraction earnings yet' })
                           : t('fractionEarnings.emptyCreatorTitle', { defaultValue: 'Nothing paid out yet' })}
-                        body={role === 'holder'
-                          ? t('fractionEarnings.emptyHolderBody', { defaultValue: 'When a post you hold fractions of earns a tip, your share shows up here.' })
-                          : t('fractionEarnings.emptyCreatorBody', { defaultValue: 'When people hold fractions of your post, their share of its tips shows up here.' })}
                         action={<KitButton variant="quiet" onClick={() => navigate('/guide#fraction-ownership')}>{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</KitButton>}
                       />
                     ) : (
@@ -232,11 +223,11 @@ export default function FractionEarningsPage() {
                           {items.map((item) => <EarningRow key={item.id} item={item} role={role} locale={locale} />)}
                         </ul>
                         {query.hasNextPage ? (
-                          <div className="mt-3 flex justify-center">
+                          <LoadsAhead className="mt-3 flex justify-center" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
                             <KitButton variant="quiet" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
                               {t('fractionEarnings.loadMore', { defaultValue: 'Load more' })}
                             </KitButton>
-                          </div>
+                          </LoadsAhead>
                         ) : null}
                       </PageSection>
                     )}

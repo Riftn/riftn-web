@@ -46,7 +46,7 @@ async function saveToLibrary(remake) {
     const input = { type: 'maboroshi:save', requestId, wallet: account, projectId: ident, url,
       version: remake ? current.remake.shots.map(shot => shot.id).join('.') : '0', createdAt: current.created * 1000, ...dimensions };
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(input));
-    else window.parent.postMessage(input, 'https://dehub.io');
+    else window.parent.postMessage(input, 'https://riftn.com');
     $('library-save-status').textContent = 'Saving to your private library…';
     setTimeout(() => {
       if (version === sessionVersion && libraryPending?.requestId === requestId) {
@@ -292,7 +292,7 @@ async function authenticate(data) {
   } catch (error) { if (version === sessionVersion) { allowPayments = false; render(); message(error.message); } }
 }
 window.addEventListener('message', event => {
-  if (event.source !== window.parent || event.origin !== 'https://dehub.io') return;
+  if (event.source !== window.parent || event.origin !== 'https://riftn.com') return;
   if (event.data?.type === 'maboroshi:session') void authenticate(event.data);
   if (event.data?.type === 'maboroshi:payment-result') paymentResult(event.data);
   if (event.data?.type === 'maboroshi:save-result') librarySaveResult(event.data);
@@ -313,7 +313,7 @@ async function chooseCatalogClip(clip) {
   const version = sessionVersion, controller = new AbortController(); clipImport = controller;
   working = true; message(''); render();
   try {
-    const response = await fetch(`https://dehub.io/api/creator-motion-source?id=${encodeURIComponent(clip.id)}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal });
+    const response = await fetch(`https://riftn.com/api/creator-motion-source?id=${encodeURIComponent(clip.id)}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal });
     if (!response.ok || Number(response.headers.get('Content-Length')) > 100 * 1024 * 1024) throw Error('This source clip is unavailable or exceeds 100 MB. Choose another clip.');
     const blob = await response.blob();
     if (blob.size > 100 * 1024 * 1024) throw Error('Choose a source clip smaller than 100 MB.');
@@ -340,11 +340,11 @@ function requestPayment(stage, ident = current?.id) {
   return new Promise((resolve, reject) => {
     pendingPayment = { requestId: input.requestId, resolve, reject }; render();
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(input));
-    else window.parent.postMessage(input, 'https://dehub.io');
+    else window.parent.postMessage(input, 'https://riftn.com');
   });
 }
 function announce() {
-  if (window.parent !== window) window.parent.postMessage({ type: 'maboroshi:ready' }, 'https://dehub.io');
+  if (window.parent !== window) window.parent.postMessage({ type: 'maboroshi:ready' }, 'https://riftn.com');
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'maboroshi:ready' }));
 }
 for (const id of ['source-download', 'preview-download', 'result-download']) $(id).onclick = event => {

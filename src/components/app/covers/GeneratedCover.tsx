@@ -60,7 +60,7 @@ export function GeneratedCover({
       dir="ltr"
       role="img"
       aria-label={m.title ? t('copy.99ca327a47b5', { defaultValue: 'Cover graphic for {{value1}}', value1: m.title }) : undefined}
-      className={cn('relative h-full w-full overflow-hidden select-none', className)}
+      className={cn('relative isolate h-full w-full overflow-hidden select-none', className)}
       style={{ containerType: 'size', backgroundColor: '#050506', color: '#fff', fontFamily: 'Manrope, system-ui, sans-serif' }}
     >
       <div className="absolute inset-0" style={{ '--u': art ? '1cqw' : 'min(1cqw, 1.7778cqh)' } as CSSProperties}>

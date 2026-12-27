@@ -47,7 +47,8 @@ export function typeOf(picked: CreateType | null, { state, computed }: Pick<Form
     return picked === 'short' && seconds < SHORT_MAX_SECONDS ? 'short' : 'video';
   }
   if (computed.hasAudio) return 'song';
-  if (computed.hasImage) return 'photos';
+  // With a file on it the photo is its cover, and the post stays a post.
+  if (computed.hasImage) return state.postFile ? 'post' : 'photos';
   return picked === 'photos' || picked === 'video' || picked === 'short' || picked === 'song' ? picked : 'post';
 }
 

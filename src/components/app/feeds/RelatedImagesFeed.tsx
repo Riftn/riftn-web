@@ -7,17 +7,23 @@
  * @module components/app/feeds/RelatedImagesFeed
  */
 
-import { useRef, useEffect, useCallback } from 'react';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { grownPage } from '@/lib/grown-page';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { mapNFTToImagePost } from '@/hooks/use-dehub-feed';
+import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
 import { usePostProfileFeedOrigin } from '@/lib/profile-feed-origin';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 
 const AD_POST_ID = '2008';
 const ITEMS_PER_PAGE = 6;
+
+/** Same row, same card props: a new page leaves the cards already there alone. */
+const toImagePost = memoizeFeedRow(mapNFTToImagePost);
 
 interface RelatedImagesFeedProps {
   /** Current image post ID to exclude from the feed */
@@ -33,8 +39,6 @@ export function RelatedImagesFeed(props: RelatedImagesFeedProps) {
 }
 
 function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
 
   // Fetch latest images with pagination
@@ -47,12 +51,13 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
   } = useInfiniteQuery({
     queryKey: ['related-images-feed', currentPostId],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, ITEMS_PER_PAGE);
       const response = await searchNFTs({
         sortMode: 'new',
         status: 'all',
         postType: 'feed-images',
-        page: pageParam,
-        unit: ITEMS_PER_PAGE,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
       
       const rawData = (response as any).result || response.data || [];
@@ -66,7 +71,7 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
       return {
         data: filtered,
         page: pageParam,
-        hasMore: rawData.length >= ITEMS_PER_PAGE,
+        hasMore: rawData.length >= asked.limit,
       };
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.page + 1 : undefined,
@@ -76,43 +81,21 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
 
   // Flatten all pages
   const images = data?.pages.flatMap((page) => 
-    page.data.map((nft: any, index: number) => mapNFTToImagePost(nft, index))
+    page.data.map((nft: any, index: number) => toImagePost(nft, index))
   ) || [];
 
-  // Infinite scroll observer
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || !hasNextPage || isFetchingNextPage || imagesLoading) return;
-    isFetchingRef.current = true;
-    fetchNextPage().finally(() => {
-      isFetchingRef.current = false;
-    });
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, imagesLoading]);
-
-  useEffect(() => {
-    if (imagesLoading || images.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      { rootMargin: '200px', threshold: 0.01 }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore, imagesLoading, images.length]);
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: !imagesLoading && images.length > 0 && hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    near: 200,
+  });
 
   const isLoading = imagesLoading;
 
   if (isLoading && images.length === 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <div className="pt-[30px]"><FeedCardSkeletonList count={2} /></div>
     );
   }
 
@@ -121,15 +104,14 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
       {/* Latest Images */}
       {images.map((img) => (
         <div key={img.id} data-feed-item className="rounded-xl bg-white/[0.03] p-3">
+          <CardFrost flush />
           <ImageCard post={img} />
         </div>
       ))}
 
       {/* Load More Trigger */}
-      <div ref={loadMoreRef} className="h-20 flex items-center justify-center">
-        {isFetchingNextPage && (
-          <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-        )}
+      <div ref={loadMoreRef} className="min-h-20">
+        {isFetchingNextPage && <FeedCardSkeletonList count={1} />}
       </div>
     </div>
   );

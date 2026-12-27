@@ -1,4 +1,5 @@
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Community Activity
  * ==================
@@ -83,6 +84,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
 
   return (
     <button
+      {...(isJoin ? personMenu(handle) : { 'data-item-menu': communityNotificationPath(communityNotificationRef(notification)) })}
       onClick={openRow}
       className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors text-left"
     >

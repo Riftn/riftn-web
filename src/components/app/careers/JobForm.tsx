@@ -6,8 +6,12 @@ import { Switch } from '@/components/ui/switch';
 import { EMPLOYMENTS, WORKPLACES, type Employment, type JobDraft, type Workplace } from '@/lib/api/dehub/careers';
 import { employmentLabel, jobProblem, workplaceLabel } from '@/lib/careers';
 import { Field } from './CareersParts';
+import { JobPicture } from './JobPicture';
 
 interface JobFormProps {
+  company: { name: string; slug: string };
+  /** The end of the job's link. */
+  slug: string;
   job: JobDraft;
   onChange: (job: JobDraft) => void;
   onSubmit: () => void;
@@ -19,14 +23,14 @@ interface JobFormProps {
   canSkipVideo: boolean;
 }
 
-export function JobForm({ job, onChange, onSubmit, onCancel, saving, editing, canSkipVideo }: JobFormProps) {
+export function JobForm({ company, slug, job, onChange, onSubmit, onCancel, saving, editing, canSkipVideo }: JobFormProps) {
   const { t } = useTranslation();
   const set = (change: Partial<JobDraft>) => onChange({ ...job, ...change });
   const problem = jobProblem(job);
   const submit = (event: FormEvent) => { event.preventDefault(); if (!problem && !saving) onSubmit(); };
   return (
     <form onSubmit={submit} className="careers-form text-white">
-      <Field label={t('careers.jobTitle', 'Job title')}>
+      <Field label={t('careers.jobTitle', 'Job title')} hint={job.title.trim() ? `${t('careers.jobLink', 'Link')}: riftn.com/careers/${company.slug}/${slug}` : undefined}>
         <input value={job.title} maxLength={80} placeholder={t('careers.jobTitleExample', 'Video editor')} onChange={(event) => set({ title: event.target.value })} />
       </Field>
       <div className="careers-pair">
@@ -52,6 +56,7 @@ export function JobForm({ job, onChange, onSubmit, onCancel, saving, editing, ca
       <Field label={t('careers.description', 'About the job')} hint={problem === 'description' && job.description ? t('careers.descriptionShort', 'Add a little more, at least 30 letters.') : undefined}>
         <textarea value={job.description} maxLength={5000} onChange={(event) => set({ description: event.target.value })} />
       </Field>
+      <JobPicture job={job} company={company} onChange={(imageUrl) => set({ imageUrl })} />
       {canSkipVideo ? (
         <label className="careers-switch">
           <span>

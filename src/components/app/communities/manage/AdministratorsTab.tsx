@@ -32,7 +32,9 @@ import { CardHeader } from '@/components/app/cards/CardHeader';
 import { BadgedName } from '@/components/app/BadgedName';
 import { AppState } from '@/components/app/AppState';
 import { AdminRightsDialog } from './AdminRightsDialog';
-import { personName } from '@/lib/person-name';
+import { nameOrWait, personName, shortWallet } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface AdministratorsTabProps {
   community: Community;
@@ -58,11 +60,11 @@ function Avatar({ url }: { url?: string }) {
 
 function OwnerRow({ member, identity }: { member: CommunityMember; identity?: CandidateIdentity }) {
   const { t } = useTranslation();
-  const { data: fetched } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
+  const { data: fetched, isLoading } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
   const profile = identity
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, member.wallet_address, isLoading);
 
   return (
     <div className="flex items-center gap-3 p-2.5 rounded-xl">
@@ -70,6 +72,7 @@ function OwnerRow({ member, identity }: { member: CommunityMember; identity?: Ca
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white font-medium text-sm"
@@ -78,9 +81,6 @@ function OwnerRow({ member, identity }: { member: CommunityMember; identity?: Ca
           </BadgedName>
           <Crown className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
         </div>
-        <span className="text-zinc-500 text-xs">
-          {t('communities.manage.ownerBadge', { defaultValue: 'Owner' })}
-        </span>
       </div>
     </div>
   );
@@ -96,12 +96,12 @@ function AdminRow({
   identity?: CandidateIdentity;
 }) {
   const { t } = useTranslation();
-  const { data: fetched } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
+  const { data: fetched, isLoading } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
   const profile = identity
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
 
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, member.wallet_address, isLoading);
   const badge = member.custom_title?.trim() || t('communities.manage.adminBadge', { defaultValue: 'Admin' });
   const granted = ADMIN_RIGHTS.filter((right) => member.permissions?.[right.key] === true).length;
 
@@ -111,6 +111,7 @@ function AdminRow({
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white font-medium text-sm"
@@ -164,7 +165,7 @@ function toIdentity(summary: AccountSummary): CandidateIdentity {
   const username = summary.username?.trim() || undefined;
   const avatarPath = summary.avatarImageUrl || undefined;
   return {
-    name: personName({ displayName: summary.displayName, username }),
+    name: personName({ displayName: summary.displayName, username }, shortWallet(summary.address)),
     username,
     avatarUrl: avatarPath ? buildAvatarUrl(summary.address, avatarPath, deviceWidth(36)) : undefined,
     badgeBalance: summary.badgeBalance ?? undefined,
@@ -180,13 +181,15 @@ function CandidateRow({
   member,
   onPromote,
   identity,
+  waiting,
 }: {
   member: CommunityMember;
   onPromote: (member: CommunityMember) => void;
   identity?: CandidateIdentity;
+  waiting: boolean;
 }) {
   const { t } = useTranslation();
-  const displayName = personName(identity);
+  const displayName = nameOrWait(identity, member.wallet_address, waiting);
 
   return (
     <div className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors">
@@ -209,7 +212,7 @@ function CandidateRow({
           defaultValue: 'Promote {{name}}',
           name: displayName,
         })}
-        className="rounded-xl h-9 px-3 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08] flex-shrink-0"
+        className="rounded-xl h-9 px-3 text-white hover:bg-white/[0.06] border border-white/[0.08] flex-shrink-0"
       >
         {t('communities.manage.promote', { defaultValue: 'Promote' })}
       </Button>
@@ -220,7 +223,7 @@ function CandidateRow({
 export function AdministratorsTab({ community, membership }: AdministratorsTabProps) {
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
-  const { data: members = [], isLoading } = useCommunityMembers(community.id);
+  const { data: members = [], isLoading, isError, refetch } = useCommunityMembers(community.id);
 
   const [search, setSearch] = useSurfaceDraft("components/app/communities/manage/AdministratorsTab.tsx:search", '', draftIdentity(community));
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -290,33 +293,33 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
   return (
     <div className="space-y-4">
       <section>
-        <h3 className="text-white font-medium text-sm mb-2 px-1">
+        <h3 className="text-white font-medium text-sm mb-1 px-2.5">
           {t('communities.manage.ownerSection', { defaultValue: 'Owner' })}
         </h3>
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+        <div>
           {owner ? (
             <OwnerRow member={owner} identity={profiles.get(owner.wallet_address.toLowerCase())} />
+          ) : isLoading ? (
+            <PageRowsLoading rows={1} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
+          ) : isError ? (
+            <LoadFailed onRetry={refetch} />
           ) : (
             <p className="text-center text-zinc-500 text-sm py-4">
-              {isLoading
-                ? t('communities.manage.loading', { defaultValue: 'Loading…' })
-                : t('communities.manage.noOwner', { defaultValue: 'No owner on record.' })}
+              {t('communities.manage.noOwner', { defaultValue: 'No owner on record.' })}
             </p>
           )}
         </div>
       </section>
 
       <section>
-        <h3 className="text-white font-medium text-sm mb-2 px-1">
+        <h3 className="text-white font-medium text-sm mb-1 px-2.5">
           {t('communities.manage.administratorsSection', { defaultValue: 'Administrators' })}
         </h3>
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+        <div>
           {admins.length === 0 ? (
             isLoading ? (
-              <p className="text-center text-zinc-500 text-sm py-4 px-3">
-                {t('communities.manage.loading', { defaultValue: 'Loading…' })}
-              </p>
-            ) : (
+              <PageRowsLoading rows={3} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
+            ) : isError && !members.length ? null : (
               <AppState
                 icon="accounts"
                 title={t('communities.manage.noAdminsTitle', { defaultValue: 'No administrators yet' })}
@@ -339,10 +342,10 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
 
       {canAddAdmins && (
         <section>
-          <h3 className="text-white font-medium text-sm mb-2 px-1">
+          <h3 className="text-white font-medium text-sm mb-1 px-2.5">
             {t('communities.manage.addAdministrator', { defaultValue: 'Add administrator' })}
           </h3>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5 space-y-1">
+          <div className="space-y-1">
             <div className="relative mx-1 mb-1">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
@@ -379,6 +382,7 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
                   key={member.id}
                   member={member}
                   identity={profiles.get(member.wallet_address.toLowerCase())}
+                  waiting={profilesLoading}
                   onPromote={openFor}
                 />
               ))

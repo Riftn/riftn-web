@@ -19,6 +19,8 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { measureAdMedia, prepareAdMedia } from '@/lib/ads/ad-media';
+import type { AdArt } from '@/lib/ads/manager';
 import type {
   AdAccount,
   AdCampaign,
@@ -84,7 +86,7 @@ export function useEnsureAdAccount() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (fields?: { company_name?: string; website?: string }) => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       // Insert-ignore first: merge-duplicates upsert would try to UPDATE
       // wallet_address, which clients hold no column grant for.
       const { error: insErr } = await withWalletHeader(
@@ -166,7 +168,7 @@ export function useCreateCampaign() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (draft: CampaignDraft): Promise<AdCampaign> => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         adsDb
           .from('ad_campaigns')
@@ -278,18 +280,29 @@ const MEDIA_EXT: Record<string, string> = {
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
 };
 
-/** Upload creative media to the public ad-media bucket → public URL. */
-export async function uploadAdMedia(wallet: string, file: File | Blob, contentType: string): Promise<string> {
-  const ext = MEDIA_EXT[contentType] ?? contentType.split('/')[1] ?? 'bin';
-  const path = `${wallet.toLowerCase()}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from('ad-media').upload(path, file, {
-    contentType,
+/**
+ * Upload creative media → public URL. It lives in store-media because the
+ * ad-media bucket is private: its public links answer 404 and the ad is blank.
+ */
+export async function uploadAdMedia(wallet: string, file: File): Promise<string> {
+  const ready = await prepareAdMedia(file);
+  const path = `${wallet.toLowerCase()}/ads/${crypto.randomUUID()}.${MEDIA_EXT[ready.type]}`;
+  const { error } = await supabase.storage.from('store-media').upload(path, ready, {
+    contentType: ready.type,
     cacheControl: '31536000',
     upsert: false,
   });
   if (error) throw error;
-  const { data } = supabase.storage.from('ad-media').getPublicUrl(path);
+  const { data } = supabase.storage.from('store-media').getPublicUrl(path);
   return data.publicUrl;
+}
+
+/** Upload a picture or video, with its size and, for a video, a still to show before it plays. */
+export async function uploadAdArt(wallet: string, file: File): Promise<AdArt> {
+  const ready = await prepareAdMedia(file);
+  const { width, height, duration, poster } = await measureAdMedia(ready);
+  const [media_url, thumbnail_url] = await Promise.all([uploadAdMedia(wallet, ready), poster && uploadAdMedia(wallet, poster)]);
+  return { kind: ready.type.startsWith('video/') ? 'video' : 'image', media_url, thumbnail_url, width, height, duration_seconds: duration };
 }
 
 export interface CreativeDraft {
@@ -312,7 +325,7 @@ export function useCreateCreative() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (draft: CreativeDraft): Promise<AdCreative> => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         adsDb
           .from('ad_creatives')
@@ -323,6 +336,20 @@ export function useCreateCreative() {
       );
       if (error) throw error;
       return data as AdCreative;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useUpdateCreative() {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: Partial<Omit<CreativeDraft, 'campaign_id'>> & { id: string }) => {
+      const { error } = await withWalletHeader(adsDb.from('ad_creatives').update(patch).eq('id', id), wallet);
+      if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
     onError: (e: Error) => toast.error(e.message),
@@ -509,7 +536,7 @@ export function useTopUpCredit() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (txHash: string) => {
-      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      if (!wallet) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const { data, error } = await supabase.functions.invoke('ads-topup', {
         body: { txHash },
         headers: { 'x-wallet-address': wallet },

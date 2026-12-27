@@ -6,13 +6,13 @@ import { LoginModal } from './LoginModal';
 const auth = vi.hoisted(() => ({
   walletPhase: 'none', isProcessingRedirect: false, loginIntent: 'signin', requiresUsername: false,
 }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth, useLoginSheet: () => auth }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => auth, useIsConnecting: () => false, useLoginSheet: () => auth }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }), Trans: ({ defaults }: { defaults?: string }) => <>{defaults}</> }));
 vi.mock('@/hooks/use-keyboard-open', () => ({ useKeyboardSafeSheet: () => ({ style: null }) }));
 vi.mock('@/components/app/login/LoginModalBody', () => ({ LoginModalBody: () => <button>Sign in with Apple</button> }));
 vi.mock('@/components/app/login/LoginProfileStep', () => ({ LoginProfileStep: () => <input aria-label="Username" /> }));
-vi.mock('@/components/app/login/LoginBodySkeleton', () => ({ LoginBodySkeleton: () => <span>Loading</span> }));
-vi.mock('@/components/app/DeHubLoader', () => ({ DeHubPageLoader: () => <span>Loading</span> }));
+vi.mock('@/lib/passkey-support', () => ({ checkPasskeySupport: async () => true, usePasskeySupport: () => true }));
+vi.mock('@/components/app/DeHubLoader', () => ({ ButtonLoader: () => <span>Loading</span> }));
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ children, open, onOpenChange, dismissible }: { children: ReactNode; open: boolean; onOpenChange: (open: boolean) => void; dismissible: boolean }) => open ? (
     <section data-testid="sheet" data-dismissible={String(dismissible)}>
@@ -21,6 +21,7 @@ vi.mock('@/components/ui/drawer', () => ({
   ) : null,
   DrawerContent: ({ children, ...props }: { children: ReactNode; className?: string; 'data-login-stack-sheet'?: string }) => <div {...props}>{children}</div>,
   DrawerHeader: ({ children }: { children: ReactNode }) => <header>{children}</header>,
+  DrawerClose: ({ children, ...props }: { children: ReactNode; className?: string }) => <button type="button" {...props}>{children}</button>,
   DrawerTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
   warmDeferredSheets: vi.fn(),
 }));

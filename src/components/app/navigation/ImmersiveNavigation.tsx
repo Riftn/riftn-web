@@ -8,7 +8,7 @@ import LayoutGrid from '@/components/ui/cut-icons/apps';
 import X from '@/components/ui/cut-icons/close';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import type { NavItem } from '@/types/app.types';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { canManageAgents } from '@/lib/agent-access';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -20,6 +20,7 @@ import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+import { COMPACT_KEY, compactGuide, readCompact } from '@/lib/immersive-guide';
 
 const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
   '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
@@ -42,6 +43,7 @@ function readPins(key: string): string[] {
   return initialPaths;
 }
 
+
 export function ImmersiveNavigation(props: Props) {
   const { walletAddress } = useAuth();
   const storage = 'immersive.desktop.pins.' + (walletAddress || 'guest');
@@ -50,13 +52,14 @@ export function ImmersiveNavigation(props: Props) {
 
 function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { storage: string }) {
   const { t } = useTranslation();
-  const { user, walletAddress, isAuthenticated, connect, isConnecting, needsSignature } = useAuth();
+  const { user, walletAddress, isAuthenticated, connect, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
   const kids = useKidsModeLock();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [pins, setPins] = useState(() => readPins(storage));
   const [query, setQuery] = useState('');
-  const [compact, setCompact] = useState<boolean | null>(null);
+  const [compact, setCompact] = useState<boolean | null>(readCompact);
   const [narrow, setNarrow] = useState(() => window.innerWidth < 1312);
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -65,7 +68,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const ownChannel = isAuthenticated && isOwnProfilePath(pathname);
   const currentPath = home ? '/app' : ownChannel ? '/profile' : path;
   const parent = ownChannel ? '/app' : immersiveDestination(pathname)?.parent;
-  const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
+  const collapsed = compactGuide(compact, narrow, path, search);
   const allowed = canManageAgents(walletAddress);
   const items = filterNavItems(directory, '', t, allowed);
   const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
@@ -107,6 +110,11 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     return () => window.removeEventListener('keydown', shortcut);
   }, [kids]);
 
+  function toggleCompact() {
+    const next = !collapsed;
+    setCompact(next);
+    try { localStorage.setItem(COMPACT_KEY, String(next)); } catch { /* Keep this session. */ }
+  }
   function save(next: string[]) {
     setPins(next);
     try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* Keep this session. */ }
@@ -120,6 +128,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     const count = item.label === 'Messages' ? messages : item.label === 'Notifications' ? unread : 0;
     return <Link key={item.path} to={item.path} aria-label={label(item)}
       aria-current={rail && active === item ? 'page' : undefined}
+      data-im-badge={rail && count > 0 ? '' : undefined}
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         dialog.current?.close();
@@ -132,7 +141,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   }
 
   return <>
-    <ImmersiveHeader post={!kids && !home} guide={{ collapsed, toggle: () => setCompact(!collapsed), parent: parent ?? '/app', kids }}
+    <ImmersiveHeader post={!kids && !home} guide={{ collapsed, toggle: toggleCompact, parent: parent ?? '/app', kids }}
       onHome={() => {
         if (path === '/') window.dispatchEvent(new CustomEvent('home-refresh'));
         else navigate('/app');

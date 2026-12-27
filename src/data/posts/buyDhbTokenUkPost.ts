@@ -22,7 +22,7 @@ DHB was the legacy DeHub asset. Historical DHB contract addresses and market lis
 
 Yes. Use [Riftn on the web](https://riftn.com/) or get the [Android or iPhone app](/dehub-app). Using in-app $RIFT does not require trading an on-chain token.
 `,
-  bannerImage: '/media/how-to-buy-dhb-token-uk-banner-r3.jpg',
+  bannerImage: '/media/how-to-buy-dhb-token-uk-card.jpg',
   bannerImageAlt: 'Riftn token guide to in-app $RIFT and its pending on-chain launch',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-07-03T11:30:00.000Z',

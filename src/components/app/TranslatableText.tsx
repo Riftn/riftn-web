@@ -1,3 +1,5 @@
+import { openOutside } from '@/lib/outside-links';
+import { isSameWording } from '@/lib/same-wording';
 import { hasUnexpectedHan } from '../../../supabase/functions/_shared/translation-target-script';
 import { stripTranslatorNote } from '../../../supabase/functions/_shared/translator-note';
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
@@ -169,7 +171,7 @@ function EmailCopyInline({ email }: { email: string }) {
           {copied ? <Check className="w-3 h-3 text-white" /> : <Mail className="w-3 h-3" />}
         </button>
       </TooltipTrigger>
-      <TooltipContent>{copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied!" }) : email}</TooltipContent>
+      <TooltipContent>{copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied" }) : email}</TooltipContent>
     </Tooltip>
   );
 }
@@ -242,7 +244,7 @@ function renderPostLink(source: string, index: number): ReactNode | null {
           return;
         }
         reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link');
-        window.open(parsed.href, '_blank', 'noopener,noreferrer');
+        openOutside(parsed.href);
       }}
       onPointerDown={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
@@ -260,7 +262,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
     ? {
         className:
           'inline-flex items-center hover:scale-110 transition-transform cursor-pointer relative z-10 border-2 border-red-500/80 rounded-md px-1 bg-red-500/10',
-        title: (url: string) => _translateCopy("copy.82e397cc758f", { defaultValue: "{{value1}} — flagged by the community as a possible scam, pending review", value1: url }),
+        title: (url: string) => _translateCopy("copy.82e397cc758f", { defaultValue: "{{value1}}, flagged by the community as a possible scam, pending review", value1: url }),
       }
     : null;
   const parts: ReactNode[] = [];
@@ -423,7 +425,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
               e.preventDefault();
               e.stopPropagation();
               if (dehub) clientNavigate(dehub.path);
-              else window.open(target, '_blank', 'noopener,noreferrer');
+              else openOutside(target);
             }}
             onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
@@ -485,7 +487,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
             e.preventDefault();
             e.stopPropagation();
             reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link');
-            window.open(href, '_blank', 'noopener,noreferrer');
+            openOutside(href);
           }}
           onPointerDown={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
@@ -592,7 +594,7 @@ export function renderChatTextWithLinks(text: string): ReactNode[] {
           if (ownPath) {
             clientNavigate(ownPath);
           } else {
-            window.open(href, '_blank', 'noopener,noreferrer');
+            openOutside(href);
           }
         }}
         // A bubble sits inside a long-press/context-menu surface and the thread
@@ -745,13 +747,6 @@ function cacheTranslation(key: string, value: CachedTranslation) {
 // new-version toast can read it without dragging this module onto the entry
 // chunk. Re-exported here because this was its import path.
 export { autoTranslateEnabled, setAutoTranslateEnabled };
-
-// A translation that came back as the text it was given did not translate
-// anything — the body was already in the reader's language. Compared loosely
-// because providers normalise trailing whitespace.
-function isNoOpTranslation(translated: string, original: string): boolean {
-  return translated.trim() === original.trim();
-}
 
 // Provider junk that arrives dressed as a successful translation: MyMemory
 // answers some short queries out of its shared translation memory with API
@@ -1153,6 +1148,8 @@ export function useTranslation(
   // The reader can only request article text from its explicit Translate action.
   articleScope?: string,
   preview = '',
+  /** The reader keeps this person's messages as written (lib/dm-original-hold). */
+  keepOriginal = false,
 ) {
   const { t: _copy } = _useCopy();
   const { language: userLang } = useUserLanguage();
@@ -1242,7 +1239,7 @@ export function useTranslation(
       if ((article && !validArticleLines(text, cached.translated)) || looksLikeTranslationGarbage(cached.translated) || hasUnexpectedHan(text, cached.translated, targetLang)) {
         translationCache.delete(cacheKey);
         schedulePersist();
-      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isNoOpTranslation(cached.translated, text)) {
+      } else if (isOwnLanguage(cached.lang || cached.sourceLang, targetLang) || isSameWording(text, cached.translated, targetLang)) {
         const alreadyInLanguage = inTargetLanguage(cached.lang || cached.sourceLang);
         if (silent || alreadyInLanguage) {
           setUnchanged(true);
@@ -1294,7 +1291,8 @@ export function useTranslation(
       }
 
       if (!data.translatedText) {
-        if (!current()) return;
+        // Nobody asked for this one: the post simply stays as written.
+        if (silent || !current()) return;
         setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
         setTimeout(() => { if (current()) setError(null); }, 3000);
         return;
@@ -1309,7 +1307,7 @@ export function useTranslation(
       // caching — the next attempt may reach a provider that answers honestly.
       if (looksLikeTranslationGarbage(translated) || hasUnexpectedHan(text, translated, targetLang)) {
         console.error('[Translate] Provider returned unusable text, discarding');
-        if (!current()) return;
+        if (silent || !current()) return;
         setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
         setTimeout(() => { if (current()) setError(null); }, 3000);
         return;
@@ -1322,7 +1320,7 @@ export function useTranslation(
       // reader's language, which is most of them, every post looked translated
       // and none of them were.
       const sameLanguage = data.sameLanguage === true || isOwnLanguage(reported, targetLang);
-      if (sameLanguage || isNoOpTranslation(translated, text)) {
+      if (sameLanguage || isSameWording(text, translated, targetLang)) {
         const alreadyInLanguage = sameLanguage || inTargetLanguage(reported);
         const source = alreadyInLanguage ? targetLang : detected;
         if (silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated: text, sourceLang: source });
@@ -1349,7 +1347,7 @@ export function useTranslation(
       setIsTranslated(true);
     } catch (err) {
       console.error('[Translate] Translation failed:', err);
-      if (!current()) return;
+      if (silent || !current()) return;
       setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
       setTimeout(() => { if (current()) setError(null); }, 3000);
     } finally {
@@ -1407,8 +1405,19 @@ export function useTranslation(
     noteSpeakerLanguage(speaker, guessedLang);
   }, [auto, speaker, guessedLang, userLang]);
 
+  // The choice covers the lines already on screen, in both directions.
   useEffect(() => {
-    if (!auto || article) return;
+    if (!keepOriginal) return;
+    generationRef.current += 1;
+    inFlightRef.current = false;
+    shownByAutoRef.current = false;
+    setIsTranslated(false);
+    setIsLoading(false);
+    return () => { autoDoneRef.current = null; };
+  }, [keepOriginal]);
+
+  useEffect(() => {
+    if (!auto || article || keepOriginal) return;
     if (!autoEnabled) return;
     if (isTooShort) return;
     // A word or two of Latin script cannot be told apart from the reader's own
@@ -1465,7 +1474,7 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article, keepOriginal]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.
@@ -1534,6 +1543,9 @@ export function TranslatableText({
     handleShowOriginal,
   } = useTranslation(text, auto, elementRef, publicContent);
 
+  const shownFirst = useRef(isTranslated);
+  const toggled = useRef(false);
+
   // Listen to shared context signals — auto-translate/show-original when a sibling triggers
   const [lastTranslateSignal, setLastTranslateSignal] = useState(0);
   const [lastOriginalSignal, setLastOriginalSignal] = useState(0);
@@ -1575,11 +1587,15 @@ export function TranslatableText({
   // this text, because the clamp applies to the element's own line boxes and a
   // block child is not one. The key still restarts the fade on a translate
   // toggle; the fade is now a CSS animation on the element itself.
+  //
+  // Only the toggle fades. Words that are simply there show with their card,
+  // on the first screen and every time a card scrolls back in.
+  if (isTranslated !== shownFirst.current) toggled.current = true;
   return (
     <Component
       ref={elementRef as React.Ref<never>}
       key={isTranslated ? 'translated' : 'original'}
-      className={cn("whitespace-pre-wrap break-words animate-in fade-in duration-150", className)}
+      className={cn("whitespace-pre-wrap break-words", toggled.current && "animate-in fade-in duration-150", className)}
     >
       {renderTextWithLinks(isTranslated ? translatedText : text, { flagged })}
     </Component>

@@ -4,6 +4,7 @@ import {
   creatorOfDay, dhbUpdate, fitsPlatform, growthPulse, isUnfeaturable, leaderboard, liveStream,
   shortsOfWeek, slotFor, stage, stageClip, textFor, textsFor, utmLink, weekKey,
 } from './posts.ts';
+import { crosspostText } from '../_shared/social-text.ts';
 
 const at = new Date('2026-10-22T16:00:00Z');
 const PLATFORMS = ['twitter', 'threads', 'facebook', 'instagram', 'linkedin', 'pinterest', 'farcaster'];
@@ -141,4 +142,12 @@ test('stage clips carry the video and a tagged link back to the stage', () => {
     assert.ok(text.startsWith('From “Builders hour”, a Riftn Stage hosted by maya'), platform);
   }
   assert.ok(texts.twitter.length <= 280);
+});
+
+test('a member cross-post carries the Riftn link everywhere but X', () => {
+  const link = 'https://riftn.com/post/6552';
+  assert.equal(crosspostText('twitter', 'gm', link), 'gm');
+  assert.equal(crosspostText('threads', 'gm', link), `gm\n\n${link}`);
+  assert.equal(crosspostText('twitter', 'my shop: https://example.com', link), 'my shop: https://example.com');
+  assert.ok(crosspostText('twitter', 'word '.repeat(100), link).length <= 280);
 });

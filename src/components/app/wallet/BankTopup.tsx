@@ -68,6 +68,7 @@ export function BankTopupDialog({ open, onOpenChange }: { open: boolean; onOpenC
         <div className="grid grid-cols-2 gap-2">
           {packs.map((p, i) => (
             <button
+              aria-pressed={picked === p.tokens}
               key={p.tokens}
               type="button"
               onClick={() => setPicked(p.tokens)}

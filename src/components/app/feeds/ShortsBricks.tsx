@@ -15,6 +15,7 @@ import Eye from "@/components/ui/cut-icons/visibility";
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import { LiveShortTile } from '@/components/app/feeds/LiveShortTile';
+import { MatureTileCover, useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { cn } from '@/lib/utils';
 import type { BrickRow } from '@/lib/shorts-bricks';
 import type { LiveStream, ShortVideo } from '@/types/feed.types';
@@ -23,6 +24,11 @@ import { shortMenuTarget } from '@/lib/post-menu-targets';
 
 import { formatCount } from '@/lib/format-count';
 import { impressionRef } from '@/hooks/use-view-tracking';
+import { deviceWidth, fitImage, isMdUp } from '@/lib/media-url';
+
+/** How wide a tile is drawn, so a photo's upload (up to 2 MB) isn't fetched for it. */
+const tileWidth = (wide?: boolean) => (isMdUp() ? 360 : wide ? 390 : 200);
+
 function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(s / 3600);
@@ -49,6 +55,7 @@ interface TileProps {
 /** A tall short: the 9:16 tile the Shorts grid has always shown. */
 export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileProps) {
   const { t: _copy } = _useCopy();
+  const covered = useMatureCover()(short.contentRating);
   return (
     <div
       ref={impressionRef(short.id)}
@@ -56,14 +63,15 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
       data-media-scrim
       {...postTileMenuProps(() => shortMenuTarget(short))}
       onClick={onOpen}
-      className={cn("relative bg-zinc-900 rounded-xl overflow-hidden cursor-pointer group", className ?? "aspect-[9/16]")}
+      className={cn("relative bg-[var(--skeleton-fill)] rounded-xl overflow-hidden cursor-pointer group", className ?? "aspect-[9/16]")}
     >
       {/* Autoplay when 70% visible, stops when <70% visible */}
-      {short.videoUrl ? (
+      {covered ? <MatureTileCover preview={short.thumbnail} /> : short.videoUrl ? (
         <AutoplayVideo
           src={short.videoUrl}
           hlsSrc={short.hlsUrl}
           poster={short.thumbnail}
+          posterWidth={deviceWidth(tileWidth())}
           className="w-full h-full object-cover"
           disabled={viewerOpen || still}
           playbackGroup="shorts-grid"
@@ -72,8 +80,10 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
         />
       ) : (
         <img
-          src={short.thumbnail}
+          src={fitImage(short.thumbnail, tileWidth())}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       )}
@@ -139,6 +149,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
 /** A wide video: 16:9 poster or preview, duration chip, views, and a title when there is room. */
 export function WideShortTile({ short, viewerOpen, onOpen, className, still, hero }: TileProps & { hero?: boolean }) {
   const { t: _copy } = _useCopy();
+  const covered = useMatureCover()(short.contentRating);
   const seconds = (short as ShortVideo & { durationSeconds?: number }).durationSeconds ?? 0;
   const handle = (short as ShortVideo & { handle?: string }).handle || short.creatorUsername || short.username;
   return (
@@ -149,15 +160,16 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
       data-short-shape="wide"
       {...postTileMenuProps(() => shortMenuTarget(short))}
       onClick={onOpen}
-      className={cn("relative bg-zinc-900 rounded-xl overflow-hidden cursor-pointer", className)}
+      className={cn("relative bg-[var(--skeleton-fill)] rounded-xl overflow-hidden cursor-pointer", className)}
     >
       {/* Media sits absolutely so the tile takes its size from the row, never from the poster. */}
       <div className="absolute inset-0">
-        {short.videoUrl && !still ? (
+        {covered ? <MatureTileCover preview={short.thumbnail} /> : short.videoUrl && !still ? (
           <AutoplayVideo
             src={short.videoUrl}
             hlsSrc={short.hlsUrl}
             poster={short.thumbnail}
+            posterWidth={deviceWidth(tileWidth(true))}
             className="w-full h-full object-cover"
             disabled={viewerOpen}
             playbackGroup="shorts-grid"
@@ -165,7 +177,7 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
             rootMargin="200px"
           />
         ) : (
-          <img src={short.thumbnail} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+          <img src={fitImage(short.thumbnail, tileWidth(true))} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
         )}
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />

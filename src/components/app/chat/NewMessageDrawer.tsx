@@ -16,21 +16,22 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Loader2 } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import X from '@/components/ui/cut-icons/close';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
 import Quote from '@/components/ui/cut-icons/quote';
-import Search from '@/components/ui/cut-icons/search';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useUserSearchForDM } from '@/hooks/use-messages';
 import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
-import { cn } from '@/lib/utils';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -58,7 +59,7 @@ const addrOf = (u: Partial<DeHubUser> | undefined | null) => (u?.address || '').
 const nameOf = (u: Partial<DeHubUser>) => personName(u);
 
 type Loose = Record<string, unknown>;
-type BadgeLockProp = React.ComponentProps<typeof BadgeIcon>['badgeLock'];
+type BadgeLockProp = React.ComponentProps<typeof NameBadge>['badgeLock'];
 type DmSettingsShape = { disables?: string[] } | undefined;
 
 function dmDisabled(u: Partial<DeHubUser>) {
@@ -72,7 +73,7 @@ function Face({ user, size }: { user: Partial<DeHubUser>; size: string }) {
   return (
     <Avatar className={size}>
       {url && <AvatarImage src={url} />}
-      <AvatarFallback className="bg-white/10 text-white font-semibold">{nameOf(user).charAt(0).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-white/10 text-white font-semibold">{initialOf(nameOf(user))}</AvatarFallback>
     </Avatar>
   );
 }
@@ -139,7 +140,8 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
         username: f.username,
         displayName: f.displayName,
         avatarImageUrl: f.avatarImageUrl || f.avatarUrl,
-        badgeBalance: f.badgeBalance,
+        badgeBalance: f.hideBadgeAndBalance ? 0 : f.badgeBalance,
+        badgeLock: f.hideBadgeAndBalance ? null : f.badgeLock,
         _followsYou: !!f.followsYou,
         followedAt: f.followedAt,
         followers: f.followers,
@@ -157,7 +159,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
   const q = query.trim().replace(/^@/, '').toLowerCase();
   const savedLabel = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const showSaved = !!me && !!onSaved && (!q || [me, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(q)));
-  const { data: searchResults, isLoading: searching } = useUserSearchForDM(query, open);
+  const { data: searchResults, isLoading: searching, isLoadingError: searchFailed, refetch: searchAgain } = useUserSearchForDM(query, open);
   const matches = useMemo(() => {
     if (!q) return [];
     const seen = new Set<string>();
@@ -204,9 +206,9 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
     >
       <Face user={u} size="w-10 h-10" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 min-w-0">
+        <span className="flex items-baseline gap-1 min-w-0">
           <span className="truncate text-sm font-semibold text-white">{nameOf(u)}</span>
-          <BadgeIcon badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} className="w-[1em] h-[1em] shrink-0" />
+          <NameBadge address={addrOf(u)} badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} />
         </span>
         <span className="block truncate text-xs text-zinc-500">{subline(u)}</span>
       </span>
@@ -253,7 +255,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           </div>
 
           <div className="px-4">
-            <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-white/[0.07] border border-white/15 focus-within:border-white/30">
+            <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-white/[0.07] border border-white/15">
               <span className="text-sm font-semibold text-zinc-400">{t('messages.newDrawer.to', { defaultValue: 'To' })}</span>
               <input
                 ref={inputRef}
@@ -315,22 +317,21 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
             {q ? (
               matches.length > 0 ? (
                 <div className="pt-2">{matches.map((u) => <Row key={addrOf(u)} u={u} />)}</div>
-              ) : showSaved ? null : searching || q.length < 2 ? (
-                <div className="flex justify-center py-8 text-zinc-500">
-                  {q.length < 2 ? <span className="text-xs">{t('messages.newDrawer.keepTyping', { defaultValue: 'Keep typing to search everyone' })}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
-                </div>
+              ) : showSaved || q.length < 2 ? null : searching ? (
+                <PageRowsLoading rows={4} noTail className="px-2 pt-4" label={t('common.loading')} />
+              ) : searchFailed ? (
+                <LoadFailed onRetry={searchAgain} size="drawer" />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-10 text-center">
-                  <Search className="w-8 h-8 text-zinc-600" />
+                  <ThemedIcon icon="accounts" alt="" className="h-14 w-14 object-contain" />
                   <p className="text-sm text-zinc-300">{t('messages.newDrawer.noOne', { defaultValue: 'No one found' })}</p>
-                  <p className="text-xs text-zinc-500">{t('messages.newDrawer.tryUsername', { defaultValue: 'Try their exact @username' })}</p>
                 </div>
               )
             ) : (
               <>
                 {recents.length > 0 && (
                   <>
-                    <p className="px-2 pt-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">{t('messages.newDrawer.recent', { defaultValue: 'Recent' })}</p>
+                    <p className="px-2 pt-3 pb-2 text-xs font-bold text-zinc-500">{t('messages.newDrawer.recent', { defaultValue: 'Recent' })}</p>
                     <div className="flex gap-3 overflow-x-auto px-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-new-message-recents>
                       {recents.map((u) => (
                         <button
@@ -349,19 +350,13 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                 )}
                 {suggested.length > 0 && (
                   <>
-                    <p className="px-2 pt-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    <p className="px-2 pt-4 pb-1 text-xs font-bold text-zinc-500">
                       {recents.length > 0
                         ? t('messages.newDrawer.suggested', { defaultValue: 'Suggested' })
                         : t('messages.newDrawer.youFollow', { defaultValue: 'People you follow' })}
                     </p>
                     {suggested.map((u) => <Row key={addrOf(u)} u={u} />)}
                   </>
-                )}
-                {recents.length === 0 && suggested.length === 0 && (
-                  <div className={cn('flex flex-col items-center gap-2 py-10 text-center')}>
-                    <p className="text-sm font-semibold text-white">{t('messages.newDrawer.sayHi', { defaultValue: 'Say hi to someone' })}</p>
-                    <p className="text-xs text-zinc-500">{t('messages.newDrawer.typeAny', { defaultValue: 'Type any name or @username' })}</p>
-                  </div>
                 )}
               </>
             )}

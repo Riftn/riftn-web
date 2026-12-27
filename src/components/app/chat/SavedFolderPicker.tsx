@@ -9,6 +9,7 @@ import {
   MAX_SAVED_FOLDER_NAME, newSavedFolderId, putSavedFolders, savedFolderTree, savedFoldersKey, setSavedMessage, useSavedFolders,
   type SavedFolder,
 } from '@/lib/api/dehub/saved-messages';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const ROW = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/[0.06]';
 
@@ -115,7 +116,7 @@ export function SaveToFolderSheet({ address, target, onClose }: {
         <DialogTitle className="text-[16px] font-semibold text-white">{t('savedFolders.saveTo', { defaultValue: 'Save to' })}</DialogTitle>
         <div className="-mx-1 max-h-[60vh] overflow-y-auto px-1">
           {folders.isLoading
-            ? <p className="px-3 py-2 text-[13px] text-zinc-400">{t('common.loading', { defaultValue: 'Loading…' })}</p>
+            ? <PageRowsLoading rows={3} label={t('common.loading', { defaultValue: 'Loading…' })} className="px-3 py-2" />
             : <SavedFolderPickList address={address} folders={folders.data?.folders ?? []} busy={busy} onPick={(id) => void save(id)} />}
         </div>
       </DialogContent>

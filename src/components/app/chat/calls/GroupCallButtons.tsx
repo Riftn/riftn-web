@@ -18,16 +18,16 @@ import { formatCount } from '@/lib/format-count';
  * rings nobody: people join from the pill); joining just steps into the
  * room. A room at its limit shows "Call full".
  */
-/** `joinOnly`: just the "Join call" pill while a call is on, nothing otherwise (Public Chat on phones starts calls from its + menu). */
-export function GroupCallButtons({ groupId, groupName, groupTopic, canStart = true, joinOnly = false }: { groupId: string; groupName: string; groupTopic?: string | null; canStart?: boolean; joinOnly?: boolean }) {
+/** `joinOnly`: just the "Join call" pill while a call is on, nothing otherwise (Public Chat on phones starts calls from its + menu). `roomOnly`: the video room without the two buttons that ring every member (communities, which can be large). */
+export function GroupCallButtons({ groupId, groupName, groupTopic, canStart = true, joinOnly = false, roomOnly = false }: { groupId: string; groupName: string; groupTopic?: string | null; canStart?: boolean; joinOnly?: boolean; roomOnly?: boolean }) {
   // Context reads, not the throwing hooks: the chat also renders in previews with no call or auth provider.
   const call = useContext(CallContext);
   const walletAddress = useContext(AuthContext)?.walletAddress ?? null;
-  return call && walletAddress ? <GroupCallControls groupId={groupId} groupName={groupName} groupTopic={groupTopic} walletAddress={walletAddress} call={call} canStart={canStart && !joinOnly} /> : null;
+  return call && walletAddress ? <GroupCallControls groupId={groupId} groupName={groupName} groupTopic={groupTopic} walletAddress={walletAddress} call={call} canStart={canStart && !joinOnly} roomOnly={roomOnly} /> : null;
 }
 
-function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call, canStart }: {
-  groupId: string; groupName: string; groupTopic?: string | null; walletAddress: string; call: NonNullable<ContextType<typeof CallContext>>; canStart: boolean;
+function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call, canStart, roomOnly }: {
+  groupId: string; groupName: string; groupTopic?: string | null; walletAddress: string; call: NonNullable<ContextType<typeof CallContext>>; canStart: boolean; roomOnly: boolean;
 }) {
   const { t } = useTranslation();
   const { startGroupCall, joinGroupCall, currentCall } = call;
@@ -78,7 +78,7 @@ function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call
         onClick={() => { void join(callType); }}
         aria-label={`${groupName} · ${label} · ${inCallText}`}
         title={full ? t('calls.callFullHint', "It already has the most people a call can take. You can join once someone leaves.") : [groupName, groupTopic].filter(Boolean).join(' · ')}
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
       >
         {full ? <Users className="h-3.5 w-3.5" /> : callType === 'video' ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
         {/* Phones: just the icon and how many are in (or "Full"), so the pill
@@ -97,6 +97,7 @@ function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call
   const button = 'flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-40';
   return (
     <div className="flex items-center gap-0.5" data-group-call-buttons>
+      {!roomOnly && (<>
       <button
         type="button"
         className={button}
@@ -117,6 +118,7 @@ function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call
       >
         <Video className="h-4 w-4" />
       </button>
+      </>)}
       {groupId !== PUBLIC_CHAT_CALL_ID && (
         <Dialog key={groupId}>
           <DialogTrigger asChild>

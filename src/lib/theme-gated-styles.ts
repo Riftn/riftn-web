@@ -8,16 +8,21 @@
  * take no part in matching, so the page stops paying for ten other themes on
  * every restyle.
  *
+ * Going through 600 wrappers took a phone 0.2 s before the app could start, so
+ * the main sheet also comes ready made for Winter and System: the build has
+ * switched its wrappers already (src/build/look-styles.ts) and its link names
+ * the look (`data-sheet-look`). Such a sheet is left alone until the look changes.
+ *
  * Nothing here decides how anything looks: a wrapper is only ever off while
  * none of its rules could apply. If this never runs, every wrapper stays on.
  */
 
 const GATE_MEDIA = '(min-width:0)';
-const IS_GATE_MEDIA = /^\(min-width:\s*0(px)?\)$/;
+const IS_GATE_MEDIA = /^(?:\(min-width:\s*0(px)?\)|not all)$/;
 const OFF_MEDIA = 'not all';
-const THEME_ATTRIBUTES = ['data-theme', 'data-system-tone', 'id'];
+const THEME_ATTRIBUTES = ['data-theme', 'data-system-tone', 'data-colourful', 'id'];
 /** `html` or `:root`, then theme-attribute tests and :not(#_), bare or inside :is/:where/:not. */
-const IS_GATE = /^(?:html|:root)(?::not\(#_\)|:(?:is|where|not)\(|\[data-(?:theme|system-tone)(?:[~|^$*]?=(?:"[^"\]]*"|'[^'\]]*'|[\w-]+))?\]|[,\s)])+$/i;
+const IS_GATE = /^(?:html|:root)(?::not\(#_\)|:(?:is|where|not)\(|\[data-(?:theme|system-tone|colourful)(?:[~|^$*]?=(?:"[^"\]]*"|'[^'\]]*'|[\w-]+))?\]|[,\s)])+$/i;
 
 type Gate = { rule: CSSMediaRule; conditions: string[]; on: boolean };
 
@@ -77,13 +82,21 @@ function* collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): Gen
     const rule = rules[i];
     if (rule instanceof CSSMediaRule) {
       const conditions = conditionsOf(rule);
-      if (conditions) { into.push({ rule, conditions, on: true }); continue; }
+      if (conditions) { into.push({ rule, conditions, on: rule.media.mediaText.trim() !== OFF_MEDIA }); continue; }
     }
     // Style rules can nest too, but the build never puts a wrapper inside one.
     if ('cssRules' in rule && !(rule instanceof CSSStyleRule) && !(rule instanceof CSSKeyframesRule)) {
       yield* collect(rule as CSSGroupingRule, into);
     }
   }
+}
+
+/** True while a sheet made for one look is still used in that look. */
+function isReady(sheet: CSSStyleSheet): boolean {
+  const look = (sheet.ownerNode as HTMLElement | null)?.dataset?.sheetLook;
+  if (!look || gatesBySheet.has(sheet)) return false;
+  const { theme, systemTone } = document.documentElement.dataset;
+  return theme === look && systemTone === 'dark';
 }
 
 function* scan(sheet: CSSStyleSheet): Generator<void> {
@@ -107,9 +120,11 @@ function gatesOf(sheet: CSSStyleSheet): Gate[] {
 }
 
 /** Prime only complete sheets. Install rechecks the current theme before render. */
-export async function prepareThemeGatedStyles(apply = false, sheets = Array.from(document.styleSheets)): Promise<void> {
+export async function prepareThemeGatedStyles(apply = false): Promise<void> {
+  const sheets = Array.from(document.styleSheets);
   let start = performance.now();
   for (const sheet of sheets) {
+    if (isReady(sheet)) continue;
     const iterator = scan(sheet);
     while (!iterator.next().done) {
       if (performance.now() - start < 4) continue;
@@ -125,18 +140,6 @@ export async function prepareThemeGatedStyles(apply = false, sheets = Array.from
       start = performance.now();
     }
   }
-}
-
-// The Home loader imports this independent chunk while the CSS downloads.
-// Make the expensive media edits while the links are still inactive. Their
-// CSSOM objects and cached gates survive activation and later theme switches.
-export async function prepareHomeStyles(links: HTMLLinkElement[]): Promise<void> {
-  const sheets = links.flatMap(link => link.media === 'not all' && link.sheet ? [link.sheet] : []);
-  await prepareThemeGatedStyles(true, sheets);
-}
-
-if (typeof window !== 'undefined') {
-  (window as Window & { __prepareHomeStyles?: typeof prepareHomeStyles }).__prepareHomeStyles = prepareHomeStyles;
 }
 
 /** Switches every wrapper to match the look `<html>` has now. */
@@ -162,6 +165,7 @@ function* applySheets(sheets: CSSStyleSheet[]): Generator<void> {
   };
   let processed = 0;
   for (const sheet of sheets) {
+    if (isReady(sheet)) continue;
     for (const gate of gatesOf(sheet)) {
       if (++processed % 32 === 0) yield;
       const on = gate.conditions.some(meets);

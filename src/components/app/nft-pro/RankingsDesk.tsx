@@ -4,13 +4,14 @@
  */
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Star } from 'lucide-react';
-import { NftArt } from '@/components/app/nft-market/NftCard';
+import { CollectionArt } from './CollectionArt';
 import { formatCount } from '@/lib/format-count';
 import {
-  RIFTN, changeText, priceText, unitText,
+  RIFTN, changeText, moveOf, priceText, unitText,
   type ProBoard, type ProPeriod, type Ranked,
 } from '@/lib/market/proMarket';
 import { LiveTape } from './LiveTape';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHAIN_NAME: Record<string, string> = { ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', solana: 'Solana', ronin: 'Ronin', bnb: 'BNB Chain', multiple: 'Multi-chain' };
 
@@ -26,10 +27,10 @@ export function Spark({ points, up, w = 84, h = 26 }: { points?: number[]; up: b
   );
 }
 
-interface RiftnRow { image: string | null; floor: number | null; unit: string; listed: number; minted: number; sales: number }
+interface RiftnRow { loading: boolean; floor: number | null; unit: string; listed: number; minted: number; sales: number }
 
 export function RankingsDesk({
-  rows, riftn, board, setBoard, period, setPeriod, loading, error, watching, toggleWatch, onOpen, showRiftn,
+  rows, riftn, board, setBoard, period, setPeriod, loading, onRetry, watching, toggleWatch, onOpen, showRiftn,
 }: {
   rows: Ranked[];
   riftn: RiftnRow;
@@ -38,7 +39,8 @@ export function RankingsDesk({
   period: ProPeriod;
   setPeriod: (p: ProPeriod) => void;
   loading: boolean;
-  error: boolean;
+  /** Set when the board could not load. */
+  onRetry?: () => unknown;
   watching: (r: Ranked) => boolean;
   toggleWatch: (r: Ranked) => void;
   onOpen: (slug: string) => void;
@@ -53,10 +55,15 @@ export function RankingsDesk({
     ['floor', t('nftPro.highestFloor', { defaultValue: 'Highest floor' })],
     ['saved', t('nftPro.watchlist', { defaultValue: 'Watchlist' })],
   ];
+  // Blank until known: "0 minted" is never true, and it stood there first.
+  const riftnSub = riftn.loading || !(riftn.minted || riftn.listed) ? '\u00a0'
+    : t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) });
   const periods: ProPeriod[] = board === 'volume' ? ['24h', '7d', '30d'] : ['1h', '24h', '7d', '30d'];
   const ethVolume = rows.filter((r) => /^W?ETH$/i.test(r.volumeUnit || '')).reduce((s, r) => s + (r.volume || 0), 0);
   const sales = rows.reduce((s, r) => s + (r.sales || 0), 0);
   const label = period === '24h' ? '1D' : period.toUpperCase();
+  // A tick on every row says nothing: only where some collections have none.
+  const mixed = rows.some((r) => !r.verified);
 
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -70,7 +77,7 @@ export function RankingsDesk({
               </button>
             ))}
           </div>
-          <div className="ml-auto flex gap-1">
+          <div className="flex gap-1.5 md:ml-auto">
             {periods.map((p) => (
               <button key={p} type="button" data-kit-chip data-size="sm" data-active={period === p ? 'true' : undefined} onClick={() => setPeriod(p)} className="!min-w-[2.75rem] justify-center">
                 {p === '24h' ? '1D' : p.toUpperCase()}
@@ -78,10 +85,10 @@ export function RankingsDesk({
             ))}
           </div>
         </div>
-        <div className="nft-pro-muted flex flex-wrap gap-x-6 gap-y-1 px-3 pb-2 pt-3 text-[12px] font-semibold">
+        <div className="nft-pro-muted flex min-h-[60px] flex-wrap content-start gap-x-6 gap-y-1 px-3 pb-2 pt-3 text-[12px] font-semibold md:min-h-0">
           {ethVolume > 0 ? <span>{t('nftPro.statVolume', { defaultValue: '{{w}} volume', w: label })} <b className="nft-pro-ink tabular-nums">{priceText(ethVolume)} ETH</b></span> : null}
           {sales > 0 ? <span>{t('nftPro.statSales', { defaultValue: 'Sales' })} <b className="nft-pro-ink tabular-nums">{formatCount(sales)}</b></span> : null}
-          <span>{t('nftPro.statRiftnListed', { defaultValue: 'Riftn Posts for sale' })} <b className="nft-pro-ink tabular-nums">{formatCount(riftn.listed)}</b></span>
+          {riftn.listed > 0 ? <span>{t('nftPro.statRiftnListed', { defaultValue: 'Riftn posts for sale' })} <b className="nft-pro-ink tabular-nums">{formatCount(riftn.listed)}</b></span> : null}
         </div>
 
         {/* Computers: the full table. */}
@@ -104,24 +111,21 @@ export function RankingsDesk({
             <tbody>
               {showRiftn ? (
                 <tr data-riftn-row onClick={() => onOpen(RIFTN)} className="cursor-pointer">
-                  <td className="nft-pro-muted2 tabular-nums">·</td>
-                  <td className="text-left"><CollectionCell name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' })} image={riftn.image} verified sub={t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })} riftn /></td>
+                  <td />
+                  <td className="text-left"><CollectionCell name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' })} image={null} riftn sub={riftnSub} /></td>
                   <td className="tabular-nums">{priceText(riftn.floor)} <span className="nft-pro-muted2">{riftn.unit}</span></td>
-                  <td className="nft-pro-muted2">—</td>
-                  <td className="nft-pro-muted2">—</td>
-                  <td className="nft-pro-muted2">—</td>
-                  <td className="tabular-nums">{formatCount(riftn.sales)}</td>
-                  <td className="hidden xl:table-cell nft-pro-muted2">—</td>
-                  <td className="hidden xl:table-cell nft-pro-muted2">—</td>
+                  <td /><td /><td />
+                  <td className="tabular-nums">{riftn.loading ? null : formatCount(riftn.sales)}</td>
+                  <td className="hidden xl:table-cell" /><td className="hidden xl:table-cell" />
                   <td />
                 </tr>
               ) : null}
               {rows.map((r, i) => (
                 <tr key={(r.slug || r.name) + (r.tokenId || '')} onClick={() => r.slug && onOpen(r.slug)} className="cursor-pointer">
                   <td className="nft-pro-muted2 tabular-nums">{i + 1}</td>
-                  <td className="text-left"><CollectionCell name={r.name} image={r.image} verified={r.verified} sub={r.tokenId ? `#${r.tokenId}` : CHAIN_NAME[r.chain || ''] || r.chain || ''} /></td>
+                  <td className="text-left"><CollectionCell name={r.name} image={r.image} verified={mixed && r.verified} sub={r.tokenId ? `#${r.tokenId}` : CHAIN_NAME[r.chain || ''] || r.chain || ''} /></td>
                   <td className="tabular-nums">{priceText(r.floor)} <span className="nft-pro-muted2">{unitText(r.unit)}</span></td>
-                  <td className={`tabular-nums ${r.change == null ? 'nft-pro-muted2' : r.change >= 0 ? 'nft-pro-up' : 'nft-pro-down'}`}>{changeText(r.change)}</td>
+                  <td className={`tabular-nums nft-pro-${moveOf(r.change)}`}>{changeText(r.change)}</td>
                   <td className="tabular-nums">{r.offer != null ? <>{priceText(r.offer)} <span className="nft-pro-muted2">{unitText(r.offerUnit)}</span></> : <span className="nft-pro-muted2">—</span>}</td>
                   <td className="tabular-nums">{r.volume != null ? <>{priceText(r.volume)} <span className="nft-pro-muted2">{unitText(r.volumeUnit)}</span></> : <span className="nft-pro-muted2">—</span>}</td>
                   <td className="tabular-nums">{r.sales != null ? formatCount(r.sales) : '—'}</td>
@@ -144,22 +148,21 @@ export function RankingsDesk({
         {/* Phones: one line per collection, floor and change on the right. */}
         <div className="md:hidden">
           {showRiftn ? (
-            <PhoneRow onClick={() => onOpen(RIFTN)} rank="·" name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' })} image={riftn.image} verified riftn
-              sub={t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })}
-              price={`${priceText(riftn.floor)} ${riftn.unit}`} change={null} />
+            <PhoneRow onClick={() => onOpen(RIFTN)} rank="" name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' })} image={null} riftn
+              sub={riftnSub}
+              price={riftn.loading || riftn.floor == null ? '\u00a0' : `${priceText(riftn.floor)} ${riftn.unit}`} change={null} />
           ) : null}
           {rows.map((r, i) => (
-            <PhoneRow key={(r.slug || r.name) + (r.tokenId || '')} onClick={() => r.slug && onOpen(r.slug)} rank={String(i + 1)} name={r.name} image={r.image} verified={r.verified}
+            <PhoneRow key={(r.slug || r.name) + (r.tokenId || '')} onClick={() => r.slug && onOpen(r.slug)} rank={String(i + 1)} name={r.name} image={r.image} verified={mixed && r.verified}
               sub={[r.volume != null ? `${t('nftPro.volShort', { defaultValue: 'Vol' })} ${priceText(r.volume)} ${unitText(r.volumeUnit)}` : '', r.owners != null ? t('nftPro.ownersShort', { defaultValue: '{{n}} owners', n: formatCount(r.owners) }) : ''].filter(Boolean).join(' · ')}
-              price={`${priceText(r.floor)} ${unitText(r.unit)}`} change={r.change ?? null} />
+              price={r.floor == null ? '\u00a0' : `${priceText(r.floor)} ${unitText(r.unit)}`} change={r.change ?? null} />
           ))}
         </div>
 
         {loading && !rows.length ? <RowSkeleton /> : null}
-        {!loading && !rows.length ? (
+        {!loading && !rows.length && onRetry ? <LoadFailed onRetry={onRetry} /> : !loading && !rows.length ? (
           <p className="nft-pro-muted px-3 py-10 text-center text-[13px]">
-            {error ? t('nftPro.loadError', { defaultValue: 'Market data is busy. Try again in a moment.' })
-              : board === 'saved' ? t('nftPro.watchEmpty', { defaultValue: 'Tap a star to keep a collection here.' })
+            {board === 'saved' ? t('nftPro.watchEmpty', { defaultValue: 'Tap a star to keep a collection here.' })
               : t('nftPro.noResults', { defaultValue: 'Nothing matches this yet.' })}
           </p>
         ) : null}
@@ -172,15 +175,14 @@ export function RankingsDesk({
   );
 }
 
-function CollectionCell({ name, image, verified, sub, riftn }: { name: string; image: string | null; verified?: boolean; sub: string; riftn?: boolean }) {
+function CollectionCell({ name, image, riftn, verified, sub }: { name: string; image: string | null; riftn?: boolean; verified?: boolean; sub: string }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <NftArt src={image} alt="" className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
+      <CollectionArt image={image} riftn={riftn} className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-bold">
           <span className="min-w-0 max-w-[16rem] truncate">{name}</span>
           {verified ? <BadgeCheck className="nft-pro-ink h-3.5 w-3.5 shrink-0" /> : null}
-          {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
         </div>
         <div className="nft-pro-muted2 mt-0.5 truncate text-[11.5px] font-semibold">{sub}</div>
       </div>
@@ -188,22 +190,21 @@ function CollectionCell({ name, image, verified, sub, riftn }: { name: string; i
   );
 }
 
-function PhoneRow({ rank, name, image, verified, sub, price, change, onClick, riftn }: { rank: string; name: string; image: string | null; verified?: boolean; sub: string; price: string; change: number | null; onClick: () => void; riftn?: boolean }) {
+function PhoneRow({ rank, name, image, riftn, verified, sub, price, change, onClick }: { rank: string; name: string; image: string | null; riftn?: boolean; verified?: boolean; sub: string; price: string; change: number | null; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="nft-pro-row flex h-[58px] w-full items-center gap-3 px-3 text-left">
       <span className="nft-pro-muted2 w-4 shrink-0 text-[12px] font-semibold tabular-nums">{rank}</span>
-      <NftArt src={image} alt="" className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
+      <CollectionArt image={image} riftn={riftn} className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-bold">
           <span className="min-w-0 truncate">{name}</span>
           {verified ? <BadgeCheck className="nft-pro-ink h-3.5 w-3.5 shrink-0" /> : null}
-          {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
         </span>
         <span className="nft-pro-muted2 mt-0.5 block truncate text-[11.5px] font-semibold tabular-nums">{sub}</span>
       </span>
       <span className="shrink-0 text-right">
         <span className="block text-[13.5px] font-extrabold tabular-nums">{price}</span>
-        <span className={`mt-0.5 block text-[11.5px] font-bold tabular-nums ${change == null ? 'nft-pro-muted2' : change >= 0 ? 'nft-pro-up' : 'nft-pro-down'}`}>{changeText(change)}</span>
+        {change == null ? null : <span className={`mt-0.5 block text-[11.5px] font-bold tabular-nums nft-pro-${moveOf(change)}`}>{changeText(change)}</span>}
       </span>
     </button>
   );

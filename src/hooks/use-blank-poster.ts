@@ -1,3 +1,4 @@
+import { isFlatPicture } from '@/lib/flat-picture';
 import { LruCache } from '@/lib/lru-cache';
 /**
  * useBlankPoster
@@ -21,13 +22,10 @@ import { useEffect, useState } from 'react';
 
 const cache = new LruCache<string, boolean>(500);
 
-/** Luminance spread below this (0–255) reads as a flat, contentless frame. */
-const UNIFORM_THRESHOLD = 12;
-
 /**
  * Device-pixel width callers should request the poster at for this check.
  *
- * The classification draws onto a 32x18 canvas, so anything past that is
+ * The classification draws onto a tiny canvas, so anything past that is
  * decoded and thrown away. It matters more than it looks: this hook fetches
  * with crossOrigin="anonymous", which is a separate HTTP cache entry from the
  * <img>/<video poster> no-CORS request, so whatever size it asks for is
@@ -43,9 +41,11 @@ export function useBlankPoster(url?: string | null): boolean {
     if (!url) {
       return;
     }
+    // Only a blank one is worth drawing the card again for: it was drawn as
+    // having a picture.
     const cached = cache.get(url);
     if (cached !== undefined) {
-      setMeasured({ url, blank: cached });
+      if (cached) setMeasured({ url, blank: true });
       return;
     }
 
@@ -57,38 +57,13 @@ export function useBlankPoster(url?: string | null): boolean {
     img.onload = () => {
       if (cancelled) return;
       try {
-        const w = 32;
-        const h = 18;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) {
-          cache.set(url, false);
-          setMeasured({ url, blank: false });
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        const { data } = ctx.getImageData(0, 0, w, h);
-        let min = 255;
-        let max = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          // Rec. 601 luma
-          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          if (lum < min) min = lum;
-          if (lum > max) max = lum;
-        }
-        const isBlank = max - min < UNIFORM_THRESHOLD;
+        const isBlank = isFlatPicture(img);
         cache.set(url, isBlank);
-        setMeasured({ url, blank: isBlank });
+        if (isBlank) setMeasured({ url, blank: true });
       } catch {
         // Tainted canvas (missing CORS) or other read failure — do not flag.
         cache.set(url, false);
-        setMeasured({ url, blank: false });
       }
-    };
-    img.onerror = () => {
-      if (!cancelled) setMeasured({ url, blank: false });
     };
     img.src = url;
 

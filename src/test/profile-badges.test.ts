@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapUserToProfile } from '@/hooks/use-dehub-profile';
-import { getBadgeName, getBadgeUrl } from '@/lib/staking-badges';
+import { ASSISTANT_ADDRESS } from '@/lib/assistant';
+import { getBadgeName, getBadgeUrl, riftnGoldBadge } from '@/lib/staking-badges';
 
 describe('profile badges', () => {
   it('uses an explicit public privacy setting ahead of legacy private customs', () => {
@@ -21,6 +22,15 @@ describe('profile badges', () => {
       scale: 1, lock: profile.badgeLock,
     })).toBe('King Cobra');
     expect(getBadgeUrl(profile.badgeBalance, profile.handle)).toBeTruthy();
+  });
+
+  it('draws the gold badge for the assistant without giving it the tier', () => {
+    for (const id of ['assistant', '@Assistant', ASSISTANT_ADDRESS]) {
+      expect(getBadgeUrl(460, id)).toBe(riftnGoldBadge);
+      expect(getBadgeUrl(undefined, id)).toBe(riftnGoldBadge);
+    }
+    expect(getBadgeName(460, 'assistant')).toBeNull();
+    expect(getBadgeUrl(460, 'assistant_fan')).toBeNull();
   });
 
   it('preserves a grandfathered tier through the API profile mapping', () => {

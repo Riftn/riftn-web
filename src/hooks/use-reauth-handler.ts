@@ -40,13 +40,13 @@ export function useReauthHandler() {
       toast.dismiss(toastId);
       
       if (refreshed) {
-        toast.success(_copy("copy.b18e2ef76989", { defaultValue: "Session refreshed! Please try again." }));
+        toast.success(_copy("copy.b18e2ef76989", { defaultValue: "Signed back in. Try again." }));
         return true; // Caller can retry the action
       }
       
       // Fallback to full sign-in if refresh fails
       toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
-        description: _copy("copy.6660f63e06ce", { defaultValue: "Please sign in again to continue" }),
+        description: _copy("copy.6660f63e06ce", { defaultValue: "Sign in again to continue" }),
         action: {
           label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }),
           onClick: () => openLoginModal(),

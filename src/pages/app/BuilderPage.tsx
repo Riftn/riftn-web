@@ -29,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import dehubIcon from '@/assets/dehub-logo-compact.png';
 import { ASSISTANT_ADDRESS, ASSISTANT_USERNAME } from '@/lib/assistant';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isCanvasTheme } from '@/lib/canvas-themes';
 import { isLightChoice } from '@/lib/theme-light';
 import { Button } from '@/components/ui/button';
 import { BuilderModelPicker } from '@/components/builder/BuilderModelPicker';
@@ -65,8 +66,10 @@ export default function BuilderPage() {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   const isLight = isLightChoice(themeChoice);
+  // Over live scenery the page sits on the theme's own glass, not on dark boxes.
+  const scenic = isCanvasTheme(theme);
   const ink = isLight ? 'text-[#1a1a1a]' : 'text-[#fff]';
-  const dim = isLight ? 'text-[#5a5a5a]' : TEXT_DIM;
+  const dim = isLight ? 'text-[#5a5a5a]' : scenic ? 'text-zinc-300' : TEXT_DIM;
   const stroke = isLight ? 'border-[rgba(0,0,0,0.12)]' : STROKE;
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal } = useAuth() as {
@@ -90,7 +93,7 @@ export default function BuilderPage() {
     if (pricing && TIERS.some((x) => x.model === pricing.model)) setTier(pricing.model);
   }, [pricing?.model]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const quote = (model: string) => pricing?.models.find((m) => m.id === model);
+  const quote = (model: string) => pricing?.models?.find((m) => m.id === model);
   const active = quote(tier);
 
   /** Open the @assistant thread, sending `body` into it when there is one. */
@@ -150,16 +153,11 @@ export default function BuilderPage() {
         </header>
 
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-5 pt-6 sm:pt-12 pb-16">
-          <div className="max-w-xl mx-auto">
-          <p className="flex justify-center mb-5">
-            <span className={cn('rounded-full border px-3 py-1.5 text-[13px] backdrop-blur-md', stroke, isLight ? 'bg-[rgba(255,255,255,0.7)] text-[#3b2a8a]' : 'bg-[rgba(10,10,12,0.55)] text-[#c7b8ff]')}>
-              {t('builder.liveChip')}
-            </span>
-          </p>
+          <div data-scene-pane={scenic || undefined} className="max-w-xl mx-auto">
           <h1 className={cn('text-center text-[34px] sm:text-[44px] font-extrabold tracking-tight leading-[1.08]', ink)}>
             {t('builder.landerTitle')}
           </h1>
-          <p className={cn('text-center text-[16px] sm:text-[17px] leading-relaxed mt-4 max-w-md mx-auto', isLight ? dim : 'text-[#c9c9ce]')}>
+          <p className={cn('text-center text-[16px] sm:text-[17px] leading-relaxed mt-4 max-w-md mx-auto', isLight ? dim : 'text-zinc-200')}>
             {t('builder.landerSubtitle')}
           </p>
 
@@ -168,7 +166,13 @@ export default function BuilderPage() {
               e.preventDefault();
               send();
             }}
-            className={cn('mt-8 rounded-[28px] border backdrop-blur-xl p-4', stroke, isLight ? 'bg-[rgba(255,255,255,0.88)]' : 'bg-[rgba(20,20,22,0.88)]')}
+            className={cn(
+              'mt-8 border p-4',
+              stroke,
+              scenic
+                ? 'rounded-xl bg-[rgba(255,255,255,0.06)]'
+                : cn('rounded-2xl backdrop-blur-xl', isLight ? 'bg-[rgba(255,255,255,0.88)]' : 'bg-[rgba(20,20,22,0.88)]'),
+            )}
           >
             <textarea
               ref={inputRef}
@@ -189,7 +193,7 @@ export default function BuilderPage() {
               <div
                 role="radiogroup"
                 aria-label={t('builder.modelLabel')}
-                className={cn('inline-flex rounded-full border p-[3px]', stroke, isLight ? 'bg-[rgba(0,0,0,0.04)]' : 'bg-[rgba(255,255,255,0.04)]')}
+                className="inline-flex gap-1"
               >
                 {TIERS.map(({ key, model }) => (
                   <button
@@ -198,10 +202,9 @@ export default function BuilderPage() {
                     role="radio"
                     aria-checked={tier === model}
                     onClick={() => setTier(model)}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
-                      tier === model ? 'bg-[#7c5cff] text-[#fff]' : dim,
-                    )}
+                    data-kit-chip
+                    data-size="sm"
+                    data-active={tier === model || undefined}
                   >
                     {t(key)}
                   </button>
@@ -209,7 +212,7 @@ export default function BuilderPage() {
               </div>
               {active && (
                 <span className={cn('text-[12px] tabular-nums', dim)}>
-                  {active.label} · {t('builder.perPrompt', { price: formatMicrosUsd(active.typicalMicros) })}
+                  {t('builder.perPrompt', { price: formatMicrosUsd(active.typicalMicros) })}
                 </span>
               )}
               <span className="flex-1" />
@@ -238,7 +241,7 @@ export default function BuilderPage() {
                   inputRef.current?.focus();
                 }}
                 className={cn(
-                  'rounded-full border px-3.5 py-2 text-[14px] text-[#e8e8ea] transition-colors',
+                  'rounded-lg border px-3.5 py-2 text-[14px] text-[#e8e8ea] transition-colors',
                   'bg-[rgba(10,10,12,0.45)] hover:bg-[rgba(30,30,34,0.6)] backdrop-blur-md',
                   stroke,
                 )}
@@ -251,7 +254,7 @@ export default function BuilderPage() {
           </div>
 
           {!!showcase?.length && (
-            <section className="mt-14">
+            <section data-scene-pane={scenic || undefined} className={scenic ? 'mt-3' : 'mt-14'}>
               <div className="flex items-center justify-between gap-3 mb-3">
                 <h2 className={cn('text-[18px] font-bold', ink)}>{t('builder.builtThisWeek')}</h2>
                 <Link to="/apps" className={cn('text-[14px] hover:underline', dim)}>{t('builder.seeAllApps')}</Link>
@@ -263,11 +266,17 @@ export default function BuilderPage() {
                     href={app.home_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn('group rounded-2xl border overflow-hidden backdrop-blur-md transition-colors', stroke, isLight ? 'bg-[rgba(255,255,255,0.7)]' : 'bg-[rgba(10,10,12,0.55)] hover:bg-[rgba(30,30,34,0.6)]')}
+                    className={cn(
+                      'group border overflow-hidden transition-colors',
+                      stroke,
+                      scenic
+                        ? 'rounded-xl bg-[rgba(255,255,255,0.06)]'
+                        : cn('rounded-2xl backdrop-blur-md', isLight ? 'bg-[rgba(255,255,255,0.7)]' : 'bg-[rgba(10,10,12,0.55)] hover:bg-[rgba(30,30,34,0.6)]'),
+                    )}
                   >
                     <div
                       className="aspect-[16/10] flex items-center justify-center"
-                      style={{ background: app.splash_background_color ?? 'linear-gradient(135deg,#3b2a8a,#0f5f6b)' }}
+                      style={{ background: app.splash_background_color ?? 'rgba(128,128,128,0.2)' }}
                     >
                       {app.icon_url && <img src={app.icon_url} alt="" loading="lazy" className="w-14 h-14 rounded-2xl object-cover" />}
                     </div>
@@ -283,7 +292,7 @@ export default function BuilderPage() {
 
           {isAuthenticated && (
             <div className="max-w-xl mx-auto">
-              <BuilderModelPicker isLight={isLight} />
+              <BuilderModelPicker isLight={isLight} scenic={scenic} />
             </div>
           )}
         </main>

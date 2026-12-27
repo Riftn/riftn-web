@@ -1,12 +1,16 @@
+import { ConnectionLostError } from './send-again';
+import { ACCOUNT_BANNED_EVENT } from '@/lib/account-banned';
 import { isKidsModeLocked } from "@/lib/kids-mode-lock";
 import { MAX_ATTACHMENT_SIZE } from '@/lib/attachments';
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
+import { isServerBusyText } from '@/lib/network-error';
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 
 // Riftn CDN base URL for media assets
-export const DEHUB_CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
+export { DEHUB_CDN_BASE };
 
 // Riftn API base URL
 export const DEHUB_API_BASE = API_ORIGIN;
@@ -71,12 +75,21 @@ export class AuthenticationError extends Error {
 export class RequestTimeoutError extends Error {
   readonly isTimeout = true;
   readonly url: string;
+  readonly ms: number;
 
   constructor(url: string, ms: number) {
-    super(_translateCopy("copy.9c59f9638ba5", { defaultValue: "Request timed out after {{value1}}ms", value1: ms }));
+    super(_translateCopy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }));
     this.name = 'RequestTimeoutError';
     this.url = url;
+    this.ms = ms;
   }
+}
+
+/** The server's reason, unless it is overloaded or down: then a line a person can read. */
+function refusalText(status: number, message: string | undefined): string | undefined {
+  const down = status === 429 || (status >= 500 && status <= 504);
+  if (message ? !isServerBusyText(message) : !down) return message;
+  return _translateCopy("errors.serverBusy", { defaultValue: "Riftn is busy right now. Try again in a moment." });
 }
 
 /**
@@ -495,7 +508,7 @@ export async function ensureFreshToken(): Promise<string> {
   if (outcome.ok) return outcome.tokens.accessToken;
 
   if (outcome.reason === 'transient' || outcome.reason === 'malformed') {
-    throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+    throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Check your connection and try again." }));
   }
   throw new AuthenticationError('Session expired. Please sign in again.');
 }
@@ -631,7 +644,7 @@ export async function apiCall<T>(
       // expired session — that wording pushes the user to sign out and back
       // in when simply retrying would have worked.
       if (outcome.reason === 'transient' || outcome.reason === 'malformed') {
-        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Check your connection and try again." }));
       }
       throw new AuthenticationError('Session expired. Please sign in again.');
     }
@@ -652,16 +665,16 @@ export async function apiCall<T>(
     // Carry the HTTP status so callers that must branch on it (the account
     // marketplace claim treats a 409 as "retry to resume", not as failure)
     // can, without pattern-matching the message text.
-    const apiError = new Error(errorData.message || errorData.error || _translateCopy("copy.99061eb5c49c", { defaultValue: "API error: {{value1}}", value1: response.status })) as Error & {
+    const apiError = new Error(refusalText(response.status, errorData.message || errorData.error) || _translateCopy("copy.99061eb5c49c", { defaultValue: "API error: {{value1}}", value1: response.status })) as Error & {
       httpStatus?: number;
       errorCode?: string;
     };
     apiError.httpStatus = response.status;
     // The server's own machine-readable reason, when it sends one.
-    // ACCOUNT_BANNED is the one callers branch on: a banned account reads
-    // everything and writes nothing, so a refused write is a state to explain
-    // rather than a failure to retry.
+    // ACCOUNT_BANNED means only the wallet is open: tell the app, so it can
+    // switch to the wallet-only screen if the ban landed mid-visit.
     if (typeof errorData?.code === 'string') apiError.errorCode = errorData.code;
+    if (apiError.errorCode === 'ACCOUNT_BANNED') window.dispatchEvent(new Event(ACCOUNT_BANNED_EVENT));
     throw apiError;
   }
 
@@ -749,13 +762,13 @@ function sendAuthedXhr<T>(
       resolve({
         ok: false,
         status: xhr.status,
-        message: errorData.message || errorData.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }),
+        message: refusalText(xhr.status, errorData.message || errorData.error) || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }),
         code: errorData.code,
       });
     };
 
-    xhr.onerror = () => reject(new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed — please check your connection and try again" })));
-    xhr.ontimeout = () => reject(new Error(_translateCopy("copy.fdd793503950", { defaultValue: "Upload timed out — your file may be too large or your connection too slow" })));
+    xhr.onerror = () => reject(new ConnectionLostError(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Check your connection and try again" })));
+    xhr.ontimeout = () => reject(new Error(_translateCopy("copy.fdd793503950", { defaultValue: "Upload timed out. Your file may be too large or your connection too slow" })));
 
     xhr.timeout = opts.timeoutMs;
     xhr.open(opts.method, url);
@@ -821,7 +834,7 @@ export async function authedUpload<T>(
     const outcome = await refreshTokenSharedDetailed();
     if (!outcome.ok) {
       if (outcome.reason === "transient" || outcome.reason === "malformed") {
-        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Check your connection and try again." }));
       }
       throw new AuthenticationError("Session expired. Please sign in again.");
     }
@@ -846,6 +859,9 @@ export async function authedUpload<T>(
   // Its message is written for the creator ("This post needs 2,000 DHB and you
   // hold 500"), so it is carried through intact rather than wrapped in an HTTP
   // status the person reading it cannot act on.
+  if (result.status === 402 && result.code === 'STORAGE_DUE') {
+    throw new PaymentRequiredError(_translateCopy('mintStorage.paused', { defaultValue: 'Posting is paused until you renew your storage' }));
+  }
   if (result.status === 402) {
     throw new PaymentRequiredError(result.message || _translateCopy("copy.e6b09ed01f70", { defaultValue: "This post needs tokens you do not have." }));
   }

@@ -26,10 +26,10 @@ export function StakingScreen() {
       {/* Stats overview */}
       <div className="grid grid-cols-2 gap-2 mx-4 my-3">
         {[
-          { icon: Coins, label: _copy("copy.554d48467d84", { defaultValue: "Total Staked" }), value: t('mobilePreview.tokenAmount', { amount: '25.8M' }) },
+          { icon: Coins, label: _copy("copy.554d48467d84", { defaultValue: "Total staked" }), value: t('mobilePreview.tokenAmount', { amount: '25.8M' }) },
           { icon: TrendingUp, label: _copy("copy.daa110b14379", { defaultValue: "Avg APY" }), value: '12.4%' },
-          { icon: Lock, label: _copy("copy.0a6e9a7b8bc8", { defaultValue: "Your Staked" }), value: t('mobilePreview.tokenAmount', { amount: '10,000' }) },
-          { icon: Clock, label: _copy("copy.781513f8d423", { defaultValue: "Lock Remaining" }), value: _copy("copy.ca4c4a68ebc9", { count: 23, defaultValue_one: "{{count}} day", defaultValue_other: "{{count}} days", defaultValue: "{{count}} days" }) },
+          { icon: Lock, label: _copy("copy.0a6e9a7b8bc8", { defaultValue: "Your staked" }), value: t('mobilePreview.tokenAmount', { amount: '10,000' }) },
+          { icon: Clock, label: _copy("copy.781513f8d423", { defaultValue: "Lock remaining" }), value: _copy("copy.ca4c4a68ebc9", { count: 23, defaultValue_one: "{{count}} day", defaultValue_other: "{{count}} days", defaultValue: "{{count}} days" }) },
         ].map((stat) => (
           <div key={stat.label} className="p-3 rounded-xl border border-white/[0.08] bg-white/[0.02]">
             <stat.icon className="w-4 h-4 text-zinc-400 mb-1.5" />
@@ -41,12 +41,12 @@ export function StakingScreen() {
 
       {/* Your position */}
       <div className="mx-4 mb-4 p-4 rounded-2xl border border-white/[0.1] bg-white/[0.03]">
-        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.4bca1baaede9", { defaultValue: "Your Position" })}</h3>
+        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.4bca1baaede9", { defaultValue: "Your position" })}</h3>
         <div className="space-y-2">
           {[
-            [_copy("copy.1447ee86b9da", { defaultValue: "Staked Amount" }), t('mobilePreview.tokenAmount', { amount: '10,000' })],
-            [_copy("copy.366f4e9e348a", { defaultValue: "Lock Period" }), _copy("copy.17d13fe54794", { count: 90, defaultValue_one: "{{count}} Day", defaultValue_other: "{{count}} Days", defaultValue: "{{count}} Days" })],
-            [_copy("copy.1aa2317e134b", { defaultValue: "Earned Rewards" }), t('mobilePreview.tokenAmount', { amount: '+461' })],
+            [_copy("copy.1447ee86b9da", { defaultValue: "Staked amount" }), t('mobilePreview.tokenAmount', { amount: '10,000' })],
+            [_copy("copy.366f4e9e348a", { defaultValue: "Lock period" }), _copy("copy.17d13fe54794", { count: 90, defaultValue_one: "{{count}} Day", defaultValue_other: "{{count}} Days", defaultValue: "{{count}} Days" })],
+            [_copy("copy.1aa2317e134b", { defaultValue: "Earned rewards" }), t('mobilePreview.tokenAmount', { amount: '+461' })],
             [_copy("copy.3d43414ba2cb", { defaultValue: "Current APY" }), '18.7%'],
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between">
@@ -55,12 +55,12 @@ export function StakingScreen() {
             </div>
           ))}
         </div>
-        <button className="w-full mt-4 h-10 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-medium">{_copy("copy.07c5bb625e05", { defaultValue: "Claim Rewards" })}</button>
+        <button className="w-full mt-4 h-10 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-medium">{_copy("copy.07c5bb625e05", { defaultValue: "Claim rewards" })}</button>
       </div>
 
       {/* Staking options */}
       <div className="px-4 flex-1">
-        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.cd9efeff5b00", { defaultValue: "Staking Options" })}</h3>
+        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.cd9efeff5b00", { defaultValue: "Staking options" })}</h3>
         <div className="space-y-2">
           {stakingOptions(t).map((opt) => (
             <div key={opt.period} className="p-3 rounded-xl border border-white/[0.08] bg-white/[0.02] flex items-center gap-3">

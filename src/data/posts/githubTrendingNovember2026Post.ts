@@ -74,8 +74,10 @@ For long-running projects ranked by real activity, see our top 50 most active op
 
 Early each month. The December 2026 edition covers projects created between 24 November and 24 December.
 
-Data: GitHub search API, queried on 24 November 2026. Star counts change daily.`,
-  bannerImage: '/media/github-trending-open-source-november-2026-banner-r2.jpg',
+Data: GitHub search API, queried on 24 November 2026. Star counts change daily.
+
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+  bannerImage: '/media/github-trending-open-source-november-2026-card.jpg',
   bannerImageAlt: 'GitHub trending: the fastest-rising new open source projects of November 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T15:00:00.000Z',

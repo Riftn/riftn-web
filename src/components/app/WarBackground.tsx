@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { cancelFrame, createFrameThrottle } from '@/lib/raf-throttle';
 
 /**
  * Globally rendered "War" background - a Modern-Warfare-style tactical map
@@ -1685,8 +1685,9 @@ function WarScene() {
         raf = 0;
         return;
       }
-      raf = requestAnimationFrame(animate);
-      if (!throttle(now)) return;
+      const due = throttle(now);
+      raf = throttle.next(animate);
+      if (!due) return;
       if (renderer.getContext().isContextLost()) return;
 
       const rawDt = prevNow > 0 ? now - prevNow : 1000 / targetFps;
@@ -1721,12 +1722,12 @@ function WarScene() {
       prevNow = 0;
       windowFrames = 0;
       windowAccum = 0;
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       raf = requestAnimationFrame(animate);
     };
     const stopLoop = () => {
       running = false;
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       raf = 0;
     };
 

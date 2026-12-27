@@ -29,7 +29,7 @@ const DEVICE_SEED_STORE = 'seeds';
 const CODEC = `
 const enc = (o) => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); };
 const dec = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))); };
-const safePath = (p) => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/_handoff') ? p : '/');
+const safePath = (p) => { try { return typeof p === 'string' && p.startsWith('/') && !p.startsWith('/_handoff') && new URL(p, location.origin).origin === location.origin ? p : '/'; } catch (e) { return '/'; } };
 const idb = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
 const openSeeds = () => { const r = indexedDB.open(${JSON.stringify(DEVICE_SEED_DB)}, 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(${JSON.stringify(DEVICE_SEED_STORE)})) r.result.createObjectStore(${JSON.stringify(DEVICE_SEED_STORE)}); }; return idb(r); };
 `;

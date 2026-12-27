@@ -27,16 +27,28 @@ import {
 } from '../_shared/transcripts.ts';
 import { languageNameFor } from '../_shared/language-names.ts';
 import { aiChat } from '../_shared/ai-chat.ts';
+import { meteredCompletionFetch } from '../_shared/ai-usage.ts';
 import { rateLimitByIp } from '../_shared/auth.ts';
+import {
+  CHUNK_MAX_CHARS,
+  looksUntranslated,
+  MAX_SPLITS,
+  packItems,
+  packTranscript,
+  type SplitBudget,
+  translateBatch,
+  UNCHANGED_NOTE,
+} from './lines.ts';
 
 const FAL_KEY = Deno.env.get('FAL_KEY');
 
 const MODEL = 'google/gemini-2.5-flash-lite';
-const CHUNK_SIZE = 60;
-/** A speaker turn can run to a thousand characters, so sixty of them would
- *  sail past the provider's max_tokens. Pack by character budget instead,
- *  sized so a translation into CJK still fits. */
-const CHUNK_MAX_CHARS = 4000;
+/** First choice, then the one that steps in when it does not answer. The first
+ *  costs about a tenth of the second and only takes the default temperature. */
+const FAL_MODEL = 'anthropic/claude-haiku-5.5';
+const FAL_BACKUP_MODEL = 'anthropic/claude-haiku-4.5';
+/** A stuck first choice must leave time for the ones behind it. */
+const FAL_TIMEOUT_MS = 60 * 1000;
 /** A translation row nobody finished. Long enough not to race a live run. */
 const STALE_TRANSLATION_MS = 10 * 60 * 1000;
 /** How long a failed language waits before it is tried again. */
@@ -62,45 +74,41 @@ async function waitForTranslation(db: ReturnType<typeof admin>, transcriptId: st
 
 interface Chapter { title?: string; start?: number; end?: number }
 
-/** The lines go in numbered so the model keeps them apart. Told to "preserve
- *  the exact number", it wrote the number into half its answers, and every
- *  caption and dubbed line then opened with "3." */
-const subtitleRules = (langName: string) =>
-  `You are a subtitle translator. Translate each line to ${langName}. ` +
-  `The lines are numbered only so you can tell them apart: answer with the translated text alone, never the number. ` +
-  `Keep the same count and order. Do not merge, split, or add lines. `;
+/** The quote shows when a line sits on the wrong number. A line sent alone has
+ *  nothing to be mixed up with, and the quote only invites a translation of
+ *  those four words and no more. */
+const quoted = (count: number) => count > 1;
+
+/** The lines go in numbered and come back with the number in a field of its
+ *  own, which is how a merged or skipped line is noticed. Asked for the number
+ *  inside the text, the model left it in captions and dubbed lines. */
+const subtitleRules = (langName: string, count: number) =>
+  `You are a subtitle translator. Translate each numbered line to ${langName}. ` +
+  `Answer every line with its own number in "line"${quoted(count) ? ', the first four words of the original line copied as they are in "from",' : ''} and the translation of the whole line alone in "text", never the number inside the text. ` +
+  `Keep the same count and order. Do not merge, split, skip or add lines, even when a sentence runs across several of them. `;
 
 const subtitleSystemPrompt = (langName: string, count: number) =>
-  subtitleRules(langName) +
-  `Return ONLY a JSON array of exactly ${count} translated strings, one per input line, in order. ` +
+  subtitleRules(langName, count) +
+  `Return ONLY a JSON array of exactly ${count} objects like {"line": 1, ${quoted(count) ? '"from": "...", ' : ''}"text": "..."}, one per input line, in order. ` +
   `No markdown fences, no commentary, no refusals — a line with nothing to translate is returned as given.`;
 
-/** Drop a list number the model copied from the input. A line that opens with
- *  that number in the original keeps it. */
-export function stripLineNumber(translated: string, index: number, source: string): string {
-  const copied = translated.match(/^\s*\(?(\d{1,3})[.):]\s+/);
-  if (!copied || Number(copied[1]) !== index + 1) return translated;
-  if (/^\s*\(?\d/.test(source)) return translated;
-  return translated.slice(copied[0].length);
-}
-
-/** Haiku on fal, behind Flash-Lite. Kept as a second vendor: when the gateway
- *  last ran out of credits every chunk threw and the untranslated lines were
- *  persisted as the translation. */
-async function chunkViaFal(numbered: string, langName: string, count: number): Promise<string[] | null> {
+/** Our own fal account, so running out of gateway credits cannot stop it. Null
+ *  when it gave nothing usable, and the next choice takes the lines. */
+async function chunkViaFal(model: string, numbered: string, langName: string, count: number): Promise<unknown[] | null> {
   if (!FAL_KEY) return null;
   try {
-    const res = await fetch('https://fal.run/openrouter/router', {
+    const res = await meteredCompletionFetch('https://fal.run/openrouter/router', {
       method: 'POST',
       headers: { Authorization: `Key ${FAL_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4.5',
+        model,
         system_prompt: subtitleSystemPrompt(langName, count),
         prompt: numbered,
-        temperature: 0.1,
+        ...(model === FAL_BACKUP_MODEL ? { temperature: 0.1 } : {}),
         max_tokens: 8000,
       }),
-    });
+      signal: AbortSignal.timeout(FAL_TIMEOUT_MS),
+    }, { feature: 'translate-transcript', model, provider: 'fal' });
     if (!res.ok) {
       console.error(`fal ${res.status}: ${await res.text()}`);
       return null;
@@ -110,22 +118,21 @@ async function chunkViaFal(numbered: string, langName: string, count: number): P
     if (!raw) return null;
     const unfenced = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
     const arr = JSON.parse(unfenced);
-    if (!Array.isArray(arr) || !arr.every((x) => typeof x === 'string')) return null;
-    return arr;
+    return Array.isArray(arr) ? arr : null;
   } catch (e) {
     console.error('fal chunk failed', e);
     return null;
   }
 }
 
-async function chunkViaGateway(numbered: string, langName: string, skipGateway = true): Promise<string[]> {
+async function chunkViaGateway(numbered: string, langName: string, count: number, skipGateway = true): Promise<unknown[]> {
   const res = await aiChat({
       model: MODEL,
       messages: [
         {
           role: 'system',
-          content: subtitleRules(langName) +
-            `Return ONLY a JSON array of translated strings, one per input line, in order.`,
+          content: subtitleRules(langName, count) +
+            `Return exactly ${count} entries, one per input line, in order.`,
         },
         { role: 'user', content: numbered },
       ],
@@ -136,7 +143,21 @@ async function chunkViaGateway(numbered: string, langName: string, skipGateway =
           description: 'Return translations in order',
           parameters: {
             type: 'object',
-            properties: { translations: { type: 'array', items: { type: 'string' } } },
+            properties: {
+              translations: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    line: { type: 'integer' },
+                    ...(quoted(count) ? { from: { type: 'string' } } : {}),
+                    text: { type: 'string' },
+                  },
+                  required: quoted(count) ? ['line', 'from', 'text'] : ['line', 'text'],
+                  additionalProperties: false,
+                },
+              },
+            },
             required: ['translations'],
             additionalProperties: false,
           },
@@ -148,52 +169,29 @@ async function chunkViaGateway(numbered: string, langName: string, skipGateway =
   const j = await res.json();
   const args = j?.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
   const parsed = typeof args === 'string' ? JSON.parse(args) : args;
-  return parsed?.translations ?? [];
+  return Array.isArray(parsed?.translations) ? parsed.translations : [];
 }
 
-async function translateChunk(items: Array<{ text: string }>, langName: string): Promise<string[]> {
-  const numbered = items.map((s, i) => `${i + 1}. ${s.text}`).join('\n');
-  // Cheapest first: Flash-Lite via aiChat, then Haiku on fal.
-  let out: string[] | null = await chunkViaGateway(numbered, langName).catch((e) => {
-    console.error('ai chunk failed', e);
-    return null;
-  });
-  // A short answer would be padded with source lines and stored as done.
-  if (!out || out.length < items.length) {
-    out = (await chunkViaFal(numbered, langName, items.length)) ?? out ?? [];
-  }
-  // Last resort, the metered gateway.
-  if (out.length === 0) {
-    out = await chunkViaGateway(numbered, langName, false).catch(() => []);
-  }
-  // Nothing back at all is a failure, not a chunk of blanks — without this an
-  // empty answer padded out to the original lines and was persisted as the
-  // translation, which nothing downstream can tell apart from success.
-  if (out.length === 0 && items.length > 0) throw new Error('provider returned no translations');
-  while (out.length < items.length) out.push(items[out.length].text);
-  return out.slice(0, items.length).map((text, i) => stripLineNumber(String(text ?? ''), i, items[i].text));
-}
-
-function packItems(items: Array<{ text: string }>): Array<Array<{ text: string }>> {
-  const packs: Array<Array<{ text: string }>> = [];
-  let cur: Array<{ text: string }> = [];
-  let chars = 0;
-  for (const item of items) {
-    if (cur.length && (cur.length >= CHUNK_SIZE || chars + item.text.length > CHUNK_MAX_CHARS)) {
-      packs.push(cur);
-      cur = [];
-      chars = 0;
-    }
-    cur.push(item);
-    chars += item.text.length;
-  }
-  if (cur.length) packs.push(cur);
-  return packs;
+/** The paid ones first: a few dollars a month for every caption and dub. The
+ *  small free ones made words up and put lines out of step, so they only step
+ *  in when neither answers. The metered gateway only when nobody did. */
+function translateChunk(items: Array<{ text: string }>, langName: string, budget: SplitBudget): Promise<string[]> {
+  return translateBatch(items, {
+    usual: [
+      (numbered, count) => chunkViaFal(FAL_MODEL, numbered, langName, count),
+      (numbered, count) => chunkViaFal(FAL_BACKUP_MODEL, numbered, langName, count),
+      (numbered, count) => chunkViaGateway(numbered, langName, count).catch((e) => {
+        console.error('ai chunk failed', e);
+        return null;
+      }),
+    ],
+    lastResort: (numbered, count) => chunkViaGateway(numbered, langName, count, false).catch(() => null),
+  }, budget);
 }
 
 /** A lone speaker turn can outgrow a whole chunk by itself. Translate it in
  *  sentence pieces and stitch them back together. */
-async function translateLongText(text: string, langName: string): Promise<string> {
+async function translateLongText(text: string, langName: string, budget: SplitBudget): Promise<string> {
   const pieces: Array<{ text: string }> = [];
   let cur = '';
   for (const part of text.split(/(?<=[.!?…。！？])\s+/)) {
@@ -206,7 +204,7 @@ async function translateLongText(text: string, langName: string): Promise<string
   }
   if (cur) pieces.push({ text: cur });
   const out: string[] = [];
-  for (const pack of packItems(pieces)) out.push(...await translateChunk(pack, langName));
+  for (const pack of packItems(pieces)) out.push(...await translateChunk(pack, langName, budget));
   return out.join(' ');
 }
 
@@ -217,20 +215,25 @@ async function translateAll(
   langName: string,
 ): Promise<{ segments: Segment[]; summary: string | null; chapters: Chapter[] }> {
   const summaryLines = summary ? summary.split('\n') : [];
-  const items = [
-    ...segments.map((s) => ({ text: s.text ?? '' })),
+  const spoken = segments.map((s) => ({ text: s.text ?? '' }));
+  const writeUp = [
     ...summaryLines.map((text) => ({ text })),
     ...chapters.map((c) => ({ text: c.title ?? '' })),
   ];
+  const items = [...spoken, ...writeUp];
 
-  const texts: string[] = [];
-  for (const pack of packItems(items)) {
+  const budget: SplitBudget = { splits: MAX_SPLITS };
+  const done: string[] = [];
+  for (const pack of packTranscript(spoken, writeUp)) {
     if (pack.length === 1 && pack[0].text.length > CHUNK_MAX_CHARS) {
-      texts.push(await translateLongText(pack[0].text, langName));
+      done.push(await translateLongText(pack[0].text, langName, budget));
     } else {
-      texts.push(...await translateChunk(pack, langName));
+      done.push(...await translateChunk(pack, langName, budget));
     }
   }
+  // Blank lines were not sent and stay blank.
+  let next = 0;
+  const texts = items.map((item) => (item.text.trim() ? done[next++] : item.text));
 
   const segTexts = texts.slice(0, segments.length);
   const sumTexts = texts.slice(segments.length, segments.length + summaryLines.length);
@@ -284,8 +287,8 @@ Deno.serve(async (req) => {
     // Translations are readable by whoever can read the transcript, and this
     // function runs as service role with no way to tell an owner from anyone
     // else. Refusing keeps a private transcript from being republished in
-    // another language. The video path never had this check.
-    if (row.visibility === 'private') return json({ error: 'transcript is private' }, 403);
+    // another language, and a members-only one from being read signed out.
+    if (row.visibility !== 'public') return json({ error: 'transcript is not public' }, 403);
 
     const segments: Segment[] = Array.isArray(row.segments) ? row.segments : [];
     const summary: string | null = row.summary ?? null;
@@ -293,18 +296,25 @@ Deno.serve(async (req) => {
 
     const { data: existing } = await db
       .from('transcript_translations')
-      .select('status, segments, summary, chapters, updated_at')
+      .select('status, segments, summary, chapters, error, updated_at')
       .eq('transcript_id', row.id)
       .eq('language', langCode)
       .maybeSingle();
 
-    if (existing?.status === 'ready') {
-      return json(
-        wantBody
-          ? { segments: existing.segments ?? [], cached: true }
-          : { ok: true, status: 'ready', cached: true },
-      );
-    }
+    const sourceBase = normalizeLang(row.source_lang);
+    const targetBase = normalizeLang(langCode);
+    const cachedReply = () => json(
+      wantBody
+        ? { segments: existing?.segments ?? [], cached: true }
+        : { ok: true, status: 'ready', cached: true },
+    );
+    // Rows stored before missing lines counted as a failure can be mostly the
+    // original text. Those are translated again, once: a finished run that
+    // still looks like this leaves a note, and a row with a note is served.
+    const redo = existing?.status === 'ready' && !existing.error &&
+      !!sourceBase && sourceBase !== (targetBase ?? langCode) &&
+      looksUntranslated(segments, existing.segments);
+    if (existing?.status === 'ready' && !redo) return cachedReply();
     if (existing?.status === 'processing') {
       // A fresh row is another caller's live run. A stale one is a crashed run
       // that nothing would otherwise retry — the drawer only re-invokes when
@@ -331,8 +341,6 @@ Deno.serve(async (req) => {
     // Same language as the recording → copy rather than machine-translate
     // en→en, which produced garbled duplicate lines. The source code is
     // normalised on write now, so this comparison is reliable for both kinds.
-    const sourceBase = normalizeLang(row.source_lang);
-    const targetBase = normalizeLang(langCode);
     if (sourceBase && targetBase && sourceBase === targetBase) {
       await db.from('transcript_translations').upsert({
         transcript_id: row.id,
@@ -351,14 +359,23 @@ Deno.serve(async (req) => {
     }
 
     const limited = await rateLimitByIp(req, 'translate-transcript', { limit: 60, windowMs: 60 * 60 * 1000 });
-    if (limited) return limited;
+    if (limited) return redo ? cachedReply() : limited;
 
-    await db.from('transcript_translations').upsert({
-      transcript_id: row.id,
-      language: langCode,
-      status: 'processing',
-      error: null,
-    }, { onConflict: 'transcript_id,language' });
+    if (redo) {
+      // Only one caller gets to take a finished row back.
+      const { data: claimed, error: claimError } = await db.from('transcript_translations')
+        .update({ status: 'processing' })
+        .eq('transcript_id', row.id).eq('language', langCode).eq('status', 'ready')
+        .select('id');
+      if (claimError || !claimed?.length) return cachedReply();
+    } else {
+      await db.from('transcript_translations').upsert({
+        transcript_id: row.id,
+        language: langCode,
+        status: 'processing',
+        error: null,
+      }, { onConflict: 'transcript_id,language' });
+    }
 
     const work = (async () => {
       const out = await translateAll(segments, summary, chapters, langName);
@@ -367,7 +384,7 @@ Deno.serve(async (req) => {
         segments: out.segments,
         summary: out.summary,
         chapters: out.chapters,
-        error: null,
+        error: looksUntranslated(segments, out.segments) ? UNCHANGED_NOTE : null,
       }).eq('transcript_id', row.id).eq('language', langCode);
       return out;
     })();

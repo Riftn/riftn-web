@@ -19,7 +19,7 @@ describe('clear all notifications', () => {
 
     render(
       <QueryClientProvider client={client}>
-        <ClearNotificationsControl wallet="wallet" disabled={false} />
+        <ClearNotificationsControl wallet="wallet" rows={[]} disabled={false} />
       </QueryClientProvider>,
     );
 

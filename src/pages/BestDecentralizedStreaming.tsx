@@ -4,6 +4,7 @@ import { usePublicPageLocale } from '@/hooks/usePublicPageLocale';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Best Decentralized Streaming Apps (2026) — long-form comparison guide.
@@ -26,7 +27,7 @@ const platforms = [
     get monetization() { return _translateCopy("copy.8594d99a685c", { defaultValue: "Real-time tips, pay-per-view, subscriptions, token gating, 20% affiliate share" }); },
     get strengths() {
       return [
-        _translateCopy("copy.6552763aabe1", { defaultValue: "Tips land as they are sent — no payout threshold, no monthly cycle, yours to spend or cash out immediately" }),
+        _translateCopy("copy.6552763aabe1", { defaultValue: "Tips land as they are sent, with no payout threshold and no monthly cycle" }),
         _translateCopy("copy.6d090e0ffa44", { defaultValue: "Live production built in: voice changers, a sound-effects board, camera looks and screen share — no plugins" }),
         _translateCopy("copy.0726da879c2c", { defaultValue: "AI creator studio for image, video, music and poster generation" }),
         _translateCopy("copy.2bc8bdef22f0", { defaultValue: "Live, video-on-demand, audio rooms and shorts in one app" }),
@@ -162,7 +163,7 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     get q() { return _translateCopy("copy.1a7f6dcad752", { defaultValue: "How quickly do tips actually reach the creator?" }); },
-    get a() { return _translateCopy("copy.9bbf96f13cc8", { defaultValue: "On Riftn a tip settles on-chain to your own wallet as it is sent, during the stream. There is no payout threshold to clear, no monthly payout date and no holding period, so the balance is yours to spend, swap or cash out straight away. That is the practical difference from an ad-funded platform, where the same money reaches you weeks later and only once you have cleared a minimum." }); },
+    get a() { return _translateCopy("copy.9bbf96f13cc8", { defaultValue: "On Riftn a tip lands in your Riftn balance as it is sent, during the stream. There is no payout threshold to clear, no monthly payout date and no holding period, so the Tokens are yours to spend straight away. That is the practical difference from an ad-funded platform, where the money reaches you weeks later and only once you have cleared a minimum." }); },
   },
   {
     get q() { return _translateCopy("copy.0342e0eaa827", { defaultValue: "Do I need crypto to start streaming on Riftn?" }); },
@@ -229,8 +230,10 @@ export default function BestDecentralizedStreaming() {
       <SEOHead title={localized.data?.title} description={localized.data?.description} url={url} type="article"
         jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: localized.data?.h1, description: localized.data?.description, mainEntityOfPage: url, datePublished: '2026-09-13', dateModified: '2026-09-29', author: { '@type': 'Organization', name: 'Riftn' } }} />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        {localized.data ? <article className="prose prose-invert max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
-          : <div className="max-w-3xl mx-auto p-12" role="status">{_copy('common.loading', { defaultValue: 'Loading...' })}</div>}
+        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16">
+          {localized.data ? <article data-scene-pane="roomy" className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
+            : <div data-scene-pane="roomy"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
+        </div>
       </main>
     </>;
   }
@@ -245,7 +248,7 @@ export default function BestDecentralizedStreaming() {
         jsonLd={jsonLd}
       />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16"><article data-scene-pane="roomy">
           <nav aria-label={_copy("copy.2bd873d6c734", { defaultValue: "Breadcrumb" })} className="text-xs text-zinc-500 mb-6">
             <Link to="/" className="hover:text-white">Riftn</Link>
             <span className="mx-2">/</span>
@@ -255,7 +258,7 @@ export default function BestDecentralizedStreaming() {
           </nav>
 
           <header className="mb-10">
-            <p className="text-xs uppercase tracking-widest text-zinc-500 mb-3">{_copy("copy.f16b04db6570", { defaultValue: "Guide · Updated September 2026" })}</p>
+            <p className="text-xs text-zinc-500 mb-3">{_copy("copy.f16b04db6570", { defaultValue: "Guide · Updated September 2026" })}</p>
             <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-4">{_copy("copy.181e94e04115", { defaultValue: "Best Decentralized Streaming Apps in 2026" })}</h1>
             <p className="text-lg text-zinc-400">{_copy("copy.16e0c145ae0e", { defaultValue: "Why stream on Riftn? Choose open-source Riftn for live chat and funded watch rewards, or zap.stream for Bitcoin tips over Lightning. If censorship is a concern, check who can remove a stream and share a backup link. Open source alone cannot keep a broadcast online." })}</p>
           </header>
@@ -268,15 +271,15 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-rails-not-apps"
+            src="fig-streaming-rails-not-apps-riftn"
             alt={_copy("copy.7c811ca9bfc2", { defaultValue: "Theta and Livepeer are delivery rails, not streaming apps with a front door" })}
           />
 
           <section className="mb-12">
             <h2 className="text-2xl font-semibold mb-6">{_copy("copy.7998e2d87716", { defaultValue: "The 6 best decentralized streaming apps" })}</h2>
-            <ol className="space-y-8">
+            <ol className="divide-y divide-white/10">
               {platforms.map((p, i) => (
-                <li key={p.name} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                <li key={p.name} className="py-6 first:pt-0">
                   <h3 className="text-xl font-bold mb-1">
                     {i + 1}. {p.name}
                   </h3>
@@ -329,7 +332,7 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-production-gap"
+            src="fig-streaming-production-gap-riftn"
             alt={_copy("copy.f0f23dd6ea80", { defaultValue: "Voice changers, sound effects and camera looks built into the browser, with no plugin stack" })}
           />
 
@@ -347,8 +350,8 @@ export default function BestDecentralizedStreaming() {
           </section>
 
           <Figure
-            src="fig-streaming-paid-as-it-lands"
-            alt={_copy("copy.5b176be7069c", { defaultValue: "Tips settle on-chain as they are sent, with no payout cycle" })}
+            src="fig-streaming-paid-as-it-lands-riftn"
+            alt={_copy("copy.5b176be7069c", { defaultValue: "Tips arrive as they are sent, with no payout cycle" })}
           />
 
           <section className="mb-12">
@@ -356,12 +359,12 @@ export default function BestDecentralizedStreaming() {
             <p className="text-zinc-300 leading-relaxed">{_copy("copy.6cc93068cea7", { defaultValue: "Three things, concretely. Your account and audience are not a platform's to delete, because identity lives on a protocol rather than in a company's database. Payments go directly from viewer to creator, so nothing is withheld behind a partner programme or a payout threshold. And your back catalogue does not evaporate if a front end disappears. DLive is the counter-example worth keeping in mind: branding alone does not make a platform durable, and it is worth checking which parts of a service are actually decentralized before you build a career on it." })}</p>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mb-12">
+          <section className="mb-12">
             <h2 className="text-xl font-semibold mb-2">{_copy("copy.23cc49836f60", { defaultValue: "Go live on Riftn" })}</h2>
             <p className="text-zinc-400 mb-4">{_copy("copy.ce39b97c0f94", { defaultValue: "Stream from your browser, your phone or OBS, with voice changers, sound effects and camera looks built in. Tips land in your wallet as they are sent — no follower threshold, no payout cycle, and no wallet required to start." })}</p>
             <Link
               to="/app"
-              className="inline-flex items-center justify-center rounded-2xl bg-white text-black font-semibold px-5 py-2.5 hover:bg-zinc-200 transition"
+              data-kit-button="primary"
             >{_copy("copy.efc85ecfd402", { defaultValue: "Open Riftn" })}</Link>
           </section>
 
@@ -386,7 +389,7 @@ export default function BestDecentralizedStreaming() {
             </ul>
           </section>
 
-        </article>
+        </article></div>
       </main>
     </>
   );

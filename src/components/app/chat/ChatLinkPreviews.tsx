@@ -5,9 +5,10 @@
  * Shows only the first URL to keep chat lightweight.
  */
 
-import { useState, useEffect } from 'react';
+import { openOutside } from '@/lib/outside-links';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { fetchLinkPreview, extractUrlsFromText, type LinkPreviewData } from '@/lib/api/link-preview';
+import { fetchLinkPreview, extractUrlsFromText, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
 import { parseDehubLink, ownSitePath } from '@/lib/dehub-links';
 import { clientNavigate } from '@/lib/client-navigate';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,22 +35,26 @@ interface ChatLinkPreviewsProps {
   content: string;
 }
 
+/** Links that turned out to have no card: drawn again, a line does not open up for one and fold back. */
+const withoutCard = new Set<string>();
+
 export function ChatLinkPreviews({ content }: ChatLinkPreviewsProps) {
-  const [preview, setPreview] = useState<LinkPreviewData | null>(null);
-  const [loading, setLoading] = useState(true);
   const url = extractUrlsFromText(content).find(value => !parseDehubLink(value)) ?? extractFirstUrl(content);
+  const [answer, setAnswer] = useState<{ url: string; preview: LinkPreviewData | null } | null>(null);
+  // A link seen before in this visit has its card from the first draw.
+  const seen = useMemo(() => (url ? peekLinkPreview(url) : null), [url]);
+  const preview = answer && answer.url === url ? answer.preview : seen;
+  const loading = !!url && !preview && answer?.url !== url && !withoutCard.has(url);
 
   const spotify = parseSpotifyLink(url);
 
   useEffect(() => {
-    let cancelled = false;
-    setPreview(null);
-    setLoading(!!url);
     if (!url) return;
-    fetchLinkPreview(url).then((data) => {
-      if (cancelled) return;
-      if (data) setPreview(data);
-      setLoading(false);
+    let cancelled = false;
+    void fetchLinkPreview(url).then((data) => {
+      if (data) withoutCard.delete(url);
+      else withoutCard.add(url);
+      if (!cancelled) setAnswer({ url, preview: data });
     });
     return () => { cancelled = true; };
   }, [url]);
@@ -75,7 +80,7 @@ export function ChatLinkPreviews({ content }: ChatLinkPreviewsProps) {
             // Our own pages open in place, never as a second copy of the site.
             const own = ownSitePath(preview.url);
             if (own) clientNavigate(own);
-            else window.open(preview.url, '_blank', 'noopener,noreferrer');
+            else openOutside(preview.url);
           }}
           onPointerDown={(e) => e.stopPropagation()}
         >

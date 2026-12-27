@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hrefLanguage, SITEMAP_ALTERNATE_LIMIT } from './build-seo-i18n.mjs';
+import { hrefLanguage, searchLanguages, SITEMAP_ALTERNATE_LIMIT } from './build-seo-i18n.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sitemap = readFileSync(resolve(root, 'dist/sitemap-static.xml'), 'utf8');
@@ -14,7 +14,7 @@ let variants = 0;
 
 for (const [route, languages] of Object.entries(pages)) {
   if (excluded.has(route)) continue;
-  const served = Object.keys(languages).filter((language) => language !== 'en');
+  const served = searchLanguages(languages);
   if (!served.length) continue;
   const urls = [...served, 'en'].map((language) =>
     `https://riftn.com${route}${language === 'en' ? '' : `?hl=${language}`}`,

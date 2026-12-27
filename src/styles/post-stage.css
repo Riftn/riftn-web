@@ -297,33 +297,6 @@ html [data-stage-plain]:not(#_):not(#_) svg {
   color: currentColor;
 }
 
-/* --- Docked composer ------------------------------------------------------
-   Liquid glass in the theme's tint: the post stays visible as colour under
-   the dock, but comments scrolling beneath it never read through. */
-html [data-stage-composer]:not(#_):not(#_) {
-  background: color-mix(in srgb, var(--stage-solid) 72%, transparent);
-  backdrop-filter: var(--float-glass-blur);
-  border: 0;
-  box-shadow: 0 -4px 32px -12px rgb(0 0 0 / 0.08);
-  /* It also carries the page pin, which lifts it over the bottom nav; that
-     nav is hidden here, so it sits on the screen edge. */
-  bottom: 0;
-  transition: none;
-}
-html [data-stage-composer] [data-comment-field]:not(#_):not(#_) {
-  background: color-mix(in srgb, var(--stage-field) 40%, transparent);
-  backdrop-filter: none;
-  border: 0;
-}
-html [data-stage-composer] [data-comment-field] textarea:not(#_):not(#_) {
-  color: var(--stage-ink);
-  caret-color: var(--stage-ink);
-}
-html [data-stage-composer] [data-comment-field] textarea::placeholder {
-  color: var(--stage-muted);
-  opacity: 1;
-}
-
 /* --- Mini player --------------------------------------------------------- */
 html [data-stage-mini-strip]:not(#_):not(#_) {
   color: var(--stage-ink);
@@ -366,7 +339,7 @@ html [data-stage-sheet] [data-stage-sheet-tile] svg:not(#_),
 html [data-stage-sheet] [data-stage-sheet-list] svg:not([data-stage-muted]):not(#_) {
   color: var(--stage-ink);
 }
-html [data-stage-sheet] [data-stage-sheet-list] > button + button:not(#_) {
+html [data-stage-sheet] [data-stage-sheet-list] > button:nth-child(n+2):not(#_) {
   border-top: 1px solid var(--stage-border);
 }
 html [data-stage-sheet] [data-stage-share-target]:not(#_):not(#_) {
@@ -415,8 +388,13 @@ html:is([data-theme='system'], [data-theme='immersive']) [data-stage-sheet] [dat
   to { opacity: 1; }
 }
 
-/* Pill Split: a phone post's comments in the bottom half of the screen, the
-   post above, the logo and top pill untouched (PostCommentsSplit). The sheet
+/* The row on a phone post that opens its comments (PostCommentsPeek). */
+[data-comments-peek-pane] {
+  margin-top: 8px;
+  padding: 12px;
+}
+/* Pill Split: a phone post's comments in a drawer over the lower part of the
+   screen, the post above, the logo and top pill untouched (PostCommentsSplit). The sheet
    is the drawers' liquid glass with a hairline top edge and no shadow: nothing
    it draws may reach up over the pill or the logo. */
 [data-comments-split] {
@@ -424,14 +402,13 @@ html:is([data-theme='system'], [data-theme='immersive']) [data-stage-sheet] [dat
   inset-inline: 0;
   /* Top and bottom, not a height: while typing only the top moves (eased
      below) and the bottom rides the keyboard edge, so the two never fight. */
-  top: 50dvh;
+  top: 38dvh;
   bottom: 0;
   z-index: 30;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-inline: 0.5rem;
-  border-radius: 1.5rem 1.5rem 0 0;
+  border-radius: 1rem 1rem 0 0;
   border-top: 1px solid rgb(255 255 255 / 0.1);
   background: var(--float-glass);
   backdrop-filter: var(--float-glass-blur);
@@ -447,7 +424,7 @@ html[data-system-tone='light'] [data-comments-split] {
 /* Feed cards: the feed above the sheet only takes a tap, which closes it. */
 [data-comments-split-catch] {
   position: fixed;
-  inset: 0 0 50dvh 0;
+  inset: 0 0 62dvh 0;
   z-index: 29;
   touch-action: none;
 }
@@ -491,32 +468,37 @@ html[data-system-tone] [data-comments-split] [data-comments-wrapper] {
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-/* The page pins (index.css "Post page comments") paint near-solid bars for a
-   list that scrolls under them; in the sheet the glass is already there. */
-[data-comments-split] [data-comment-tabs] {
-  position: static !important;
-  margin-inline: 0 !important;
-  padding: 0.125rem 0.25rem 0.5rem !important;
-  background: transparent !important;
-  backdrop-filter: none !important;
+  padding: 0 !important;
   border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* Head, list and typing box are one pane: a hairline between them, no boxes. */
+[data-comments-split] [data-stage-comments-head] {
+  flex: none;
+  padding: 0 0.75rem 0.25rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 [data-comments-split] [data-comments-list] {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-inline: 0.25rem;
 }
+[data-comments-split] [data-comments-list] > div { padding-inline: 1rem; }
+[data-comments-split] [data-comment-search] { margin: 0.5rem 1rem 0; width: auto; }
 [data-comments-split] [data-comment-composer] {
-  position: static !important;
-  margin-inline: -0.5rem !important;
-  padding: 0.5rem 0.75rem max(0.75rem, env(safe-area-inset-bottom)) !important;
+  flex: none;
+  padding: 0.5rem 1rem max(0.75rem, env(safe-area-inset-bottom)) !important;
   background: transparent !important;
   backdrop-filter: none !important;
-  border-top: 0 !important;
+  border-top: 1px solid rgb(255 255 255 / 0.08) !important;
   box-shadow: none !important;
+}
+html[data-theme='light'] [data-comments-split] :is([data-stage-comments-head], [data-comment-composer]),
+html[data-system-tone='light'] [data-comments-split] :is([data-stage-comments-head], [data-comment-composer]) {
+  border-color: rgb(0 0 0 / 0.08) !important;
 }
 /* The sheet's composer replaces the bottom nav while it is up, like Shorts. */
 html[data-comments-split-open] [data-bottom-nav] {

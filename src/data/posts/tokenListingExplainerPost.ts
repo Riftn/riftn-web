@@ -80,7 +80,7 @@ Minutes on a DEX. Two to six weeks on a smaller centralised exchange. Several mo
 Not yet. The new $RIFT token is not trading, and it has no contract address. Riftn will announce the listing in the app and in its docs.
 
 This guide explains how listings work. It is not financial advice.`,
-  bannerImage: '/media/how-a-token-gets-listed-on-an-exchange-banner-r2.jpg',
+  bannerImage: '/media/how-a-token-gets-listed-on-an-exchange-card.jpg',
   bannerImageAlt: 'Getting listed: how a token gets listed on an exchange, with requirements, costs and timeline for 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T18:00:00.000Z',

@@ -146,7 +146,8 @@ describe('mobile menu dismissal', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'nav.groups.favorites' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     const pencil = screen.getByRole('button', { name: 'nav.favoritesEdit' });
-    expect(pencil.textContent).toBe('');
+    // An empty page explains itself; one with icons keeps the bare pencil.
+    expect(pencil.textContent === '').toBe(populated);
     fireEvent.click(pencil);
     const editor = await screen.findByRole('dialog', { name: 'nav.favoritesEdit' });
     const profile = editor.querySelector('[data-menu-favorite-toggle="nav.profile"]');

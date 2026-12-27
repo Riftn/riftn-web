@@ -70,8 +70,9 @@
   display: none !important;
 }
 
-/* Wide photos in Shorts letterbox on plain white in light themes (black otherwise). */
-:is(html[data-theme="light"], html[data-system-tone="light"]) :is([data-shorts-photo-slide], [data-shorts-clean-slide]) {
+/* Wide photos in Shorts letterbox on plain white in light themes (black otherwise).
+   Videos stay on black: their names, counts and buttons are white. */
+:is(html[data-theme="light"], html[data-system-tone="light"]) [data-shorts-photo-slide] {
   background-color: #fff;
 }
 
@@ -113,6 +114,27 @@ RIFTN DESIGN SYSTEM RULES - MUST FOLLOW FOR ALL COMPONENTS
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
+
+/* Every fold-out line gets the house chevron, not the browser's black triangle. */
+:where(summary) { list-style: none; }
+:where(summary)::-webkit-details-marker { display: none; }
+:where(summary:not(.list-none):not([data-no-chevron]):not([data-cr-more] > *):not([data-glass-audio-options] *):not(.advertise *))::after {
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-inline: 8px 2px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.6;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 160ms ease-out;
+}
+:where(details[open] > summary:not(.list-none):not([data-no-chevron]):not([data-cr-more] > *):not([data-glass-audio-options] *):not(.advertise *))::after { transform: translateY(0) rotate(225deg); }
+
+/* Keyboard and mouse tips only show where there is a keyboard and a mouse. */
+@media (hover: none) { [data-keys-hint] { display: none !important; } }
 
 @layer base {
   /* Exo carries no emoji glyphs, so every emoji falls through to the next font
@@ -269,6 +291,10 @@ All colors MUST be HSL.
     --card-foreground: 0 0% 98%;
     --popover: 240 6% 6%;
     --popover-foreground: 0 0% 98%;
+    /* Sliders, progress bars and ticks are drawn in this one: navy on black
+       until now. */
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 6% 4%;
     --secondary: 240 4% 16%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 4% 16%;
@@ -388,6 +414,21 @@ All colors MUST be HSL.
     overflow-x: hidden;
     overscroll-behavior-y: none;
     touch-action: manipulation;
+  }
+
+  #app-root {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* The browser takes up and down, the page takes sideways (swipe back), so a
+     swipe never waits for the page. A row that scrolls sideways is its own
+     scroller and keeps its drag. See lib/sideways-touch. */
+  @supports (touch-action: pan-y pinch-zoom) and (not (-webkit-touch-callout: none)) {
+    html:not([data-page-zoomed]) :is(body, #app-root),
+    :where(html:not([data-page-zoomed]) :is(.overflow-y-auto, .overflow-y-scroll):not(.overflow-x-auto, .overflow-x-scroll)) {
+      touch-action: pan-y pinch-zoom;
+    }
   }
 
   #root {
@@ -602,6 +643,18 @@ html {
    scrolled the whole sheet two heights down into empty space. */
 [data-vaul-drawer]:is(.overflow-y-auto, .overflow-auto, .overflow-y-scroll)::after {
   display: none;
+}
+
+/* The still copy a closing overlay slides away on (lib/overlay-exit-ghost).
+   It restarts every CSS entrance it carries (slide-in, fade-in): at no length
+   they stand at their end, on the frame the reader just saw, without making the
+   browser style the whole copy inside the tap to find and finish them. */
+[data-overlay-ghost],
+[data-overlay-ghost] * {
+  pointer-events: none !important;
+  user-select: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
 }
 
 /* Prevent vaul drawer from shifting page */
@@ -1116,6 +1169,38 @@ body:has([id^="w3a-"]) {
   inherits: false;
 }
 
+/* The paid unlock reveal (unlock-reveal.css). Registering a property restyles
+   every element on the page, and that file arrives long after the page does:
+   it landed in the middle of the first swipe. So these come with the page. */
+@property --caption-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --caption-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* An opened feed caption (FeedCaptionExpander): deep fades where more text waits,
+   easing in and out, instead of a scroll bar. */
+[data-caption-scroll] {
+  --caption-mask: linear-gradient(to bottom, transparent, #000 var(--caption-top),
+    #000 calc(100% - var(--caption-bottom)), rgb(0 0 0 / 0.42) calc(100% - var(--caption-bottom) * 0.45), transparent calc(100% + 1px - min(1px, var(--caption-bottom))));
+  -webkit-mask-image: var(--caption-mask);
+  mask-image: var(--caption-mask);
+  transition: --caption-top 200ms ease-out, --caption-bottom 200ms ease-out;
+}
+[data-caption-scroll][data-fade-top] { --caption-top: 28px; }
+[data-caption-scroll][data-fade-bottom] { --caption-bottom: 96px; }
+[data-caption-short='same'] { opacity: 0; }
+/* The words were already on screen: they must not fade in again when the box opens or closes. */
+[data-caption-used] .animate-in { animation: none; }
+[data-caption-short='opening'], [data-caption-blend='closing'] { animation: caption-out 180ms ease-out both; }
+[data-caption-blend='opening'], [data-caption-short='closing'] { animation: caption-in 180ms ease-out both; }
+@keyframes caption-in { from { opacity: 0; } }
+@keyframes caption-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-caption-scroll], [data-caption-short], [data-caption-blend] { transition: none; animation: none !important; }
+}
+@property --ur-r { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+@property --ur-p { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+/* The Home stories row being drawn in (stories.css) */
+@property --st-draw { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+@property --st-notch { syntax: '<number>'; inherits: true; initial-value: 1; }
+
 /* The same cost from Radix's `body { pointer-events: none }`, which every modal
    sheet, dialog, menu and select sets while it is open. pointer-events is
    inherited, so flipping it on <body> restyled every element in the app:
@@ -1362,7 +1447,7 @@ button.cursor-square-item:hover {
 }
 /* The field must not frost again: a backdrop-filter inside one only samples
    its parent, which left the bar's own blur looking switched off. */
-:is([data-comment-composer-pin], [data-stage-composer]) [data-comment-field] {
+[data-comment-composer-pin] [data-comment-field] {
   backdrop-filter: none;
 }
 [data-comment-tabs-pin] {
@@ -1400,7 +1485,11 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
     transition: top 300ms ease-in-out;
   }
   [data-comment-composer-pin] {
-    transition: bottom 300ms ease-in-out;
+    transition: bottom 300ms ease-in-out, opacity 160ms ease-out;
+  }
+  [data-comment-composer-pin][data-tucked] {
+    opacity: 0;
+    pointer-events: none;
   }
   html:not([data-nav-hidden='true']) body:not([data-immersive-video-mode]) [data-comment-tabs-pin] {
     top: 5.75rem;
@@ -1504,7 +1593,9 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
    and let the page's own pill sit at the top.
 
    `--app-top-bar` is the same height for the few pages that size themselves to
-   the viewport (Assistant, Messages). */
+   the viewport (Assistant, Messages). Those carry `data-clears-top-bar` and
+   get the change themselves: a variable changed on <html> is handed down to
+   everything, so each page opened or left styled the whole site again. */
 :root {
   --app-top-bar: 2.75rem;
 }
@@ -1516,9 +1607,9 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
    browser toolbar under the page, desktop). */
 :root {
   --home-swipe-lift: calc(env(safe-area-inset-bottom, 0px) + min(12px, env(safe-area-inset-bottom, 0px)));
-  /* Full-screen live: the room above the live timeline (12px tall), and above
-     a replay's 24px scrubber and its clock. Unchanged with no inset. */
-  --live-room-pb: max(0.75rem, calc(var(--home-swipe-lift) + min(1rem, var(--home-swipe-lift))));
+  /* Full-screen live: the room above the live timeline (28px, a thumb can
+     land on it), and above a replay's 24px scrubber and its clock. */
+  --live-room-pb: calc(var(--home-swipe-lift) + 1.75rem);
   --replay-room-pb: max(2rem, calc(var(--home-swipe-lift) + 2.25rem));
   --replay-clock-bottom: calc(1.25rem + var(--home-swipe-lift));
   /* Drawers that open full height stop this far down, so their grab strip is
@@ -1527,7 +1618,7 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
   --top-swipe-sheet-h: calc(100dvh - var(--top-swipe-gap));
 }
 @media (max-width: 1023.98px) {
-  html[data-no-top-bar] {
+  html[data-no-top-bar] [data-clears-top-bar] {
     --app-top-bar: 0px;
   }
   html[data-no-top-bar] [data-main-panel] {
@@ -1673,26 +1764,22 @@ html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-g
 }
 html[data-theme="winter"] {
   background-color: #071423 !important;
-  /* Stationary Winter panels show the landscape through clear frost. */
-  --nav-glass-base: transparent;
-  --nav-glass: transparent;
-  --tint-glass-blur: blur(5px) saturate(120%);
-  --glass-blur: blur(5px);
-  --tint-bento: 0;
-  --tint-bento-raised: .12;
   --muted-foreground: 205 29% 76%;
 }
-/* The sticky controls can cross text or video. Paint only inside the pill. */
-html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface]) {
-  --feed-nav-fill: #16344d;
-  --nav-glass-base: var(--feed-nav-fill);
-}
+/* index.html holds the sky, so a computer has it from the first frame, in a
+   light copy of 38 KB. WinterSnow puts the full picture in, gives upright
+   screens theirs, and hides the sky on pages without snow. */
 [data-winter-sky] {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
   background: #071423 center / cover no-repeat;
+}
+html[data-theme="winter"]:not([data-obs-overlay]) [data-winter-sky]:not([hidden]) { display: block; }
+@media (min-aspect-ratio: 1/1) {
+  html[data-theme="winter"] [data-winter-sky] { background-image: url(/brand-kit/bg/winter-landscape-first.webp); }
 }
 [data-winter-sky]::after {
   content: "";
@@ -1818,7 +1905,7 @@ html[data-theme="horror"] {
     inset 0 1.5px 0 rgb(255 140 120 / 0.14),
     0 12px 24px -20px rgb(0 0 0 / 0.6);
 }
-html[data-theme="hacker"] :is([data-feed-item], [data-side-panel], [data-page-bento], [data-feed-nav], [data-bottom-nav] > nav, [data-search-bento], [data-theme-option]) {
+html[data-theme="hacker"]:not(#_) :is([data-feed-item], [data-side-panel], [data-page-bento], [data-kit-island], [data-kit-section], [data-kit-pane], [data-kit-empty], [data-page-loading], [data-scene-pane], [data-assistant-input], [data-feed-nav], [data-bottom-nav] > nav, [data-search-bento], [data-theme-option]) {
   border-radius: 0 !important;
 }
 /* Kit chips fill green when picked, so they keep their own dark ink. */
@@ -1838,6 +1925,25 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
   [data-theme-button]:is([data-button-variant="default"], [data-button-variant="glass"], [data-button-variant="secondary"], [data-button-variant="outline"]):hover {
   background: var(--glass-highlight), var(--theme-control-raised, rgb(var(--glass-tint) / var(--glass-raised))) !important;
+}
+/* Shared buttons inside a pane or a pop-up: a light wash like the page kit's own.
+   The pane's tint a second time made them near black. The main one is brighter. */
+html:is([data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
+  :is([data-kit-section], [data-page-bento], [data-scene-pane], [role="dialog"], [role="alertdialog"]) [data-theme-button]:is([data-button-variant="default"], [data-button-variant="glass"], [data-button-variant="secondary"], [data-button-variant="outline"]) {
+  --in-pane: .08;
+  background: rgb(255 255 255 / var(--in-pane)) !important;
+  box-shadow: inset 0 0 0 1px rgb(225 240 255 / .14) !important;
+  backdrop-filter: none !important;
+}
+html:is([data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
+  :is([data-kit-section], [data-page-bento], [data-scene-pane], [role="dialog"], [role="alertdialog"]) [data-theme-button]:is([data-button-variant="default"], [data-button-variant="glass"]) {
+  --in-pane: .18;
+}
+@media (hover: hover) {
+  html:is([data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
+    :is([data-kit-section], [data-page-bento], [data-scene-pane], [role="dialog"], [role="alertdialog"]) [data-theme-button]:is([data-button-variant="default"], [data-button-variant="glass"], [data-button-variant="secondary"], [data-button-variant="outline"]):hover {
+    background: rgb(255 255 255 / calc(var(--in-pane) + .06)) !important;
+  }
 }
 html[data-theme="hacker"] [data-theme-button] {
   border-radius: 0 !important;
@@ -1897,50 +2003,11 @@ html[data-theme="hacker"] ::selection {
 /* Ice-blue rims on the existing glass. Keep uploads and dark media controls intact. */
 html[data-theme="winter"] {
   --glass-tint: 9 26 44;
-  --glass-highlight: linear-gradient(155deg, rgb(196 232 255 / .10), rgb(179 224 255 / .015) 46%, rgb(155 211 251 / .05));
-  --glass-edge-flat: inset 0 0 0 1px rgb(185 227 255 / .19), inset 0 1px 0 rgb(222 246 255 / .19);
-  --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
-/* Phones: Winter wears the same liquid glass as every other canvas theme.
-   The clear frost above let the trees and snow show sharp through post text,
-   the tab pill and the bottom bar, so phone posts, bentos and nav pills get
-   the shared blur and theme-tinted smoke back. Desktop keeps its own look. */
-@media (max-width: 767px), (pointer: coarse) {
-  html[data-theme="winter"] {
-    --nav-glass-base: rgb(var(--glass-tint) / .2);
-    --nav-glass: color-mix(in srgb, var(--tint-accent) 20%, transparent);
-    --tint-glass-blur: blur(24px) saturate(200%);
-    --glass-blur: blur(12px);
-    --tint-bento: .48;
-    --tint-bento-raised: .58;
-  }
-}
-
-/* Docked Public chat composer: the bare transparent textarea vanished into
-   the bright snow behind the sidebar, so it reads as a frosted field here.
-   The rim is an inset shadow, not a border, so the auto-resize height
-   (scrollHeight) still fits the text without a scrollbar. */
-html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input {
-  min-height: 40px;
-  padding: 9px 12px !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  background: var(--glass-highlight), rgb(9 26 44 / .62) !important;
-  backdrop-filter: blur(6px) saturate(120%);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  box-shadow: inset 0 0 0 1px rgb(185 227 255 / .34), inset 0 1px 0 rgb(222 246 255 / .16) !important;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff;
-  caret-color: #e0f2fe;
-}
-html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input:focus-visible {
-  box-shadow: inset 0 0 0 1px rgb(205 236 255 / .62), inset 0 1px 0 rgb(222 246 255 / .22) !important;
-}
-html[data-theme="winter"]:not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input::placeholder {
-  color: rgb(226 242 255 / .82) !important;
-  -webkit-text-fill-color: rgb(226 242 255 / .82) !important;
-  opacity: 1;
+/* Small print that sits straight on the scenery, with no panel behind it. */
+html[data-theme="winter"] [data-nft-create-note] {
+  text-shadow: 0 0 2px rgb(3 12 25 / .9), 0 1px 6px rgb(3 12 25 / .8);
 }
 
 /* Post bentos — thin glass. */
@@ -2255,11 +2322,21 @@ html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-the
 [data-post-overlay-backdrop] {
   background-color: inherit;
 }
+/* Phones make the feed transparent instead: every part of a page inherits
+   `visibility`, so switching it restyled the whole feed on opening a post and
+   again on Back. */
+@media (max-width: 1023px) {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-home-feed-body] {
+  opacity: 0;
+}
+}
+@media (min-width: 1024px) {
 html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] {
   visibility: hidden;
 }
 html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
   visibility: visible;
+}
 }
 
 /* Mobile single-post drawer: same flat black surface over the canvas.
@@ -3392,9 +3469,10 @@ html[data-system-tone="light"] [data-keep-dark] [data-new-member-chip] {
 /* Restore white text only on ACTUAL dark button chips (button / [role=button]
    with a dark zinc bg) or explicit opt-in via [data-keep-dark]. Inputs and
    textareas that share the same bg-zinc-800 utility get remapped to paper
-   below, so their text stays dark ink. */
+   below, so their text stays dark ink. [data-own-ink] is a piece in there with
+   colours of its own (a skin sample on its own paper). */
 html[data-theme="light"] [data-keep-dark],
-html[data-theme="light"] [data-keep-dark] *,
+html[data-theme="light"] [data-keep-dark] *:not(:where([data-own-ink], [data-own-ink] *)),
 html[data-theme="light"] button.bg-zinc-800.text-white,
 html[data-theme="light"] button.bg-zinc-700.text-white,
 html[data-theme="light"] button.bg-zinc-600.text-white,
@@ -3404,7 +3482,7 @@ html[data-theme="light"] [role="button"].bg-zinc-600.text-white {
   color: #ffffff !important;
 }
 html[data-system-tone="light"] [data-keep-dark],
-html[data-system-tone="light"] [data-keep-dark] *,
+html[data-system-tone="light"] [data-keep-dark] *:not(:where([data-own-ink], [data-own-ink] *)),
 html[data-system-tone="light"] button.bg-zinc-800.text-white,
 html[data-system-tone="light"] button.bg-zinc-700.text-white,
 html[data-system-tone="light"] button.bg-zinc-600.text-white,
@@ -3517,6 +3595,7 @@ html[data-system-tone="light"] [data-country-block-drawer] .border-white\/10 {
    Genuine dark button chips opt-out with data-keep-dark. */
 html[data-theme="light"] .bg-black:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-950:not([data-keep-dark]),
+html[data-theme="light"] .lg\:bg-zinc-950:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-900:not([data-keep-dark]),
 html[data-theme="light"] .bg-zinc-800:not([data-keep-dark]):not(button):not([role="button"]),
 html[data-theme="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([role="button"]) {
@@ -3524,6 +3603,7 @@ html[data-theme="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([rol
 }
 html[data-system-tone="light"] .bg-black:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-950:not([data-keep-dark]),
+html[data-system-tone="light"] .lg\:bg-zinc-950:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-900:not([data-keep-dark]),
 html[data-system-tone="light"] .bg-zinc-800:not([data-keep-dark]):not(button):not([role="button"]),
 html[data-system-tone="light"] .bg-zinc-700:not([data-keep-dark]):not(button):not([role="button"]) {
@@ -3729,11 +3809,9 @@ html[data-system-tone="light"] .bg-white\/80.text-zinc-900:not([data-keep-white]
 }
 
 /* Desktop / mobile brand logos are white PNGs — invert on paper. */
-html[data-theme="light"] img[alt="dehub"][src*="dehub-header-logo"],
 html[data-theme="light"] img[alt="dehub"][src*="dehub-logo-compact"] {
   filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
-html[data-system-tone="light"] img[alt="dehub"][src*="dehub-header-logo"],
 html[data-system-tone="light"] img[alt="dehub"][src*="dehub-logo-compact"] {
   filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
@@ -3879,26 +3957,26 @@ html[data-system-tone="light"] [data-login-modal] button.bg-white\/10:hover,
 html[data-system-tone="light"] [data-login-modal] button.hover\:bg-white\/15:hover {
   background-color: var(--paper-deep) !important;
 }
-html[data-theme="light"] [data-login-modal] button svg {
+html[data-theme="light"] [data-login-modal] button:not([data-media-icon]) svg {
   color: var(--ink) !important;
 }
-html[data-system-tone="light"] [data-login-modal] button svg {
+html[data-system-tone="light"] [data-login-modal] button:not([data-media-icon]) svg {
   color: var(--ink) !important;
 }
 /* Keep brand-colored provider icons (Google, X, Discord, wallet logos) intact. */
-html[data-theme="light"] [data-login-modal] button svg[viewBox="0 0 24 24"] path[fill],
+html[data-theme="light"] [data-login-modal] button:not([data-media-icon]) svg[viewBox="0 0 24 24"] path[fill],
 html[data-theme="light"] [data-login-modal] button img {
   color: unset !important;
 }
-html[data-system-tone="light"] [data-login-modal] button svg[viewBox="0 0 24 24"] path[fill],
+html[data-system-tone="light"] [data-login-modal] button:not([data-media-icon]) svg[viewBox="0 0 24 24"] path[fill],
 html[data-system-tone="light"] [data-login-modal] button img {
   color: unset !important;
 }
 /* X (Twitter) glyph uses .fill-white — swap to ink on paper. */
-html[data-theme="light"] [data-login-modal] button svg.fill-white path {
+html[data-theme="light"] [data-login-modal] button:not([data-media-icon]) svg.fill-white path {
   fill: var(--ink) !important;
 }
-html[data-system-tone="light"] [data-login-modal] button svg.fill-white path {
+html[data-system-tone="light"] [data-login-modal] button:not([data-media-icon]) svg.fill-white path {
   fill: var(--ink) !important;
 }
 
@@ -5346,15 +5424,16 @@ html[data-system-tone="light"] [data-poll-card] .hover\:bg-white\/20:hover {
    login modal, video controls, country-block drawer, portaled popper
    panels, and AI chat panels opted out (the last two get opaque paper
    surfaces below — a translucent wash on a floating panel lets the page
-   behind bleed through). */
+   behind bleed through). Everything inside a [data-keep-dark] part is out too:
+   its words stay white, and without their dim they lay bare on a bright photo. */
 /* [data-comments-wrapper] joins the opt-outs: the reply panel is styled as the
    post card it belongs to, and this wash was repainting it a grey slab on top
    of that card in the feed. */
-html[data-theme="light"] [class*="bg-black\/"]:not(button):not([role="button"]):not([data-keep-dark]):not([role="dialog"]):not([data-vaul-drawer]):not([data-video-controls]):not([data-video-controls] *):not([data-login-modal]):not([data-login-modal] *):not([data-country-block-drawer]):not([data-country-block-drawer] *):not(.login-modal-overlay):not([data-radix-popper-content-wrapper] *):not([data-comments-wrapper]):not([data-ai-chat]):not([data-ai-chat] *) {
+html[data-theme="light"] [class*="bg-black\/"]:not(button):not([role="button"]):not([data-keep-dark]):not(:where([data-keep-dark] *)):not([role="dialog"]):not([data-vaul-drawer]):not([data-video-controls]):not([data-video-controls] *):not([data-login-modal]):not([data-login-modal] *):not([data-country-block-drawer]):not([data-country-block-drawer] *):not(.login-modal-overlay):not([data-radix-popper-content-wrapper] *):not([data-comments-wrapper]):not([data-ai-chat]):not([data-ai-chat] *) {
   background-color: rgba(0, 0, 0, 0.05) !important;
   backdrop-filter: none !important;
 }
-html[data-system-tone="light"] [class*="bg-black\/"]:not(button):not([role="button"]):not([data-keep-dark]):not([role="dialog"]):not([data-vaul-drawer]):not([data-video-controls]):not([data-video-controls] *):not([data-login-modal]):not([data-login-modal] *):not([data-country-block-drawer]):not([data-country-block-drawer] *):not(.login-modal-overlay):not([data-radix-popper-content-wrapper] *):not([data-comments-wrapper]):not([data-ai-chat]):not([data-ai-chat] *) {
+html[data-system-tone="light"] [class*="bg-black\/"]:not(button):not([role="button"]):not([data-keep-dark]):not(:where([data-keep-dark] *)):not([role="dialog"]):not([data-vaul-drawer]):not([data-video-controls]):not([data-video-controls] *):not([data-login-modal]):not([data-login-modal] *):not([data-country-block-drawer]):not([data-country-block-drawer] *):not(.login-modal-overlay):not([data-radix-popper-content-wrapper] *):not([data-comments-wrapper]):not([data-ai-chat]):not([data-ai-chat] *) {
   background-color: rgba(0, 0, 0, 0.05) !important;
   backdrop-filter: none !important;
 }
@@ -6191,8 +6270,8 @@ specificity animation declarations above.
    search hit, held a few seconds and then faded, so the reader sees which
    line the link meant. */
 @keyframes chat-link-highlight {
-  0%, 70% { background-color: rgba(255, 213, 74, 0.16); box-shadow: inset 3px 0 0 rgba(255, 213, 74, 0.9); }
-  100% { background-color: rgba(255, 213, 74, 0); box-shadow: inset 3px 0 0 rgba(255, 213, 74, 0); }
+  0%, 70% { background-color: rgba(255, 213, 74, 0.22); }
+  100% { background-color: rgba(255, 213, 74, 0); }
 }
 .chat-link-highlight {
   animation: chat-link-highlight 4000ms ease-out both;
@@ -6325,7 +6404,7 @@ html[data-theme="immersive"] [data-cinematic] [data-preview-mute] {
 @media (max-width: 639px) {
   :root {
     --post-media-max-h: max(80dvh, calc(100vw * 16 / 9));
-    --feed-image-max-h: min(600px, 55svh);
+    --feed-image-max-h: min(600px, max(55svh, 125vw));
   }
 }
 
@@ -6373,7 +6452,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     border-radius: 0;
     background: transparent;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   html[data-theme="immersive"] [data-profile-skeleton] {
@@ -6548,7 +6626,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     height: 2rem;
     background: none !important;
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
   }
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) > :last-child > button svg {
@@ -6692,7 +6769,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
   html[data-theme="immersive"] [data-cinematic-glass] {
     background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.12);
     backdrop-filter: var(--nav-glass-blur);
-    -webkit-backdrop-filter: var(--nav-glass-blur);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.32);
   }
   /* The menu carries text, so its base is thicker than the buttons'. */
@@ -6789,7 +6865,6 @@ html:is([data-theme="system"], [data-theme="minimal"]) [data-profile-photo] {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   color: #fff !important;
 }
 [data-video-topbar="bare"] :is(button, [role="button"]) svg,
@@ -6901,7 +6976,6 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   html[data-theme] .dehub-intro.dehub-intro {
     background: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.55);
     backdrop-filter: var(--tint-glass-blur);
-    -webkit-backdrop-filter: var(--tint-glass-blur);
     border-color: transparent;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1.5px 0 rgb(255 255 255 / 0.22), 0 10px 30px rgb(0 0 0 / 0.28);
   }
@@ -7080,7 +7154,6 @@ html body [data-video-card] [data-video-inline-tools] button {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   width: 2rem;
   min-width: 2rem;
   padding-left: 0;
@@ -7133,7 +7206,7 @@ html body [data-video-card] [data-video-inline-tools] button {
     & [data-card-info] > [data-caption-options] {
       display: none;
     }
-    & [data-card-info] > [data-caption-options] + .relative {
+    & [data-card-info] > [data-caption-options] + [data-video-words] {
       padding-right: 0;
     }
   }
@@ -7151,8 +7224,7 @@ html[data-theme="immersive"] [data-feed-filter-panel] {
   border-radius: 15px;
 }
 @media (max-width: 1023px) {
-  html[data-theme="immersive"] [data-feed-root] [data-feed-filter-panel],
-  html[data-theme="immersive"] [data-cinematic-music] > [data-feed-filter-panel] {
+  html[data-theme="immersive"] [data-feed-root] [data-feed-filter-panel] {
     margin-top: calc(env(safe-area-inset-top, 0px) + 5.75rem);
   }
 }
@@ -7177,7 +7249,6 @@ html:not([data-theme="light"], [data-theme="minimal"], [data-theme="osaka"], [da
     rgb(20 20 24 / 0.74);
   border: 1px solid rgb(255 255 255 / 0.24);
   border-top-color: rgb(255 255 255 / 0.42);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 8px 22px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.2);
   transition: transform 0.2s, background-color 0.2s;
@@ -7371,7 +7442,6 @@ html[data-theme="immersive"] [data-tablet-portrait] > [data-media-full]:not(#_):
    blur inside a scrolling list that sits in a blurred sheet sees none of the
    list, so the rows stayed sharp behind the pill and the strip below. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-notifications-drawer] {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 /* Liquid glass on every theme: the page behind blurred hard under a thin
@@ -7385,7 +7455,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-overlay]:has(+ [data-notifications-drawer]) {
   background-color: rgb(0 0 0 / 0.15) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
   backdrop-filter: blur(24px) saturate(1.6) !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-overlay]:has(+ [data-notifications-drawer]) {
@@ -7462,7 +7531,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-notifications
   right: 0 !important;
   height: calc(100% + 6px) !important;
   background: rgb(9 9 11 / 0.3) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent) !important;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent) !important;
@@ -7482,6 +7550,8 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
    (image-origin-fallback.ts), so the browser's broken-image icon never shows. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_) img[data-image-failed] {
   visibility: hidden !important;
+  /* A picture that fades its styles kept the broken frame up for the length of the fade. */
+  transition: none !important;
 }
 
 /* Post page reply bar: just the pill, no full-width band behind it.
@@ -7491,7 +7561,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) img[data-image-failed] {
 html[data-theme='minimal'] [data-comment-composer-pin] {
   background: transparent;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border-top-width: 0;
 }
 [data-comment-composer-pin] [data-comment-field] {
@@ -7523,6 +7592,11 @@ html:is([data-theme='system'], [data-theme='minimal']):not([data-system-tone='li
     bottom: -4.125rem;
   }
 }
+/* Resting at the end of a short thread, it is part of the page: a shade there
+   would cover the next post. */
+[data-comment-composer-pin][data-released]::before {
+  content: none;
+}
 
 /* Your own 👍 / 👎 (ThumbIcon): a small nod once every 5 seconds. It tips up
    from the wrist, settles and rests; the 👎 is the same hand turned over, so
@@ -7550,16 +7624,14 @@ html:is([data-theme='system'], [data-theme='minimal']):not([data-system-tone='li
   text-shadow: 0.35px 0 0 currentColor, -0.35px 0 0 currentColor;
 }
 
-/* "Unfollow all" confirm: the destructive glass reads pale on light canvases. */
-html[data-theme="light"] [data-non-follower-confirm],
-html[data-system-tone="light"] [data-non-follower-confirm] {
-  background: rgb(220 38 38);
-  border-color: rgb(185 28 28);
-  color: #fff;
-}
-
 /* Audio deck placeholder sizes its card the way the loaded deck does. */
-html[data-theme] [data-audio-frame]:has([data-audio-studio-placeholder]):not([data-video-fullscreen]):not(#_):not(#_) { height: auto !important; min-height: 0; max-height: none !important; aspect-ratio: auto !important; width: 100% !important; }
+/* On a first visit its height comes from its width, as the deck's does: the
+   record, the wave and the name grow with it, the rest is fixed
+   (audio-studio.css). index.html draws the same box (.bfirst-song). */
+[data-audio-studio-placeholder]:not([style]) { container-type: inline-size; }
+[data-audio-studio-placeholder]:not([style])::before { content: ''; display: block; height: calc(clamp(118px, 39cqw - 8px, 244px) + clamp(20px, 6cqw - 1px, 32px) + 1.4 * clamp(14px, 3.8cqw - 1px, 21px) + 199px); }
+@media (min-width: 481px) { [data-audio-studio-placeholder]:not([style])::before { height: calc(clamp(118px, 39cqw - 11px, 244px) + clamp(20px, 6cqw - 2px, 32px) + 1.4 * clamp(14px, 3.8cqw - 1px, 21px) + 220px); } }
+html[data-theme] [data-audio-frame]:has([data-audio-studio-placeholder]):not([data-video-fullscreen]):not(#_):not(#_) { height: auto !important; min-height: 0; max-height: none !important; aspect-ratio: auto !important; width: 100% !important; margin-inline: 0 !important; }
 html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(#_):not(#_) { border: 0; border-radius: 28px; }
 /* :has() sits on the stage itself, last in the selector. Written as
    `[data-audio-backdrop]:has(…) > .absolute` it made the browser restyle every
@@ -7613,7 +7685,7 @@ html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(
 
 /* Phones: the open chat slides in over the list instead of appearing. */
 @media (max-width: 767px) {
-  [data-fsc-chat-open] {
+  [data-fsc-chat-open]:not([data-fsc-chat-still]) {
     animation: fsc-slide-in 0.3s cubic-bezier(0.33, 1, 0.68, 1);
   }
 }
@@ -7663,11 +7735,10 @@ html[data-system-tone="light"] .thread-part-num {
 
 /* Warning and mature covers stay dark on paper themes, so their one button
    keeps its white pill instead of the paper button fill. */
-html:is([data-theme="light"], [data-system-tone="light"]) [data-notice-gate] button[data-no-navigate]:not(#_):not(#_):not(#_) {
+html:is([data-theme="light"], [data-system-tone="light"]) [data-notice-gate] button[data-no-navigate]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   background: #fff !important;
   color: #000 !important;
   border-color: transparent !important;
-  border-radius: 9999px !important;
   box-shadow: none !important;
 }
 
@@ -7695,10 +7766,20 @@ html[data-system-tone="light"] [data-chat-mod-badge] {
   color: #3f3f46;
 }
 
-/* Post tiles open the post menu on a hold (lib/post-menu): no iOS picture callout over it. */
+/* Post tiles and rows open their menu on a hold (lib/post-menu, lib/item-menu): no iOS picture callout over it. */
 [data-post-tile-hold],
-[data-post-tile-hold] img {
+[data-post-tile-hold] img,
+[data-item-menu]:not([data-item-hold="off"]),
+[data-item-menu]:not([data-item-hold="off"]) img {
   -webkit-touch-callout: none;
+}
+/* A hold on the assistant's words opens the copy menu; its Select text turns selecting back on. */
+@media (hover: none) and (pointer: coarse) {
+  [data-text-menu]:not([data-text-menu="row"], [data-text-select]) {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
 }
 
 /* ── Live chat panel <-> full chat page (lib/chat-expand.ts) ─────────────
@@ -7993,3 +8074,73 @@ html[data-theme="immersive"][data-system-tone="light"] :is([data-keep-dark], [da
 html[data-theme="system"][data-system-tone="dark"] { --live-heart-glow: 255 255 255; }
 html[data-theme="hazy"] { --live-heart-glow: 163 145 252; }
 html[data-theme="osaka"] { --live-heart-glow: 255 111 177; }
+
+/* Christmas welcome panel, until 6 January. The boot script in index.html sets
+   data-welcome-tree on <html>, so the prerendered card and the app's copy both
+   have it from their first frame. The card is a night scene in every theme, so
+   its words stay light on the light themes too. The :not(#_) lifts these over
+   the theme sheets that repaint panels and buttons. */
+.dehub-intro-tree, .dehub-intro-merry, .dehub-intro-snow { display: none; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_) {
+  background: linear-gradient(#0a1f4d, #07132c 60%, #050d20) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  backdrop-filter: none;
+}
+html[data-welcome-tree] .dehub-intro:not(#_) :is(.dehub-intro-hero, .dehub-intro-plate:not(.dehub-intro-silk), .dehub-intro-top .dehub-intro-wide, .dehub-intro-sub > * + *) { display: none !important; }
+/* The whole scene fills the card, star to presents, with a soft dark wash under
+   the words. Wide cards: the tree stands on the right, the words on the left. */
+html[data-welcome-tree] .dehub-intro-tree {
+  display: block; inset: 0;
+  background: linear-gradient(90deg, rgb(5 13 32 / 0.8), rgb(5 13 32 / 0.66) 34%, rgb(5 13 32 / 0.3) 58%, transparent 74%), url(/brand-kit/bg/welcome-tree.webp) right bottom / auto 100% no-repeat;
+}
+@container dehubintro (min-width: 600px) {
+  html[data-welcome-tree] :is(.dehub-intro-about, .dehub-intro-tail) { max-width: 58%; }
+  /* In the corner, clear of the presents. */
+  html[data-welcome-tree] .dehub-intro .dehub-intro-foot { position: absolute; right: 16px; bottom: 16px; }
+}
+/* Narrow cards: the tree stands on top and the words follow under the presents,
+   over the snow. Sized from the card's width, never its height: the app's copy
+   must not paint a larger picture than the prerendered one. */
+@container dehubintro (max-width: 599px) {
+  html[data-welcome-tree] .dehub-intro-tree {
+    bottom: auto; height: 187cqw;
+    background: linear-gradient(transparent 40%, rgb(5 13 32 / 0.58) 50%, rgb(5 13 32 / 0.76)), url(/brand-kit/bg/welcome-tree-phone.webp) center top / 100% auto no-repeat;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+  html[data-welcome-tree] .dehub-intro:not(#_):not(#_) .dehub-intro-stage { padding-right: 0; }
+  html[data-welcome-tree] .dehub-intro .dehub-intro-pills { margin-top: 71cqw; }
+}
+html[data-welcome-tree] .dehub-intro-merry { display: block; margin-bottom: 8px; font-size: 15px; line-height: 1.3; color: rgb(255 255 255 / 0.86); }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.text-white:not(.dehub-intro-ctas > *), .dehub-intro-about .text-zinc-300, .dehub-intro-links a, .dehub-press *) { color: rgb(255 255 255 / 0.9) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) [data-dismiss-welcome], html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) [data-dismiss-welcome] svg { color: #fff !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.dehub-intro-desc, .dehub-intro-desc *) { color: rgb(255 255 255 / 0.82) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-head { color: #f4f4f5 !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-head-sub { color: #d3dbe8 !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-brand img { filter: none !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-about { border-color: rgb(255 255 255 / 0.12) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-pills > button > span { background: rgb(255 255 255 / 0.25) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-pills .dehub-intro-pill-fill { background-color: #fff !important; }
+/* The buttons keep each theme's own colours and wear a cap of snow. Join is
+   sharp: no frost behind it and no soft shadow on its label. */
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > *:not(#_):not(#_):not(#_):not(#_):not(#_) { position: relative; overflow: visible !important; }
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_),
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-join-label { backdrop-filter: none !important; text-shadow: none !important; filter: none !important; }
+html[data-welcome-tree] .dehub-intro-snow {
+  display: block; position: absolute; left: 0; right: 0; top: -11px; height: 24px; z-index: 2; pointer-events: none;
+  background: url(/brand-kit/bg/snow-cap.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgb(4 14 34 / 0.45));
+}
+html[data-welcome-tree] a > .dehub-intro-snow { transform: scaleX(-1); }
+/* Light themes paint these for a white card; on the night scene they use the dark look. */
+html:is([data-theme="light"], [data-system-tone="light"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) { background: #fff !important; color: #0b0b0c !important; }
+html:is([data-theme="light"], [data-system-tone="light"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > :not(.dehub-intro-join):not(#_):not(#_):not(#_):not(#_):not(#_) { background: rgb(255 255 255 / 0.1) !important; color: #fff !important; border-color: rgb(255 255 255 / 0.22) !important; }
+@media (min-width: 640px) { html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-silk { display: none !important; } }
+@media (max-width: 639px) {
+  html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-silk { opacity: 0.12; }
+  html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-pills { margin-top: 71cqw; }
+  /* Dark ink on the pale accents, by filter: forced browser dark modes lighten
+     every text colour and left Join white on pale blue. */
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="hacker"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-join-label { filter: brightness(0) !important; }
+  html[data-welcome-tree] .dehub-intro-merry { margin-bottom: 6px; font-size: 13px; text-align: center; }
+}

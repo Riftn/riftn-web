@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -17,6 +18,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { listFilters } from '@/lib/made-filters';
 import { useStoriesStore } from '@/store/storiesStore';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 type Sort = 'popular' | 'new';
 
@@ -51,10 +54,10 @@ export default function FiltersPage() {
       />
       <PageBody measure className="mx-auto">
         <PageSection>
-          <p className="text-[14px] leading-snug opacity-80 mb-3">
-            {t('madeFilters.listIntro', { defaultValue: 'To make one, start a Story, tap Effects, then Make a filter. Every filter gets its own link to share.' })}
-          </p>
           <KitButton onClick={make}>{t('madeFilters.make', { defaultValue: 'Make a filter' })}</KitButton>
+          <p className="mt-2 text-[13px] leading-snug opacity-80">
+            {t('madeFilters.listHow', { defaultValue: 'In your Story, tap Effects, then Make a filter.' })}
+          </p>
         </PageSection>
         <PageSection>
           <div className="flex flex-col gap-3">
@@ -75,10 +78,14 @@ export default function FiltersPage() {
             />
           </div>
         </PageSection>
-        {query.isSuccess && !items.length ? (
-          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} body={t('madeFilters.noneBody', { defaultValue: 'Be the first: make one in a Story.' })} />
+        {query.isPending ? (
+          <PageTilesLoading tiles={6} className="grid grid-cols-2 gap-3 sm:grid-cols-3" tile="aspect-[3/4] rounded-xl" />
+        ) : query.isError && !items.length ? (
+          <LoadFailed icon="wand" size="section" onRetry={query.refetch} />
+        ) : !items.length ? (
+          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />
         ) : (
-          <div className="grid grid-cols-2 gap-3 px-3 pb-6 sm:grid-cols-3">
+          <PageSection as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {items.map(filter => (
               <Link key={filter.id} to={`/filter/${filter.id}`} className="flex min-w-0 flex-col gap-1.5">
                 <FilterPreviewCard filter={filter} />
@@ -88,12 +95,12 @@ export default function FiltersPage() {
                 </span>
               </Link>
             ))}
-          </div>
+          </PageSection>
         )}
         {query.hasNextPage && (
-          <div className="flex justify-center pb-8">
+          <LoadsAhead className="flex justify-center pb-8" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
             <KitButton variant="quiet" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t('madeFilters.more', { defaultValue: 'Show more' })}</KitButton>
-          </div>
+          </LoadsAhead>
         )}
       </PageBody>
     </div>

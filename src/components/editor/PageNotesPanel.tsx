@@ -24,7 +24,7 @@ function NotesDraft({ project, index, start }: { project: ProjectSnapshot; index
     <label className="block text-xs text-white/65">{t("editor.notes.name", { defaultValue: "Page name" })}<input value={title} onChange={e => { setTitle(e.target.value); setMessage(""); }} maxLength={200} placeholder={t("editor.pages.page", { number: index + 1 })} className="mt-1 min-h-9 w-full rounded-lg border border-white/20 bg-white/5 px-3 text-sm text-white" /></label>
     <label className="block text-xs text-white/65">{t("editor.notes.presenter", { defaultValue: "Presenter notes" })}<textarea value={notes} onChange={e => { setNotes(e.target.value); setMessage(""); }} maxLength={10000} rows={3} className="mt-1 w-full resize-y rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white" /></label>
     <div className="flex items-center gap-3"><button type="button" onClick={save} className="min-h-9 rounded-lg bg-white px-3 text-xs font-medium text-black">{t("editor.notes.save", { defaultValue: "Save page notes" })}</button><span role="status" className="text-xs text-white/60">{message}</span></div>
-    <p className="text-xs text-white/45">{t("editor.notes.hint", { defaultValue: "Names and notes are saved with this design. They do not appear in image, video, or PDF exports." })}</p>
+    <p className="text-xs text-white/45">{t("editor.notes.hint", { defaultValue: "Notes are not in your exports." })}</p>
   </div>;
 }
 

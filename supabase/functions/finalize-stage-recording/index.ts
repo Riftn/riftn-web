@@ -29,9 +29,10 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { repairWebm, AlreadyIndexed } from './webm.ts';
-import { parseAdts, isAdts, AAC_SAMPLES_PER_FRAME } from './adts.ts';
+import { parseAdts, isAdts, joinAdts, orderedAdtsParts, AAC_SAMPLES_PER_FRAME } from './adts.ts';
 import { buildM4a, buildOpusMp4 } from './mp4.ts';
 import { extractOpus } from './opus.ts';
+import { trustedStageTimeline } from '../_shared/stage-timeline.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -137,8 +138,8 @@ Deno.serve(async (req) => {
     // not the repair worked — a stage that cannot be remuxed must still get its
     // transcript, exactly as before this function existed.
     const thenTranscribe = body?.transcribe !== false;
-    const timeline = Array.isArray(body?.timeline) ? body.timeline : [];
     if (!stageId) throw new Error('stageId required');
+    const timeline = await trustedStageTimeline(req, stageId, body?.timeline);
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
@@ -181,6 +182,44 @@ Deno.serve(async (req) => {
         // Remuxing thousands of WebM packets can exceed an Edge isolate's CPU
         // allowance. Reuse the existing media host for AAC, which also plays
         // on iPhones older than iOS 17. Keep the original object intact.
+        // A stage recorded in parts (the host's app was closed and reopened
+        // mid-stage): the earlier files sit beside the last one. Join them
+        // into one stream first, written alongside, and work from that.
+        let sourceUrl = stage.recording_url!;
+        let joined: Uint8Array | null = null;
+        if (sourceUrl.endsWith('/recording.aac')) {
+          try {
+            const { data: listed } = await admin.storage.from(BUCKET).list(stageId, { limit: 200 });
+            const partNames = orderedAdtsParts((listed ?? []).map((o: { name: string }) => o.name));
+            if (partNames.length) {
+              const pieces: Uint8Array[] = [];
+              for (const name of partNames) {
+                const { data: blob, error } = await admin.storage.from(BUCKET).download(`${stageId}/${name}`);
+                if (error || !blob) throw new Error(`could not read ${name}`);
+                pieces.push(new Uint8Array(await blob.arrayBuffer()));
+              }
+              const last = await fetch(sourceUrl);
+              if (!last.ok) throw new Error(`fetch ${last.status}`);
+              pieces.push(new Uint8Array(await last.arrayBuffer()));
+              const whole = joinAdts(pieces);
+              const joinedPath = `${stageId}/recording.joined.aac`;
+              const { error: joinErr } = await admin.storage.from(BUCKET)
+                .upload(joinedPath, whole, { contentType: 'audio/aac', upsert: true });
+              if (joinErr) throw new Error(`joined upload failed: ${joinErr.message}`);
+              const { data: joinedUrl } = admin.storage.from(BUCKET).getPublicUrl(joinedPath);
+              if (!joinedUrl?.publicUrl) throw new Error('no public url for the joined recording');
+              sourceUrl = joinedUrl.publicUrl;
+              joined = whole;
+              console.log(`[finalize] ${stageId} joined ${pieces.length} recorded parts, ${whole.length}B`);
+            }
+          } catch (e) {
+            // The last part alone is still a recording.
+            console.warn(`[finalize] ${stageId} parts not joined — ${String((e as Error).message || e)}`);
+            sourceUrl = stage.recording_url!;
+            joined = null;
+          }
+        }
+
         const { data: worker } = await admin.from('video_dub_worker').select('worker_url, secret').eq('id', 1).maybeSingle();
         const workerUrl = Deno.env.get('DUB_WORKER_URL') || worker?.worker_url || '';
         const secret = Deno.env.get('DUB_WORKER_SECRET') || worker?.secret || '';
@@ -190,7 +229,7 @@ Deno.serve(async (req) => {
           if (error || !upload?.signedUrl) throw new Error('could not authorize recording upload');
           const result = await fetch(workerUrl.replace(/\/jobs\/?$/, '/recordings'), {
             method: 'POST', headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ input: { sourceUrl: stage.recording_url, uploadUrl: upload.signedUrl } }),
+            body: JSON.stringify({ input: { sourceUrl, uploadUrl: upload.signedUrl } }),
             signal: AbortSignal.timeout(180_000),
           });
           if (!result.ok) throw new Error(`recording worker ${result.status}`);
@@ -202,9 +241,12 @@ Deno.serve(async (req) => {
           if (updateError) throw updateError;
           return { ok: true, status: 'ready', recordingUrl: url.publicUrl, durationSeconds: output.durationSeconds };
         }
-        const res = await fetch(stage.recording_url!);
-        if (!res.ok) throw new Error(`fetch ${res.status}`);
-        const src = new Uint8Array(await res.arrayBuffer());
+        let src = joined;
+        if (!src) {
+          const res = await fetch(stage.recording_url!);
+          if (!res.ok) throw new Error(`fetch ${res.status}`);
+          src = new Uint8Array(await res.arrayBuffer());
+        }
 
         const out = finalize(src);
         const path = `${stageId}/${out.objectName}`;

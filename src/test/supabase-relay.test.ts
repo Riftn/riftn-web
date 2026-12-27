@@ -73,6 +73,18 @@ describe('Supabase relay', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('passes a file on as data, never as a page of the site', async () => {
+    const drawing = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+    mockUpstream(() => new Response(drawing, { status: 200, headers: { 'Content-Type': 'image/svg+xml' } }));
+    const response = await worker.fetch(new Request('https://riftn.com/_sb/storage/v1/object/public/feature-media/a/b.svg'), {}, {});
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('image/svg+xml');
+    const policy = response.headers.get('Content-Security-Policy') ?? '';
+    expect(policy.split(';').map((rule) => rule.trim())).toEqual(expect.arrayContaining(["default-src 'none'", 'sandbox']));
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    await expect(response.text()).resolves.toBe(drawing);
+  });
+
   it('answers a bounded 502 when the project host is unreachable', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'));
     const response = await proxySupabaseRequest(new Request('https://dehub.io/_sb/rest/v1/posts'));

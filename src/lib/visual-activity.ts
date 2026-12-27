@@ -1,5 +1,6 @@
 import { useContext, useSyncExternalStore } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useCardHold } from '@/hooks/use-card-hold';
 
 export function createVisualActivity() {
   let foreground = true;
@@ -69,6 +70,7 @@ export const useFeedPlaybackAllowed = (player?: { current: HTMLVideoElement | nu
 /** {@link useFeedPlaybackAllowed} for a live the viewer is watching: hidden tabs and blur don't stop it. */
 export const useLivePlaybackAllowed = () => {
   const surfaceActive = useContext(CachedPageActiveContext);
+  useCardHold(surfaceActive);
   const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isLivePlaybackAllowed, () => true);
   return surfaceActive && appActive;
 };

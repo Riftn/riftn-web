@@ -168,7 +168,7 @@ function AddPasswordBackupDialog({
       const assessment = await assessPassword(password);
       if (!assessment.longEnough) { setError(_copy("copy.68b4bdd219c5", { defaultValue: "Password must be at least {{value1}} characters", value1: MIN_PASSWORD_LENGTH })); return; }
       if (assessment.breached === true) {
-        setError(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach — choose a different one" }));
+        setError(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach. Choose a different one" }));
         return;
       }
       if (!assessment.acceptable) { setError(_copy("copy.1510dcb7d4c4", { defaultValue: "Choose a stronger password (mix letters, numbers, and symbols)" })); return; }
@@ -196,7 +196,7 @@ function AddPasswordBackupDialog({
           <DrawerTitle className="text-white text-center">{_copy("copy.ed9a9b07af95", { defaultValue: "Add a password backup" })}</DrawerTitle>
         </DrawerHeader>
         <div className="px-6 pb-8 space-y-4">
-          <p className="text-white/60 text-sm">{_copy("copy.9df91f8755a1", { defaultValue: "Your wallet currently unlocks with biometrics only. A password lets you get in from a device that can’t do biometrics — and if you ever lose this one. You’ll confirm with your fingerprint or face first." })}</p>
+          <p className="text-white/60 text-sm">{_copy("copy.9df91f8755a1", { defaultValue: "Your wallet currently unlocks with biometrics only. A password lets you get in from a device that can’t do biometrics, and if you ever lose this one. You’ll confirm with your fingerprint or face first." })}</p>
           <div className="space-y-2">
             <Input
               type="password"
@@ -255,7 +255,7 @@ export function BiometricUnlockSettings() {
     if (!supabaseUserId || !protection) return;
     // Removing the last way in is a lockout, not a preference.
     if (!protection.hasPassword && protection.wraps.length <= 1) {
-      toast.error(_copy("copy.97ba69c42026", { defaultValue: "Add a password backup first — this is the only way to unlock your wallet." }));
+      toast.error(_copy("copy.97ba69c42026", { defaultValue: "Add a password backup first. This is the only way to unlock your wallet." }));
       return;
     }
     setRemoving(credentialId);
@@ -320,7 +320,7 @@ export function BiometricUnlockSettings() {
           icon={<Fingerprint />}
           title={_copy("copy.18e709a14cb1", { defaultValue: "Biometric unlock" })}
           description={!biometricAvailable && wraps.length === 0
-            ? _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t use a passkey for wallet unlock. Open Riftn in a browser that supports passkeys for wallet unlock, or use your wallet password if you’ve set one.' })
+            ? _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t unlock with a fingerprint or face. Use your password or another browser.' })
             : wraps.length === 0
             ? _copy("copy.0d355ddcbf67", { defaultValue: "Unlock your wallet with your fingerprint or face instead of a password" })
             : _copy("copy.b833d24ae4f5", { defaultValue: "Devices with biometric access to this wallet: {{value1}}", value1: wraps.length, value2: wraps.length === 1 ? '' : 's' })}
@@ -334,17 +334,17 @@ export function BiometricUnlockSettings() {
           ) : undefined}
         />
 
-        <p className="pl-8 text-xs text-zinc-500">{_copy('settings.walletNativeDeviceUnlock', { defaultValue: 'Web biometric unlock uses a browser passkey. On iOS and Android, the Riftn app uses the phone’s biometrics or screen lock for wallets stored in the app.' })}</p>
+        
 
         {wraps.length > 0 && (
-          <ul className="space-y-2 pl-8">
+          <ul className="pl-8">
             {wraps.map((wrap) => {
               const added = formatWhen(wrap.createdAt);
               const used = formatWhen(wrap.lastUsedAt);
               return (
                 <li
                   key={wrap.credentialId}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-zinc-900/60 border border-zinc-800 px-3 py-2"
+                  className="flex items-center justify-between gap-3 border-b border-white/[0.08] py-2 last:border-b-0"
                 >
                   <div className="min-w-0">
                     <p className="text-white text-sm truncate">{wrap.label || _copy("copy.06c4a77e4b3e", { defaultValue: "Unknown device" })}</p>
@@ -355,7 +355,7 @@ export function BiometricUnlockSettings() {
                           passkey answers from the user's other devices via the
                           browser's QR handoff; a device-bound one cannot. */}
                       {wrap.backedUp === true
-                        ? _copy("copy.bc72f5e48888", { defaultValue: " · synced passkey — works from your other devices" })
+                        ? _copy("copy.bc72f5e48888", { defaultValue: " · synced passkey, works from your other devices" })
                         : wrap.backedUp === false
                           ? _copy("copy.1bf27f52fd1a", { defaultValue: " · this device only" })
                           : ''}
@@ -382,8 +382,8 @@ export function BiometricUnlockSettings() {
         {!biometricAvailable && wraps.length > 0 && (
           <p className="text-zinc-500 text-xs pl-8">
             {canUseBiometrics
-              ? _copy('settings.walletPasskeyEnrollmentUnavailable', { defaultValue: 'This browser can try a saved wallet passkey. To add a passkey on this device, open Riftn in a browser that supports wallet passkey setup.' })
-              : _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t use a passkey for wallet unlock. Open Riftn in a browser that supports passkeys for wallet unlock, or use your wallet password if you’ve set one.' })}
+              ? _copy('settings.walletPasskeyEnrollmentUnavailable', { defaultValue: 'To add a fingerprint or face on this device, open Riftn in another browser.' })
+              : _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t unlock with a fingerprint or face. Use your password or another browser.' })}
           </p>
         )}
 
@@ -396,7 +396,7 @@ export function BiometricUnlockSettings() {
                 <p className="text-white text-sm font-medium">{_copy("copy.0c9566ffe94c", { defaultValue: "No password backup" })}</p>
                 <p className="text-zinc-400 text-xs">
                   {protection.seedIsPasskeyWrapped && !canUseBiometrics
-                    ? _copy("copy.382977a2fc76", { defaultValue: "Biometrics is the only way into this wallet, and it was set up in the Riftn mobile app — add a password from that app’s settings so a lost phone isn’t a lost wallet." })
+                    ? _copy("copy.382977a2fc76", { defaultValue: "Biometrics is the only way into this wallet, and it was set up in the Riftn mobile app. Add a password from that app’s settings so a lost phone isn’t a lost wallet." })
                     : _copy("copy.0a9a5533eec5", { defaultValue: "Biometrics is the only way into this wallet. Add a password so a lost device isn’t a lost wallet." })}
                 </p>
               </div>

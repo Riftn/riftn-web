@@ -1,6 +1,8 @@
 import { articleRestrictions } from '@/lib/article-translation';
+import { shortWallet } from '@/lib/person-name';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
+import { placeQueuedBoosts } from "./placeQueuedBoosts";
 import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
@@ -8,8 +10,10 @@ import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
 import { FeedRepostedLine } from '@/components/app/cards/FeedRepostedLine';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
+import { keepRows } from '@/lib/kept-rows';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -19,7 +23,7 @@ import { useFirstInteraction } from '@/hooks/use-boot-settled';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useFeedAhead } from '@/hooks/use-feed-ahead';
 import { useScrollParkedPointer } from '@/hooks/use-scroll-parked-pointer';
-import { estimateDesktopRow } from '@/lib/feed-row-estimate';
+import { estimateDesktopRow, estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { isFirstVisibleFeedCard } from '@/lib/feed-first-card';
 import { visibleFeedTokenIds } from '@/lib/feed-visible-counts';
 import { isShortsPhoto, shortsPhotoMedia } from '@/lib/shorts-photos';
@@ -61,18 +65,18 @@ const shortsHistoryStore: ShortsHistoryStore = {
   read: async key => localStorage.getItem(key),
   write: async (key, value) => { localStorage.setItem(key, value); },
 };
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Radio from "@/components/ui/cut-icons/live";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
-import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { FeedCardSkeleton, FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
+import { DrawnHome, FirstPostBones } from './FirstPostBones';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -106,6 +110,7 @@ import {
   toHomePostType,
   } from '@/lib/feed-utils';
 import { NamedFeedsRow } from './NamedFeedsRow';
+import { FilterReset } from './FilterReset';
   import { getPostAllowanceForBadge } from '@/lib/post-quota';
 import { resolveViewCount } from '@/lib/engagement';
 
@@ -126,6 +131,7 @@ import {
   mapToImagePost, 
   mapToTextPost,
   type UnifiedFeedItem,
+  isBootDefaultFeedParams,
 } from '@/hooks/use-unified-feed';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { scrollDocumentTo } from '@/lib/document-scroll';
@@ -133,6 +139,8 @@ import { holdPostLanding, isPostLandingWaiting, onPostLandingBegin, releasePostL
 import { usePersistedFeedFilter, usePersistedContentFilters, clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { getMediaUrl, getNFTInfo, getCategories } from '@/lib/api/dehub';
 import { useBoostQueue } from '@/hooks/use-superpowers';
+import { useBoostCheck, useBoostHold, useLateBoost, useSteadyBoost } from '@/hooks/use-boost-hold';
+import { useFirstPostsMemory } from '@/hooks/use-first-posts-memory';
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
@@ -151,9 +159,10 @@ import { PromptFlowModalLazy as PromptFlowModal } from '@/components/app/feeds/P
 import type { VideoItem, ImagePost, TextPost, ShortVideo } from '@/types/feed.types';
 import type { ServedAd } from '@/lib/ads/povr';
 import { useServedAds } from '@/hooks/use-ad-serving';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect, storedVideoAspect } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
@@ -182,6 +191,7 @@ import {
 } from '@/lib/feed-presets';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -198,11 +208,10 @@ type FeedItemType =
   | { type: 'shorts'; data: ShortVideo[] }
   | { type: 'ad'; data: ServedAd };
 
-// Start the next page about three cards before the end. At 600px a fast
-// wheel/trackpad gesture could reach the document bottom before the request
-// completed, so later wheel deltas had nowhere to go; 2400px with 20-post pages
-// pulled the next page in almost as soon as the first had painted.
-const INFINITE_SCROLL_PREFETCH_MARGIN = '1500px 0px';
+// Start the next page a whole flick before the end: a hard one glides 3,000px,
+// and at 1,500px it ran into the end of the feed while the request was out. A
+// page of ten posts is about 5,500px, so the first screen alone never asks.
+const INFINITE_SCROLL_PREFETCH_MARGIN = '4200px 0px';
 // A wheel flick outruns three cards, and rows are drawn 2600px ahead on desktop.
 const DESKTOP_SCROLL_PREFETCH_MARGIN = '3200px 0px';
 
@@ -212,7 +221,7 @@ function insertEstimate(key: string): number {
   // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
   // strip's 4px foot. A wrong guess here moves the posts under the row.
   if (key.startsWith('shorts-') || key === 'live-now') return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
-  if (key === 'radio') return 166;
+  if (key === 'radio') return typeof window !== 'undefined' && window.innerWidth >= 640 ? 166 : 154;
   if (key === 'leaderboard') return 156;
   if (key === 'new-members' || key === 'who-to-follow') return 328;
   return 220;
@@ -302,6 +311,8 @@ interface FilterSectionProps {
   contentFilters: ContentTypeFilters;
   onContentFilterToggle: (filter: keyof ContentTypeFilters) => void;
   onReset: () => void;
+  /** Something is set, so there is something to reset. */
+  canReset: boolean;
   /** Phone only: the "My presets" row on top of the options. */
   presetsRow?: ReactNode;
 }
@@ -320,6 +331,7 @@ function SortFilterSection({
   contentFilters,
   onContentFilterToggle,
   onReset,
+  canReset,
   presetsRow,
 }: FilterSectionProps) {
   const { t } = useI18n();
@@ -342,7 +354,7 @@ function SortFilterSection({
       {presetsRow}
       {/* Sort Options */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
         <div className="relative">
           <GlassFilterRow
             items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -356,14 +368,14 @@ function SortFilterSection({
 
       {/* Category Filter */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.category')}</span>
         <input
           type="search"
           data-home-category-search
           value={categorySearch}
           onChange={e => setCategorySearch(e.target.value)}
           placeholder={t('filters.searchCategories')}
-          className="w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:border-zinc-500 focus:outline-none transition-colors mb-1"
+          className="w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:outline-none transition-colors mb-1"
         />
         <div className="relative">
           <GlassFilterRow
@@ -391,7 +403,7 @@ function SortFilterSection({
       
       {/* Date Filter Options */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
             items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: t(homeDateLabelKeys[o.value], o.label) }))}
@@ -405,7 +417,7 @@ function SortFilterSection({
 
       {/* Post Type Filter */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.postType')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.postType')}</span>
         <div className="relative">
           <GlassFilterRow
             items={POST_TYPE_FILTERS.map((o) => ({ key: o.value, label: o.value === 'article' ? t('articles.label') : t(`filters.${o.value === 'all' ? 'all' : o.value === 'video' ? 'videos' : o.value === 'feed-images' ? 'images' : o.value === 'feed-audio' ? 'audio' : 'text'}`, o.label) }))}
@@ -422,7 +434,7 @@ function SortFilterSection({
 
       {/* Content Type Filters */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentAccess')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.contentAccess')}</span>
         <div className="relative">
           <GlassFilterRow
             items={CONTENT_TYPE_FILTERS.map((filter) => ({ key: filter.value, label: t(`filters.${filter.value === 'w2e' ? 'bounty' : filter.value}`, filter.label) }))}
@@ -434,15 +446,7 @@ function SortFilterSection({
         </div>
       </div>
 
-      {/* Reset filters - bottom right. z-50 keeps it above the scroll rows
-          (z-40), which overlap it and otherwise swallow the tap. */}
-      <button
-        onClick={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }}
-        className="absolute z-50 bottom-0 right-0 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-        aria-label={t('filters.resetFilters')}
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-      </button>
+      <FilterReset shown={canReset} onReset={() => { setCategorySearch.complete(categorySearch, ''); onReset(); }} />
     </div>
   );
 }
@@ -488,7 +492,7 @@ function RadioCarouselSection({ stations, loading }: { stations: RadioStation[];
       </div>
       <SwipeableCarousel className="flex gap-3 overflow-x-auto scrollbar-hide pr-8">
         {stations.length === 0 && [0, 1, 2].map(seat => (
-          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[104px] rounded-2xl bg-white/5 border border-white/10" />
+          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[92px] sm:h-[104px] rounded-2xl bg-white/5 border border-white/10" />
         ))}
         {stations.slice(0, 10).map((station) => (
           <div key={station.stationuuid} className="flex-shrink-0 w-[280px]">
@@ -502,23 +506,23 @@ function RadioCarouselSection({ stations, loading }: { stations: RadioStation[];
 
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
-  let title = failed ? t('common.failedToLoad') : t('feed.emptyTitle');
-  let description = failed ? t('feed.loadFailed') : t('feed.emptyDescription');
+  if (failed) return <LoadFailed icon="home" size="page" onRetry={onRetry} />;
+
+  let title = t('feed.emptyTitle');
+  let description: string | undefined;
 
   // Custom message for Following feed
-  if (isFollowing && !failed) {
+  if (isFollowing) {
     title = t('feed.followingEmptyTitle');
     description = t('feed.followingEmptyDescription');
   }
 
   return (
     <AppState
-      icon={failed ? 'notifications' : 'home'}
+      icon="home"
       title={title}
       description={description}
-      kind={failed ? 'error' : 'empty'}
       size="page"
-      primaryAction={failed ? { label: t('common.tryAgain'), onClick: onRetry } : undefined}
     />
   );
 }
@@ -566,6 +570,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         hiddenLinkPreviews: pinnedPost.hiddenLinkPreviews,
         imageTags: pinnedPost.imageTags,
         hasQuiz: pinnedPost.hasQuiz,
+        postFile: pinnedPost.postFile,
         spoilerText: pinnedPost.spoilerText,
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
@@ -612,6 +617,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         hiddenLinkPreviews: pinnedPost.hiddenLinkPreviews,
         imageTags: pinnedPost.imageTags,
         hasQuiz: pinnedPost.hasQuiz,
+        postFile: pinnedPost.postFile,
         spoilerText: pinnedPost.spoilerText,
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
@@ -623,11 +629,10 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         videoUrl,
         hlsUrl: buildHlsUrl(pinnedPost.hlsUrl),
         videoSet: postVideoSet(pinnedPost),
-        storedAspect: storedVideoAspect(pinnedPost.videoInfo),
-        storedAspectShown: storedVideoSizeShown(pinnedPost.videoInfo),
+        ...storedPostAspect(pinnedPost),
         duration: formatDuration(pinnedPost.videoDuration || pinnedPost.duration || 0),
         title: pinnedPost.name || pinnedPost.description?.split('\n')[0] || '',
-        channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
+        channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" }),
         channelAvatar,
         verified: false,
         views: formatViews(views),
@@ -666,6 +671,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         hiddenLinkPreviews: pinnedPost.hiddenLinkPreviews,
         imageTags: pinnedPost.imageTags,
         hasQuiz: pinnedPost.hasQuiz,
+        postFile: pinnedPost.postFile,
         spoilerText: pinnedPost.spoilerText,
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
@@ -675,7 +681,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         replyPolicy: pinnedPost.replyPolicy,
         author: {
           id: pinnedPost.minter,
-          name: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          name: pinnedPost.minterDisplayName || pinnedPost.mintername || shortWallet(pinnedPost.minter),
           handle: pinnedPost.mintername || pinnedPost.minter,
           avatarSeed: avatarUrl,
           verified: false,
@@ -1273,6 +1279,13 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     // Moderate shows Decentralized Moderation instead of posts.
     enabled: !useInterleavedFeed && deferredPostType !== MODERATE_FEED,
   });
+  useFirstPostsMemory(
+    singleFeed.data?.pages?.[0]?.items,
+    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: videoHome ? undefined : queryPostType }),
+    isHomeActive && !isKidsMode,
+    walletAddress?.toLowerCase() || null,
+    videoHome,
+  );
 
 
   // "N new posts" pill — only for the chronological feed, where "newer than
@@ -1371,6 +1384,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // A gesture starts warming it even before it reaches the observer margin.
   const interacted = useFirstInteraction();
   const [reelNear, setReelNear] = useState(false);
+  const holdPlace = useHoldFeedPlace();
   const onReelNear = useCallback(() => startTransition(() => setReelNear(true)), []);
   const reelsWanted = interacted || reelNear || viewMode !== 'posts' ||
     typeof IntersectionObserver === 'undefined' || window.innerWidth >= 768;
@@ -1383,11 +1397,12 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     range: 'month',
     status: 'all',
     enabled: fetchReels,
+    sideRow: true,
   });
 
   const scrollPhotosFeed = useUnifiedFeed({
     limit: 20, postType: 'feed-images', search: 'soundtrack',
-    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: fetchReels && shortsPhotosOn,
+    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: fetchReels && shortsPhotosOn, sideRow: true,
   });
 
   // Flip the rails gate once the primary feed's first page settles (data or error).
@@ -1450,7 +1465,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         // that carried a title AND a description only ever showed the second.
         title: item.name || '',
         description: item.description || '',
-        sound: _copy("copy.9ef6cdcd044c", { defaultValue: "Original Sound" }),
+        sound: _copy("copy.9ef6cdcd044c", { defaultValue: "Original sound" }),
         ...shortsPhotoMedia(item),
         comments: formatCount(item.commentCount || 0),
         shares: '0',
@@ -1521,9 +1536,13 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // Boosts queue in the order they were booked: the oldest holds the top
   // slot, each later one sits three posts below the one before, and when the
   // oldest ends everything moves up. A newer boost never pushes an older one out.
-  const { data: boostQueue = [] } = useBoostQueue(isDefaultHomeView);
+  const { data: boostQueue = [], isLoading: isBoostQueueLoading } = useBoostQueue(isDefaultHomeView);
   const liveBoosts = useMemo(() => (isDefaultHomeView ? boostQueue : []), [isDefaultHomeView, boostQueue]);
-  const boostSlot = liveBoosts[0];
+  const boostCheckPending = useBoostCheck(isDefaultHomeView && !pinnedPostId);
+  // Once posts are on screen the top slot stays as it was until a refresh.
+  const postsShown = useRef(false);
+  const boostRound = `${shuffleKey}:${shortsVisit}`;
+  const boostSlot = useSteadyBoost(liveBoosts, isDefaultHomeView, boostRound, postsShown);
 
   // An explicit ?post= link always wins. Somebody following a shared link came
   // for that post, and quietly showing them an advert instead would be the
@@ -1533,7 +1552,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // filtered feed cannot carry that cached paid slot across the boundary.
   const boostedPostId = isDefaultHomeView && boostSlot ? String(boostSlot.tokenId) : undefined;
   const featuredPostId = pinnedPostId ?? boostedPostId;
-  const isBoosted = !pinnedPostId && !!boostedPostId;
 
   // Fetch the featured post — pinned by link, or dealt from the boost slot
   const { data: pinnedPost, isLoading: isPinnedLoading } = useQuery({
@@ -1544,15 +1562,19 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
 
   // Convert pinned post (DeHubNFT) to feed item format
-  const pinnedItem = useMemo(
+  const featuredItem = useMemo(
     (): FeedItemType | null => (pinnedPost && (pinnedPostId || publicPost(pinnedPost)) ? nftToFeedItem(pinnedPost) : null),
     [pinnedPost, pinnedPostId, publicPost],
   );
+  // A boost whose own post came after the feed was on screen waits further down.
+  const boostIsLate = useLateBoost(pinnedPostId ? undefined : boostedPostId, !!featuredItem, boostRound, postsShown);
+  const pinnedItem = boostIsLate ? null : featuredItem;
+  const isBoosted = !pinnedPostId && !!boostedPostId && !boostIsLate;
 
   // The rest of the queue, placed down the feed three posts apart.
   const queuedBoostIds = useMemo(
-    () => liveBoosts.slice(1).map(b => String(b.tokenId)).filter(id => id !== String(pinnedPostId ?? '')),
-    [liveBoosts, pinnedPostId],
+    () => liveBoosts.map(b => String(b.tokenId)).filter(id => (boostIsLate || id !== String(boostSlot?.tokenId)) && id !== String(pinnedPostId ?? '')),
+    [liveBoosts, boostSlot, boostIsLate, pinnedPostId],
   );
   const queuedBoostPosts = useQueries({
     queries: queuedBoostIds.map(id => ({
@@ -1569,9 +1591,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   );
   const boostedIds = useMemo(() => {
     const ids = new Set(queuedBoostIds);
-    if (isBoosted && boostedPostId) ids.add(boostedPostId);
+    // Only once its own card can be drawn: a boost whose post failed to load
+    // must not also take that post out of the feed.
+    if (isBoosted && boostedPostId && pinnedItem) ids.add(boostedPostId);
     return ids;
-  }, [queuedBoostIds, isBoosted, boostedPostId]);
+  }, [queuedBoostIds, isBoosted, boostedPostId, pinnedItem]);
 
   // ============================================================================
   // INTERLEAVED ITEMS (from three separate feeds)
@@ -1734,14 +1758,25 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     });
   }, [tierCappedItems, selectedCategories, isGroupFiltered, followGroupMembers]);
 
+  // Which loaded page each post came with, so spreading authors never moves a
+  // post the reader already has.
+  const pageOfPost = useMemo(() => {
+    const pages = new Map<string, number>();
+    singleFeed.data?.pages.forEach((page, index) => page.items?.forEach(row => {
+      const id = String(row.tokenId);
+      if (!pages.has(id)) pages.set(id, index);
+    }));
+    return pages;
+  }, [singleFeed.data]);
+
   const organicItems = useMemo(() => {
     if (isGroupFiltered || (deferredSort.value !== 'latest' && deferredSort.value !== 'for-you')) return eligibleItems;
     return spaceHomeAuthors(eligibleItems, item => {
       if (item.type === 'post') return item.data.author?.id;
       if (item.type === 'video' || item.type === 'image') return item.data.creatorId;
       return undefined;
-    });
-  }, [eligibleItems, deferredSort.value, isGroupFiltered]);
+    }, item => pageOfPost.get(String((item.data as { id?: string | number } | undefined)?.id)));
+  }, [eligibleItems, deferredSort.value, isGroupFiltered, pageOfPost]);
 
   // Served POVR ads spliced in after every `adInterval` organic items — eight
   // by default, sixteen for a reader who asked for fewer (Settings → Content).
@@ -1769,29 +1804,23 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   }, [organicItems, servedAds, adInterval]);
 
   // Boost N (after the top one) goes after N×3 posts.
-  const BOOST_SPACING = 3;
+  const morePosts = !useInterleavedFeed && !!singleFeed.hasNextPage;
   const items = useMemo((): FeedItemType[] => {
     const organic = boostedIds.size
       ? itemsWithAds.filter(item => !boostedIds.has(String((item.data as any)?.id)))
       : itemsWithAds;
-    if (!queuedBoostItems.length) return organic;
-    const out: FeedItemType[] = [];
-    let next = 0;
-    organic.forEach((item, i) => {
-      out.push(item);
-      if ((i + 1) % BOOST_SPACING === 0 && next < queuedBoostItems.length) out.push(queuedBoostItems[next++]);
-    });
-    while (next < queuedBoostItems.length) out.push(queuedBoostItems[next++]);
-    return out;
-  }, [itemsWithAds, boostedIds, queuedBoostItems]);
+    return placeQueuedBoosts(organic, queuedBoostItems, morePosts);
+  }, [itemsWithAds, boostedIds, queuedBoostItems, morePosts]);
 
   const shortsCount = shortsEnabled && !isKidsMode
     ? shortsBatchCount(items.filter(item => item.type !== 'ad').length) : 0;
+  const shortsExhausted = (!scrollFeed.hasNextPage || scrollFeed.isError)
+    && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError);
   const shortsRotation = useShortsRotation(
     shortsCandidates, shortsCount, `${walletAddress ?? 'guest'}:${shuffleKey}:${shortsVisit}`,
     `home-shorts-recent:${walletAddress ?? 'guest'}`, shortsHistoryStore,
     isHomeActive && (!!scrollFeed.data || scrollFeed.isError) && (!shortsPhotosOn || !!scrollPhotosFeed.data || scrollPhotosFeed.isError),
-    (!scrollFeed.hasNextPage || scrollFeed.isError) && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError),
+    shortsExhausted,
   );
   const shortsBatches = useMemo(() => shortsRotation.batches.map(batch => batch.map(mapCarouselItem)),
     [shortsRotation.batches, mapCarouselItem]);
@@ -2050,13 +2079,36 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
   const desktopFeed = wideFeed;
-  useFeedAhead(listedItems, desktopFeed && isHomeActive && railsEnabled);
+  useFeedAhead(listedItems, (desktopFeed || isPhoneFeed()) && isHomeActive && railsEnabled);
   const feedRootRef = useRef<HTMLDivElement>(null);
   useScrollParkedPointer(feedRootRef);
+  // A row asked for again with nothing new for it is handed back as it was, so
+  // React skips it: a page landing used to draw every post on Home again.
+  const [keepRow] = useState(() => keepRows<ReactElement | null>());
   const renderFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed' = 'feed', beforeShorts = false, afterShorts = false) => {
     const firstFeedPost = isFirstVisibleFeedCard(section, index, visibleOptimisticPosts.length, !!pinnedItem);
     // The card and its media share one priority budget, including pinned posts.
     const eager = desktopFeed ? index < 3 : firstFeedPost;
+    if (item.type !== 'post' && item.type !== 'video' && item.type !== 'image') return drawFeedItem(item, index, section, firstFeedPost, eager, beforeShorts, afterShorts);
+    // Everything drawFeedItem reads. Something new it uses goes in here too.
+    const from = [item.data, firstFeedPost, eager, beforeShorts, afterShorts, isBoostedRow(item, index, section), index >= 3,
+      viewMode, colCount, rowEstimate(item), shouldSkipInlineAutoplay()];
+    return keepRow(`${section}-${item.type}-${item.data.id}`, from, listedItems.length * 2 + 20,
+      () => drawFeedItem(item, index, section, firstFeedPost, eager, beforeShorts, afterShorts));
+  };
+  /** A boosted card marks itself (lit corner bolt, "Boosted" in the time row). */
+  const isBoostedRow = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed') => (section === 'pinned' && isBoosted)
+    || (index >= 0 && queuedBoostIds.includes(String((item.data as { id?: string })?.id)));
+  // `auto <length>` fallback only applies before a card's first render; once
+  // rendered, the browser remembers the card's real size and reuses it as the
+  // skipped-state placeholder, so scrolling a card off and back never snaps it
+  // to a wrong fixed height and shifts everything below it.
+  const rowEstimate = (item: FeedItemType) => {
+    const intrinsic = item.type === 'video' ? 520 : item.type === 'image' ? 640 : item.type === 'ad' ? 420 : 320;
+    return colCount > 1 || item.type === 'ad' || item.type === 'shorts' ? intrinsic
+      : desktopFeed ? estimateDesktopRow(item) : isPhoneFeed() ? estimatePhoneRow(item) : intrinsic;
+  };
+  const drawFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed', firstFeedPost: boolean, eager: boolean, beforeShorts: boolean, afterShorts: boolean) => {
     const card = (() => {
       switch (item.type) {
         case 'post':
@@ -2083,11 +2135,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
               : item.type === 'ad' ? `bento-ad-${(item.data as ServedAd).serveId}`
               : `bento-image-${(item.data as ImagePost).id}`;
 
-    // `auto <length>` fallback only applies before a card's first render; once
-    // rendered, the browser remembers the card's real size and reuses it as the
-    // skipped-state placeholder, so scrolling a card off and back never snaps it
-    // to a wrong fixed height and shifts everything below it.
-    const intrinsicH = item.type === 'video' ? '520px' : item.type === 'image' ? '640px' : item.type === 'ad' ? '420px' : '320px';
     // Text, image and audio posts open on their own page by moving this very
     // card there (no reload); video keeps its own viewer.
     const retained = item.type === 'post' || item.type === 'image' || (item.type === 'video' && !!(item.data as VideoItem).isAudio);
@@ -2100,9 +2147,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       'data-cinematic-first': firstFeedPost ? '' : undefined,
       className: 'rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3',
     };
-    // A boosted card marks itself (lit corner bolt, "Boosted" in the time row).
-    const boosted = (section === 'pinned' && isBoosted)
-      || (index >= 0 && queuedBoostIds.includes(String((item.data as any)?.id)));
+    const boosted = isBoostedRow(item, index, section);
     // List view: a video-site cell (thumbnail, title, one meta line). No post
     // frame: canvas themes give it a thin pane in feed-view.css, the rest none.
     if (viewMode === 'list' && item.type !== 'ad') {
@@ -2114,7 +2159,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
           eager={eager} estimatedHeight={LIST_CARD_ESTIMATE}
           vanishOnDislike={(item.data as any)?.id}
         >
-          <Suspense fallback={<div className="aspect-video w-full" />}>
+          {/* The room under the picture is the card's title and meta lines. */}
+          <Suspense fallback={<div className="w-full pb-[89px]"><div className="aspect-video w-full" /></div>}>
             <FeedListCard entry={item as FeedListItem} eager={eager} />
           </Suspense>
         </WindowedFeedItem>
@@ -2123,19 +2169,22 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return (
       <WindowedFeedItem
         key={key}
-        eager={eager} estimatedHeight={desktopFeed && colCount <= 1 && item.type !== 'ad' ? estimateDesktopRow(item) : parseInt(intrinsicH, 10)}
+        eager={eager} estimatedHeight={rowEstimate(item)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
         // masonry re-packs columns and would replay it.
         data-feed-arrive={index >= 3 && colCount <= 1 ? '' : undefined}
         vanishOnDislike={item.type === 'ad' ? undefined : (item.data as any)?.id}
+        bones={item.type === 'ad' ? undefined : <FirstPostBones id={String(item.data.id)}>
+          <FeedCardSkeleton variant={item.type === 'post' ? 'text' : item.type === 'image' ? 'image' : 'video'} />
+        </FirstPostBones>}
       >
         <BoostedPostContext.Provider value={boosted}>
           {item.type !== 'ad' && <FeedRepostedLine tokenId={item.data.id} isReposted={item.data.isReposted}
             repostCount={item.type === 'post' ? (item.data as TextPost).stats?.reposts : (item.data as VideoItem | ImagePost).repostCount} />}
           {retained
             ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
-            : <div data-feed-root=""><div {...frameProps}>{card}</div></div>}
+            : <div data-feed-root=""><div {...frameProps}><CardFrost />{card}</div></div>}
         </BoostedPostContext.Provider>
       </WindowedFeedItem>
     );
@@ -2250,9 +2299,16 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         else if (batchIndex === 0 && shortsCount > 0 && shortsRotation.pending && colCount <= 1 && viewMode !== 'list') inserts.push(
           <div key="shorts-pending" data-shorts-after-post={posts}><OpeningReelPlaceholder onNear={onReelNear} /></div>,
         );
+        // The rows further down fill from pages asked for after the first touch,
+        // by when a flick can have carried the reader past them.
+        else if (batchIndex > 0 && batchIndex < shortsCount && !shortsExhausted && colCount <= 1 && viewMode !== 'list') inserts.push(
+          <div key={`shorts-${shortsRotation.generation}-${batchIndex}`} data-shorts-after-post={posts}><ShortsReelPlaceholder /></div>,
+        );
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
-        if (slot === RADIO_INSERT_AFTER && (radioStations.length || (wideFeed && !radioFetched && !radioFailed))) inserts.push(
+        // Its place is held from the start: the stations are only asked for once
+        // the reader scrolls, and landed as a new row above them.
+        if (slot === RADIO_INSERT_AFTER && (radioStations.length || (!radioFetched && !radioFailed))) inserts.push(
           <RadioCarouselSection key="radio" stations={radioStations} loading={!radioFetched} />,
         );
         if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
@@ -2286,7 +2342,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       return (
         // List view: one flowing grid, one video a row on phones and up to
         // four on desktop, like a video site (feed-view.css).
-        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
+        <div ref={colCount <= 1 ? holdPlace : undefined} data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
           style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}
           className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
           {pinnedInList && renderFeedItem(pinnedItem!, 0, 'pinned')}
@@ -2321,6 +2377,10 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     : (singleFeed.data?.pages?.length);
   const hasCachedData = hasQueryData && items.length > 0;
   const isLoadingState = !hasQueryData && (isLoading || (pinnedPostId && isPinnedLoading));
+  // The first posts wait a moment for the boosted one, so it is there with them
+  // instead of dropping in on top and pushing the feed down.
+  const holdForBoost = useBoostHold(!!hasQueryData, !pinnedPostId && (boostCheckPending || isBoostQueueLoading || (isBoosted && isPinnedLoading)));
+  useEffect(() => { postsShown.current = !!hasQueryData && !holdForBoost; });
   /** A filter switch owns the column: cold boot still gets card skeletons. */
   const showFilterLoader = filterTransition.active && !isLoadingState;
 
@@ -2398,13 +2458,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
                     onSaveCurrent={(name) => saveFeedPreset({ name, ...currentPresetShape })}
                   /></Suspense>
                 )}
-                onReset={() => {
-                  setSelectedSort(DEFAULT_HOME_SORT);
-                  setSelectedCategories([]);
-                  setSelectedDate(DATE_FILTER_OPTIONS[0]);
-                  setSelectedPostType('all');
-                  resetContentFilters();
-                }}
+                onReset={clearAllFilters}
+                canReset={filterLineItems.length > 0 || optimisticCategories.length > 0}
               />
             </div>
           </motion.div>
@@ -2494,8 +2549,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             <ModerateFeed />
           </div>
         </Suspense>
-      ) : (showFilterLoader || isLoadingState || isAutoRetrying) ? (
-        <FeedCardSkeletonList count={6} columns={colCount} />
+      ) : (showFilterLoader || isLoadingState || isAutoRetrying || holdForBoost) ? (
+        <DrawnHome><FeedCardSkeletonList count={6} columns={colCount} /></DrawnHome>
       ) : (
         <>
 
@@ -2573,7 +2628,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
                   </div>
                 )}
                 {!hasNextPage && items.length > 0 && (
-                  <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+                  <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
                 )}
               </div>
             </div>

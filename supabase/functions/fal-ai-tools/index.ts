@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { recordGeneration, settleGeneration } from '../_shared/generation-jobs.ts';
 import { authorizeGenerationPoll } from '../_shared/generation-poll-auth.ts';
-import { falQueueUrls } from '../_shared/fal-queue.ts';
+import { falQueueUrls, readFalQueue } from '../_shared/fal-queue.ts';
 import { chargeForJob } from "../_shared/ai-payment-guard.ts";
 // The shared list — the only one that names x-wallet-address and x-dehub-token,
 // which chargeForJob requires and the browser will not send unless the preflight
@@ -50,15 +50,13 @@ const TOOLS: Record<string, ToolConfig> = {
   },
 
   // ─── Text-to-Speech ───
+  // The id stays because released apps send it. Dia itself was switched off, so
+  // speech runs on Gemini, which also speaks the languages Dia never did.
   'dia-tts': {
-    appId: 'fal-ai/dia-tts',
-    name: 'Dia TTS',
+    appId: 'google/gemini-3.8-flash-lite-tts',
+    name: 'Gemini TTS',
     async: false,
-    buildInput: (p) => {
-      const input: Record<string, unknown> = { text: p.text || p.prompt || '' };
-      if (p.audio_url) input.audio_url = p.audio_url;
-      return input;
-    },
+    buildInput: (p) => ({ prompt: p.text || p.prompt || '' }),
     extractResult: (d) => ({
       audioUrl: (d.audio as Record<string, unknown>)?.url,
     }),
@@ -171,44 +169,6 @@ async function falQueueSubmit(
   return res.json();
 }
 
-async function falQueueStatus(
-  falKey: string,
-  statusUrl: string,
-): Promise<{ status: string }> {
-  const res = await fetch(statusUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai status error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-async function falQueueResult(
-  falKey: string,
-  responseUrl: string,
-): Promise<Record<string, unknown>> {
-  const res = await fetch(responseUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai result error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-function mapFalStatus(s: string): string {
-  switch (s) {
-    case 'COMPLETED': return 'succeeded';
-    case 'FAILED': return 'failed';
-    case 'IN_QUEUE': return 'starting';
-    case 'IN_PROGRESS': return 'processing';
-    default: return 'processing';
-  }
-}
-
 // ─── Main handler ───
 
 serve(async (req) => {
@@ -248,21 +208,19 @@ serve(async (req) => {
         if (parsed.protocol !== 'https:' || parsed.hostname !== 'queue.fal.run') throw new Error('Invalid provider status URL');
       }
       console.log(`[fal-tools] Checking status at: ${sUrl}`);
-      const statusData = await falQueueStatus(FAL_KEY, sUrl);
-      const mappedStatus = mapFalStatus(statusData.status);
+      const reading = await readFalQueue(FAL_KEY, { statusUrl: sUrl, responseUrl: rUrl });
 
       let result: Record<string, unknown> = {};
-      if (mappedStatus === 'succeeded') {
-        const resultData = await falQueueResult(FAL_KEY, rUrl);
+      if (reading.status === 'succeeded') {
         const toolConfig = Object.values(TOOLS).find(t => t.appId === statusAppId);
-        result = toolConfig ? toolConfig.extractResult(resultData) : resultData;
+        result = toolConfig ? toolConfig.extractResult(reading.result) : reading.result;
       }
 
       return await settleGeneration('fal-ai-tools', requestId, new Response(JSON.stringify({
-        status: mappedStatus,
+        status: reading.status,
         requestId,
         ...result,
-        ...(mappedStatus === 'failed' && { error: 'Processing failed on fal.ai' }),
+        ...(reading.status === 'failed' && { error: reading.error, reason: reading.reason, providerError: reading.providerError }),
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }));

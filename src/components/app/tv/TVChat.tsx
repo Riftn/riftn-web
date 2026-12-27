@@ -18,7 +18,6 @@ import { RealtimeChatPanel, type ChatSenderProfile } from '@/components/app/chat
 
 interface TVChatProps {
   channelId: string;
-  channelName?: string;
   /**
    * Subscribe only while the channel is actually on screen and playing.
    * /app/tv mounts up to 50 cards at once and never unmounts the page, so an
@@ -30,11 +29,13 @@ interface TVChatProps {
   className?: string;
 }
 
-export function TVChat({ channelId, channelName, enabled = true, listClassName = 'h-56', className }: TVChatProps) {
+export function TVChat({ channelId, enabled = true, listClassName = 'h-56', className }: TVChatProps) {
   const { t } = useTranslation();
   const {
     messages,
     isLoading,
+    failed,
+    refetch,
     sendMessage,
     editMessage,
     deleteMessage,
@@ -52,13 +53,13 @@ export function TVChat({ channelId, channelName, enabled = true, listClassName =
     <RealtimeChatPanel
       messages={messages}
       isLoading={isLoading}
+      onRetry={failed ? refetch : undefined}
       onSend={handleSend}
       onEdit={editMessage}
       onDelete={deleteMessage}
       onReact={addReaction}
       onRemoveReaction={removeReaction}
       title={t('tv.liveChat')}
-      subtitle={channelName}
       listClassName={listClassName}
       className={className}
       draftKey={channelId ? `tv:${channelId}` : null}

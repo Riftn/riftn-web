@@ -59,11 +59,10 @@ import {
   type Raster,
 } from './draw';
 import { LINE_HEIGHT, ellipsize, fontOf, type TextKit } from './text';
-import { MAX_CELEBRATIONS, celebrationLife, paintCelebration, type Celebration } from './celebration';
-import { preloadGiftArt } from './gift-art';
 import type { Translate } from './strings';
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 type Ctx = CanvasRenderingContext2D;
 
 // ─── What widgets share ──────────────────────────────────────────────────────
@@ -325,21 +324,23 @@ interface TipItem {
 /** An unconfirmed tip waits this long for its payment when only paid tips are shown, then is dropped. */
 const CONFIRM_WAIT_MS = 120_000;
 
+/**
+ * Tips in the outgoing video: the banner, when the creator picked it. The full
+ * gift is never painted here. Every viewer's player already plays it the moment
+ * it is sent, and a copy in the video would play it again seconds later.
+ */
 class TipAlert implements Widget {
   private banner = new AlertQueue<CardContent & { durationMs: number }>((item) => item.durationMs);
-  private celebrations: Celebration[] = [];
   private held = new Map<string, { item: TipItem; at: number }>();
-  private seq = 0;
   private pose = newPose();
 
   constructor(
     private sh: Shared,
     public settings: Record<string, unknown>,
-  ) {
-    if (setting(settings, 'style', 'celebration') !== 'banner') preloadGiftArt();
-  }
+  ) {}
 
   onEvent(event: LiveRoomEvent, now: number) {
+    if (setting(this.settings, 'style', 'celebration') !== 'banner') return;
     const confirmedOnly = setting(this.settings, 'confirmedOnly', false);
     if (event.type === 'tip') {
       const item = { amount: event.amount, selectedTier: event.selectedTier, user: event.user, message: event.message };
@@ -363,42 +364,14 @@ class TipAlert implements Widget {
     const tier = tierFromGift(item);
     const label = this.sh.t(tier.labelKey, { defaultValue: tier.name });
     const name = nameOf(this.sh, item.user);
-    if (setting(this.settings, 'style', 'celebration') === 'banner') {
-      this.banner.push(
-        { emoji: tier.emoji, eyebrow: upper(label), title: name, message, figure: item.amount.toLocaleString(), durationMs: tier.durationMs },
-        now,
-      );
-      return;
-    }
-    const amount = Number(item.amount) || 0;
-    if (amount <= 0) return;
-    this.seq += 1;
-    const username = item.user.displayName || item.user.username;
-    this.celebrations.push({
-      id: this.seq,
-      tier,
-      amount,
-      name: username,
-      title: `${tier.emoji} ${label}`,
-      sub: `${username ? `${username} · ` : ''}${amount.toLocaleString()}`,
-      message,
-      start: now,
-      end: now + celebrationLife(tier),
-    });
-    // The newest plays on top; past two, the oldest goes.
-    while (this.celebrations.length > MAX_CELEBRATIONS) this.celebrations.shift();
+    this.banner.push(
+      { emoji: tier.emoji, eyebrow: upper(label), title: name, message, figure: item.amount.toLocaleString(), durationMs: tier.durationMs },
+      now,
+    );
   }
 
   paint(box: Box) {
     const { sh } = this;
-    if (this.celebrations.length) {
-      this.celebrations = this.celebrations.filter((c) => c.end > sh.now);
-      for (const c of this.celebrations) {
-        // The DOM's caption is fixed-size type in a stage up to 340px wide; it keeps that share of the box here.
-        const unit = Math.min(sh.unit * 2, Math.max(sh.unit, box.w / 340));
-        paintCelebration(sh.ctx, c, box.x, box.y, box.w, box.h, sh.now, unit, sh.sprites, sh.images, sh.text);
-      }
-    }
     const slot = this.banner.at(sh.now);
     if (slot) paintCard(sh, box, slot.item, alertPose(slot, sh.now, this.pose));
   }
@@ -1016,7 +989,7 @@ class PointsBoard implements Widget {
       this.rows = sh.points.slice(0, count).map((r, i) => ({
         rank: String(i + 1),
         place: i + 1,
-        name: r.displayName || r.username || `${r.address.slice(0, 6)}…`,
+        name: personName(r),
         amount: sh.t('liveOverlay.points', { count: r.points, formatted: formatCount(r.points) }),
         coin: false,
         addedAt: 0,

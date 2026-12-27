@@ -2,16 +2,9 @@
 //
 // The category classifier.
 //
-// This is a port of the admin panel's `auto-categorize-video` edge function
-// (stream-admin-hub, its own Supabase project) with one addition that matters:
-// it can read the **transcript**. The panel's copy sees a title, a description
-// and a thumbnail, which for a video called "clip 3" is close to nothing —
-// which is why tagging by hand never felt worth the clicking.
-//
-// The two copies are deliberate rather than accidental: the panel's bulk
-// button keeps working exactly as it does, in the panel's own project, and
-// nothing about the manual path had to be touched to make the automatic one
-// exist. If the prompt changes, change it in both.
+// Used by the automatic pass (`auto-categorize`), which also has the
+// transcript, and by the admin hub's Suggest button
+// (`admin-suggest-categories`), which sends title, description and image.
 import { DEHUB_CDN_BASE } from './media-origins.ts';
 import { categorizeCompletion, CategorizationUnavailable } from './categorize-completion.ts';
 export { CategorizationUnavailable } from './categorize-completion.ts';
@@ -66,6 +59,8 @@ export interface ClassifyInput {
   existing?: string[];
   maxCategories?: number;
   minConfidence?: number;
+  /** Ask Riftn's own paid model when no free one answers. */
+  paidFallback?: boolean;
 }
 
 export interface ClassifyResult {
@@ -208,11 +203,11 @@ export async function classify(input: ClassifyInput): Promise<ClassifyResult> {
   });
 
   const publicContent = !transcript || input.transcriptPublic === true;
-  let resp = await categorizeCompletion(request(fullContent), publicContent);
+  let resp = await categorizeCompletion(request(fullContent), publicContent, input.paidFallback);
   let textFallback = false;
   if (!resp && imageUrl && (title || description || transcript)) {
     console.log('categorize: vision unavailable, trying available text');
-    resp = await categorizeCompletion(request(baseContent), publicContent);
+    resp = await categorizeCompletion(request(baseContent), publicContent, input.paidFallback);
     textFallback = true;
   }
   // Do not stamp an image-only post as categorized when its image was not read.

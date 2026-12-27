@@ -5,18 +5,13 @@ import { tokenLabel } from '@/lib/token-label';
  * DmTipDialog Component
  * =====================
  * Drawer for sending a token tip inside a DM conversation.
- * Matches the liquid glass aesthetic of TipModal.
  */
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
-import Gem from "@/components/ui/cut-icons/diamond";
-
 import dehubCoin from '@/assets/dehub-coin.png';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import {
   Drawer,
   DrawerContent,
@@ -41,6 +36,7 @@ import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
 import { useChatTokenPay } from '@/hooks/use-chat-token-pay';
 import { settleChatPayment } from '@/lib/chat-token-pay';
+import { TipAmountChips } from '@/components/app/tips/TipSheetParts';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import usdcLogo from '@/assets/usdc-logo.png';
@@ -121,6 +117,10 @@ export function DmTipDialog({
     && (directBalance == null || parsedAmount <= directBalance)
     && (!inApp.enabled || !!directToken || inApp.balance == null || parsedAmount <= inApp.balance);
 
+  const quickAmounts = useMemo(
+    () => (directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS.filter((val) => val >= minAmount)),
+    [directToken, minAmount],
+  );
   const handleQuickAmount = (val: number) => {
     setAmount(String(val));
   };
@@ -228,46 +228,21 @@ export function DmTipDialog({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="pb-3">
-          <DrawerTitle className="text-white text-lg flex items-center justify-center gap-2">
-            <Gem className="w-5 h-5 text-white" />{_copy("copy.f3b690653334", { defaultValue: "Send Tip" })}</DrawerTitle>
-          {recipientName && (
-            <p className="text-white/60 text-sm mt-1">{_copy("copy.ded08bf9c1f0", { defaultValue: "Tip {{value1}}", value1: recipientName })}
-            </p>
-          )}
+          <DrawerTitle className="text-center text-lg text-white">
+            {recipientName ? t('tip.toCreator', 'Tip {{name}}', { name: recipientName }) : t('tip.title', 'Send tip')}
+          </DrawerTitle>
         </DrawerHeader>
         <div className="flex flex-col gap-4">
           {recipientPrivate ? (
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">{_copy("copy.1e8349d4cb8e", { defaultValue: "This account has private balance mode on, so Riftn cannot send tokens or tips to it." })}</div>
           ) : null}
-          {/* Quick amounts */}
-          <div>
-            <p className="text-white/60 text-xs mb-2">{_copy("copy.a5bcfef4d57a", { defaultValue: "Quick amounts" })}</p>
-            <div className="flex flex-wrap gap-2">
-              {(directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS.filter((val) => val >= minAmount)).map((val) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleQuickAmount(val)}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    amount === String(val)
-                      ? 'bg-amber-500/30 text-amber-400 border border-amber-500/50'
-                      : 'bg-white/5 text-white hover:bg-white/10 border border-white/10'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1">{val.toLocaleString()} <img src={coin} alt={directToken?.symbol ?? tokenLabel()} className="w-4 h-4" style={{ marginTop: '-1px' }} /></span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <TipAmountChips
+            amounts={quickAmounts}
+            selected={amount === '' ? null : Number(amount)}
+            onPick={handleQuickAmount}
+          />
 
-          {/* Custom amount */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-white/60 text-xs">{_copy("copy.ddb09d30c5c6", { defaultValue: "Or enter amount" })}</p>
-              {inApp.balance != null && !directToken ? (
-                <p className="text-white/60 text-xs" data-dm-tip-balance>{inApp.balance.toLocaleString()} <DhbCoin /></p>
-              ) : null}
-            </div>
             <div className="relative">
               <img src={coin} alt={directToken?.symbol ?? tokenLabel()} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
               <Input
@@ -280,8 +255,12 @@ export function DmTipDialog({
                 className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 h-12"
               />
             </div>
-            {!directToken && inApp.balance != null && parsedAmount > inApp.balance ? (
-              <p role="alert" className="mt-2 text-xs text-white/80">{t('tip.insufficientDhb', 'Not enough tokens')}</p>
+            {/* The line is there from the start: the balance lands in it. */}
+            {inApp.enabled && !directToken ? (
+              <p className="mt-2 flex items-center justify-between gap-3 text-xs text-white/60" data-dm-tip-balance>
+                <span role="alert" className="text-white/80">{inApp.balance != null && parsedAmount > inApp.balance ? t('tip.insufficientDhb', 'Not enough tokens') : null}</span>
+                <span className="shrink-0">{inApp.balance != null ? <>{inApp.balance.toLocaleString()} <DhbCoin /></> : '\u00a0'}</span>
+              </p>
             ) : null}
           </div>
 
@@ -291,32 +270,15 @@ export function DmTipDialog({
             </Suspense>
           ) : null}
 
-          <div className="flex gap-3 mt-2">
-            <LiquidGlassBubble
-              shimmer={false}
-              className="flex-1 cursor-pointer"
-              onClick={isSending ? undefined : () => onOpenChange(false)}
-            >
-              <span className="block text-center text-white text-sm font-medium">
-                {t('common.close')}
-              </span>
-            </LiquidGlassBubble>
-            <Button
-              variant="glass"
-              className="flex-1 bg-yellow-500/25 hover:bg-yellow-500/35 border-yellow-500/40 text-yellow-300"
-              onClick={handleTip}
-              disabled={isSending || privacyChecking || recipientPrivate || !isValidAmount}
-            >
-              {isSending ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  {t('tip.sending')}
-                </>
-              ) : (
-                <>{t('tip.send')}</>
-              )}
-            </Button>
-          </div>
+          <Button
+            size="lg"
+            className="w-full rounded-[10px]"
+            onClick={handleTip}
+            loading={isSending}
+            disabled={isSending || privacyChecking || recipientPrivate || !isValidAmount}
+          >
+            {t('tip.send')}
+          </Button>
         </div>
       </DrawerContent>
     </Drawer>

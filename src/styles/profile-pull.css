@@ -34,9 +34,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: var(--profile-cover, none) center / cover no-repeat;
     opacity: 0;
     transform-origin: 50% 100%;
     will-change: transform, opacity;
@@ -63,9 +61,9 @@
 
   [data-profile-pull-ring] {
     position: absolute;
-    inset: -6px;
-    width: calc(100% + 12px);
-    height: calc(100% + 12px);
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     z-index: 2;
     overflow: visible;
     pointer-events: none;

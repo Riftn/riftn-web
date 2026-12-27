@@ -95,7 +95,7 @@ Start with a free round. Choose a game you would enjoy even if the session paid 
 ### Can I play-to-earn without spending any money?
 
 Yes. Free-to-start games avoid the "pay to play to earn" trap entirely. Riftn's arcade and watch-to-earn bounties let you test the full earn-and-withdraw cycle at zero risk, and our guide to [free play-to-earn games with no investment](/guides/free-play-to-earn-games-no-investment-2026) lists more options for UK players.`,
-  bannerImage: '/media/play-to-earn-uk-2026-earnings-hmrc-tax-banner-r2.jpg',
+  bannerImage: '/media/play-to-earn-uk-2026-earnings-hmrc-tax-card.jpg',
   bannerImageAlt: 'Play-to-earn gaming in the UK with Riftn, showing crypto rewards and HMRC tax considerations',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-02-19T10:00:00.000Z',

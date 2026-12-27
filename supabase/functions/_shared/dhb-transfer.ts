@@ -65,7 +65,7 @@ async function fetchTransfers(
 }
 
 export type DhbPaymentResult =
-  | { ok: true; chain: 'Base' | 'BNB'; dhb: number; hash: string }
+  | { ok: true; chain: 'Base' | 'BNB' | 'App'; dhb: number; hash: string }
   | { ok: false; reason: string };
 
 /**
@@ -123,6 +123,27 @@ export async function verifyDhbPayment(
  */
 export type DhbPaymentPurpose = 'ai' | 'dub' | 'voice-clone' | 'governance' | 'ads' | 'dex-pool' | 'social';
 
+const API_BASE = (Deno.env.get('DEHUB_API_BASE') || 'https://api.dehub.io').replace(/\/$/, '');
+
+/**
+ * Tokens this wallet paid Riftn from its in-app balance for `purpose`, or null
+ * when the hash is not such a receipt. Only the API can make one, and it says
+ * who paid and what for, so nothing here comes from the caller.
+ */
+export async function readTokenReceipt(txHash: string, wallet: string, purpose: string): Promise<number | null> {
+  if (!/^0x[a-fA-F0-9]{64}$/.test(txHash)) return null;
+  try {
+    const query = new URLSearchParams({ receipt: txHash.toLowerCase(), wallet: wallet.toLowerCase() });
+    const res = await fetch(`${API_BASE}/api/app-tokens/payment?${query}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const paid = await res.json();
+    const amount = Number(paid?.amount);
+    return paid?.paid === true && paid.purpose === purpose && Number.isFinite(amount) && amount > 0 ? amount : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Verify a transfer AND claim it, so it cannot pay for something else.
  *
@@ -147,8 +168,16 @@ export async function claimDhbPayment(
   minimumDhb: number,
   purpose: DhbPaymentPurpose,
   admin: { from: (t: string) => any },
+  /** The price from the in-app balance, when it differs from the on-chain one. */
+  minimumTokens: number = minimumDhb,
 ): Promise<DhbPaymentResult> {
-  const payment = await verifyDhbPayment(txHash, wallet, minimumDhb);
+  const tokens = await readTokenReceipt(txHash, wallet, purpose);
+  if (tokens !== null && tokens < minimumTokens) {
+    return { ok: false, reason: `That payment was ${Math.floor(tokens)} tokens but ${minimumTokens} was due.` };
+  }
+  const payment: DhbPaymentResult = tokens !== null
+    ? { ok: true, chain: 'App', dhb: tokens, hash: txHash.toLowerCase() }
+    : await verifyDhbPayment(txHash, wallet, minimumDhb);
   if (!payment.ok) return payment;
 
   const hash = payment.hash.toLowerCase();

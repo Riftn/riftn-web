@@ -94,7 +94,7 @@ export function RecordingPanel() {
     } catch { if (task.isCurrent()) toast.error(t("common.somethingWentWrong")); release(owner); }
   };
   return <div className="space-y-2 border-b border-white/10 px-3 pb-3">
-    <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">{t("prompt.record")}</p>
+    <p className="text-xs font-semibold text-white/50">{t("prompt.record")}</p>
     {kind && kind !== "audio" && <video ref={preview} autoPlay muted playsInline className="w-full rounded-md" />}
     {kind ? <div className="flex items-center gap-2">
       <span className="text-xs tabular-nums text-white/80">{Math.floor(seconds / 60)}:{String(Math.floor(seconds) % 60).padStart(2, "0")}</span>
@@ -104,12 +104,12 @@ export function RecordingPanel() {
       {(["audio", "camera", "screen"] as RecordingKind[]).map(mode => {
         const Icon = mode === "audio" ? Mic : mode === "camera" ? Camera : Monitor;
         const label = t(mode === "audio" ? "creator.navAudio" : mode === "camera" ? "goLive.sourceCamera" : "goLive.sourceScreen");
-        return <Button key={mode} size="sm" variant="ghost" disabled={busy || quota.overQuota || typeof MediaRecorder === "undefined" || !navigator.mediaDevices || (mode === "screen" && !navigator.mediaDevices.getDisplayMedia)} onClick={() => { void start(mode); }} className="h-auto flex-col gap-1 rounded-md border border-white/10 py-2 text-[10px]" title={label}>
+        return <Button key={mode} size="sm" variant="ghost" disabled={busy || quota.overQuota || typeof MediaRecorder === "undefined" || !navigator.mediaDevices || (mode === "screen" && !navigator.mediaDevices.getDisplayMedia)} onClick={() => { void start(mode); }} className="h-auto flex-col gap-1 rounded-md border border-white/10 py-2 text-[11px]" title={label}>
           <Icon className="h-4 w-4" />{label}
         </Button>;
       })}
     </div>}
-    {!kind && typeof navigator.mediaDevices?.getDisplayMedia === "function" && <label className="flex items-center gap-2 text-[10px] text-white/70">
+    {!kind && typeof navigator.mediaDevices?.getDisplayMedia === "function" && <label className="flex items-center gap-2 text-[11px] text-white/70">
       <input type="checkbox" checked={screenVoiceover} disabled={busy || typeof navigator.mediaDevices.getUserMedia !== "function"} onChange={event => setScreenVoiceover(event.target.checked)} className="accent-white" />
       <Monitor className="h-3 w-3" /><Mic className="h-3 w-3" />{t("creator.presetGroupVoiceover")}
     </label>}

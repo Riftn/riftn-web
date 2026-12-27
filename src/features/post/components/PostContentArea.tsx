@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ExtraVideosStrip } from './ExtraVideosStrip';
 import type { ExtraVideo } from '../lib/video-set';
@@ -10,7 +11,7 @@ import { BASE_POST_TEXT_CHARS } from '@/lib/post-text-limit';
 import { createLinkScanRegex, splitLeadingUrlBoundary } from '@/components/app/TranslatableText';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PostMediaPreview } from './PostMediaPreview';
+import { MediaWork, PostMediaPreview, ScheduleSheet } from './on-use';
 import { LinkPreviews } from './LinkPreviews';
 import { PollEditor } from './PollEditor';
 import { QuizEditor } from './QuizEditor';
@@ -28,11 +29,12 @@ import Calendar from "@/components/ui/cut-icons/events";
 import Mic from "@/components/ui/cut-icons/mic";
 import Video from "@/components/ui/cut-icons/video";
 import { Switch } from '@/components/ui/switch';
+import { CameraSideSwitch } from './CameraSideSwitch';
+import { useIsMobile } from '@/hooks/use-mobile';
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ScheduleSheet } from './ScheduleSheet';
 import { usePostSpacing } from './PostSpacingSection';
 import { gapLabel } from '../lib/post-spacing';
 import { DraftsSheet, type Draft } from './DraftsSheet';
@@ -53,7 +55,6 @@ import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
 import { PageSlot, useComposerPage } from '../page/slots';
 import { WORDS_LABEL } from '../page/types';
 import { PlanButtons, TimingCards } from '../page/PageParts';
-import { MediaWork } from '../page/MediaWork';
 
 interface PostContentAreaProps {
   modeTabs?: React.ReactNode;
@@ -205,12 +206,12 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
       : 'inline mx-0.5 text-white underline underline-offset-2 decoration-white/40 cursor-pointer';
   if (mode === 'icon') chip.innerHTML = LINK_GLYPH_SVG;
   else chip.textContent = mode === 'label' ? label : url;
-  chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}} — Backspace to show the link", value1: url }) : url;
+  chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}}: Backspace to show the link", value1: url }) : url;
   chip.onclick = (e) => {
     e.preventDefault();
     e.stopPropagation();
     const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-    window.open(href, '_blank', 'noopener,noreferrer');
+    openOutside(href);
   };
   return chip;
 }
@@ -287,6 +288,7 @@ export function PostContentArea({
   onRemoveExtraVideo,
   onMoveExtraVideo,
 }: PostContentAreaProps) {
+  const isMobile = useIsMobile();
   // A fresh composer starts with emoji going into the post text.
   useEffect(() => { emojiTarget.current = 'body'; }, []);
   const { t: _copy } = _useCopy();
@@ -871,7 +873,7 @@ export function PostContentArea({
         onClose={() => setShowSchedule(false)}
         scheduledDate={scheduledDate}
         onSchedule={onSchedule}
-        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule Post" })}
+        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule post" })}
         minimumMinutes={liveMode === 'video' ? 30 : 0}
         kind={liveMode === 'townhall' ? 'stage' : liveMode === 'video' ? 'live' : 'post'}
         dripCount={dripCount}
@@ -1033,7 +1035,7 @@ export function PostContentArea({
               {scheduledDate
                 ? _copy("liveTiming.laterHint", { defaultValue: "Followers can set a reminder. You start it yourself when it's time." })
                 : liveMode === 'townhall'
-                  ? _copy("liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                  ? ''
                   : liveDevices && !liveDevices.camera
                     ? liveDevices.mic
                       ? _copy("goLive.nowHintMic", { defaultValue: "Only your mic comes on when you tap Go Live." })
@@ -1057,6 +1059,9 @@ export function PostContentArea({
                   </label>
                 ))}
               </div>
+            )}
+            {liveMode === 'video' && isMobile && liveDevices?.camera && onLiveDevicesChange && !scheduledDate && (
+              <CameraSideSwitch className="mt-2" value={liveDevices.side ?? 'front'} onChange={(side) => onLiveDevicesChange({ ...liveDevices, side })} />
             )}
           </div>
         )}

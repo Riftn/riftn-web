@@ -1,4 +1,7 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import Bell from '@/components/ui/cut-icons/alerts';
+import Camera from '@/components/ui/cut-icons/camera';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import ArrowUpDown from '@/components/ui/cut-icons/sort';
 import { readCommentSort, saveCommentSort } from '@/lib/comment-sort-pref';
@@ -21,6 +24,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback, createContext, useContext, memo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { commentDraftKey, saveDraft, loadDraft, clearDraft, type CommentDraft } from '@/lib/comment-draft-cache';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
@@ -28,9 +32,9 @@ import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useNavigate } from 'react-router-dom';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
-import { formatTimeAgo, formatCount } from '@/lib/feed-utils';
+import { formatCount } from '@/lib/feed-utils';
 import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Skeleton } from "@/components/ui/skeleton";
+import { CommentsLoading } from './CommentsLoading';
 import { Square, Loader2, RotateCcw, Anchor, Baby, Pin, PinOff, Handshake, SpellCheck, Palette, Gauge, ChevronLeft, EyeOff } from "lucide-react";
 import Quote from "@/components/ui/cut-icons/quote";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -65,7 +69,6 @@ import { cn } from '@/lib/utils';
 import { FadeSlot } from '@/components/ui/fade-slot';
 import { createPortal, flushSync } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
-import { POST_STAGE_COMPOSE_EVENT } from '@/components/app/post-stage/post-stage-context';
 import { VoiceStripPlayer } from '../audio/VoiceStripPlayer';
 import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from '@/components/app/comments/CommentPhotoEditor';
 import { LiveMicBars } from '../audio/LiveMicBars';
@@ -160,7 +163,11 @@ import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
 import { UserMentionDropdown } from '@/components/app/mentions';
+import { canScreenshotComment, openPostShot } from '@/lib/post-shot';
 import { mapApiComment, type Comment, type VoiceNote } from '@/lib/comment-mapper';
+import { gifLink, pastedGif } from '@/lib/pasted-gif';
+import { gifAsFile, isCommentGif } from '@/lib/gif-file';
+import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { compareThreadParts, hasUnresolvedParent, previewReplies, recordCreatorLifts } from '@/lib/comment-threading';
 import { usePostDiscussionSettings, useCommonGroundCompletion } from '@/hooks/use-post-discussion-settings';
@@ -173,11 +180,12 @@ import { trackShare } from '@/lib/analytics';
 import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { usePostActivity } from '@/hooks/use-post-activity';
 import { PostActivityLine } from '@/components/app/post-activity/PostActivityLine';
 import type { PostActivityLine as PostActivityLineData } from '@/lib/api/dehub/post-activity';
 import { dropReplyMention } from '@/lib/reply-mention';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
 // non-component consumers can share them. Re-exported here for the surfaces
@@ -232,21 +240,10 @@ interface CommentsSectionProps {
    * index.css for the pin offsets.
    */
   page?: boolean;
-  /**
-   * The phone post page ("Stage"), on top of `page`: no tab strip. A plain
-   * "Comments N" header with sort (and search) replaces it; quotes and
-   * reposts are reached from the repost sheet and shown here with a way
-   * back. The composer docks to the bottom of the screen as liquid glass.
-   */
-  stage?: boolean;
-  /** The post's comment total, for the stage header. */
-  stageCount?: number;
   /** Comment count the host already knows (the post's own count). Lets the
    *  page layout skip the loading header when the post has no comments, so
    *  nothing appears and then vanishes under the post. */
   knownCount?: number;
-  /** Tells the host which list the stage is showing, so it can reopen one. */
-  onStageTabChange?: (tab: 'replies' | 'quotes' | 'reposts' | 'search') => void;
   /** Composer hint for a new comment; Shorts says "Say something...". */
   placeholder?: string;
 }
@@ -639,6 +636,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const { isAuthenticated, walletAddress } = useAuth();
   // On your own thread `onHide` already carries Delete.
   const canModerate = isAuthenticated && !isOwnComment && !onHide && !permalink && isContentModerator(walletAddress);
+  const saveGifAction = useSaveGifAction();
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const menuPoint = useMenuPoint();
   const hold = useHoldMenu((point, target) => {
@@ -651,19 +649,23 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     : isThreadEntry
     ? dehubLinkFor.threadEntry(tokenId, comment.id)
     : `${window.location.origin}/app/post/${tokenId}?comment=${comment.id}`);
+  const canScreenshot = !permalink && !comment.hiddenByCreator && canScreenshotComment(tokenId, comment.id);
   const holdActions: ChatHoldAction[] = [
     { key: 'reply', prime: true, icon: <Reply />, label: i18n.t('liveChat.reply', 'Reply'), onSelect: () => onReply(comment.id) },
   ];
+  const saveGif = saveGifAction(gifLink(comment.imageUrl ?? ''));
+  if (saveGif) holdActions.push(saveGif);
   if (comment.text) holdActions.push({ key: 'copy', icon: <Quote />, label: i18n.t('chatHold.copy', 'Copy'), onSelect: () => { void navigator.clipboard?.writeText(comment.text); toast.success(i18n.t('comments.textCopied')); } });
   if (canTranslate) holdActions.push(translation.isTranslated
     ? { key: 'original', icon: <RotateCcw />, label: i18n.t('chatHold.showOriginal', 'Original'), onSelect: () => { void translation.handleShowOriginal(); } }
     : { key: 'translate', icon: <Languages />, label: i18n.t('chatHold.translate', 'Translate'), onSelect: () => { void translation.handleTranslate(); } });
   holdActions.push({ key: 'link', icon: <Link />, label: i18n.t('chatHold.link', 'Link'), onSelect: () => { void navigator.clipboard?.writeText(commentUrl()); trackShare('copy_link', { kind: 'comment' }); toast.success(i18n.t('comments.linkCopied')); } });
+  if (canScreenshot) holdActions.push({ key: 'screenshot', icon: <Camera />, label: i18n.t('postShot.comment', 'Screenshot comment'), onSelect: () => openPostShot({ tokenId, commentId: comment.id }) });
   if (isAuthenticated && !permalink && Number.isSafeInteger(Number(tokenId)) && /^\d+$/.test(comment.id)) {
     holdActions.push({
       key: 'thread-notifications',
       icon: <Bell />,
-      label: i18n.t('notifications.threadSettings', 'Thread notifications'),
+      label: i18n.t('notifications.title'),
       onSelect: () => setThreadSettingsOpen(true),
     });
   }
@@ -791,7 +793,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
       >
         <Avatar className="w-8 h-8 cursor-pointer hover:opacity-80 transition-opacity">
           {avatarUrl && <AvatarImage src={avatarUrl} className="object-cover" />}
-          <AvatarFallback className="bg-zinc-700">{comment.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700">{initialOf(comment.username)}</AvatarFallback>
         </Avatar>
       </button>
       <div className="flex-1 min-w-0">
@@ -805,6 +807,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 padding out of step with the icon when the viewer's own live
                 balance promoted a badge the comment payload didn't carry. */}
             <BadgedName
+              address={comment.address}
               badgeBalance={comment.badgeBalance}
               badgeLock={comment.badgeLock}
               lookupId={comment.badgeLookupId}
@@ -815,7 +818,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
             </BadgedName>
           </button>
           {isCreator && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
               {i18n.t('postInfo.creator')}
             </span>
           )}
@@ -825,7 +828,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {comment.isPinned && (
             <span
               title={i18n.t('comments.pinnedByCreator', 'Pinned by the creator')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
+              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
             >
               <Pin className="w-2.5 h-2.5" />
               {i18n.t('comments.pinnedBadge', 'Pinned')}
@@ -835,7 +838,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {onHide && comment.hiddenByCreator && (
             <span
               title={i18n.t('hideReply.hiddenTitle', 'Only you and the person who wrote it can see this')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
+              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
             >
               <EyeOff className="w-2.5 h-2.5" />
               {i18n.t('hideReply.hiddenBadge', 'Hidden')}
@@ -848,7 +851,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {isImpersonating && (
             <span
               title={i18n.t('comments.notCreatorTitle')}
-              className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-[10px] font-semibold text-red-300 leading-none flex-shrink-0"
+              className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-[11px] font-semibold text-red-300 leading-none flex-shrink-0"
             >
               {i18n.t('comments.notCreator')}
             </span>
@@ -859,12 +862,9 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {/* The bot comments under a normal account, so without this it is
               indistinguishable from a user who picked the handle. */}
           {isAssistantAddress(comment.address) && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
               {i18n.t('editor.rail.agent', 'Agent')}
             </span>
-          )}
-          {comment.displayName && (
-            <span data-war-readout className="text-zinc-500 text-[13px] leading-5 truncate max-w-[110px]">@{comment.username}</span>
           )}
           <span data-war-readout className="text-zinc-500 text-[13px] leading-5">{comment.timeAgo}</span>
         </div>
@@ -1230,13 +1230,15 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                   <Link className="w-4 h-4" />
                   {i18n.t('postOptions.copyLink')}
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => toast.info(i18n.t('toasts.repost_from_comments_coming_soon'))}
-                  className="text-zinc-300 rounded-lg cursor-pointer focus:bg-transparent focus:text-white gap-2"
-                >
-                  <Repeat2 className="w-4 h-4" />
-                  {i18n.t('comments.repost')}
-                </DropdownMenuItem>
+                {canScreenshot && (
+                  <DropdownMenuItem
+                    onClick={() => openPostShot({ tokenId, commentId: comment.id })}
+                    className="text-zinc-300 rounded-lg cursor-pointer focus:bg-transparent focus:text-white gap-2"
+                  >
+                    <Camera className="w-4 h-4" />
+                    {i18n.t('postShot.comment', 'Screenshot comment')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={() => {
                     navigator.clipboard.writeText(comment.text);
@@ -1313,13 +1315,13 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
 });
 
 /** Comments pass the viewer's keyword filters too, under Conversations. */
-const CommentItem = memo(function FilteredCommentItem(props: CommentItemProps) {
+const CommentItem = memo(walledRow(function FilteredCommentItem(props: CommentItemProps) {
   return (
     <KeywordFilterGate texts={[props.comment.text]} own={props.isOwnComment} context="thread" className="my-1">
       <CommentItemBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.comment, 'Comment'));
 
 // ============================================================================
 // MAIN COMPONENT
@@ -1353,8 +1355,15 @@ function useFloatingPin(
       // section's top can sit near the bottom of the screen: the first letter
       // made the bar taller, the clamp pushed it down past the edge (under the
       // keyboard on iPhones), and a saved draft kept it there after a reload.
-      if (top > stickTop && (bar.contains(document.activeElement) || bar.querySelector('[data-expanded]'))) top = stickTop;
+      const page = document.scrollingElement;
+      const atEnd = !page || page.scrollHeight - window.innerHeight - page.scrollTop <= 1;
+      if (top > stickTop && (atEnd || bar.contains(document.activeElement) || bar.querySelector('[data-expanded]'))) top = stickTop;
       bar.style.transform = top === stickTop ? '' : `translate3d(0,${Math.round(top - stickTop)}px,0)`;
+      // Let go of the screen's edge, it stands in the page: no shade behind it.
+      bar.toggleAttribute('data-released', top < stickTop);
+      // The thread starts lower than the bar's own place: it used to stand half
+      // behind the bottom menu. It waits unseen until it fits above it.
+      bar.toggleAttribute('data-tucked', top > stickTop + 8);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     // A page that slides in moves the section without a scroll or resize.
@@ -1379,12 +1388,16 @@ function useFloatingPin(
       bar.removeEventListener('focusout', schedule);
       bar.style.transform = '';
       bar.style.visibility = '';
+      bar.removeAttribute('data-tucked');
     };
   }, [on, barRef, slotRef, sectionRef]);
 }
 
-function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false, composerAsked = 0 }: CommentsSectionProps) {
-  const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
+function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, knownCount, placeholder, watchPanel = false, composerAsked = 0 }: CommentsSectionProps) {
+  const inCommentsSplit = useContext(CommentsSplitContext);
+  // One plain head: "Comments 8" with its few tools, instead of the tab strip.
+  const plainHead = watchPanel || inCommentsSplit;
+  const displayStageCount = useCommentCount(plainHead ? tokenId : undefined, knownCount ?? 0);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
   // it, so there is nothing to show them here.
@@ -1462,10 +1475,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // so a bar left in there shows the comments under it as plain text. An
   // empty slot keeps its place in the page and it follows it (useFloatingPin).
   const isActivePage = useContext(CachedPageActiveContext);
-  const inCommentsSplit = useContext(CommentsSplitContext);
   const floatPin = page && isMobile && isActivePage && !inCommentsSplit;
   const dockComposer = (el: React.ReactElement) =>
-    (stage || floatPin) && typeof document !== 'undefined' ? createPortal(el, document.body) : el;
+    floatPin && typeof document !== 'undefined' ? createPortal(el, document.body) : el;
   /** Cleared by "Show all comments", and by arriving with nothing to focus. */
   const [showAllThreads, setShowAllThreads] = useState(!focusCommentId);
   useEffect(() => {
@@ -1521,8 +1533,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // Phone post page: the docked composer stays out of the way until the reader
   // taps Comment (the post's bar) or Reply (a comment). A draft, a reply target
   // or an attachment keeps it up.
-  const [stageComposerOpen, setStageComposerOpen] = useState(false);
-  const composerRootRef = useRef<HTMLDivElement>(null);
   const [tipComment, setTipComment] = useState<Comment | null>(null);
   // Which of the viewer's own comments has its likers drawer open.
   const [likersCommentId, setLikersCommentId] = useState<string | null>(null);
@@ -1593,23 +1603,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // A GIF is already hosted (GIPHY), so unlike commentImage it needs no
   // upload step — just the URL, carried straight through to comment_image.
   const [commentGifUrl, setCommentGifUrl] = useState<string | null>(restoredDraft?.gifUrl ?? null);
-  // Arriving on a comment (a notification tap) shows the composer straight
-  // away: the post's own Comment button is off screen by then.
-  const stageComposerHidden = stage && !stageComposerOpen && !focusCommentId && !replyTo && !newComment.trim()
-    && !voiceNote && !isRecording && !commentImage && !commentGifUrl;
   const imageInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // The post's Comment button asks for the composer. Synchronous, so the
-  // focus still lands inside the tap and phones raise the keyboard.
-  useEffect(() => {
-    if (!stage) return;
-    const open = () => {
-      flushSync(() => setStageComposerOpen(true));
-      inputRef.current?.focus({ preventScroll: true });
-    };
-    window.addEventListener(POST_STAGE_COMPOSE_EVENT, open);
-    return () => window.removeEventListener(POST_STAGE_COMPOSE_EVENT, open);
-  }, [stage]);
   useEffect(() => {
     const input = inputRef.current;
     if (!composerAsked || !input) return;
@@ -1939,7 +1934,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         type="button"
         onClick={() => fetchNextPage()}
         disabled={isFetchingNextPage || isPlaceholderData}
-        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors disabled:opacity-50"
+        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
       >
         {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
       </button>
@@ -1949,7 +1944,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // Fetch reposters when tab is active. Follow buttons in the list use the
   // shared optimistic override store — instant flip, cross-surface consistent.
   const followOverrides = useFollowOverrides();
-  const { data: repostersData, isLoading: isLoadingReposters } = useQuery({
+  const { data: repostersData, isLoading: isLoadingReposters, isError: repostersFailed, refetch: refetchReposters } = useQuery({
     queryKey: ['post-reposters', tokenId],
     queryFn: () => getPostReposters(tokenId),
     enabled: activeTab === 'reposts',
@@ -1957,7 +1952,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   });
 
   // Fetch quotes when quotes tab is active (#13)
-  const { data: quotesData, isLoading: isLoadingQuotes } = useQuery({
+  const { data: quotesData, isLoading: isLoadingQuotes, isError: quotesFailed, refetch: refetchQuotes } = useQuery({
     queryKey: ['post-quotes', tokenId],
     queryFn: () => getPostQuotes(tokenId),
     enabled: activeTab === 'quotes',
@@ -2342,6 +2337,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // the clipboard carries no text — a rich copy brings its images along and
   // the words are what was meant.
   const handleCommentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const gif = pastedGif(e.clipboardData);
+    if (gif) {
+      e.preventDefault();
+      handleCommentGifSelect(gif);
+      return;
+    }
     if (e.clipboardData.getData('text/plain')) return;
     const file = firstAttachableFile(e.clipboardData.files);
     if (!file) return;
@@ -2368,6 +2369,10 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   };
 
   const handleCommentGifSelect = (gifUrl: string) => {
+    if (!isCommentGif(gifUrl)) {
+      void gifAsFile(gifUrl).then(acceptCommentImage, () => toast.error(t('comments.attachUploadFailed')));
+      return;
+    }
     removeCommentImage();
     setCommentGifUrl(gifUrl);
     setIsInputExpanded(true);
@@ -2406,6 +2411,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         ({ comment, replies }) =>
           comment.text.toLowerCase().includes(query) ||
           comment.username.toLowerCase().includes(query) ||
+          comment.displayName?.toLowerCase().includes(query) ||
           replies.some(({ comment: r }) => r.text.toLowerCase().includes(query) || r.username.toLowerCase().includes(query))
       );
     }
@@ -2535,7 +2541,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       <button
         type="button"
         onClick={() => setShowAllThreads(true)}
-        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
       >
         {t('comments.showAll', 'Show all comments')}
       </button>
@@ -2654,7 +2660,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
    */
   const handleReact = useStableCallback(async (commentId: string, reaction: PostReaction) => {
     if (!isAuthenticated) {
-      toast.error(t('comments.logInToReact'));
+      askSignIn();
       return;
     }
 
@@ -2762,7 +2768,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       // Reveal the dock before focusing, within the same tap. Deferring focus
       // loses the user gesture that mobile browsers require for the keyboard.
       flushSync(() => {
-        if (stage) setStageComposerOpen(true);
         setReplyTo(found);
         // An empty box gets the @name. Switching who you answer swaps the old
         // @name at the front for the new one and keeps the rest of the text.
@@ -3235,7 +3240,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   );
   const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
-  const knownEmpty = (stageCount ?? knownCount) === 0;
+  const knownEmpty = knownCount === 0;
+  // The window under a feed post is short until it has replies in it.
+  const emptySize = page || isMobile || embedded ? 'section' : 'compact';
   const hideEmptyInline = !!page && !error && activeTab === 'replies' && !isAssistantReplying
     && (isLoadingReplies ? knownEmpty : filteredGroupedComments.length === 0);
 
@@ -3257,20 +3264,24 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           : embedded
             ? "flex flex-col h-full min-h-0 p-0 mt-0 relative"
             // The list inside is absolutely positioned, so this min height is the
-            // visible window. Desktop (lg+) gets a ~70% taller one than tablets.
-            : "flex flex-col min-h-[280px] lg:min-h-[476px] max-h-[600px] px-3 py-3 sm:px-4 relative"
+            // visible window. Desktop (lg+) gets a ~70% taller one than tablets,
+            // but only once there is something to read.
+            : cn(
+                "flex flex-col min-h-[280px] max-h-[600px] px-3 py-3 sm:px-4 relative transition-[min-height] duration-200 ease-out motion-reduce:transition-none",
+                (repliesWithActivity.length > 0 || tipWallCards.length > 0) && "lg:min-h-[476px]",
+              )
       )}
     >
 
       {/* Tab Switcher - Left: Replies, Quotes, Search, Sort | Right: Like, Dislike, Bookmark, Share (desktop/tablet only) */}
-      {hideEmptyInline ? null : stage || watchPanel ? (
-        /* Stage header: the count, sort and search. Quotes and reposts open
-           from the repost sheet and get a back arrow to the comments. */
+      {hideEmptyInline ? null : plainHead ? (
+        /* The count, quotes, reposts, search and sort. Quotes and reposts get
+           a back arrow to the comments. */
         <div data-stage-comments-head className={cn("flex items-center justify-between pt-3", watchPanel ? "gap-1 pb-1 pt-1 mb-2" : "gap-2 pb-1")}>
           {activeTab === 'quotes' || activeTab === 'reposts' ? (
             <button
               type="button"
-              onClick={() => { setActiveTab('replies'); onStageTabChange?.('replies'); }}
+              onClick={() => setActiveTab('replies')}
               className="flex min-w-0 items-center gap-1.5 text-left"
               aria-label={t('postStage.backToComments', 'Back to comments')}
             >
@@ -3282,19 +3293,19 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           ) : (
             <h2 data-stage-ink className="min-w-0 truncate text-[17px] font-bold">
               {t('postStage.comments', 'Comments')}
-              {(watchPanel || typeof stageCount === 'number') && (
+              {displayStageCount > 0 && (
                 <span data-stage-muted className="ml-1.5 font-semibold tabular-nums">{formatCount(displayStageCount)}</span>
               )}
             </h2>
           )}
           {activeTab !== 'quotes' && activeTab !== 'reposts' && (
-            <div className={cn("flex items-center", watchPanel ? "ms-auto gap-0.5" : "gap-2")}>
-              {watchPanel && (
+            <div className={cn("flex items-center", watchPanel ? "ms-auto gap-0.5" : "gap-1")}>
+              {(watchPanel || inCommentsSplit) && (
                 <>
-                  <button type="button" aria-label={t('comments.tabQuotes')} onClick={() => setActiveTab('quotes')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                  <button type="button" data-stage-plain aria-label={t('comments.tabQuotes')} onClick={() => setActiveTab('quotes')} className={cn("grid place-items-center", watchPanel ? "size-7" : "size-9")}>
                     <Quote className="size-4" />
                   </button>
-                  <button type="button" aria-label={t('comments.tabReposts')} onClick={() => setActiveTab('reposts')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                  <button type="button" data-stage-plain aria-label={t('comments.tabReposts')} onClick={() => setActiveTab('reposts')} className={cn("grid place-items-center", watchPanel ? "size-7" : "size-9")}>
                     <Repeat2 className="size-5" />
                   </button>
                 </>
@@ -3303,11 +3314,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 type="button"
                 data-stage-plain
                 data-active={activeTab === 'search' ? 'true' : undefined}
-                onClick={() => {
-                  const next = activeTab === 'search' ? 'replies' : 'search';
-                  setActiveTab(next);
-                  onStageTabChange?.(next);
-                }}
+                onClick={() => setActiveTab(activeTab === 'search' ? 'replies' : 'search')}
                 aria-label={t('comments.tabSearch')}
                 className="flex h-8 w-8 items-center justify-center"
               >
@@ -3457,24 +3464,15 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       </div>
 
       {/* Content Area - scrollable, takes remaining space */}
-      <div data-comments-list className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
+      {/* On a post's own page the thread is one pane of glass on the moving themes. */}
+      <div data-comments-list data-scene-pane={page && !hideEmptyInline ? '' : undefined} className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
         {/* Replies Tab */}
         {activeTab === 'replies' && (
           <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReplies ? (
               hideEmptyInline ? null : (
                 // The shape of the thread while it arrives, not a spinner.
-                <div className="px-3 py-2 space-y-5" aria-busy="true" data-comments-skeleton>
-                  {[0.72, 0.5, 0.62].map((w, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <Skeleton className="w-8 h-8 rounded-avatar bg-white/[0.06] shrink-0" />
-                      <div className="flex-1 space-y-2 pt-1">
-                        <Skeleton className="h-3 w-24 rounded bg-white/[0.06]" />
-                        <Skeleton className="h-3 rounded bg-white/[0.06]" style={{ width: `${w * 100}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CommentsLoading />
               )
             ) : error ? (
               <p className="text-zinc-500 text-sm py-6 text-center">{t('comments.loadFailed')}</p>
@@ -3499,7 +3497,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 {repliesWithActivity.length > 0 ? (
                   renderReplies()
                 ) : hideEmptyInline || tipWallCards.length ? null : (
-                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} description={t('comments.emptyRepliesBody')} size="section" />
+                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} size={emptySize} />
                 )}
               </AnimatePresence>
               </>
@@ -3512,9 +3510,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'quotes' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingQuotes ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
+            ) : quotesFailed && !quotesData ? (
+              <LoadFailed onRetry={refetchQuotes} />
             ) : quotesData?.result && quotesData.result.length > 0 ? (
               <div className="space-y-2">
                 {quotesData.result.map((post: any) => {
@@ -3539,7 +3537,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     <button
                       key={post.tokenId}
                       onClick={() => navigate(`/app/post/${post.tokenId}`)}
-                      className="w-full flex items-start gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                      className="w-full flex items-start gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
                     >
                       <Avatar className="w-9 h-9 flex-shrink-0">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
@@ -3566,7 +3564,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} description={t('comments.emptyQuotesBody')} size="section" />
+              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} size={emptySize} />
             )}
           </div>
         )}
@@ -3575,9 +3573,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'reposts' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReposters ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
+            ) : repostersFailed && !repostersData ? (
+              <LoadFailed onRetry={refetchReposters} />
             ) : repostersData?.items && repostersData.items.length > 0 ? (
               <div className="space-y-2">
                 {repostersData.items.map((user) => {
@@ -3593,7 +3591,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                           navigate(`/app/profile?id=${user.address}`);
                         }
                       }}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                      className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
                     >
                       <Avatar className="w-10 h-10">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
@@ -3638,7 +3636,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                                 : "bg-white/10 text-white hover:bg-white/20"
                             )}
                           >
-                            {isUserFollowed ? `${t('follow.following')} ✓` : t('follow.follow')}
+                            {isUserFollowed ? t('follow.following') : t('follow.follow')}
                           </button>
                         );
                       })()}
@@ -3647,7 +3645,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} description={t('comments.emptyRepostsBody')} size="section" />
+              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} size={emptySize} />
             )}
           </div>
         )}
@@ -3656,9 +3654,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'search' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : (
               <AnimatePresence mode="popLayout">
                 {filteredGroupedComments.length > 0 ? (
@@ -3667,9 +3663,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   <AppState
                     icon={searchQuery ? 'search' : 'posts'}
                     title={searchQuery ? t('comments.searchEmptyTitle') : t('comments.emptySearchTabTitle')}
-                    description={searchQuery ? t('comments.searchEmptyBody') : t('comments.emptySearchTabBody')}
+                    description={searchQuery ? t('comments.searchEmptyBody') : undefined}
                     kind={searchQuery ? 'search-empty' : 'empty'}
-                    size="section"
+                    size={emptySize}
                   />
                 )}
               </AnimatePresence>
@@ -3718,17 +3714,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           data-drop-hover={composerDropHover || undefined}
           data-comment-composer
           data-comment-composer-pin={page || undefined}
-          data-stage-composer={stage || undefined}
-          ref={stage ? composerRootRef : floatPin ? pinBarRef : undefined}
+          ref={floatPin ? pinBarRef : undefined}
           className={cn(
-            // Hidden, not unmounted: a photo picker opened from it must still
-            // be able to hand its file back.
-            stageComposerHidden && "hidden",
-            stage
-              // Docked to the bottom of the screen for the whole page, over a
-              // translucent blur (post-stage.css). The bottom nav is hidden here.
-              ? "fixed inset-x-0 bottom-0 z-[45] px-3 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
-              : floatPin
+            floatPin
               ? "fixed inset-x-0 bottom-0 z-20 px-2 sm:px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
               : page
               // The app's reply bar: full width, pinned to the bottom of the
@@ -3865,7 +3853,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
               {replyTag}
               <div data-comment-recording className="flex items-center gap-2 h-11 min-w-0 rounded-lg">
                 <div data-live-pulse className="shrink-0 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span className="shrink-0 text-[11px] font-mono tabular-nums text-red-400">{formatVoiceClock(recordingTime)}<span className="text-zinc-400">{` / ${formatVoiceClock(maxVoiceDuration)}`}</span></span>
+                <span className="shrink-0 text-[11px] tabular-nums text-red-400">{formatVoiceClock(recordingTime)}<span className="text-zinc-400">{` / ${formatVoiceClock(maxVoiceDuration)}`}</span></span>
                 <LiveMicBars stream={recordingStream} className="flex-1" />
                 <button
                   type="button"
@@ -3943,9 +3931,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                         if (document.activeElement === inputRef.current) return;
                         setIsInputExpanded(false);
                         if (inputRef.current) inputRef.current.style.height = '';
-                        // Left empty: the phone post page puts the composer away
-                        // again, unless focus only moved to one of its own buttons.
-                        if (stage && !composerRootRef.current?.contains(document.activeElement)) setStageComposerOpen(false);
                       }, 150);
                     }
                   }}
@@ -4073,7 +4058,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                               onClick={() => { void aiRewrite('style', style.id); }}
                               className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:hover:bg-transparent"
                             >
-                              <span className="text-lg">{style.emoji}</span>
                               {t(`aiStyles.${style.id}`)}
                             </button>
                           ))

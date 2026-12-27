@@ -19,7 +19,7 @@ vi.mock('@/hooks/use-link-copy-count', () => ({
   useLinkCopyFloor: () => 0,
   useTrackPostLinkCopy: () => vi.fn(),
 }));
-vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false }));
+vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false, usePostTopGifts: () => [] }));
 vi.mock('@/components/app/cards/PostUtilityButtons', () => ({ PostUtilityButtons: () => null }));
 
 import { ActionBar } from '@/components/app/cards/ActionBar';
@@ -61,7 +61,7 @@ describe('a post action bar with reactions on', () => {
         />,
       ),
     );
-    const thumb = screen.getByRole('button', { name: 'Dislike — hold to change your reaction' });
+    const thumb = screen.getByRole('button', { name: 'Dislike: hold to change your reaction' });
     expect(thumb).toHaveAttribute('data-engaged', 'dislike');
     // The plain thumbs-down icon, filled and nodding — not the emoji.
     expect(thumb.querySelector('[data-engaged-glyph]')).toBeNull();

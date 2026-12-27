@@ -150,6 +150,11 @@ const videoOf = (html: string) => {
   const ld = ldOf(html);
   return ld.video || (ld['@graph'] || []).find((n: { '@type': string }) => n['@type'] === 'VideoObject');
 };
+/** The post itself, which sits beside its video when it has one. */
+const postOf = (html: string) => {
+  const ld = ldOf(html);
+  return (ld['@graph'] || [ld]).find((n: { '@type': string }) => n['@type'] !== 'VideoObject');
+};
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)![1];
 const robotsOf = (html: string) => (html.match(/<meta name="robots" content="([^"]*)">/) || [])[1] || '';
 
@@ -168,7 +173,7 @@ describe('the streaming guide', () => {
     // The comparison, the FAQ and the figures are all there.
     expect(html).toContain('<h2>The 6 best decentralized streaming apps</h2>');
     expect(html).toContain('<h3>Why are Theta and Livepeer not on this list?</h3>');
-    expect(html).toContain('src="https://riftn.com/guides/fig-streaming-rails-not-apps.jpg"');
+    expect(html).toContain('src="https://riftn.com/guides/fig-streaming-rails-not-apps-riftn.jpg"');
   });
 
   it('has one h1 and no h1 inside the sections', async () => {
@@ -191,7 +196,7 @@ describe('the streaming guide', () => {
     const html = await (await crawl('https://riftn.com/guides/best-decentralized-streaming-apps')).text();
     const ld = ldOf(html);
     expect(ld['@type']).toBe('Article');
-    expect(ld.image).toBe('https://riftn.com/og/guides-best-decentralized-streaming-apps.jpg?v=5');
+    expect(ld.image).toBe('https://riftn.com/og/guides-best-decentralized-streaming-apps.jpg?v=7');
     expect(ld.datePublished).toBe('2026-09-13');
     expect(ld.dateModified).toBe('2026-09-29');
     expect(ld.author).toEqual({ '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' });
@@ -379,7 +384,7 @@ describe('video post', () => {
     expect(videoOf(html)).toMatchObject({
       contentUrl: CDN + '/videos/6126.mp4', mainEntityOfPage: URL_, '@id': URL_ + '#video',
     });
-    expect(ldOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
+    expect(postOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
   });
 
   it('uses the displayed dimensions of portrait videos in the player and metadata', async () => {
@@ -414,7 +419,9 @@ describe('video post', () => {
     const html = await serve();
     expect(html).toContain('<a href="https://riftn.com/c0chraniz3r">Jesse Cochran (@c0chraniz3r)</a>');
     // …and the structured data points at the same profile.
-    expect(ldOf(html).author.url).toBe('https://riftn.com/c0chraniz3r');
+    expect(postOf(html).author.url).toBe('https://riftn.com/c0chraniz3r');
+    // A name keeps its `$&`, which a plain replacement reads as "the text that was found".
+    expect(await serve({ ...RECORD, minterDisplayName: '$& Club' })).toContain('">$&amp; Club (@c0chraniz3r)</a>');
   });
 
   it('keeps the upload date the fn had when the record is unreachable, and links no author', async () => {
@@ -635,4 +642,18 @@ describe('/arcade', () => {
     const description = html.match(/<meta name="description" content="([^"]*)">/)![1];
     expect(description.length).toBeLessThanOrEqual(160);
   });
+});
+
+it('gives crawlers the platform comparison as tables, in English only', async () => {
+  const html = await (await crawl('https://riftn.com/compare')).text();
+  expect(html).toMatch(/<title>Social Media Platforms Compared: 12 Apps, \d+ Features<\/title>/);
+  expect(html).toContain('<h1>Social media platforms compared</h1>');
+  expect(html.match(/<table>/g)).toHaveLength(3);
+  expect(html).toContain('<th scope="col">Mastodon</th>');
+  expect(html).toContain('<tr><th scope="row">Move your followers to another server</th><td>No</td><td>Yes</td><td>Yes</td><td>Not confirmed</td></tr>');
+  expect(html).not.toMatch(/undefined|Compare Riftn with YouTube/);
+
+  const spanish = await (await crawl('https://riftn.com/compare?hl=es')).text();
+  expect(spanish).toContain('Compara Riftn con YouTube');
+  expect(spanish).not.toContain('Social media platforms compared');
 });

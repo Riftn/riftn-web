@@ -76,7 +76,7 @@ export function DataPortability() {
       toast.success(
         t(
           'settings.exportReady2',
-          'Your data is downloading — {{posts}} posts, {{comments}} comments, {{messages}} messages, {{count}} accounts followed.',
+          'Your data is downloading: {{posts}} posts, {{comments}} comments, {{messages}} messages, {{count}} accounts followed.',
           {
             count: data.following.length,
             posts: data.archive?.posts.length ?? 0,
@@ -135,7 +135,7 @@ export function DataPortability() {
       );
       if (result.followFailed > 0) {
         toast.info(
-          t('settings.importPartial', '{{count}} accounts could not be followed — run the import again to retry them.', {
+          t('settings.importPartial', '{{count}} accounts could not be followed. Run the import again to retry them.', {
             count: result.followFailed,
           }),
         );
@@ -159,10 +159,10 @@ export function DataPortability() {
         title={t('settings.extractData')}
         description={
           isExporting && exportStep
-            ? t('settings.exportStep', 'Collecting your data — {{done}} of {{total}} sections…', exportStep)
+            ? t('settings.exportStep', 'Collecting your data: {{done}} of {{total}} sections…', exportStep)
             : t(
                 'settings.extractDataDesc3',
-                'Download everything on this account as one file: your profile, posts, comments, messages, notifications, transactions, follows, blocks, saved posts, folders and settings.',
+                'Your posts, messages, follows and settings in one file.',
               )
         }
         action={
@@ -183,7 +183,7 @@ export function DataPortability() {
         title={t('settings.importData', 'Import data')}
         description={t(
           'settings.importDataDesc',
-          'Bring an export into this account: follow the same people, restore blocks, folders and groups. You see the numbers before anything is applied.',
+          'Bring in follows, blocks and folders from another account. You check it first.',
         )}
         action={
           <>

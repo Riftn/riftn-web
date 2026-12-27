@@ -9,7 +9,7 @@ export function HolderGateChip({ gate }: { gate: HolderGate }) {
   return (
     <p
       data-holder-gate
-      className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300"
+      className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300"
       title={chainLabel(gate.chainId)}
     >
       {isDehubToken(gate)

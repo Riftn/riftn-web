@@ -186,6 +186,11 @@ export function replayTap(tap: TapRecord): boolean {
  */
 let sheetAfterLeave: { from: string; at: number } | null = null;
 
+// The page's first script may have made that step already (index.html). However
+// long the app took to load, the sheet still opens.
+const signInFor = typeof window === 'undefined' ? undefined : (window as Window & { __signInFor?: string }).__signInFor;
+if (signInFor) sheetAfterLeave = { from: signInFor, at: Infinity };
+
 export function requestSheetAfterLeave(from: string): void {
   sheetAfterLeave = { from, at: Date.now() };
 }

@@ -10,6 +10,10 @@ afterEach(() => {
 function feed(width: number, columnWidth: number, mainWidth = width, mainLeft = 0) {
   vi.stubGlobal('innerWidth', width);
   vi.stubGlobal('innerHeight', 360);
+  // Answers from the window faked above, as a browser does.
+  vi.stubGlobal('matchMedia', () => ({
+    matches: window.innerWidth >= window.innerHeight && window.innerWidth >= 560 && window.innerWidth <= 1366,
+  }));
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   const main = document.createElement('main');
   main.setAttribute('data-main-panel', '');
@@ -58,5 +62,16 @@ describe('portrait layout in the actual feed column', () => {
     ref.current.parentElement!.removeAttribute('data-feed-root');
     const view = renderHook(() => useTabletPortraitFeed(ref, true));
     expect(view.result.current).toBe(false);
+  });
+
+  it('reads no sizes on a phone, where every post in the feed would lay the page out again', () => {
+    const ref = feed(390, 390);
+    vi.stubGlobal('innerHeight', 844);
+    const read = vi.fn(() => ({ left: 0, width: 390 }) as DOMRect);
+    ref.current.getBoundingClientRect = read;
+    ref.current.closest<HTMLElement>('main')!.getBoundingClientRect = read;
+    const view = renderHook(() => useTabletPortraitFeed(ref, true));
+    expect(view.result.current).toBe(false);
+    expect(read).not.toHaveBeenCalled();
   });
 });

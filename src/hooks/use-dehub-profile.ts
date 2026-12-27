@@ -7,7 +7,9 @@
  */
 
 import { isReelVideo } from '@/lib/profile-reel';
+import { grownPage } from '@/lib/grown-page';
 import { noteSignInWall } from '@/lib/sign-in-wall';
+import { takePagePosts } from '@/lib/page-posts';
 import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { shouldRetryProfile } from '@/lib/profile-retry';
@@ -22,6 +24,7 @@ import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { verifiedGithubLogin } from '@/lib/github-link';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { shortWallet } from '@/lib/person-name';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
@@ -157,8 +160,8 @@ export function mapUserToProfile(user: DeHubUser): ProfileData {
 
   return {
     id: user._id || user.id || '',
-    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown User" }),
-    handle: user.username ? `@${user.username.replace('@', '')}` : '@unknown',
+    name: user.displayName || user.display_name || user.username || shortWallet(address),
+    handle: user.username ? `@${user.username.replace('@', '')}` : '',
     ensName: user.ensName || undefined,
     verified: user.isVerified || user.is_verified || false,
     bio: user.bio || user.aboutMe || '',
@@ -339,7 +342,7 @@ export interface ProfileContentFilters {
   /** Category id, or null for every category. */
   category: string | null;
   date: DateFilterValue;
-  postType: PostTypeFilterValue;
+  postType: PostTypeFilterValue | 'live';
   /** Pay-per-view only. */
   ppv: boolean;
   /** Bounty (watch-to-earn) only. */
@@ -411,6 +414,7 @@ function userContentKey(a: Omit<UserContentPageArgs, 'limit'> & { viewerAddress?
 /** One page of a creator's content, shared by the profile query and the hover prefetch. */
 async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }: UserContentPageArgs, pageParam: number) {
   if (!userId) throw new Error('User ID (wallet address) is required');
+  const asked = grownPage(pageParam, limit);
 
   // Public feeds must hide future posts, but the creator still needs a
   // durable place to confirm what they just scheduled. The authenticated
@@ -421,12 +425,11 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
     countActiveProfileFilters(filters) === 0;
   if (includeOwnScheduled && isDefaultView) {
     const url = new URL('/api/myPosts', DEHUB_API_BASE);
-    url.searchParams.set('page', String(pageParam));
-    url.searchParams.set('limit', String(limit));
+    url.searchParams.set('page', String(asked.page));
+    url.searchParams.set('limit', String(asked.limit));
     const token = getAuthToken();
     const response = await fetch(url.toString(), {
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
@@ -445,8 +448,8 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
 
   // Use /api/feed with minter parameter - the same API that powers the home feed
   const url = new URL('/api/feed', DEHUB_API_BASE);
-  url.searchParams.set('page', String(pageParam));
-  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('page', String(asked.page));
+  url.searchParams.set('limit', String(asked.limit));
   url.searchParams.set('minter', userId);
   const { sortBy, sortOrder } = PROFILE_SORT_PARAMS[sortMode] ?? PROFILE_SORT_PARAMS.newest;
   url.searchParams.set('sortBy', sortBy);
@@ -469,21 +472,23 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
   // address param is deprecated - viewer context comes from JWT token
 
   const token = getAuthToken();
+  // No Content-Type on a read: it makes the browser ask for leave first, a
+  // whole round trip before the posts are even requested.
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   
-  const response = await fetch(url.toString(), { headers });
-  
-  if (!response.ok) {
-    throw new Error(`Feed API error: ${response.status}`);
+  // Asked for before the app was there (src/boot/first-profile.ts).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let json: any = token ? null : await takePagePosts(url.toString());
+  if (!json) {
+    const response = await fetch(url.toString(), { headers });
+    if (!response.ok) throw new Error(`Feed API error: ${response.status}`);
+    json = await response.json();
   }
-  
-  const json = await response.json();
   noteSignInWall(json);
   // Check the returned page before enrichment. isReposted is a viewer
   // action on an original post, distinct from a repost row.
@@ -526,6 +531,12 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
   };
 }
 
+/** Someone further down than the first page keeps their place. */
+export function refreshOnReturn({ state }: { state: { data?: unknown; dataUpdatedAt: number } }): 'always' | false {
+  const pages = (state.data as { pages?: unknown[] } | undefined)?.pages?.length ?? 0;
+  return pages <= 1 && Date.now() - state.dataUpdatedAt >= 30_000 ? 'always' : false;
+}
+
 /**
  * Hook to fetch user's NFT content (videos/images)
  * Uses the /api/feed endpoint with minter filter for reliable content fetching
@@ -544,6 +555,8 @@ export function useDeHubUserContent({
 }: UseDeHubUserContentOptions = {}) {
   const queryClient = useQueryClient();
   const trimmedSearch = search.trim();
+  // A stream can start or end between two visits to the same Live tab.
+  const live = filters.postType === 'live';
   return useInfiniteQuery({
     queryKey: userContentKey({ userId, viewerAddress, sortMode, trimmedSearch, filters, includeOwnScheduled }),
     queryFn: ({ pageParam = 1 }) => fetchUserContentPage(queryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }, pageParam as number),
@@ -555,10 +568,13 @@ export function useDeHubUserContent({
     },
     initialPageParam: 1,
     enabled: enabled && !!userId,
-    staleTime: 1000 * 60 * 10, // 10 minutes - data is fresh for longer
+    staleTime: live ? 0 : 1000 * 60 * 10,
     gcTime: 1000 * 60 * 30, // Keep in cache for 30 minutes
-    refetchOnWindowFocus: false, // Don't refetch when tab switching
-    refetchOnMount: false, // Don't refetch when component remounts
+    // Back on the profile: a post made on another device should be there.
+    refetchOnWindowFocus: refreshOnReturn,
+    // Home, Posts and Live also recheck a list that is stale or was invalidated.
+    refetchOnMount: (query) =>
+      refreshOnReturn(query) || live || filters.postType === 'all' || filters.postType === 'feed-simple',
     retry: 2,
   });
 }
@@ -619,26 +635,55 @@ function likesReceivedOf(user: unknown): number | undefined {
   return typeof likes === 'number' && Number.isFinite(likes) && likes >= 0 ? likes : undefined;
 }
 
+interface OpenedProfile {
+  username?: string;
+  userId?: string;
+  viewer?: string;
+  address?: string;
+}
+
+type OpeningReads = (queryClient: QueryClient, address: string, viewer: string | undefined) => void;
+let openingReads: OpeningReads | undefined;
+/** The reads for what stands above the tabs come with the profile page's code (opening-reads.ts). */
+export const setOpeningReads = (reads: OpeningReads): void => { openingReads = reads; };
+
 const warmedProfiles = new Map<string, number>();
 /** How long one hover keeps a profile from being asked for again. */
 const PROFILE_WARM_MS = 60_000;
 
 /**
- * Start the two reads a profile page opens with (the account, then its first
- * page of posts) before the click lands, into the exact cache entries the page
- * reads. The page then paints from cache instead of waiting on two round trips
- * in a row. Best-effort: any failure is left for the page's own fetch.
+ * Start the two reads a profile page opens with (the account and its first
+ * page of posts) before the page is there, into the exact cache entries the
+ * page reads. The page then paints from cache instead of waiting on two round
+ * trips in a row. With the account's `address` in hand both go out together,
+ * otherwise the posts follow the account. Best-effort: any failure is left for
+ * the page's own fetch.
  */
-export function prefetchProfileOpen(
-  queryClient: QueryClient,
-  { username, userId, viewer }: { username?: string; userId?: string; viewer?: string },
-): void {
+export function prefetchProfileOpen(queryClient: QueryClient, { username, userId, viewer, address }: OpenedProfile): void {
   const lookup = username || userId;
   if (!lookup) return;
   const warmKey = `${lookup}|${viewer ?? ''}`;
   const now = Date.now();
   if (now - (warmedProfiles.get(warmKey) ?? 0) < PROFILE_WARM_MS) return;
   warmedProfiles.set(warmKey, now);
+  // Your own profile lists scheduled posts from another endpoint.
+  const isOwn = (wallet: string) => !!viewer && wallet.toLowerCase() === viewer.toLowerCase();
+  const posts = (wallet: string, sortMode: ProfileSortMode) => {
+    const args = { userId: wallet, sortMode, trimmedSearch: '', filters: EMPTY_PROFILE_FILTERS, includeOwnScheduled: false };
+    return { key: userContentKey({ ...args, viewerAddress: viewer }), ask: () => fetchUserContentPage(queryClient, { ...args, limit: 10 }, 1) };
+  };
+  const keepPosts = (key: ReturnType<typeof userContentKey>, queryFn: () => ReturnType<typeof fetchUserContentPage>) =>
+    queryClient.prefetchInfiniteQuery({ queryKey: key, queryFn, initialPageParam: 1, staleTime: 1000 * 60 * 10 });
+  // Whether this creator arranged their posts comes with the account. 'custom'
+  // answers with the newest first for everybody who didn't, so one question
+  // does for both and the posts need not wait for the account.
+  if (address && !isOwn(address)) {
+    const arranged = posts(address, 'custom');
+    let answer: ReturnType<typeof arranged.ask> | undefined;
+    const once = () => (answer ??= arranged.ask());
+    void keepPosts(arranged.key, once);
+    void keepPosts(posts(address, 'newest').key, once);
+  }
   void queryClient
     .fetchQuery({
       queryKey: ['dehub-profile', lookup, viewer],
@@ -648,21 +693,17 @@ export function prefetchProfileOpen(
     })
     .then((profile) => {
       const wallet = profile?.walletAddress;
-      // Your own profile lists scheduled posts from another endpoint.
-      if (!wallet || (viewer && wallet.toLowerCase() === viewer.toLowerCase())) return;
-      const args = {
-        userId: wallet,
-        sortMode: (profile.hasCustomOrder === true ? 'custom' : 'newest') as ProfileSortMode,
-        trimmedSearch: '',
-        filters: EMPTY_PROFILE_FILTERS,
-        includeOwnScheduled: false,
-      };
-      return queryClient.prefetchInfiniteQuery({
-        queryKey: userContentKey({ ...args, viewerAddress: viewer }),
-        queryFn: ({ pageParam }) => fetchUserContentPage(queryClient, { ...args, limit: 10 }, pageParam as number),
-        initialPageParam: 1,
-        staleTime: 1000 * 60 * 10,
-      });
+      if (!wallet || isOwn(wallet)) return;
+      const shown = posts(wallet, profile.hasCustomOrder ? 'custom' : 'newest');
+      void keepPosts(shown.key, shown.ask);
+      // Their own order is not the newest first: that list is asked for when it is picked.
+      if (profile.hasCustomOrder) setTimeout(() => queryClient.removeQueries({ queryKey: posts(wallet, 'newest').key, exact: true, type: 'inactive' }), 5000);
     })
     .catch(() => { warmedProfiles.delete(warmKey); });
+}
+
+/** With the tap itself: the two reads above and everything else the page waits for before it shows. */
+export function readProfileOpen(queryClient: QueryClient, person: OpenedProfile): void {
+  prefetchProfileOpen(queryClient, person);
+  if (person.address) openingReads?.(queryClient, person.address, person.viewer);
 }

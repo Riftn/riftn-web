@@ -181,6 +181,84 @@ async function bytesOf(blob: Blob) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** A cluster that declares its size, as some muxers write them. */
+function sizedCluster(timecode: number, blocks: number): Uint8Array<ArrayBuffer> {
+  const open = cluster(timecode, blocks);
+  const content = open.subarray(4 + 8);
+  return concat([id(0x1f, 0x43, 0xb6, 0x75), sizeVint(content.length), content]);
+}
+
+function countOf(haystack: Uint8Array, needle: number[]): number {
+  let count = 0;
+  outer: for (let i = 0; i + needle.length <= haystack.length; i++) {
+    for (let j = 0; j < needle.length; j++) if (haystack[i + j] !== needle[j]) continue outer;
+    count++;
+  }
+  return count;
+}
+
+/**
+ * Walk the Cues from the SeekHead and dereference every point: the byte it
+ * names must start a Cluster whose Timecode is the CueTime. Returns the times.
+ */
+function cueTimes(out: Uint8Array): number[] {
+  const { contentStart, found } = segmentChildren(out);
+  const seekHead = found.find((e) => e.id === 0x114d9b74)!;
+  let cuesAt = -1;
+  let seek = seekHead.absolute + seekHead.header.headerLength;
+  const seekEnd = seek + seekHead.header.size;
+  while (seek < seekEnd) {
+    const entry = header(out, seek)!;
+    let target = 0;
+    let position = -1;
+    let field = seek + entry.headerLength;
+    while (field < seek + entry.headerLength + entry.size) {
+      const f = header(out, field)!;
+      const at = field + f.headerLength;
+      if (f.id === 0x53ab) target = readUint(out, at, f.size);
+      if (f.id === 0x53ac) position = readUint(out, at, f.size);
+      field = at + f.size;
+    }
+    if (target === 0x1c53bb6b) cuesAt = contentStart + position;
+    seek += entry.headerLength + entry.size;
+  }
+  const cues = header(out, cuesAt)!;
+  expect(cues.id).toBe(0x1c53bb6b);
+
+  const times: number[] = [];
+  let cue = cuesAt + cues.headerLength;
+  const cuesEnd = cue + cues.size;
+  while (cue < cuesEnd) {
+    const point = header(out, cue)!;
+    let cueTime = -1;
+    let cuePosition = -1;
+    let field = cue + point.headerLength;
+    while (field < cue + point.headerLength + point.size) {
+      const f = header(out, field)!;
+      const at = field + f.headerLength;
+      if (f.id === 0xb3) cueTime = readUint(out, at, f.size);
+      if (f.id === 0xb7) {
+        let g = at;
+        while (g < at + f.size) {
+          const inner = header(out, g)!;
+          if (inner.id === 0xf1) cuePosition = readUint(out, g + inner.headerLength, inner.size);
+          g += inner.headerLength + inner.size;
+        }
+      }
+      field = at + f.size;
+    }
+    const target = header(out, contentStart + cuePosition)!;
+    expect(target.id).toBe(0x1f43b675);
+    const timecode = header(out, contentStart + cuePosition + target.headerLength)!;
+    expect(timecode.id).toBe(0xe7);
+    const at = contentStart + cuePosition + target.headerLength + timecode.headerLength;
+    expect(readUint(out, at, timecode.size)).toBe(cueTime);
+    times.push(cueTime);
+    cue += point.headerLength + point.size;
+  }
+  return times;
+}
+
 describe('makeWebmSeekable', () => {
   it('writes a Duration derived from the audio, not from the wall clock', async () => {
     // 10 clusters, each 50 blocks × 20 ms: the last block starts at 9980 ms
@@ -311,16 +389,99 @@ describe('makeWebmSeekable', () => {
     expect(twice.blob.size).toBe(once.blob.size);
   });
 
-  it('carries a concatenated second stream through untouched', async () => {
-    // What a mid-recording voice-effect switch produces: a second complete
-    // WebM appended to the same chunk array.
-    const { bytes } = recorderWebm(4);
+  it('folds a second recorder run into the first stream', async () => {
+    // What a host refreshing mid-stage produces: the recording saved before
+    // the refresh, then a second complete WebM from the new recorder.
+    const { bytes, clusterRegion } = recorderWebm(4);
     const result = await makeWebmSeekable(blobOf(concat([bytes, bytes])));
     expect(result.changed).toBe(true);
+    expect(result.joinedStreams).toBe(1);
+    expect(result.cuePoints).toBe(8);
+    expect(result.durationMs).toBe(8000);
+
+    const out = await bytesOf(result.blob);
+    // One stream now: the second EBML header and Segment are gone.
+    expect(countOf(out, [0x1a, 0x45, 0xdf, 0xa3])).toBe(1);
+    expect(countOf(out, [0x18, 0x53, 0x80, 0x67])).toBe(1);
+    // Every cue still lands on the cluster it names, and the second run's
+    // clusters carry on from where the first run's audio ended.
+    expect(cueTimes(out)).toEqual([0, 1000, 2000, 3000, 4000, 5000, 6000, 7000]);
+    // The audio itself is untouched: the same blocks, twice over.
+    const block = clusterRegion.subarray(clusterRegion.length - 20);
+    expect(countOf(out, Array.from(block))).toBe(countOf(clusterRegion, Array.from(block)) * 2);
+  });
+
+  it('folds in every later run, and clusters that declare their size', async () => {
+    const first = recorderWebm(3).bytes;
+    const sized = concat([EBML_HEADER, SEGMENT_HEADER, INFO, TRACKS, sizedCluster(0, 50), sizedCluster(1000, 25)]);
+    const third = recorderWebm(2).bytes;
+    const result = await makeWebmSeekable(blobOf(concat([first, sized, third])));
+    expect(result.joinedStreams).toBe(2);
+    expect(result.cuePoints).toBe(7);
+    // 3000 ms, then 1000 + 500 ms, then 2000 ms.
+    expect(result.durationMs).toBe(6500);
+    const out = await bytesOf(result.blob);
+    expect(countOf(out, [0x1a, 0x45, 0xdf, 0xa3])).toBe(1);
+    expect(cueTimes(out)).toEqual([0, 1000, 2000, 3000, 4000, 4500, 5500]);
+  });
+
+  it('carries a later stream that was encoded differently through untouched', async () => {
+    const { bytes } = recorderWebm(4);
+    const otherTracks = el(id(0x16, 0x54, 0xae, 0x6b), el(id(0xae), concat([
+      uintEl(id(0xd7), 1),
+      uintEl(id(0x73, 0xc5), 1),
+      uintEl(id(0x83), 2),
+      strEl(id(0x86), 'A_VORBIS'),
+    ])));
+    const other = concat([EBML_HEADER, SEGMENT_HEADER, INFO, otherTracks, cluster(0, 50)]);
+    const result = await makeWebmSeekable(blobOf(concat([bytes, other])));
+    expect(result.changed).toBe(true);
+    expect(result.joinedStreams).toBeUndefined();
     expect(result.cuePoints).toBe(4); // only the first stream is indexed
     const out = await bytesOf(result.blob);
-    const tail = out.subarray(out.length - bytes.length);
-    expect(Array.from(tail)).toEqual(Array.from(bytes));
+    const tail = out.subarray(out.length - other.length);
+    expect(Array.from(tail)).toEqual(Array.from(other));
+  });
+
+  it('drops the half-written end of a recording that was cut off', async () => {
+    const { bytes } = recorderWebm(3);
+    // The tab was refreshed mid-write: two whole blocks of a fourth cluster,
+    // then the first bytes of a third block.
+    const cutOff = concat([bytes, cluster(3000, 3).subarray(0, 12 + 3 + 18 * 2 + 7)]);
+    const result = await makeWebmSeekable(blobOf(cutOff));
+    expect(result.changed).toBe(true);
+    expect(result.cuePoints).toBe(4);
+    expect(result.durationMs).toBe(3040);
+    const out = await bytesOf(result.blob);
+    expect(cueTimes(out)).toEqual([0, 1000, 2000, 3000]);
+    // Nothing of the broken block survives: the file ends on the index.
+    expect(countOf(out, [0xa3, 0x90, 0x81])).toBe(152);
+  });
+
+  it('joins a later run onto one that was cut off mid-block', async () => {
+    const first = concat([recorderWebm(2).bytes, cluster(2000, 3).subarray(0, 12 + 3 + 18 * 2 + 1)]);
+    const second = recorderWebm(2).bytes;
+    const result = await makeWebmSeekable(blobOf(concat([first, second])));
+    expect(result.changed).toBe(true);
+    expect(result.joinedStreams).toBe(1);
+    const out = await bytesOf(result.blob);
+    // 2 s + two 20 ms blocks, then the second run straight after them.
+    expect(cueTimes(out)).toEqual([0, 1000, 2000, 2040, 3040]);
+    expect(result.durationMs).toBe(4040);
+    expect(countOf(out, [0x1a, 0x45, 0xdf, 0xa3])).toBe(1);
+    expect(countOf(out, [0xa3, 0x90, 0x81])).toBe(202);
+  });
+
+  it('joins a later run that was itself cut off', async () => {
+    const first = recorderWebm(2).bytes;
+    const second = concat([recorderWebm(1).bytes, cluster(1000, 4).subarray(0, 12 + 3 + 18 * 3 + 2)]);
+    const result = await makeWebmSeekable(blobOf(concat([first, second])));
+    expect(result.changed).toBe(true);
+    expect(result.joinedStreams).toBe(1);
+    const out = await bytesOf(result.blob);
+    expect(cueTimes(out)).toEqual([0, 1000, 2000, 3000]);
+    expect(result.durationMs).toBe(3060);
+    expect(countOf(out, [0xa3, 0x90, 0x81])).toBe(153);
   });
 
   it('hands back anything it does not fully understand', async () => {
@@ -328,7 +489,16 @@ describe('makeWebmSeekable', () => {
       ['empty', new Blob([])],
       ['not EBML', blobOf(new Uint8Array(512).fill(0x5a))],
       ['header with no clusters', blobOf(concat([EBML_HEADER, SEGMENT_HEADER, INFO, TRACKS]))],
-      ['truncated mid-cluster', blobOf(recorderWebm(4).bytes.subarray(0, 600))],
+      ['cut off before the first whole block', blobOf(concat([
+        EBML_HEADER, SEGMENT_HEADER, INFO, TRACKS, cluster(0, 1).subarray(0, 20),
+      ]))],
+      ['damaged far from the end', (() => {
+        const { bytes } = recorderWebm(4000);
+        const damaged = bytes.slice();
+        const firstBlock = damaged.length - recorderWebm(4000).clusterRegion.length + 12 + 3;
+        damaged[firstBlock] = 0x4d; // no longer an element a cluster may hold
+        return blobOf(damaged);
+      })()],
     ];
     for (const [name, input] of cases) {
       const result = await makeWebmSeekable(input);

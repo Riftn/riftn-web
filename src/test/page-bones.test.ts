@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { listShapes } from '@/data/list-bones';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import { isStandalonePath } from '@/lib/standalone-route';
-import { CACHED, ROUTES } from '../../scripts/page-bones-pages.mjs';
+import { CACHED, ROUTES, SIGNED_IN } from '../../scripts/page-bones-pages.mjs';
 
 const root = resolve(__dirname, '../..');
 const DATA = resolve(root, 'src/data/page-bones');
@@ -16,6 +17,24 @@ describe('page placeholders', () => {
     }
     expect(routeBonesKey('/app/premium/')).toBe('premium');
     expect(routeBonesKey('/somebody')).toBeNull();
+  });
+
+  it('has shapes for every look at every size', () => {
+    for (const look of ['', 'scene-', 'immersive-']) for (const size of ['phone', 'tablet', 'desktop', 'wide']) expect(files).toContain(`${look}${size}.json`);
+  });
+
+  it('draws the lists that belong to one member in every look, on phones and tablets', () => {
+    for (const look of ['phone', 'scene-phone', 'immersive-phone', 'tablet', 'scene-tablet', 'immersive-tablet'] as const) {
+      const shapes = listShapes(look);
+      expect(Object.keys(shapes)).toEqual(['messages', 'notifications', 'stage', ...(look.endsWith('phone') ? ['bookmarks'] : [])]);
+      for (const [page, [, height, , raw]] of Object.entries(shapes)) for (const bone of raw.split(';')) {
+        expect(bone, `${look} ${page}`).toMatch(/^(?:\d+(?:\.\d+)?,){5}[tbisp]$/);
+        const [x, y, w, h] = bone.split(',').map(Number);
+        expect(x + w, `${look} ${page} ${bone}`).toBeLessThanOrEqual(1001);
+        expect(y + h, `${look} ${page} ${bone}`).toBeLessThanOrEqual(height);
+      }
+    }
+    expect(listShapes('desktop')).toEqual({});
   });
 
   it('draws nothing over full-screen games', () => {
@@ -44,5 +63,7 @@ describe('page placeholders', () => {
       expect(height).toBeGreaterThan(100);
       for (const bone of raw.split(';')) expect(bone, key).toMatch(/^(?:-?\d+(?:\.\d+)?,){5}[tbispc]$/);
     }
+    // A member waiting under a visitor's sign-in prompt sees the page change shape as it arrives.
+    for (const key of SIGNED_IN) expect(Object.keys(data), key).toContain(`${key}@in`);
   });
 });

@@ -60,9 +60,9 @@ export function LiveWork({ devices, onDevices, title, onTitle, onAir, scheduled 
         {showing ? <b className="cp-live-note">{t('createPage.live.onlyYou', { defaultValue: 'Only you can see this' })}</b> : (
           <div className="cp-live-off">
             <VideoOff />
-            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' })}</b>
-            {devices.camera && <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={start}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>}
-            {devices.camera && !refused && <span>{t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
+            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : devices.mic ? t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' }) : t('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' })}</b>
+            <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => { if (!devices.camera) onDevices({ ...devices, camera: true }); start(); }}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>
+            {!refused && <span>{t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
           </div>
         )}
         <div className="cp-media-bar">
@@ -91,7 +91,6 @@ export function StageWork({ title, onTitle, name, avatar, cover, onAir }: {
       <div className="cp-media cp-stage" data-keep-dark>
         {cover && <img src={cover.preview} alt="" className="cp-hero-blur" />}
         <textarea rows={1} className="cp-stage-title" data-post-title value={title} maxLength={140} onChange={(e) => onTitle(e.target.value.replace(/\n/g, ' '))} placeholder={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} aria-label={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} />
-        <p>{t('liveTiming.nowHintStage', { defaultValue: 'Your stage opens as soon as you tap Start.' })}</p>
         <div className="cp-stage-host">
           <span>{avatar ? <img src={avatar} alt="" /> : <b>{name.charAt(0).toUpperCase()}</b>}</span>
           <b>{name}</b>

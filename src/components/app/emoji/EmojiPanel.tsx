@@ -1,7 +1,7 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Apple, Clock, Hand, Heart, ImagePlus, Loader2, PawPrint, Plane, Smile, type LucideIcon } from "lucide-react";
+import { Apple, Clock, Hand, Heart, ImagePlus, PawPrint, Plane, Smile, type LucideIcon } from "lucide-react";
 import Flag from "@/components/ui/cut-icons/report";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
@@ -37,6 +37,7 @@ import { EmojiImage, useCustomEmojis } from './EmojiText';
 import { AddCustomEmojiPanel } from './AddCustomEmojiPanel';
 import { isKidsBlockedEmoji } from '@/lib/emoji/kids-safe';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { AppState } from '@/components/app/AppState';
 
 type SectionKey = 'recent' | 'dehub' | 'custom' | EmojiGroup;
 
@@ -60,6 +61,9 @@ const TONE_KEYS = ['default', 'light', 'mediumLight', 'medium', 'mediumDark', 'd
 /** Row height of the 8-column grid (h-9 buttons + gap-0.5), for the offscreen size hint. */
 const ROW_PX = 38;
 const COLS = 8;
+
+/** The groups the panel opens on. The others are drawn when the scroll comes near. */
+const AT_ONCE = new Set<SectionKey>(['recent', 'dehub', 'custom', 'smileys']);
 
 /** Hold on an emoji this long before its animated preview is fetched (~190 KB each). */
 const ANIMATE_AFTER_MS = 350;
@@ -244,30 +248,8 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
 
   const selectedSet = useMemo(() => new Set(selected ?? []), [selected]);
 
-  const renderGrid = (items: EmojiEntry[], keyPrefix: string) => (
-    <div className="grid grid-cols-8 gap-0.5 px-1.5">
-      {items.map((e) => {
-        const ch = withTone(e, tone, maxV);
-        const isSelected = selectedSet.has(ch) || selectedSet.has(e.char);
-        return (
-          <button
-            key={`${keyPrefix}-${e.i}`}
-            type="button"
-            onClick={(ev) => choose(e, ev.shiftKey)}
-            onMouseEnter={() => setHovered(e)}
-            onFocus={() => setHovered(e)}
-            aria-label={labelFor(e) || ch}
-            className={cn(
-              'h-9 w-full flex items-center justify-center text-[22px] leading-none rounded-lg transition-transform',
-              'hover:bg-white/10 hover:scale-110 focus-visible:outline-none focus-visible:bg-white/15',
-              isSelected && 'bg-white/15 ring-1 ring-white/30',
-            )}
-          >
-            {ch}
-          </button>
-        );
-      })}
-    </div>
+  const grid = (items: EmojiEntry[]) => (
+    <EmojiGrid items={items} tone={tone} maxV={maxV} selected={selectedSet} labelFor={labelFor} onChoose={choose} onPoint={setHovered} />
   );
 
   const customMatches = useMemo(() => {
@@ -337,7 +319,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
             }}
             placeholder={t('emojiPicker.searchEmoji')}
             aria-label={t('emojiPicker.searchEmoji')}
-            className="w-full h-8 pl-8 pr-7 rounded-md bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none focus:border-white/25"
+            className="w-full h-8 pl-8 pr-7 rounded-md bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none"
           />
           {query && (
             <button
@@ -432,8 +414,8 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
             {t('emojiPicker.noEmoji')}
           </div>
         ) : !data ? (
-          <div className="flex h-full items-center justify-center">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+          <div aria-hidden className="grid grid-cols-8 gap-2 p-2.5">
+            {Array.from({ length: 40 }, (_, i) => <div key={i} className="theme-skeleton aspect-square rounded-lg" />)}
           </div>
         ) : results ? (
           results.length || customMatches.length ? (
@@ -449,42 +431,32 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
                   <div className="px-2.5 pt-1 pb-1 text-[11px] font-medium text-zinc-500">
                     {t('emojiPicker.searchResults')}
                   </div>
-                  {renderGrid(results, 'r')}
+                  {grid(results)}
                 </>
               )}
             </>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-1 text-zinc-500">
-              <span className="text-3xl grayscale opacity-60">🔍</span>
-              <span className="text-sm">{t('emojiPicker.noEmoji')}</span>
-            </div>
+            <AppState icon="search" title={t('emojiPicker.noEmoji')} kind="search-empty" size="compact" className="h-full justify-center" />
           )
         ) : (
           sections.map((s) => (
-            <section
+            <EmojiSection
               key={s.key}
-              ref={(el) => {
-                sectionRefs.current[s.key] = el;
-              }}
-              // Offscreen groups skip layout and paint — and, on Windows, the
-              // Noto webfont subsets they would otherwise pull in.
-              style={{
-                contentVisibility: 'auto',
-                containIntrinsicSize: `auto ${Math.ceil((s.key === 'custom' ? custom.length + 1 : s.items.length) / COLS) * ROW_PX + 28}px`,
-              }}
+              box={scrollRef}
+              hold={(el) => { sectionRefs.current[s.key] = el; }}
+              title={t(`emojiPicker.group.${s.key}`)}
+              rows={Math.ceil((s.key === 'custom' ? custom.length + 1 : s.items.length) / COLS)}
+              atOnce={AT_ONCE.has(s.key)}
             >
-              <div data-emoji-section-heading className="sticky top-0 z-[1] px-2.5 py-1 text-[11px] font-medium text-zinc-400 bg-zinc-900/90 backdrop-blur-sm">
-                {t(`emojiPicker.group.${s.key}`)}
-              </div>
-              {s.key === 'custom' ? renderCustomGrid(custom, true) : renderGrid(s.items, s.key)}
-            </section>
+              {() => (s.key === 'custom' ? renderCustomGrid(custom, true) : grid(s.items))}
+            </EmojiSection>
           ))
         )}
       </div>
 
       {/* Preview — hidden while adding, it would show the last hovered emoji */}
       {!adding && (
-      <div className="flex items-center gap-2.5 h-14 px-3 border-t border-white/10">
+      <div data-keys-hint className="flex items-center gap-2.5 h-14 px-3 border-t border-white/10">
         {preview && previewChar ? (
           <>
             <div className="w-10 h-10 flex items-center justify-center text-[32px] leading-none">
@@ -509,12 +481,89 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
         ) : (
           <div className="flex items-center gap-2 text-[11px] text-zinc-500">
             <span className="text-2xl leading-none">{withToneChar(data, '👋', tone, maxV)}</span>
-            {t('emojiPicker.multiPickHint')}
+            <span>{t('emojiPicker.multiPickHint')}</span>
           </div>
         )}
       </div>
       )}
     </div>
+  );
+}
+
+interface EmojiGridProps {
+  items: EmojiEntry[];
+  tone: SkinTone;
+  maxV: number;
+  selected: ReadonlySet<string>;
+  labelFor: (e: EmojiEntry) => string;
+  onChoose: (e: EmojiEntry, keepOpen: boolean) => void;
+  onPoint: (e: EmojiEntry) => void;
+}
+
+/** Pointing at an emoji or scrolling past a heading changes nothing in here, so it is not drawn again for it. */
+const EmojiGrid = memo(function EmojiGrid({ items, tone, maxV, selected, labelFor, onChoose, onPoint }: EmojiGridProps) {
+  return (
+    <div className="grid grid-cols-8 gap-0.5 px-1.5">
+      {items.map((e) => {
+        const ch = withTone(e, tone, maxV);
+        const isSelected = selected.has(ch) || selected.has(e.char);
+        return (
+          <button
+            key={e.i}
+            type="button"
+            onClick={(ev) => onChoose(e, ev.shiftKey)}
+            onMouseEnter={() => onPoint(e)}
+            onFocus={() => onPoint(e)}
+            aria-label={labelFor(e) || ch}
+            className={cn(
+              'h-9 w-full flex items-center justify-center text-[22px] leading-none rounded-lg transition-transform',
+              'hover:bg-white/10 hover:scale-110 focus-visible:outline-none focus-visible:bg-white/15',
+              isSelected && 'bg-white/15 ring-1 ring-white/30',
+            )}
+          >
+            {ch}
+          </button>
+        );
+      })}
+    </div>
+  );
+});
+
+/**
+ * One group. There are close to 1,900 emoji, and making a button for each of
+ * them held a phone up for a good half second on every open. A group further
+ * down keeps its exact room and fills in before it is scrolled to.
+ */
+function EmojiSection({ box, hold, title, rows, atOnce, children }: {
+  box: RefObject<HTMLElement | null>;
+  hold: (el: HTMLElement | null) => void;
+  title: string;
+  rows: number;
+  atOnce: boolean;
+  children: () => ReactNode;
+}) {
+  const [drawn, setDrawn] = useState(atOnce || typeof IntersectionObserver === 'undefined');
+  const section = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (drawn || !section.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setDrawn(true);
+    }, { root: box.current, rootMargin: '500px 0px' });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, [box, drawn]);
+  return (
+    <section
+      ref={(el) => { section.current = el; hold(el); }}
+      // Offscreen groups skip layout and paint — and, on Windows, the
+      // Noto webfont subsets they would otherwise pull in.
+      style={{ contentVisibility: 'auto', containIntrinsicSize: `auto ${rows * ROW_PX + 28}px` }}
+    >
+      <div data-emoji-section-heading className="sticky top-0 z-[1] px-2.5 py-1 text-[11px] font-medium text-zinc-400 bg-zinc-900/90 backdrop-blur-sm">
+        {title}
+      </div>
+      {drawn ? children() : <div style={{ height: rows * ROW_PX - 2 }} />}
+    </section>
   );
 }
 

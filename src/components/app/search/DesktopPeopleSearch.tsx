@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
@@ -16,6 +17,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 import { cn } from '@/lib/utils';
 import { profilePath } from '@/lib/profile-path';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** How many people the dropdown lists. */
 export const PEOPLE_DROPDOWN_LIMIT = 6;
@@ -76,7 +78,7 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
   const query = searchValue.trim().replace(/^@/, '');
   const debounced = useDebouncedValue(query, 200);
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isLoadingError, refetch } = useQuery({
     queryKey: ['desktop-people-search', debounced.toLowerCase()],
     queryFn: async () => toPeopleMatches((await searchUsers({ q: debounced, limit: 10 })).data),
     enabled: debounced.length > 0,
@@ -190,7 +192,9 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
           onMouseDown={(e) => e.preventDefault()}
           className="z-[60] overflow-hidden rounded-2xl p-1 text-white shadow-2xl ring-1 ring-white/10 bg-zinc-950/95 backdrop-blur-2xl animate-in fade-in-0 zoom-in-95 slide-in-from-top-1"
         >
-          {people.length === 0 ? (
+          {people.length === 0 && isLoadingError ? (
+            <LoadFailed onRetry={refetch} />
+          ) : people.length === 0 ? (
             <p className="px-3 py-3 text-sm text-zinc-400">
               {_copy('copy.peoplesearch.none', { defaultValue: 'No people found' })}
             </p>
@@ -203,7 +207,7 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
                 role="option"
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => openProfile(p)}
+                {...personMenu(p.username)} onClick={() => openProfile(p)}
                 className={cn(
                   'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition-colors duration-100',
                   i === active ? 'bg-white/[0.08]' : 'bg-transparent',
@@ -217,6 +221,7 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
                 </Avatar>
                 <span className="flex-1 min-w-0 flex flex-col leading-tight">
                   <BadgedName
+                    address={p.address}
                     badgeBalance={p.badgeBalance}
                     badgeLock={p.badgeLock}
                     username={p.username}

@@ -188,7 +188,7 @@ export default function LaunchpadCreatePage() {
                 <Field label={t('launchpad.fieldChain')}>
                   <div className="grid grid-cols-2 gap-2">
                     {([[8453,'Base'],[56,'BNB']] as const).map(([id,label]) => (
-                  <button key={id} onClick={() => setChainId(id)} className="shrink-0">
+                  <button key={id} type="button" aria-pressed={chainId === id} onClick={() => setChainId(id)} className="shrink-0">
                     <LiquidGlassBubble
                       shimmer={false}
                       noBorder={chainId !== id}
@@ -207,7 +207,7 @@ export default function LaunchpadCreatePage() {
                 <Field label={t('launchpad.fieldCurve')}>
                   <div className="grid grid-cols-3 gap-2">
                     {(['standard','fair','stealth'] as const).map(c => (
-                  <button key={c} onClick={() => setCurveType(c)} className="shrink-0">
+                  <button key={c} type="button" aria-pressed={curveType === c} onClick={() => setCurveType(c)} className="shrink-0">
                     <LiquidGlassBubble
                       shimmer={false}
                       noBorder={curveType !== c}
@@ -223,7 +223,7 @@ export default function LaunchpadCreatePage() {
                     ))}
                   </div>
                 </Field>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-white/60 space-y-1">
+                <div className="text-xs text-white/60 space-y-1">
                   <div>{t('launchpad.basePair')} <span className="text-white">{tokenLabel()}</span></div>
                   <div>{t('launchpad.graduationTarget')} <span className="text-white">{t('launchpad.graduationTargetValue')}</span></div>
                   <div>{t('launchpad.fee')} <span className="text-white">{t('launchpad.feePerTrade')}</span> {t('launchpad.feeSplitInline')}</div>
@@ -233,7 +233,7 @@ export default function LaunchpadCreatePage() {
             {step === 3 && (
               <>
                 <div className="text-white text-sm font-semibold">{t('launchpad.review')}</div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-1.5">
+                <div className="text-sm space-y-1.5">
                   <Row k={t('launchpad.fieldName')} v={name} />
                   <Row k={t('launchpad.fieldTicker')} v={`$${symbol}`} />
                   <Row k={t('launchpad.fieldChain')} v={chainId === 8453 ? 'Base' : 'BNB'} />
@@ -246,13 +246,14 @@ export default function LaunchpadCreatePage() {
             )}
 
             <div className="flex items-center justify-between pt-2 gap-3">
-              <LiquidGlassBubble2
-                label={t('launchpad.back')}
-                icon={<ChevronLeft className="h-4 w-4" />}
-                onClick={() => setStep(s => Math.max(1, s - 1))}
-                disabled={step === 1}
-                width="90px"
-              />
+              {step > 1 ? (
+                <LiquidGlassBubble2
+                  label={t('launchpad.back')}
+                  icon={<ChevronLeft className="h-4 w-4" />}
+                  onClick={() => setStep(s => Math.max(1, s - 1))}
+                  width="90px"
+                />
+              ) : <span />}
               {step < 3
                 ? <LiquidGlassBubble2
                     label={t('launchpad.next')}
@@ -283,14 +284,14 @@ const CURVE_KEYS: Record<string, string> = {
   stealth: 'launchpad.curveStealth',
 };
 
-const inputCls = "w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 text-sm";
+const inputCls = "w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-white placeholder:text-white/40 focus:outline-none text-sm";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-[11px] uppercase text-white/50">{label}</label>
-        {hint && <span className="text-[10px] text-white/30">{hint}</span>}
+        <label className="text-xs text-white/50">{label}</label>
+        {hint && <span className="text-[11px] text-white/55">{hint}</span>}
       </div>
       {children}
     </div>

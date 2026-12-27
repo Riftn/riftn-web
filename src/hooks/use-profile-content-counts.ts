@@ -23,8 +23,10 @@ export interface ProfileContentCounts {
  * print the same numbers. Sent with the viewer's token because an owner's
  * own hidden posts are listed on their profile and so are counted too.
  */
-export function useProfileContentCounts(address?: string | null) {
-  return useQuery({
+export const useProfileContentCounts = (address?: string | null) => useQuery(profileContentCountsQuery(address));
+
+export function profileContentCountsQuery(address?: string | null) {
+  return {
     queryKey: ['profile-content-counts', address?.toLowerCase()],
     queryFn: async (): Promise<ProfileContentCounts> => {
       const token = getAuthToken();
@@ -39,5 +41,5 @@ export function useProfileContentCounts(address?: string | null) {
     enabled: !!address,
     staleTime: 60 * 1000,
     retry: 1,
-  });
+  };
 }

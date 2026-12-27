@@ -1,7 +1,8 @@
 import { useRouteVisible } from '@/hooks/use-route-visible';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flame, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
@@ -26,9 +27,9 @@ function CoinCard({
   return (
     <Link
       to={`${base}/${t.id}`}
-      className="group flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 px-2.5 py-1.5 transition-colors shrink-0"
+      className="group flex shrink-0 items-center gap-2 py-1.5 pr-4 transition-opacity [@media(hover:hover)]:hover:opacity-80"
     >
-      <span className="text-white/40 text-[10px] font-bold tabular-nums w-4">#{i + 1}</span>
+      <span className="w-4 text-[11px] tabular-nums text-white/50">{i + 1}</span>
       <div className="h-7 w-7 rounded-lg overflow-hidden border border-white/10 bg-white/5 shrink-0">
         {t.image_url ? (
           <img
@@ -38,8 +39,8 @@ function CoinCard({
             loading="lazy"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-white/40 text-[10px] font-bold">
-            —
+          <div className="h-full w-full flex items-center justify-center text-white/55 text-[11px] font-bold">
+            {t.symbol.slice(0, 2)}
           </div>
         )}
       </div>
@@ -47,7 +48,7 @@ function CoinCard({
         <span className="text-white text-xs font-semibold leading-tight">
           {`$${t.symbol}`}
         </span>
-        <span className="text-white/50 text-[10px] tabular-nums flex items-center gap-1 leading-tight">
+        <span className="text-white/50 text-[11px] tabular-nums flex items-center gap-1 leading-tight">
           <TrendingUp className="h-2.5 w-2.5" />
           {fmtUsd(t.volume_24h)}
         </span>
@@ -127,16 +128,7 @@ export function TrendingBar() {
   const allItems = [...items, ...items];
 
   return (
-    <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-white/10">
-        <Flame className="h-3.5 w-3.5 text-white/80" />
-        <span className="text-white text-xs font-semibold uppercase tracking-wide">
-          {t('launchpad.trending')}
-        </span>
-        <span className="text-white/40 text-[10px]">
-          {t('launchpad.trendingHint')}
-        </span>
-      </div>
+    <PageSection title={t('launchpad.trending')} className="overflow-hidden">
       <div
         className="overflow-hidden relative"
         onMouseEnter={pause}
@@ -144,7 +136,7 @@ export function TrendingBar() {
       >
         <div
           ref={trackRef}
-          className="flex gap-2 p-2 trending-marquee"
+          className="flex gap-2 trending-marquee"
           style={{
             width: 'max-content',
             willChange: 'transform',
@@ -155,7 +147,7 @@ export function TrendingBar() {
           ))}
         </div>
       </div>
-    </div>
+    </PageSection>
   );
 }
 

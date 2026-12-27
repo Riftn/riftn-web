@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import worker, { isAiTrainingBotUa, legacyStreamRedirect, isBountyIndexable, isFilePath, setPageUrl, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { isAiTrainingBotUa, legacyStreamRedirect, isBountyIndexable, isFilePath, setPageUrl, stylePrerendered, withoutAppEscape } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { isBountyIndexable as spaIsBountyIndexable } from '@/features/work/seo';
 
 const ROOT = resolve(__dirname, '../..');
@@ -505,6 +505,29 @@ describe('URL-space redirects', () => {
   });
 });
 
+describe('one address per person and per sitemap', () => {
+  const named = (handle: string) => (u: URL) => u.pathname.endsWith('/ssr-seo') ? new Response(
+    `<!DOCTYPE html><html><head><title>Join @${handle} on Riftn today!</title><link rel="canonical" href="https://riftn.com/${handle}"></head><body><p>hi</p></body></html>`,
+    { headers: { 'Content-Type': 'text/html' } },
+  ) : undefined;
+
+  it.each(['/oldname', '/0x9751f4b3b2a2c0a1f0e0d0c0b0a0908070605040', '/@oldname?ref=x'])('301s %s to the current handle', async (path) => {
+    upstream = named('newname');
+    expect(await get(path)).toMatchObject({ status: 301, location: 'https://riftn.com/newname' });
+  });
+
+  it('serves the current handle, in any letter case, without a redirect', async () => {
+    upstream = named('newname');
+    for (const path of ['/newname', '/NewName', '/@newname']) expect((await get(path)).status, path).toBe(200);
+  });
+
+  it('sends the sitemap names crawlers guess to the real one', async () => {
+    for (const path of ['/sitemap_index.xml', '/sitemaps.xml', '/sitemap-index.xml', '/sitemap.txt', '/sitemap.xml.gz']) {
+      expect(await get(path), path).toMatchObject({ status: 301, location: 'https://riftn.com/sitemap.xml' });
+    }
+  });
+});
+
 describe('noindexed SPA shell', () => {
   it('says noindex in the meta as well as the header', async () => {
     for (const path of ['/app/messages', '/dex/base/not-a-token', '/explore?app=1']) {
@@ -519,6 +542,62 @@ describe('noindexed SPA shell', () => {
     const res = await get('/explore', CHROME);
     expect(res.robots).toBeNull();
     expect(res.body).toContain('content="index, follow"');
+  });
+});
+
+describe('what a search engine finds on an app screen', () => {
+  const BINGBOT =
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36';
+
+  it('is a small page that loads no release files, still under the noindex', async () => {
+    for (const path of ['/app/messages', '/app/wallet', '/delete-account', '/docs/quickstart']) {
+      for (const ua of [BINGBOT, GOOGLEBOT]) {
+        const res = await get(path, ua);
+        expect(res.status, path).toBe(200);
+        expect(res.robots, path).toBe('noindex, follow');
+        expect(res.body, path).toContain('<meta name="robots" content="noindex, follow">');
+        expect(res.body, path).not.toContain('id="root"');
+        expect(res.body, path).not.toMatch(/<script[^>]+src=|modulepreload|\/assets\//);
+        expect(res.body.match(/<h1/g), path).toHaveLength(1);
+        expect(tag(res.body, /<title>([^<]*)<\/title>/).length, path).toBeGreaterThan(30);
+        expect(tag(res.body, /<meta name="description" content="([^"]*)">/).length, path).toBeGreaterThan(110);
+        expect(res.body.match(/<img(?![^>]*\balt=")[^>]*>/), path).toBeNull();
+      }
+    }
+  });
+
+  it('never puts an id or an address in the title', async () => {
+    const res = await get('/dex/base/not-a-token', BINGBOT);
+    expect(tag(res.body, /<title>([^<]*)<\/title>/)).toBe('Dex: a screen inside the Riftn app');
+  });
+
+  it('leaves people and link previews with the app', async () => {
+    for (const ua of [CHROME, FACEBOOK]) expect((await get('/app/messages', ua)).body, ua).toContain('id="root"');
+  });
+
+  it('carries no ?app=1 link, while a link preview page keeps it', async () => {
+    for (const path of ['/pricing', '/explore', '/docs/contact']) {
+      const bot = await get(path, BINGBOT);
+      expect(bot.status, path).toBe(200);
+      expect(bot.body, path).not.toMatch(/[?;&]app=1/);
+      expect(canonicalOf(bot.body), path).toBe(`https://riftn.com${path}`);
+    }
+    expect((await get('/pricing', FACEBOOK)).body).toContain('href="https://riftn.com/pricing?app=1"');
+  });
+
+  it('takes only the escape out of a link', () => {
+    const cases = [
+      ['https://riftn.com/a?app=1', 'https://riftn.com/a'],
+      ['https://riftn.com/a?x=2&amp;app=1', 'https://riftn.com/a?x=2'],
+      ['https://riftn.com/a?x=2&app=1&amp;y=3#top', 'https://riftn.com/a?x=2&amp;y=3#top'],
+      ['https://riftn.com/a?app=1#top', 'https://riftn.com/a#top'],
+      ['https://riftn.com/a?app=12&amp;b=1', 'https://riftn.com/a?app=12&amp;b=1'],
+      ['https://riftn.com/a?myapp=1', 'https://riftn.com/a?myapp=1'],
+      ['#app=1', '#app=1'],
+      ['/plain', '/plain'],
+    ];
+    for (const [from, to] of cases) expect(withoutAppEscape(`<a href="${from}">x</a>`)).toBe(`<a href="${to}">x</a>`);
+    expect(withoutAppEscape('<p>add ?app=1 to the address</p>')).toBe('<p>add ?app=1 to the address</p>');
   });
 });
 
@@ -635,7 +714,7 @@ describe('AI crawlers', () => {
   });
   it('may read what Riftn publishes about itself, as robots.txt says', async () => {
     for (const path of ['/', '/llms.txt', '/docs', '/docs/faq', '/guides/what-is-dehub', '/rss.xml',
-      '/compare', '/glossary', '/pricing', '/premium', '/bridge', '/connect', '/connect/claude', '/creator']) {
+      '/compare', '/glossary', '/pricing', '/premium', '/connect', '/connect/claude', '/creator']) {
       expect((await get(path, BYTESPIDER)).status, path).not.toBe(403);
     }
     const robots = readFileSync(resolve(ROOT, 'public/robots.txt'), 'utf8');
@@ -761,21 +840,70 @@ describe('old /stream/<id> video links', () => {
   });
 });
 
-describe("someone's year, /<username>/2026wrapup", () => {
+describe("someone's year, /<link>/2026wrapup", () => {
   it('opens the app for a person and stays out of the index', async () => {
     const page = await get('/ada/2026wrapup', CHROME);
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('<div id="root">');
   });
-  it('gives a link preview the name and nothing from the year', async () => {
-    const page = await get('/ada/2026wrapup', FACEBOOK);
+  it('opens for a wallet address too, which is how the app asks for it', async () => {
+    const page = await get(`/0x${'a'.repeat(40)}/2026wrapup`, CHROME);
+    expect(page.status).toBe(200);
+    expect(page.body).toContain('<div id="root">');
+  });
+  const link = 'Kq7ZtB2mXw9RfHdN4s';
+  const shared = (u: URL) => (u.pathname === `/api/post-stats/year/link/${link}` ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada' } }) : undefined);
+  it('names nobody for a username, or for a link that is not shared', async () => {
+    const asked: string[] = [];
+    upstream = (u) => {
+      asked.push(u.pathname);
+      if (u.pathname.startsWith('/api/post-stats/year/link/')) return new Response('{}', { status: 404 });
+      return u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears: [2026] } }) : undefined;
+    };
+    for (const at of ['ada', link]) {
+      const page = await get(`/${at}/2026wrapup`, FACEBOOK);
+      expect(page.status).toBe(200);
+      expect(page.robots).toContain('noindex');
+      expect(page.body).toContain('Your 2026 on Riftn');
+      expect(page.body).not.toContain('/_og/year/');
+      expect(page.body).not.toContain('@ada');
+    }
+    expect(asked).toContain(`/api/post-stats/year/link/${link}`);
+  });
+  it('gives a shared link the name and nothing from the year', async () => {
+    upstream = shared;
+    const page = await get(`/${link}/2026wrapup`, FACEBOOK);
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
-    expect(page.body).toContain('ada&#39;s 2026 on Riftn'.replace('&#39;', page.body.includes('&#39;') ? '&#39;' : "'"));
-    expect(page.body).toContain('/_og/year/v3/ada/2026.png');
+    expect(page.body).toMatch(/@ada(&#39;|')s 2026 on Riftn/);
+    expect(page.body).toContain(`/_og/year/v6/${link}/2026.png`);
   });
   it('leaves other years and pages alone', async () => {
     expect((await get('/ada/2025wrapup', CHROME)).status).toBe(301);
+  });
+});
+
+describe('a name nobody has, /<username>', () => {
+  const open = (accept: string, ua: string) => {
+    upstream = (u) => (u.pathname.includes('/account_info/') ? new Response('{}', { status: 404 }) : undefined);
+    return worker.fetch(
+      new Request('https://riftn.com/free_name_1', { headers: { 'User-Agent': ua, Accept: accept } }),
+      makeEnv(),
+      { waitUntil() {} },
+    );
+  };
+  it('opens the app for a person, where the name is offered to them, as a 404', async () => {
+    const res = await open('text/html,*/*', CHROME);
+    expect(res.status).toBe(404);
+    expect(res.headers.get('X-Robots-Tag')).toContain('noindex');
+    const html = await res.text();
+    expect(html).toContain('<div id="root">');
+    expect(html).toContain('<meta name="robots" content="noindex');
+  });
+  it('stays a plain 404 for a crawler', async () => {
+    const res = await open('text/html', GOOGLEBOT);
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('<div id="root">');
   });
 });

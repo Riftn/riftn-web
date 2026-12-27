@@ -25,6 +25,7 @@ import { ICE_SERVERS, waitForIceGathering, resolveSessionResource } from './ice'
 import { whepHangUpUrl } from '@/lib/live-ingest';
 import { NO_RELAY_CANDIDATE } from '@/lib/live/whep-memory';
 import { withStereoOpus } from './opus-sdp';
+import { voiceLevel } from './voice-level';
 
 const logger = createLogger('WHEP');
 
@@ -58,6 +59,8 @@ export interface WhepSubscription {
    * to the post page keeps running; only who hears about it changes.
    */
   setStateListener: (listener?: (state: WhepState, detail?: string) => void) => void;
+  /** How loud the voice on it is right now, from nought to one. */
+  loudness?: () => Promise<number>;
 }
 
 export interface SubscribeOptions {
@@ -214,6 +217,7 @@ export async function subscribeToWhep({
       setStateListener: (next) => {
         listener = next;
       },
+      loudness: () => voiceLevel(pc.getReceivers().find(({ track }) => track.kind === 'audio')),
     };
   } catch (error) {
     await stop();

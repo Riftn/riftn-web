@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
@@ -13,7 +14,8 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { searchLiveChat, type LiveChatMessage, type LiveChatSearchPerson } from '@/lib/api/dehub';
 
 import { formatCount } from '@/lib/format-count';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /*
  * Search inside one chat room, in one box.
  *
@@ -84,6 +86,7 @@ export type ChatSearchSource = (
 /** The room's matches for what is in the box, re-read as it changes. */
 export function useChatSearch(roomId: string | null, enabled: boolean, text: string, from: string | null, source: ChatSearchSource = searchLiveChat) {
   const [state, setState] = useState<SearchState>(EMPTY);
+  const [attempt, setAttempt] = useState(0);
   const run = useRef(0);
   const q = text.trim();
 
@@ -114,7 +117,7 @@ export function useChatSearch(roomId: string | null, enabled: boolean, text: str
       }
     }, q ? 260 : 0);
     return () => window.clearTimeout(timer);
-  }, [enabled, roomId, q, from, source]);
+  }, [enabled, roomId, q, from, source, attempt]);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -135,7 +138,7 @@ export function useChatSearch(roomId: string | null, enabled: boolean, text: str
     }
   }, [roomId, q, from, source]);
 
-  return { ...state, loadMore };
+  return { ...state, loadMore, retry: () => setAttempt((n) => n + 1) };
 }
 
 /** The typed words picked out wherever they appear in a line. */
@@ -159,7 +162,7 @@ function Face({ person, className = 'h-8 w-8' }: { person: Pick<ChatSearchPerson
   return (
     <Avatar className={`${className} flex-shrink-0 rounded-lg`}>
       <AvatarImage src={buildAvatarUrl(person.address, person.avatarUrl) || undefined} className="object-cover" />
-      <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{person.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{initialOf(person.name)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -262,7 +265,7 @@ interface ChatSearchPanelProps {
 
 function SectionLabel({ children, count }: { children: ReactNode; count?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+    <div className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold text-zinc-500">
       <span>{children}</span>
       {count != null ? <span>{typeof count === 'number' || typeof count === 'string' ? formatCount(count) : count}</span> : null}
     </div>
@@ -281,7 +284,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
         <div className="mx-4 my-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
           <p className="text-sm font-semibold text-white">{_copy('chatSearch.signInTitle', { defaultValue: 'Sign in to search the chat' })}</p>
           <p className="mt-1 text-xs text-zinc-400">{_copy("copy.674e70bcd915", { defaultValue: "The full chat history is open to everyone with an account." })}</p>
-          <Button size="sm" className="mt-3 rounded-full px-5" onClick={onSignIn}>
+          <Button size="sm" className="mt-3 rounded-lg px-5" onClick={onSignIn}>
             {_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}
           </Button>
         </div>
@@ -312,7 +315,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
       {filters && !q && (
         <div className="flex flex-wrap gap-1.5 px-4 pt-3">
           {filters.map(filter => (
-            <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/20"
+            <button type="button" className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/20"
               key={filter} onClick={() => onPickText(filter + ' ')}>{filter}</button>
           ))}
         </div>
@@ -382,7 +385,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
           </div>
         ))
       ) : search.failed ? (
-        <AppState icon="search" title={_copy('chatSearch.failed', { defaultValue: 'Search could not load' })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="error" size="compact" className="h-full" />
+        <LoadFailed onRetry={search.retry} className="h-full" />
       ) : nothing ? (
         <AppState icon="search" title={_copy('publicChat.noResults', { defaultValue: 'No messages found' })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" className="h-full" />
       ) : (
@@ -440,7 +443,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
                 );
               })}
               {search.loadingMore ? (
-                <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin text-zinc-400" /></div>
+                <PageRowsLoading rows={1} round noTail className="px-4 py-2" />
               ) : null}
             </>
           ) : null}

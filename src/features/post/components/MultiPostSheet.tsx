@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, Loader2 } from 'lucide-react';
@@ -13,10 +14,12 @@ import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from '@/lib/m
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
 } from '@/lib/social-pricing';
-import { PlatformIcon, useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
+import { useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
+import { PlatformIcon } from '@/components/app/settings/platform-icon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CARD = 'rounded-2xl border border-white/10 bg-white/[0.06] p-4';
-const LABEL = 'mb-2 text-xs font-medium uppercase tracking-wide text-white/50';
+const LABEL = 'mb-2 text-xs font-medium text-white/50';
 
 interface MultiPostSheetViewProps {
   open: boolean;
@@ -24,7 +27,8 @@ interface MultiPostSheetViewProps {
   accounts: SocialAccount[];
   balance: number;
   loading?: boolean;
-  failed?: boolean;
+  /** Set when the accounts could not load. */
+  onRetry?: () => unknown;
   selected: readonly string[];
   onToggle: (accountId: string) => void;
   connecting: string | null;
@@ -48,7 +52,7 @@ export function MultiPostSheet({ open, onOpenChange }: { open: boolean; onOpenCh
       accounts={status.data?.accounts ?? []}
       balance={status.data?.credits ?? 0}
       loading={status.isLoading}
-      failed={status.isError}
+      onRetry={status.isError ? status.refetch : undefined}
       selected={selected}
       onToggle={toggle}
       connecting={connecting}
@@ -60,7 +64,7 @@ export function MultiPostSheet({ open, onOpenChange }: { open: boolean; onOpenCh
 }
 
 export function MultiPostSheetView({
-  open, onOpenChange, accounts, balance, loading, failed, selected, onToggle, connecting, onConnect, buying, onBuy,
+  open, onOpenChange, accounts, balance, loading, onRetry, selected, onToggle, connecting, onConnect, buying, onBuy,
 }: MultiPostSheetViewProps) {
   const { t } = useTranslation();
   const [stopIndex, setStopIndex] = useState(2);
@@ -81,7 +85,7 @@ export function MultiPostSheetView({
             <Share2 className="h-5 w-5" />
             {t('multiPost.title')}
           </DrawerTitle>
-          <DrawerDescription className="text-white/60">{t('multiPost.intro')}</DrawerDescription>
+          <DrawerDescription className="sr-only">{t('multiPost.intro')}</DrawerDescription>
         </DrawerHeader>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
@@ -91,9 +95,9 @@ export function MultiPostSheetView({
               {using > 0 && <span className="normal-case tracking-normal">{t('multiPost.creditsUsed', { count: using, balance })}</span>}
             </div>
             {loading ? (
-              <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
-            ) : failed ? (
-              <p className="text-sm text-red-300">{t('multiPost.loadFailed')}</p>
+              <PageRowsLoading rows={2} picture="h-8 w-8" className="px-4 py-3" />
+            ) : onRetry ? (
+              <LoadFailed onRetry={onRetry} />
             ) : accounts.length === 0 ? (
               <p className="text-sm text-white/60">{t('multiPost.noAccounts')}</p>
             ) : (
@@ -113,7 +117,7 @@ export function MultiPostSheetView({
                       {account.pending ? (
                         account.approvalUrl && (
                           <button type="button" onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}
-                            className="flex items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-xs hover:bg-white/10">
+                            className="flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1 text-xs hover:bg-white/10">
                             <Clock className="h-3.5 w-3.5" />{t('multiPost.approve')}
                           </button>
                         )
@@ -134,15 +138,14 @@ export function MultiPostSheetView({
                 <button
                   key={platform}
                   type="button"
+                  aria-label={`${t('multiPost.connect')} ${PLATFORM_NAMES[platform]}`}
                   onClick={() => onConnect(platform)}
                   disabled={connecting !== null}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-left text-sm transition-colors hover:bg-white/15 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg px-1 py-2.5 text-left text-sm transition-colors hover:bg-white/10 disabled:opacity-50"
                 >
                   <PlatformIcon platform={platform} />
                   <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
-                  {connecting === platform
-                    ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    : <span className="text-xs text-white/50">{t('multiPost.connect')}</span>}
+                  {connecting === platform && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 </button>
               ))}
             </div>
@@ -172,7 +175,7 @@ export function MultiPostSheetView({
                 aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
               />
               <div className="mt-1 flex justify-between text-[11px] text-white/40">
-                {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}k` : s}</span>)}
+                {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}K` : s}</span>)}
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div>

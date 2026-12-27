@@ -1,3 +1,4 @@
+import { isHomeFeedRequest } from './home-feed-request.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -17,7 +18,7 @@ async function auditPhoneWelcome(path = '/') {
   else report.localizedPhoneFeedRequests = requests;
   let phase = 'welcome';
   phone.on('request', request => {
-    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) requests.push(phase);
+    if (isHomeFeedRequest(request)) requests.push(phase);
   });
   try {
     await phone.goto(origin + path, { waitUntil: 'domcontentloaded' });
@@ -27,7 +28,7 @@ async function auditPhoneWelcome(path = '/') {
     assert.deepEqual(requests, [], 'Offscreen phone posts started before interaction');
     phase = 'dismiss';
     await Promise.all([
-      phone.waitForRequest(/\/assets\/HomeFeed-[^/]+\.js$/),
+      phone.waitForRequest(isHomeFeedRequest),
       (path === '/' ? phone.getByRole('button', { name: 'Dismiss welcome', exact: true })
         : phone.locator('button[data-dismiss-welcome]:visible')).first().tap(),
     ]);
@@ -45,7 +46,7 @@ async function auditWelcome() {
   let phase = 'covered';
   home.on('pageerror', error => welcome.errors.push(error.message));
   home.on('request', request => {
-    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) welcome.feedRequests.push(phase);
+    if (isHomeFeedRequest(request)) welcome.feedRequests.push(phase);
   });
   await home.addInitScript(() => {
     window.placeholderStarts = 0;
@@ -168,7 +169,7 @@ async function audit() {
   // Wait for the new surface before checking the tab, not the outgoing tree.
   await page.locator('[data-trending-sort] [role=tab]').first().click();
   // Tall videos keep their comments beside the picture on desktop, with Quotes
-  // as a button there. Only the other cards open the tabbed comments.
+  // as a button there. Other cards start with tabs and switch to a split header.
   const cards = page.locator('[data-explore-trending-videos] [data-video-card]');
   await cards.first().waitFor({ state: 'visible' });
   const tabbed = cards.filter({ hasNot: page.locator('[data-watch-discussion]') });
@@ -180,6 +181,13 @@ async function audit() {
     for (const width of [740, 1440, 740, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
+      if (width === 740) {
+        const back = page.locator(surface).getByRole('button', { name: 'Back to comments', exact: true });
+        await back.waitFor({ state: 'visible' });
+        // Reposts uses the same back control. Its visible label identifies the active view.
+        assert.equal((await back.innerText()).trim(), 'Quotes', 'Split comments lost the Quotes view');
+        continue;
+      }
       const current = page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true });
       await current.waitFor({ state: 'visible' });
       assert.equal(await current.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');

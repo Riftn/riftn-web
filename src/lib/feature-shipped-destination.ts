@@ -12,7 +12,6 @@ const DESTINATION_RULES: Array<{ terms: RegExp; path: string }> = [
   { terms: /\bbookmarks?\b/i, path: '/app/bookmarks' },
   { terms: /\b(governance|proposals?|voting)\b/i, path: '/app/governance' },
   { terms: /\bstak(e|ing)\b/i, path: '/app/stake' },
-  { terms: /\b(bridge|bridging)\b/i, path: '/app/bridge' },
   { terms: /\bwallets?\b/i, path: '/app/wallet' },
   { terms: /\b(communities|community)\b/i, path: '/app/communities' },
   // The board's "Fractions page functional" row has been marked shipped since July pointing at nothing.

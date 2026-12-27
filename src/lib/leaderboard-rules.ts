@@ -57,6 +57,8 @@ export function getAbsoluteValue(entry: LeaderboardEntry, sort: LeaderboardRuleS
       return entry.likes ?? 0;
     case 'subscribers':
       return entry.subscribers ?? 0;
+    case 'live':
+      return entry.liveTotal ?? 0;
     default:
       return entry.total ?? 0;
   }
@@ -70,14 +72,14 @@ export function getAbsoluteValue(entry: LeaderboardEntry, sort: LeaderboardRuleS
  * always show the direct-referral count.
  */
 export function getEntryValue(entry: LeaderboardEntry, sort: LeaderboardRuleSort, period: LeaderboardPeriod): number {
-  if (isReferralBoard(sort)) return getAbsoluteValue(entry, sort);
+  if (isReferralBoard(sort) || sort === 'live') return getAbsoluteValue(entry, sort);
   if (period !== 'all') return entry.delta ?? 0;
   return getAbsoluteValue(entry, sort);
 }
 
 /** Whether a period board has any row that shows a delta at all. */
 export function hasDelta(entry: LeaderboardEntry, sort: LeaderboardRuleSort, period: LeaderboardPeriod): boolean {
-  if (isReferralBoard(sort) || period === 'all') return true;
+  if (isReferralBoard(sort) || sort === 'live' || period === 'all') return true;
   return typeof entry.delta === 'number';
 }
 

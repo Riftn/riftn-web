@@ -111,7 +111,7 @@ export function EditionOptions({ value, onChange, disabled, defaultOpen }: Editi
               disabled={disabled}
               value={copies}
               onChange={(e) => setCopies(e.target.value.replace(/[^\d]/g, ''))}
-              className="w-full box-border rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-white text-sm tabular-nums focus:outline-none focus:border-white/40"
+              className="w-full box-border rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-white text-sm tabular-nums focus:outline-none"
               aria-invalid={supply == null}
             />
             <span className={cn('block text-xs mt-1', supply == null ? 'text-red-300' : 'text-white/40')}>

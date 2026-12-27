@@ -85,16 +85,20 @@ function fail(error: { message?: string } | null, fallback: string): never {
   throw new Error(error?.message || fallback);
 }
 
-async function seatsFor(roomId: string): Promise<CoStreamSeat[]> {
+async function readSeats(roomId: string): Promise<CoStreamSeat[]> {
   const { data, error } = await table(supabase, 'live_costream_guests')
     .select('id, costream_id, wallet, stream_id, username, status, muted, updated_at')
     .eq('costream_id', roomId)
     .order('created_at', { ascending: true });
-  if (error) {
-    if (!isMissingTable(error)) logger.warn('Could not read co-stream seats', error);
-    return [];
-  }
+  if (error && !isMissingTable(error)) fail(error, 'Could not read the seats');
   return (data || []) as CoStreamSeat[];
+}
+
+async function seatsFor(roomId: string): Promise<CoStreamSeat[]> {
+  return readSeats(roomId).catch((error) => {
+    logger.warn('Could not read co-stream seats', error);
+    return [];
+  });
 }
 
 async function withSeats(room: CoStreamRoom | null): Promise<CoStreamState | null> {
@@ -106,13 +110,22 @@ async function withSeats(room: CoStreamRoom | null): Promise<CoStreamState | nul
 // migration, and naming a column the database lacks fails the whole read.
 const ROOM_COLUMNS = '*';
 
-export async function getCoStream(roomId: string): Promise<CoStreamState | null> {
+/**
+ * The room and its seats. Null only when the room is really not there; a read
+ * that failed throws. Anyone on screen must use this one: taking a dropped
+ * request for "the live has ended" threw guests out on one bad moment of wifi.
+ */
+export async function readCoStream(roomId: string): Promise<CoStreamState | null> {
   const { data, error } = await table(supabase, 'live_costreams').select(ROOM_COLUMNS).eq('id', roomId).maybeSingle();
-  if (error) {
-    if (!isMissingTable(error)) logger.warn('Could not read co-stream', error);
+  if (error && !isMissingTable(error)) fail(error, 'Could not read the room');
+  return data ? { room: data as CoStreamRoom, seats: await readSeats(roomId) } : null;
+}
+
+export async function getCoStream(roomId: string): Promise<CoStreamState | null> {
+  return readCoStream(roomId).catch((error) => {
+    logger.warn('Could not read co-stream', error);
     return null;
-  }
-  return withSeats(data as CoStreamRoom | null);
+  });
 }
 
 /**

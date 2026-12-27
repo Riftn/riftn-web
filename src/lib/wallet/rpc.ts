@@ -3,7 +3,7 @@ import type { ChainId } from '@/components/app/ChainSelector';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 /** Wallet reads can recover when one RPC rejects requests or stops responding. */
-export async function walletRpc(chainId: ChainId, method: 'eth_getBalance' | 'eth_call', params: unknown[]): Promise<string> {
+export async function walletRpc(chainId: ChainId, method: 'eth_getBalance' | 'eth_call' | 'eth_gasPrice', params: unknown[]): Promise<string> {
   await initChainRpcUrls();
   const configured = CHAIN_CONFIGS[chainId]?.rpcUrl;
   if (!configured) throw new Error(_translateCopy('copy.5ad358dead59', { defaultValue: 'Network unavailable' }));

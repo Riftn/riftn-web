@@ -1,3 +1,4 @@
+import { badgeImage } from '@/lib/staking-badges';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { expectedShelfSeat } from '@/lib/story-shelf-seat';
@@ -7,9 +8,9 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, loading: false }) }));
-vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[] }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
+vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -18,7 +19,7 @@ vi.mock('@/hooks/use-badge-balance', () => ({
     displayName: address === 'host' ? 'Stage Host' : undefined,
     hideBadgeAndBalance: prefs.hiddenBadge,
   }),
-  useBadgeVisual: () => ({ url: '/tier.png', name: 'Dolphin' }),
+  useBadgeVisual: () => ({ url: badgeImage('Dolphin'), name: 'Dolphin' }),
 }));
 vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));
@@ -28,11 +29,14 @@ vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => desktop }
 vi.mock('@/hooks/use-kids-mode', () => ({ useKidsModeLock: () => false }));
 vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
 vi.mock('@/components/app/feeds/LiveNowBar', () => ({
-  useLiveNowItems: () => ({ items: [{ wallet: 'host', id: '1', kind: 'stage', title: 'Live now' }], open: actions.openLive }),
+  useLiveNowItems: () => ({ items: [{ wallet: 'host', id: '1', kind: 'stage', title: 'Live now' }, ...(prefs.onAir ? [{ wallet: 'Owner', id: '6b2a692a735fe7767824e663', tokenId: 7, kind: 'stream', title: 'My show', playbackUrls: ['x'] }] : [])], open: actions.openLive }),
   faceUrlOf: () => null,
 }));
 vi.mock('@/hooks/use-story-shelf', () => ({
-  useStoryShelf: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'minter', 'late', 'soon'], shelf: [{
+  useStoryShelf: (hosts: string) => ({ isFetching: prefs.fetching, data: { askedHosts: hosts, liveHosts: ['host', 'minter', 'late', 'soon', 'owner'], shelf: [...(prefs.ownStory ? [{
+    own: true, author: { address: 'owner', username: 'owner' }, latestAt: new Date().toISOString(),
+    items: [{ id: 'mine', status: 'ready', type: 'photo', mediaUrl: '/mine.jpg' }],
+  }] : []), {
     author: { address: 'reader', username: 'creator', displayName: 'River Song' }, latestAt: new Date().toISOString(), items: [
       { id: 'seen', status: 'ready', type: 'photo', mediaUrl: '/seen.jpg', viewed: true },
       { status: 'ready', type: 'video', mediaUrl: '/private.mp4', posterUrl: '/mature.jpg', isMature: true },
@@ -48,6 +52,28 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
 
+it('keeps empty seats over the first row of a visit, draws it in once, then leaves the plain tiles', async () => {
+  vi.useFakeTimers();
+  try {
+    const first = render(<StoryShelf />);
+    const drawn = () => document.querySelectorAll('[data-story-tile][data-paint]');
+    const seats = () => document.querySelectorAll('[data-activity] > [data-st-seat]');
+    expect(seats().length).toBeGreaterThan(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1250); });
+    expect(drawn().length).toBeGreaterThan(0);
+    expect((drawn()[1] as HTMLElement).style.getPropertyValue('--st-i')).toBe('1');
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(drawn()).toHaveLength(0);
+    expect(seats()).toHaveLength(0);
+    first.unmount();
+    // Coming back to Home shows it at once.
+    render(<StoryShelf />).unmount();
+    expect(drawn()).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('keeps names and word tags up to six on phones, then faces only with Create kept', () => {
   prefs.storiesEnabled = true;
   prefs.extra = 4;
@@ -59,8 +85,13 @@ it('keeps names and word tags up to six on phones, then faces only with Create k
     expect(row().querySelectorAll('[data-st-line] [data-st-tag]')).toHaveLength(6);
     expect(row().querySelector('[data-st-face-tag]')).toBeNull();
     expect(row().querySelector('[data-kind="create"]')).toBeTruthy();
+    // One more while someone looks: the row keeps its shape, the next one is faces.
     prefs.extra = 5;
     view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-up', '7');
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    view.unmount();
+    render(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
     expect(row().querySelectorAll('[data-st-face-tag]')).toHaveLength(7);
     expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
@@ -98,8 +129,9 @@ it('keeps full pills up to twelve on desktop', () => {
     const row = () => screen.getByRole('group', { name: 'Activity' });
     expect(row()).not.toHaveAttribute('data-avatars-only');
     expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
+    view.unmount();
     prefs.extra = 11;
-    view.rerender(<StoryShelf />);
+    render(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
   } finally {
     prefs.extra = 0;
@@ -246,6 +278,26 @@ it('hides the word tags from the menu while the row is faces only, and keeps the
   }
 });
 
+it('draws the row once, when every list is in, then keeps it up while they refresh', () => {
+  localStorage.removeItem('riftn.activityRow');
+  prefs.fetching = true;
+  try {
+    const view = render(<StoryShelf />);
+    const tiles = () => view.container.querySelectorAll('[data-activity]').length;
+    expect(view.container.querySelectorAll('[data-st-loading]').length).toBeGreaterThan(0);
+    expect(tiles()).toBe(0);
+    prefs.fetching = false;
+    view.rerender(<StoryShelf />);
+    expect(view.container.querySelectorAll('[data-st-loading]')).toHaveLength(0);
+    expect(tiles()).toBe(2);
+    prefs.fetching = true;
+    view.rerender(<StoryShelf />);
+    expect(tiles()).toBe(2);
+  } finally {
+    prefs.fetching = false;
+  }
+});
+
 it('puts what is on air first, then the rest closest to now', () => {
   const row = (id: string, kind: string, minutes: number) => ({
     id, kind, wallet: id, name: id, at: new Date(Date.now() + minutes * 60_000).toISOString(), open: vi.fn(),
@@ -256,6 +308,58 @@ it('puts what is on air first, then the rest closest to now', () => {
     expect([...container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent)).toEqual(['Stage', 'Story', 'Stage', 'Replay']);
   } finally {
     prefs.rows = [];
+  }
+});
+
+it('shows your own live as your tile, with your Moments behind it', () => {
+  prefs.ownStory = true;
+  try {
+    const view = render(<StoryShelf />);
+    expect(view.container.querySelector('[data-kind="me"]')).not.toBeNull();
+    prefs.onAir = true;
+    view.rerender(<StoryShelf key="live" />);
+    expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
+    const tags = [...view.container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent);
+    expect(tags).toEqual(['Stage', 'Live', 'Story']);
+    const openViewer = vi.fn();
+    const before = useStoriesStore.getState().openViewer;
+    useStoriesStore.setState({ openViewer });
+    view.rerender(<StoryShelf key="open" />);
+    fireEvent.click(view.container.querySelectorAll('[data-story-tile][data-kind="live"]')[1]);
+    useStoriesStore.setState({ openViewer: before });
+    const [playlist, index] = openViewer.mock.calls[0];
+    expect(playlist[index].author.address).toBe('owner');
+    expect(playlist[index].items[0].activity).toMatchObject({ heart: '7', live: { tokenId: 7 } });
+    expect(playlist[index].items[1].id).toBe('mine');
+  } finally {
+    prefs.ownStory = false;
+    prefs.onAir = false;
+  }
+});
+
+it('puts live TV after everything else and before the replays, with who is watching', () => {
+  const at = new Date(Date.now() - 60_000).toISOString();
+  prefs.rows = [
+    { id: 'r1', kind: 'replay', wallet: 'late', name: 'Rae', at, open: vi.fn() },
+    { id: 'm1', kind: 'mint', wallet: 'minter', name: 'Otto', at: new Date(Date.now() - 36e5).toISOString(), open: vi.fn() },
+  ];
+  prefs.tv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: 1200 };
+  try {
+    const view = render(<StoryShelf />);
+    const kinds = () => [...view.container.querySelectorAll('[data-activity]')].map(tile => tile.getAttribute('data-activity'));
+    expect(kinds().slice(-3)).toEqual(['mint', 'tv', 'replay']);
+    const tile = () => view.container.querySelector('[data-activity="tv"]');
+    expect(tile()).toHaveTextContent('Botflix TV');
+    expect(tile()).toHaveTextContent('1.2K watching');
+    // Always on, so watching it never takes its ring away.
+    act(() => markActivityViewed(['tv:ch-1']));
+    expect(tile()).toHaveAttribute('data-seen', 'false');
+    prefs.tv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: null };
+    view.rerender(<StoryShelf />);
+    expect(tile()).not.toHaveTextContent('watching');
+  } finally {
+    prefs.rows = [];
+    prefs.tv = null;
   }
 });
 
@@ -276,6 +380,17 @@ it('takes the ring off anything already viewed and leaves its word tag', () => {
     expect(tile('moment')).toHaveAttribute('data-seen', 'true');
   } finally {
     prefs.rows = [];
+  }
+});
+
+it('keeps the ring on a live after it was watched, for as long as it is on', () => {
+  prefs.onAir = true;
+  try {
+    const { container } = render(<StoryShelf />);
+    act(() => markActivityViewed(['stream:6b2a692a735fe7767824e663']));
+    expect(container.querySelector('[data-activity="stream"]')).toHaveAttribute('data-seen', 'false');
+  } finally {
+    prefs.onAir = false;
   }
 });
 

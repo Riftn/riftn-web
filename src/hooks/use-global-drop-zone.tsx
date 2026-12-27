@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
+import { useSteadyObject } from '@/hooks/use-steady-object';
 import type { AttachedSound } from '@/features/post/hooks/usePostSound';
 
 interface GlobalDropZoneContextType {
@@ -160,30 +161,32 @@ export function GlobalDropZoneProvider({ children }: { children: ReactNode }) {
     };
   }, [isSuppressed]);
 
+  const value = useSteadyObject({
+    isPostModalOpen,
+    openPostModal,
+    openPostModalWithFiles,
+    openPostModalWithSound,
+    initialSound,
+    clearInitialSound,
+    closePostModal,
+    pendingFiles,
+    clearPendingFiles,
+    initialText,
+    clearInitialText,
+    initialCategory,
+    clearInitialCategory,
+    suppressGlobalDrop,
+    unsuppressGlobalDrop,
+  });
+
   return (
-    <GlobalDropZoneContext.Provider value={{ 
-      isPostModalOpen, 
-      openPostModal,
-      openPostModalWithFiles,
-      openPostModalWithSound,
-      initialSound,
-      clearInitialSound,
-      closePostModal, 
-      pendingFiles, 
-      clearPendingFiles,
-      initialText,
-      clearInitialText,
-      initialCategory,
-      clearInitialCategory,
-      suppressGlobalDrop,
-      unsuppressGlobalDrop,
-    }}>
+    <GlobalDropZoneContext.Provider value={value}>
       {children}
       
       {/* Global drop overlay */}
       {isDragging && !isSuppressed && (
         <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center pointer-events-none">
-          <div className="border-2 border-dashed border-white/40 rounded-3xl p-12 flex flex-col items-center gap-4">
+          <div className="border-2 border-dashed border-white/40 rounded-2xl p-12 flex flex-col items-center gap-4">
             <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center">
               <svg 
                 className="w-8 h-8 text-white" 

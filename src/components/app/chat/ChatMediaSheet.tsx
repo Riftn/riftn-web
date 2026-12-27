@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import Mic from '@/components/ui/cut-icons/mic';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -22,6 +23,7 @@ import { fetchChatMedia, type ChatMediaItem, type ChatMediaKind } from '@/lib/co
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHIP = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors';
 
@@ -109,6 +111,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
           <>
             <div data-no-swipe className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
               <button
+                aria-pressed={picked === null}
                 type="button"
                 data-chat-media-chip
                 data-selected={picked === null ? '' : undefined}
@@ -119,6 +122,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
               </button>
               {chats.map((c) => (
                 <button
+                  aria-pressed={picked === c.id}
                   key={c.id}
                   type="button"
                   data-chat-media-chip
@@ -139,6 +143,8 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                   {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-lg bg-white/[0.06]" />)}
                 </div>
+              ) : memberships.isLoadingError || media.isLoadingError ? (
+                <LoadFailed onRetry={() => (memberships.isLoadingError ? memberships.refetch() : media.refetch())} size="drawer" />
               ) : !items.length ? (
                 <AppState
                   icon="images"
@@ -178,7 +184,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                     ))}
                   </div>
                   {media.hasNextPage && (
-                    <div className="flex justify-center pt-4">
+                    <LoadsAhead className="flex justify-center pt-4" onReach={media.fetchNextPage} busy={media.isFetchingNextPage || media.isFetchNextPageError}>
                       <button
                         type="button"
                         onClick={() => void media.fetchNextPage()}
@@ -189,7 +195,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                         {media.isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
                         {t('chatMedia.more', 'Show more')}
                       </button>
-                    </div>
+                    </LoadsAhead>
                   )}
                 </>
               )}

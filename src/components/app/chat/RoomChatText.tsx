@@ -1,10 +1,11 @@
 import { useRef } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation as useCopy } from 'react-i18next';
 import Languages from '@/components/ui/cut-icons/language';
 import { renderTextWithLinks, useTranslation } from '../TranslatableText';
 
 /** A message owns its translation choice; translating one never submits the room. */
-export function RoomChatText({ text }: { text: string }) {
+export const RoomChatText = walledRow(function RoomChatText({ text }: { text: string }) {
   const { t } = useCopy();
   const ref = useRef<HTMLParagraphElement>(null);
   const translation = useTranslation(text, 'chat', ref);
@@ -18,7 +19,7 @@ export function RoomChatText({ text }: { text: string }) {
           type="button"
           disabled={translation.isLoading}
           onClick={() => translation.isTranslated ? translation.handleShowOriginal() : void translation.handleTranslate()}
-          className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white disabled:opacity-50"
+          className="mt-1 inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white disabled:opacity-50"
           aria-label={translation.isTranslated ? t('common.showOriginal') : t('comments.translate')}
           aria-busy={translation.isLoading}
         >
@@ -26,7 +27,7 @@ export function RoomChatText({ text }: { text: string }) {
           {translation.isLoading ? t('common.translating') : translation.isTranslated ? t('common.showOriginal') : t('comments.translate')}
         </button>
       )}
-      {translation.error && <span role="status" className="ml-1 text-[10px] text-zinc-400">{translation.error}</span>}
+      {translation.error && <span role="status" className="ml-1 text-[11px] text-zinc-400">{translation.error}</span>}
     </div>
   );
-}
+}, (props) => props.text, 'RoomChatText');

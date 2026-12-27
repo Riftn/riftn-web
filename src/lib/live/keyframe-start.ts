@@ -19,6 +19,7 @@
 
 import type Hls from 'hls.js';
 import type { HlsConfig, Loader, LoaderCallbacks, LoaderConfiguration, PlaylistLoaderContext } from 'hls.js';
+import { lightChoice, onWeakConnection } from './light-copy';
 
 type HlsCtor = typeof Hls;
 
@@ -109,11 +110,14 @@ export function keyframeOffsetIn(start: LiveStart, playlist: string): number | n
 }
 
 /**
- * hls.js settings for a low-latency live, with the keyframe start added.
- * Anything else (a big event plays whole segments well behind live) is
- * returned as it came.
+ * Live rooms and their warm standbys share the same initial rendition.
+ * Only low-latency playlists also need the keyframe adjustment.
  */
 export function startOnKeyframe<T extends Partial<HlsConfig>>(HlsClass: HlsCtor, config: T): T {
+  // startLevel selects the first rendition only. hls.js still adapts after it.
+  if (config.startLevel === undefined && lightChoice() === 'auto' && onWeakConnection()) {
+    config = { ...config, startLevel: 0 };
+  }
   const Base = HlsClass.DefaultConfig?.loader as (new (config: HlsConfig) => Loader<PlaylistLoaderContext>) | undefined;
   if (!config.lowLatencyMode || !Base) return config;
 

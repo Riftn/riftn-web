@@ -8,12 +8,14 @@
  * The server keeps the rules (riftn-backend src/games/chess.service.ts) and
  * sends the legal moves for whoever is on move, so this page only draws.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Cpu, Crown, Flag, Handshake, ListChecks, Loader2, Share2, Swords } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
@@ -24,6 +26,10 @@ import {
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -53,13 +59,13 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
   return (
     <div className={`flex items-center gap-2 rounded-xl px-3 py-2 ${active ? 'bg-white/10 ring-1 ring-white/25' : ''}`}>
       <Avatar className="h-8 w-8 shrink-0">
-        {player?.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+        {player?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-xs text-white">
           {player?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : name.replace('@', '').charAt(0).toUpperCase() || '?'}
         </AvatarFallback>
       </Avatar>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name || '…'}</span>
-      {clock ? <span className={`shrink-0 font-mono text-xs ${active ? 'text-white' : 'text-zinc-500'}`}>{clock}</span> : null}
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name}</span>
+      {clock ? <span className={`shrink-0 tabular-nums text-xs ${active ? 'text-white' : 'text-zinc-500'}`}>{clock}</span> : null}
     </div>
   );
 }
@@ -134,7 +140,7 @@ function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
         {pick.best
           ? t('games.chess.pickBest', { defaultValue: '{{san}} was the best move', san: pick.san })
           : t('games.chess.pickNotBest', { defaultValue: 'Best was {{best}}. You played {{san}}.', best: pick.bestSan, san: pick.san })}
-        <span className="ml-2 rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-zinc-200">
+        <span className="ml-2 rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-zinc-200">
           {t('games.chess.pickPoints', { defaultValue: '+{{n}} pts', n: pick.points })}
         </span>
       </p>
@@ -199,7 +205,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   if (error) {
     return <p className="py-16 text-center text-sm text-zinc-400">{t('games.chess.notFound', { defaultValue: 'This game could not be found.' })}</p>;
   }
-  if (!game) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>;
+  if (!game) return <GameLoading board="aspect-square" side />;
 
   const flipped = game.you === 'b';
   const top = flipped ? game.white : game.black;
@@ -312,8 +318,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    if (window.confirm(t('games.chess.resignConfirm', { defaultValue: 'Resign this game?' }))) void run(() => chessAction(id, 'resign'));
+                  onClick={async () => {
+                    if (await askConfirm(t('games.chess.resignConfirm', { defaultValue: 'Resign this game?' }), { action: t('games.chess.resign', { defaultValue: 'Resign' }), danger: true })) void run(() => chessAction(id, 'resign'));
                   }}
                   className="flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-red-300 disabled:opacity-50"
                 >
@@ -379,7 +385,7 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
   return (
     <Link to={`/arcade/correspondence-chess?game=${game.id}`} className="flex items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
       <Avatar className="h-9 w-9 shrink-0">
-        {opponent?.avatarImageUrl ? <AvatarImage src={opponent.avatarImageUrl} alt="" /> : null}
+        {opponent?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(opponent.address, opponent.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-xs text-white">
           {opponent?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : nameOf(opponent).replace('@', '').charAt(0).toUpperCase() || '?'}
         </AvatarFallback>
@@ -394,7 +400,7 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
           {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { defaultValue: 'move {{n}}', n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
         </p>
       </div>
-      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${game.yourTurn || (game.status === 'pending' && game.createdBy?.address !== wallet) ? 'bg-emerald-600 text-white' : 'bg-zinc-800 text-zinc-300'}`}>{note}</span>
+      <span className={game.yourTurn || (game.status === 'pending' && game.createdBy?.address !== wallet) ? 'shrink-0 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}>{note}</span>
     </Link>
   );
 }
@@ -410,7 +416,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<ChessLevel>('normal');
   const [pickMode, setPickMode] = useState(searchParams.get('play') === 'computer');
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: 30_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: pollLoaded(30_000) });
 
   const send = async () => {
     setBusy(true);
@@ -443,20 +449,18 @@ function Lobby({ wallet }: { wallet: string }) {
 
   const section = (title: string, list: ChessGame[]) => list.length ? (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h2>
+      <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
       {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
     </section>
   ) : null;
 
-  const chip = (active: boolean) => active
-    ? 'rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black'
-    : 'rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700';
+  const chip = (active: boolean) => ({ 'data-kit-chip': true, 'data-size': 'sm', 'data-active': active, 'aria-pressed': active });
 
   return (
     <div className="flex flex-col gap-6">
       <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Swords className="h-4 w-4" />{t('games.chess.newGame', { defaultValue: 'New game' })}</h2>
-        <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-zinc-800 p-1" role="tablist">
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" role="tablist">
           {(['friend', 'computer'] as const).map((a) => (
             <button
               key={a}
@@ -464,7 +468,7 @@ function Lobby({ wallet }: { wallet: string }) {
               role="tab"
               aria-selected={against === a}
               onClick={() => setAgainst(a)}
-              className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${against === a ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${against === a ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
             >
               {a === 'computer' ? <Cpu className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
               {a === 'computer' ? t('games.chess.againstComputer', { defaultValue: 'The computer' }) : t('games.chess.againstFriend', { defaultValue: 'A friend' })}
@@ -476,15 +480,15 @@ function Lobby({ wallet }: { wallet: string }) {
             <input
               value={opponent}
               onChange={(e) => setOpponent(e.target.value)}
-              placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username of a friend (empty = open to anyone)' })}
-              className="w-full rounded-lg bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+              placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
+              className="w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
               autoCapitalize="none"
               autoCorrect="off"
             />
             <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.daysLabel', { defaultValue: 'Days per move' })}</p>
             <div className="flex flex-wrap gap-1.5">
               {DAY_CHOICES.map((d) => (
-                <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
+                <button key={d} type="button" {...chip(days === d)} onClick={() => setDays(d)}>
                   {t('games.chess.dayChip', { defaultValue: '{{days}}d', days: d })}
                 </button>
               ))}
@@ -495,7 +499,7 @@ function Lobby({ wallet }: { wallet: string }) {
             <p className="mb-1.5 text-xs text-zinc-500">{t('games.chess.levelLabel', { defaultValue: 'Strength' })}</p>
             <div className="flex flex-wrap gap-1.5">
               {LEVELS.map((l) => (
-                <button key={l} type="button" className={chip(level === l)} onClick={() => setLevel(l)}>
+                <button key={l} type="button" {...chip(level === l)} onClick={() => setLevel(l)}>
                   {t(`games.chess.level.${l}`, { defaultValue: l === 'easy' ? 'Easy' : l === 'strong' ? 'Strong' : 'Normal' })}
                 </button>
               ))}
@@ -505,7 +509,7 @@ function Lobby({ wallet }: { wallet: string }) {
         <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.colorLabel', { defaultValue: 'You play' })}</p>
         <div className="flex flex-wrap gap-1.5">
           {(['random', 'white', 'black'] as const).map((c) => (
-            <button key={c} type="button" className={chip(color === c)} onClick={() => setColor(c)}>
+            <button key={c} type="button" {...chip(color === c)} onClick={() => setColor(c)}>
               {t(`games.chess.color.${c}`, { defaultValue: c === 'random' ? 'Random' : c === 'white' ? 'White' : 'Black' })}
             </button>
           ))}
@@ -529,14 +533,14 @@ function Lobby({ wallet }: { wallet: string }) {
         </button>
       </section>
 
-      {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
+      {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
       {section(t('games.chess.yourMove', { defaultValue: 'Your move' }), yourMove)}
       {section(t('games.chess.challenges', { defaultValue: 'Challenges' }), invites)}
       {section(t('games.chess.waitingOnThem', { defaultValue: 'Waiting on them' }), theirMove)}
       {section(t('games.chess.openChallenges', { defaultValue: 'Open challenges' }), data?.open ?? [])}
       {section(t('games.chess.finished', { defaultValue: 'Finished' }), done)}
-      {!isLoading && !games.length && !(data?.open ?? []).length ? (
-        <p className="text-center text-sm text-zinc-500">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
+      {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+        <p data-scene-pane className="text-center text-sm text-zinc-400">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
       ) : null}
     </div>
   );
@@ -581,7 +585,6 @@ export default function ArcadeCorrespondenceChessPage() {
           </Link>
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-lg font-bold text-white"><Crown className="h-5 w-5" />{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.chess.intro', { defaultValue: 'Play a friend at your own pace. Days per move, and a notification when it is your turn.' })}</p>
           </div>
         </div>
         {gameId ? (
@@ -589,8 +592,8 @@ export default function ArcadeCorrespondenceChessPage() {
         ) : wallet ? (
           <Lobby wallet={wallet} />
         ) : (
-          <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-5 py-12 text-center ring-1 ring-white/[0.06]">
+            <p className="text-sm text-zinc-300">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
             <button type="button" onClick={() => void connect()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black">
               {t('games.signIn', { defaultValue: 'Sign in' })}
             </button>

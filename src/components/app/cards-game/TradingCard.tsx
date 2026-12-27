@@ -14,7 +14,7 @@ import { formatCount } from '@/lib/format-count';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
-import type { CardPerson, CardRarity } from '@/lib/cards/cards';
+import type { CardPerson, CardRarity } from '@/lib/cards/card-data';
 import { personName as nameOf, personHandle } from '@/lib/person-name';
 
 const PIPS: Record<CardRarity, number> = { common: 1, rare: 2, epic: 3, legendary: 4 };

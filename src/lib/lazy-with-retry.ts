@@ -307,6 +307,25 @@ export function isChunkLoadError(error: unknown): boolean {
   return CHUNK_ERROR_PATTERNS.some((pattern) => message.includes(pattern));
 }
 
+/** What went wrong with code that was only fetched ahead of time. */
+const quietErrors = new WeakSet<object>();
+
+/**
+ * Fetch code before it is needed. Nobody is waiting for it yet, so a failure
+ * never reloads the page: the real use asks again and deals with it then.
+ */
+export function quietly<T>(load: () => Promise<T>): Promise<T> {
+  return load().catch((error: unknown) => {
+    if (error && typeof error === 'object') quietErrors.add(error);
+    throw error;
+  });
+}
+
+/** Whether this error came from a `quietly` load. */
+export function failedQuietly(error: unknown): boolean {
+  return !!error && typeof error === 'object' && quietErrors.has(error);
+}
+
 /**
  * Wraps React.lazy() with retry + auto-reload on chunk load failure.
  *
@@ -328,6 +347,11 @@ export type PreloadableLazy<T extends React.ComponentType<any>> = React.LazyExot
    * module; once it has resolved, rendering the component never suspends.
    */
   preload: () => Promise<{ default: T }>;
+  /**
+   * The same ahead of time, when nobody waits for it: a failure stays
+   * `quietly` and the real use asks again.
+   */
+  warm: () => Promise<void>;
 };
 
 export function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -387,5 +411,8 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
     return load();
   }) as PreloadableLazy<T>;
   component.preload = load;
+  component.warm = async () => {
+    if (!loaded && !inflight) loaded = await quietly(importFn);
+  };
   return component;
 }

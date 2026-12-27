@@ -90,7 +90,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
       <span className={cn('mx-auto flex items-center justify-center', compact ? 'mb-3 h-12 w-12' : 'mb-4 h-16 w-16')}>
         <ThemedIcon icon="buy" alt="" className="h-full w-full object-contain" />
       </span>
-      <p data-kit-eyebrow className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+      <p data-kit-eyebrow className="text-xs font-semibold text-zinc-500">
         {t('tokenLaunch.eyebrow')}
       </p>
       <h2 className="mt-1 text-[19px] font-semibold text-white">{t('tokenLaunch.riftTitle')}</h2>
@@ -114,7 +114,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
         <>
           <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-zinc-400">{t('tokenLaunch.riftStatus')}</p>
           {loading ? (
-            <Loader2 className="mx-auto mt-5 h-5 w-5 animate-spin text-zinc-500" />
+            <div aria-busy="true" className="mx-auto mt-5 h-[42px] max-w-xs animate-pulse rounded-[10px] bg-white/[0.06] motion-reduce:animate-none" />
           ) : accountEmail ? (
             <div className="mx-auto mt-5 flex max-w-xs flex-col gap-2">
               <KitButton onClick={() => void submit(true)} disabled={busy} className="w-full">

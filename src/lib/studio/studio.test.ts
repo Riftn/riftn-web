@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fadeProgress, formatCountdown, outputSize, pixelRect } from './program';
+import { cardLayers, fadeProgress, formatCountdown, outputSize, pixelRect } from './program';
 import { cardForScene, loadSceneCustoms, sceneMutesMic } from './scenes';
 import { describeRect, loadSourceConfigs, placeSource, saveSourceConfigs, type SourceConfig } from './sources';
 import { clampVolume } from './audio-desk';
@@ -93,5 +93,15 @@ describe('audio desk', () => {
     expect(clampVolume(-1)).toBe(0);
     expect(clampVolume(5)).toBe(2);
     expect(clampVolume(Number.NaN)).toBe(1);
+  });
+});
+
+describe('cardLayers', () => {
+  it('never shows the camera while one card replaces another', () => {
+    expect(cardLayers('brb', 'starting', 0.3)).toEqual({ live: false, cards: [{ card: 'starting', alpha: 1 }, { card: 'brb', alpha: 0.3 }] });
+  });
+  it('fades the first card in over the picture and the last one out to it', () => {
+    expect(cardLayers('starting', null, 0.3)).toEqual({ live: true, cards: [{ card: 'starting', alpha: 0.3 }] });
+    expect(cardLayers(null, 'starting', 1)).toEqual({ live: true, cards: [] });
   });
 });

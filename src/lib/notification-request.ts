@@ -8,6 +8,7 @@
  * page in one query (rows ask one at a time; ids asked for in the same tick
  * share one round trip), so a page of 15 costs one or two reads, not 15.
  */
+import type { UseQueryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isPositiveReaction, type PostReaction } from '@/lib/reactions';
 import type { CommentMediaType } from '@/lib/comment-threads';
@@ -148,4 +149,30 @@ export function notificationHasRequestCard(n: DeHubNotification): boolean {
   const type = n.type as string;
   if (REQUEST_COMMENT_TYPES.has(type)) return !!row._customCommentId;
   return type === 'feature_request_new' && !!row._customReferenceId;
+}
+
+/** The comment a row's card shows. The list asks for the first ones itself, so the rows open at full height. */
+export const requestCommentQuery = (commentId: string | undefined, viewer: string) => ({
+  queryKey: ['notification-request-comment', commentId, viewer],
+  queryFn: () => loadRequestComment(commentId!, viewer),
+  enabled: !!commentId,
+  staleTime: 60_000,
+});
+
+/** The same for a new request's card. */
+export const requestQuery = (requestId: string | undefined) => ({
+  queryKey: ['notification-request', requestId],
+  queryFn: () => loadRequest(requestId!),
+  enabled: !!requestId,
+  staleTime: 60_000,
+});
+
+/** What each of these rows still has to load before its card can be drawn. */
+export function requestCardQueries(rows: DeHubNotification[], viewer: string): UseQueryOptions<RequestCommentView | RequestView | null>[] {
+  return rows.filter(notificationHasRequestCard).map((n) => {
+    const row = n as Row;
+    return (n.type as string) === 'feature_request_new'
+      ? requestQuery(row._customReferenceId)
+      : requestCommentQuery(row._customCommentId, viewer);
+  });
 }

@@ -21,16 +21,18 @@ import {
   BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { ChapterCard } from '@/components/app/books/ChapterCard';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PAGE_URL = 'https://riftn.com/app/books';
 type Tab = 'foryou' | 'library' | 'serials' | 'classics';
 const TABS: Tab[] = ['foryou', 'library', 'serials', 'classics'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
+const BAR = { background: 'var(--kit-chip-bg)' } as const;
 
 function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
   if (b.classic || b.mode === 'free') return b.classic ? tx('freeClassic') : tx('free');
   if (b.mode === 'book' && b.bookPrice) return tx('tokens', { n: formatCount(b.bookPrice) });
-  return b.freeChapters > 0 ? tx('free') + ` · ${tx('chaptersCount', { n: b.freeChapters })}` : tx('tokens', { n: formatCount(b.earlyPrice) });
+  return b.freeChapters > 0 ? tx('free') + ` · ${tx('chaptersCount', { count: b.freeChapters, n: b.freeChapters })}` : tx('tokens', { n: formatCount(b.earlyPrice) });
 }
 
 export default function BooksPage() {
@@ -44,9 +46,16 @@ export default function BooksPage() {
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'foryou') as Tab;
   const genre = params.get('genre') || '';
   const [home, setHome] = useState<BooksHome | null>(null);
-  const [list, setList] = useState<ShelfItem[] | null>(null);
+  // Kept per shelf, so going back to one shows its books at once.
+  const shelf = `${tab}:${genre}`;
+  const [lists, setLists] = useState<Record<string, ShelfItem[]>>({});
+  const list = lists[shelf] ?? null;
   const [feed, setFeed] = useState<FeedChapter[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [shelfFailed, setShelfFailed] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((n) => n + 1);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [found, setFound] = useState<ShelfItem[] | null>(null);
@@ -61,28 +70,33 @@ export default function BooksPage() {
 
   useEffect(() => {
     let live = true;
+    setFailed(false);
     booksApi.home().then((h) => live && setHome(h)).catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, attempt]);
+
+  // My library belongs to the person signed in.
+  useEffect(() => { setLists({}); }, [isAuthenticated]);
 
   useEffect(() => {
     let live = true;
-    setList(null);
     if (tab === 'foryou' && !genre) return;
     const apiTab = tab === 'foryou' ? undefined : tab;
-    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setList(r.items)).catch(() => live && setList([]));
+    setShelfFailed(false);
+    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [shelf]: r.items }))).catch(() => live && setShelfFailed(true));
     if (tab === 'serials') booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
     return () => { live = false; };
-  }, [tab, genre, isAuthenticated]);
+  }, [tab, genre, shelf, isAuthenticated, attempt]);
 
   useEffect(() => {
     const q = query.trim();
+    setSearchFailed(false);
     if (q.length < 2) { setFound(null); return; }
     const t = window.setTimeout(() => {
-      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => setFound([]));
+      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => { setFound([]); setSearchFailed(true); });
     }, 250);
     return () => window.clearTimeout(t);
-  }, [query]);
+  }, [query, attempt]);
 
   const openBook = useCallback((b: Book) => navigate(`/app/book/${b.slug}`), [navigate]);
   const sample = useCallback((b: Book) => navigate(`/app/book/${b.slug}/1`), [navigate]);
@@ -114,7 +128,7 @@ export default function BooksPage() {
     <section data-books-hero className="mt-4">
       <p className="mb-2 text-[13px] font-semibold text-zinc-400">{current ? tx('continueReading') : tx('startReading')}</p>
       <div className="flex gap-4 lg:gap-5">
-        <button type="button" onClick={() => openBook(heroBook)} className="shrink-0">
+        <button type="button" data-item-menu={`/app/book/${heroBook.slug}`} onClick={() => openBook(heroBook)} className="shrink-0">
           <BookCover book={heroBook} width={phone ? 100 : 132} />
         </button>
         <div className="flex min-w-0 flex-1 flex-col justify-center">
@@ -122,7 +136,7 @@ export default function BooksPage() {
           <p className="mt-0.5 truncate text-[13px] text-zinc-400">
             {bookByline(heroBook)} · {current
               ? tx('chapterOf', { n: heroChapter, total: heroBook.chapterCount })
-              : [tx('chaptersCount', { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx('readersCount', { n: formatCount(heroBook.readers) }) : ''].filter(Boolean).join(' · ')}
+              : [tx('chaptersCount', { count: heroBook.chapterCount, n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx('readersCount', { count: heroBook.readers, n: formatCount(heroBook.readers) }) : ''].filter(Boolean).join(' · ')}
           </p>
           {current ? (
             <>
@@ -166,7 +180,7 @@ export default function BooksPage() {
           <button
             key={b.id}
             type="button"
-            onClick={() => (phone ? openBook(b) : setPicked(b))}
+            data-item-menu={`/app/book/${b.slug}`} onClick={() => (phone ? openBook(b) : setPicked(b))}
             onDoubleClick={() => openBook(b)}
             className={cn('w-[84px] shrink-0 text-left lg:w-[92px]', !phone && sidePick?.id === b.id && 'opacity-100')}
           >
@@ -180,7 +194,7 @@ export default function BooksPage() {
   ) : null;
 
   const bookRow = (b: Book, sub: ReactNode, people?: ReactNode) => (
-    <div key={b.id} role="button" tabIndex={0} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
+    <div key={b.id} role="button" tabIndex={0} data-item-menu={`/app/book/${b.slug}`} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
       className="flex cursor-pointer items-center gap-3 border-b py-3 last:border-b-0 last:pb-0" style={HAIRLINE}>
       <BookCover book={b} width={44} rounded={6} />
       <div className="min-w-0 flex-1">
@@ -202,11 +216,11 @@ export default function BooksPage() {
               : tx('friendsOne', { name: f.readers[0]?.displayName || f.readers[0]?.username || '', n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
           ))
-        : home.classics.map((b) => bookRow(b, `${tx('freeClassic')} · ${tx('chaptersCount', { n: b.chapterCount })}`))}
+        : home.classics.map((b) => bookRow(b, [bookByline(b), tx('chaptersCount', { count: b.chapterCount, n: b.chapterCount })].filter(Boolean).join(' · ')))}
     </section>
   ) : null;
 
-  const listBlock = list === null ? <ShelfSkeleton /> : list.length ? (
+  const listBlock = list === null && shelfFailed ? <LoadFailed icon="books" size="section" onRetry={retry} /> : list === null ? <RowsSkeleton /> : list.length ? (
     <div className="mt-2">
       {list.map(({ book: b, progress }) => bookRow(
         b,
@@ -216,13 +230,15 @@ export default function BooksPage() {
       ))}
     </div>
   ) : tab === 'library' ? (
-    <PageEmpty icon="books" title={tx('emptyLibraryTitle')} body={tx('emptyLibraryBody')} action={<button type="button" data-kit-button="primary" onClick={() => setTab('foryou')}>{tx('browseBooks')}</button>} />
+    <PageEmpty icon="books" title={tx('emptyLibraryTitle')} action={<button type="button" data-kit-button="primary" onClick={() => setTab('foryou')}>{tx('browseBooks')}</button>} />
   ) : (
-    <PageEmpty icon="books" title={tx('emptyShelfTitle')} body={tx('emptyShelfBody')} action={<button type="button" data-kit-button="primary" onClick={publish}>{tx('publish')}</button>} />
+    <PageEmpty icon="books" title={tx('emptyShelfTitle')} action={<button type="button" data-kit-button="primary" onClick={publish}>{tx('publish')}</button>} />
   );
 
   const body = failed && !home ? (
-    <PageEmpty icon="books" title={tx('errGeneric')} />
+    <LoadFailed icon="books" size="section" onRetry={retry} />
+  ) : found && searchFailed ? (
+    <LoadFailed icon="books" size="section" onRetry={retry} />
   ) : found ? (
     <div className="mt-2">
       {found.length ? found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`)) : <PageEmpty icon="books" title={tx('nothingFound')} />}
@@ -239,9 +255,12 @@ export default function BooksPage() {
         {coverRow(tx('freshBooks'), home.fresh.filter((b) => !b.classic))}
       </div>
     ) : <ShelfSkeleton />
+  ) : tab === 'serials' && (!feed || !list) ? (
+    // New chapters sit above the list, so both land together.
+    <ChaptersSkeleton />
   ) : tab === 'serials' ? (
     <div data-books-shelf>
-      {feed && feed.length ? (
+      {feed?.length ? (
         <section className="-mx-3 mt-2">
           {feed.map((item) => <ChapterCard key={`${item.book.id}-${item.chapter.no}`} item={item} />)}
         </section>
@@ -316,16 +335,58 @@ export default function BooksPage() {
 function ShelfSkeleton() {
   return (
     <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="flex gap-4">
-        <div className="h-[150px] w-[100px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />
-        <div className="flex-1 space-y-2 pt-6">
-          <div className="h-4 w-2/3 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
-          <div className="h-3 w-1/2 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
+      <div className="mb-3 h-3.5 w-24 rounded" style={BAR} />
+      <div className="flex gap-4 lg:gap-5">
+        <div className="h-[150px] w-[100px] rounded-lg lg:h-[198px] lg:w-[132px]" style={BAR} />
+        <div className="flex flex-1 flex-col justify-center gap-2">
+          <div className="h-4 w-2/3 rounded" style={BAR} />
+          <div className="h-3 w-1/2 rounded" style={BAR} />
+          <div className="mt-3 h-9 w-40 rounded-[10px]" style={BAR} />
         </div>
       </div>
-      <div className="mt-6 flex gap-3">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[126px] w-[84px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />)}
+      <div className="mb-3 mt-6 h-3.5 w-24 rounded" style={BAR} />
+      <div className="flex gap-3 overflow-hidden">
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[126px] w-[84px] shrink-0 rounded-lg lg:h-[138px] lg:w-[92px]" style={BAR} />)}
       </div>
+    </div>
+  );
+}
+
+/** My library, Free classics and a genre: one line per book. */
+function RowsSkeleton() {
+  return (
+    <div className="mt-2 animate-pulse" aria-hidden>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0" style={HAIRLINE}>
+          <div className="h-[66px] w-11 shrink-0 rounded-md" style={BAR} />
+          <div className="flex-1 space-y-2">
+            <div className="h-3.5 w-3/5 rounded" style={BAR} />
+            <div className="h-3 w-2/5 rounded" style={BAR} />
+          </div>
+          <div className="h-8 w-[68px] shrink-0 rounded-lg" style={BAR} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Serials: new chapters, each with its writer, cover and first lines. */
+function ChaptersSkeleton() {
+  return (
+    <div className="mt-2 animate-pulse" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="border-b py-3 last:border-b-0" style={HAIRLINE}>
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 shrink-0 rounded-full" style={BAR} />
+            <div className="flex-1 space-y-1.5"><div className="h-3 w-1/3 rounded" style={BAR} /><div className="h-2.5 w-1/2 rounded" style={BAR} /></div>
+          </div>
+          <div className="mt-3 flex gap-3">
+            <div className="h-[87px] w-[58px] shrink-0 rounded-md" style={BAR} />
+            <div className="flex-1 space-y-2.5 pt-1"><div className="h-2.5 w-3/5 rounded" style={BAR} /><div className="h-4 w-11/12 rounded" style={BAR} /><div className="h-2.5 w-2/5 rounded" style={BAR} /></div>
+          </div>
+          <div className="mt-4 space-y-2.5"><div className="h-3 w-full rounded" style={BAR} /><div className="h-3 w-11/12 rounded" style={BAR} /><div className="h-3 w-2/3 rounded" style={BAR} /></div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -342,9 +403,9 @@ function BookSidePanel({ book, onOpen, onSample }: { book: Book; onOpen: (b: Boo
         <BookCover book={book} width={72} />
         <div className="min-w-0">
           <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">{book.title}</p>
-          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { n: book.chapterCount })}</p>
+          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount })}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { n: formatCount(book.readers) })}</span> : null}
+            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { count: book.readers, n: formatCount(book.readers) })}</span> : null}
             {book.genres.slice(0, 2).map((g) => (
               <span key={g} className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{genreLabel(tx, g)}</span>
             ))}

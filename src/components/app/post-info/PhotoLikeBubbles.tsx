@@ -21,14 +21,14 @@ export function PhotoLikeBubbles({ photoUrl, people }: { photoUrl: string; peopl
   return (
     <div className="mb-3">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="min-h-11 rounded-full bg-white/10 px-4 text-sm font-medium text-white">
+        className="min-h-11 rounded-lg bg-white/10 px-4 text-sm font-medium text-white">
         {open ? t('reactionInfo.hidePreview', 'Hide preview') : t('reactionInfo.previewLikes', 'Preview large-badge likes')}
       </button>
       {open && (
         <div role="img" aria-label={bubbles.map(person => person.label).join(", ")} className="pointer-events-none relative mt-2 h-48 overflow-hidden rounded-xl">
           <img src={photoUrl} alt="" className="h-full w-full object-cover" onError={() => setOpen(false)} />
           {bubbles.map(({ address, avatar }, index) => (
-            <img key={address} src={buildAvatarUrl(address, avatar)} alt=""
+            <img key={address} data-keep-white src={buildAvatarUrl(address, avatar)} alt=""
               className="photo-like-bubble absolute size-9 rounded-full border-2 border-white/90 object-cover shadow-md"
               style={{ left: 16 + index * 42, bottom: [20, 38, 14][index], animationDelay: index * 120 + 'ms' }}
               onError={event => { event.currentTarget.hidden = true; }} />

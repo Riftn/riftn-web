@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { asHeading } from '@/lib/heading';
 import { cn } from '@/lib/utils';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 
@@ -86,7 +87,7 @@ export function AppState({
           className={cn('shrink-0 object-contain opacity-90', iconBySize[size], iconClassName)}
         />
       )}
-      <p className={cn('font-medium text-white', titleBySize[size])}>{title}</p>
+      <p className={cn('font-medium text-white', titleBySize[size])}>{typeof title === 'string' ? asHeading(title) : title}</p>
       {description && (
         <p className={cn(
           'mt-1.5 max-w-sm text-zinc-500',

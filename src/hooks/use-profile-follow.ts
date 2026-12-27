@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
@@ -102,7 +103,7 @@ export function useProfileFollow({
           setFollowStatus(false);
           setFollowOverride(address, false);
         }
-        handleApiError(error, _copy("copy.b775b90b6bc6", { defaultValue: "Failed to follow. Please try again." }));
+        handleApiError(error, _copy("copy.b775b90b6bc6", { defaultValue: "Couldn't follow. Try again." }));
       }
     } finally {
       followInFlight.current = false;
@@ -112,7 +113,7 @@ export function useProfileFollow({
 
   const handleUnfollow = async () => {
     if (!isAuthenticated) {
-      toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" }));
+      askSignIn();
       return;
     }
 
@@ -135,7 +136,7 @@ export function useProfileFollow({
     } catch (error) {
       setFollowStatus(true);
       setFollowOverride(profile.walletAddress, true);
-      handleApiError(error, _copy("copy.0ef9806c5055", { defaultValue: "Failed to unfollow. Please try again." }));
+      handleApiError(error, _copy("copy.0ef9806c5055", { defaultValue: "Couldn't unfollow. Try again." }));
     } finally {
       followInFlight.current = false;
       setIsFollowLoading(false);

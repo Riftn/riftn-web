@@ -1,32 +1,33 @@
 /**
  * BannedAccountNotice
  * ===================
- * What a banned account is told, wherever it tries to write.
+ * What a banned account is told. A ban leaves the sign-in and the wallet open
+ * and closes everything else, and the API refuses the rest with
+ * `403 ACCOUNT_BANNED`.
  *
- * A ban on Riftn is read-only, not locked-out: the account keeps its sign-in,
- * its feed, its conversations and its data until the person asks for it to be
- * deleted. The API refuses every write with `403 ACCOUNT_BANNED` — this is the
- * part that says so up front, instead of letting somebody type a post that was
- * never going to send.
- *
- * `variant="panel"` fills a composer that has been taken away. `variant="line"`
- * is the one-line form for sitting above an input that is still on screen.
+ * `variant="panel"` sits at the top of the wallet: what is still open, the
+ * reason, how to appeal and how to delete the account. `variant="line"` is the
+ * one-line form for an input that is still on screen when a ban lands.
  */
 
 import Ban from "@/components/ui/cut-icons/blocked";
 
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { useBannedAccount } from '@/hooks/use-banned-account';
 
 interface BannedAccountNoticeProps {
   variant?: 'panel' | 'line';
+  /** The team has frozen this account's tokens. */
+  held?: boolean;
   className?: string;
 }
 
-export function BannedAccountNotice({ variant = 'panel', className }: BannedAccountNoticeProps) {
+export function BannedAccountNotice({ variant = 'panel', held, className }: BannedAccountNoticeProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { isBanned, bannedReason } = useBannedAccount();
 
   if (!isBanned) return null;
@@ -47,28 +48,16 @@ export function BannedAccountNotice({ variant = 'panel', className }: BannedAcco
   }
 
   return (
-    <div
-      role="status"
-      className={cn(
-        'flex flex-col items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-5 py-6 text-center',
-        className,
-      )}
-    >
-      <Ban className="h-6 w-6 text-amber-300" aria-hidden />
-      <p className="text-sm font-semibold text-amber-100">{t('banned.title')}</p>
-      <p className="max-w-sm text-xs leading-relaxed text-amber-200/90">{t('banned.body')}</p>
-      {bannedReason ? (
-        <p className="max-w-sm text-xs text-amber-200/70">{t('banned.reason', { reason: bannedReason })}</p>
-      ) : null}
-      <Link
-        to="/dex"
-        className="rounded-lg bg-amber-300 px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-200"
-      >
-        {t('dex.title')}
-      </Link>
-      <Link to="/delete-account" className="text-xs font-medium text-amber-200 underline underline-offset-2">
-        {t('banned.deleteAccount')}
-      </Link>
-    </div>
+    <PageSection title={t('banned.title')} className={className}>
+      <div role="status" className="space-y-2 text-[14px] leading-snug text-white/80">
+        <p>{t('banned.walletOnly')}</p>
+        {bannedReason ? <p>{t('banned.reason', { reason: bannedReason })}</p> : null}
+        {held ? <p className="font-semibold text-white">{t('banned.held')}</p> : null}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <KitButton onClick={() => navigate('/moderation')}>{t('banned.appeal')}</KitButton>
+        <KitButton variant="quiet" onClick={() => navigate('/delete-account')}>{t('banned.deleteAccount')}</KitButton>
+      </div>
+    </PageSection>
   );
 }

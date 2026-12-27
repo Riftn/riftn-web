@@ -1,12 +1,13 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /** Feedback submissions and the paginated, consent-approved public wall. */
 
+import { CharCount } from '@/components/ui/CharCount';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
-import { Loader2, MessageSquareQuote } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Quote from "@/components/ui/cut-icons/quote";
 
@@ -120,7 +121,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
       setSubmitted(true);
       setBody.complete(body, '');
       setTimeUsing.complete(timeUsing, '');
-      toast.success(t('stats.feedback.toastSent', 'Thanks — your feedback is with us'));
+      toast.success(t('stats.feedback.toastSent', 'Thanks. Your feedback is with us'));
     } catch (err) {
       console.error('[Feedback] Submit error:', err);
       toast.error(t('stats.feedback.toastFailed', 'Could not send that, try again'));
@@ -132,26 +133,14 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
   return (
     <div className="flex flex-col gap-2 sm:gap-3">
       <PageSection>
-        <div className="flex items-center gap-2 mb-2">
-          <MessageSquareQuote className="w-4 h-4 text-zinc-400" />
-          <span className="text-sm font-semibold text-white">
-            {t('stats.feedback.title', 'Feedback')}
-          </span>
-        </div>
-        <p className="text-xs text-zinc-400 leading-relaxed mb-3">
-          {t(
-            'stats.feedback.intro',
-            'Been using Riftn for a while? Tell us what it has been like. Good, bad or specific — all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.',
-          )}
-        </p>
 
         {submitted ? (
-          <div className="flex items-start gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+          <div className="flex items-start gap-2">
             <Check className="w-4 h-4 text-zinc-300 mt-0.5 shrink-0" />
             <div className="text-xs text-zinc-400 leading-relaxed">
               {t(
                 'stats.feedback.thanks',
-                'Got it — thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.',
+                'Thank you. A person checks every quote before we use it.',
               )}{' '}
               <button
                 type="button"
@@ -170,14 +159,14 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               onChange={(e) => setBody(e.target.value.slice(0, bodyLimit))}
               rows={4}
               placeholder={t('stats.feedback.placeholder', 'In your own words…')}
-              className="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-3 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-zinc-600 resize-none"
+              className="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
             />
 
             <input
               value={timeUsing}
               onChange={(e) => setTimeUsing(e.target.value.slice(0, 80))}
               placeholder={t('stats.feedback.timeUsingPlaceholder', 'How long have you been here? (optional)')}
-              className="mt-2 w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-zinc-600"
+              className="mt-2 w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none"
             />
 
             <label className="mt-3 flex items-start gap-2 cursor-pointer">
@@ -193,7 +182,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               <span className="text-xs text-zinc-400 leading-relaxed">
                 {t(
                   'stats.feedback.consentPromo',
-                  'I authorise Riftn to quote this feedback in marketing and promotional materials.',
+                  'Riftn can quote this in its marketing',
                 )}
               </span>
             </label>
@@ -211,7 +200,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
                 <span className="text-xs text-zinc-400 leading-relaxed">
                   {t(
                     'stats.feedback.consentName',
-                    'You can show my username alongside it. Leave this unticked to be quoted anonymously.',
+                    'Show my username with it',
                   )}
                 </span>
               </label>
@@ -234,29 +223,18 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               <span className="text-[11px] text-zinc-500">
                 {!isAuthenticated
                   ? t('stats.feedback.signedOut', 'Sign in to leave feedback')
-                  : `${trimmed.length}/${bodyLimit}`}
+                  : <CharCount length={trimmed.length} max={bodyLimit} />}
               </span>
             </div>
           </>
         )}
       </PageSection>
 
-      <PageSection>
-        <div className="flex items-center gap-2 mb-3">
-          <Quote className="w-4 h-4 text-zinc-400" />
-          <span className="text-sm font-semibold text-white">
-            {t('stats.feedback.wallTitle', 'What people say')}
-          </span>
-          <span className="text-[11px] text-zinc-500 ml-auto">
-            {t('stats.feedback.wallNote', 'published with permission')}
-          </span>
-        </div>
-        <div role="status" className="text-xs text-zinc-400">
-          {feedback.isPending ? t('common.loading') : null}
-          {!feedback.isPending && !feedback.isError && approved.length === 0 ? t('explorePage.noResults') : null}
-          {feedback.isError ? t('common.failedToLoad') : null}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
+      {feedback.isSuccess && approved.length === 0 ? null : <PageSection>
+        <h2 className="mb-3 text-sm font-semibold text-white">{t('stats.feedback.wallTitle', 'What people say')}</h2>
+        {feedback.isPending && <PageRowsLoading round />}
+        {feedback.isError && <p role="status" className="text-xs text-zinc-400">{t('common.failedToLoad')}</p>}
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8">
           {approved.map((item) => {
             const account = item.username ? accounts?.[item.username.toLowerCase()] : undefined;
             const handle = account?.username ?? item.username;
@@ -283,7 +261,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               </span>
             );
             return (
-              <figure key={item.id} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+              <figure key={item.id} className="border-t border-white/10 py-3">
                 <figcaption className="mb-2">
                   {handle ? (
                     <Link to={profilePath(handle)} className="inline-flex max-w-full items-center gap-2 rounded-lg hover:opacity-80 transition-opacity">
@@ -308,7 +286,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
             {t(feedback.isFetching ? 'common.loading' : feedback.isError ? 'common.retry' : 'common.loadMore')}
           </KitButton>
         )}
-      </PageSection>
+      </PageSection>}
     </div>
   );
 }

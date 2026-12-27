@@ -48,7 +48,7 @@ import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { AuthContext } from '@/contexts/AuthContext';
 import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@/lib/api/dehub/video-access';
 import { useMediaLooping } from '@/lib/video-preferences';
-import { bindSoundWindow } from '@/lib/sound-window';
+import { bindSoundWindow, soundPart } from '@/lib/sound-window';
 import { useDirectStream } from '@/hooks/use-direct-stream';
 import { VideoSetControls, useSideSwipe, useVideoSetIndex } from '@/features/post/components/VideoSetControls';
 import { videoSlideSource } from '@/features/post/lib/video-slide';
@@ -238,6 +238,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
     if (playbackPhase === 'failed') onPlaybackFailed?.();
   }, [playbackPhase, onPlaybackFailed]);
   const [progress, setProgress] = useState(0);
+  const [lineGlides, setLineGlides] = useState(false);
+  const lineAtRef = useRef(0);
   const [isSeeking, setIsSeeking] = useState(false);
   // A finger is down on the scrubber, before it has moved enough to seek.
   const [seekPressed, setSeekPressed] = useState(false);
@@ -267,6 +269,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
    * ShortsViewer owns the listener for these, since it renders no ActionBar.
    */
   const tapGestures = useTapGestures({
+    twoHearts: true,
     enableLongPress: !feedMenuEnabled,
     postId: short.id,
     // Play/pause is a toggle, so it can fire on the first tap and be toggled
@@ -355,17 +358,30 @@ const VideoSlideBody = memo(function VideoSlideBody({
     }
   }, [playbackRate]);
 
+  // A photo short plays one part of a song: its clock and bar run over that
+  // part, not over the whole file.
+  const soundtrackUrl = short.soundtrackUrl;
+  const clipOf = useCallback((video: HTMLVideoElement | null) => soundPart(soundtrackUrl, video?.duration ?? 0), [soundtrackUrl]);
+
   // Handle time update for view tracking + progress
   const handleTimeUpdate = useCallback(() => {
     if (videoRef.current && !isSeeking) {
       const ct = videoRef.current.currentTime;
       const dur = videoRef.current.duration;
       if (dur > 0) {
-        setProgress(ct / dur);
+        const clip = clipOf(videoRef.current);
+        const length = clip.length > 0 ? clip.length : dur;
+        const ratio = clip.length > 0 ? Math.max(0, Math.min(1, (ct - clip.start) / clip.length)) : ct / dur;
+        const played = (ratio - lineAtRef.current) * length;
+        lineAtRef.current = ratio;
+        // The clock ticks about four times a second. The line glides from one
+        // tick to the next; a loop, a jump or a restart still lands at once.
+        setLineGlides(!videoRef.current.paused && played > 0 && played < 1.5);
+        setProgress(ratio);
         onTimeUpdate?.(ct, dur, videoRef.current.loop);
       }
     }
-  }, [onTimeUpdate, isSeeking]);
+  }, [onTimeUpdate, isSeeking, clipOf]);
 
   const slideId = useId();
   const watch = (watchLayout || phoneStage === 'watch') && !isFullscreen && videoRatio > 1 && !short.imageUrls?.length;
@@ -438,9 +454,13 @@ const VideoSlideBody = memo(function VideoSlideBody({
     if (!bar || !video || !video.duration) return;
     const rect = bar.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    video.currentTime = ratio * video.duration;
+    const clip = clipOf(video);
+    if (!clip.length) return;
+    video.currentTime = clip.start + ratio * clip.length;
+    lineAtRef.current = ratio;
+    setLineGlides(false);
     setProgress(ratio);
-  }, []);
+  }, [clipOf]);
 
   // Use a ref to track seeking so native listeners always see latest value
   const isSeekingRef = useRef(false);
@@ -632,10 +652,13 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // frame: always in `letterbox` mode (desktop), otherwise only for non-portrait.
   // For a true 9:16 short this fills edge-to-edge, so the glass fill stays hidden.
 
+  const clipDuration = clipOf(videoRef.current).length;
+
   // Pinned to the very bottom of whichever box it lands in — the seek zone in
   // place, or the viewer's video container through the portal below. `z-20`
   // clears the action bar's gradient (`z-10`) once it is a sibling of it, and
   // it never takes a click either way: the zone below owns the interaction.
+  const lineGlide = lineGlides && !isSeeking ? 'transform 260ms linear' : 'none';
   const progressBar = (
     <div className={cn(
       "absolute bottom-0 left-0 right-0 z-20 pointer-events-none",
@@ -645,13 +668,13 @@ const VideoSlideBody = memo(function VideoSlideBody({
       <div className="absolute inset-0 bg-white/20" />
       <div
         className="absolute inset-0 origin-left bg-white/80"
-        style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }}
+        style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})`, transition: lineGlide }}
       />
       {/* Read only while a scrub is re-rendering this on every move. */}
       <StoryboardPreview
         storyboard={short.storyboard}
         fraction={progress}
-        duration={isSeeking ? videoRef.current?.duration || 0 : 0}
+        duration={isSeeking ? clipDuration : 0}
         visible={isSeeking}
         armed={isActive}
       />
@@ -662,7 +685,6 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // with a dot, which swells into a glass lens while a finger is on it. The
   // lens shows the line under it enlarged, the way the app's drag toggles do.
   const fraction = Math.min(1, Math.max(0, progress));
-  const clipDuration = Number.isFinite(videoRef.current?.duration) ? videoRef.current?.duration ?? 0 : 0;
   const lensUp = isSeeking || seekPressed;
   const remainingTime = `−${formatDuration(Math.ceil((1 - fraction) * clipDuration))}`;
   const slotScrubber = (
@@ -680,28 +702,30 @@ const VideoSlideBody = memo(function VideoSlideBody({
         lensUp ? "h-1" : "h-[3px]",
       )}>
         {/* Drawn on the video, so light themes keep it white. */}
-        <div data-keep-white className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})` }} />
+        <div data-keep-white className="absolute inset-0 origin-left bg-white" style={{ transform: `scaleX(${fraction})`, transition: lineGlide }} />
       </div>
+      {/* A strip as wide as the line carries the dot, so it glides with the fill. */}
+      <div data-keep-white data-shorts-line-dot className="pointer-events-none absolute inset-x-0 top-1/2 h-0" style={{ transform: `translateX(${fraction * 100}%)`, transition: lineGlide }}>
       <div
         data-keep-white
         data-shorts-line-rest={lensUp ? undefined : ''}
         className={cn(
-          "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
+          "pointer-events-none absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full transition-[width,height,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none",
           lensUp
             ? "h-9 w-[62px] border border-white/60 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_10px_26px_rgba(0,0,0,0.45)] [backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)] [-webkit-backdrop-filter:blur(2px)_saturate(1.9)_brightness(1.25)]"
             : "h-2 w-2 bg-white shadow-[0_0_2px_rgba(0,0,0,0.35)]",
         )}
-        style={{ left: `${fraction * 100}%` }}
       >
         {lensUp && <>
           <span className="absolute inset-x-1.5 top-1/2 h-[15px] -translate-y-1/2 rounded-full" style={{ background: 'linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.4) 50%)' }} />
           <span className="absolute inset-0 rounded-full bg-gradient-to-b from-white/55 via-transparent to-white/15" />
         </>}
       </div>
+      </div>
       <StoryboardPreview
         storyboard={short.storyboard}
         fraction={progress}
-        duration={isSeeking ? videoRef.current?.duration || 0 : 0}
+        duration={isSeeking ? clipDuration : 0}
         visible={isSeeking}
         armed={isActive}
         showTotal
@@ -719,7 +743,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
           onClick={event => {
             event.stopPropagation();
             const el = videoRef.current;
-            if (el) onTimeTag(el.currentTime);
+            if (el) onTimeTag(el.currentTime - clipOf(el).start);
           }}
         >
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
@@ -733,13 +757,13 @@ const VideoSlideBody = memo(function VideoSlideBody({
           {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
       ))}
-      {lensUp && !(isSeeking && short.storyboard) && !!videoRef.current?.duration && (
+      {lensUp && !(isSeeking && short.storyboard) && clipDuration > 0 && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white"
           style={{ left: `clamp(40px, ${fraction * 100}%, calc(100% - 40px))` }}
         >
-          {formatDuration(Math.floor(fraction * videoRef.current.duration))} / {formatDuration(Math.floor(videoRef.current.duration))}
+          {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
         </span>
       )}
     </div>
@@ -781,7 +805,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
           for centre-double-tap fullscreen; fullscreen kept its button and gave
           the gesture up, because one gesture cannot mean two things. */}
       <div data-shorts-media-slot className="absolute inset-0 z-[2]" style={watch ? {
-        top: 'env(safe-area-inset-top, 0px)', bottom: 'auto', aspectRatio: String(videoRatio),
+        // In the middle of the screen; the Full screen button sits under it.
+        top: '50%', bottom: 'auto', transform: 'translateY(-50%)', aspectRatio: String(videoRatio),
         maxHeight: 'calc(100% - env(safe-area-inset-top, 0px))',
       } : cardClip || glowFeather ? { containerType: 'size', top: stageInsetTop || undefined } : undefined} {...tapGestures} {...side.handlers} {...pinch.handlers}>
         {/* A hold's speed-up shows nothing: the picture speeding up is the
@@ -872,7 +897,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
       )}
 
       {(playbackPhase === 'failed' || playbackPhase === 'blocked') && isActive && <button type="button"
-        className="absolute top-32 left-1/2 -translate-x-1/2 z-20 min-h-11 rounded-full bg-black/70 px-4 text-white"
+        className="absolute top-32 left-1/2 -translate-x-1/2 z-20 min-h-11 rounded-lg bg-black/70 px-4 text-white"
         onPointerDown={event => event.stopPropagation()}
         onClick={event => {
           event.stopPropagation();
@@ -927,7 +952,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
           onClick={event => {
             event.stopPropagation();
             const el = videoRef.current;
-            if (el) onTimeTag?.(el.currentTime);
+            if (el) onTimeTag?.(el.currentTime - clipOf(el).start);
           }}
         >{remainingTime}</button>,
         timeLayer,

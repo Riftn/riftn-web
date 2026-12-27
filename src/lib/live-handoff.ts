@@ -74,3 +74,15 @@ export function takeLiveSession(playbackId: string | null | undefined): WhepSubs
   pending.delete(playbackId);
   return handoff.session;
 }
+
+let lastFrame: { playbackId: string; poster: string; at: number } | null = null;
+
+/** HLS can't be handed over. Its last frame can, so the next page never opens on black. */
+export function leaveLastFrame(playbackId: string, video: HTMLVideoElement): void {
+  const poster = snapshot(video);
+  if (poster) lastFrame = { playbackId, poster, at: Date.now() };
+}
+
+export function takeLastFrame(playbackId: string | null | undefined): string | undefined {
+  return lastFrame && lastFrame.playbackId === playbackId && Date.now() - lastFrame.at < UNCLAIMED_MS ? lastFrame.poster : undefined;
+}

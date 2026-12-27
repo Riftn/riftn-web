@@ -107,6 +107,8 @@ export interface DeHubUser {
   bannedAt?: string | null;
   /** This viewer asked to be served mature posts in the public feeds. */
   showMatureContent?: boolean;
+  /** Had mature content on before a date of birth was asked for: ask once. Own account only. */
+  matureAgeAsk?: boolean;
   defaultProfileView?: 'grid' | 'list';
   profileViewOthers?: 'grid' | 'list' | 'owner';
   youBlocked?: boolean;
@@ -249,6 +251,10 @@ export interface DeHubNFT {
     lockContentChainIds?: number[];
     /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
     lockContentNftTokenId?: string;
+    /** A live only the people its streamer lets in can watch. Set when it is made, never after. */
+    isPrivateLive?: boolean;
+    /** Ask each person for a short note with their request. */
+    askJoinNote?: boolean;
     isPayPerView?: boolean;
     payPerViewAmount?: number;
     /** The token a PPV price is denominated in. Absent means the chain's DHB. */
@@ -293,6 +299,9 @@ export interface DeHubNFT {
     streamKey?: string;
     playbackId?: string;
     playbackUrl?: string;
+    thumbnail?: string;
+    /** Size of the broadcast's last captured frame. */
+    frameSize?: { w: number; h: number };
     startedAt?: string;
     endedAt?: string;
     scheduledFor?: string;
@@ -302,6 +311,8 @@ export interface DeHubNFT {
     totalTips?: number;
     duration?: number;
     streamDelay?: number;
+    /** Only on a private live: where the viewer stands with its streamer. */
+    privateLive?: import('./private-live').PrivateLiveView;
   };
   chainId?: number;
   mintTxHash?: string;
@@ -357,6 +368,8 @@ export interface DeHubNFT {
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
   hasQuiz?: boolean;
+  /** The file this post hands out: free, or for a price in tokens (POST /post-files/:tokenId/buy). */
+  postFile?: import('@/lib/api/dehub/post-files').PostFile;
   /** Content warning: the post opens collapsed behind this one line. */
   spoilerText?: string;
   /** Who may quote it; absent means anyone. */

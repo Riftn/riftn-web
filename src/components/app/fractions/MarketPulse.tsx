@@ -1,18 +1,17 @@
 /**
  * The Activity tab's numbers: six plain questions about real fraction sales
  * (see lib/market-pulse), for a period you pick, with the change against the
- * period just before. Every card opens a one-line explanation, so nobody has
- * to guess what a number means.
+ * period just before.
  */
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 import {
-  PULSE_PERIODS, marketPulse, type PulseKey, type PulseListing, type PulsePeriod, type PulseTrade,
+  PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
 } from '@/lib/market-pulse';
 
 function useMarketPulseData() {
@@ -42,13 +41,20 @@ function useMarketPulseData() {
 export function MarketPulse() {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<PulsePeriod>('7d');
-  const [open, setOpen] = useState<PulseKey | null>(null);
-  const { data } = useMarketPulseData();
+  const { data, isLoading } = useMarketPulseData();
   const stats = useMemo(
     () => (data ? marketPulse(data.trades, data.listings, period) : null),
     [data, period],
   );
-  if (!stats) return null;
+  // The six numbers sit on top of the feed: hold their space while they load.
+  if (!stats) return isLoading ? (
+    <div className="space-y-2.5" aria-hidden="true">
+      <div className="theme-skeleton h-7 w-64 max-w-full rounded-full" />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 sm:grid-cols-3">
+        {PULSE_PERIODS.map((p) => <div key={p} className="flex h-12 flex-col justify-between"><div className="theme-skeleton h-3 w-20 rounded" /><div className="theme-skeleton h-6 w-14 rounded" /></div>)}
+      </div>
+    </div>
+  ) : null;
 
   return (
     <section className="space-y-2.5" data-market-pulse>
@@ -61,7 +67,7 @@ export function MarketPulse() {
             aria-selected={p === period}
             onClick={() => setPeriod(p)}
             className={cn(
-              'h-7 shrink-0 rounded-full px-3 text-xs font-medium transition-colors',
+              'h-7 shrink-0 rounded-lg px-3 text-xs font-medium transition-colors',
               p === period ? 'bg-white text-black' : 'bg-white/[0.06] text-white/60 hover:text-white',
             )}
           >
@@ -70,27 +76,14 @@ export function MarketPulse() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 sm:grid-cols-3">
         {stats.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            onClick={() => setOpen(open === s.key ? null : s.key)}
-            aria-expanded={open === s.key}
-            aria-label={`${t(`fractions.pulse.${s.key}`)}: ${s.value}. ${t('fractions.pulse.info')}`}
-            className={cn(
-              'rounded-xl border bg-white/5 p-3 text-left transition-colors',
-              open === s.key ? 'border-white/30' : 'border-white/10 hover:border-white/20',
-            )}
-          >
-            <span className="flex items-center justify-between gap-2">
-              <span className="text-[10px] uppercase tracking-wide text-white/40 truncate">{t(`fractions.pulse.${s.key}`)}</span>
-              <Info className="h-3 w-3 shrink-0 text-white/30" aria-hidden />
-            </span>
+          <div key={s.key} className="min-w-0">
+            <span className="block truncate text-xs text-white/70">{t(`fractions.pulse.${s.key}`)}</span>
             <span className="mt-1 flex items-baseline gap-2">
               <span className="text-lg font-semibold text-white tabular-nums">{formatCount(s.value)}</span>
               {s.change?.kind === 'new' ? (
-                <span className="text-[10px] font-medium text-white/50">{t('fractions.pulse.new')}</span>
+                <span className="text-[11px] font-medium text-white/50">{t('fractions.pulse.new')}</span>
               ) : s.change && s.change.kind !== 'same' ? (
                 <span className={cn('flex items-center text-[11px] font-medium tabular-nums', s.change.kind === 'up' ? 'text-emerald-400' : 'text-red-400')}>
                   {s.change.kind === 'up' ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ArrowDownRight className="h-3 w-3" aria-hidden />}
@@ -98,15 +91,9 @@ export function MarketPulse() {
                 </span>
               ) : null}
             </span>
-          </button>
+          </div>
         ))}
       </div>
-
-      {open ? (
-        <p className="rounded-xl bg-white/[0.04] px-3 py-2.5 text-xs leading-relaxed text-white/70" role="note">
-          {t(`fractions.pulse.${open}Info`)} {period !== 'all' ? t('fractions.pulse.compare') : null}
-        </p>
-      ) : null}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { spendAction, spendCreate, spendGet, spendList } from '@/lib/api/dehub/games';
@@ -12,10 +13,12 @@ import {
   spendMoney, spendName, spendPoll, spendSecondsLeft, spendSpace, spendTime,
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '@/lib/spend';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { pollLoaded } from '@/lib/poll-loaded';
 
-const button = 'min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
-const primary = button + ' bg-foreground text-background hover:opacity-90';
-const quiet = button + ' bg-muted text-foreground hover:bg-accent';
+const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+const quiet = button + ' border border-white/10 bg-white/[0.08] text-white [@media(hover:hover)]:hover:bg-white/[0.14]';
 const field = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground';
 const panel = 'rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5';
 const baseUrl = 'https://riftn.com' + SPEND_PATH;
@@ -87,7 +90,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [computerSeconds, setComputerSeconds] = useState(300);
   const [level, setLevel] = useState<SpendLevel>('normal');
   const listKey = ['spend', 'lobby', wallet];
-  const list = useQuery({ queryKey: listKey, queryFn: spendList, refetchInterval: 20_000 });
+  const list = useQuery({ queryKey: listKey, queryFn: spendList, refetchInterval: pollLoaded(20_000) });
   const create = useMutation({
     mutationFn: spendCreate,
     onSuccess: ({ game }) => {
@@ -114,7 +117,7 @@ function Lobby({ wallet }: { wallet: string }) {
       <form onSubmit={submit} className={panel + ' space-y-4'}>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('games.spend.mode')}>
           {(['pals', 'live', 'computer'] as const).map(option => (
-            <button key={option} type="button" disabled={create.isPending} aria-pressed={mode === option} className={mode === option ? primary : quiet}
+            <button key={option} type="button" disabled={create.isPending} aria-pressed={mode === option} data-kit-chip data-active={mode === option}
               onClick={() => { setMode(option); create.reset(); }}>
               {t('games.spend.mode_' + option)}
             </button>
@@ -154,10 +157,10 @@ function Lobby({ wallet }: { wallet: string }) {
           </label>
         )}
         {create.isError && <p role="alert" className="text-sm text-destructive">{create.error.message}</p>}
-        <button className={primary} disabled={create.isPending} type="submit">{t('games.spend.create_' + mode)}</button>
+        <button data-kit-button="primary" disabled={create.isPending} type="submit">{t('games.spend.create_' + mode)}</button>
       </form>
-      {list.isPending && <p role="status" className="text-sm text-muted-foreground">{t('games.spend.loading')}</p>}
-      {list.isError && <button className={quiet} type="button" onClick={() => void list.refetch()}>{t('games.spend.retryList')}</button>}
+      {list.isPending && <div className={panel}><PageRowsLoading rows={4} bare label={t('games.spend.loading')} /></div>}
+      {list.isLoadingError && <div className={panel}><LoadFailed onRetry={() => void list.refetch()} /></div>}
       {list.data && (['games', 'open'] as const).map(key => (
         <section key={key} className={panel}>
           <h2 className="mb-2 font-semibold">{t('games.spend.list_' + key)}</h2>
@@ -215,11 +218,11 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
   if (!game) {
     return (
       <div className={panel} role="status">
-        <p>{detail.isError ? t('games.spend.unavailable') : t('games.spend.loading')}</p>
+        {detail.isError ? <p>{t('games.spend.unavailable')}</p> : <PageRowsLoading rows={4} bare label={t('games.spend.loading')} />}
         {detail.isError && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {!wallet && <button type="button" className={primary} onClick={signIn}>{t('games.signIn')}</button>}
-            <button type="button" className={quiet} onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>
+            {!wallet && <button type="button" data-kit-button="primary" onClick={signIn}>{t('games.signIn')}</button>}
+            <button type="button" data-kit-button="quiet" onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>
           </div>
         )}
       </div>
@@ -261,12 +264,12 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
           </p>
         )}
         {remaining !== null && active && (
-          <span className="rounded-full bg-muted px-3 py-2 text-sm font-semibold tabular-nums" aria-label={t('games.spend.timeLeft')}>
+          <span className="rounded-lg bg-white/[0.08] px-3 py-2 text-sm font-semibold tabular-nums" aria-label={t('games.spend.timeLeft')}>
             {spendTime(remaining)}
           </span>
         )}
         {(pending || game.mode === 'live') && (
-          <button type="button" className={quiet + ' inline-flex items-center gap-2'} onClick={() => void share()}>
+          <button type="button" data-kit-button="quiet" className="gap-2" onClick={() => void share()}>
             <Share2 className="size-4" />{t('games.spend.share')}
           </button>
         )}
@@ -274,7 +277,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
       <Board game={game} />
       <ul className="flex flex-wrap gap-2">
         {game.seats.map(seat => (
-          <li key={seat.player.address} className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs">
+          <li key={seat.player.address} className="flex items-center gap-2 rounded-lg bg-white/[0.08] px-3 py-1.5 text-xs">
             <span className="grid size-5 place-items-center rounded-full font-bold text-white" style={{ backgroundColor: SPEND_PAWNS[seat.index] }}>{seat.index + 1}</span>
             {spendName(seat.player)}{seat.index === game.you && ' (' + t('games.spend.you') + ')'}
             {seat.out && <span className="text-muted-foreground">{t(seat.outReason === 'timeout' ? 'games.spend.timedOut' : 'games.spend.out')}</span>}
@@ -287,10 +290,10 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
           </li>
         ))}
       </ul>
-      {!wallet && pending && <button type="button" className={primary} onClick={signIn}>{t('games.signIn')}</button>}
+      {!wallet && pending && <button type="button" data-kit-button="primary" onClick={signIn}>{t('games.signIn')}</button>}
       {wallet && pending && (
         <div className="flex flex-wrap items-end gap-2">
-          {canJoin && <button type="button" className={primary} disabled={action.isPending} onClick={() => act({ name: 'join' })}>{t('games.spend.join')}</button>}
+          {canJoin && <button type="button" data-kit-button="primary" disabled={action.isPending} onClick={() => act({ name: 'join' })}>{t('games.spend.join')}</button>}
           {game.mode === 'live' && game.host && (
             <>
               {game.seats.length < game.maxSeats && (
@@ -301,22 +304,22 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
                       {SPEND_LEVELS.map(item => <option key={item} value={item}>{t('games.spend.level_' + item)}</option>)}
                     </select>
                   </label>
-                  <button type="button" className={quiet} disabled={action.isPending}
+                  <button type="button" data-kit-button="quiet" disabled={action.isPending}
                     onClick={() => act({ name: 'computer', body: { level } })}>{t('games.spend.addComputer')}</button>
                 </>
               )}
-              <button type="button" className={primary} disabled={action.isPending || game.seats.length < 2}
+              <button type="button" data-kit-button="primary" disabled={action.isPending || game.seats.length < 2}
                 onClick={() => act({ name: 'start' })}>{t('games.spend.startTable')}</button>
             </>
           )}
-          {canLeave && <button type="button" className={quiet} disabled={action.isPending} onClick={() => act({ name: 'leave' })}>
+          {canLeave && <button type="button" data-kit-button="quiet" disabled={action.isPending} onClick={() => act({ name: 'leave' })}>
             {t(game.host ? 'games.spend.cancelGame' : game.mode === 'pals' ? 'games.spend.decline' : 'games.spend.leave')}
           </button>}
         </div>
       )}
       {active && game.yourTurn && (
         game.phase === 'roll' ? (
-          <button type="button" className={primary} disabled={action.isPending || remaining === 0} onClick={() => act({ name: 'roll' })}>
+          <button type="button" data-kit-button="primary" disabled={action.isPending || remaining === 0} onClick={() => act({ name: 'roll' })}>
             {t('games.spend.roll')}
           </button>
         ) : (
@@ -329,23 +332,23 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
               <input className={field} value={text} maxLength={game.maxChars} onChange={event => setText(event.target.value)} />
             </label>
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className={primary} disabled={action.isPending || remaining === 0 || !text.trim()}>
+              <button type="submit" data-kit-button="primary" disabled={action.isPending || remaining === 0 || !text.trim()}>
                 {t('games.spend.buy')}
               </button>
-              {!currentSeat?.saved && <button type="button" className={quiet} disabled={action.isPending || remaining === 0}
+              {!currentSeat?.saved && <button type="button" data-kit-button="quiet" disabled={action.isPending || remaining === 0}
                 onClick={() => act({ name: 'save' })}>{t('games.spend.save')}</button>}
             </div>
           </form>
         )
       )}
       {active && currentSeat && !currentSeat.out && (
-        <button type="button" disabled={action.isPending} className={quiet}
-          onClick={() => { if (window.confirm(t('games.spend.confirmGiveUp'))) act({ name: 'give-up' }); }}>
+        <button type="button" disabled={action.isPending} data-kit-button="quiet"
+          onClick={async () => { if (await askConfirm(t('games.spend.confirmGiveUp'), { action: t('games.spend.giveUp'), danger: true })) act({ name: 'give-up' }); }}>
           {t('games.spend.giveUp')}
         </button>
       )}
       {action.isError && <p role="alert" className="text-sm text-destructive">{action.error.message}</p>}
-      {detail.isError && <button type="button" className={quiet} onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>}
+      {detail.isError && <button type="button" data-kit-button="quiet" onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>}
       {!!game.buys?.length && (
         <section className={panel}>
           <h2 className="mb-2 font-semibold">{t('games.spend.history')}</h2>
@@ -397,7 +400,7 @@ export default function ArcadeSpendPage() {
             {wallet ? <Lobby key={wallet} wallet={wallet} /> : (
               <div className={panel + ' flex flex-wrap items-center justify-between gap-3'}>
                 <p className="text-sm">{t('games.signInToPlay')}</p>
-                <button type="button" className={primary} onClick={signIn}>{t('games.signIn')}</button>
+                <button type="button" data-kit-button="primary" onClick={signIn}>{t('games.signIn')}</button>
               </div>
             )}
           </>

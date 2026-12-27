@@ -12,6 +12,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 import { useQuery } from '@tanstack/react-query';
 import Link2 from "@/components/ui/cut-icons/link";
+import Camera from "@/components/ui/cut-icons/camera";
 import MoreHorizontal from "@/components/ui/cut-icons/more";
 import Quote from "@/components/ui/cut-icons/quote";
 
@@ -44,6 +45,8 @@ interface RepostShareSheetProps {
   shareUrl: string;
   shareTitle?: string;
   onCopyLink: () => void;
+  /** Opens the picture preview. Left out for a post that cannot be made into one. */
+  onScreenshot?: () => void;
   quoteCount: number;
   repostCount: number;
   onViewQuotes: () => void;
@@ -91,6 +94,7 @@ export function RepostShareSheet({
   shareUrl,
   shareTitle,
   onCopyLink,
+  onScreenshot,
   quoteCount,
   repostCount,
   onViewQuotes,
@@ -153,6 +157,7 @@ export function RepostShareSheet({
 
   const targets = [
     { key: 'copy', label: t('postStage.copyLink', 'Copy link'), icon: <Link2 className="h-[18px] w-[18px]" />, onClick: () => { reportPostEvent(tokenId, 'share'); onCopyLink(); } },
+    ...(onScreenshot ? [{ key: 'screenshot', label: t('postShot.short', 'Screenshot'), icon: <Camera className="h-[18px] w-[18px]" />, onClick: onScreenshot }] : []),
     { key: 'x', label: 'X', icon: <XGlyph />, onClick: () => openExternal(`https://x.com/intent/post?url=${encoded}&text=${text}`, 'x') },
     { key: 'telegram', label: 'Telegram', icon: <Send className="h-[18px] w-[18px]" />, onClick: () => openExternal(`https://t.me/share/url?url=${encoded}&text=${text}`, 'telegram') },
     { key: 'whatsapp', label: _copy("copy.6a40edf1fc87", { defaultValue: "WhatsApp" }), icon: <MessageCircle className="h-[18px] w-[18px]" />, onClick: () => openExternal(`https://wa.me/?text=${text}${text ? '%20' : ''}${encoded}`, 'whatsapp') },
@@ -194,11 +199,7 @@ export function RepostShareSheet({
               <Repeat2 className="h-5 w-5" />
               {isReposted ? t('postStage.undoRepost', 'Undo repost') : t('postStage.repost', 'Repost')}
             </span>
-            <span data-stage-muted className="text-xs">
-              {isReposted
-                ? t('postStage.undoRepostHint', 'Take it off your profile')
-                : canRepost ? t('postStage.repostHint', 'Instantly, to your followers') : t('postVisibility.noRepost')}
-            </span>
+            {!isReposted && !canRepost && <span data-stage-muted className="text-xs">{t('postVisibility.noRepost')}</span>}
           </button>
           <button
             type="button"
@@ -212,11 +213,11 @@ export function RepostShareSheet({
               <Quote className="h-5 w-5" />
               {t('postStage.quote', 'Quote')}
             </span>
-            <span data-stage-muted className="text-xs">{canQuote ? t('postStage.quoteHint', 'Add your own words') : canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>
+            {!canQuote && <span data-stage-muted className="text-xs">{canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>}
           </button>
         </div>
 
-        <p data-stage-muted className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-wider">
+        <p data-stage-muted className="mb-2 mt-4 text-xs font-bold">
           {t('postStage.shareTo', 'Share to')}
         </p>
         <div className="grid grid-cols-5 gap-1">

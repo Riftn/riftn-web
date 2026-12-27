@@ -5,17 +5,19 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Copy, ExternalLink, Github, Globe, Send, ShieldCheck } from 'lucide-react';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { ChevronRight, Github, Globe, Send } from 'lucide-react';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { clientNavigate } from '@/lib/client-navigate';
 import { profilePath } from '@/lib/profile-path';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { EnsAvatar, shortAddress, useEnsCard } from './EnsNameChip';
 
+/** X's own mark: two crossed lines read as a close button. */
 function XGlyph({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
-      <path d="M4 4l16 16M20 4 4 20" />
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }
@@ -57,14 +59,11 @@ export function EnsCardBody({ name, close }: { name: string; close?: () => void 
     );
   }
 
-  if (query.isError) {
+  if (query.isError && !card) {
     return (
       <div className="flex flex-col gap-3" data-ens-card="error">
         <span className="text-lg font-bold text-white">{name}</span>
-        <p className="text-sm text-white/75">{t('ensCard.unavailable', { defaultValue: 'Could not load this name. Try again.' })}</p>
-        <button type="button" data-kit-button="quiet" onClick={() => void query.refetch()}>
-          {t('ensCard.retry', { defaultValue: 'Try again' })}
-        </button>
+        <LoadFailed onRetry={() => query.refetch()} />
       </div>
     );
   }
@@ -101,15 +100,7 @@ export function EnsCardBody({ name, close }: { name: string; close?: () => void 
           <div className="flex items-center gap-1.5 text-lg font-bold leading-tight text-white">
             <span className="truncate">{card.name}</span>
           </div>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); void copy(); }}
-            className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/75 [@media(hover:hover)]:hover:text-white"
-            aria-label={t('ensCard.copyAddress', { defaultValue: 'Copy address' })}
-          >
-            {shortAddress(card.address)}
-            <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          </button>
+          <span className="mt-1 block text-[13px] font-semibold text-white/75">{shortAddress(card.address)}</span>
         </div>
       </div>
 
@@ -142,13 +133,12 @@ export function EnsCardBody({ name, close }: { name: string; close?: () => void 
               {t('ensCard.onRiftn', { defaultValue: 'On Riftn' })} · @{card.account.username}
             </span>
           </span>
-          <span className="shrink-0 text-[13px] font-semibold text-white">{t('ensCard.viewProfile', { defaultValue: 'View profile' })}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-white/60 rtl:rotate-180" aria-hidden />
         </button>
       )}
 
       <div className="flex gap-2">
         <button type="button" data-kit-button="primary" className="flex-1" onClick={(e) => { e.stopPropagation(); void copy(); }}>
-          <Copy className="h-4 w-4 shrink-0" aria-hidden />
           {t('ensCard.copyAddress', { defaultValue: 'Copy address' })}
         </button>
         <a
@@ -159,14 +149,8 @@ export function EnsCardBody({ name, close }: { name: string; close?: () => void 
           className="flex-1"
           onClick={(e) => e.stopPropagation()}
         >
-          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
           {t('ensCard.openEns', { defaultValue: 'Open on ENS' })}
         </a>
-      </div>
-
-      <div className="flex items-center justify-center gap-1.5 text-[11.5px] text-white/60">
-        <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden />
-        {t('ensCard.checked', { defaultValue: 'Checked on Ethereum' })}
       </div>
     </div>
   );
@@ -177,9 +161,8 @@ export function EnsCardSheet({ name, open, onOpenChange }: { name: string; open:
   const { t } = useTranslation();
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent glass data-ens-sheet="" onClick={(e) => e.stopPropagation()}>
+      <DrawerContent glass aria-describedby={undefined} data-ens-sheet="" onClick={(e) => e.stopPropagation()}>
         <DrawerTitle className="sr-only">{name}</DrawerTitle>
-        <DrawerDescription className="sr-only">{t('ensCard.checked', { defaultValue: 'Checked on Ethereum' })}</DrawerDescription>
         <div className="px-4 pb-[max(env(safe-area-inset-bottom),20px)] pt-4">
           <EnsCardBody name={name} close={() => onOpenChange(false)} />
         </div>

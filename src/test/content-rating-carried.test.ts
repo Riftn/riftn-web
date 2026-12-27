@@ -10,8 +10,9 @@ import { describe, expect, it } from 'vitest';
  * so a mapper that drops the field renders a mature post unblurred rather than
  * failing in a way anyone would notice. The unified and dehub feed mappers
  * carried it; the shared `nft-to-feed-item` used by community feeds and
- * notifications, and the bookmarks mappers, did not. Bookmark a mature image
- * from a profile where it was correctly blurred and it came back uncovered.
+ * notifications, and the mappers bookmarks used to have, did not. Bookmark a
+ * mature image from a profile where it was correctly blurred and it came back
+ * uncovered. Bookmarks now use the unified mappers.
  *
  * Source-level because these are plain object literals with no shared
  * constructor to hang a runtime check on. If that changes, delete this and
@@ -23,7 +24,6 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), 'utf8');
 /** Every file that builds a feed item from an API row. */
 const MAPPERS = [
   'lib/nft-to-feed-item.ts',
-  'hooks/use-bookmarks.ts',
   'hooks/use-dehub-feed.ts',
   'hooks/use-unified-feed.ts',
 ];

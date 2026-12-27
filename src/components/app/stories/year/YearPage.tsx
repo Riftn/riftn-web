@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import Repeat2 from '@/components/ui/cut-icons/repost';
 import wordmark from '@/assets/riftn-wordmark-white.png';
 import { badgeImage } from '@/lib/staking-badges';
@@ -8,7 +9,7 @@ import { formatCount } from '@/lib/format-count';
 import { MomentHeart } from '../moment-icons';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { inviteText, prepareYearSlide, qrModules, yearStatLabel } from './year-card';
-import { hourName, spent, yearWishes, yearWords, yearLabels } from './year-words';
+import { badgeSpot, hourName, spent, yearWishes, yearWords, yearLabels } from './year-words';
 import { YearScene } from './YearScene';
 import type { YearSlide } from './year';
 
@@ -34,6 +35,14 @@ function Face({ src, ...rest }: { src: string | null } & React.HTMLAttributes<HT
   return src ? <img src={src} alt="" draggable={false} {...rest} /> : <i {...rest} />;
 }
 
+/** A name with its badge. A long one is cut short before the badge is. */
+function Named({ name, badge }: { name: string; badge?: string | null }) {
+  return badge ? <span data-year-named><span>{name}</span><NameBadgeStill src={badge} /></span> : <>{name}</>;
+}
+
+/** How much wider a badge makes a big name, in characters. */
+const wide = (name: string, badge?: string | null) => ({ '--len': [...name].length + (badge ? 1.9 : 0) }) as React.CSSProperties;
+
 /** Runs from 0 to 1 once, after `wait`. */
 function useRun(length: number, wait = 0) {
   const [p, setP] = useState(0);
@@ -51,18 +60,39 @@ function useRun(length: number, wait = 0) {
   return p;
 }
 
-const NOISE = '#%@&$*+=<>/?';
+// A line never breaks beside one of these. At a "/", "?" or "%" it may, and the words took a line more for a moment.
+const NOISE = '#@&*=<>';
 /** Words that are worked out letter by letter. Every letter keeps its place, so lines never move. */
 function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
   const p = useRun(Math.min(1100, 280 + text.length * 16), wait);
   // Scripts whose letters join, or are wider than our noise, simply appear.
   if (p >= 1 || !/^[\u0020-\u024f\u2000-\u206f]*$/.test(text)) return <>{text}</>;
   const done = Math.floor(p * (text.length + 6)) - 6;
-  const noisy = [...text.slice(Math.max(0, done), Math.max(0, done + 6))].map((c, i) => (c === ' ' ? c : NOISE[(i * 7 + Math.floor(p * 40)) % NOISE.length])).join('');
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>{text.slice(0, Math.max(0, done))}<i data-year-noise>{noisy}</i><i data-year-later>{text.slice(Math.max(0, done + 6))}</i></span>
+      {/* A place of its own for every letter: a run of noise that wanders along the line counts as the page moving. */}
+      <span aria-hidden>
+        {[...text].map((c, i) => (i < done ? <i key={i}>{c}</i>
+          : i >= done + 6 ? <i key={i} data-year-later>{c}</i>
+            : <i key={i} data-year-noise>{/[\p{L}\p{N}]/u.test(c) ? NOISE[((i - Math.max(0, done)) * 5 + Math.floor(p * 40)) % NOISE.length] : c}</i>))}
+      </span>
+    </>
+  );
+}
+
+/** A line, with a badge beside the person it names. */
+function Said({ text, wait, name, badge }: { text: string; wait: number; name: string; badge?: string | null }) {
+  const spot = badge ? badgeSpot(text, name) : null;
+  if (!spot) return <Decode text={text} wait={wait} />;
+  // A picture lets the line break on both sides of it: the end of the name, the badge and the comma stay in one piece.
+  const [, before, end] = /^(.*\s|)(\S{1,14})$/su.exec(spot[0]) ?? ['', spot[0], ''];
+  const [, comma, after] = /^([^\s\p{L}\p{N}]*)(.*)$/su.exec(spot[1])!;
+  return (
+    <>
+      {before && <Decode text={before} wait={wait} />}
+      <span data-year-end><Decode text={end} wait={wait} /><span data-year-tick><NameBadgeStill src={badge} /></span>{comma}</span>
+      {after && <Decode text={after} wait={wait} />}
     </>
   );
 }
@@ -87,10 +117,10 @@ function Big({ value }: { value: number | string }) {
 }
 
 /** Everyone after the first, smaller and in order. */
-function Rows({ people, from = 1 }: { people: { name: string; avatar: string | null; value: React.ReactNode }[]; from?: number }) {
+function Rows({ people, from = 1 }: { people: { name: string; avatar: string | null; badge?: string | null; value: React.ReactNode }[]; from?: number }) {
   return people.length ? (
     <div data-year-rows>
-      {people.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><em>{i + from}</em><Face src={p.avatar} /><b>{p.name}</b><span>{p.value}</span></div>)}
+      {people.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><em>{i + from}</em><Face src={p.avatar} /><b><Named {...p} /></b><span>{p.value}</span></div>)}
     </div>
   ) : null;
 }
@@ -110,9 +140,10 @@ function Invite({ url }: { url: string }) {
 }
 
 /** One page of someone's year inside the story viewer. */
-export function YearPage({ slide, name, face, year, onReady }: {
+export function YearPage({ slide, name, badge, face, year, onReady }: {
   slide: YearSlide;
   name: string;
+  badge?: string | null;
   face?: string | null;
   year: string;
   onReady: () => void;
@@ -121,18 +152,18 @@ export function YearPage({ slide, name, face, year, onReady }: {
   const locale = i18n.language || 'en';
   const tierLabel = useBadgeTierLabel();
   useEffect(() => { onReady(); }, [slide, onReady]);
-  // Drawn once they settle on a page: a share sheet only opens right inside a tap.
+  // Drawn once they settle on a page and it has turned: a share sheet only opens right inside a tap.
   useEffect(() => {
-    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, tier: tierLabel, face: face ?? null }), 500);
+    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, badge, tier: tierLabel, face: face ?? null }), 1500);
     return () => window.clearTimeout(id);
-  }, [slide, t, locale, year, name, tierLabel, face]);
+  }, [slide, t, locale, year, name, badge, tierLabel, face]);
   const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleDateString(locale, { month: 'narrow' }));
   const top = (values: number[]) => values.indexOf(Math.max(...values));
   const day = (at: string, options: Intl.DateTimeFormatOptions) => new Date(at).toLocaleDateString(locale, options);
   const words = yearWords(slide, { t, locale, year, name, tier: tierLabel });
   const say = (
     <div data-year-words>
-      <b><Decode key={words.title} text={words.title} wait={250} /></b>
+      <b><Said key={words.title} text={words.title} wait={250} {...(slide.type === 'stayed' ? { name: slide.host, badge: slide.badge } : { name, badge })} /></b>
       {words.detail && <span><Decode key={words.detail} text={words.detail} wait={550} /></span>}
     </div>
   );
@@ -166,10 +197,10 @@ export function YearPage({ slide, name, face, year, onReady }: {
         return [
           <>
             {say}
-            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b>{spent(first.minutes, t)}</b></div>
+            <div data-year-first><strong style={wide(first.name, first.badge)}><Named {...first} /></strong><b>{spent(first.minutes, t)}</b></div>
             {rest.length > 0 && (
               <div data-year-tiles style={{ '--n': Math.max(rest.length, 3) } as React.CSSProperties}>
-                {rest.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><Face src={p.avatar} /><b>{p.name}</b><small>{spent(p.minutes, t)}</small></div>)}
+                {rest.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><Face src={p.avatar} /><b><Named {...p} /></b><small>{spent(p.minutes, t)}</small></div>)}
               </div>
             )}
           </>,
@@ -181,7 +212,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
       case 'reach': return [<>{big}{say}<Totals items={[[slide.views ? slide.likes : 0, label.likes], [slide.comments, label.comments], [slide.followers, label.followers]]} /></>];
       case 'fan': return [
         <>
-          <strong data-year-name style={{ '--len': [...slide.name].length } as React.CSSProperties}>{slide.name}</strong>
+          <strong data-year-name style={wide(slide.name, slide.badge)}><Named {...slide} /></strong>
           {say}
           <Totals items={[[slide.likes, label.likes], [slide.comments, label.comments], [slide.lives, label.lives], [slide.tips, label.tips]]} />
         </>,
@@ -194,7 +225,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
             {slide.people.map((p, i) => (
               <div key={i}>
                 <i data-mark="bar" data-lying data-peak={i === 0 || undefined} style={{ width: `calc(64px + (100% - 64px) * ${(p.likes / most).toFixed(3)})`, animationDelay: `${i * 90}ms` }}><Face src={p.avatar} /></i>
-                <p><b>{p.name}</b><span><MomentHeart className="size-[14px]" filled /><Count value={p.likes} wait={200 + i * 90} /></span></p>
+                <p><b><Named {...p} /></b><span><MomentHeart className="size-[14px]" filled /><Count value={p.likes} wait={200 + i * 90} /></span></p>
               </div>
             ))}
           </div>
@@ -205,7 +236,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
         return [
           <>
             {say}
-            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b><MessageCircle className="size-[18px]" />{formatCount(first.messages)}</b></div>
+            <div data-year-first><strong style={wide(first.name, first.badge)}><Named {...first} /></strong><b><MessageCircle className="size-[18px]" />{formatCount(first.messages)}</b></div>
             <Rows from={2} people={rest.map(p => ({ ...p, value: <><MessageCircle className="size-[16px]" />{formatCount(p.messages)}</> }))} />
           </>,
           <div data-year-duo data-year-held><Face src={face ?? null} data-mark="picture" data-tilt="0.05" /><Face src={first.avatar} data-mark="picture" data-tilt="0.04" /></div>,
@@ -275,7 +306,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
         <>
           <div data-year-card-who>
             <Face src={face ?? null} />
-            <b>{name}</b>{slide.tier && <img data-tier src={badgeImage(slide.tier) ?? undefined} alt={tierLabel(slide.tier)} draggable={false} />}
+            <b><Named name={name} badge={badge ?? (slide.tier && badgeImage(slide.tier))} /></b>
             <img data-wordmark src={wordmark} alt="Riftn" draggable={false} />
           </div>
           {slide.stats.length > 0 && (
@@ -293,6 +324,14 @@ export function YearPage({ slide, name, face, year, onReady }: {
   const [said, shown] = page();
   // In a wide window the button stands with the words it belongs to, not in a far corner.
   const seat = useRef<HTMLDivElement>(null);
+  // The viewer's own bars and buttons dress for the year. Said with an attribute:
+  // the same thing asked with `:has()` made every post in the feed behind restyle.
+  useLayoutEffect(() => {
+    const page = seat.current?.closest<HTMLElement>('[data-sv-page]');
+    const around = [page, page?.closest<HTMLElement>('[data-story-viewer]')];
+    around.forEach(el => el?.setAttribute('data-year-on', slide.type));
+    return () => around.forEach(el => el?.removeAttribute('data-year-on'));
+  }, [slide.type]);
   useLayoutEffect(() => {
     const el = seat.current;
     const frame = el?.closest<HTMLElement>('[data-sv-page]');

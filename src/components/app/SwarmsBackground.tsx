@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { resolveThemeColor, type ThemeColorSpec } from '@/lib/theme-color';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
 
 /**
  * Globally rendered "Swarms" background — interactive particle nebula.
@@ -232,7 +232,7 @@ function GenerativeArtSceneV3({ colorValue = config.colors.baseHue, brandColors 
     applyBrandUniforms(particleMaterial.uniforms, specRef.current);
     redrawRef.current = () => composer.render();
 
-    const clock = new THREE.Clock();
+    const clock = createSceneClock();
 
     const curlNoiseFn = (px: number, py: number, pz: number, speed: number, scale: number, out: THREE.Vector3) => {
       out.set(
@@ -266,7 +266,7 @@ function GenerativeArtSceneV3({ colorValue = config.colors.baseHue, brandColors 
         frameId = requestAnimationFrame(animate);
         return;
       }
-      const elapsedTime = clock.getElapsedTime();
+      const elapsedTime = clock.tick(performance.now());
       particleMaterial.uniforms.u_time.value = elapsedTime;
       const posAttr = particleSystem.geometry.attributes.position;
       const arr = posAttr.array as Float32Array;

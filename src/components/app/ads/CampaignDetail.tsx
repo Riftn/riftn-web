@@ -23,6 +23,7 @@ import Play from "@/components/ui/cut-icons/play";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { toast } from 'sonner';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,20 +33,25 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   useAdAccount, useAdCampaign, useAdCreatives, useCampaignStats,
   useCreateCreative, useDeleteCampaign, useDeleteCreative, useUpdateCampaign,
-  uploadAdMedia,
+  uploadAdArt,
 } from '@/hooks/use-ads';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
 import { StatusPill } from '@/components/app/ads/StatusPill';
 import { AdTrend } from '@/components/app/ads/AdTrend';
-import { perDay, sinceDay } from '@/lib/ads/manager';
+import { perDay, sinceDay, stillOwed, type AdArt } from '@/lib/ads/manager';
 import { AbTestCard } from '@/components/app/ads/AbTestCard';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
+import { AdSizes } from '@/components/app/ads/AdSizes';
+import { FieldError } from '@/components/app/ads/FieldError';
+import { adLink, mediaFits } from '@/lib/ads/ad-media';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
+import { askConfirm } from '@/lib/ask';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
   formatCompact, formatUsd, tierLabel,
   type AdCreative, type AdTargeting, type CreativeKind, type ServedAd,
 } from '@/lib/ads/povr';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ---------------------------------------------------------------------------
 // Campaign detail
@@ -54,8 +60,8 @@ import {
 export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { data: campaign, isLoading } = useAdCampaign(id);
-  const { data: creatives = [] } = useAdCreatives(id);
+  const { data: campaign, isLoading, isError, refetch } = useAdCampaign(id);
+  const { data: creatives = [], isLoading: creativesLoading, isError: creativesFailed, refetch: refetchCreatives } = useAdCreatives(id);
   const { data: stats = [] } = useCampaignStats(id);
   const { data: account, isLoading: loadingAccount } = useAdAccount();
   const updateCampaign = useUpdateCampaign();
@@ -99,15 +105,14 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
 
   if (isLoading || !campaign) {
     return (
-      <div className="py-16 text-center">
-        {isLoading ? <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" /> : (
-          <p className="text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
-        )}
-      </div>
+      isLoading
+        ? <PageRowsLoading rows={5} className="py-3" />
+        : isError ? <LoadFailed onRetry={refetch} size="section" />
+        : <p className="py-16 text-center text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
     );
   }
 
-  const suggestedUsd = Math.max(5, Math.ceil(Number(campaign.daily_budget_usd)));
+  const suggestedUsd = stillOwed(campaign, balanceUsd);
   const setStatus = (status: string, successMsg: string) =>
     updateCampaign.mutate({ id, status }, { onSuccess: () => toast.success(successMsg) });
 
@@ -167,7 +172,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <Button data-swipe-back variant="ghost" size="icon" className="shrink-0 text-muted-foreground" onClick={onBack} aria-label={t('ads.back')}>
             <ChevronLeft className="w-5 h-5" />
@@ -306,7 +311,9 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
 
         <AbTestCard campaign={campaign} creatives={creatives} stats={stats} />
 
-        {creatives.length === 0 && !addingCreative ? (
+        {creativesFailed && !creatives.length ? (
+          <LoadFailed onRetry={refetchCreatives} />
+        ) : creativesLoading ? null : creatives.length === 0 && !addingCreative ? (
           <p className="text-sm text-muted-foreground py-3 text-center">{t('ads.noCreatives')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -416,7 +423,8 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
     body: creative.body,
     ctaLabel: creative.cta_label,
     ctaUrl: creative.cta_url,
-    advertiser: t("copy.324b134f57c7", { defaultValue: "Preview" }),
+    advertiser: creative.wallet_address,
+    advertiserWallet: creative.wallet_address,
     width: creative.width,
     height: creative.height,
     durationSeconds: creative.duration_seconds,
@@ -424,7 +432,7 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
   return (
     <div className="rounded-xl border border-foreground/10 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-medium capitalize', CREATIVE_STATUS_STYLES[creative.status])}>
+        <span className={cn('px-2 py-0.5 rounded-lg text-[11px] font-medium capitalize', CREATIVE_STATUS_STYLES[creative.status])}>
           {creative.status}
         </span>
         <Button
@@ -432,10 +440,13 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
           variant="ghost"
           className="w-7 h-7 text-muted-foreground hover:text-red-400"
           disabled={deleteCreative.isPending}
-          onClick={() => deleteCreative.mutate(
-            { id: creative.id, campaign_id: creative.campaign_id },
-            { onSuccess: () => toast.success(t('ads.creativeDeleted')) },
-          )}
+          onClick={async () => {
+            if (!(await askConfirm(creative.headline ? t('skills.deleteConfirm', { name: creative.headline }) : `${t('ads.deleteCreative')}?`, { action: t('common.delete'), danger: true }))) return;
+            deleteCreative.mutate(
+              { id: creative.id, campaign_id: creative.campaign_id },
+              { onSuccess: () => toast.success(t('ads.creativeDeleted')) },
+            );
+          }}
           aria-label={t('ads.deleteCreative')}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -458,13 +469,21 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
   const createCreative = useCreateCreative();
   const [kind, setKind] = useState<CreativeKind>('image');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [art, setArt] = useState<AdArt | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [tried, setTried] = useState(false);
   const [headline, setHeadline] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:headline", '');
   const [body, setBody] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:body", '');
   const [ctaLabel, setCtaLabel] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:ctaLabel", 'Learn more');
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:ctaUrl", '');
 
-  const valid = headline.trim() && (kind === 'text' || mediaUrl);
+  const link = adLink(ctaUrl);
+  const missing = {
+    media: kind === 'text' || mediaUrl ? '' : kind === 'video' ? t('ads.needVideo', 'Add a video to go on.') : t('ads.needPicture', 'Add a picture to go on.'),
+    headline: headline.trim() || kind !== 'text' ? '' : t('ads.needHeadline', 'Type a headline to go on.'),
+    link: link === null ? t('ads.needLink', 'Add the link people open when they tap your ad.') : link === false ? t('ads.badLink', "This link doesn't work. Try one like https://example.com.") : '',
+  };
 
   return (
     <div className="rounded-xl border border-foreground/15 bg-foreground/[0.03] p-3.5 space-y-3">
@@ -473,7 +492,7 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           <button
             key={k}
             type="button"
-            onClick={() => setKind(k)}
+            onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) setMediaUrl(null); }}
             className={cn(
               'flex-1 flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs capitalize transition-colors',
               kind === k ? 'border-foreground/40 bg-foreground/10 text-foreground' : 'border-foreground/10 text-muted-foreground hover:bg-foreground/5',
@@ -493,17 +512,21 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           )}
           <input
             type="file"
-            accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp,image/gif'}
+            accept="image/*,video/mp4,video/webm,video/quicktime"
             className="hidden"
             onChange={async (e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
               if (!f || !walletAddress) return;
               setUploading(true);
+              setUploadError('');
               try {
-                setMediaUrl(await uploadAdMedia(walletAddress, f, f.type));
+                const next = await uploadAdArt(walletAddress, f);
+                setArt(next);
+                setKind(next.kind);
+                setMediaUrl(next.media_url);
               } catch (err) {
-                toast.error(err instanceof Error ? err.message : t('ads.uploadFailed'));
+                setUploadError(err instanceof Error ? err.message : t('ads.uploadFailed'));
               } finally {
                 setUploading(false);
               }
@@ -511,31 +534,35 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           />
         </label>
       )}
-      <Input placeholder={t('ads.headline')} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} />
+      <FieldError text={uploadError || (tried && missing.media)} />
+      {kind !== 'text' && <div className="text-foreground"><AdSizes /></div>}
+      <Input placeholder={t('ads.headline')} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} aria-invalid={tried && !!missing.headline} />
+      <FieldError text={tried && missing.headline} />
       <Textarea placeholder={t('ads.bodyOptional')} value={body} onChange={(e) => setBody(e.target.value)} maxLength={280} rows={2} />
       <div className="grid grid-cols-2 gap-2">
         <Input placeholder={t('ads.ctaLabel')} value={ctaLabel} onChange={(e) => setCtaLabel(e.target.value)} maxLength={24} />
-        <Input placeholder={t('ads.ctaLinkPlaceholder')} value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} />
+        <Input placeholder={t('ads.ctaLinkPlaceholder')} value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} aria-invalid={tried && !!missing.link} />
       </div>
+      <FieldError text={tried && missing.link} />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={onDone}>{t('ads.cancel')}</Button>
         <Button
           size="sm"
           variant="glass"
-          disabled={!valid || createCreative.isPending || uploading}
-          onClick={() =>
+          disabled={createCreative.isPending || uploading}
+          onClick={() => {
+            if (missing.media || missing.headline || missing.link) { setTried(true); return; }
             createCreative.mutate({
               campaign_id: campaignId,
-              kind,
-              media_url: kind === 'text' ? null : mediaUrl,
+              ...(kind === 'text' || !art ? { kind, media_url: kind === 'text' ? null : mediaUrl } : art),
               headline: headline.trim(),
               body: body.trim() || null,
-              cta_label: ctaLabel.trim() || 'Learn more',
-              cta_url: ctaUrl.trim() || null,
+              cta_label: ctaLabel.trim() || t('ads.learnMore'),
+              cta_url: link || null,
             }, {
               onSuccess: () => { toast.success(t('ads.creativeAdded')); onDone(); },
-            })
-          }
+            });
+          }}
         >
           {createCreative.isPending && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}{_copy("copy.cf363753c3a6", { defaultValue: " Add creative" })}</Button>
       </div>

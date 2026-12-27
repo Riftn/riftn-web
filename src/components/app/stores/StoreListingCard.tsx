@@ -1,4 +1,5 @@
 import { tokenLabel } from '@/lib/token-label';
+import { walledRow } from '@/components/ErrorBoundary';
 /**
  * Store Listing Card
  * ===================
@@ -22,7 +23,7 @@ interface StoreListingCardProps {
   onClick: () => void;
 }
 
-export const StoreListingCard = memo(function StoreListingCard({ listing, onClick }: StoreListingCardProps) {
+export const StoreListingCard = memo(walledRow(function StoreListingCard({ listing, onClick }: StoreListingCardProps) {
   const { t } = useTranslation();
   const images = (listing.images as string[]) || [];
   const firstImage = images[0];
@@ -33,7 +34,7 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   const { usd, from } = listingPrice(listing);
 
   return (
-    <button type="button" data-store-card onClick={onClick} className="show-tile text-white">
+    <button type="button" data-store-card data-item-menu={`/app/stores/${listing.store_id}?listing=${listing.id}`} onClick={onClick} className="show-tile text-white">
       <div className="show-art">
         {firstImage && firstImage !== failedImage ? (
           <img src={firstImage} alt={listing.title} loading="lazy" onError={() => setFailedImage(firstImage)} />
@@ -64,4 +65,4 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
       </div>
     </button>
   );
-});
+}, (props) => props.listing, 'StoreListingCard'));

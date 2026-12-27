@@ -1,17 +1,18 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokensWord } from '@/lib/token-label';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import History from "@/components/ui/cut-icons/history";
 
 import { useBrowseJobs, useRecentCompletedJobs } from '@/features/work/hooks/use-work';
-import { JobCard } from '@/features/work/components/JobCard';
+import { JobCard, JobCardSkeleton, JobRows } from '@/features/work/components/JobCard';
 import type { WorkJobType, WorkCurrency } from '@/features/work/types';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 
 const TABS: Array<{ id: WorkJobType | 'all'; labelKey: string; icon: ThemeIconKey }> = [
@@ -30,7 +31,7 @@ export default function WorkPage() {
   const [sort, setSort] = useState<'newest' | 'highest_pay' | 'ending_soon'>('newest');
   const [search, setSearch] = useSurfaceDraft("pages/app/WorkPage.tsx:search", '');
 
-  const { data: jobs = [], isLoading } = useBrowseJobs({
+  const { data: jobs = [], isLoading, isError, refetch } = useBrowseJobs({
     job_type: tab,
     currency,
     sort,
@@ -41,8 +42,11 @@ export default function WorkPage() {
   // offer to clear it; if nothing is open at all, fall back to recently
   // completed bounties so the page still shows what a bounty looks like.
   const hasFilters = tab !== 'all' || currency !== 'all' || search.trim().length > 0;
+  // Asked for together with the open ones: "No open bounties" used to stand
+  // alone until the finished ones dropped in under it.
+  const { data: completedJobs = [], isLoading: completedLoading } = useRecentCompletedJobs(!hasFilters);
   const showCompletedFallback = !isLoading && jobs.length === 0 && !hasFilters;
-  const { data: completedJobs = [] } = useRecentCompletedJobs(showCompletedFallback);
+  const waiting = isLoading || (showCompletedFallback && completedLoading);
   const clearFilters = () => { setTab('all'); setCurrency('all'); setSearch.complete(search, ''); };
 
   return (
@@ -79,7 +83,7 @@ export default function WorkPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('work.searchPlaceholder')}
-              className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30"
+              className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
             />
           </div>
           <select
@@ -88,7 +92,7 @@ export default function WorkPage() {
             className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
           >
             <option value="all">{t('work.allCurrencies')}</option>
-            <option value="DHB">{tokenLabel()}</option>
+            <option value="DHB">{tokensWord()}</option>
             <option value="USDC">USDC</option>
           </select>
           <select
@@ -105,14 +109,14 @@ export default function WorkPage() {
 
       {/* List */}
       <PageBody className="max-w-6xl mx-auto">
-        {isLoading ? (
-          <div className="grid sm:grid-cols-2 gap-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-40 rounded-2xl theme-skeleton animate-pulse" />
-            ))}
-          </div>
+        {waiting ? (
+          <PageSection flush>
+            <JobRows>{Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}</JobRows>
+          </PageSection>
+        ) : isError && !jobs.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : jobs.length === 0 ? (
-          <div>
+          <div className="space-y-3">
             <PageEmpty
               icon="bounties"
               title={hasFilters ? t('work.emptyFiltered') : t('work.emptyNone')}
@@ -132,18 +136,15 @@ export default function WorkPage() {
             />
 
             {showCompletedFallback && completedJobs.length > 0 && (
-              <div>
-                <h2 className="text-white font-semibold text-sm mb-3 px-1">{t('work.recentlyCompleted')}</h2>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {completedJobs.map((j) => <JobCard key={j.id} job={j} />)}
-                </div>
-              </div>
+              <PageSection flush title={t('work.recentlyCompleted')}>
+                <JobRows>{completedJobs.map((j) => <JobCard key={j.id} job={j} />)}</JobRows>
+              </PageSection>
             )}
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-3">
-            {jobs.map((j) => <JobCard key={j.id} job={j} />)}
-          </div>
+          <PageSection flush>
+            <JobRows>{jobs.map((j) => <JobCard key={j.id} job={j} />)}</JobRows>
+          </PageSection>
         )}
       </PageBody>
     </div>

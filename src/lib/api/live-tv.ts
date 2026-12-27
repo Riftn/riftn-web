@@ -339,7 +339,7 @@ function parseM3U8Playlist(content: string): TVChannel[] {
         }
       }
       
-      const name = cleanChannelName(nameMatch?.[1] || titleMatch?.[1] || _translateCopy("copy.6b811e57fa85", { defaultValue: "Unknown Channel" }));
+      const name = cleanChannelName(nameMatch?.[1] || titleMatch?.[1] || _translateCopy("copy.6b811e57fa85", { defaultValue: "Unknown channel" }));
       
       if (!streamUrl || seenUrls.has(streamUrl)) continue;
       if (!isValidStream(streamUrl, name)) continue;

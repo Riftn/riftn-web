@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
+import { useBackCloses } from '@/lib/overlay-open';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
  * Fullscreen Image Viewer Component
@@ -168,7 +169,7 @@ export function FullscreenImageViewer({
       if (postId) reportPostDownload(postId);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
-      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });
+      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Try again." }), { id: toastId });
     } finally {
       setIsDownloading(false);
     }
@@ -207,6 +208,8 @@ export function FullscreenImageViewer({
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  useBackCloses(isOpen, onClose);
 
   // Close on escape key
   useEffect(() => {

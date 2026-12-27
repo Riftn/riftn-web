@@ -1,4 +1,5 @@
 import { apiCall, getAuthToken, DEHUB_API_REQUEST_BASE } from './core';
+import type { PostKind } from '@/lib/earnings-insights';
 
 /** Same list and order as the backend (src/earnings/earnings-math.ts). */
 export const EARNING_SOURCES = [
@@ -43,7 +44,13 @@ export interface EarningsSummary {
   balance: { available: number; staked: number };
   sources: Array<EarningsTotals & { source: EarningSource }>;
   granularity: 'day' | 'month';
-  buckets: Array<{ key: string; gross: number; net: number; sources: Partial<Record<EarningSource, number>> }>;
+  buckets: Array<{
+    key: string; gross: number; net: number; sources: Partial<Record<EarningSource, number>>;
+    /** The post that earned the most in it. Absent on older servers. */
+    top?: { net: number; post: EarningsPost | null } | null;
+  }>;
+  /** Payments from people per local hour (24). Absent on older servers. */
+  payHours?: number[];
   topContent: Array<{
     tokenId: number; gross: number; fees: number; holders: number; net: number; count: number;
     sources: Partial<Record<EarningSource, number>>; post: EarningsPost | null;
@@ -145,4 +152,89 @@ export async function getEarningPosts(): Promise<{ tokenId: number; net: number 
   } catch {
     return null;
   }
+}
+
+export interface InsightsSwing {
+  kind: 'up' | 'down';
+  metric: 'earned' | 'views';
+  /** The local day it happened; for a dip, its last full day. */
+  date: string;
+  /** Against the usual day: 212 is 212% above, -38 is 38% below. */
+  pct: number;
+  post: EarningsPost | null;
+}
+
+export interface InsightsPerson {
+  address: string;
+  username: string | null;
+  displayName: string | null;
+  avatarImageUrl: string | null;
+  tips: number;
+  fractions: number;
+  unlocks: number;
+  reposts: number;
+  comments: number;
+  likes: number;
+  /** Tokens they brought you in the last 30 days. */
+  earned: number;
+}
+
+export interface EarningsInsights {
+  timeZone: string;
+  days: { works: number; people: number };
+  /** Average earned and viewed per post, per kind of post. */
+  works: Array<{ kind: PostKind; posts: number; earned: number; views: number }>;
+  /** Views per local weekday (Monday first) and 3-hour block. */
+  slots: { grid: number[][]; total: number; best: { day: number; hour: number } | null };
+  alerts: { on: boolean; items: InsightsSwing[]; lastPostAt: string | null };
+  people: InsightsPerson[];
+}
+
+export async function getEarningsInsights(timeZone: string): Promise<EarningsInsights> {
+  const res = await apiCall<{ result: EarningsInsights }>(`/api/earnings/insights?tz=${encodeURIComponent(timeZone)}`, { requiresAuth: true });
+  return res.result;
+}
+
+export async function setEarningsAlerts(on: boolean, timeZone: string): Promise<void> {
+  await apiCall('/api/earnings/alerts', { method: 'PUT', body: { on, tz: timeZone }, requiresAuth: true });
+}
+
+export type SupportersRange = '7' | '30' | 'all';
+
+export interface TipPerson {
+  address: string;
+  username: string | null;
+  displayName: string | null;
+  avatarImageUrl: string | null;
+}
+
+export interface TipRow {
+  id: string;
+  at: string;
+  /** Tokens. */
+  amount: number;
+  post: EarningsPost | null;
+}
+
+export interface Tipper {
+  id: string;
+  /** Null for somebody who tips without their name. */
+  person: TipPerson | null;
+  tips: number;
+  amount: number;
+  /** Their newest tips, at most 5. */
+  recent: TipRow[];
+}
+
+export interface Supporters {
+  days: number | null;
+  /** Everyone who tipped, also past the end of `people`. */
+  total: number;
+  people: Tipper[];
+  latest: Array<TipRow & { person: TipPerson | null }>;
+}
+
+export async function getSupporters(days: SupportersRange): Promise<Supporters> {
+  const res = await apiCall<{ result: Supporters }>(`/api/earnings/supporters?days=${days}`, { requiresAuth: true });
+  return res.result;
 }

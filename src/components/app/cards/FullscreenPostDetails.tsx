@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { toggleFollowFor, useFollowOverrides } from '@/hooks/use-follow';
 import { VerifiedBadge } from '@/components/app/VerifiedBadge';
+import { useGlideOpen } from '@/lib/glide-height';
 import { profilePath } from '@/lib/profile-path';
 
 export interface FullscreenPostAuthor {
@@ -33,6 +34,8 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
   const { walletAddress, openLoginModal } = useAuth();
   const [avatarError, setAvatarError] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const captionRef = useRef<HTMLSpanElement>(null);
+  const glideOpen = useGlideOpen(captionRef, setExpanded);
   const { name, avatar, creatorId, verified } = author;
   const handle = author.handle?.replace('@', '');
   const caption = author.caption?.trim();
@@ -93,9 +96,9 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
             </span>
           )}
           <span className="flex min-w-0 flex-col">
-            <span className="flex min-w-0 items-center gap-1">
+            <span className="flex min-w-0 items-baseline gap-1">
               <span className="truncate text-[15px] font-bold leading-tight text-white">{name}</span>
-              {verified && <VerifiedBadge className="h-3.5 w-3.5 shrink-0 self-center" />}
+              {verified && <VerifiedBadge />}
             </span>
             {handle ? <span className="truncate text-[13px] leading-tight text-white/65">@{handle}</span> : null}
           </span>
@@ -107,8 +110,8 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
             data-fullscreen-follow={isFollowing ? 'following' : 'follow'}
             className={
               isFollowing
-                ? 'h-[30px] shrink-0 rounded-full border border-white/30 bg-white/10 px-3.5 text-sm font-semibold text-white'
-                : 'h-[30px] shrink-0 rounded-full bg-white px-3.5 text-sm font-semibold text-black'
+                ? 'h-[30px] shrink-0 rounded-lg border border-white/30 bg-white/10 px-3.5 text-sm font-semibold text-white'
+                : 'h-[30px] shrink-0 rounded-lg bg-white px-3.5 text-sm font-semibold text-black'
             }
           >
             {isFollowing ? t('follow.following') : t('follow.follow')}
@@ -120,11 +123,12 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            setExpanded((v) => !v);
+            glideOpen(!expanded);
           }}
           className="mt-3 block w-full text-left"
         >
           <span
+            ref={captionRef}
             className={`whitespace-pre-line break-words text-[15px] leading-[21px] text-white ${expanded ? 'line-clamp-[12]' : 'line-clamp-2'}`}
           >
             {caption}

@@ -16,6 +16,7 @@ import { WHALES_COMMUNITY_ID } from '@/lib/whale-chat';
 import { useAuth } from '@/contexts/AuthContext';
 import '@/styles/chat-tabs.css';
 import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 
 /** RIFTN-style fluke: each lobe one straight edge + one curved, split stalk,
  *  over one water bar cut like the bar in our mark (two opposite corners round). */
@@ -80,7 +81,7 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
   if (!whale.available) return null;
   // Everyone in Riftn Whales: every account holding 10M+ is added automatically.
   const count = whale.community?.member_count ?? 0;
-  const label = `${whale.community?.name ?? ''}, ${t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}`;
+  const label = `${whale.community?.name ?? ''}, ${memberCountLabel(t, count)}`;
   const on = whale.tab === 'whales';
   return (
     <button
@@ -193,11 +194,11 @@ function WhaleDecoyChat() {
       className="pointer-events-none absolute inset-0 select-none overflow-hidden px-4 py-3 blur-[6px]">
       {DECOY_ROWS.map((row, i) => (
         <div key={i} className="mb-4 flex gap-3">
-          <span className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-white/[0.14]" />
+          <span className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-white/[0.07]" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="h-3 rounded-full bg-white/30" style={{ width: `${row[0] * 2}px` }} />
+            <span className="h-3 rounded-full bg-white/[0.12]" style={{ width: `${row[0] * 2}px` }} />
             {row.slice(1).map((w, j) => (
-              <span key={j} className="h-3 rounded-full bg-white/[0.16]" style={{ width: `${w}%` }} />
+              <span key={j} className="h-3 rounded-full bg-white/[0.07]" style={{ width: `${w}%` }} />
             ))}
           </div>
         </div>
@@ -212,13 +213,13 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
   return (
     <div data-whale-locked className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
       <WhaleDecoyChat />
-      <div className="relative flex flex-col items-center gap-3 rounded-3xl border border-white/[0.1] bg-black/60 px-8 py-7 backdrop-blur-md">
+      <div className="relative flex flex-col items-center gap-3">
         <FlukeIcon className="h-14 w-14 text-white" />
         <p className="text-lg font-bold text-white">{whale.community?.name}</p>
-        <p className="text-sm text-zinc-400 tabular-nums">
-          {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
+        <p className="text-sm text-zinc-300 tabular-nums">
+          {memberCountLabel(t, count)}
         </p>
-        <p data-holder-gate className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
+        <p data-holder-gate className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
           {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
         </p>
       </div>

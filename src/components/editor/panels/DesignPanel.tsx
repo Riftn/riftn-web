@@ -66,13 +66,13 @@ function TemplateTile({ template, aspect = template.aspect, busy, disabled, onPi
       <span className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-2 transition group-hover:border-white/30 group-hover:bg-white/[0.06]">
         <TemplateMiniature ops={ops} aspect={aspect} />
         {busy && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/50">
+          <span data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50">
             <Loader2 className="h-4 w-4 animate-spin text-white" />
           </span>
         )}
       </span>
       <span className="px-0.5 text-[12px] font-medium leading-snug text-white/90">{title}</span>
-      <span className="mt-auto px-0.5 text-[10px] text-white/60">{aspect}{screens ? ` · ${screens.length} ${t("editor.pages.label").toLocaleLowerCase()}` : ""}{template.duration ? ` · ${t("editor.videoTemplates.duration", { seconds: template.duration })}` : ""}</span>
+      <span className="mt-auto px-0.5 text-[11px] text-white/60">{aspect}{screens ? ` · ${screens.length} ${t("editor.pages.label").toLocaleLowerCase()}` : ""}{template.duration ? ` · ${t("editor.videoTemplates.duration", { seconds: template.duration })}` : ""}</span>
     </button>
   );
 }
@@ -132,14 +132,12 @@ export function DesignPanel() {
           <TemplateTile key={tpl.id} template={tpl} aspect={videoAspect} busy={applyingId === tpl.id} disabled={!!applyingId} onPick={() => pickTemplate(tpl)} />
         ))}
       </div>
-      <p className="mt-2 px-0.5 text-[10px] leading-relaxed text-white/40">{t('editor.videoTemplates.hint')}</p>
       <PanelHeading className="mt-5">{t('editor.templates.heading')}</PanelHeading>
       <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-4">
         {TEMPLATES.filter(tpl => tpl.kind !== 'video').map(tpl => (
           <TemplateTile key={tpl.id} template={tpl} busy={applyingId === tpl.id} disabled={!!applyingId} onPick={() => pickTemplate(tpl)} />
         ))}
       </div>
-      <p className="mt-2 px-0.5 text-[10px] leading-relaxed text-white/40">{t('editor.templates.hint')}</p>
 
       <BrandSection />
       <FilmProjectPanel />
@@ -186,7 +184,7 @@ export function DesignPanel() {
               />
               <span className="text-center leading-tight">
                 <span className="block text-[12px] font-semibold text-white">{t(f.labelKey)}</span>
-                <span className="block text-[10px] text-white/40">{t(f.detailKey)}</span>
+                <span className="block text-[11px] text-white/55">{t(f.detailKey)}</span>
               </span>
             </button>
           );
@@ -194,7 +192,7 @@ export function DesignPanel() {
       </div>
 
       <PanelHeading className="mt-5">{t('editor.design.canvas')}</PanelHeading>
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="border-t border-white/10 py-3">
         <div className="flex items-center justify-between text-[12px]">
           <span className="text-white/50">{t('editor.design.resolution')}</span>
           <span className="tabular-nums text-white/85">
@@ -206,6 +204,7 @@ export function DesignPanel() {
           <div className="flex gap-1">
             {[24, 30, 60].map((fps) => (
               <button
+                aria-pressed={settings.fps === fps}
                 key={fps}
                 type="button"
                 onClick={() => updateSettings({ fps })}
@@ -312,7 +311,7 @@ export function PanelHeading({
   return (
     <h3
       className={cn(
-        'mb-2 px-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
+        'mb-2 px-0.5 text-xs font-semibold text-white/55',
         className,
       )}
     >

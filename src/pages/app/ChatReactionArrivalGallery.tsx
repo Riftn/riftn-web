@@ -133,7 +133,7 @@ export function ChatReactionArrivalGallery() {
   const style = useChatReactionStyle();
   const setStyle = setChatReactionStyle;
   return (
-    <section data-page-bento data-reaction-arrival-gallery className="mb-5 space-y-3 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+    <section data-page-bento data-reaction-arrival-gallery className="mb-5 space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-sm font-semibold">Reactions landing live</h2>
         {STYLES.map((s) => (

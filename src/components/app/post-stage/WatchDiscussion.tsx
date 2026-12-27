@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { rememberVideoAspect, streamPostAspect } from '@/hooks/use-media-aspect';
+import { rememberLiveAspect, rememberVideoAspect, streamPostAspect } from '@/hooks/use-media-aspect';
+import { hasRealPicture } from '@/lib/live/whep-memory';
 
 interface Props {
   open: boolean;
@@ -16,6 +17,8 @@ interface Props {
 // room changes when metadata arrives or the desktop columns resize.
 export function WatchDiscussion({ open, label, streamKey, streamAspect, inlineOnly = false, children }: Props) {
   const anchor = useRef<HTMLDivElement>(null);
+  // Kept while the player swaps its source, so the room holds its shape.
+  const lastLive = useRef<{ key: string; ratio: number } | null>(null);
 
   useLayoutEffect(() => {
     const slot = anchor.current!;
@@ -44,9 +47,17 @@ export function WatchDiscussion({ open, label, streamKey, streamAspect, inlineOn
         if (rail) sizes?.observe(rail);
       }
       const video = stream ? frame?.querySelector('video') : null;
-      const measured = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0;
-      if (measured && streamKey) rememberVideoAspect(streamKey, measured);
-      const ratio = measured || (streamKey ? streamPostAspect(streamKey, streamAspect) : Number(frame?.dataset.watchAspect));
+      const measured = video && hasRealPicture(video) ? video.videoWidth / video.videoHeight : 0;
+      const live = streamKey?.startsWith('live:');
+      if (measured && streamKey) {
+        if (live) {
+          lastLive.current = { key: streamKey, ratio: measured };
+          rememberLiveAspect(streamKey.slice(5), measured);
+        } else rememberVideoAspect(streamKey, measured);
+      }
+      const ratio = measured || (!streamKey ? Number(frame?.dataset.watchAspect)
+        : !live ? streamPostAspect(streamKey, streamAspect)
+        : (lastLive.current?.key === streamKey ? lastLive.current.ratio : streamAspect) ?? 9 / 16);
       const portrait = ratio > 0 && ratio < 1;
       const origin = body.getBoundingClientRect();
       // A tall clip on the post page is never shorter than the same clip in

@@ -44,7 +44,8 @@ export interface FansOnline {
 
 export async function getFansOnline(): Promise<FansOnline | null> {
   const res = await apiCall<{ result: FansOnline }>('/api/scheduled_posts/fans_online', { requiresAuth: true });
-  return res?.result ?? null;
+  // Without its grid an answer is no answer: the sheet would close the page.
+  return Array.isArray(res?.result?.grid) ? res.result : null;
 }
 
 /** "Space my posts": the saved gap and when a post made now would go out. */

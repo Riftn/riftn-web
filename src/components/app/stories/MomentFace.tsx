@@ -1,6 +1,5 @@
-import { useContext, useRef, type MouseEvent, type ReactNode } from 'react';
+import { Suspense, useContext, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Maximize2, Play } from 'lucide-react';
-import { MessageMenu } from '@/components/app/chat/MessageMenu';
 import { useMenuPoint } from '@/components/app/chat/message-menu-kit';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -8,10 +7,15 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { useMomentPeek, refreshMomentPeeks } from '@/hooks/use-moment-peek';
 import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
 import { getUserStories, type MomentPeek } from '@/lib/api/dehub/stories';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { cn } from '@/lib/utils';
 import { useStoriesStore } from '@/store/storiesStore';
 import { playable } from './story-utils';
 import '@/styles/moment-face.css';
+
+// Only a profile's picture asks. Every post header has this face too, and the
+// menu brings the whole emoji panel with it, so it loads as the finger lands.
+const MessageMenu = lazyWithRetry(() => import('@/components/app/chat/MessageMenu').then(({ MessageMenu }) => ({ default: MessageMenu })));
 
 /** A press held this long is a hold (the row's or picture's own menu), not a tap. */
 const HOLD_MS = 450;
@@ -82,7 +86,7 @@ export function MomentFace({ address, children, className, name, orbit = false, 
   const faceRef = useRef<HTMLSpanElement>(null);
   const downAt = useRef(0);
   const held = useRef(false);
-  const { point, openAt, close } = useMenuPoint();
+  const { point, mounted, openAt, close } = useMenuPoint();
 
   const onClickCapture = (event: MouseEvent) => {
     // Clicks inside the Moment-or-photo menu (a portal) still bubble here.
@@ -103,24 +107,26 @@ export function MomentFace({ address, children, className, name, orbit = false, 
     <span
       ref={faceRef}
       data-moment-face={peek ? peek.state : undefined}
-      onPointerDown={peek ? () => { downAt.current = Date.now(); held.current = false; } : undefined}
+      onPointerDown={peek ? () => { downAt.current = Date.now(); held.current = false; if (onViewPhoto) void MessageMenu.preload(); } : undefined}
       onPointerUp={peek ? () => { held.current = Date.now() - downAt.current > HOLD_MS; } : undefined}
       onClickCapture={peek ? onClickCapture : undefined}
       aria-label={peek ? t('stories.watchMomentsOf', { defaultValue: "Watch {{name}}'s Stories", name: name || '' }) : undefined}
       className={cn('relative inline-flex shrink-0 align-top', peek && 'cursor-pointer', className)}
     >
       {children}
-      {peek && onViewPhoto && (
-        <MessageMenu
-          point={point}
-          onClose={close}
-          quickReactions={null}
-          label={t('profileImage.avatar', 'Profile picture')}
-          actions={[
-            { key: 'moment', label: t('profileImage.viewMoment', 'View story'), icon: <Play />, onSelect: () => { void open(faceRef.current); } },
-            { key: 'view', label: t('profileImage.view', 'View photo'), icon: <Maximize2 />, onSelect: onViewPhoto },
-          ]}
-        />
+      {peek && onViewPhoto && mounted && (
+        <Suspense fallback={null}>
+          <MessageMenu
+            point={point}
+            onClose={close}
+            quickReactions={null}
+            label={t('profileImage.avatar', 'Profile picture')}
+            actions={[
+              { key: 'moment', label: t('profileImage.viewMoment', 'View story'), icon: <Play />, onSelect: () => { void open(faceRef.current); } },
+              { key: 'view', label: t('profileImage.view', 'View photo'), icon: <Maximize2 />, onSelect: onViewPhoto },
+            ]}
+          />
+        </Suspense>
       )}
       {peek && (
         <span

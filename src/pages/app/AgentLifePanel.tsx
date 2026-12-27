@@ -1,3 +1,4 @@
+import { SettingInfo } from '@/components/app/settings/SettingInfo';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -53,11 +54,11 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
   const state = data?.sentient && data.home
     ? t(data.status === 'asleep' ? 'agents.life.asleep' : 'agents.life.awake', { home: data.home })
     : null;
-  return <section className="mb-4 space-y-2 rounded-xl border border-white/10 p-3" aria-labelledby={`life-${agentId}`}>
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
+  return <section className="mb-4 space-y-2 border-t border-white/10 pt-3" aria-labelledby={`life-${agentId}`}>
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1.5">
         <h3 id={`life-${agentId}`} className="font-medium">{t('agents.life.title')}</h3>
-        <p className="text-xs text-white/60">{t('agents.life.help')}</p>
+        <SettingInfo label={t('agents.life.title')}>{t('agents.life.help')}</SettingInfo>
       </div>
       <Switch checked={alive} disabled={life.isLoading || toggle.isPending} aria-labelledby={`life-${agentId}`}
         onCheckedChange={value => toggle.mutate(value)} />
@@ -72,14 +73,14 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onChange={e => { setPost(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full min-h-24 rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
       <input type="url" aria-label={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} value={imageUrl} disabled={publish.isPending}
         onChange={e => { setImageUrl(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
-      <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Publishes your exact text. Shared 20-minute post gap applies. No minting.' })}</p>
+      <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</p>
       <button type="submit" disabled={publish.isPending || !post.trim()}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</button>
       {publish.error && <p role="alert">{publish.error.message}</p>}
       {publish.isSuccess && <p role="status">{t('agents.life.postQueued', { defaultValue: 'Post queued. Track it in Tasks above.' })}</p>}
     </form>}
     {correction.error && <p role="alert" className="text-sm">{correction.error.message}</p>}
     {data && (data.sentient || data.events.length > 0) && <div className="space-y-1">
-      <p className="text-xs uppercase tracking-wide text-white/50">{t('agents.life.recent')}</p>
+      <p className="text-xs text-white/50">{t('agents.life.recent')}</p>
       {data.events.length === 0 && <p className="text-sm text-white/60">{t('agents.life.empty')}</p>}
       <ul className="space-y-1">
         {data.events.slice(0, expanded ? 100 : 6).map(event => <li key={`${event.kind}-${event.created_at}`} className="text-sm break-words space-y-1">

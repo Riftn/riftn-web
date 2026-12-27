@@ -199,7 +199,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}): UseVoiceChatRet
       setIsRecording(false);
       
       if (event.error === 'not-allowed') {
-        onErrorRef.current?.(_translateCopy("copy.c1f3a7584b87", { defaultValue: "Microphone access denied. Please enable microphone permissions." }));
+        onErrorRef.current?.(_translateCopy("copy.c1f3a7584b87", { defaultValue: "Microphone blocked. Allow it in your settings." }));
       } else if (event.error === 'no-speech') {
         onErrorRef.current?.(_translateCopy("copy.62f77314d47e", { defaultValue: "No speech detected. Try again." }));
       } else if (event.error !== 'aborted') {
@@ -247,7 +247,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}): UseVoiceChatRet
     // Create fresh instance (required for mobile - must be in user gesture context)
     const recognition = createRecognition();
     if (!recognition) {
-      onErrorRef.current?.(_translateCopy("copy.54a5900a2c15", { defaultValue: "Failed to initialize speech recognition" }));
+      onErrorRef.current?.(_translateCopy("copy.54a5900a2c15", { defaultValue: "Couldn't start speech recognition" }));
       return;
     }
     
@@ -260,7 +260,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}): UseVoiceChatRet
     } catch (err) {
       console.error('Failed to start recording:', err);
       setIsRecording(false);
-      onErrorRef.current?.(_translateCopy("copy.8b8d7c6ebda3", { defaultValue: "Failed to start recording. Please try again." }));
+      onErrorRef.current?.(_translateCopy("copy.8b8d7c6ebda3", { defaultValue: "Couldn't start recording. Try again." }));
     }
   }, [isSpeaking, createRecognition]);
 

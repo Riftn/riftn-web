@@ -3,7 +3,7 @@
  * Measures each page's real layout and writes its loading placeholder.
  *
  *   node scripts/page-bones.mjs [--base https://riftn.com] [--only stats,tv]
- *                               [--size phone] [--look immersive]
+ *                               [--size phone] [--look scene|immersive]
  *                               [--storage signed-in.json]
  *
  * Opens every page in page-bones-pages.mjs at phone, tablet, desktop and wide
@@ -12,8 +12,9 @@
  * draws those as grey shapes while the page loads, so the placeholder is the
  * page's own layout. Run it again after a page's layout changes.
  *
- * --look immersive measures the Immersive theme, whose pages have their own
- * layout; every other theme shares one. --storage is a Playwright storage
+ * --look scene measures the themes with a picture behind the page, whose
+ * sections are glass panes, and --look immersive the Immersive theme, whose
+ * pages have their own layout; every other theme shares one. --storage is a Playwright storage
  * state of a signed-in browser: only pages that differ once signed in
  * (SIGNED_IN in page-bones-pages.mjs) are measured, under "<key>@in".
  */
@@ -26,6 +27,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const OUT = join(here, '..', 'src', 'data', 'page-bones');
 const extract = readFileSync(join(here, 'page-bones-extract.js'), 'utf8');
 
+/** The theme each look is measured in. */
+export const LOOKS = { system: 'system', scene: 'winter', immersive: 'immersive' };
 export const SIZES = { phone: [390, 844], tablet: [820, 1100], desktop: [1280, 800], wide: [1680, 1000] };
 
 /** Notes the box each placeholder is drawn in, before its page replaces it. */
@@ -63,7 +66,13 @@ export async function prepareContext(context, theme) {
   await context.addInitScript(watchPlaceholder);
   await context.addInitScript((choice) => {
     // The first-visit welcome card would cover the page being measured.
-    try { localStorage.setItem('dehub.welcome.dismissed', '1'); localStorage.setItem('dehub.theme', choice); } catch { /* private mode */ }
+    try {
+      localStorage.setItem('dehub.welcome.dismissed', '1');
+      // Without a default of its own a first visit opens on Winter Drops, whatever theme is saved (src/lib/default-theme.ts).
+      localStorage.setItem('dehub.defaultTheme', choice === 'winter' ? 'winter' : 'system');
+      localStorage.setItem('dehub.winterNotice', '1');
+      localStorage.setItem('dehub.theme', choice);
+    } catch { /* private mode */ }
   }, theme);
 }
 
@@ -82,7 +91,7 @@ async function main() {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const base = (arg('base') || 'https://riftn.com').replace(/\/$/, '');
   const only = arg('only')?.split(',');
-  const look = arg('look');
+  const look = arg('look') || 'system';
   const storage = arg('storage');
   const pages = Object.entries({ ...CACHED, ...ROUTES }).filter(([key]) => (!only || only.includes(key)) && (!storage || SIGNED_IN.includes(key)));
   const browser = await chromium.launch();
@@ -92,7 +101,7 @@ async function main() {
     const entries = {};
     await Promise.all(Array.from({ length: 4 }, async () => {
       const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, serviceWorkers: 'block', storageState: storage });
-      await prepareContext(context, look === 'immersive' ? 'immersive' : 'system');
+      await prepareContext(context, LOOKS[look]);
       const page = await context.newPage();
       for (let next = queue.shift(); next; next = queue.shift()) {
         const [key, path] = next;
@@ -106,7 +115,7 @@ async function main() {
       }
       await context.close();
     }));
-    saveBones(look === 'immersive' ? `immersive-${size}` : size, entries);
+    saveBones(look === 'system' ? size : `${look}-${size}`, entries);
   }
   await browser.close();
 }

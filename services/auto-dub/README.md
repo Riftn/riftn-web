@@ -20,6 +20,24 @@ the worker reports a dub finished the function sends the next ones, shortest
 video first, so the line drains without a cron. A render that outlives its
 two-hour upload URL asks the function for a new one before uploading.
 
+## Memory, speed and sharing the host
+
+- The voice model is loaded one part at a time and its speech half is packed to
+  8 bits. The sound half uses the two-step decoder from
+  `ResembleAI/chatterbox-turbo` (about 1 GB, downloaded on the first render).
+  A loaded worker holds about 2 GB of its own memory; the rest it shows is the
+  model files, which the system can take back.
+- The text is taken in at full precision and only the speech is written with the
+  packed weights. Packing both makes the voice slur and slow down.
+- oneDNN is off on CPU: its cache grew with every new line length.
+- A line that babbles on or stops too early is read again, up to three times.
+- Accepted jobs are kept in `$XDG_CACHE_HOME/dub-jobs` until they are reported,
+  so a restart picks them up again. The shared secret is never written there.
+  After three restarts a job is reported as failed.
+- A render pauses while the host is short of CPU or memory, for
+  up to ten minutes at a time. A stage dub waits while a video dub renders, so
+  only one of the two is ever working.
+
 ## Existing server deployment
 
 The existing backend host can run the worker in `/srv/dehub-dub/app` with an

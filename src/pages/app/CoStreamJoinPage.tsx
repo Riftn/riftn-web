@@ -14,14 +14,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Hand, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { getLiveStream } from '@/lib/api/dehub/livestream';
 import {
   acceptInvite,
   cancelRequest,
   declineInvite,
-  getCoStream,
   requestToJoin,
+  readCoStream,
   type CoStreamState,
 } from '@/lib/live/costream-api';
 import { participantLabel } from '@/hooks/use-costream-host';
@@ -39,7 +40,16 @@ export default function CoStreamJoinPage() {
   const [busy, setBusy] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
 
-  const load = useCallback(async () => setState(await getCoStream(id)), [id]);
+  // One failed read must not turn an open room into "ended"; only a first read
+  // that fails has nothing better to show.
+  const load = useCallback(async () => {
+    try {
+      const next = await readCoStream(id);
+      setState(next);
+    } catch {
+      setState((current) => current ?? null);
+    }
+  }, [id]);
   const seat = me ? state?.seats.find((s) => s.wallet === me) ?? null : null;
   const waiting = seat?.status === 'requested' || seat?.status === 'invited';
 
@@ -87,7 +97,12 @@ export default function CoStreamJoinPage() {
       />
 
       {state === undefined ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-white/60" />
+        <div aria-hidden data-page-loading className="flex flex-col items-center gap-3">
+          <div className="theme-skeleton h-6 w-20 rounded-lg" />
+          <div className="theme-skeleton h-6 w-3/4 rounded" />
+          <div className="theme-skeleton h-3.5 w-1/2 rounded" />
+          <div className="theme-skeleton mt-2 h-11 w-full rounded-xl" />
+        </div>
       ) : !room || !live ? (
         <div className="space-y-4 text-center">
           <h1 className="text-xl font-semibold">{t('costream.linkEnded', { defaultValue: 'This live has ended' })}</h1>
@@ -97,7 +112,7 @@ export default function CoStreamJoinPage() {
           <Link to="/" className={BTN}>{t('costream.home', { defaultValue: 'Go to Riftn' })}</Link>
         </div>
       ) : (
-        <div className="space-y-5 rounded-2xl border border-white/10 bg-white/5 p-5">
+        <PageSection as="div" className="space-y-5">
           <div className="space-y-1.5">
             <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-red-500 px-2 text-[10px] font-semibold uppercase tracking-wide">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
@@ -126,7 +141,7 @@ export default function CoStreamJoinPage() {
                   setRoomOpen(true);
                 })}
               >
-                {t('costream.joinWithCamera', { defaultValue: 'Join with camera' })}
+                {t('costream.joinLive', { defaultValue: 'Join live' })}
               </button>
               <button type="button" className="w-full text-xs text-zinc-400" disabled={busy}
                 onClick={() => void act(() => declineInvite(me, seat.id))}>
@@ -135,7 +150,7 @@ export default function CoStreamJoinPage() {
             </div>
           ) : seat?.status === 'accepted' ? (
             <button type="button" className={BTN} onClick={() => setRoomOpen(true)}>
-              {t('costream.goOnScreen', { defaultValue: "You're in — go on screen" })}
+              {t('costream.goOnScreen', { defaultValue: "You're in. Go on screen" })}
             </button>
           ) : seat?.status === 'requested' ? (
             <div className="space-y-2">
@@ -170,7 +185,7 @@ export default function CoStreamJoinPage() {
           <p className="text-[11px] text-zinc-500">
             {t('costream.headphonesGuest', { defaultValue: 'Use headphones so the host does not hear themselves back.' })}
           </p>
-        </div>
+        </PageSection>
       )}
 
       {roomOpen && me && room && (

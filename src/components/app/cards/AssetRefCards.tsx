@@ -269,7 +269,7 @@ function AssetCard({ asset }: { asset: ResolvedAsset }) {
           <div className="flex-1 min-w-0">
             <Sparkline points={series ?? []} positive={positive} />
           </div>
-          <span className="text-white/30 text-[10px] pb-1 shrink-0">{_copy("copy.0b509e6d4c97", { defaultValue: "24h" })}</span>
+          <span className="text-white/55 text-[11px] pb-1 shrink-0">{_copy("copy.0b509e6d4c97", { defaultValue: "24h" })}</span>
         </div>
       )}
 
@@ -279,7 +279,7 @@ function AssetCard({ asset }: { asset: ResolvedAsset }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="mt-1 inline-block font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors"
+          className="mt-1 inline-block font-mono text-[11px] text-white/55 hover:text-white/60 transition-colors"
         >
           {shortAddress(asset.address as string)}
         </a>
@@ -329,7 +329,7 @@ function OwnTokenComingSoonCard() {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-white font-bold text-sm">$RIFT</span>
           <span className="text-white/50 text-xs">Riftn</span>
-          <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-white/10 text-white/70">
+          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-white/10 text-white/70">
             {t('tokenLaunch.eyebrow', 'Coming soon')}
           </span>
         </div>
@@ -381,11 +381,20 @@ export const MAX_ASSET_CARDS_PER_MESSAGE = 2;
  * make the whole post clickable, and without it opening a token chart also opens
  * the post behind it.
  */
+/**
+ * $RIFT, $RIFTN, $DHB and $DEHUB are one token: a post naming two of them
+ * showed the same card twice.
+ */
+function onceForOwnToken(refs: AssetRef[]): AssetRef[] {
+  const first = refs.findIndex(isOwnTokenRef);
+  return refs.filter((ref, i) => i === first || !isOwnTokenRef(ref));
+}
+
 export function AssetRefCards({ refs, className }: { refs: AssetRef[]; className?: string }) {
   if (refs.length === 0) return null;
   return (
     <div className={cn('mt-2 space-y-2', className)} data-no-navigate>
-      {refs.map((ref) => (
+      {onceForOwnToken(refs).map((ref) => (
         <AssetRefCard key={`${ref.kind}:${ref.value}`} assetRef={ref} />
       ))}
     </div>

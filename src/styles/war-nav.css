@@ -113,8 +113,7 @@ html[data-theme='war'] [data-side-panel] a[aria-current='page'] > div:has(> svg)
     rgb(var(--war-gunmetal) / 0.95) 65%
   );
   box-shadow:
-    inset 0 0 0 1px rgb(var(--war-hud) / 0.75),
-    inset 3px 0 0 rgb(var(--war-hud));
+    inset 0 0 0 1px rgb(var(--war-hud) / 0.75);
 }
 
 html[data-theme='war'] [data-side-panel] a[aria-current='page'] > div > svg {
@@ -186,7 +185,7 @@ html[data-theme='war'] [data-glass-indicator] {
 /* Inactive tab glyphs sit dim; the eye should land on the active one first. */
 html[data-theme='war'] [data-explore-page] button > span > svg,
 html[data-theme='war'] [data-feed-nav] button svg {
-  color: rgb(var(--war-sand) / 0.55);
+  color: rgb(var(--war-sand) / 0.85);
   transition: color 160ms linear, filter 160ms linear;
 }
 

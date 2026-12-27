@@ -299,6 +299,12 @@ export async function claimUsername(input: {
 }
 
 /** Swapping usernames between two accounts you own (riftn-backend src/username-market/username-swap). */
+/** Buy from the Tokens balance. The same `key` never buys twice. */
+export async function buyUsernameWithTokens(input: { listingId: string; quoteId: string; key: string }): Promise<ClaimResult> {
+  const res = await apiCall<Envelope<ClaimResult>>('/api/username_market/buy', { method: 'POST', body: input, requiresAuth: true });
+  return res.result;
+}
+
 export interface UsernameSwap {
   id: string;
   fromAddress: string;

@@ -49,7 +49,7 @@ export function BadgeMuseumGallery({ sheet }: { sheet: boolean }) {
   if (!ready) return null;
 
   const profile = (address: string, label: string) => (
-    <section data-page-bento data-museum-profile={label} className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+    <section data-page-bento data-museum-profile={label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-3 text-xs font-semibold text-zinc-500">{label}</h2>
       <div data-gallery-name-row className="flex flex-wrap items-center gap-x-2">
         <p className="text-2xl font-bold leading-8 text-white">Mira Sol</p>
@@ -66,7 +66,7 @@ export function BadgeMuseumGallery({ sheet }: { sheet: boolean }) {
 
   return (
     <div data-badge-museum-gallery className="mb-5 grid gap-4 md:grid-cols-2">
-      <section data-page-bento data-museum-settings className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <section data-page-bento data-museum-settings className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
         <h2 className="mb-3 text-xs font-semibold text-zinc-500">Settings › Profile</h2>
         <BadgeMuseumSetting previewAddress={OFF} />
       </section>

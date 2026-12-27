@@ -62,9 +62,8 @@ Deno.serve(async (req) => {
         return jsonResponse({ priceDhb, priceUsd: dhbToUsd(priceDhb), pegUsd: DHB_USD_PEG, inputDigest: prepared.inputDigest, durationSeconds: prepared.durationSeconds });
       } catch (error) { return jsonResponse({ error: (error as Error).message }, 400); }
     }
-    let videoProvider: 'kie' | 'fal' | undefined;
     if (body.kind === 'video' && ['seedance-2.0', 'seedance-2.0-fast'].includes(modelId)) {
-      try { videoProvider = seedance2QuoteRoute(modelId, body, !!kieKey()).provider; }
+      try { seedance2QuoteRoute(modelId, body, !!kieKey()); }
       catch (error) { return jsonResponse({ error: (error as Error).message }, 400); }
     }
     const priceDhb = quotePriceDhb(
@@ -74,7 +73,6 @@ Deno.serve(async (req) => {
         durationSeconds: body?.durationSeconds,
         quality: body?.quality,
         quantity: body?.quantity,
-        videoProvider,
       },
     );
 

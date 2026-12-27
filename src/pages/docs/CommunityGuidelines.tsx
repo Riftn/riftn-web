@@ -1,19 +1,12 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Gavel, Mail, MessageSquareQuote } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
-import Flag from "@/components/ui/cut-icons/report";
-import Eye from "@/components/ui/cut-icons/visibility";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const Section = ({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) => (
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <Card>
     <CardHeader>
-      <CardTitle className="text-xl font-exo flex items-center gap-2">
-        {icon}
-        {title}
-      </CardTitle>
+      <CardTitle className="font-exo">{title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4 text-muted-foreground leading-relaxed font-exo">
       {children}
@@ -40,34 +33,34 @@ const CommunityGuidelines = () => {
         <p className="text-muted-foreground leading-relaxed font-exo">{t('communityGuidelines.intro')}</p>
       </div>
 
-      <Section title={t('communityGuidelines.notAllowed')} icon={<Shield className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.notAllowed')}>
         <p>{t('communityGuidelines.notAllowedText')}</p>
         <ItemList items={Array.from({ length: 9 }, (_, i) => t(`communityGuidelines.notAllowedItem${i + 1}`))} />
       </Section>
 
-      <Section title={t('communityGuidelines.freeSpeech')} icon={<MessageSquareQuote className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.freeSpeech')}>
         <p>{t('communityGuidelines.freeSpeechText')}</p>
       </Section>
 
-      <Section title={t('communityGuidelines.adultContent')} icon={<Eye className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.adultContent')}>
         <p>{t('communityGuidelines.adultContentText')}</p>
       </Section>
 
-      <Section title={t('communityGuidelines.reporting')} icon={<Flag className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.reporting')}>
         <p>{t('communityGuidelines.reportingText')}</p>
         <ItemList items={Array.from({ length: 4 }, (_, i) => t(`communityGuidelines.reportingItem${i + 1}`))} />
       </Section>
 
-      <Section title={t('communityGuidelines.whatHappensNext')} icon={<Users className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.whatHappensNext')}>
         <p>{t('communityGuidelines.whatHappensNextText')}</p>
         <ItemList items={Array.from({ length: 4 }, (_, i) => t(`communityGuidelines.whatHappensNextItem${i + 1}`))} />
       </Section>
 
-      <Section title={t('communityGuidelines.appeals')} icon={<Gavel className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.appeals')}>
         <p>{t('communityGuidelines.appealsText')}</p>
       </Section>
 
-      <Section title={t('communityGuidelines.contact')} icon={<Mail className="w-5 h-5" />}>
+      <Section title={t('communityGuidelines.contact')}>
         <p>{t('communityGuidelines.contactText')}</p>
       </Section>
     </div>

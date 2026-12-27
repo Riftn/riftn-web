@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
     actionType: 'elevenlabs-dialogue',
     rateLimit: { limit: 40, windowMs: 60 * 60 * 1000 },
     free: true,
+    freePerDay: 80,
   });
   if (!charged.ok) return charged.response;
 

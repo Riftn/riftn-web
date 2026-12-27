@@ -37,13 +37,13 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   Messages: 'nav.messages', Assistant: 'nav.assistant', Leaderboard: 'nav.leaderboard',
   Editor: 'creator.editor', Creator: 'commandCentre.creator',
   Bookmarks: 'nav.bookmarks', 'My Files': 'myFiles.navTile', Books: 'books.navTile', Settings: 'nav.settings', Profile: 'nav.profile', Blog: 'nav.blog',
-  Friends: 'chatTabs.sFriends', Feedback: 'stats.feedback.title', 'Command': 'nav.command', 'Command Centre': 'nav.commandCentre', Wallet: 'nav.wallet', Docs: 'nav.docs', 'Feature Requests': 'nav.featureRequests', Staking: 'nav.staking', SuperPowers: 'superpowers.title', Earnings: 'nav.earnings', Activity: 'nav.activity', Governance: 'nav.governance', Moderation: 'nav.moderation', 'Christmas Jackpot': 'nav.jackpot', DAO: 'nav.dao', Communities: 'nav.communities', Events: 'nav.events', Careers: 'nav.careers', Converter: 'nav.converter', Migrate: 'migrate.title', Fractions: 'nav.market', Glossary: 'nav.glossary', Guide: 'nav.guide', Stats: 'nav.stats', Arcade: 'nav.arcade', PlayCoins: 'nav.playcoins', Apps: 'miniApps.store.title',
+  Friends: 'chatTabs.sFriends', Feedback: 'stats.feedback.title', 'Command': 'nav.command', 'Command Centre': 'nav.commandCentre', Wallet: 'nav.wallet', Docs: 'nav.docs', 'Feature Requests': 'nav.featureRequests', Staking: 'nav.staking', SuperPowers: 'superpowers.title', Earnings: 'nav.earnings', Activity: 'nav.activity', Governance: 'nav.governance', Moderation: 'nav.moderation', DAO: 'nav.dao', Communities: 'nav.communities', Events: 'nav.events', Careers: 'nav.careers', Converter: 'nav.converter', Migrate: 'migrate.title', Fractions: 'nav.market', Glossary: 'nav.glossary', Guide: 'nav.guide', Stats: 'nav.stats', Arcade: 'nav.arcade', PlayCoins: 'nav.playcoins', Apps: 'miniApps.store.title',
   // Search-only destinations (nav-search.ts). The three feed surfaces reuse the
   // keys the feed tabs already ship, so they arrive translated for free.
   Videos: 'feed.videos', Shorts: 'feed.shorts', Music: 'feed.music',
-  'Live TV': 'nav.liveTv', 'Buy Tokens': 'nav.buyDhb', Bridge: 'nav.bridge', 'Top 100': 'nav.top100',
+  'Live TV': 'nav.liveTv', 'Buy Tokens': 'nav.buyDhb', 'Top 100': 'nav.top100',
   'AI Agents': 'nav.agents', 'Advertise on Riftn': 'ads.advertiseOnDehub', Advertising: 'nav.advertising', Premium: 'nav.premium',
-  Pricing: 'nav.pricing', Creators: 'nav.creators', 'Get the App': 'nav.getTheApp', 'TV App': 'tvAppPage.getApp', Podcasters: 'podcastersPage.title',
+  Pricing: 'nav.pricing', Creators: 'nav.creators', 'Get the App': 'nav.getTheApp', 'TV App': 'tvAppPage.getApp', Podcasters: 'podcastersPage.title', 'Engagement checker': 'botCheckPage.title',
   'Connect AI': 'nav.connectAi', 'Compare Riftn': 'nav.compareRiftn',
   Packs: 'creatorPacks.title', 'Public Chat': 'publicChat.title', Planned: 'planned.title',
   'Live Studio': 'liveStudio.title', Launchpad: 'nav.launchpad',

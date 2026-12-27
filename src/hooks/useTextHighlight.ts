@@ -44,13 +44,21 @@ export const useTextHighlight = () => {
     let firstMatch: HTMLElement | null = null;
 
     textNodes.forEach(textNode => {
-      const text = textNode.textContent || '';
-      if (regex.test(text)) {
-        const highlightedHTML = text.replace(regex, '<mark class="search-highlight bg-yellow-200 dark:bg-yellow-800 px-1 rounded animate-pulse">$1</mark>');
-        
+      // The pattern has one group, so every odd part is a match.
+      const parts = (textNode.textContent || '').split(regex);
+      if (parts.length > 1) {
         const wrapper = document.createElement('span');
-        wrapper.innerHTML = highlightedHTML;
-        
+        parts.forEach((part, index) => {
+          if (index % 2 === 0) {
+            wrapper.append(part);
+            return;
+          }
+          const mark = document.createElement('mark');
+          mark.className = 'search-highlight bg-yellow-200 dark:bg-yellow-800 px-1 rounded animate-pulse';
+          mark.textContent = part;
+          wrapper.append(mark);
+        });
+
         textNode.parentNode?.replaceChild(wrapper, textNode);
         
         // Store reference to first match for scrolling

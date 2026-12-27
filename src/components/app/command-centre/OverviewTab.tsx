@@ -11,6 +11,7 @@ import { RecentTransactions } from './RecentTransactions';
 import { SubscriptionsSummary } from './SubscriptionsSummary';
 import { StatsBar } from './StatsBar';
 import { EarningsComparison } from './EarningsComparison';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 export function OverviewTab() {
   const { walletAddress, user } = useAuth();
@@ -44,7 +45,7 @@ export function OverviewTab() {
       </div>
 
       {(!isLoading || balance != null) && (
-        <BadgeProgress balance={preferLiveBalance(balance, self.balance)} lock={badge?.lock} />
+        <PageSection as="div"><BadgeProgress balance={preferLiveBalance(balance, self.balance)} lock={badge?.lock} /></PageSection>
       )}
 
       {/* Engagement Analytics (#14) */}

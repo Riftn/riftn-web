@@ -11,6 +11,9 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
 import { personName } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Settings > Privacy > Muted Accounts: everyone muted from a profile, post or
@@ -24,7 +27,7 @@ export function MutedUsersSection() {
   const { isAuthenticated } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['mute-list'],
     queryFn: getMuteList,
     enabled: isAuthenticated,
@@ -54,30 +57,36 @@ export function MutedUsersSection() {
     <div>
       <h3 className={SETTINGS_HEADING_CLASS}>
         <VolumeX className="size-4" />
-        {t('mutedPosts.title', 'Muted Accounts')}
+        {t('mutedPosts.title', 'Muted accounts')}
       </h3>
       <p className="mb-3 text-sm text-zinc-500">
-        {t('mutedPosts.hint', 'Posts from people you mute stay out of your feeds. They are never told. Mute someone from the ⋯ on their profile or a post.')}
+        {t('mutedPosts.hint', 'Their posts stay out of your feeds. They are never told.')}
       </p>
-      {isLoading ? null : items.length === 0 ? (
+      {isLoading ? (
+        <PageRowsLoading rows={2} round />
+      ) : isLoadingError ? (
+        <LoadFailed onRetry={refetch} />
+      ) : items.length === 0 ? (
         <p className="py-2 text-sm text-zinc-500">{t('mutedPosts.empty', "You haven't muted anyone.")}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {items.map((user) => {
             const label = personName(user);
             const picture = user.avatarImageUrl ? buildAvatarUrl(user.address, user.avatarImageUrl, 80) : undefined;
             return (
               <div
                 key={user.muteId || user.address}
-                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+                className="flex items-center justify-between gap-3 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar className="size-9">
-                    <AvatarImage src={picture} />
-                    <AvatarFallback className="bg-zinc-700 text-xs text-white">
-                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink person={user} name={label}>
+                    <Avatar className="size-9">
+                      <AvatarImage src={picture} />
+                      <AvatarFallback className="bg-zinc-700 text-xs text-white">
+                        {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{label}</p>
                     {user.username && <p className="truncate text-xs text-zinc-500">@{user.username.replace('@', '')}</p>}

@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import Users from '@/components/ui/cut-icons/communities';
+import { Switch } from '@/components/ui/switch';
 import { followSigningOn, turnOffFollowSigning, turnOnFollowSigning } from '@/lib/follow-graph';
 import { efpState, turnOffEfp, turnOnEfp, type EfpState } from '@/lib/efp';
-import { SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { SettingsRow } from './SettingsRow';
 
 /**
  * Settings → Profile → "Your follows, on chain". Each follow is signed by the
@@ -67,28 +67,24 @@ export function SignedFollowsSetting() {
   };
 
   return (
-    <div data-setting-anchor="signed-follows">
-      <h3 className={SETTINGS_HEADING_CLASS}>
-        <Link2 className="size-4" />
-        {t('signedFollows.title')}
-      </h3>
-      <p className="-mt-2 mb-3 text-xs text-zinc-500">{t('signedFollows.description')}</p>
-      <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-sm text-zinc-300">{on ? t('signedFollows.on') : t('signedFollows.off')}</span>
-        <Button type="button" variant="outline" disabled={busy} className={cn(SETTINGS_INLINE_ACTION_CLASS)} onClick={() => void toggle()}>
-          {on ? t('signedFollows.turnOff') : t('signedFollows.setUp')}
-        </Button>
+    <div data-setting-anchor="signed-follows" className="space-y-2">
+      <SettingsRow
+        icon={<Link2 />}
+        title={t('signedFollows.title')}
+        htmlFor="settings-signed-follows"
+        info={<><p>{t('signedFollows.description')}</p><p>{t('signedFollows.hiddenNote')}</p></>}
+        action={<Switch id="settings-signed-follows" checked={on} disabled={busy} onCheckedChange={() => void toggle()} />}
+      />
+      <div data-efp-row>
+        <SettingsRow
+          icon={<Users />}
+          title={t('signedFollows.efpOff')}
+          htmlFor="settings-efp"
+          description={efpOn ? t('signedFollows.efpOn', { count: efp?.synced ?? 0 }) : undefined}
+          info={<p>{t('signedFollows.efpNote')}</p>}
+          action={<Switch id="settings-efp" checked={efpOn} disabled={efpBusy} onCheckedChange={() => void toggleEfp()} />}
+        />
       </div>
-      <div className="mt-3 flex items-center gap-2" data-efp-row>
-        <span className="min-w-0 flex-1 truncate text-sm text-zinc-300">
-          {efpOn ? t('signedFollows.efpOn', { count: efp?.synced ?? 0 }) : t('signedFollows.efpOff')}
-        </span>
-        <Button type="button" variant="outline" disabled={efpBusy} className={cn(SETTINGS_INLINE_ACTION_CLASS)} onClick={() => void toggleEfp()}>
-          {efpOn ? t('signedFollows.efpTurnOff') : t('signedFollows.efpTurnOn')}
-        </Button>
-      </div>
-      <p className="mt-2 text-xs text-zinc-500">{t('signedFollows.efpNote')}</p>
-      <p className="mt-2 text-xs text-zinc-500">{t('signedFollows.hiddenNote')}</p>
     </div>
   );
 }

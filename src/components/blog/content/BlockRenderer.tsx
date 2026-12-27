@@ -142,6 +142,19 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
     }
   }
 
+  // Quote. The ranking guides keep their disclosure in one, and it used to
+  // reach readers as a paragraph starting with a stray ">".
+  if (lines.every(line => line.trim().startsWith('>'))) {
+    const quote = processLineForHtml(lines.map(line => line.trim().replace(/^>\s?/, '')).join(' '));
+    return (
+      <blockquote
+        key={index}
+        className="border-s-4 border-royal-blue/40 ps-4 my-6 text-lg text-royal-blue leading-relaxed font-exo"
+        dangerouslySetInnerHTML={createSanitizedHtml(quote)}
+      />
+    );
+  }
+
   // Unordered List
   if (lines.every(line => line.trim().startsWith('- ') || line.trim().startsWith('• '))) {
     return (
@@ -166,88 +179,6 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
         })}
       </ol>
     );
-  }
-
-  // Check if this is the live streaming blog post and add specific content
-  if (window.location.pathname.includes('interactive-streaming-on-chain-live-streams-with-animated-tips')) {
-    // If this is an empty paragraph, populate it with live streaming content
-    if (block.trim() === '' || block.trim().length < 50) {
-      return (
-        <div key={index} className="space-y-6">
-          <div className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-sky-blue/20">
-            <h3 className="text-xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.b4cd31c743bf", { defaultValue: "Revolutionary Live Streaming Experience" })}</h3>
-            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.feb5cde351e8", { defaultValue: "Riftn's live streaming platform transforms traditional broadcasting into an " })}<strong>{_copy("copy.04768b4b8dc3", { defaultValue: "interactive, monetized experience" })}</strong>{_copy("copy.1471e76dd037", { defaultValue: " where creators and audiences engage through real-time tipping, animated reactions, and blockchain-powered rewards. Our streaming infrastructure supports unlimited concurrent viewers while maintaining the personal connection that makes live content special." })}</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="p-6 bg-gradient-to-r from-green-50 to-cyan-50 rounded-lg border border-sky-blue/20">
-              <h4 className="text-lg font-bold text-royal-blue mb-3 font-exo">{_copy("copy.1be6f8bb2a35", { defaultValue: "🎬 Professional Streaming Tools" })}</h4>
-              <ul className="text-royal-blue/80 text-sm font-exo space-y-2">
-                <li>{_copy("copy.eb3ca1010e96", { defaultValue: "• 4K streaming support with adaptive bitrate" })}</li>
-                <li>{_copy("copy.5e3d66c948a6", { defaultValue: "• Multi-camera angle switching" })}</li>
-                <li>{_copy("copy.d1bbed0d4d5e", { defaultValue: "• Screen sharing and presentation mode" })}</li>
-                <li>{_copy("copy.ecb640c6e957", { defaultValue: "• Real-time chat moderation tools" })}</li>
-                <li>{_copy("copy.bbf2f0bc1f63", { defaultValue: "• Stream recording and highlights" })}</li>
-              </ul>
-            </div>
-
-            <div className="p-6 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border border-sky-blue/20">
-              <h4 className="text-lg font-bold text-royal-blue mb-3 font-exo">{_copy("copy.6cab56411173", { defaultValue: "💰 Monetization Features" })}</h4>
-              <ul className="text-royal-blue/80 text-sm font-exo space-y-2">
-                <li>{_copy("copy.7d5111113c68", { defaultValue: "• Real-time DHB token tipping" })}</li>
-                <li>{_copy("copy.265292396840", { defaultValue: "• Animated tip notifications" })}</li>
-                <li>{_copy("copy.5fbdbcb178c7", { defaultValue: "• Subscriber-only streams" })}</li>
-                <li>{_copy("copy.232fdb196faf", { defaultValue: "• Pay-per-view premium content" })}</li>
-                <li>{_copy("copy.cbc2c33d95e7", { defaultValue: "• Revenue sharing with moderators" })}</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-sky-blue/20">
-            <h3 className="text-xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.228923df10e9", { defaultValue: "Interactive Engagement System" })}</h3>
-            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.15b666f41569", { defaultValue: "Our streaming platform features " })}<strong>{_copy("copy.8aa4bd86a89d", { defaultValue: "animated tip reactions" })}</strong>{_copy("copy.4e1b3bbf8213", { defaultValue: " that appear in real-time during broadcasts. When viewers send DHB tips, custom animations overlay the stream, creating visual excitement and encouraging further engagement. Tip amounts trigger different animation styles - from subtle sparkles for small tips to dramatic fireworks for large donations." })}</p>
-            
-            <div className="space-y-3">
-              <div className="bg-white/50 p-4 rounded-lg">
-                <h5 className="font-semibold text-royal-blue mb-2 font-exo">{_copy("copy.9d916ca23ac0", { defaultValue: "Smart Tip Animations" })}</h5>
-                <p className="text-royal-blue/70 text-sm font-exo">{_copy("copy.7dec6dac8568", { defaultValue: "Dynamic visual effects scale with tip amounts: 1-10 DHB triggers particle effects, 11-50 DHB creates screen-wide animations, 50+ DHB launches spectacular celebrations that dominate the stream." })}</p>
-              </div>
-              
-              <div className="bg-white/50 p-4 rounded-lg">
-                <h5 className="font-semibold text-royal-blue mb-2 font-exo">{_copy("copy.1a5ec4bdc51b", { defaultValue: "Custom Emote Integration" })}</h5>
-                <p className="text-royal-blue/70 text-sm font-exo">{_copy("copy.79d4230d1d8a", { defaultValue: "Creators can upload custom emotes and animations that activate with specific tip amounts, creating personalized experiences that strengthen community bonds and brand identity." })}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border border-sky-blue/20">
-            <h3 className="text-xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.0fddd5e4ab0d", { defaultValue: "Decentralized Infrastructure Benefits" })}</h3>
-            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.95e2f4bccc55", { defaultValue: "Built on decentralized video infrastructure, our streaming platform offers " })}<strong>{_copy("copy.d545c7dd7038", { defaultValue: "unprecedented reliability and cost efficiency" })}</strong>{_copy("copy.92c6f9f23af1", { defaultValue: ". Unlike centralized platforms that can experience downtime or impose arbitrary restrictions, Riftn's distributed network ensures your stream stays live and your content remains accessible globally." })}</p>
-            
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-white/50 p-4 rounded-lg">
-                <h5 className="font-semibold text-royal-blue mb-2 font-exo">{_copy("copy.edab70241936", { defaultValue: "Global CDN Distribution" })}</h5>
-                <p className="text-royal-blue/70 text-sm font-exo">{_copy("copy.79ace1fa713b", { defaultValue: "Streams automatically route through the nearest decentralized nodes, ensuring minimal latency and maximum quality for viewers worldwide." })}</p>
-              </div>
-              
-              <div className="bg-white/50 p-4 rounded-lg">
-                <h5 className="font-semibold text-royal-blue mb-2 font-exo">{_copy("copy.236f3aafc904", { defaultValue: "Censorship Resistance" })}</h5>
-                <p className="text-royal-blue/70 text-sm font-exo">{_copy("copy.ca5ada0fc402", { defaultValue: "Decentralized infrastructure means no single authority can shut down your stream, protecting creator freedom and audience access." })}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 bg-gradient-to-r from-royal-blue/10 to-middle-blue/10 rounded-xl border border-royal-blue/20">
-            <h3 className="text-xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.4e81043210e8", { defaultValue: "Advanced Analytics & Community Building" })}</h3>
-            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.0a09aae28cbb", { defaultValue: "Every stream generates detailed analytics about viewer engagement, tip patterns, peak viewing times, and audience demographics. This data helps creators optimize their content strategy while our community tools facilitate deeper connections between streamers and their most dedicated supporters." })}</p>
-            
-            <div className="pt-4 border-t border-royal-blue/30">
-              <p className="text-royal-blue/80 font-exo text-sm italic">{_copy("copy.0fefb9f94ae7", { defaultValue: "Experience the future of live streaming where every moment is interactive, every tip is celebrated, and every creator has the tools to build a thriving community around their passion." })}</p>
-            </div>
-          </div>
-        </div>
-      );
-    }
   }
 
   // Check if this is the Riftn Card blog post and add silver card image after Card Variants

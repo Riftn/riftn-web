@@ -7,6 +7,9 @@
  * payment, with a CSV of every row. Same screen as the app's EarningsScreen,
  * from /api/earnings.
  *
+ * Overview opens with the graph (best posts pinned on it), what stood out, a
+ * month calendar and the top posts; the statement figures follow.
+ *
  * Views and likes stay on Your week (/app/week), linked from here.
  * Personal, so it is noindex; the share card is the Stats one.
  */
@@ -18,7 +21,7 @@ import { StatsBar } from '@/components/app/command-centre/StatsBar';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Info, Loader2 } from 'lucide-react';
+import { ChevronRight, Info, Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
@@ -47,11 +50,16 @@ import {
 import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
 import { personName, personHandle, shortWallet } from '@/lib/person-name';
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from '@/components/app/earnings/EarningsHighlights';
+import { SupportersTab, TippersOverview } from '@/components/app/earnings/Supporters';
+import { InsightsTab } from '@/components/app/earnings/InsightsTab';
+import { monthRange } from '@/lib/earnings-insights';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
-type Tab = 'overview' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
-const TABS: readonly Tab[] = ['overview', 'sources', 'posts', 'transactions', 'audience', 'compare'];
+type Tab = 'overview' | 'supporters' | 'insights' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
+const TABS: readonly Tab[] = ['overview', 'supporters', 'insights', 'sources', 'posts', 'transactions', 'audience', 'compare'];
 
 function deviceTimeZone(): string {
   try {
@@ -132,14 +140,16 @@ const money = (n: number, locale: string) => {
   }
 };
 
-function Tile({ label, value, sub, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn('min-w-0 rounded-lg bg-white/5 p-3', className)} data-rtl-end="">
-      <p className="truncate text-[12px] font-semibold text-zinc-400">{label}</p>
-      <div className="mt-0.5 truncate text-[17px] font-bold leading-6 tabular-nums text-white">{value}</div>
-      {sub ? <div className="mt-0.5 truncate text-[12px] leading-snug text-zinc-400">{sub}</div> : null}
-    </div>
+/** One figure on a line of its own. With `to`, the whole line opens that page. */
+function Fact({ label, note, value, to }: { label: string; note?: string; value: string; to?: string }) {
+  const line = (
+    <>
+      <span className="min-w-0 truncate text-[14px] text-white">{label}{note ? <span className="ms-2 text-[12px] text-zinc-400">{note}</span> : null}</span>
+      <span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold tabular-nums text-white">{value}{to ? <ChevronRight className="h-4 w-4 text-zinc-400 rtl:rotate-180" /> : null}</span>
+    </>
   );
+  const look = 'flex w-full items-center justify-between gap-3 px-4 py-3';
+  return <li className="border-t border-white/10 first:border-t-0">{to ? <Link to={to} className={look}>{line}</Link> : <div className={look}>{line}</div>}</li>;
 }
 
 function bucketLabel(key: string, month: boolean, locale: string, long = false): string {
@@ -174,14 +184,19 @@ function Chart({ data, previous, locale }: { data: EarningsSummary; previous: Ea
     const main = CHART_SOURCES.map((src) => b.sources?.[src] ?? 0);
     return [...main, Math.max(0, b.gross - main.reduce((a, v) => a + v, 0))];
   };
+  const names = [...CHART_SOURCES.map((src) => sourceLabel(t, src)), t('earnings.otherSources', 'Other')];
+  const rows = data.buckets.map(split);
+  // Only what paid in this range: a legend full of names without a bar says nothing.
+  const paid = names.map((_, i) => i).filter((i) => rows.some((row) => row[i] > 0));
+  if (!paid.length) paid.push(0);
   return (
     <TrendChart
       kind="bars"
       height={140}
       label={month ? t('earnings.byMonthSources', 'Earned per month, by source') : t('earnings.byDaySources', 'Earned per day, by source')}
       format={(n) => money(n, locale)}
-      parts={[...CHART_SOURCES.map((src) => sourceLabel(t, src)), t('earnings.otherSources', 'Other')]}
-      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month, locale), title: bucketLabel(b.key, month, locale, true), values: split(b) }))}
+      parts={paid.map((i) => names[i])}
+      points={data.buckets.map((b, k) => ({ tick: bucketLabel(b.key, month, locale), title: bucketLabel(b.key, month, locale, true), values: paid.map((i) => rows[k][i]) }))}
       previous={prev ? prev.map((b) => b.gross) : null}
       previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, locale, true)) : undefined}
     />
@@ -229,8 +244,101 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   );
 }
 
-function Overview({ data, previous, compare, onCompare, onSource }: {
+/** Money short enough for a calendar cell; the open day has the exact figure. */
+const cellMoney = (n: number, locale: string) => (n >= 1000 ? formatCount(n) : n.toLocaleString(locale, { maximumFractionDigits: n < 1 ? 2 : n < 10 ? 1 : 0 }));
+
+const bucketPost = (b: EarningsSummary['buckets'][number]) => (b.top?.post && !b.top.post.deleted ? b.top.post : null);
+
+/** Net earned as a line, with the posts behind the best days standing on it. */
+function HeroChart({ data, previous, locale }: { data: EarningsSummary; previous: EarningsSummary | null; locale: string }) {
+  const { t } = useTranslation();
+  const month = data.granularity === 'month';
+  const { marks, usual } = useSwings(month ? [] : data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) })));
+  if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
+  const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
+  return (
+    <div className="mt-2">
+      <TrendChart
+        height={190}
+        label={t('earnings.netEarned', 'Net earned')}
+        format={(n) => money(n, locale)}
+        parts={[t('earnings.netEarned', 'Net earned')]}
+        points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month, locale), title: bucketLabel(b.key, month, locale, true), values: [b.net] }))}
+        previous={prev ? prev.map((b) => b.net) : null}
+        previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, locale, true)) : undefined}
+        pins={chartPins(data.buckets.map((b) => ({ value: b.net, post: bucketPost(b) })))}
+        marks={marks}
+        usual={usual}
+      />
+      {usual ? <UsualKey /> : null}
+    </div>
+  );
+}
+
+/** What one day's money came from: a line per source, with the post behind most of it. */
+function EarningsDay({ day, tz, locale }: { day: string; tz: string; locale: string }) {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuth();
+  const range = { from: day, to: day };
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
+    queryFn: () => getEarnings(range, tz),
+    staleTime: 60_000,
+  });
+  if (isLoading) return <PageRowsLoading />;
+  if (isError || !data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>;
+  return (
+    <ul>
+      {data.sources.filter((s) => s.gross > 0).sort((a, b) => b.net - a.net).map((s) => {
+        const top = data.topContent
+          .filter((c) => (c.sources[s.source] ?? 0) > 0 && c.post && !c.post.deleted)
+          .sort((a, b) => (b.sources[s.source] ?? 0) - (a.sources[s.source] ?? 0))[0]?.post ?? null;
+        return (
+          <DayRow
+            key={s.source}
+            post={top}
+            title={sourceLabel(t, s.source)}
+            sub={[t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(s.count) }), top?.name?.trim()].filter(Boolean).join(' · ')}
+            value={money(s.net, locale)}
+            to={top ? `/app/post/${top.tokenId}` : undefined}
+          />
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The month calendar keeps its own month, whatever range the page shows. */
+function Calendar({ tz, since, locale }: { tz: string; since: string | null; locale: string }) {
+  const { walletAddress } = useAuth();
+  const today = localDay(new Date());
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const range = monthRange(month, today);
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
+    queryFn: () => getEarnings(range, tz),
+    staleTime: 60_000,
+  });
+  return (
+    <EarningsCalendar
+      month={month}
+      onMonth={setMonth}
+      today={today}
+      firstMonth={since?.slice(0, 7)}
+      days={data?.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      format={(n) => money(n, locale)}
+      formatCell={(n) => cellMoney(n, locale)}
+      renderDay={(d) => <EarningsDay day={d.date} tz={tz} locale={locale} />}
+    />
+  );
+}
+
+function Overview({ data, previous, compare, onCompare, onSource, tz }: {
   data: EarningsSummary;
+  tz: string;
   /** The period before, fetched only while comparing. */
   previous: EarningsSummary | null;
   compare: boolean;
@@ -248,24 +356,42 @@ function Overview({ data, previous, compare, onCompare, onSource }: {
           <TokenAmount amount={money(data.totals.net, locale)} coinClassName="h-6 w-6" className="text-[30px] font-bold leading-9 tabular-nums text-white" />
           <ChartChange now={data.totals.net} before={data.previous?.net} format={(n) => money(n, locale)} />
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Tile label={t('earnings.gross', 'Gross')} value={money(data.totals.gross, locale)} sub={t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(data.totals.count) })} />
-          <Tile label={t('earnings.fees', 'Riftn fees')} value={`${data.totals.fees ? '−' : ''}${money(data.totals.fees, locale)}`} sub={t('earnings.feesSub', 'by your badge tier')} />
-          <Tile label={t('earnings.holders', 'To fraction holders')} value={`${data.totals.holders ? '−' : ''}${money(data.totals.holders, locale)}`} sub={t('earnings.holdersSub', 'their share of your posts')} />
-          <Tile
-            label={t('earnings.pending', 'Pending')}
-            value={money(data.totals.pending, locale)}
-            sub={t('earnings.pendingSub', 'not sent to you yet')}
-          />
-          <Tile label={t('earnings.perDay', 'Average per day')} value={money(perDay, locale)} sub={t('earnings.perMonth', { defaultValue: '{{amount}} per 30 days', amount: money(perDay * 30, locale) })} />
-          <Tile label={t('earnings.supporters', 'People who paid')} value={formatCount(data.totals.payers)} />
-          <Tile label={t('earnings.lifetime', 'Lifetime net')} value={money(data.lifetime.net, locale)} sub={t('earnings.lifetimeGross', { defaultValue: '{{amount}} gross', amount: money(data.lifetime.gross, locale) })} />
-          <Tile
-            label={t('earnings.available', 'Available balance')}
-            value={<Link to="/app/wallet" className="text-white">{money(data.balance.available, locale)}</Link>}
-            sub={t('earnings.availableSub', 'separate from earnings')}
-          />
-        </div>
+        {data.previousRange ? (
+          <p className="text-[12px] text-zinc-400">
+            {t('earnings.comparedWith', { defaultValue: 'Compared with {{from}} – {{to}}', from: shortDay(data.previousRange.from, i18n.language), to: shortDay(data.previousRange.to, i18n.language) })}
+          </p>
+        ) : null}
+        <HeroChart data={data} previous={compare ? previous : null} locale={locale} />
+      </PageSection>
+      <TippersOverview onAll={() => onSource('tips')} />
+      {data.granularity === 'day' ? (
+        <StoodOut
+          days={data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+          hours={data.payHours}
+          hoursOf="pay"
+          format={(n) => money(n, locale)}
+        />
+      ) : null}
+      <Calendar tz={tz} since={data.lifetime.since} locale={locale} />
+      <TopPosts
+        title={t('earningsView.topEarned', 'Posts that earned the most')}
+        posts={data.topContent.filter((c) => !c.post?.deleted).map((c) => ({
+          tokenId: c.tokenId, name: c.post?.name, postType: c.post?.postType, value: c.net,
+          to: c.post?.mine ? `/app/post/${c.tokenId}/info?tab=earnings` : `/app/post/${c.tokenId}`,
+        }))}
+        format={(n) => money(n, locale)}
+      />
+      <PageSection flush title={t('earningsView.breakdown', 'Breakdown')}>
+        <ul className="flex flex-col">
+          <Fact label={t('earnings.gross', 'Gross')} note={t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(data.totals.count) })} value={money(data.totals.gross, locale)} />
+          {data.totals.fees ? <Fact label={t('earnings.fees', 'Riftn fees')} value={`−${money(data.totals.fees, locale)}`} /> : null}
+          {data.totals.holders ? <Fact label={t('earnings.holders', 'To fraction holders')} value={`−${money(data.totals.holders, locale)}`} /> : null}
+          {data.totals.pending ? <Fact label={t('earnings.pending', 'Pending')} value={money(data.totals.pending, locale)} /> : null}
+          <Fact label={t('earnings.perDay', 'Average per day')} value={money(perDay, locale)} />
+          <Fact label={t('earnings.supporters', 'People who paid')} value={formatCount(data.totals.payers)} />
+          <Fact label={t('earnings.lifetime', 'Lifetime net')} value={money(data.lifetime.net, locale)} />
+          <Fact label={t('earnings.available', 'Available balance')} value={money(data.balance.available, locale)} to="/app/wallet" />
+        </ul>
       </PageSection>
       <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
         <SourceMix data={data} onPick={onSource} />
@@ -433,7 +559,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
             </>
           ) : null}
           <dt className="text-zinc-400">{t('earnings.paidTo', 'Paid to')}</dt>
-          <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your Tokens balance')}</dd>
+          <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your tokens balance')}</dd>
           <dt className="text-zinc-400">{t('earnings.reference', 'Reference')}</dt><dd className="truncate text-right font-mono text-[11px] text-zinc-300" title={tx.id}>{tx.id}</dd>
           {link ? (
             <>
@@ -459,6 +585,22 @@ const PIE = ['#60a5fa', '#f472b6', '#a78bfa', '#fbbf24', '#34d399', '#fb923c', '
 
 function filterLabel(t: TFunction, f: EarningFilter): string {
   return f === 'fractions' ? t('earnings.srcFractions', 'Fractions') : sourceLabel(t, f);
+}
+
+/** What one category covers: the chip's hover text, and a line under the chips once it is picked. */
+function filterHint(t: TFunction, f: EarningFilter): string {
+  switch (f) {
+    case 'tips': return t('earnings.hintTips', 'Tips people sent on your posts, lives and profile.');
+    case 'ppv': return t('earnings.hintPpv', 'People who paid to unlock your pay-per-view posts.');
+    case 'subscriptions': return t('earnings.hintSubscriptions', 'People who subscribe to you.');
+    case 'ads': return t('earnings.hintAds', 'Your share of the ads shown on your posts.');
+    case 'fractions': case 'fractionSales': case 'fractionShares': return t('earnings.hintFractions', 'Fractions you sold, and your share of what the ones you hold earn.');
+    case 'affiliate': return t('earnings.hintAffiliate', 'What you earn from people you invited.');
+    case 'shop': return t('earnings.hintShop', 'Orders from your shop.');
+    case 'bounties': return t('earnings.hintBounties', 'Bounties you were paid for.');
+    case 'storage': return t('earnings.hintStorage', 'Rewards for running a storage node.');
+    default: return t('earnings.hintRewards', 'Other rewards Riftn paid you.');
+  }
 }
 
 /** Filled slice from `from` to `to` (0-1, clockwise from 12) on a 42x42 box. */
@@ -616,14 +758,15 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
             className="flex-wrap overflow-visible"
             value={source === 'fractionSales' || source === 'fractionShares' ? 'fractions' : source ?? 'all'}
             onChange={(id) => setSource(id === 'all' ? null : (id as EarningFilter))}
-            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
+            tabs={[{ id: 'all', label: t('earnings.allSourcesShort', 'All') }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f), hint: filterHint(t, f) }))]}
           />
         </div>
+        {source ? <p className="text-[13px] text-zinc-300" data-earning-hint>{filterHint(t, source)}</p> : null}
         {source || query ? <p className="text-[12px] text-zinc-400">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(total) })}</p> : null}
       </div>
       {list.isLoading ? (
-        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
-      ) : list.isError ? (
+        <PageRowsLoading className="px-4 py-4" />
+      ) : list.isLoadingError ? (
         <div className="px-4 pb-4"><KitButton variant="quiet" onClick={() => void list.refetch()}>{t('common.retry', 'Retry')}</KitButton></div>
       ) : items.length ? (
         <ul className="mt-2 flex flex-col">{items.map((tx) => <TxRow key={tx.id} tx={tx} />)}</ul>
@@ -631,6 +774,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
         <p className="px-4 py-8 text-center text-[13px] text-zinc-400">{t('earnings.txEmpty', 'No payments match.')}</p>
       )}
       {list.hasNextPage ? (
+        // Pressed by hand: the CSV button is under this list and has to stay in reach.
         <div className="px-4 pb-4 pt-2">
           <KitButton variant="quiet" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
             {t('earnings.loadMore', 'Load more')}
@@ -713,6 +857,8 @@ export default function EarningsPage() {
 
   const tabs = [
     { id: 'overview' as const, label: t('earnings.tabOverview', 'Overview') },
+    { id: 'supporters' as const, label: t('supporters.tab', 'Supporters') },
+    { id: 'insights' as const, label: t('earningsInsights.tab', 'Insights') },
     { id: 'sources' as const, label: t('earnings.tabSources', 'Sources') },
     { id: 'posts' as const, label: t('earnings.tabPosts', 'Posts') },
     { id: 'transactions' as const, label: t('earnings.tabTransactions', 'Transactions') },
@@ -736,7 +882,6 @@ export default function EarningsPage() {
           backFallback="/app"
           icon="stats"
           title={t('earnings.title', 'Earnings')}
-          subtitle={t('earnings.subtitle', 'Money you earned')}
           tabs={signedIn ? <PageTabs value={tab} onChange={setTab} tabs={tabs} /> : undefined}
         />
         <PageBody>
@@ -749,6 +894,10 @@ export default function EarningsPage() {
                   action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', 'Sign in')}</KitButton>}
                 />
               </PageSection>
+            ) : tab === 'supporters' ? (
+              <SupportersTab />
+            ) : tab === 'insights' ? (
+              <InsightsTab tz={tz} />
             ) : tab === 'audience' ? (
               <>
                 <Audience tz={tz} />
@@ -766,26 +915,15 @@ export default function EarningsPage() {
                   {preset === 'custom' ? (
                     <DateRangeInputs value={custom} onChange={setCustom} max={localDay(new Date())} />
                   ) : null}
-                  {data?.previousRange || data?.range.all ? (
-                    <p className="min-w-0 truncate text-[12px] text-zinc-400">
-                      {data?.previousRange
-                        ? t('earnings.comparedWith', { defaultValue: 'Compared with {{from}} – {{to}}', from: shortDay(data.previousRange.from, i18n.language), to: shortDay(data.previousRange.to, i18n.language) })
-                        : t('earnings.sinceStart', 'Everything since your first payment')}
-                    </p>
-                  ) : null}
                 </div>
                 {isLoading ? (
                   <PageSection><PageRowsLoading /></PageSection>
                 ) : isError || !data ? (
                   <PageSection>
-                    <PageEmpty
-                      icon="stats"
-                      title={t('earnings.loadFailed', "Couldn't load your earnings")}
-                      action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>}
-                    />
+                    <LoadFailed onRetry={refetch} size="section" icon="stats" />
                   </PageSection>
                 ) : tab === 'overview' ? (
-                  <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} />
+                  <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} />
                 ) : tab === 'sources' ? (
                   <Sources data={data} onSource={openSource} />
                 ) : tab === 'posts' ? (
@@ -796,10 +934,10 @@ export default function EarningsPage() {
                 {data?.truncated ? (
                   <p className="text-center text-[12px] text-zinc-400">{t('earnings.truncated', 'Showing the latest 20K payments. Pick a shorter range for the rest.')}</p>
                 ) : null}
-                <p className="px-1 text-[12px] leading-snug text-zinc-400">
-                  {t('earnings.howCounted', 'Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals.')}{' '}
-                  <Link to="/app/week" className="font-semibold text-white">{t('earnings.viewsLink', 'Views and likes: Your week')}</Link>
-                </p>
+                {data ? <p data-scene-pane className="px-1 text-[12px] leading-snug text-zinc-400">
+                  {t('earnings.howCounted', 'Transfers, refunds, deposits and staking are not counted.')}{' '}
+                  <Link to="/app/week" className="font-semibold text-white">{t('earnings.viewsLink', 'See your week')}</Link>
+                </p> : null}
                 {/* The spreadsheet export sits under the note that describes it,
                     not above the content where it pushed everything down. */}
                 {data ? (

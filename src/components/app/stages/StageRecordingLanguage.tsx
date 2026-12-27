@@ -24,6 +24,6 @@ export function StageRecordingLanguage({ space, className }: { space: StagePlaya
         {STAGE_RECORDING_LANGUAGES.map(([code, name]) => <SelectItem key={code} value={code}>{name}</SelectItem>)}
       </SelectContent>
     </Select>
-    {selected.language !== 'original' && <span role="status" className="block mt-1 text-[10px] text-white/60">{t(selected.status === 'ready' ? 'dub.dubbed' : selected.status === 'failed' ? 'dub.noVoice' : 'dub.preparing')}</span>}
+    {selected.language !== 'original' && <span role="status" className="block mt-1 text-[11px] text-white/60">{t(selected.status === 'ready' ? 'dub.dubbed' : selected.status === 'failed' ? 'dub.noVoice' : 'dub.preparing')}</span>}
   </div>;
 }

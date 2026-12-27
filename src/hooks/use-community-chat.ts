@@ -12,12 +12,14 @@ import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { getAccountSummaries } from '@/lib/api/dehub';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { notifyCommunityMentions } from '@/lib/community-mention-notify';
 import { reportCommunityChatMessage, reportCommunityChatReaction } from '@/lib/community-chat-notify';
+import { lineWords } from '@/lib/group-gift';
 import { insertCommunityChatMessage } from '@/lib/community-chat-send';
 import { toast } from 'sonner';
 import { useCommunityChatHistory } from './use-community-chat-history';
@@ -101,11 +103,12 @@ export function useCommunityChat(
     enabled: !!communityId && !!walletAddress,
     staleTime: 5 * 60_000,
   });
+  const blocked = useBlockedPeople();
   const rawMessages = useMemo(() => {
-    if (!hiddenIds?.length) return storedMessages;
+    if (!hiddenIds?.length && !blocked.size) return storedMessages;
     const hidden = new Set(hiddenIds);
-    return storedMessages.filter(m => !hidden.has(m.id));
-  }, [storedMessages, hiddenIds]);
+    return storedMessages.filter(m => !hidden.has(m.id) && !blocked.has(m.wallet_address?.toLowerCase()));
+  }, [storedMessages, hiddenIds, blocked]);
 
   // Your lines that are still going out (or failed). Drawn at once, exactly as
   // they will look once stored, and kept outside the query cache so a history
@@ -210,7 +213,7 @@ export function useCommunityChat(
         ...msg,
         reply_to: {
           id: parent.id,
-          content: parent.content || (parent.message_type === 'gif' ? 'GIF' : _translateCopy("copy.d357175cfe89", { defaultValue: "Media" })),
+          content: lineWords(parent.content) || (parent.message_type === 'gif' ? 'GIF' : _translateCopy("copy.d357175cfe89", { defaultValue: "Media" })),
           sender_name: parent.display_name || parent.username || _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" }),
         },
       };
@@ -318,7 +321,7 @@ export function useCommunityChat(
       console.error('[CommunityChat] Send error:', error);
       // Slow mode, mute and revoked send rights all land here as raised
       // conditions -- say which one rather than a generic failure.
-      toast.error(adminErrorMessage(error, _translateCopy("copy.66b8e077d85f", { defaultValue: "Failed to send message" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" })));
       throw error;
     }
 
@@ -386,7 +389,7 @@ export function useCommunityChat(
     }
 
     if (error) {
-      toast.error(adminErrorMessage(error, _translateCopy("copy.13931898084d", { defaultValue: "Failed to react" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.13931898084d", { defaultValue: "Couldn't react" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     } else if (msg.wallet_address && msg.wallet_address.toLowerCase() !== walletAddress.toLowerCase()) {
       void reportCommunityChatReaction(communityId, messageId, emoji, walletAddress);
@@ -425,7 +428,7 @@ export function useCommunityChat(
     }
 
     if (error) {
-      toast.error(adminErrorMessage(error, _translateCopy("copy.bf206a215a1f", { defaultValue: "Failed to remove reaction" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.bf206a215a1f", { defaultValue: "Couldn't remove reaction" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     } else if (msg.wallet_address && msg.wallet_address.toLowerCase() !== walletAddress.toLowerCase()) {
       void reportCommunityChatReaction(communityId, messageId, emoji, walletAddress, true);
@@ -455,7 +458,7 @@ export function useCommunityChat(
 
     if (error) {
       console.error('[CommunityChat] Edit error:', error);
-      toast.error(adminErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Failed to edit message" })));
+      toast.error(adminErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" })));
       queryClient.invalidateQueries({ queryKey: messagesKey });
       return false;
     }
@@ -477,7 +480,7 @@ export function useCommunityChat(
     );
     if (error) {
       console.error('[CommunityChat] Delete error:', error);
-      toast.error(adminErrorMessage(error, _translateCopy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     }
   }, [walletAddress, communityId, queryClient, messagesKey]);
@@ -508,7 +511,7 @@ export function useCommunityChat(
       walletAddress
     );
     if (error) {
-      toast.error(adminErrorMessage(error, pinned ? _translateCopy("copy.675c5fe95089", { defaultValue: "Failed to pin message" }) : _translateCopy("copy.3b69de078742", { defaultValue: "Failed to unpin message" })));
+      toast.error(adminErrorMessage(error, pinned ? _translateCopy("copy.675c5fe95089", { defaultValue: "Couldn't pin message" }) : _translateCopy("copy.3b69de078742", { defaultValue: "Couldn't unpin message" })));
       return;
     }
     updateCommunityChatCache<CommunityChatMessage>(queryClient,

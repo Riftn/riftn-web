@@ -24,6 +24,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsTouchDevice } from '@/hooks/use-touch-device';
 import { useAuth } from '@/contexts/AuthContext';
 import { markReactionTipSeen } from '@/lib/reaction-tip';
+import { swallowReleaseClick } from '@/lib/swallow-release-click';
 
 /** How long a press has to last before it counts as "open the tray". */
 const HOLD_MS = 400;
@@ -110,6 +111,7 @@ export function useReactionTray(
     heldOpen.current = false;
     holdTimer.current = setTimeout(() => {
       heldOpen.current = true;
+      swallowReleaseClick();
       setOpen(true);
     }, HOLD_MS);
   }, [enabled]);

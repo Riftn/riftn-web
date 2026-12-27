@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, ArrowRight } from 'lucide-react';
+import {  ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const SECTIONS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -13,11 +13,11 @@ const Overview = () => {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="text-center space-y-4">
+      <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground">
           {t('overview.title')}
         </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-lg text-muted-foreground max-w-2xl">
           {t('overview.subtitle')}
           {language === 'en' && (
             <>{' '}Compare Lens Protocol for building a social app, Farcaster for Mini Apps and Bluesky for linking to an existing stream. On a 100-unit tip, a standard host keeps 90 and a Megalodon host keeps 99 before other costs. This example applies to tips. It does not describe advertising revenue.</>
@@ -26,7 +26,7 @@ const Overview = () => {
       </div>
 
       {/* Main Content */}
-      <div className="bg-card rounded-2xl border border-border p-8">
+      <div>
         <div className="max-w-none space-y-8">
           {SECTIONS.map((n) => (
             <section key={n}>
@@ -51,17 +51,14 @@ const Overview = () => {
       </div>
 
       {/* Disclaimer */}
-      <div className="docs-glass rounded-xl p-6">
-        <div className="flex items-start space-x-3">
-          <Shield className="w-6 h-6 text-foreground mt-1 flex-shrink-0" />
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-foreground mb-3">
-              {t('overview.disclaimerTitle')}
-            </h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {t('overview.disclaimerText')}
-            </p>
-          </div>
+      <div>
+        <div>
+          <h3 className="text-lg font-semibold text-foreground mb-3">
+            {t('overview.disclaimerTitle')}
+          </h3>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {t('overview.disclaimerText')}
+          </p>
         </div>
       </div>
     </div>

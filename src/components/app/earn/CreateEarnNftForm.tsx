@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,8 @@ import { createEarnNft, MAX_EARN_COPIES, type EarnAction, type EarnNft } from '@
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { EarnNftRow, earnHowLine } from './EarnNft';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { deviceWidth, fitImage } from '@/lib/media-url';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const RESALE_CHOICES = [0, 250, 500, 1000];
@@ -151,7 +154,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
   }
 
   const targets = action === 'join_community' ? myGroups : myProducts;
-  const targetsLoading = action === 'join_community' ? groups.isLoading : listings.isLoading;
+  const source = action === 'join_community' ? groups : listings;
 
   return (
     <div data-nft-create data-earn-create data-step="form" className="mx-auto w-full max-w-[920px]">
@@ -166,7 +169,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
             className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-white/5 text-left"
             aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}
           >
-            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? (
+            {art ? <NftArt width={deviceWidth(390)} src={art} alt="" className="h-full w-full" /> : text ? (
               <span data-keep-dark data-nft-text-art className="absolute inset-0 flex items-center px-[9%]" style={TEXT_ART_STYLE}>
                 <span className="line-clamp-[9] whitespace-pre-wrap break-words text-[clamp(18px,4.2vw,34px)] font-bold leading-[1.25]">{text}</span>
               </span>
@@ -199,7 +202,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
               rows={3}
               aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
               placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
-              className="mt-3 block min-h-[96px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:border-white/30 focus:outline-none lg:text-[15px]"
+              className="mt-3 block min-h-[96px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:outline-none lg:text-[15px]"
             />
           </div>
 
@@ -222,12 +225,14 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                   disabled={busy}
                   aria-label={t('earnNft.postLink', { defaultValue: 'Post link' })}
                   placeholder={t('earnNft.postLinkPlaceholder', { defaultValue: 'Paste a link to one of your posts' })}
-                  className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                  className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                 />
               ) : (
                 <div className="mt-2 flex max-h-[232px] flex-col overflow-y-auto" role="radiogroup">
-                  {targetsLoading ? (
-                    <span className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-white/50" /></span>
+                  {source.isLoading ? (
+                    <PageRowsLoading rows={3} className="py-2" />
+                  ) : source.isLoadingError ? (
+                    <LoadFailed onRetry={source.refetch} />
                   ) : targets.length ? targets.map((g) => {
                     const on = target?.id === g.id;
                     return (
@@ -241,7 +246,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                         className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors', on ? 'bg-white/10' : '[@media(hover:hover)]:hover:bg-white/5')}
                       >
                         <span className="h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-white/10">
-                          {g.image ? <img src={g.image} alt="" className="h-full w-full object-cover" /> : null}
+                          {g.image ? <img src={fitImage(g.image, 56)} alt="" className="h-full w-full object-cover" /> : null}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-white">{g.name}</span>
                         <span className="flex w-5 shrink-0 justify-center">{on ? <Check className="h-4 w-4 text-white" /> : null}</span>
@@ -266,7 +271,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                 disabled={busy}
                 aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                 aria-invalid={!copiesOk}
-                className="w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                className="w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
               />
             </div>
             <div data-earn-create-row="earn" className="px-4 py-3">

@@ -1,7 +1,9 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
-import { ppvTokenLabel } from '@/lib/token-label';
+import { initialOf } from '@/lib/person-name';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import FastForward from "@/components/ui/cut-icons/fast-forward";
 import Rewind from "@/components/ui/cut-icons/rewind";
@@ -9,6 +11,7 @@ import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
+import { VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import { useCardVolume, volumeKeyOwner } from '@/components/app/video/video-volume-keys';
 import { applyVideoVolume } from '@/lib/dub-volume';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
@@ -29,10 +32,13 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
 
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
 import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
+import type { AudioDeck } from '../audio/AudioVisualizer';
 import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+const warmShortsViewer = () => { import('@/components/app/BrainrotFeedHost').catch(() => {}); };
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
@@ -42,6 +48,7 @@ import { useNavigate } from 'react-router-dom';
 import { adoptWatchAudio, dockVideoForRestore, dockWatch } from '@/lib/watch-dock';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
+import { useVideoFrameShown } from '@/hooks/use-video-frame-shown';
 import { useVideoCardOpen } from '@/hooks/use-video-card-open';
 import { handoffVideoHolder } from '@/lib/video-handoff';
 import { useBootSettled, useFirstInteraction } from '@/hooks/use-boot-settled';
@@ -70,7 +77,7 @@ const SegmentMarkerDrawer = lazy(() =>
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useQueryClient } from '@tanstack/react-query';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
-import { ListPlus, Clock, Zap, Ticket, Star, Code } from "lucide-react";
+import { Zap, Ticket, Star, Code } from "lucide-react";
 import { VideoSetControls, useSideSwipe, useVideoSetIndex } from "@/features/post/components/VideoSetControls";
 import { videoSlideSource } from "@/features/post/lib/video-slide";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -97,7 +104,6 @@ import { CastMenuItem } from './CastMenuItem';
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 import MessageCircle from "@/components/ui/cut-icons/messages";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 import Gem from "@/components/ui/cut-icons/diamond";
 import Repeat from "@/components/ui/cut-icons/repost";
 import X from "@/components/ui/cut-icons/close";
@@ -106,9 +112,6 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useFeedSuperpowers } from '@/contexts/FeedSuperpowersContext';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import dehubCoin from '@/assets/dehub-coin.png';
-import ppvTicketIcon from '@/assets/ppv-ticket-icon.png';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardHeader } from './CardHeader';
@@ -128,6 +131,7 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { TranslatableText, SharedTranslationProvider, useTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
+import { useGlideOpen } from '@/lib/glide-height';
 import { FeedCaptionExpander, isClamped, onFontsSettled, squeezeBlankLines } from './FeedCaptionExpander';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
@@ -158,6 +162,8 @@ import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveChatNote, PrivateLiveCover } from '../live/private/PrivateLiveCover';
 import type { ReplayPhase } from '@/lib/live-replay';
 import { useLiveReplayItem } from './live-replay-item';
 import { LiveAudienceProfileContext, usePreviewAudienceProfile } from '../live/live-audience-profile';
@@ -201,8 +207,9 @@ import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
-import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
-import { isFeedScrolling } from '@/lib/feed-scroll-activity';
+import { useMediaAspect, getMeasuredMediaAspect, knownLiveAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { afterFeedRests, isFeedScrolling } from '@/lib/feed-scroll-activity';
+import { warmOnPress, whenPressed } from '@/lib/press-or-swipe';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
@@ -212,6 +219,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { WideAmbientFill } from '@/components/app/video/WideAmbientFill';
 import { WideVideoPanel } from '@/components/app/video/WideVideoRails';
 import { useResolvedThumbnail } from '@/lib/thumbnail-fallback';
+import { firstPictureDecoding } from '@/lib/first-picture';
 import { GatePreview } from './GatePreview';
 import { PpvFreePreview } from './PpvFreePreview';
 import { deviceWidth, isMdUp } from '@/lib/media-url';
@@ -255,6 +263,7 @@ import { tabletPortraitTitleSize } from '@/lib/tablet-portrait-feed';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
 import { useInMasonryColumn } from '@/components/app/feeds/masonry-context';
 import { profilePath } from '@/lib/profile-path';
+import { GateSheetLoading } from './GateSheetLoading';
 
 /**
  * How far a touch may travel and still count as a tap on the player. Matches the
@@ -484,6 +493,7 @@ function MobileCreatorInfo({
           <div className="flex flex-col items-start min-w-0">
             <div className="flex items-center gap-1.5">
               <BadgedName
+                address={creatorId}
                 verified={verified}
                 badgeBalance={badgeBalance}
                 username={creatorUsername || channel}
@@ -633,9 +643,6 @@ function MobileCreatorInfo({
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={tokenId || ''} open={showBountyDrawer} />
               </Suspense>
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
             </div>
           </DrawerContent>
         </Drawer>
@@ -723,6 +730,8 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
   const [needsExpansion, setNeedsExpansion] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const glideOpen = useGlideOpen(containerRef, setIsExpanded);
+
   // Check overflow via ResizeObserver to avoid forced reflow from direct scrollHeight reads
   useEffect(() => {
     if (!isImmersive || !containerRef.current) return;
@@ -795,7 +804,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
       <AssetRefCards refs={assetRefs} />
       {needsExpansion && !isExpanded && (
         <button
-          onClick={() => setIsExpanded(true)}
+          onClick={() => glideOpen(true)}
           data-stage-more={clampLines < 4 || undefined}
           className={clampLines < 4 ? 'mt-0.5 text-sm font-bold' : 'text-zinc-300 text-sm font-medium mt-1 hover:text-white transition-colors'}
         >
@@ -804,7 +813,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
       )}
       {isExpanded && (
         <button
-          onClick={() => setIsExpanded(false)}
+          onClick={() => glideOpen(false)}
           className="text-zinc-300 text-sm font-medium mt-1 hover:text-white transition-colors"
         >{_copy("copy.94ea9b1d33a0", { defaultValue: "Show less" })}</button>
       )}
@@ -829,8 +838,8 @@ interface VideoCardProps {
   disableAutoplay?: boolean;
   /** When true, hides the action bar (votes, comments, tips etc.) — useful for carousel thumbnails */
   hideActions?: boolean;
-  /** Keep audio on this card even when it scrolls away (no hand-off to the corner player). */
-  playAudioInline?: boolean;
+  /** The Music page's player: the song drawn as the deck, with nothing under it. */
+  audioDeck?: AudioDeck;
   /** First few feed items — skip lazy loading so LCP thumbnail loads immediately */
   aboveFold?: boolean;
   /** On Home, keep nearby cards on posters until the visitor uses the feed. */
@@ -866,7 +875,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1122,7 +1131,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [video.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -1151,7 +1160,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
   // Feed song cards move a playing track to the corner player when scrolled
   // away (see AudioVisualizer cornerOnScrollAway) instead of stopping it.
-  const audioToCorner = !!video.isAudio && !playAudioInline && !postPage && !isImmersive;
+  const audioToCorner = !!video.isAudio && !postPage && !isImmersive;
   const audioToCornerRef = useRef(audioToCorner);
   audioToCornerRef.current = audioToCorner;
 
@@ -1520,8 +1529,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     // Warm the viewer code while its preview is visible, once the visitor has
     // touched the page: the viewer is ~70 code files, and a visit that never
     // scrolls or taps should not download them. Queries still start on
-    // touch-down so scrolling through cards does not fetch five feeds.
-    import('@/components/app/BrainrotFeedHost').catch(() => {});
+    // a press so scrolling through cards does not fetch five feeds.
+    return afterFeedRests(warmShortsViewer);
   }, [feedShortsTarget, bootSettled, interacted, nearViewport, liteMode]);
 
   /** Swiped up out of fullscreen: stop here and carry on in the shorts feed. */
@@ -1839,6 +1848,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     }
   }, [setIntrinsicAspect]);
 
+  // On air: what a player last saw, unless the ingest has a newer frame.
+  const storedAspect = video.isLivePost && video.isLiveNow
+    ? knownLiveAspect({ streamId: video.liveStreamId, frameAspect: video.storedAspect, capture: thumbnail })
+    : video.storedAspect;
+  const storedAspectShown = video.storedAspectShown || (!!video.isLiveNow && !!storedAspect);
   /**
    * Real shape of the media, so a portrait clip shows portrait instead of being
    * cropped into a 16:9 slot. Falls back to the poster's ratio until the element
@@ -1852,10 +1866,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     intrinsicAspect,
     isImmersive || video.isLivePost ? THIN_MIN_RATIO : undefined,
     video.id,
-    video.storedAspect,
-    video.storedAspectShown,
+    storedAspect,
+    storedAspectShown,
   );
-  const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
+  const resolvedVideoAspect = intrinsicAspect ?? (storedAspectShown ? storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
   // A new upload can be missing both poster and video dimensions. Reserve
   // a phone preview before playback and fit late footage inside it. A
   // portrait correction after a swipe can otherwise move the next row by
@@ -1910,8 +1924,25 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // other clip.
   const ambientStream = wideVideoMode === 'ambient' && portraitStream && wideViewport
     && !postPage && !isImmersive && !isFullscreen && !hideActions && !stage;
+  // Desktop only: a custom cover whose shape is not the clip's (a wide still on
+  // a tall clip). Read off the poster as it loads, so nothing extra is fetched.
+  const [posterShape, setPosterShape] = useState<{ url: string; ratio: number } | null>(null);
+  const notePosterShape = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+    if (!w || !h || !thumbnail) return;
+    rememberPosterAspect(thumbnail, w / h);
+    setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
+  }, [thumbnail]);
+  // The box stays the grey of the loading card until its picture is here,
+  // instead of blinking black in between.
+  const skipPosterWait = useCallback(() => {
+    if (thumbnail) setPosterShape({ url: thumbnail, ratio: Number.NaN });
+  }, [thumbnail]);
+  const posterWait = thumbnail && posterShape?.url !== thumbnail
+    ? <div aria-hidden="true" data-poster-wait className="home-skeleton-block absolute inset-0" />
+    : null;
   const livePreviewPoster = video.isLivePost && video.isLiveNow && (thumbnail
-    ? <img src={thumbnail} alt="" aria-hidden="true" decoding="async" className={cn('absolute inset-0 w-full h-full', ambientStream ? 'object-contain' : 'object-cover')} loading={aboveFold ? 'eager' : 'lazy'} fetchPriority={aboveFold ? 'high' : 'auto'} />
+    ? <>{posterWait}<img onLoad={notePosterShape} onError={skipPosterWait} src={thumbnail} alt="" aria-hidden="true" decoding="async" className={cn('absolute inset-0 w-full h-full', ambientStream ? 'object-contain' : 'object-cover')} loading={aboveFold ? 'eager' : 'lazy'} fetchPriority={aboveFold ? 'high' : 'auto'} /></>
     : <div className="absolute inset-0 bg-black" />);
   // A feed shape preference may crop a preview. An opened square or wide
   // clip keeps its own ratio and fits inside the height cap on short screens.
@@ -1930,20 +1961,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The row and its panel stay mounted while the player is full screen: the
   // panel keeps a half-written comment and the page keeps its height, so
   // leaving full screen lands on the same spot instead of a rebuilt card.
-  const widePost = !!onPostPlayback && isWideVideoPost(video.id, video.storedAspect, intrinsicAspect);
+  const widePost = !!onPostPlayback && isWideVideoPost(video.id, storedAspect, intrinsicAspect);
   const wideRails = wideRailsRow && !isFullscreen;
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
 
-  // Desktop only: a custom cover whose shape is not the clip's (a wide still on
-  // a tall clip). Read off the poster as it loads, so nothing extra is fetched.
-  const [posterShape, setPosterShape] = useState<{ url: string; ratio: number } | null>(null);
-  const notePosterShape = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
-    const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
-    if (!w || !h || !thumbnail) return;
-    rememberPosterAspect(thumbnail, w / h);
-    setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
-  }, [thumbnail]);
   // Only where the frame is exactly the clip's shape (Glass rails), so the
   // filled cover never shows around the playing picture.
   const posterOffShape = wideRails && resolvedVideoAspect != null && Math.abs(resolvedVideoAspect / mediaAspect - 1) < 0.02
@@ -1963,7 +1985,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   }, [postSlot]);
   const fitsPost = (ratio: number | null | undefined) =>
     postPage && !wholeInlineVideo && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
-  const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
+  const fillVideo = fitsPost(intrinsicAspect ?? storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
   // The base poster, loading effects and moving picture share the same fit.
   // Ambient shows the whole clip over its glow, unless the viewer picked a
@@ -1978,7 +2000,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
   // The picture can sit on the left of a wider frame. Its controls follow it.
   const pictureOnLeft = pictureFit === 'object-contain object-left';
-  const pictureRatio = intrinsicAspect ?? video.storedAspect ?? mediaAspect;
+  const pictureRatio = intrinsicAspect ?? storedAspect ?? mediaAspect;
   const pictureCentre = pictureOnLeft && slotAspect > pictureRatio ? `${(50 * pictureRatio) / slotAspect}%` : undefined;
   const replayCover = !ambientStream && video.isLivePost && !video.isLiveNow && thumbnail && !isFullscreen
     && fitReplayPoster(measuredAspect, isPlaying, currentTime);
@@ -1992,11 +2014,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const { attachSlot: attachVideoSlot, isActive: ownsVideoElement, takeOver: takeVideoElement } = useHandoffVideo({
     videoRef,
     handoffKey: video.id,
+    startsHeld: !!video.videoUrl && !isVideoNotReady && !(video.isLivePost && video.isLiveNow),
     watchTokenId: video.isAd ? undefined : video.id,
     src: mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined,
     hlsSrc: ladderUrl,
     startLow: ladderStartsLow,
-    aspect: video.storedAspect,
+    aspect: storedAspect,
     // A cover of another shape stays off the element, which would letterbox
     // it: the picture behind the slot shows it filling the frame instead.
     poster: posterOffShape || (fillPoster && !fillVideo) ? undefined : thumbnail || undefined,
@@ -2040,6 +2063,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       setIsPlaying(playing);
     },
   });
+
+  // With room beside the picture, a cover left behind the playing clip shows as
+  // a thin line down each side of it. Where the clip fills its frame the cover
+  // stays: nothing of it can show there.
+  const videoFrameShown = useVideoFrameShown(videoRef, ownsVideoElement);
+  const hideCover = ownsVideoElement
+    && (isFullscreen || (videoFrameShown && !hasError && posterFit !== 'object-cover'));
 
   const kidsMode = useKidsModeLock();
   const canDock = theme === 'immersive' && isDesktopViewport && postPage && !!onPostPlayback &&
@@ -2518,11 +2548,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
     touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    // A tap here opens the shorts viewer: start loading it on the way down.
+    // A tap here opens the shorts viewer: start loading it before the lift is
+    // answered. A swipe that starts here asks for nothing.
     if (feedPreviewRef.current) {
-      import('@/components/app/BrainrotFeedHost')
-        .then(m => m.prefetchBrainrotFeed(queryClient))
-        .catch(() => {});
+      whenPressed('touch', () => {
+        import('@/components/app/BrainrotFeedHost')
+          .then(m => m.prefetchBrainrotFeed(queryClient))
+          .catch(() => {});
+      });
     }
       // A touch is not a hover. Tapping a control can synthesize mouseenter
       // without a matching mouseleave on a phone, so do not let that stale
@@ -2731,6 +2764,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     isOwn: isOwnPost,
     visibility: video.visibility,
     quotePolicy: video.quotePolicy,
+    screenshot: canScreenshotPost(video),
     myReaction: video.myReaction,
     isReposted: video.isReposted,
     noTip: !!video.creatorPaymentsDisabled,
@@ -2761,10 +2795,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The post's comments, or a stream's chat, beside the picture.
   const feedRoom = feedWatch || railsRoom ? (
     video.isLivePost ? (
-      <Suspense fallback={null}>
+      <Suspense fallback={<ChatLinesLoading size="live" />}>
         <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
           <LiveWatchPanelContext.Provider value={true}>
-            <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />
+            {isPrivateLiveShut(video.privateLive)
+              ? <PrivateLiveChatNote hostName={video.channel} />
+              : <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />}
           </LiveWatchPanelContext.Provider>
         </LiveAudienceProfileContext.Provider>
       </Suspense>
@@ -2801,8 +2837,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       onPointerDownCapture={event => {
         scrubZone.onPointerDownCapture?.(event);
         if (!event.isPropagationStopped() && !isImmersive && !stage && !isControlTarget(event.target)) {
-          if (feedShortsTarget) import('@/components/app/BrainrotFeedHost').catch(() => {});
-          else warmPostPage();
+          warmOnPress(event.pointerType, feedShortsTarget ? warmShortsViewer : warmPostPage);
         }
       }}
       data-tablet-portrait={tabletPortrait || undefined}
@@ -2862,7 +2897,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
         {feedWatch && (
           <WatchDiscussion open={!feedRoomClosed} streamKey={video.isLivePost ? `video:${video.id}` : undefined} inlineOnly
-            label={video.isLivePost ? t("copy.c4ea7311107b", "Live Chat") : t('postInfo.comments')}>
+            label={video.isLivePost ? t("copy.c4ea7311107b", "Live chat") : t('postInfo.comments')}>
             {feedRoomMounted && feedRoom}
           </WatchDiscussion>
         )}
@@ -3159,7 +3194,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                 <Lock className="h-7 w-7 text-white" />
               </div>
-              <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings Required" })}</p>
+              <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings required" })}</p>
               <p className="text-white/70 text-xs">{_copy("copy.5ec168a82232", { defaultValue: "Must be holding " })}<DhbAmount amount={formatCompact(Number(video.lockedPrice))} currency={video.lockedCurrency} />
               </p>
             </div>
@@ -3187,11 +3222,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <Gift className="h-7 w-7 text-white" />
               </div>
               <p className="text-white font-semibold text-sm mb-1">{t('drawers.bountyTitle')}</p>
-              <p className="text-white/70 text-xs">
-                {video.bountyAmount && video.bountyAmount > 0 
-                  ? <DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} />
-                  : t('drawers.bountyDescription')}
-              </p>
+              {video.bountyAmount && video.bountyAmount > 0 ? (
+                <p className="text-white/70 text-xs"><DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} /></p>
+              ) : null}
             </div>
           </>
         ) : (
@@ -3200,7 +3233,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               /* Audio post: liquid glass container with static waveform backdrop */
               <div data-audio-backdrop className="relative w-full h-full bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
                 {/* Live AudioVisualizer */}
-                <div className="absolute inset-0">
+                <div data-audio-stage className="absolute inset-0">
                   <Suspense fallback={<AudioStudioPlaceholder />}>
                     <AudioVisualizer
                       tokenId={video.id}
@@ -3208,6 +3241,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                       requiresAccess={!!video.isPPV || isHoldGated(video.isLocked, video.lockedPrice) || !!video.subscriberPlans?.length || (!!video.visibility && video.visibility !== 'public')}
                       audioUrl={video.audioUrl}
                       artworkUrl={thumbnail || undefined}
+                      deck={audioDeck}
                       isPlaying={isPlaying}
                       onPlayPause={handlePlayClick}
                       className="w-full h-full"
@@ -3249,7 +3283,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  produced, so a player here would just 404 forever. */
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {thumbnail && (
-                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding="async" alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
+                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40">
                   <Suspense fallback={<span className="text-white/80 text-xs">{t('videoPlayer.processingFailed')}</span>}>
@@ -3262,7 +3296,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  once the job finishes, unlike the 'failed' branch above. */
               <div data-keep-dark className="absolute inset-0 overflow-hidden bg-black">
                 {thumbnail && (
-                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding="async" alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
+                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40">
                   <Suspense fallback={<span className="text-white/80 text-xs">{t('videoPlayer.transcoding')}</span>}>
@@ -3278,17 +3312,19 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  card's slot is empty, and an empty black box would show through
                  the post layer on the canvas themes. */
               <>
+                {!hideCover && posterWait}
                 {thumbnail && (
                   <img
-                    src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding="async"
+                    src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()}
                     alt=""
                     aria-hidden="true"
                     onLoad={notePosterShape}
+                    onError={skipPosterWait}
                     // Full screen shows the clip alone once this card holds the
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${posterFit} ${isFullscreen && ownsVideoElement ? 'opacity-0' : ''}`}
+                    className={`absolute inset-0 w-full h-full ${posterFit} ${hideCover ? 'opacity-0' : ''}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
@@ -3301,6 +3337,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 />
                 <AltTextBadge text={video.mediaDescriptions?.[0]} className="absolute left-2 top-2" />
               </>
+            ) : video.isLivePost && isPrivateLiveShut(video.privateLive) ? (
+              <PrivateLiveCover view={video.privateLive} cover={thumbnail || undefined} ended={!video.isLiveNow} />
             ) : video.isLivePost && video.isLiveNow ? (
               /* On air: play the stream right here. The feed used to show only
                  a poster for a live post, so a stream that was actually running
@@ -3308,7 +3346,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               /* The preview is its own chunk, so the fallback shows the cover:
                  when a live post tops the feed this cover is the phone LCP,
                  and a black box here held it back until the chunk loaded. */
-              !homeMediaReady ? livePreviewPoster : <Suspense fallback={livePreviewPoster}>
+              <>
+                {/* Stays under the stream until its picture is in. */}
+                {(!homeMediaReady || posterWait) && livePreviewPoster}
+                {homeMediaReady && <Suspense fallback={posterWait ? null : livePreviewPoster}>
                 <LiveFeedPreview
                   eager={aboveFold}
                   onAspectChange={setIntrinsicAspect}
@@ -3328,7 +3369,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   audienceHandoff={previewHandoff}
                   onEnded={onLiveEnded}
                 />
-              </Suspense>
+                </Suspense>}
+              </>
             ) : (
               /* No playable URL — a past live (or url-less video). Show the
                  cover image if there is one, otherwise a live's drawn banner
@@ -3380,8 +3422,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             className="absolute bottom-2 left-2 z-10 flex items-center gap-1.5 bg-black/40 backdrop-blur-[16px] px-2 py-1 rounded-lg border border-white/10 max-w-[60%] text-left transition-colors hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Music className="w-3 h-3 text-white flex-shrink-0" />
-            <span className="text-white text-[10px] truncate">
-              {video.soundtrackTitle}{video.soundtrackCreator ? ` — ${video.soundtrackCreator}` : ''}
+            <span className="text-white text-[11px] truncate">
+              {video.soundtrackTitle}{video.soundtrackCreator ? ` · ${video.soundtrackCreator}` : ''}
             </span>
           </button>
         )}
@@ -3472,7 +3514,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             style={pictureCentre ? { left: pictureCentre } : undefined}
             className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-transparent text-white"
           >
-            {hasError ? <span className="rounded-full bg-black/70 px-4 py-2 text-sm">{t('common.retry')}</span> : <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />}
+            {hasError ? <span className="rounded-lg bg-black/70 px-4 py-2 text-sm">{t('common.retry')}</span> : <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />}
           </button>
         )}
 
@@ -3786,7 +3828,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       </WideRailsRow>
 
       {/* Compact avatar row for carousel mode (hideActions) - avatar + AI + dots below thumbnail */}
-      {hideActions && !isImmersive && (
+      {hideActions && !isImmersive && !audioDeck && (
         <div className="flex items-center justify-between pt-2">
           <button
             onClick={(e) => {
@@ -3799,7 +3841,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           >
             <Avatar className="w-7 h-7">
               {video.channelAvatar && <AvatarImage src={video.channelAvatar} />}
-              <AvatarFallback className="bg-zinc-700 text-white font-medium text-xs">{video.channel?.[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="bg-zinc-700 text-white font-medium text-xs">{initialOf(video.channel)}</AvatarFallback>
             </Avatar>
           </button>
           <div className="flex items-center gap-1">
@@ -3831,7 +3873,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           padding, so keeping px-3 there indented the title and action bar 12px
           further than the video above them — the one place this layout didn't
           line up with the home feed card. Drop it back to the bento's gutter. */}
-      <div data-card-info className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
+      <div data-card-info hidden={!!audioDeck || undefined} className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
         {/* System theme phone feed only (index.css): the options button sits
             here, top right of the caption, instead of on the media. */}
         {!isImmersive && !postPage && !stage && !hideActions && (
@@ -3883,7 +3925,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           </div>
         )}
         {video.duetOf && <DuetCredit duetOf={video.duetOf} className="mb-1.5" />}
-        <div ref={captionRef} className="relative" data-card-caption={(video.title || ownDescription) && !/https?:\/\/|0x[0-9a-fA-F]{40}/.test(`${video.title ?? ''} ${ownDescription ?? ''}`) ? '' : undefined} data-no-navigate {...captionTapGestures} onClick={(event) => event.stopPropagation()}>
+        <div ref={captionRef} className="relative" data-video-words data-card-caption={(video.title || ownDescription) && !/https?:\/\/|0x[0-9a-fA-F]{40}/.test(`${video.title ?? ''} ${ownDescription ?? ''}`) ? '' : undefined} data-no-navigate {...captionTapGestures} onClick={(event) => event.stopPropagation()}>
         {!hideActions && !isContentGated && <TapReactionBurst postId={video.id} />}
         <SharedTranslationProvider>
           {(() => {
@@ -3984,6 +4026,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               articleSlug={video.articleSlug}
               newPostSlug={video.status === 'signed' ? video.newPostId ?? null : null}
               canShareToMoment={!video.isLivePost && momentEligible}
+              canScreenshot={canScreenshotPost(video)}
+              screenshotVideo={videoRef}
               tokenId={parseInt(video.id, 10) || undefined}
               streamMomentTokenId={video.isLivePost ? getStreamMomentTokenId({ ...video, isLive: !!video.isLiveNow }) : undefined}
               isOwnPost={!!isOwnPost}
@@ -4034,13 +4078,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  ever showed again. */
               showComments && (
                 <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
                     <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
-                      <LivePostChat
+                      {isPrivateLiveShut(video.privateLive) ? <PrivateLiveChatNote hostName={video.channel} /> : <LivePostChat
                         tokenId={video.id}
                         streamId={video.liveStreamId}
                         isOffline={!video.isLiveNow}
-                      />
+                      />}
                     </LiveAudienceProfileContext.Provider>
                   </Suspense>
                 </div>
@@ -4055,6 +4099,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 replyPolicy={video.replyPolicy}
                 forKids={!!video.forKids}
                 immersive={isImmersive}
+                knownCount={video.commentCount}
               />
             )}
           </>
@@ -4144,12 +4189,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <Gem className="w-5 h-5" /> {t('postOptions.sendTip')}
               </button>
             )}
-            <button className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-              <ListPlus className="w-5 h-5" /> {t('postOptions.queue')}
-            </button>
-            <button className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-              <Clock className="w-5 h-5" /> {t('postOptions.watchList')}
-            </button>
             {!video.isAudio && (
               <button
                 onClick={() => { setShowOptionsDrawer(false); setSegmentDrawerMounted(true); }}
@@ -4412,9 +4451,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   </div>
                 </div>
               )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
               {/* Close / View action buttons */}
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={video.id} open={showBountyDrawer} />
@@ -4452,7 +4488,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={video.creatorId || ""}
                 creatorName={video.channel}
@@ -4522,18 +4558,18 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 /** Every post passes the viewer's keyword filters first — see KeywordFilterGate. */
 
 /**
- * Stands in for the audio deck while its code loads. Once the deck has been
- * seen it takes the deck's height (the deck sizes its card), so the card and
- * everything under it stay put when the deck arrives.
+ * Stands in for the audio deck while its code loads, at the deck's own height
+ * (the deck sizes its card), so the card and everything under it stay put when
+ * the deck arrives.
  */
 function AudioStudioPlaceholder() {
   const [height] = useState(audioStudioPlaceholderHeight);
-  return height
-    ? <div data-audio-studio-placeholder className="relative w-full rounded-xl bg-black/40" style={{ height }} />
-    : <div className="w-full h-full rounded-xl bg-black/40" />;
+  return height === 0
+    ? <div className="w-full h-full rounded-xl bg-black/40" />
+    : <div data-audio-studio-placeholder className="relative w-full rounded-xl bg-black/40" style={height ? { height } : undefined} />;
 }
 
-export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) {
+export const VideoCard = memo(walledRow(function FilteredVideoCard(props: VideoCardProps) {
   const { video } = props;
   const replay = useLiveReplayItem(video);
   return (
@@ -4546,7 +4582,7 @@ export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) 
         : <VideoCardBody {...props} video={replay.video} replayPhase={replay.replayPhase} onLiveEnded={replay.onLiveEnded} />}
     </KeywordFilterGate>
   );
-});
+}, (props) => props.video, 'VideoCard'));
 
 /**
  * A post with more than one video (features/post/lib/video-set): the card

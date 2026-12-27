@@ -1,12 +1,10 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Users from "@/components/ui/cut-icons/communities";
 import Image from "@/components/ui/cut-icons/images";
 
-import X from "@/components/ui/cut-icons/close";
 
-import { Button } from '@/components/ui/button';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Switch } from '@/components/ui/switch';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useCreateCommunity, uploadCommunityMedia } from '@/hooks/use-communities';
@@ -101,17 +99,9 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideHandle>
-        <div className="flex items-center justify-between px-4 pt-4 pb-2">
-          <DrawerHeader className="p-0">
-            <DrawerTitle className="text-white font-medium flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              {t('communities.createCommunity')}
-            </DrawerTitle>
-          </DrawerHeader>
-          <button onClick={() => onOpenChange(false)} className="text-zinc-500 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <DrawerHeader className="pb-3 pr-12 text-left">
+          <DrawerTitle className="text-white text-lg">{t('communities.createCommunity')}</DrawerTitle>
+        </DrawerHeader>
         <div className="px-4 pb-6 space-y-4">
           <div className="flex items-center gap-3">
             <label className="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center cursor-pointer overflow-hidden hover:bg-white/[0.1] transition-colors">
@@ -129,11 +119,9 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
                 onChange={e => setName(e.target.value)}
                 placeholder={t('communities.communityName')}
                 maxLength={50}
-                className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
+                className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-500 outline-none text-sm"
               />
-              {baseSlug && (
-                <p className="text-zinc-600 text-xs mt-1 pl-1">riftn.com/app/communities/{baseSlug}</p>
-              )}
+              <p className="mt-1 h-4 truncate pl-1 text-xs text-zinc-500">{baseSlug && `riftn.com/app/communities/${baseSlug}`}</p>
             </div>
           </div>
 
@@ -143,7 +131,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
             placeholder={t('communities.whatsItAbout')}
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm resize-none"
+            className="w-full px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-500 outline-none text-sm resize-none"
           />
 
           <label className="flex items-center justify-between py-1 cursor-pointer">
@@ -151,13 +139,9 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
             <Switch checked={isPrivate} onCheckedChange={setIsPrivate} className="data-[state=checked]:bg-white" />
           </label>
 
-          <Button
-            onClick={handleSubmit}
-            disabled={submitting || !name.trim()}
-            className="w-full rounded-xl bg-white text-black hover:bg-white/90 font-medium"
-          >
+          <KitButton className="w-full" onClick={handleSubmit} disabled={submitting || !name.trim()}>
             {submitting ? t('communities.creating') : t('communities.createCommunity')}
-          </Button>
+          </KitButton>
         </div>
       </DrawerContent>
     </Drawer>

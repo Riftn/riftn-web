@@ -25,6 +25,18 @@ export const STATUS_LABELS: Record<Status, string> = {
   documented: 'Documented', code: 'Source reviewed', limited: 'Conditional', ecosystem: 'Related product', unverified: 'Not verified',
   not_documented: 'Not established by sources', not_offered: 'Explicit limitation', announced: 'Announced / availability unconfirmed',
 };
+/** Notes shown on three or more rows describe a help page, not the feature on the row. */
+let repeatedNotes: Set<string> | undefined;
+function isRepeatedNote(note: string) {
+  if (!repeatedNotes) {
+    const uses = new Map<string, number>();
+    for (const feature of FEATURES) for (const entry of Object.values(feature.peers)) if (entry) uses.set(entry.note, (uses.get(entry.note) ?? 0) + 1);
+    repeatedNotes = new Set([...uses].filter(([, count]) => count > 2).map(([text]) => text));
+  }
+  return repeatedNotes.has(note);
+}
+/** Says nothing about the feature itself: a review took place, or a line repeated down the chart. */
+export const isReviewNote = (note: string) => note.startsWith('Confirmed in the live product') || isRepeatedNote(note);
 export const SOURCES: Record<string, { title: string; url: string }> = {
   ...RESEARCH_SOURCES,
   ...UPDATE_SOURCES,
@@ -172,7 +184,6 @@ const CATALOGUE: ComparisonFeature[] = [
     ['dm-unlock', 'Paid media in messages', 'Recipients can unlock paywalled message media.', {}, true],
     ['affiliate', 'Platform referrals', 'Track referral links and eligible activity rewards.', { rumble: e('rumble', 'Creator Program includes performance rewards; current conditions apply.', 'limited') }, true],
     ['fees', 'Badge-based platform fees', 'Eligible badge tiers change Riftn platform fees.', {}, true],
-    ['cashout', 'Bank cash out', 'A bank cash-out route is documented; provider, eligibility and region conditions apply.', {}, true],
     ['watch-rewards', 'Viewer reward features', 'Watch2earn is documented for eligible content; rewards are not guaranteed.', {}, true],
   ]),
   ...group('Communities and messages', [
@@ -223,7 +234,6 @@ const CATALOGUE: ComparisonFeature[] = [
     ['badge-lending', 'Badge lending', 'Lend eligible badge status; status and spending entitlements differ.'],
     ['boosts', 'Badge-powered reach tools', 'SuperPowers provide tier-based reach and placement allowances.'],
     ['dex', 'Token exchange', 'Swap supported tokens and inspect pools.', { farcaster: e('fcApps', 'Wallet-enabled mini apps may offer swaps; app-dependent.', 'ecosystem') }, true],
-    ['bridge', 'Token bridge', 'A bridge route and transfer history; settlement timing depends on the route.', {}, true],
     ['launchpad', 'Token launchpad', 'Create and discover supported token launches.', {}, true],
     ['usernames', 'Username marketplace', 'Trade supported usernames through the marketplace.', {}, true],
     ['accounts', 'Account marketplace', 'A marketplace for supported account transfers.', {}, true],
@@ -359,8 +369,8 @@ function productReviewed(feature: ComparisonFeature, platform: PlatformId, entry
 const EXPANDED_FEATURES: ComparisonFeature[] = DETAIL_GROUPS.flatMap(detail => detail.rows.map(([id, name, note, file = '', mobileOverride]) => {
   const web = detail.web + file, mobile = mobileOverride ?? detail.mobile + file;
   const webSource = `web:${web}`, mobileSource = `mobile:${mobile}`;
-  SOURCES[webSource] = { title: 'Riftn web implementation', url: `https://git.riftn.com/RiftnApps/web/src/branch/main/${web}` };
-  SOURCES[mobileSource] = { title: 'Riftn mobile implementation', url: `https://git.riftn.com/RiftnApps/mobile/src/branch/main/${mobile}` };
+  SOURCES[webSource] = { title: 'Riftn web code', url: `https://git.riftn.com/RiftnApps/web/src/branch/main/${web}` };
+  SOURCES[mobileSource] = { title: 'Riftn app code', url: `https://git.riftn.com/RiftnApps/mobile/src/branch/main/${mobile}` };
   return { id, category: detail.category, name, dehub: { ...e(webSource, note, detail.paid ? 'limited' : 'code'), relatedSources: [mobileSource, 'dehub'] }, peers: {}, iosRestricted: !!detail.paid, implementation: { web, mobile } };
 }));
 /** Popular rival features Riftn does not offer yet, filed under the topic they belong to. */

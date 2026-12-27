@@ -12,28 +12,26 @@ import { motion } from 'framer-motion';
 import { formatUnits, parseUnits } from 'ethers';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiCall } from '@/lib/api/dehub/core';
-import { TrendingUp, DollarSign, Activity, ArrowDownToLine, ArrowUpFromLine, Loader2, Clock, AlertTriangle, Percent, Zap, Crown } from "lucide-react";
-import Lock from "@/components/ui/cut-icons/privacy";
+import { ArrowDownToLine, ArrowUpFromLine, Loader2, Clock, AlertTriangle } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
-import Gift from "@/components/ui/cut-icons/gifts";
-import Wallet from "@/components/ui/cut-icons/wallet";
 import Copy from "@/components/ui/cut-icons/copy";
 
+import Check from "@/components/ui/cut-icons/check";
 import X from "@/components/ui/cut-icons/close";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageBusy, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { Link } from 'react-router-dom';
 import { BadgeProgress } from '@/components/app/BadgeProgress';
-import { useStakingStats, useUnstakeQueue, useStakingTVL, useUserStakingData, useIsStakeRouteActive, getUserDHBBalance, type UnstakeEvent } from '@/hooks/use-staking-data';
+import { useStakingStats, useUnstakeQueue, useStakingTVL, useUserStakingData, useIsStakeRouteActive, getUserDHBBalance } from '@/hooks/use-staking-data';
 import { cn } from '@/lib/utils';
 import { sendERC20Token } from '@/lib/wallet/send';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { STAKING_ADDRESS, claimBNBRewards, unstakeBNB, getForceUnstakeFeeBps, DEFAULT_FORCE_UNSTAKE_FEE_BPS } from '@/lib/contracts/staking';
-import { BASE_CHAIN_ID, BNB_CHAIN_ID, CHAIN_CONFIGS, DHB_TOTAL_SUPPLY, fromWei } from '@/lib/contracts/dhb-token';
+import { BASE_CHAIN_ID, BNB_CHAIN_ID, CHAIN_CONFIGS, DHB_TOTAL_SUPPLY } from '@/lib/contracts/dhb-token';
 import { getWalletAddress, switchChain, isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toast } from 'sonner';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
@@ -48,10 +46,11 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import { formatCount } from '@/lib/format-count';
 import { AppTokenStaking } from '@/components/app/wallet/AppTokenStaking';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
-import { Button } from '@/components/ui/button';
 import { confirmStake, recoverStake, readStakeEvidence, refreshConfirmedStake, stakeFromReplacement, type StakeAttempt } from '@/lib/stake-confirmation';
 import { createLogger } from '@/lib/logger';
 import { retiredStakeMessage } from '@/lib/stake-recovery-messages';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const stakeLog = createLogger('Staking');
 const pendingStakeKey = (wallet: string) => `dehub:pending-stake:${wallet.toLowerCase()}`;
 const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: string) => {
@@ -85,7 +84,7 @@ function UnstakeCountdown({ timestamp }: { timestamp: number }) {
 
   if (remaining <= 0) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-400">{_copy("copy.5fa7aac5375c", { defaultValue: "Ready" })}</span>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-emerald-500/20 text-emerald-400">{_copy("copy.5fa7aac5375c", { defaultValue: "Ready" })}</span>
     );
   }
 
@@ -97,7 +96,7 @@ function UnstakeCountdown({ timestamp }: { timestamp: number }) {
   const progress = 1 - remaining / UNSTAKE_COOLDOWN_MS;
 
   return (
-    <span className="inline-flex sm:flex-col sm:items-center items-center gap-1.5 sm:gap-0.5 text-[11px] font-mono text-amber-400/80">
+    <span className="inline-flex sm:flex-col sm:items-center items-center gap-1.5 sm:gap-0.5 text-[11px] tabular-nums text-amber-400/80">
       <Clock className="w-3 h-3 shrink-0 sm:hidden" />
       <span>{days}d {String(hours).padStart(2, '0')}h {String(mins).padStart(2, '0')}m {String(secs).padStart(2, '0')}s</span>
       <span role="progressbar" className="w-12 h-1 rounded-full bg-white/10 overflow-hidden">
@@ -134,43 +133,18 @@ function getExplorerUrl(txHash: string, chain: 'BNB' | 'Base'): string {
 
 const ESTIMATED_APY = 0;
 
-function StatCard({ 
-  icon: Icon, label, value, subtitle, accent, delay = 0 
-}: { 
-  icon: any; label: string; value: string; subtitle?: string; accent: string; delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4 }}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-3 sm:p-4 lg:p-3"
-    >
-      <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-10 bg-white" />
-      <div className="flex items-start gap-3 lg:gap-0">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-white/5 border border-white/10 lg:hidden">
-          <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white/70" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[10px] sm:text-xs lg:text-[10px] text-white/50 uppercase tracking-wider mb-1 truncate">{label}</p>
-          <p className="text-lg sm:text-xl lg:text-base font-bold text-white break-all leading-tight">{value}</p>
-          {subtitle && <p className="text-[10px] sm:text-xs lg:text-[10px] text-white/40 mt-0.5 truncate">{subtitle}</p>}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function StakingPage() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  if (config.isPending) return <PageBody><Loader2 className="mx-auto h-5 w-5 animate-spin" /></PageBody>;
+  if (config.isPending) return <PageBusy />;
   if (config.isError && !config.data) {
     return (
-      <PageBody>
-        <p role="alert">{t('staking.configError', 'Could not load staking.')}</p>
-        <Button variant="glass" onClick={() => void config.refetch()}>{t('common.retry', 'Retry')}</Button>
-      </PageBody>
+      <div className="min-h-screen max-w-5xl mx-auto">
+        <PageIsland icon="staking" title={t('staking.title')} />
+        <PageBody>
+          <PageSection><LoadFailed onRetry={config.refetch} size="section" /></PageSection>
+        </PageBody>
+      </div>
     );
   }
   if (!config.data?.staking) return <LegacyStakingPage withdrawalsOnly={config.data?.enabled === true} />;
@@ -184,8 +158,8 @@ export default function StakingPage() {
         <div className="flex flex-col gap-4 sm:gap-5">
           <AppStakingStats />
           <AppTokenStaking />
-          <FanBadgeEntry />
-          <div data-kit-section><AppStakingBadgeProgress /></div>
+          <PageSection as="div" flush className="empty:hidden"><FanBadgeEntry className="rounded-none border-0 bg-transparent px-4 py-3" /></PageSection>
+          <PageSection as="div"><AppStakingBadgeProgress /></PageSection>
           <WhyStake />
         </div>
       </PageBody>
@@ -199,7 +173,19 @@ function AppStakingBadgeProgress() {
   const position = data ? Number(data.balance) + Number(data.staked ?? 0) : undefined;
   const balance = preferLiveBalance(user?.badgeBalance, Number.isFinite(position) ? position : undefined);
   if (isAuthenticated && walletAddress && isPending && !balance) {
-    return <Loader2 aria-label="Loading badge" className="mx-auto h-5 w-5 animate-spin" />;
+    return (
+      <div aria-hidden data-page-loading>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="theme-skeleton h-12 w-12 shrink-0 rounded-xl sm:h-14 sm:w-14" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="theme-skeleton h-3.5 w-28 rounded" />
+            <div className="theme-skeleton h-2.5 w-20 rounded" />
+          </div>
+        </div>
+        <div className="theme-skeleton mt-4 h-2.5 w-full rounded-full" />
+        <div className="theme-skeleton mt-3 h-2.5 w-40 rounded" />
+      </div>
+    );
   }
   return <BadgeProgress balance={balance} />;
 }
@@ -213,12 +199,12 @@ function AppStakingStats() {
   const price = prices?.DHB ?? 0;
   const empty = !stats.data;
   return (
-    <div data-kit-section className="grid grid-cols-3 divide-x divide-white/10 border border-white/10 bg-white/[0.03] rounded-2xl">
+    <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
       <StatTile label={t('staking.totalStaked')} value={empty ? '—' : formatNumber(total)}
         sub={empty ? '' : `${((total / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
       <StatTile label={t('staking.stakers', 'Stakers')} value={empty ? '—' : formatCount(stats.data?.stakers ?? 0)} />
       <StatTile label={t('staking.totalValueLocked')} value={empty || price <= 0 ? '—' : formatUSD(total * price)} />
-    </div>
+    </PageSection>
   );
 }
 
@@ -232,81 +218,24 @@ function StatTile({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-/** The perks of staking, the same on the in-app and the old page. */
+/** What a stake gets you, one line each, the same on the in-app and the old page. */
 function WhyStake() {
   const { t } = useTranslation();
+  // Whole keys: the build puts their English next to this page's code.
+  const perks = ['staking.profitShareDesc', 'staking.trendingBoosts', 'staking.increasedLimitsDesc', 'staking.earlyAccessDesc', 'staking.enhancedExperienceDesc', 'staking.airdropsDesc'];
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      data-kit-section
-      className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
-    >
-      <div className="p-5 border-b border-white/5">
-        <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.whyStake')}</h2>
-        <p className="text-xs text-white/30 mt-1">{t('staking.unlockBenefits')}</p>
-      </div>
-
-      <div className="p-5 columns-1 sm:columns-2 gap-4 space-y-4">
-        {/* Profit Share */}
-        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">{t('staking.profitShare')}</h3>
-          <p className="text-xs text-white/50 leading-relaxed">
-            {t('staking.profitShareDesc')}
-          </p>
-        </div>
-
-        {/* Super Powers — this card has advertised the feature since it was
-            written and had nowhere to send anybody. It does now. */}
-        <Link
-          to="/app/superpowers"
-          className="block break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2 hover:border-white/25 transition-colors"
-        >
-          <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
-            <ThemedIcon icon="superpowers" alt="" className="w-6 h-6 object-contain" />
-            {t('staking.superPowers')}
-            <ChevronRight className="w-3.5 h-3.5 text-white/40" />
-          </h3>
-          <ul className="space-y-1.5 text-xs text-white/50">
-            <li>• {t('staking.trendingBoosts')}</li>
-            <li>• {t('staking.timelineExposure')}</li>
-          </ul>
-        </Link>
-
-        {/* Increased Limits */}
-        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">{t('staking.increasedLimits')}</h3>
-          <p className="text-xs text-white/50 leading-relaxed">
-            {t('staking.increasedLimitsDesc')}
-          </p>
-        </div>
-
-        {/* Early Access */}
-        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">{t('staking.earlyAccess')}</h3>
-          <p className="text-xs text-white/50 leading-relaxed">
-            {t('staking.earlyAccessDesc')}
-          </p>
-        </div>
-
-        {/* Enhanced Experience */}
-        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">{t('staking.enhancedExperience')}</h3>
-          <p className="text-xs text-white/50 leading-relaxed">
-            {t('staking.enhancedExperienceDesc')}
-          </p>
-        </div>
-
-        {/* Airdrops */}
-        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">{t('staking.airdrops')}</h3>
-          <p className="text-xs text-white/50 leading-relaxed">
-            {t('staking.airdropsDesc')}
-          </p>
-        </div>
-      </div>
-    </motion.div>
+    <PageSection title={t('staking.unlockBenefits')}>
+      <ul className="space-y-2.5 text-sm text-white/75">
+        {perks.map((perk) => (
+          <li key={perk} className="flex gap-2.5"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />{t(perk)}</li>
+        ))}
+      </ul>
+      <Link to="/app/superpowers" className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-white">
+        <ThemedIcon icon="superpowers" alt="" className="h-6 w-6 object-contain" />
+        <span className="flex-1">{t('staking.superPowers')}</span>
+        <ChevronRight className="h-4 w-4 text-white/55" />
+      </Link>
+    </PageSection>
   );
 }
 
@@ -316,6 +245,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
   const queryClient = useQueryClient();
   const isStakeRouteActive = useIsStakeRouteActive();
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useStakingStats();
+  const noStats = statsLoading || (statsError && !stats);
   const { data: unstakeQueue, isLoading: queueLoading, refetch: refetchQueue } = useUnstakeQueue();
   const { data: userData, refetch: refetchUser } = useUserStakingData();
   const { tvl, dhbPrice } = useStakingTVL();
@@ -883,30 +813,26 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       )}
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard icon={Lock} label={t('staking.totalStaked')} value={statsLoading || (statsError && !stats) ? '—' : formatNumber(stats?.totalStaked ?? '0')} subtitle={statsLoading || (statsError && !stats) ? '' : `${((Number(stats?.totalStaked ?? 0) / DHB_TOTAL_SUPPLY) * 100).toFixed(2)}% ${t('staking.ofSupply')}`} accent="bg-white/20" delay={0} />
-        <StatCard icon={DollarSign} label={t('staking.totalValueLocked')} value={statsLoading || (statsError && !stats) ? '—' : formatUSD(tvl)} subtitle={t('staking.pricePerToken', { price: dhbPrice.toFixed(6) })} accent="bg-white/20" delay={0.05} />
-        <StatCard icon={TrendingUp} label={t('staking.estApy')} value={`${ESTIMATED_APY}%`} subtitle={t('staking.variableRate')} accent="bg-white/20" delay={0.1} />
-      </div>
+      <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
+        <StatTile label={t('staking.totalStaked')} value={noStats ? '—' : formatNumber(stats?.totalStaked ?? '0')} sub={noStats ? '' : `${((Number(stats?.totalStaked ?? 0) / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
+        <StatTile label={t('staking.totalValueLocked')} value={noStats ? '—' : formatUSD(tvl)} sub={t('staking.pricePerToken', { price: dhbPrice.toFixed(6) })} />
+        <StatTile label={t('staking.estApy')} value={`${ESTIMATED_APY}%`} sub={t('staking.variableRate')} />
+      </PageSection>
 
       {/* Badge ladder — the reason most people are on this page. Sits above the
           stake box so the number they are about to type has a target. */}
-      <div data-kit-section>
+      <PageSection as="div">
         <BadgeProgress />
-      </div>
+      </PageSection>
 
       {/* Multi-chain notice */}
       {!withdrawalsOnly && userData?.hasBothChains && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/5"
-        >
+        <PageSection as="div" className="flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-white/60 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-white/60">
             {t('staking.multiChainNotice')}
           </p>
-        </motion.div>
+        </PageSection>
       )}
 
       {/* Stake / Unstake Actions */}
@@ -918,15 +844,13 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
+          className="bg-zinc-900 p-4"
         >
           <div className="flex items-center gap-2 mb-4">
             <ArrowDownToLine className="w-4 h-4 text-white" />
-            <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.stakeDhb')}</h2>
+            <h2 className="text-sm font-semibold text-white/70">{t('staking.stakeDhb')}</h2>
           </div>
-          <p className="text-xs text-white/40 mb-4">
-            {!withdrawalsOnly ? t('staking.stakeDesc') : t('staking.legacyDhb', 'Legacy token staking')}
-          </p>
+          {withdrawalsOnly && <p className="text-xs text-white/40 mb-4">{t('staking.legacyDhb', 'Legacy token staking')}</p>}
           {!isStaking && pendingStake && pendingStake.wallet.toLowerCase() === currentWallet?.toLowerCase() && (
             <div role="status" className="mb-4 rounded-xl border border-white/15 p-3 text-sm text-white/80">
               <p>{pendingStake.confirmed ? t('staking.pendingConfirmed', { amount: pendingStake.amount }) : t('staking.pendingSubmitted', { amount: pendingStake.amount })}</p>
@@ -962,7 +886,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                     const baseBal = userData?.baseBalanceRaw ?? BigInt(0);
                     setStakeAmount(formatUnits(baseBal >= bnbBal ? baseBal : bnbBal, 18));
                   }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 px-1 text-white/50 text-[10px] font-bold uppercase hover:text-white transition-colors"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 px-1 text-white/50 text-xs font-bold hover:text-white transition-colors"
                 >
                   {t('staking.max')}
                 </button>
@@ -985,7 +909,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
               type="button"
               onClick={() => {
                 navigator.clipboard.writeText(STAKING_ADDRESS);
-                toast.success(_copy("copy.ced3de4ff643", { defaultValue: "Deposit address copied!" }));
+                toast.success(_copy("copy.ced3de4ff643", { defaultValue: "Address copied" }));
               }}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors font-mono text-[10px]"
             >
@@ -1004,15 +928,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             data-kit-section
-            className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
+            className="bg-zinc-900 p-4"
           >
             <div className="flex items-center gap-2 mb-4">
               <ArrowUpFromLine className="w-4 h-4 text-white" />
-              <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.unstakeDhb')}</h2>
+              <h2 className="text-sm font-semibold text-white/70">{t('staking.unstakeDhb')}</h2>
             </div>
-            <p className="text-xs text-white/40 mb-4">
-              {t('staking.unstakeDesc')}
-            </p>
             <div className="flex gap-2">
               <LiquidGlassBubble
                 shimmer={false}
@@ -1030,7 +951,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                   <button
                     type="button"
                     onClick={() => setUnstakeAmount(String(userWithdrawable))}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white/50 text-[10px] font-bold uppercase hover:text-white transition-colors"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white/50 text-xs font-bold hover:text-white transition-colors"
                   >
                     {t('staking.max')}
                   </button>
@@ -1072,25 +993,29 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+          data-kit-section
+          className="grid grid-cols-2 gap-x-3 gap-y-4 bg-zinc-900 p-4 sm:grid-cols-4"
         >
-          <div
-            className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 cursor-pointer hover:bg-white/[0.06] transition-colors relative"
+          <button
+            type="button"
+            aria-expanded={showDeposits}
+            className="min-w-0 text-left"
             onClick={() => { setShowDeposits(!showDeposits); if (!showDeposits) fetchDeposits(); }}
           >
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">{_copy("copy.1b34932b1eb9", { defaultValue: "Deposits" })}</p>
+            <p className="text-xs text-white/55">{_copy("copy.1b34932b1eb9", { defaultValue: "Deposits" })}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userStaked)}</p>
-            
-          </div>
-          <div
-            className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 cursor-pointer hover:bg-white/[0.06] transition-colors"
+          </button>
+          <button
+            type="button"
+            aria-expanded={showWithdrawals}
+            className="min-w-0 text-left"
             onClick={() => { setShowWithdrawals(!showWithdrawals); if (!showWithdrawals) fetchWithdrawals(); }}
           >
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">{_copy("copy.9a88b49480e7", { defaultValue: "Withdrawals" })}</p>
+            <p className="text-xs text-white/55">{_copy("copy.9a88b49480e7", { defaultValue: "Withdrawals" })}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userData?.totalUnstakeQueued ?? 0)}</p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">{t('staking.rewards')}</p>
+          </button>
+          <div className="min-w-0">
+            <p className="text-xs text-white/55">{t('staking.rewards')}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userEarned, 2)}</p>
           </div>
           <LiquidGlassBubble
@@ -1117,14 +1042,11 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+          className="overflow-hidden bg-zinc-900"
         >
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{_copy("copy.a3b7dbe57071", { defaultValue: "Your Deposits" })}</h2>
-                <p className="text-xs text-white/30 mt-0.5">{_copy("copy.701ef1840612", { defaultValue: "All your stake transactions" })}</p>
-              </div>
+              <h2 className="text-sm font-semibold text-white/80">{_copy("copy.a3b7dbe57071", { defaultValue: "Your deposits" })}</h2>
               <button
                 onClick={async (e) => {
                   e.stopPropagation();
@@ -1143,7 +1065,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                     }
                   } catch (err) {
                     console.error('[Staking] Sync failed:', err);
-                    toast.error(_copy("copy.2d240e231566", { defaultValue: "Failed to sync deposits" }));
+                    toast.error(_copy("copy.2d240e231566", { defaultValue: "Couldn't check for deposits" }));
                   }
                   setSyncingDeposits(false);
                 }}
@@ -1159,15 +1081,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             </button>
           </div>
           {depositsLoading ? (
-            <div className="p-8 text-center">
-              <RefreshCw className="w-5 h-5 text-white/30 animate-spin mx-auto mb-2" />
-              <p className="text-xs text-white/30">{_copy("copy.d5f1653b59aa", { defaultValue: "Loading deposits…" })}</p>
-            </div>
+            <PageRowsLoading rows={3} label={_copy("copy.d5f1653b59aa", { defaultValue: "Loading deposits…" })} className="p-4" />
           ) : !depositRecords.length ? (
-            <AppState icon="command" title={_copy("copy.4574472bb474", { defaultValue: "No deposits yet" })} description={_copy("copy.cbfc01a6c13a", { defaultValue: "Completed staking deposits will appear here." })} size="drawer" />
+            <AppState icon="command" title={_copy("copy.4574472bb474", { defaultValue: "No deposits yet" })} size="drawer" />
           ) : (
             <div className="divide-y divide-white/5">
-              <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/30 uppercase tracking-wider">
+              <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/55">
                 <span>{_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}</span>
                 <span>{_copy("copy.dae0896cbc2c", { defaultValue: "Chain" })}</span>
                 <span>{_copy("copy.99c40ab40592", { defaultValue: "Date" })}</span>
@@ -1206,11 +1125,11 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+          className="overflow-hidden bg-zinc-900"
         >
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{_copy("copy.a7b7e36d6fdf", { defaultValue: "Your Withdrawals" })}</h2>
+              <h2 className="text-sm font-semibold text-white/70">{_copy("copy.a7b7e36d6fdf", { defaultValue: "Your withdrawals" })}</h2>
               <p className="text-xs text-white/30 mt-0.5">{_copy("copy.31a3711c4ab5", { defaultValue: "All your withdrawal transactions" })}</p>
             </div>
             <button onClick={() => setShowWithdrawals(false)} className="text-white/40 hover:text-white transition-colors">
@@ -1218,15 +1137,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             </button>
           </div>
           {withdrawalsLoading ? (
-            <div className="p-8 text-center">
-              <RefreshCw className="w-5 h-5 text-white/30 animate-spin mx-auto mb-2" />
-              <p className="text-xs text-white/30">{_copy("copy.45c8ed5e9de7", { defaultValue: "Loading withdrawals…" })}</p>
-            </div>
+            <PageRowsLoading rows={3} label={_copy("copy.45c8ed5e9de7", { defaultValue: "Loading withdrawals…" })} className="p-4" />
           ) : !withdrawalRecords.length ? (
-            <AppState icon="command" title={_copy("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })} description={_copy("copy.50b2bdd7a1e5", { defaultValue: "Completed staking withdrawals will appear here." })} size="drawer" />
+            <AppState icon="command" title={_copy("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })} size="drawer" />
           ) : (
             <div className="divide-y divide-white/5">
-              <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/30 uppercase tracking-wider">
+              <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/55">
                 <span>{_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}</span>
                 <span>{_copy("copy.dae0896cbc2c", { defaultValue: "Chain" })}</span>
                 <span>{_copy("copy.99c40ab40592", { defaultValue: "Date" })}</span>

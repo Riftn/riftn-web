@@ -1,7 +1,8 @@
 import qrcode from 'qrcode-generator';
 import { DEFAULT_PASS, PASS_STYLES, passStyle, backgroundId, withPass } from '../src/lib/guestPass.ts';
 import { renderBackground } from './invite-backgrounds.js';
-import { profileBadgeRow, textWidth } from './post-share-card.js';
+import { textWidth } from './post-share-card.js';
+import { nameBadgesWidth, nameWithBadges, roughRuler } from './name-badges.js';
 
 const paper = '#ffffff';
 const ink = '#080808';
@@ -37,28 +38,23 @@ function qrPath(code, style, cx, cy, space) {
   return `<path d="${d}"/>`;
 }
 
-function signature({ name, username }, avatar, badges, x, y, size, right) {
+function signature({ name, username }, avatar, badges, x, y, size, right, measure) {
   const r = size / 2;
   const cx = x + r;
   const cy = y + r;
   const left = x + size * 1.23;
-  const baseline = cy + size * (username ? -.05 : .16);
   const font = size * .45;
-  const scale = font / 22;
-  const row = profileBadgeRow(badges, 0, 27);
-  const available = right - left - row.end * scale - 12;
-  let length = 20;
-  while (length > 1 && textWidth(fit(name, length), font) * 1.07 > available) length--;
-  const label = fit(name, length);
-  const badgeX = left + textWidth(label, font) * 1.07 + 8;
+  const label = nameWithBadges({
+    name, badges, measure, x: left, baseline: cy + size * (username ? -.05 : .16), size: font,
+    room: right - left - nameBadgesWidth(badges, font),
+  });
   const photo = avatar ? image(avatar, x, y, size, size)
     : text(Array.from(name)[0].toUpperCase(), cx, cy + size * .16, size * .45, center);
   return `<defs><clipPath id="portrait"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="#242424"/>
     <g clip-path="url(#portrait)">${photo}</g>
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-    ${text(label, left, baseline, font)}
-    <g transform="translate(${badgeX} ${baseline - 19 * scale}) scale(${scale})">${row.svg}</g>
+    ${label.svg}
     ${username ? text('@' + fit(username, 25), left, cy + size * .35, size * .34, small) : ''}`;
 }
 
@@ -170,7 +166,7 @@ function stub(code, style, wide, story) {
   <g fill="#060606">${(wide ? [[916,0],[916,630]] : [[0,y],[1080,y]]).map(([x,cy]) => `<circle cx="${x}" cy="${cy}" r="15"/>`).join('')}</g>`;
 }
 
-export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges = [], design = DEFAULT_PASS, background = 'cover', artwork = '' }) {
+export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges = [], design = DEFAULT_PASS, background = 'cover', artwork = '', measure = roughRuler }) {
   const id = passStyle(design);
   const style = { ...PASS_STYLES.find(item => item.id === id), background: backgroundId(background) };
   const story = layout === 'story';
@@ -185,10 +181,14 @@ export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges 
   const headline = wide ? `<g letter-spacing="-6">${text('You’re', 34, 271, 148)}${text('invited.', 34, 423, 148)}</g>` : welcome ? '' :
     `<g letter-spacing="-8">${text('You’re', 56, story ? 862 : 360, story ? 179 : 152)}
       ${text('invited.', 56, story ? 1032 : 510, story ? 179 : 152)}</g>`;
+  // A member's cover can hold faces and words of its own, so it goes darker behind the headline.
+  const onCover = banner && style.background === 'cover' && !welcome;
+  const shade = (onCover ? [[0, .93], [.55, .8], [1, 0]] : [[0, .75], [.77, 0]])
+    .map(([offset, opacity]) => `<stop offset="${offset}" stop-color="#000" stop-opacity="${opacity}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <defs>
       ${foil}
-      <linearGradient id="side"><stop stop-color="#000" stop-opacity=".75"/><stop offset=".77" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="side">${shade}</linearGradient>
       <linearGradient id="base" x2="0" y2="1"><stop offset=".52" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".87"/></linearGradient>
       <radialGradient id="blank" cx=".8" cy=".23" r=".85"><stop stop-color="#484848"/><stop offset="1" stop-color="${ink}"/></radialGradient>
     </defs>
@@ -200,7 +200,7 @@ export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges 
     ${image(logo, lx, ly, lw, lw * 213 / 720, 'meet')}
     <g font-family="Manrope" font-weight="700" fill="${paper}">
       ${headline}
-      ${signature(profile, avatar, badges, px, py, size, artWidth - 44)}
+      ${signature(profile, avatar, badges, px, py, size, artWidth - 44, measure)}
       ${welcome ? '' : stub(profile.code, style, wide, story)}
     </g>
   </svg>`;

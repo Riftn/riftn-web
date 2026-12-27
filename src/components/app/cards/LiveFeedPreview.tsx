@@ -30,8 +30,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * the garbage — it uses hls.js where MSE exists and otherwise shows the poster.
  */
 
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
 import { dropWarmLiveHls, hasWarmFragment, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
@@ -69,6 +69,11 @@ import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveR
 import { useAuth } from '@/contexts/AuthContext';
 import { rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
+
+/** Fetched when a live is first watched here, not with the feed. */
+// Only decoration: after a deploy an open tab can no longer fetch it, and that
+// must not take the picture down with it.
+const LiveVideoGifts = lazy(() => import('../live/LiveVideoGifts').catch(() => ({ default: () => null })));
 
 interface LiveFeedPreviewProps {
   /** Above the fold: load the cover now (it can be the LCP). */
@@ -171,6 +176,10 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
+  // Gifts play on this picture once it has been watched: the layer stays after that, so a gift
+  // sent from this card finds it while the tip sheet is still closing over the video.
+  const [giftsWanted, setGiftsWanted] = useState(false);
+  useEffect(() => { if (visible && !postOpen && streamId) setGiftsWanted(true); }, [visible, postOpen, streamId]);
   const onEndedRef = useRef(onEnded);
   onEndedRef.current = onEnded;
   useEffect(() => { if (broadcastEnded) onEndedRef.current?.(); }, [broadcastEnded]);
@@ -231,7 +240,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     const el = videoRef.current;
     if (!el || (!onAspectChange && !streamId)) return;
     const measure = () => {
-      if (!el.videoWidth || !el.videoHeight) return;
+      if (!hasRealPicture(el)) return;
       const ratio = el.videoWidth / el.videoHeight;
       // Joining from here opens the room in this shape from the first frame.
       if (streamId) rememberLiveAspect(streamId, ratio);
@@ -415,6 +424,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded || broadcastPaused) return;
     let cancelled = false;
     let stopWatch: (() => void) | undefined;
+    let stopSteady: (() => void) | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
 
@@ -425,6 +435,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
       // paints garbage rather than failing. The server's AAC copy — what a
       // browser without Opus is handed — plays natively like Livepeer's.
       if ((!selfHosted || isAacCopyUrl(src)) && el.canPlayType('application/vnd.apple.mpegurl')) {
+        stopSteady = openNativeLiveSteady(el);
         el.src = src;
         // Safari's native HLS never recovers a stalled live playlist on its
         // own: jump to the live edge, then reload, instead of a frozen tile.
@@ -514,6 +525,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     return () => {
       cancelled = true;
       stopWatch?.();
+      stopSteady?.();
       clearTimeout(retryTimer);
       const hls = hlsRef.current;
       hlsRef.current = null;
@@ -531,7 +543,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} live={liveCover} coverVariant={coverVariant} />;
 
   const liveBadge = !broadcastPaused && (
-    <span data-on-media className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/80 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+    <span data-on-media className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white">
       <LiveDot />
       {_copy("copy.35e0d0360a0a", { defaultValue: "LIVE" })}
     </span>
@@ -582,6 +594,11 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
         onPause={() => { setPaused(true); setLoading(false); }}
         onEnded={() => { setPaused(true); setPlaying(false); setLoading(false); }}
       />
+      {giftsWanted && streamId && (
+        <Suspense fallback={null}>
+          <LiveVideoGifts streamId={streamId} creatorId={creatorId} watching={visible && !postOpen} onTop={!postOpen} muted={muted} />
+        </Suspense>
+      )}
       {liveBadge}
       <LiveReactionFlow feed streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
       {visible && !postOpen && (

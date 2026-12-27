@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiCall } from '@/lib/api/dehub';
+import { askAssistant } from '@/lib/assistant-ask';
 import { clientNavigate } from '@/lib/client-navigate';
 import { BUTTON_CLASSES } from '@/components/ui/toast-classes';
 import { votedOffMessage, type VotedOffPending } from '@/lib/voted-off';
@@ -42,8 +43,7 @@ export function showVotedOffToast(item: VotedOffPending) {
               className={BUTTON_CLASSES}
               onClick={() => {
                 toast.dismiss(id);
-                const prompt = i18n.t('votedOff.assistantPrompt', 'My post was voted off the home feed. How can I make better content?');
-                clientNavigate(`/app/assistant#preset=chat&send=1&prompt=${encodeURIComponent(prompt)}`);
+                askAssistant(i18n.t('votedOff.assistantPrompt', 'My post was voted off the home feed. How can I make better content?'));
               }}
             >
               {i18n.t('votedOff.askAssistant', 'Ask my assistant')}

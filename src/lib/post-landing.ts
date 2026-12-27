@@ -14,6 +14,7 @@
  * in between, then brings it in with `runPostLanding`.
  */
 import { useSyncExternalStore } from 'react';
+import { glideOpen } from '@/hooks/feed-row-slide';
 
 export type PostLandingStyle = 'ghost' | 'morph' | 'pill' | 'drop';
 export const POST_LANDING_STYLES: readonly PostLandingStyle[] = ['ghost', 'morph', 'pill', 'drop'];
@@ -131,6 +132,7 @@ export function holdPostLanding(card: HTMLElement, slot: HTMLElement | null): vo
   card.style.opacity = '0';
   if (slot) {
     slot.style.height = '0px';
+    slot.style.marginBottom = '0px';
     slot.style.overflow = 'hidden';
   }
 }
@@ -140,6 +142,7 @@ export function releasePostLanding(card: HTMLElement, slot: HTMLElement | null):
   card.style.opacity = '';
   if (slot) {
     slot.style.height = '';
+    slot.style.marginBottom = '';
     slot.style.overflow = '';
   }
 }
@@ -167,10 +170,12 @@ function fly(card: HTMLElement, from: Rect, startStyle: Partial<CSSStyleDeclarat
     ...startStyle,
   });
   document.body.appendChild(panel);
+  // Moved by a transform: a box that travels by `left` and `top` counts as the page jumping.
+  const at = (box: Rect) => ({ transform: `translate(${box.left}px, ${box.top}px)`, width: `${box.width}px`, height: `${box.height}px` });
   const flight = panel.animate([
-    { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: startStyle.borderRadius ?? '24px', opacity: 1 },
-    { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, borderRadius: '16px', opacity: 1, offset: 0.82 },
-    { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, borderRadius: '16px', opacity: 0 },
+    { ...at(from), borderRadius: startStyle.borderRadius ?? '24px', opacity: 1 },
+    { ...at(to), borderRadius: '16px', opacity: 1, offset: 0.82 },
+    { ...at(to), borderRadius: '16px', opacity: 0 },
   ], { duration, easing: SETTLE, fill: 'forwards' });
   card.animate([
     { opacity: 0, transform: 'scale(1.02)' },
@@ -182,20 +187,26 @@ function fly(card: HTMLElement, from: Rect, startStyle: Partial<CSSStyleDeclarat
 
 /**
  * Brings a card in. `slot` is the block that holds the new card at the top of
- * the feed; it grows from nothing so the posts below glide down.
+ * the feed; it opens from nothing as the posts below glide down.
  */
 export function runPostLanding(landing: PendingLanding, card: HTMLElement, slot: HTMLElement | null): void {
-  releasePostLanding(card, slot);
-  if (reducedMotion()) return;
-
-  if (slot && landing.style !== 'morph') {
-    const height = slot.getBoundingClientRect().height;
-    slot.animate([
-      { height: '0px', overflow: 'hidden' },
-      { height: `${height}px`, overflow: 'hidden' },
-    ], { duration: 420, easing: SETTLE });
+  if (!slot || reducedMotion()) {
+    releasePostLanding(card, slot);
+    if (!reducedMotion()) bringIn(landing, card);
+    return;
   }
+  // The slot may have joined the feed just now. It opens once the feed has seen
+  // it (use-hold-feed-place), or the posts below would be moved twice.
+  holdPostLanding(card, slot);
+  queueMicrotask(() => {
+    const timing = { duration: 420, easing: SETTLE };
+    glideOpen(slot, () => releasePostLanding(card, slot), timing);
+    if (landing.style !== 'morph') slot.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], timing);
+    bringIn(landing, card);
+  });
+}
 
+function bringIn(landing: PendingLanding, card: HTMLElement): void {
   switch (landing.style) {
     case 'ghost':
       card.animate([

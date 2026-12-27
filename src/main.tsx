@@ -10,13 +10,15 @@ import { capturePublicThreadHead } from "./lib/head-meta";
 import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { isChunkLoadError, lazyWithRetry, recoverFromChunkError } from "./lib/lazy-with-retry";
+import { failedQuietly, isChunkLoadError, lazyWithRetry, recoverFromChunkError } from "./lib/lazy-with-retry";
 import { registerServiceWorker } from "./lib/register-sw";
 import "./lib/pwa-install"; // Catch the browser's one-time install offer for the Install Riftn button.
 import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
 import { installOverlayClickGuard } from "./lib/overlay-click-guard";
+import { installReturnGuard } from "./lib/return-guard";
 import { overlayRoot } from "./lib/overlay-root";
 import { installFocusKeys } from "./lib/focus-keys";
+import { installQuietTextareas } from "./lib/quiet-textarea";
 import { installScrollStopTap } from "./lib/scroll-stop-tap";
 import { installSupabaseInterceptor } from "./lib/supabase-interceptor";
 import { installImageOriginFallback } from "./lib/image-origin-fallback";
@@ -30,7 +32,7 @@ import "./lib/toast-i18n-interceptor";
 // locales/en.json and other languages are merged lazily by loadLanguage()
 // (see src/i18n/index.ts). The old static import evaluated a 600-line
 // all-language map on the main thread at boot.
-import { opensWithoutHome } from "./lib/home-code-route";
+import { opensWithoutHome, standsAlone } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
 import { MobileBottomNav } from "./lib/bottom-nav-code";
@@ -64,14 +66,20 @@ import "./styles/pinned-community-stage.css";
 import "./styles/grid-hover.css";
 import "./styles/notifications-feed.css";
 import "./styles/desktop-kit.css";
+import "./styles/scene-glass.css";
+import "./styles/scene-headings.css";
 import "./styles/feed-separator.css";
 import "./styles/legacy-open.css";
+import "./styles/solid-page-tops.css";
 // Mirrors the saved post separator onto <html> before the feed paints.
 import "./lib/feed-separator";
 import "./styles/chat-own-bubble.css";
+import "./styles/chat-people-colours.css";
 import "./styles/light-overlays.css";
 // Mirrors the saved Public Chat bubble choice onto <html>.
 import "./lib/chat-own-bubble";
+// Mirrors how you see people's colours in Public Chat onto <html>.
+import "./lib/chat-people-colours";
 // Canvas-theme chrome (war / osaka / jungle) is NOT imported here: each theme
 // is a separate CSS chunk loaded by src/lib/theme-css.ts, only for the theme in
 // use. Their cascade order (after index.css) is preserved because a dynamic
@@ -115,6 +123,15 @@ const waitForPost = (preloadPostPage: typeof import('./App').preloadPostPage) =>
       new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
     ])
   : undefined;
+/**
+ * Explore, Build and the other pages of the frame are part of the first drawing
+ * too, for the same reason and with the same cap. Their code is asked for with
+ * the app's (src/build/page-list.ts).
+ */
+const waitForPage = (app: typeof import('./App')) => SAVE_DATA ? undefined : Promise.race([
+  Promise.resolve(app.preloadAppPage(location.pathname)).catch(() => undefined),
+  new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
+]);
 void import("./lib/first-touch").then((m) => m.captureLanding(landing)).catch(() => undefined);
 // Riftn desktop app: "Ask where to save" for downloads (off the boot path).
 if ((window as unknown as { __RIFTN_DESKTOP__?: unknown }).__RIFTN_DESKTOP__) {
@@ -169,7 +186,8 @@ if (dhHost !== "riftn.com" && dhHost !== "localhost" && dhHost !== "127.0.0.1") 
 window.addEventListener('vite:preloadError', (event) => {
   const payload = (event as Event & { payload?: unknown }).payload;
   if (!isChunkLoadError(payload)) return;
-  recoverFromChunkError(payload);
+  // A task later, when whoever asked has said whether it was only `quietly`.
+  setTimeout(() => { if (!failedQuietly(payload)) recoverFromChunkError(payload); });
 });
 
 // Two things are awaited before the first render, both so that the HTML shell
@@ -205,7 +223,7 @@ const App = lazyWithRetry(async () => {
   if (homeEntry) performance.mark?.('home-app-ready');
   if (!(import.meta.env.DEV && location.pathname === '/app/state-gallery')) {
     // Let each lazy boundary handle its own failure, as on a client navigation.
-    await Promise.all([app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
+    await Promise.all([!streetInApp && app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
       .catch(() => undefined);
   }
   return app;
@@ -224,20 +242,27 @@ const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-co
 // The full-screen globe owns the viewport and never mounts the feed layout.
 const globePlayer = /^\/arcade\/gods-eye\/?$/i.test(location.pathname);
 const santaPlayer = /^\/arcade\/santa-dash\/?$/i.test(location.pathname);
+// The street in the phone app's own Arcade screen. No other page is opened from there.
+const streetInApp = 'ReactNativeWebView' in window && /^\/arcade\/street\/?$/i.test(location.pathname);
 function preloadRoute(app: typeof import('./App')) {
   if (santaPlayer) return app.preloadSantaDash();
+  if (streetInApp) return app.preloadArcadeStreet();
   if (globePlayer) return app.preloadArcadePlayer();
   if (document.documentElement.hasAttribute('data-boot-docs')) return app.preloadDocsSurface();
   if (/^\/chat\/?$/i.test(location.pathname)) return app.preloadFullScreenChat();
-  if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
+  if (standsAlone(location.pathname)) return SAVE_DATA ? undefined : app.preloadPageAlone(location.pathname);
+  if (opensWithoutHome(location.pathname)) return app.preloadAppLayout().then(() => waitForPage(app));
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
     !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
     stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined,
     stagedHome && isPhoneWelcome() ? () => MobileBottomNav.preload() : undefined);
 }
-if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
+if (!globePlayer && !santaPlayer && !streetInApp && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
-  const warmHome = () => { void preloadHomePage().catch(() => undefined); };
+  const warmHome = () => {
+    if (standsAlone(location.pathname)) void import('./App.tsx').then(app => app.preloadAppLayout()).catch(() => undefined);
+    void preloadHomePage().catch(() => undefined);
+  };
   const whenIdle = () => ('requestIdleCallback' in window
     ? window.requestIdleCallback(warmHome, { timeout: 8000 }) : setTimeout(warmHome, 4000));
   if (document.readyState === 'complete') setTimeout(whenIdle, 3000);
@@ -269,6 +294,8 @@ registerServiceWorker();
 // See lib/scroll-freeze-watchdog.ts.
 installScrollFreezeWatchdog();
 installOverlayClickGuard();
+// Back from another site: the page as it was left. See lib/return-guard.ts.
+installReturnGuard();
 // Before the first overlay opens, so nothing portals to <body> in the meantime.
 overlayRoot();
 
@@ -280,4 +307,5 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // See lib/scroll-stop-tap.ts.
 installScrollStopTap();
 
+installQuietTextareas();
 installFocusKeys();

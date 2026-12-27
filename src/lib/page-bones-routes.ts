@@ -21,6 +21,7 @@ const PATTERNS: [RegExp, string][] = [
   [/^\/creator\/gallery\/[^/]+$/, 'creator-gallery-item'],
   [/^\/arcade\/playcoins\/[^/]+$/, 'playcoin'],
   [/^\/communities\/[^/]+$/, 'community'],
+  [/^\/stages?\/[^/]+$/, 'stage'],
   [/^\/book\/[^/]+$/, 'book'],
   [/^\/packs\/[^/]+$/, 'pack'],
   [/^\/events\/[^/]+$/, 'events'],
@@ -40,5 +41,5 @@ export function routeBonesKey(pathname: string): string | null {
 
 /** Full-screen games and mini apps paint their own canvas; no page layout stands in for them. */
 export function isFullScreenPlay(pathname: string): boolean {
-  return /^(?:\/app)?\/(?:arcade|apps(?!\/dev(?:\/|$)))\/.+/i.test(pathname);
+  return /^(?:\/app)?\/(?:square\/?$|(?:arcade|apps(?!\/dev(?:\/|$)))\/.+)/i.test(pathname);
 }

@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import type { Community } from '@/hooks/use-communities';
 import { storageImage } from '@/lib/media-url';
 
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 /**
  * The owner's top pin dresses the header when it has art. Without art it
  * leads the list as a card instead, so the chosen order always holds.
@@ -24,15 +24,17 @@ export function featuredPinnedCommunity(pins: Array<{ communities?: Community | 
   return top?.banner_url ? top : null;
 }
 
+/** For the blurred copies: the blur throws away every detail, so a tiny picture looks the same and is there sooner. */
+const SOFT_WIDTH = 160;
+
 /** Sits behind the profile details; the parent must be positioned and isolated. */
 export function PinnedCommunityWash({ community }: { community: Community }) {
   if (!community.banner_url) return null;
   return (
     <div data-pinned-wash aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* A small image is plenty: the blur throws away every detail. */}
       <div
         className="absolute -inset-16 bg-cover bg-center"
-        style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }}
+        style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }}
       />
     </div>
   );
@@ -58,8 +60,8 @@ export function PinnedCommunityStrip({
       {/* The art turns sharp gradually: three blurred copies, each a little
           sharper and lower than the last, then the picture itself. */}
       <div data-pinned-dissolve aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10">
-        <div data-pinned-dissolve-layer="heavy"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }} /></div>
-        <div data-pinned-dissolve-layer="mid"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 480)})` }} /></div>
+        <div data-pinned-dissolve-layer="heavy"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }} /></div>
+        <div data-pinned-dissolve-layer="mid"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, SOFT_WIDTH)})` }} /></div>
         <div data-pinned-dissolve-layer="soft"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 1100)})` }} /></div>
         <div data-pinned-dissolve-layer="sharp"><div style={{ backgroundImage: `url(${storageImage(community.banner_url, 1100)})` }} /></div>
         <div data-pinned-strip-shade />
@@ -80,7 +82,7 @@ export function PinnedCommunityStrip({
           <span className="block truncate text-sm font-semibold text-white">{community.name}</span>
           <span className="flex items-center gap-1 text-xs text-white opacity-80">
             {onManagePins && <Pin className="h-3 w-3 flex-shrink-0" />}
-            <span className="truncate">{onManagePins && <>{t('comments.pinnedBadge')} · </>}{formatCount(community.member_count)} {t('communities.members')}</span>
+            <span className="truncate">{onManagePins && <>{t('comments.pinnedBadge')} · </>}{memberCountLabel(t, community.member_count)}</span>
           </span>
         </span>
       </button>

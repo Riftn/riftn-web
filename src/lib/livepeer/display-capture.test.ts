@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { displaySurfaceOf, requestDisplayCapture, tuneDisplayAudio, tuneDisplayTrack } from './display-capture';
+import { displaySurfaceOf, noSoundMessage, requestDisplayCapture, tuneDisplayAudio, tuneDisplayTrack } from './display-capture';
 
 function track(displaySurface?: string) {
   return { getSettings: () => ({ displaySurface }), contentHint: '' } as unknown as MediaStreamTrack;
@@ -35,6 +35,17 @@ describe('display capture', () => {
     expect(w.contentHint).toBe('motion');
     expect(m.contentHint).toBe('motion');
     expect(b.contentHint).toBe('motion');
+  });
+
+  it('offers the sound of a shared window, and says when Safari cannot', async () => {
+    const pick = vi.fn(async () => ({ getVideoTracks: () => [], getAudioTracks: () => [] }));
+    const t = ((key: string) => key) as never;
+    vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia: pick }, userAgent: 'Mozilla/5.0 (Macintosh) Version/27.0 Safari/605.1.15' });
+    await requestDisplayCapture({});
+    expect(pick).toHaveBeenCalledWith(expect.objectContaining({ windowAudio: 'window' }));
+    expect(noSoundMessage(t)).toBe('goLive.shareNoSoundSafari');
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh) Chrome/145.0.0.0 Safari/537.36' });
+    expect(noSoundMessage(t)).toBe('goLive.shareNoSound');
   });
 
   it('keeps Riftn in front and opens the picker with the share options', async () => {

@@ -33,37 +33,13 @@ import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 const pageDescription = () =>
   _translateCopy("copy.4883563fdbe1", { defaultValue: "Riftn prize draws hand out tokens, hardware and NFT prizes to the community. Entries are earned by taking part, and every winner is drawn on-chain." });
 
-function Reveal({
-  children,
-  className,
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function SectionHeading({ title, body }: { title: string; body: string }) {
+function SectionHeading({ title, body }: { title: string; body?: string }) {
   return (
     <div className="max-w-3xl">
       <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
         {title}
       </h2>
-      <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{body}</p>
+      {body && <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{body}</p>}
     </div>
   );
 }
@@ -82,7 +58,7 @@ const steps = [
   {
     icon: Dice5,
     get title() { return _translateCopy("copy.824aa76a3c5b", { defaultValue: "The draw is run" }); },
-    get body() { return _translateCopy("copy.aa706a587eeb", { defaultValue: "At the closing time the entry list is snapshotted and the winning index is drawn from an on-chain source of randomness — not from a spreadsheet." }); },
+    get body() { return _translateCopy("copy.aa706a587eeb", { defaultValue: "At the closing time the entry list is snapshotted and the winning index is drawn from an on-chain source of randomness, not from a spreadsheet." }); },
   },
   {
     icon: Trophy,
@@ -130,7 +106,7 @@ const faqItems = [
   },
   {
     get question() { return _translateCopy("copy.d9998563e1f1", { defaultValue: "How are winners notified?" }); },
-    get answer() { return _translateCopy("copy.1fe16b6365aa", { defaultValue: "Winners are notified in the app and named in the result post. There is no email asking for a payment, a seed phrase or a wallet signature — Riftn will never ask for any of those to release a prize." }); },
+    get answer() { return _translateCopy("copy.1fe16b6365aa", { defaultValue: "Winners are notified in the app and named in the result post. There is no email asking for a payment, a seed phrase or a wallet signature. Riftn will never ask for any of those to release a prize." }); },
   },
   {
     get question() { return _translateCopy("copy.fd85ca1f018e", { defaultValue: "How long do I have to claim?" }); },
@@ -219,22 +195,22 @@ export default function RafflePage() {
                 initial={reduceMotion ? false : { opacity: 0, x: -28 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                data-scene-pane="roomy"
                 className="relative z-10 max-w-2xl"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">{_copy("copy.7be7e0c287c7", { defaultValue: "Community prize draws" })}</p>
-                <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
+                <h1 className="max-w-3xl text-[2.5rem] font-semibold leading-none tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
                 <p className="mt-6 max-w-xl text-base leading-7 text-zinc-300 sm:text-lg">
                   {t('raffle.heroBody')}
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <a
                     href="#how-it-works"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    data-kit-button="primary" className="gap-2"
                   >{_copy("copy.c2113022d81f", { defaultValue: "See how a draw works" })}<ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                   </a>
                   <Link
                     to="/"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    data-kit-button="quiet" className="gap-2"
                   >{_copy("copy.1e1eeb9bc771", { defaultValue: "Find the live draw in the app" })}<ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                   </Link>
                 </div>
@@ -249,8 +225,8 @@ export default function RafflePage() {
                 transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="relative"
               >
-                <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
+                <div data-scene-pane="roomy">
+                  <p className="text-lg font-semibold text-white">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
                   <dl className="mt-6 space-y-5">
                     {[
                       [_copy("copy.0a489d848c5a", { defaultValue: "Prize" }), _copy("copy.faad0a0c8426", { defaultValue: "Stated when the draw opens. Never changed afterwards." })],
@@ -271,42 +247,34 @@ export default function RafflePage() {
             </div>
           </section>
 
-          <section id="how-it-works" className="border-b border-white/10 py-20 sm:py-24 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <SectionHeading
-                  title={_copy("copy.f7c0e941ca42", { defaultValue: "How a draw works" })}
-                  body={_copy("copy.b08a32d9eda9", { defaultValue: "Four steps, in the same order, every time. The parts that decide who wins happen in public." })}
-                />
-              </Reveal>
-              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <section id="how-it-works" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <SectionHeading
+                title={_copy("copy.f7c0e941ca42", { defaultValue: "How a draw works" })}
+              />
+              <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 {steps.map((step, i) => (
-                  <Reveal key={step.title} delay={i * 0.06}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                  <div key={i} className="h-full border-t border-white/10 pt-6">
                       <step.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {step.title}
                       </h3>
                       <p className="mt-3 text-sm leading-6 text-zinc-400">{step.body}</p>
                     </div>
-                  </Reveal>
                 ))}
               </div>
             </div>
           </section>
 
-          <section id="entries" className="border-b border-white/10 py-20 sm:py-24 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <SectionHeading
-                  title={_copy("copy.05ed765615c5", { defaultValue: "Entries are earned, not bought" })}
-                  body={_copy("copy.e2c592b3cd95", { defaultValue: "Draws are weighted towards people who use Riftn. Each announcement names the routes that count for it — these are the ones draws are usually built from." })}
-                />
-              </Reveal>
-              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <section id="entries" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <SectionHeading
+                title={_copy("copy.05ed765615c5", { defaultValue: "Entries are earned, not bought" })}
+                body={_copy("copy.e2c592b3cd95", { defaultValue: "Draws are weighted towards people who use Riftn. Each announcement names the routes that count for it. These are the ones draws are usually built from." })}
+              />
+              <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {entryRoutes.map((route, i) => (
-                  <Reveal key={route.title} delay={i * 0.05}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                  <div key={route.title} className="h-full border-t border-white/10 pt-6">
                       <route.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {route.titleKey ? t(route.titleKey) : route.title}
@@ -320,94 +288,78 @@ export default function RafflePage() {
                         </Link>
                       )}
                     </div>
-                  </Reveal>
                 ))}
               </div>
             </div>
           </section>
 
-          <section id="fairness" className="border-b border-white/10 py-20 sm:py-24 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <SectionHeading
-                  title={_copy("copy.bc5281a40c17", { defaultValue: "Why the result can be trusted" })}
-                  body={_copy("copy.afa0226bfe44", { defaultValue: "A raffle is only worth entering if the operator cannot quietly pick the winner. Three things make that true here." })}
-                />
-              </Reveal>
-              <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          <section id="fairness" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <SectionHeading
+                title={_copy("copy.bc5281a40c17", { defaultValue: "Why the result can be trusted" })}
+                body={_copy("copy.afa0226bfe44", { defaultValue: "A raffle is only worth entering if the operator cannot quietly pick the winner. Three things make that true here." })}
+              />
+              <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-3">
                 {fairness.map((item, i) => (
-                  <Reveal key={item.title} delay={i * 0.06}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                  <div key={i} className="h-full border-t border-white/10 pt-6">
                       <item.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {item.title}
                       </h3>
                       <p className="mt-3 text-sm leading-6 text-zinc-400">{item.body}</p>
                     </div>
-                  </Reveal>
                 ))}
               </div>
-              <Reveal delay={0.1}>
-                <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
-                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h3>
-                  <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation — report it and delete it." })}</p>
-                </div>
-              </Reveal>
+              <div className="mt-10 border-t border-white/10 pt-6">
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h3>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation. Report it and delete it." })}</p>
+              </div>
             </div>
           </section>
 
-          <section id="faq" className="border-b border-white/10 py-20 sm:py-24 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <SectionHeading
-                  title={_copy("copy.9a72221a2747", { defaultValue: "Questions" })}
-                  body={_copy("copy.8f1b3a38a34c", { defaultValue: "The ones we get asked most often about draws, entries and prizes." })}
-                />
-              </Reveal>
-              <div className="mt-12 grid gap-5 lg:grid-cols-2">
+          <section id="faq" data-scene-band className="scroll-mt-20 border-b border-white/10 py-16 sm:py-24">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <SectionHeading
+                title={_copy("copy.9a72221a2747", { defaultValue: "Questions" })}
+              />
+              <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-2">
                 {faqItems.map((item, i) => (
-                  <Reveal key={item.question} delay={i * 0.05}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                  <div key={i} className="h-full border-t border-white/10 pt-6">
                       <h3 className="text-base font-semibold tracking-[-0.02em] text-white">
                         {item.question}
                       </h3>
                       <p className="mt-3 text-sm leading-6 text-zinc-400">{item.answerKey ? t(item.answerKey) : item.answer}</p>
                     </div>
-                  </Reveal>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="py-20 sm:py-24 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <SectionHeading
-                  title={_copy("copy.205af87306b5", { defaultValue: "Draws run inside Riftn" })}
-                  body={_copy("copy.3da323657e3c", { defaultValue: "Open the app to see whatever is live now, and turn on notifications so the next one does not pass you by." })}
-                />
-              </Reveal>
-              <Reveal delay={0.08}>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    to="/"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                  >{_copy("copy.efc85ecfd402", { defaultValue: "Open Riftn" })}<ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-                  </Link>
-                  <Link
-                    to="/docs/token/overview"
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                  >
-                    {t('raffle.readAboutTokens')}
-                  </Link>
-                </div>
-              </Reveal>
+          <section data-scene-band className="py-16 sm:py-24">
+            <div data-scene-pane="roomy" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <SectionHeading
+                title={_copy("copy.205af87306b5", { defaultValue: "Draws run inside Riftn" })}
+                body={_copy("copy.3da323657e3c", { defaultValue: "Open the app to see whatever is live now, and turn on notifications so the next one does not pass you by." })}
+              />
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  to="/"
+                  data-kit-button="primary" className="gap-2"
+                >{_copy("copy.efc85ecfd402", { defaultValue: "Open Riftn" })}<ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
+                </Link>
+                <Link
+                  to="/docs/token/overview"
+                  data-kit-button="quiet" className="gap-2"
+                >
+                  {t('raffle.readAboutTokens')}
+                </Link>
+              </div>
             </div>
           </section>
         </main>
 
-        <footer className="border-t border-white/10 bg-zinc-950">
-          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 text-sm text-zinc-500 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <footer data-scene-band className="border-t border-white/10">
+          <div data-scene-pane className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 text-sm text-zinc-500 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
             <img src={riftnWordmark} alt="Riftn" className="h-6 w-auto self-start opacity-80" loading="lazy" />
             <p className="max-w-2xl md:text-right">{_copy("copy.cbbe14a2e25e", { defaultValue: "Prize draws are promotional and open to Riftn account holders aged 18 or over, void where local law prohibits them. Riftn staff, contractors and their households are not eligible. Prizes are not exchangeable for cash unless stated, and each draw’s own announcement carries its full terms." })}</p>
           </div>

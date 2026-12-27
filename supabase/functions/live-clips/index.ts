@@ -138,7 +138,7 @@ async function streamPost(tokenId: number): Promise<{ post?: StreamPost; error?:
   const info = p.streamInfo ?? {};
   const rating = String(p.contentRating ?? '').toLowerCase();
   const gated = p.isHidden === true || rating === 'blocked' || rating === 'mature' || Number(p.price ?? 0) > 0
-    || info.isPayPerView || info.isLockContent || (Array.isArray(p.plansDetails) && p.plansDetails.length > 0)
+    || info.isPrivateLive || info.isPayPerView || info.isLockContent || (Array.isArray(p.plansDetails) && p.plansDetails.length > 0)
     || (Array.isArray(p.plans) && p.plans.length > 0);
   if (gated) return { error: 'This stream cannot be clipped.' };
 

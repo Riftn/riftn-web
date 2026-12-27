@@ -8,7 +8,7 @@
  */
 
 import { noteImageSizes } from '@/lib/image-size-hints';
-import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { cdnMediaUrl, directSpacesUrl, isMediaCdnDown, markMediaCdnDown } from '@/lib/media-cdn';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 
@@ -119,7 +119,8 @@ export function isImageTransformUrl(url: string): boolean {
 // (image-origin-fallback.ts), never to a paid resize.
 export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
 const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
-const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
+// Older profile pictures kept the ending `.octet-stream`; some are 6 and 14 MB.
+const COPY_SOURCE = /\.(?:jpe?g|png|webp)$|\/(?:avatars|covers)\/[^/]+\.octet-stream$/i;
 
 /** True for a ready-made copy on our CDN (or the bucket's direct address). */
 export function isImageCopyUrl(url: string): boolean {
@@ -254,6 +255,8 @@ export function cdnImageSrcSet(url: string | undefined, widths: number[]): strin
   // listed once, at the largest width it stands for.
   const byUrl = new Map<string, number>();
   for (const width of [...widths].sort((x, y) => x - y)) byUrl.set(cdnImage(source, { width }), width);
+  // A phone's last choice is the largest copy, never the upload itself (see deviceWidth).
+  if (isPhoneWide() && byUrl.size > 1) byUrl.delete(source);
   return [...byUrl].map(([candidate, width]) => `${candidate} ${width}w`).join(', ');
 }
 
@@ -356,10 +359,21 @@ export function storageImage(url: string | null | undefined, width: number): str
 // 736 / 1100 rather than 720 / 1080: common phones ask for 721 (412 CSS px at
 // 1.75x) and 1081 (412 at 2.625x) device px, one over the old rungs, and the
 // pick is the first rung >= needed, so those phones jumped a whole rung.
-const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
+// 160, 400 and 800 are the ready-made copies: without them a face that needs
+// 137 px stepped to 192 and took the 400 copy, five times the file. index.html
+// has the same steps for the picture it asks for first.
+const WIDTH_LADDER = [64, 96, 128, 160, 192, 256, 360, 400, 480, 736, 800, 1100, 1440, 1920];
+/** The step that lands on the 800 px copy. */
+const PHONE_MAX_WIDTH = 736;
 
 /**
  * Device pixels needed to render `cssPx` crisply here, snapped up to the ladder.
+ *
+ * On phones the answer stops at the largest ready-made copy. A photo across a
+ * phone's whole width asks for about 1,100 px, and past 800 there is only the
+ * upload itself: 1.1 MB instead of 45 KB for one feed photo in Dec 2026, on
+ * the connections that can least afford it. 800 is still twice the width it is
+ * shown at. Opening a photo full screen loads the upload (cdnImageSource).
  *
  * DPR is capped at 3: past that the extra pixels are well beyond what the eye
  * resolves at phone viewing distance, and the byte cost is quadratic. Falls back
@@ -368,9 +382,12 @@ const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
  */
 export function deviceWidth(cssPx: number): number {
   const dpr = typeof window === 'undefined' ? 2 : Math.min(window.devicePixelRatio || 1, 3);
-  const needed = cssPx * dpr;
+  const needed = isPhoneWide() ? Math.min(cssPx * dpr, PHONE_MAX_WIDTH) : cssPx * dpr;
   return WIDTH_LADDER.find((w) => w >= needed) ?? WIDTH_LADDER[WIDTH_LADDER.length - 1];
 }
+
+/** A live's picture where it has a phone's whole screen, the same file its card in the feed shows. */
+export const livePhonePicture = (url: string): string => cdnImage(url, { width: deviceWidth(360) });
 
 /**
  * Tailwind's `md` breakpoint, for call sites whose element has a responsive
@@ -391,6 +408,37 @@ export function isMdUp(): boolean {
   // Feed cards call this while React commits DOM changes. Reading innerWidth
   // there synchronously lays out the growing feed for a breakpoint boolean.
   return mdMatches;
+}
+
+/** A picture `width` device px wide from our CDN or Supabase Storage. Anything else is returned untouched. */
+export function sizedImage(url: string, width: number): string {
+  return storageImage(cdnImage(url, { width }), width);
+}
+
+/**
+ * A photo in a chat bubble. Its bubble takes its size from the file, so it is
+ * always the largest copy: a phone photo of 2 MB in a bubble 260 px wide is
+ * 40 KB this way. Hand the same address to FullscreenImageViewer: it opens on
+ * this copy and sharpens to the upload.
+ */
+export const chatPhoto = (url: string): string => cdnImage(url, { width: 800 });
+
+/**
+ * A picture at the size of the place it is shown in, `cssPx` wide: the
+ * ready-made copy for our CDN, the resizer for Supabase Storage. Anything else
+ * is returned untouched. Use it for a face, a cover or a tile whose address
+ * comes from an answer as it was uploaded.
+ */
+export function fitImage(url: string, cssPx: number): string;
+export function fitImage(url: string | null | undefined, cssPx: number): string | undefined;
+export function fitImage(url: string | null | undefined, cssPx: number): string | undefined {
+  if (!url) return undefined;
+  return sizedImage(url, deviceWidth(cssPx));
+}
+
+/** A phone-wide window. False on the server, which has no window to measure. */
+function isPhoneWide(): boolean {
+  return typeof window !== 'undefined' && !isMdUp();
 }
 
 // Defaults for callers that don't state a size. These are the COMMON case, not
@@ -550,6 +598,8 @@ export function buildImageUrl(
   // Shorts thumbnails live in their own CDN folder — keep the path as-is.
   // Rewriting them to images/{tokenId} 403s (the file was never uploaded there).
   if (apiImagePath.startsWith('shorts/')) return cdnImage(`${DEHUB_CDN_BASE}${apiImagePath}`, { width });
+  // A live's cover is a frame the broadcast saved, in a folder of its own.
+  if (apiImagePath.startsWith('live/')) return cdnImage(`${DEHUB_CDN_BASE}${apiImagePath}`, { width });
   // A changed cover lands on a fresh key (images/{tokenId}-{uuid}.jpg) so no
   // cache in front of the bucket can keep serving the old one. Read it as-is.
   if (apiImagePath.startsWith('images/')) return cdnImage(`${DEHUB_CDN_BASE}${apiImagePath}`, { width });

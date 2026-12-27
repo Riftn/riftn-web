@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Film, HardDrive, Replace } from "lucide-react";
@@ -25,6 +26,7 @@ import { AppState } from "@/components/app/AppState";
 import { RecordingPanel } from "@/components/editor/RecordingPanel";
 import { LinkImport } from "@/components/editor/LinkImport";
 import { replaceDesignMedia } from "@/lib/editor/replaceMedia";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 function formatDuration(s?: number | null) {
   if (!s || !Number.isFinite(s)) return "—";
@@ -99,7 +101,7 @@ export function MediaPanel() {
     } catch (e) {
       console.error(e);
       const { toast } = await import("sonner");
-      toast.error(_copy("copy.1ce61f11df68", { defaultValue: "Failed to remove media" }));
+      toast.error(_copy("copy.14dbb1a43b49", { defaultValue: "Couldn't remove media" }));
     }
   }, [removeMediaFromStore, removeCloudAsset, cloudAssets, quota.walletAddress, _copy]);
 
@@ -135,7 +137,7 @@ export function MediaPanel() {
   return (
     <div className="flex h-full w-full flex-col">
       <div className="flex items-center justify-between px-3 py-2.5">
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">{_copy("copy.a2b8baaa846d", { defaultValue: "Your files" })}</h2>
+        <h2 className="text-xs font-semibold text-white/55">{_copy("copy.a2b8baaa846d", { defaultValue: "Your files" })}</h2>
         <Button size="sm" variant="ghost"
           className="h-7 rounded-md px-2 text-white/80 hover:bg-white/10 hover:text-white"
           onClick={() => inputRef.current?.click()} disabled={busy || quota.overQuota}>
@@ -149,16 +151,10 @@ export function MediaPanel() {
 
       {/* Storage quota bar */}
       {quota.isAuthenticated ? (
-        <div className="mx-3 mb-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-          <div className="flex items-center justify-between text-[10px] text-white/70">
-            <span className="inline-flex items-center gap-1.5">
-              <HardDrive className="h-3 w-3" />
-              <span className="font-medium text-white/85">{quota.quota.tierName}</span>
-              <span className="text-white/40">{_copy("copy.e29ccc00b2e5", { defaultValue: "tier" })}</span>
-            </span>
-            <span className="tabular-nums">
-              {formatBytes(quota.usedBytes)} / {formatBytes(quota.quota.bytes)}
-            </span>
+        <div className="mx-3 mb-2">
+          <div className="flex items-center gap-1.5 text-[11px] tabular-nums text-white/70">
+            <HardDrive className="h-3 w-3" />
+            {formatBytes(quota.usedBytes)} / {formatBytes(quota.quota.bytes)}
           </div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
             <div
@@ -170,20 +166,25 @@ export function MediaPanel() {
             />
           </div>
           {quota.overQuota ? (
-            <p className="mt-1 text-[10px] text-white/60">{t('editor.storageFullStake')}</p>
+            <p className="mt-1 text-[11px] text-white/60">{t('editor.storageFullStake')}</p>
           ) : (
-            <p className="mt-1 text-[10px] text-white/40">{_copy("copy.06961a97b57d", { defaultValue: "Assets unused for 12 months auto-delete unless posted." })}</p>
+            <p className="mt-1 text-[11px] text-white/55">{_copy("copy.06961a97b57d", { defaultValue: "Assets unused for 12 months auto-delete unless posted." })}</p>
           )}
         </div>
       ) : (
-        <div className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] text-white/60">
-          <Lock className="h-3 w-3" />{_copy("copy.54489aa54a83", { defaultValue: "Sign in to store media in the cloud across devices." })}</div>
+        <button
+          type="button"
+          onClick={() => askSignIn()}
+          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-[11px] text-white/60 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+        >
+          <Lock className="h-3 w-3 shrink-0" />{_copy("copy.54489aa54a83", { defaultValue: "Sign in to store media in the cloud across devices." })}</button>
       )}
 
       <div
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
+        data-keys-hint
         className={cn(
           "mx-3 mb-2 rounded-xl border border-dashed border-white/15 px-3 py-3 text-center text-xs text-white/60 transition",
           isDragging && "border-white/40 bg-white/5 text-white",
@@ -193,9 +194,9 @@ export function MediaPanel() {
       <div className="flex-1 overflow-y-auto px-2 pb-3">
         {media.length === 0 ? (
           hydrated ? (
-            <AppState icon="images" title={_copy("copy.7053c98887b7", { defaultValue: "No media yet" })} description={_copy("copy.37f99e634ca6", { defaultValue: "Import media to get started." })} size="compact" />
+            <AppState icon="images" title={_copy("copy.7053c98887b7", { defaultValue: "No media yet" })} size="compact" />
           ) : (
-            <p className="px-2 py-6 text-center text-xs text-white/50">{_copy("copy.570eae1ae098", { defaultValue: "Loading your media…" })}</p>
+            <PageRowsLoading rows={4} noTail className="px-2 py-3" />
           )
         ) : (
           <ul className="space-y-1.5">
@@ -226,9 +227,9 @@ export function MediaPanel() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs text-white" title={m.name}>{m.name}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-white/40">
+                      <p className="text-xs text-white/55">
                         {m.kind} · {formatDuration(m.duration)}
-                        {isPreserved && <span className="ml-1.5 rounded-sm bg-white/10 px-1 py-[1px] text-[8px] uppercase tracking-wide text-white/80">{_copy("copy.9d31b48bc0c0", { defaultValue: "Preserved" })}</span>}
+                        {isPreserved && <span className="ml-1.5 rounded-sm bg-white/10 px-1 py-[1px] text-[11px] text-white/80">{_copy("copy.9d31b48bc0c0", { defaultValue: "Preserved" })}</span>}
                       </p>
                       {m.provenance ? (
                         <a
@@ -237,7 +238,7 @@ export function MediaPanel() {
                           rel="noreferrer"
                           onClick={(event) => event.stopPropagation()}
                           title={m.provenance.attributionText}
-                          className="mt-0.5 inline-flex max-w-full items-center gap-0.5 text-[9px] text-white/35 hover:text-white hover:underline"
+                          className="mt-0.5 inline-flex max-w-full items-center gap-0.5 text-[11px] text-white/55 hover:text-white hover:underline"
                         >
                           <span className="truncate">{m.provenance.source} / {m.provenance.license}</span>
                           <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -276,13 +277,13 @@ export function MediaPanel() {
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2 text-[10px] text-white/40">
-        <span className="min-w-0 flex-1">{_copy("copy.55e6c004f694", { defaultValue: "Drag, double-click, or hit " })}<kbd className="rounded bg-white/10 px-1">+</kbd>{_copy("copy.fca2e3c97275", { defaultValue: " to add." })}</span>
+      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2 text-[11px] text-white/55">
+        <span data-keys-hint className="min-w-0 flex-1">{_copy("copy.55e6c004f694", { defaultValue: "Drag, double-click, or hit " })}<kbd className="rounded bg-white/10 px-1">+</kbd>{_copy("copy.fca2e3c97275", { defaultValue: " to add." })}</span>
         {requiredCredits.length ? (
           <button
             type="button"
             onClick={() => void copyCredits()}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[9px] font-medium text-white/65 transition hover:bg-white/12 hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-white/65 transition hover:bg-white/12 hover:text-white"
           >
             <Copy className="h-3 w-3" />{_copy("copy.78f6e2ebacae", { defaultValue: " Copy credits" })}</button>
         ) : null}

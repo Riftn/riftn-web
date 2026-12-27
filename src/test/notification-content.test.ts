@@ -11,6 +11,9 @@ describe('notification content', () => {
     instance.init({ lng: language, fallbackLng: 'en', resources: { en: { translation: en }, tr: { translation: tr } } });
     return instance.t.bind(instance);
   };
+  it('says Someone for a tip whose sender is not named', () => {
+    expect(localizedNotificationContent({ type: 'tip', content: 'x', amount: 25 } as never, translate('en'))).toMatch(/^Someone .*25/);
+  });
   it('keeps the original request as a normal follow only after that request is accepted', () => {
     const row = {
       _id: 'original', id: 'original', actorUsername: 'Araf', type: 'follow_request',
@@ -115,6 +118,12 @@ describe('notification content', () => {
   it('leaves custom and private message content to its existing renderer', () => {
     expect(localizedNotificationContent({ type: 'new_message', actorUsername: 'Araf', content: 'hello' }, translate('en'))).toBeNull();
     expect(localizedNotificationContent({ type: 'system', content: 'Maintenance' }, translate('en'))).toBeNull();
+  });
+  it('says what a spike or dip was, and leaves a broken one to the server', () => {
+    const alert = (metadata: Record<string, unknown>) => localizedNotificationContent({ type: 'system', content: 'x', metadata: { kind: 'earnings_alert', ...metadata } }, translate('en'));
+    expect(alert({ swing: 'up', metric: 'earned', pct: 212, date: '2026-12-22' })).toBe('You earned 3.1x your usual day on Tuesday, Dec 22');
+    expect(alert({ swing: 'down', metric: 'views', pct: -38, date: '2026-12-22' })).toBe('Your views are 38% below your usual over the last 3 days');
+    expect(alert({ swing: 'up', metric: 'earned' })).toBeNull();
   });
 });
 

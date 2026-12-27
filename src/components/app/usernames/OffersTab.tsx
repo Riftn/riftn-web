@@ -28,6 +28,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 
 import X from "@/components/ui/cut-icons/close";
 
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -44,11 +45,12 @@ import type { UsernameOffer } from '@/lib/api/dehub/username-offers';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { BuyUsernameDrawer } from './BuyUsernameDrawer';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function OffersTab() {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { data, isLoading } = useMyUsernameOffers();
+  const { data, isLoading, isError, refetch } = useMyUsernameOffers();
   const [paying, setPaying] = useState<UsernameListing | null>(null);
 
   if (!isAuthenticated) {
@@ -61,40 +63,45 @@ export function OffersTab() {
   }
 
   if (isLoading) {
-    return <div className="h-40 rounded-xl theme-skeleton animate-pulse" />;
+    return <PageRowsLoading rows={4} />;
   }
+
+  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
 
   const incoming = data?.incoming.filter(isLive) ?? [];
   const outgoing = data?.outgoing.filter(isLive) ?? [];
   const past = [...(data?.incoming ?? []), ...(data?.outgoing ?? [])].filter(o => !isLive(o));
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-white">{t('usernames.offersForYou')}</h2>
+    <div className="space-y-4 max-w-2xl">
+      <PageSection flush title={t('usernames.offersForYou')}>
         {incoming.length === 0 ? (
           <EmptyNote text={t('usernames.noIncomingOffers')} />
         ) : (
-          incoming.map(offer => <IncomingRow key={offer.id} offer={offer} />)
+          <div className="divide-y divide-white/10">
+            {incoming.map(offer => <IncomingRow key={offer.id} offer={offer} />)}
+          </div>
         )}
-      </section>
+      </PageSection>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-white">{t('usernames.offersYouMade')}</h2>
+      <PageSection flush title={t('usernames.offersYouMade')}>
         {outgoing.length === 0 ? (
           <EmptyNote text={t('usernames.noOutgoingOffers')} />
         ) : (
-          outgoing.map(offer => (
-            <OutgoingRow key={offer.id} offer={offer} onPay={() => setPaying(asListing(offer))} />
-          ))
+          <div className="divide-y divide-white/10">
+            {outgoing.map(offer => (
+              <OutgoingRow key={offer.id} offer={offer} onPay={() => setPaying(asListing(offer))} />
+            ))}
+          </div>
         )}
-      </section>
+      </PageSection>
 
       {past.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-white">{t('usernames.offerHistory')}</h2>
-          {past.map(offer => <PastRow key={offer.id} offer={offer} />)}
-        </section>
+        <PageSection flush title={t('usernames.offerHistory')}>
+          <div className="divide-y divide-white/10">
+            {past.map(offer => <PastRow key={offer.id} offer={offer} />)}
+          </div>
+        </PageSection>
       )}
 
       <BuyUsernameDrawer listing={paying} open={!!paying} onClose={() => setPaying(null)} />
@@ -136,7 +143,7 @@ function asListing(offer: UsernameOffer): UsernameListing | null {
 
 function EmptyNote({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-zinc-500">{text}</div>
+    <p className="px-4 pb-4 text-[13px] text-zinc-400">{text}</p>
   );
 }
 
@@ -177,7 +184,7 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
     replacement.trim().toLowerCase() !== offer.username;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+    <div className="space-y-3 px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-white break-all">
@@ -192,7 +199,7 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
       </div>
 
       {offer.message && (
-        <p className="text-xs text-zinc-300 rounded-lg bg-black/40 p-2 break-words">{offer.message}</p>
+        <p className="text-[13px] text-zinc-300 break-words">{offer.message}</p>
       )}
 
       {offer.status === 'accepted' ? (
@@ -200,7 +207,7 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
           {/* The single most misreadable state on the page: the owner has said
               yes, still holds the handle, and is owed nothing until the buyer
               pays. Said plainly rather than as a status chip. */}
-          <p className="text-[11px] text-zinc-200 rounded-lg border border-white/10 bg-black/40 p-2">
+          <p className="text-[13px] text-zinc-200">
             {t('usernames.acceptedAwaitingPayment', { handle: offer.replacementUsername || '' })}
           </p>
           <Button
@@ -276,7 +283,7 @@ function OutgoingRow({ offer, onPay }: { offer: UsernameOffer; onPay: () => void
   const withdraw = useWithdrawUsernameOffer();
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+    <div className="space-y-3 px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-white break-all">
@@ -294,7 +301,7 @@ function OutgoingRow({ offer, onPay }: { offer: UsernameOffer; onPay: () => void
       </div>
 
       {offer.status === 'accepted' && (
-        <p className="text-[11px] text-zinc-200 rounded-lg border border-white/10 bg-black/40 p-2">
+        <p className="text-[13px] text-zinc-200">
           {t('usernames.offerAcceptedPayNow')}
         </p>
       )}
@@ -327,7 +334,7 @@ function OutgoingRow({ offer, onPay }: { offer: UsernameOffer; onPay: () => void
 function PastRow({ offer }: { offer: UsernameOffer }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm text-zinc-300 break-all">
           <span className="text-zinc-500">@</span>

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 /**
@@ -27,12 +28,11 @@ import { useDraftState } from '@/hooks/use-draft-state';
  * autosaves, or a creator returns to a post carrying a link they abandoned.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImageIcon, Loader2 } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
-import Info from "@/components/ui/cut-icons/information";
 import Store from "@/components/ui/cut-icons/store";
 
 import Plus from "@/components/ui/cut-icons/add";
@@ -48,6 +48,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMyListings } from '@/hooks/use-stores';
 import type { ShopLink } from '@/lib/api/dehub';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface ShopBoardDraft {
   links: ShopLink[];
@@ -68,7 +69,7 @@ interface ShopSheetProps {
 }
 
 const inputClass =
-  'w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50';
+  'w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none';
 
 /**
  * Is this something the server will accept?
@@ -98,7 +99,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
   // `any` matches how the rest of the stores surfaces type listing rows: the
   // generated Row types `images` as Json, which fights every consumer.
-  const { data: listings = [], isLoading: listingsLoading } = useMyListings();
+  const { data: listings = [], isLoading: listingsLoading, isError: listingsFailed, refetch: refetchListings } = useMyListings();
   const sellable = useMemo(
     () => (listings as any[]).filter(l => l.status === 'active'),
     [listings],
@@ -148,14 +149,11 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
         </DrawerHeader>
 
         <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
-          <div className="flex items-start gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-            <Info className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
-            <span className="text-xs text-white/50">{_copy("copy.013e62028196", { defaultValue: "Put your own listings or affiliate links on this post — viewers open them from the Shop button." })}{' '}
-              {tier
-                ? _copy("copy.cccae7763640", { defaultValue: "Your {{value1}} badge gives you {{value2}} in total.", value1: tier, value2: allowance })
-                : _copy("copy.53a9b7c51beb", { defaultValue: "You get {{value1}} in total. Every badge tier adds one more.", value1: allowance })}
-            </span>
-          </div>
+          <p className="text-xs text-white/50">
+            {tier
+              ? _copy("copy.cccae7763640", { defaultValue: "Your {{value1}} badge gives you {{value2}} in total.", value1: tier, value2: allowance })
+              : _copy("copy.53a9b7c51beb", { defaultValue: "You get {{value1}} in total. Every badge tier adds one more.", value1: allowance })}
+          </p>
 
           {/* Own listings first: they check out in-app and the money is the
               creator's, which is worth more to both sides than a referral. */}
@@ -163,26 +161,25 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
             <p className="text-sm text-white/70">{_copy("copy.dbb1cbf6e98b", { defaultValue: "From your shop" })}</p>
 
             {listingsLoading ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-              </div>
+              <PageRowsLoading rows={2} className="p-2.5" />
+            ) : listingsFailed && !listings.length ? (
+              <LoadFailed onRetry={refetchListings} />
             ) : sellable.length === 0 ? (
-              <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing on sale in your shop yet. Anything you list there can go on a post." })}</p>
+              <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing in your shop yet" })}</p>
             ) : (
               sellable.map((listing: any) => {
                 const picked = listingIds.includes(listing.id);
                 const full = !picked && remaining <= 0;
                 return (
                   <button
+                    aria-pressed={picked}
                     key={listing.id}
                     type="button"
                     disabled={full}
                     onClick={() => toggleListing(listing.id)}
                     className={cn(
-                      'w-full flex items-center gap-3 p-2.5 rounded-xl border transition-colors text-left',
-                      picked
-                        ? 'bg-white/15 border-white/25'
-                        : 'bg-white/[0.02] border-white/10 hover:bg-white/5',
+                      'w-full flex items-center gap-3 rounded-lg p-2.5 text-left transition-colors',
+                      picked ? 'bg-white/[0.12]' : 'hover:bg-white/5',
                       full && 'opacity-40 cursor-not-allowed',
                     )}
                   >
@@ -211,14 +208,13 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
           <div className="space-y-2">
             <p className="text-sm text-white/70">{_copy("copy.9024c197d849", { defaultValue: "Links" })}</p>
-            <p className="text-xs text-white/40 -mt-1">{_copy("copy.bd6ce1009501", { defaultValue: "Affiliate links are welcome — Amazon Associates, referral links, anywhere you sell." })}</p>
 
             {rows.map((row, index) => {
               const invalid = row.url.trim().length > 0 && !looksLikeUrl(row.url);
               return (
                 <div
                   key={index}
-                  className="space-y-2 p-3 rounded-xl border border-white/10 bg-white/[0.02]"
+                  className="space-y-2 py-1"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-white/40">{_copy("copy.bdc42286f86c", { defaultValue: "Link " })}{index + 1}</span>
@@ -235,7 +231,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
                     type="text"
                     value={row.label}
                     onChange={e => update(index, { label: e.target.value.slice(0, 40) })}
-                    placeholder={_copy("copy.fd8b72bbcbf1", { defaultValue: "What it is — e.g. My mic" })}
+                    placeholder={_copy("copy.fd8b72bbcbf1", { defaultValue: "What it is, e.g. My mic" })}
                     className={inputClass}
                   />
                   <input

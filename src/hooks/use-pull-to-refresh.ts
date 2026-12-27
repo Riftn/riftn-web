@@ -13,6 +13,13 @@ interface UsePullToRefreshOptions {
   onMotion?: (distance: number, pulling: boolean) => void;
 }
 
+/**
+ * Chrome can be told which way is the page's: a finger moving up scrolls at
+ * once, a finger moving down is left to the pull. Nothing has to be asked, so
+ * the first swipe on a page starts even while the page is busy.
+ */
+const browserSharesPull = () => typeof CSS !== 'undefined' && !!CSS.supports?.('touch-action', 'pan-x pan-down pinch-zoom');
+
 export function usePullToRefresh({ enabled = false, pullThreshold = 80, onRefresh, isRefreshing, containerRef, motionRef, onMotion }: UsePullToRefreshOptions) {
   const [pullDistance, setPullDistance] = useState(0);
   const [isPulling, setIsPulling] = useState(false);
@@ -152,10 +159,37 @@ export function usePullToRefresh({ enabled = false, pullThreshold = 80, onRefres
       event.preventDefault();
       event.stopPropagation();
     };
-    container.addEventListener('touchmove', claimPull, { passive: false, capture: true });
+    // A pull can only begin at the very top. Anywhere else the browser must be
+    // free to scroll without asking the page first, so the claim is taken off.
+    let claimed = false;
+    const claim = (on: boolean) => {
+      if (on === claimed) return;
+      claimed = on;
+      if (browserSharesPull()) { container.style.touchAction = on ? 'pan-x pan-down pinch-zoom' : ''; return; }
+      if (on) container.addEventListener('touchmove', claimPull, { passive: false, capture: true });
+      else container.removeEventListener('touchmove', claimPull, true);
+    };
+    const atTop = () => {
+      if (window.scrollY > 0) return false;
+      for (let node: Element | null = container; node; node = node.parentElement) if (node.scrollTop > 0) return false;
+      return true;
+    };
+    const onScroll = (event: Event) => {
+      const scroller = event.target;
+      if (scroller instanceof Element && !scroller.contains(container)) return;
+      claim(atTop());
+    };
+    // Where the claim is a listener, the browser waits for the page on every
+    // touch. While the page is still being built the first swipe matters more
+    // than a pull, so it goes on in the first quiet moment.
+    const idle = typeof requestIdleCallback === 'function';
+    const arm = idle ? requestIdleCallback(() => claim(atTop())) : window.setTimeout(() => claim(atTop()), 0);
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     container.addEventListener('click', dropClick, true);
     return () => {
-      container.removeEventListener('touchmove', claimPull, true);
+      if (idle) cancelIdleCallback(arm); else clearTimeout(arm);
+      claim(false);
+      window.removeEventListener('scroll', onScroll, true);
       container.removeEventListener('click', dropClick, true);
     };
   }, [enabled, containerRef, reset]);

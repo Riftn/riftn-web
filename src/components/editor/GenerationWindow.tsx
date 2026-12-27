@@ -5,6 +5,7 @@ import { useEditorUiStore } from '@/store/editorUiStore';
 import { useGenerationStore } from '@/store/generationStore';
 import { useEditorQuota } from '@/hooks/use-editor-quota';
 import { sendJobToEditor } from '@/lib/creator/sendToEditor';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 const CreatorStudio = lazy(() => import('@/components/app/creator/studio/CreatorStudio').then(module => ({ default: module.CreatorStudio })));
 
 export function GenerationWindow() {
@@ -48,7 +49,7 @@ export function GenerationWindow() {
 
   return <>
     {state === 'minimized' && <button type="button" onClick={() => setWindow('open')}
-      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/80 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl">
+      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/80 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl">
       <Wand2 className="h-4 w-4" /> {t('copy.d0f3b9c25380', { defaultValue: 'Generate content' })}
     </button>}
     {mounted && <section role="dialog" aria-modal="false" aria-label={t('copy.d0f3b9c25380', { defaultValue: 'Generate content' })}
@@ -62,7 +63,7 @@ export function GenerationWindow() {
         <button type="button" aria-label={t('common.close')} onClick={() => setWindow('closed')} className="rounded-lg p-2 hover:bg-white/10"><X className="h-4 w-4" /></button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto py-3">
-        <Suspense fallback={<p role="status" className="p-4 text-sm">{t('common.loading')}</p>}>
+        <Suspense fallback={<PageRowsLoading rows={4} bare noTail label={t('common.loading')} className="p-4" />}>
           <CreatorStudio embedded generationDraft={draft} snapshotScope={draft?.workspaceId ?? 'editor-generator'} generationDraftId={draft?.draftId} onJobStarted={track} onOpenEditor={() => setWindow('minimized')} />
         </Suspense>
       </div>

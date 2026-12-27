@@ -38,6 +38,8 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { formatTimestamp, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { toast } from 'sonner';
+import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** The speech service rejects videos with no usable sound track. That is not
  * worth a retry, and its raw reply must never reach the screen. */
@@ -112,7 +114,7 @@ function TranscriptLine({
           navigator.clipboard.writeText(formatTimestamp(segment.start));
           toast.success(_copy("copy.6549699fee2e", { defaultValue: "Copied {{value1}}", value1: formatTimestamp(segment.start) }));
         }}
-        className="shrink-0 text-white/50 font-mono text-xs pt-0.5 hover:text-white"
+        className="shrink-0 text-white/50 tabular-nums text-xs pt-0.5 hover:text-white"
       >
         {formatTimestamp(segment.start)}
       </button>
@@ -160,7 +162,7 @@ function TranscriptLine({
           <p className="text-white/90 leading-relaxed">
             <Highlight text={segment.text} query={query} />
             {isCorrected && (
-              <span className="ml-1.5 text-[10px] text-white/40 align-middle" title={_copy("copy.f4da0c915a26", { defaultValue: "Corrected by viewers" })}>{_copy("copy.992a93455c71", { defaultValue: "fixed" })}</span>
+              <span className="ml-1.5 text-[11px] text-white/55 align-middle" title={_copy("copy.f4da0c915a26", { defaultValue: "Corrected by viewers" })}>{_copy("copy.992a93455c71", { defaultValue: "fixed" })}</span>
             )}
             <button
               type="button"
@@ -293,7 +295,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
   const q = query.trim();
 
   return (
-    <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
+    <PageSection as="div" flush className="overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -314,8 +316,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
       {open && (
         <div className="px-4 pb-4 space-y-3">
           {isLoading && (
-            <div className="text-sm text-white/60 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>
+            <PageRowsLoading rows={4} bare oneLine noTail className="gap-3 py-1" />
           )}
 
           {!isLoading && status === 'absent' && (
@@ -383,7 +384,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
               </div>
 
               {(overview || overviewLoading) && (
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 py-2 flex gap-2">
+                <div className="flex gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-white/60 mt-0.5 shrink-0" />
                   {overviewLoading && !overview ? (
                     <p className="text-xs text-white/60 flex items-center gap-1.5">
@@ -395,7 +396,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
               )}
 
               {chapters.length > 0 && !q && (
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 py-2">
+                <div>
                   <p className="text-[11px] text-white/50 flex items-center gap-1.5 mb-1.5">
                     <ListTree className="w-3 h-3" />{_copy("copy.7adf0298ab5e", { defaultValue: " Chapters" })}</p>
                   <div className="space-y-1">
@@ -406,7 +407,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                         onClick={() => onSeek?.(c.start)}
                         className="w-full flex gap-3 items-baseline text-left hover:bg-white/5 rounded px-1 py-0.5"
                       >
-                        <span className="shrink-0 text-white/50 font-mono text-[11px]">
+                        <span className="shrink-0 text-white/50 tabular-nums text-[11px]">
                           {formatTimestamp(c.start)}
                         </span>
                         <span className="text-xs text-white/85">{c.title}</span>
@@ -444,6 +445,6 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
           )}
         </div>
       )}
-    </div>
+    </PageSection>
   );
 }

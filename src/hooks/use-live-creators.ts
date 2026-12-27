@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useLiveSpacesUnordered } from '@/contexts/StageContext';
 
@@ -11,6 +10,35 @@ export interface LiveTarget {
 /** Route that opens a live target: the stream's post page, or the Stage deep link. */
 export function liveTargetPath(target: LiveTarget): string {
   return target.kind === 'stream' ? `/app/post/${target.id}` : `/stage/${target.id}`;
+}
+
+type LivePages = ReturnType<typeof useDeHubLive>['data'];
+type Stages = ReturnType<typeof useLiveSpacesUnordered>;
+
+let latest: { data: LivePages; stages: Stages; targets: Map<string, LiveTarget> } | undefined;
+
+/** Every avatar on the page asks for the same map: it is made once for each answer. */
+function targetsFrom(data: LivePages, stages: Stages): Map<string, LiveTarget> {
+  if (latest && latest.data === data && latest.stages === stages) return latest.targets;
+  const targets = new Map<string, LiveTarget>();
+  const add = (value: string | null | undefined, target: LiveTarget) => {
+    const key = value?.toLowerCase();
+    if (key && !targets.has(key)) targets.set(key, target);
+  };
+  (data?.pages ?? []).forEach(page => {
+    (page.data || []).forEach((stream, index) => {
+      const local = mapApiLiveStreamToLocal(stream, index);
+      if (!local.isLive) return;
+      const target: LiveTarget = { kind: 'stream', id: String(local.id) };
+      add(local.creatorId, target);
+      add(local.creatorUsername, target);
+    });
+  });
+  stages.forEach(stage => {
+    if (stage?.id) add(stage.host_wallet_address, { kind: 'stage', id: String(stage.id) });
+  });
+  latest = { data, stages, targets };
+  return targets;
 }
 
 /**
@@ -26,26 +54,7 @@ export function useLiveTargets(): Map<string, LiveTarget> {
   const { data } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
   const stages = useLiveSpacesUnordered();
 
-  return useMemo(() => {
-    const targets = new Map<string, LiveTarget>();
-    const add = (value: string | null | undefined, target: LiveTarget) => {
-      const key = value?.toLowerCase();
-      if (key && !targets.has(key)) targets.set(key, target);
-    };
-    (data?.pages ?? []).forEach(page => {
-      (page.data || []).forEach((stream, index) => {
-        const local = mapApiLiveStreamToLocal(stream, index);
-        if (!local.isLive) return;
-        const target: LiveTarget = { kind: 'stream', id: String(local.id) };
-        add(local.creatorId, target);
-        add(local.creatorUsername, target);
-      });
-    });
-    stages.forEach(stage => {
-      if (stage?.id) add(stage.host_wallet_address, { kind: 'stage', id: String(stage.id) });
-    });
-    return targets;
-  }, [data, stages]);
+  return targetsFrom(data, stages);
 }
 
 /** The stream or Stage the first matching address / username is live on, if any. */

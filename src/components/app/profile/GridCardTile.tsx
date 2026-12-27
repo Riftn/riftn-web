@@ -5,7 +5,7 @@
  * poll, a quoted or shared post, a link preview, a community, a shop item, a
  * profile) becomes a small copy of that card: the card's picture on top, its
  * name underneath, and a pill top-left saying what it is. A stage that is on
- * right now gets a red "Live stage" pill.
+ * right now gets a red "Live stage" pill. A link's picture fills the tile.
  *
  * Every face reads the same query the feed card reads (same cache key), so a
  * card seen in the feed is instant here and the other way round. While a card
@@ -16,7 +16,7 @@
  * Comic, a watch-to-earn post) get the same pill: GridKindPill.
  */
 
-import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNowStrict, format, isPast } from 'date-fns';
@@ -47,9 +47,11 @@ import { useStoreById, useStoreListing } from '@/hooks/use-stores';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { getNFTInfo } from '@/lib/api/dehub';
 import type { DeHubNFT } from '@/lib/api/dehub/types';
-import { fetchLinkPreview, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
+import { fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
+import { xPostParts } from '@/lib/x-preview';
 import { outsideImage } from '@/lib/outside-image';
 import { buildAvatarUrl, cdnImage, deviceWidth, storageImage } from '@/lib/media-url';
+import { useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { resolveQuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 import { FormatMark } from './FormatMark';
 import { linkHost, type GridCardKind, type TextCard } from '@/lib/grid-card';
@@ -215,15 +217,17 @@ function PollFace({ tokenId, words, chip, fallback }: FaceProps & { tokenId: num
 
 /** A post inside a post: quotes, and links to another Riftn post. */
 function PostInPost({ kind, post, words, chip }: { kind: GridCardKind; post: DeHubNFT; words: string; chip?: ReactNode }) {
-  const { thumbnailUrl, gated } = resolveQuotedPostMedia(post);
+  const { thumbnailUrl, gated, rating } = resolveQuotedPostMedia(post);
+  const covered = useMatureCover()(rating);
+  const picture = gated || covered ? undefined : thumbnailUrl;
   const name = post.minterDisplayName || post.mintername || post.minterUsername || '';
   const text = (post.name || post.description || '').replace(/\s+/g, ' ').trim();
   return (
     <span className={`pmg-mini pmg-mini--${kind}`}>
       <span className="pmg-mini-quote">
         {words && <span className="pmg-mini-own">{words}</span>}
-        <span className="pmg-mini-quoted">
-          {thumbnailUrl && !gated && <img src={thumb(thumbnailUrl)} alt="" loading="lazy" decoding="async" />}
+        <span className="pmg-mini-quoted" data-pictured={picture ? '' : undefined}>
+          {picture && <img src={thumb(picture)} alt="" loading="lazy" decoding="async" />}
           {name && <b>{name}</b>}
           {text && <span>{text}</span>}
         </span>
@@ -255,21 +259,47 @@ function LinkFace({ url, chip, fallback }: FaceProps & { url: string }) {
     retry: false,
   });
   if (!preview?.title) return <>{fallback}</>;
-  const image = outsideImage(preview.image);
+  return <LinkFaceBody key={preview.image ?? ''} url={url} preview={preview} chip={chip} />;
+}
+
+const XLogo = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+/**
+ * A link in the grid. Its picture fills the tile with the page's name and site
+ * over a dark fade. With no picture (every X post, or one that fails to load)
+ * the words take the tile instead.
+ */
+function LinkFaceBody({ url, preview, chip }: { url: string; preview: LinkPreviewData; chip?: ReactNode }) {
+  const [noPicture, setNoPicture] = useState(false);
+  const [noIcon, setNoIcon] = useState(false);
+  const image = noPicture ? undefined : outsideImage(preview.image);
+  const xPost = xPostParts(preview);
+  const icon = getLinkPreviewFavicon(url);
   return (
-    <CoverFace
-      kind="link"
-      chip={chip}
-      title={preview.title}
-      sub={preview.siteName || linkHost(url)}
-      cover={(
+    <span className="pmg-mini pmg-link" data-picture={image ? '' : undefined} data-chip={chip ? '' : undefined} data-on-media={image ? '' : undefined}>
+      {image && (
         <>
-          {/* The site's name sits under the picture, so a picture that fails to load still leaves something. */}
-          <span className="pmg-mini-host">{linkHost(url)}</span>
-          {image && <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+          <img className="pmg-link-picture" src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setNoPicture(true)} />
+          <span className="pmg-link-fade" />
         </>
       )}
-    />
+      {!image && xPost && <XLogo className="pmg-link-mark" />}
+      <span className="pmg-link-body">
+        {xPost && <span className="pmg-link-name">{xPost.name}</span>}
+        <span className="pmg-link-title">{xPost ? xPost.text : preview.title}</span>
+        <span className="pmg-link-site">
+          {xPost
+            ? <XLogo />
+            : icon && !noIcon && <img src={icon} alt="" loading="lazy" decoding="async" onError={() => setNoIcon(true)} />}
+          <span>{xPost ? xPost.handle : linkHost(url)}</span>
+        </span>
+      </span>
+      {chip}<GridKindPill kind="link" />
+    </span>
   );
 }
 
@@ -385,7 +415,7 @@ function ListingFace({ listingId, chip, fallback }: FaceProps & { listingId: str
       kind="shop"
       chip={chip}
       title={listing.title}
-      sub={price > 0 ? `$${price.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : (listing as { stores?: { name?: string } }).stores?.name}
+      sub={price > 0 ? `$${price.toLocaleString(undefined, { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}` : (listing as { stores?: { name?: string } }).stores?.name}
       cover={image ? <img src={thumb(image)} alt="" loading="lazy" decoding="async" /> : null}
     />
   );

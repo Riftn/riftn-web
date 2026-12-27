@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * One pack — /packs/:slug
@@ -48,10 +49,12 @@ import {
 import { normaliseShortcode, parseEmojiSource, probeImage } from '@/lib/emoji/custom-emoji-import';
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { packErrorMessage } from '@/components/app/packs/PackGate';
-import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { usePersonName } from '@/hooks/use-person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: 'creatorPacks.kind.emoji',
@@ -66,7 +69,7 @@ export default function PackPage() {
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   const invalidate = useInvalidatePacks();
 
-  const { data: pack, isLoading } = useQuery({
+  const { data: pack, isLoading, isError, refetch } = useQuery({
     queryKey: packKeys.slug(slug),
     queryFn: () => fetchPackBySlug(slug),
     enabled: !!slug,
@@ -91,12 +94,13 @@ export default function PackPage() {
         <SEOHead title={t('creatorPacks.notFound')} noindex />
         <PageIsland className="max-w-2xl mx-auto" back onBack={() => navigate('/packs')} title={t('creatorPacks.title')} />
         <PageBody measure className="mx-auto">
-          <PageEmpty
+          {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+            icon="images"
             title={t('creatorPacks.notFound')}
             action={
               <Link to="/packs" data-kit-button="quiet">{t('creatorPacks.browse')}</Link>
             }
-          />
+          />}
         </PageBody>
       </div>
     );
@@ -197,7 +201,7 @@ export default function PackPage() {
   };
 
   const input =
-    'h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/30';
+    'h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none';
 
   return (
     <div className="min-h-screen">
@@ -229,7 +233,7 @@ export default function PackPage() {
         title={pack.name}
         subtitle={
           <>
-            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} · {t('creatorPacks.saveCount', { count: pack.save_count })} · {t('creatorPacks.by', { owner: ownerName })}
+            {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} {pack.save_count > 0 ? <>· {t('creatorPacks.saveCount', { count: pack.save_count })} </> : null}{ownerName && !/^0x/i.test(ownerName) ? <>· {t('creatorPacks.by', { owner: ownerName })}</> : null}
           </>
         }
         actions={
@@ -270,49 +274,41 @@ export default function PackPage() {
         ) : null}
       </PageIsland>
 
-      <PageBody measure className="mx-auto">
-      <div data-kit-section className="flex flex-wrap gap-2">
+      <PageBody measure className="mx-auto space-y-3">
+      <div className="flex flex-wrap gap-2">
         {!isOwner && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={toggleSave}
-            className={cn(
-              'h-9 px-4 rounded-md text-sm font-medium disabled:opacity-40',
-              isSaved ? 'border border-white/15 text-white' : 'bg-white text-black',
-            )}
-          >
+          <KitButton variant={isSaved ? 'quiet' : 'primary'} disabled={busy} onClick={toggleSave}>
             {isAuthenticated
               ? isSaved ? t('creatorPacks.removeFromPicker') : t('creatorPacks.addToPicker')
               : t('creatorPacks.signInToAdd')}
-          </button>
+          </KitButton>
         )}
-        <button type="button" onClick={copyLink} className="h-9 px-3 rounded-md border border-white/15 text-sm text-white flex items-center gap-1.5">
+        <KitButton variant="quiet" onClick={copyLink}>
           <Link2 className="w-4 h-4" />
           {t('creatorPacks.copyLink')}
-        </button>
+        </KitButton>
         {isOwner && (
-          <button
-            type="button"
+          <KitButton
+            variant="quiet"
             disabled={busy}
-            onClick={() => {
-              if (!window.confirm(t('creatorPacks.deleteConfirm', { name: pack.name }))) return;
+            onClick={async () => {
+              if (!(await askConfirm(t('creatorPacks.deleteConfirm', { name: pack.name }), { action: t('common.delete'), danger: true }))) return;
               void run(async () => {
                 await deletePack(pack.id);
                 await refresh();
                 navigate('/packs');
               });
             }}
-            className="h-9 px-3 rounded-md border border-red-500/40 text-sm text-red-400 flex items-center gap-1.5"
+            className="!text-red-400"
           >
             <Trash2 className="w-4 h-4" />
             {t('creatorPacks.deletePack')}
-          </button>
+          </KitButton>
         )}
       </div>
 
       {isOwner && (
-        <div data-kit-section className="flex flex-col gap-2 border border-white/[0.12] bg-white/[0.03] p-3">
+        <PageSection className="flex flex-col gap-2">
           <p className="text-sm font-medium text-white">
             {t('creatorPacks.addItems')}
             {cap !== undefined && <span className="text-zinc-500 font-normal"> · {list.length}/{cap}</span>}
@@ -341,20 +337,15 @@ export default function PackPage() {
                   disabled={busy || !link.trim()}
                   onClick={onLink}
                   aria-label={t('creatorPacks.addFromLink')}
-                  className="h-9 px-3 rounded-md bg-white text-black text-sm disabled:opacity-40"
+                  className="h-9 px-3 rounded-md bg-white/10 text-white text-sm disabled:opacity-45"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => fileRef.current?.click()}
-                className="h-9 rounded-md border border-white/15 text-sm text-white flex items-center justify-center gap-1.5 disabled:opacity-40"
-              >
+              <KitButton variant="quiet" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                 {t('creatorPacks.uploadFiles')}
-              </button>
+              </KitButton>
               <input
                 ref={fileRef}
                 type="file"
@@ -366,21 +357,26 @@ export default function PackPage() {
                   e.target.value = '';
                 }}
               />
-              <p className="text-[11px] text-zinc-500 leading-snug">
+              <p className="text-xs text-zinc-400 leading-snug">
                 {t(pack.kind === 'gif' ? 'creatorPacks.uploadHintGif' : 'creatorPacks.uploadHint')}
               </p>
             </>
           )}
-        </div>
+        </PageSection>
       )}
 
+      <PageSection className="p-3">
       {items.isLoading ? (
-        <Loader2 className="block w-5 h-5 animate-spin text-zinc-500 mx-auto" />
+        <div aria-busy className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className={cn('w-full rounded-lg', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square')} />
+          ))}
+        </div>
       ) : list.length ? (
-        <div data-kit-section className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
+        <div className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
           {list.map((it) => (
             <div key={it.id} className="group relative flex flex-col items-center gap-1">
-              <div className={cn('w-full rounded-lg bg-white/[0.04] overflow-hidden', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square p-1.5')}>
+              <div className={cn('w-full rounded-lg overflow-hidden', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square p-1.5')}>
                 <img
                   src={it.image_url}
                   alt={it.shortcode ? `:${it.shortcode}:` : it.emoji ?? ''}
@@ -390,7 +386,7 @@ export default function PackPage() {
                 />
               </div>
               {(it.shortcode || it.emoji) && (
-                <span className="text-[10px] text-zinc-400 truncate max-w-full">{it.shortcode ? `:${it.shortcode}:` : it.emoji}</span>
+                <span className="text-xs text-zinc-400 truncate max-w-full">{it.shortcode ? `:${it.shortcode}:` : it.emoji}</span>
               )}
               {isOwner && (
                 <button
@@ -403,7 +399,7 @@ export default function PackPage() {
                       await refresh();
                     })
                   }
-                  className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -412,8 +408,9 @@ export default function PackPage() {
           ))}
         </div>
       ) : (
-        <p data-kit-section className="text-xs text-zinc-500 text-center py-6">{t('creatorPacks.packEmpty')}</p>
+        <PageEmpty icon="images" title={t('creatorPacks.packEmpty')} />
       )}
+      </PageSection>
       </PageBody>
     </div>
   );

@@ -1,4 +1,5 @@
 import { canShareToMoment } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
@@ -14,6 +15,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useMemo, memo, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { LyricSongs } from './LyricSongs';
@@ -24,7 +26,6 @@ import Link2 from "@/components/ui/cut-icons/link";
 import Flag from "@/components/ui/cut-icons/report";
 import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
-import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -34,7 +35,6 @@ import Coins from "@/components/ui/cut-icons/coins";
 import Gift from "@/components/ui/cut-icons/gifts";
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import MessageSquare from "@/components/ui/cut-icons/messages";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
@@ -53,10 +53,7 @@ import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { PostMetadata } from './PostMetadata';
 import { ArticleFeedCover } from '@/components/app/article/ArticleFeedCoverLazy';
-// The full reader is only needed after opening an article, never for feed previews.
-const ArticleReader = lazy(() =>
-  import('@/components/app/article/ArticleReader').then((m) => ({ default: m.ArticleReader }))
-);
+import { ArticleReader } from '@/components/app/article/article-reader';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { FeedLinkPreviews } from './FeedLinkPreviews';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
@@ -84,13 +81,15 @@ import { useFeedViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
-import { updateTokenVisibility, repostPost, isFollowing as checkIsFollowing, reportPostEvent, type TokenVisibility } from '@/lib/api/dehub';
+import { updateTokenVisibility, repostPost, isFollowing as checkIsFollowing, type TokenVisibility } from '@/lib/api/dehub';
 import { useFollow } from '@/hooks/use-follow';
 import { cacheTextPostForNavigation } from '@/lib/post-cache';
 import { warmPostPage } from '@/lib/preload-post-page';
+import { warmOnPress } from '@/lib/press-or-swipe';
 import { useCreatePoll } from '@/hooks/use-polls';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
+import { LazyPostFile } from '@/components/app/post-file/LazyPostFile';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -116,6 +115,7 @@ import { StageCreatorRow } from '@/components/app/post-stage/StageCreatorRow';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
+import { GateSheetLoading } from './GateSheetLoading';
 
 /**
  * Lazy, and only mounted while open.
@@ -181,6 +181,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const [showBoostModal, setShowBoostModal] = useState(false);
 
   const [showOptionsDrawer, setShowOptionsDrawer] = useState(false);
+  const canTip = !!post.author.id && !post.author.paymentsDisabled;
   const [showTipModal, setShowTipModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [pollQuestion, setPollQuestion] = useSurfaceDraft("components/app/cards/PostCard.tsx:pollQuestion", '', draftIdentity(post));
@@ -423,7 +424,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -449,41 +450,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     ...(post.subscriberPlans?.length ? { plansDetails: post.subscriberPlans } : {}),
   }), [post, isOwnPost]);
 
-  const handleShareAsImage = useCallback(async () => {
-    try {
-      // Loaded on demand: share-as-image is a menu action, not first paint.
-      const { buildPostShareImage } = await import('@/lib/build-post-share-image');
-      const blob = await buildPostShareImage({
-        postId: post.id,
-      });
-
-      const file = new File([blob], 'riftn-post.png', { type: 'image/png' });
-      const postUrl = viewerShareUrl(`https://riftn.com${postOwnPath(post)}`);
-
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          text: post.content?.slice(0, 100) ?? '',
-          url: postUrl,
-        });
-        void import('@/lib/analytics').then((m) => m.trackShare('image', { kind: 'post' }));
-        reportPostEvent(post.id, 'share');
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'riftn-post.png';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        toast.success(_copy("copy.c37f27200a86", { defaultValue: "Image downloaded" }));
-      }
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') {
-        console.error('[ShareAsImage]', err);
-        toast.error(_copy("copy.5d00a37c220c", { defaultValue: "Failed to share image" }));
-      }
-    }
-  }, [post.id, post.newPostId, post.content, _copy]);
-
   // Right-click anywhere on the card: every action for the post at the pointer.
   const buildMenuTarget = (): PostMenuTarget => ({
     id: post.id,
@@ -497,9 +463,10 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     isOwn: isOwnPost,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
-    noTip: !!post.author.paymentsDisabled,
+    noTip: !canTip,
     why: { boosted, createdAt: post.createdAt, likes: post.stats?.likes, comments: post.stats?.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
@@ -530,7 +497,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       data-stats-token={post.id}
       onClick={handleCardClick}
       onContextMenu={onPostContextMenu}
-      onPointerDownCapture={warmPostPage}
+      onPointerDownCapture={event => warmOnPress(event.pointerType, warmPostPage)}
       className="overflow-visible relative cursor-pointer isolate"
     >
       <div className={stage ? 'contents' : 'flex items-start min-w-0'}>
@@ -647,7 +614,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 }}
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
               >
-                <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See Engagements" })}</button>
+                <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See engagements" })}</button>
               {!isOwnPost && effectiveFollowingAuthor === false && (
                 <button
                   onClick={handleFollowFromMenu}
@@ -698,7 +665,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowPollCreator(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
-                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create Poll" })}</button>
+                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create poll" })}</button>
                   <button
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowEditModal(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -743,12 +710,12 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                         await updateTokenVisibility(post.id, next);
                         setVisibility(next);
                         toast.success(next === 'private' ? _copy("copy.bc3aabd76a18", { defaultValue: "Post set to private" }) : _copy("copy.30a9e349befb", { defaultValue: "Post set to public" }));
-                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Failed to update visibility" })); }
+                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Couldn't update visibility" })); }
                     }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
                     {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
-                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
+                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                   </button>
                 </>
               )}
@@ -825,8 +792,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowSubDrawer(true); }}
                     className={cn(
-                      "flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 transition-colors w-fit",
-                      cheapestQuote ? "rounded-2xl" : "rounded-full",
+                      "flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 rounded-lg transition-colors w-fit",
                     )}
                   >
                     <Star className="w-3.5 h-3.5" />
@@ -840,7 +806,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 {isLocked && (
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowLockedDrawer(true); }}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-full px-3.5 py-1.5 transition-colors w-fit"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-3.5 py-1.5 transition-colors w-fit"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     {/* Deliberately not "Subscribe" — isLockContent is "hold N
@@ -873,7 +839,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 setCommentsInitialTab(undefined);
                 setShowComments(true);
               }}
-              onTip={post.author.paymentsDisabled ? undefined : () => setShowTipModal(true)}
+              onTip={canTip ? () => setShowTipModal(true) : undefined}
             >
               {summaryRepeatsOpening ? null : summary}
             </ArticleReader>
@@ -932,6 +898,11 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         )}
         </div>
 
+        {/* The file this post hands out. */}
+        {post.postFile && !contentWarning.hidden && !matureGate.isGated && !isLocked && !isSubGated && (
+          <LazyPostFile tokenId={post.id} file={post.postFile} isOwnPost={isOwnPost} />
+        )}
+
         {/* Metadata: timestamp and views */}
         <PostMetadata
           className="!mt-3"
@@ -980,7 +951,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             }}
             onRepost={handleRepost}
             onQuote={handleQuote}
-            onShareAsImage={handleShareAsImage}
+            canScreenshot={canScreenshotPost(post)}
             isLiked={post.isLiked}
             isDisliked={post.isDisliked}
             myReaction={post.myReaction}
@@ -992,7 +963,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             isReposted={post.isReposted}
             isOptimistic={post.isOptimistic}
             tipCount={tipCount}
-            onTip={post.author.paymentsDisabled ? undefined : () => setShowTipModal(true)}
+            onTip={canTip ? () => setShowTipModal(true) : undefined}
             onSeeEngagements={() => {
               if (onOpenComments) {
                 onOpenComments('reposts');
@@ -1019,6 +990,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             replyPolicy={post.replyPolicy}
             forKids={!!post.forKids}
             postAuthorAddress={threadSlot ? post.author.id : undefined}
+            knownCount={post.stats.comments}
           />
         )}
       </div>
@@ -1027,7 +999,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent column glass className="px-4 pb-8" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</DrawerTitle>
+            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3 mt-1">
             <input
@@ -1107,7 +1079,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
               }}
               className="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
             </button>
           </div>
         </DrawerContent>
@@ -1118,7 +1090,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={post.author.id}
                 creatorName={post.author.name || post.author.handle}
@@ -1287,7 +1259,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
 });
 
 /** Every post passes the viewer's keyword filters first — see KeywordFilterGate. */
-export const PostCard = memo(function FilteredPostCard(props: PostCardProps) {
+export const PostCard = memo(walledRow(function FilteredPostCard(props: PostCardProps) {
   const { post } = props;
   return (
     <KeywordFilterGate
@@ -1297,4 +1269,4 @@ export const PostCard = memo(function FilteredPostCard(props: PostCardProps) {
       <PostCardBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.post, 'PostCard'));

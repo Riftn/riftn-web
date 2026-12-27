@@ -289,3 +289,18 @@ describe('previewLinks', () => {
     }
   });
 });
+
+describe('a link with a broken percent sign', () => {
+  const broken = ['https://riftn.com/%', 'riftn.com/%zz', 'https://riftn.com/%E0%A4%A', 'https://dehub.io/%ff'];
+
+  it.each(broken)('leaves %s as the text somebody typed', (url) => {
+    expect(parseDehubLink(url)).toBeNull();
+    expect(findDehubLinks(`look at ${url} please`)).toEqual([]);
+  });
+
+  it('still cards the good links around it', () => {
+    const links = findDehubLinks(`https://riftn.com/%zz and https://riftn.com/mal`);
+    expect(links).toHaveLength(1);
+    expect(links[0]).toMatchObject({ kind: 'profile' });
+  });
+});

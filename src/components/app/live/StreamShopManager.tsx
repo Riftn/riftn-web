@@ -1,4 +1,5 @@
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Stream Shop Manager
  * ===================
@@ -19,10 +20,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShoppingBag, ImageIcon, Loader2, PackageOpen } from "lucide-react";
+import { ShoppingBag, ImageIcon, PackageOpen } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
-import Store from "@/components/ui/cut-icons/store";
 
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -35,6 +35,8 @@ import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { PersonName } from '@/components/app/person/PersonName';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   tokenId: string | null;
@@ -55,7 +57,7 @@ function Thumb({ src, className }: { src?: string; className?: string }) {
 /** Picker for the host's own listings, with an optional live-only price. */
 function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; attachedIds: Set<string> }) {
   const { t } = useTranslation();
-  const { data: listings = [], isLoading } = useMyListings();
+  const { data: listings = [], isLoading, isError, refetch } = useMyListings();
   const { attach } = useStreamProductActions(tokenId);
   const [open, setOpen] = useState(false);
   const [livePrices, setLivePrices] = useSurfaceDraft<Record<string, string>>("src/components/app/live/StreamShopManager.tsx:livePrices", {}, tokenId);
@@ -79,12 +81,12 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-2 max-h-[70vh] overflow-y-auto">
           {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
+          ) : isError && !listings.length ? (
+            <LoadFailed onRetry={refetch} />
           ) : !listings.length ? (
             <div className="text-center py-8 space-y-3">
-              <Store className="w-8 h-8 mx-auto text-zinc-600" />
+              <ThemedIcon icon="stores" alt="" className="h-14 w-14 object-contain mx-auto" />
               <p className="text-sm text-zinc-400">{t('live.noListingsYet')}</p>
             </div>
           ) : !available.length ? (
@@ -93,14 +95,14 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
             </p>
           ) : (
             available.map(listing => (
-              <div key={listing.id} className="flex items-center gap-3 p-2 rounded-xl border border-white/10 bg-white/5">
+              <div key={listing.id} className="flex items-center gap-3 rounded-[10px] px-2 py-2">
                 <Thumb src={listing.images?.[0]} className="w-12 h-12 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-white truncate">{listing.title}</p>
                   <p className="text-xs text-zinc-500">${Number(listing.price).toLocaleString()}</p>
                 </div>
                 <div className="w-24">
-                  <Label className="text-[10px] text-zinc-500">{t('live.livePrice')}</Label>
+                  <Label className="text-[11px] text-zinc-400">{t('live.livePrice')}</Label>
                   <Input
                     value={livePrices[listing.id] ?? ''}
                     onChange={e => setLivePrices(p => ({ ...p, [listing.id]: e.target.value }))}
@@ -135,9 +137,10 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
 /** Orders from this stream, newest first, arriving over realtime. */
 function LiveOrders({ tokenId }: { tokenId: string | null }) {
   const { t } = useTranslation();
-  const { data: orders = [], isLoading } = useStreamOrders(tokenId, true);
+  const { data: orders = [], isLoading, isError, refetch } = useStreamOrders(tokenId, true);
 
   if (isLoading) return null;
+  if (isError && !orders.length) return <LoadFailed onRetry={refetch} />;
   if (!orders.length) {
     return (
       <div className="text-center py-6 space-y-1.5">
@@ -154,7 +157,7 @@ function LiveOrders({ tokenId }: { tokenId: string | null }) {
           <Thumb src={order.store_listings?.images?.[0] ?? undefined} className="w-8 h-8 rounded-md" />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-white truncate">{order.store_listings?.title || t('live.item')}</p>
-            <p className="text-[10px] text-zinc-500">
+            <p className="text-[11px] text-zinc-400">
               <PersonName address={order.buyer_address} /> ·{' '}
               {formatDistanceToNow(new Date(order.created_at), { addSuffix: true })}
             </p>
@@ -228,14 +231,14 @@ export function StreamShopManager({ tokenId }: Props) {
               <div
                 key={product.id}
                 className={cn(
-                  'flex items-center gap-2.5 p-2 rounded-lg border transition-colors',
-                  product.is_pinned ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/5',
+                  'flex items-center gap-2.5 rounded-lg p-2 transition-colors',
+                  product.is_pinned && 'bg-white/10',
                 )}
               >
                 <Thumb src={product.store_listings?.images?.[0]} className="w-10 h-10 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-white truncate">{product.store_listings?.title}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] text-zinc-500">
+                  <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                     <span>${effectivePrice(product).toLocaleString()}</span>
                     {product.live_price != null && <span className="text-white">{t('live.livePriceLower')}</span>}
                     {soldOut && <span className="text-amber-400">{t('live.soldOut')}</span>}
@@ -246,11 +249,12 @@ export function StreamShopManager({ tokenId }: Props) {
                     in the schema is what actually guarantees that, so pressing
                     this on a second product moves the pin rather than stacking. */}
                 <button
+                  aria-pressed={product.is_pinned}
                   onClick={() => (product.is_pinned ? unpin.mutate() : pin.mutate(product.listing_id))}
                   disabled={soldOut || pin.isPending || unpin.isPending}
                   title={t(product.is_pinned ? 'live.takeOffAir' : 'live.putOnAir')}
                   className={cn(
-                    'shrink-0 flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wide transition-colors disabled:opacity-40',
+                    'shrink-0 flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-colors disabled:opacity-40',
                     product.is_pinned
                       ? 'bg-white text-black'
                       : 'bg-white/10 text-zinc-300 hover:bg-white/20',

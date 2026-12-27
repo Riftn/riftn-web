@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
 /**
  * Threaded Comments
@@ -41,7 +42,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { UserMentionDropdown } from '@/components/app/mentions';
-import { bringIntoView } from '@/lib/focus-scroll';
+import { bringIntoView, revealInList } from '@/lib/focus-scroll';
+import { pastedGif } from '@/lib/pasted-gif';
+import { gifAsFile, isGiphyGif } from '@/lib/gif-file';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { PostCommentRow, CommentCreatorContext } from '@/components/app/cards/CommentsSection';
 import { CommentLikersDrawer } from '@/components/app/cards/CommentLikersDrawer';
@@ -361,6 +364,18 @@ export function ThreadedComments<C extends ThreadedComment>({
     scrollToComment(row);
   }, [focusCommentId, threads, expanded, scrollToComment]);
 
+  // The comment just sent, brought into view once it is drawn. Only the
+  // list's own box moves; the page stays where the reader left it.
+  const [justSent, setJustSent] = useState<string | null>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!justSent || !list) return;
+    const row = list.querySelector(`[data-comment-id="${CSS.escape(justSent)}"]`);
+    if (!row) return;
+    setJustSent(null);
+    revealInList(list, row);
+  }, [justSent, threads, expanded]);
+
   useEffect(() => () => {
     recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
   }, []);
@@ -445,6 +460,11 @@ export function ThreadedComments<C extends ThreadedComment>({
       setUploading(false);
     }
   }, [media, isAuthenticated, openLoginModal, t]);
+
+  const attachGif = (url: string) => {
+    if (isGiphyGif(url)) { setAttachment({ url, type: 'gif', preview: url }); return; }
+    void gifAsFile(url).then(attachFile, () => toast.error(t('comments.attachUploadFailed')));
+  };
 
   /**
    * Several photos at once (paste, drop or the picker). The first fills the
@@ -580,6 +600,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         const extraParent = parent ?? savedRow;
         const root = extraParent ? extraParent.parent_id ?? extraParent.id : null;
         if (root) setExpanded((prev) => new Set(prev).add(root));
+        if (savedRow) setJustSent(savedRow.id);
         if (setText.complete(text, '')) setReplyTo.complete(parent, null);
         setAttachment(null);
         setExtraImages([]);
@@ -644,9 +665,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         </div>
       )}
       {isLoading ? (
-        <div className="flex justify-center py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-        </div>
+        <PageRowsLoading rows={2} round noTail picture="h-7 w-7" className="py-2" />
       ) : totalComments > 0 ? (
         <div ref={listRef} className={cn('mb-2 overflow-y-auto scrollbar-invisible', listMaxHeightClass)}>
           {folded.threads.map((thread) => {
@@ -878,6 +897,8 @@ export function ThreadedComments<C extends ThreadedComment>({
               onPaste={media ? (e) => {
                 const files = e.clipboardData?.files;
                 const file = firstAttachableFile(files);
+                const gif = file || attachment ? null : pastedGif(e.clipboardData);
+                if (gif) { e.preventDefault(); attachGif(gif); }
                 if (!file) return;
                 if (canAddImages || !attachment) { e.preventDefault(); void attachFiles(files); }
               } : undefined}
@@ -933,7 +954,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                   onEmojiSelect={(emoji) => setText((current) => (current + emoji).slice(0, maxLength))}
                   onGifSelect={(gifUrl) => {
                     if (!isAuthenticated) { openLoginModal(); return; }
-                    setAttachment({ url: gifUrl, type: 'gif', preview: gifUrl });
+                    attachGif(gifUrl);
                   }}
                   triggerClassName="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                   iconClassName="w-4 h-4"

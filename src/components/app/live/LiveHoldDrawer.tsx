@@ -43,12 +43,16 @@ export function LiveHoldDrawer({ open, onOpenChange, title, children }: {
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pb-2">
+      {/* The title sits above the list, not in it, so it pulls the drawer down
+          wherever the list is scrolled to. */}
+      <DrawerContent data-hold-glass column glass hideHandle={false} className="px-4 pb-6">
+        <DrawerHeader className="shrink-0 pb-2 pt-2">
           <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
         </DrawerHeader>
         <CloseContext.Provider value={() => onOpenChange(false)}>
-          <div data-live-hold-drawer className="flex flex-col gap-1">{children}</div>
+          <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto [touch-action:pan-y]">
+            <div data-live-hold-drawer className="flex flex-col gap-1">{children}</div>
+          </div>
         </CloseContext.Provider>
       </DrawerContent>
     </Drawer>

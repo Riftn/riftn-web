@@ -26,6 +26,8 @@ interface PageHeaderProps {
   overlay?: boolean;
   /** Show only the back arrow over a profile banner. */
   plainBack?: boolean;
+  /** The overlaid back button sits on a picture. Off for a page with nothing behind it. */
+  onMedia?: boolean;
 }
 
 export function PageHeader({
@@ -40,6 +42,7 @@ export function PageHeader({
   onBack,
   overlay = false,
   plainBack = false,
+  onMedia = overlay,
 }: PageHeaderProps) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -79,7 +82,7 @@ export function PageHeader({
           <button
             onClick={handleBack}
             data-swipe-back
-            data-on-media={overlay ? '' : undefined}
+            data-on-media={onMedia ? '' : undefined}
             className={cn(
               'pointer-events-auto h-9 w-9 flex items-center justify-center',
               plainBack

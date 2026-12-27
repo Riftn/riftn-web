@@ -7,6 +7,7 @@
  * A chat seen for the first time starts as read up to its newest line, so
  * turning this on never lights every group up with old history.
  */
+import { lineWords } from '@/lib/group-gift';
 import { stripBold } from '@/lib/bold-markup';
 export interface RoomReadStorage {
   read: (key: string) => string | null | undefined;
@@ -81,17 +82,17 @@ export interface RoomLastLine {
   created_at: string;
 }
 
-/** "Ana: hi", "You: 📷 Photo", for the row under a group's name. */
+/** "Ana: hi", "You: Photo", for the row under a group's name. */
 export function roomPreviewLine(
   line: RoomLastLine,
   me: string,
   t: (key: string, options: { defaultValue: string }) => string,
 ): string {
   const type = (line.message_type || 'text').toLowerCase();
-  const body = stripBold(line.content || '').replace(/\s+/g, ' ').trim()
-    || (type === 'gif' ? t('copy.fd0ce9669a4e', { defaultValue: '🎞️ GIF' })
-      : type === 'audio' || type === 'voice' ? t('roomPreview.voice', { defaultValue: '🎤 Voice message' })
-        : line.image_url || type === 'image' ? t('copy.1b13ff986443', { defaultValue: '📷 Photo' })
+  const body = stripBold(lineWords(line.content)).replace(/\s+/g, ' ').trim()
+    || (type === 'gif' ? t('copy.fd0ce9669a4e', { defaultValue: 'GIF' })
+      : type === 'audio' || type === 'voice' ? t('roomPreview.voice', { defaultValue: 'Voice message' })
+        : line.image_url || type === 'image' ? t('copy.1b13ff986443', { defaultValue: 'Photo' })
           : '');
   if (!body) return '';
   const mine = !!me && (line.wallet_address || '').toLowerCase() === me.toLowerCase();

@@ -99,3 +99,10 @@ export function firstWhepRoute(selfHosted: boolean): WhepRoute | null {
 export function hasRealPicture(video: HTMLVideoElement): boolean {
   return video.videoWidth >= 16 && video.videoHeight >= 16;
 }
+
+/**
+ * Android's HLS path is the one used by the playing feed preview. Keep the
+ * post on that path too: WHEP can attach a track without producing a frame.
+ */
+export const preferAndroidHls = () =>
+  typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);

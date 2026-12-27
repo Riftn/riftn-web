@@ -1,6 +1,7 @@
 import { useSharedListing } from '@/hooks/useSharedListing';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ==========
@@ -24,12 +25,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBrowseAccounts, type AccountSort } from '@/hooks/use-account-market';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { AccountCard } from './AccountCard';
 import { BuyAccountDrawer } from './BuyAccountDrawer';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SORTS: { value: AccountSort; labelKey: string }[] = [
   { value: 'newest', labelKey: 'accounts.sortNewest' },
@@ -64,7 +67,7 @@ export function BrowseTab() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isFetching } = useBrowseAccounts({
+  const { data, isLoading, isFetching, isError, refetch } = useBrowseAccounts({
     search: debouncedSearch,
     sort,
     minPriceDhb,
@@ -150,6 +153,7 @@ export function BrowseTab() {
               <div className="grid grid-cols-2 gap-1.5">
                 {PRICE_PRESETS.map(preset => (
                   <button
+                    aria-pressed={minPriceDhb === preset.min && maxPriceDhb === preset.max}
                     key={preset.id}
                     onClick={() => { setMinPriceDhb(preset.min); setMaxPriceDhb(preset.max); }}
                     className={`text-xs rounded-lg border px-2 py-1.5 ${
@@ -173,7 +177,7 @@ export function BrowseTab() {
         </Popover>
 
         {data && (
-          <span className="text-xs text-zinc-500 ml-auto">
+          <span data-on-scene className="text-xs text-zinc-500 ml-auto">
             {t('accounts.forSaleCount', { count: data.total })}
           </span>
         )}
@@ -181,26 +185,26 @@ export function BrowseTab() {
 
       {/* List */}
       {isLoading ? (
-        <div className="space-y-2.5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-[88px] rounded-xl theme-skeleton animate-pulse" />
-          ))}
-        </div>
+        <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
+      ) : isError && !data ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'accounts.noSearchMatch' : 'accounts.noneForSale')}
         </div>
       ) : (
-        <div className={`space-y-2.5 ${isFetching ? "opacity-60" : ""}`}>
-          {listings.map(listing => (
-            <AccountCard
-              key={listing.id}
-              listing={listing}
-              isOwn={!!walletAddress && walletAddress.toLowerCase() === listing.seller.address.toLowerCase()}
-              onClick={() => setSelected(listing)}
-            />
-          ))}
-        </div>
+        <PageSection flush>
+          <div className={`divide-y divide-white/10 ${isFetching ? "opacity-60" : ""}`}>
+            {listings.map(listing => (
+              <AccountCard
+                key={listing.id}
+                listing={listing}
+                isOwn={!!walletAddress && walletAddress.toLowerCase() === listing.seller.address.toLowerCase()}
+                onClick={() => setSelected(listing)}
+              />
+            ))}
+          </div>
+        </PageSection>
       )}
 
       <BuyAccountDrawer
@@ -210,7 +214,10 @@ export function BrowseTab() {
       />
 
       {!isAuthenticated && listings.length > 0 && (
-        <p className="text-xs text-zinc-500 text-center">{_copy("copy.240a00448fcd", { defaultValue: "Sign in to buy an account." })}</p>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p data-on-scene className="text-xs text-zinc-500">{_copy("copy.240a00448fcd", { defaultValue: "Sign in to buy an account." })}</p>
+          <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{_copy('games.signIn', { defaultValue: 'Sign in' })}</Button>
+        </div>
       )}
     </div>
   );

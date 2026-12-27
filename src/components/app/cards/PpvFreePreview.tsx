@@ -71,7 +71,7 @@ function PreviewPlayer({ tokenId }: { tokenId: string }) {
           aria-label={t('ppvPreview.title', { defaultValue: 'Free video preview' })}
         />
       ) : (
-        <p role="status" className="text-sm text-foreground">{t('ppvPreview.loading', { defaultValue: 'Loading preview…' })}</p>
+        <div role="status" aria-label={t('ppvPreview.loading', { defaultValue: 'Loading preview…' })} className="theme-skeleton h-full w-full" />
       )}
     </div>
   );

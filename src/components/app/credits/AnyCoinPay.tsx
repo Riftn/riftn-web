@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -291,7 +292,7 @@ export default function AnyCoinPay({
             spellCheck={false}
             autoCapitalize="off"
             placeholder={t('anyCoin.refundPlaceholder', { defaultValue: 'Paste an address you own' })}
-            className="mt-1 h-11 w-full rounded-[14px] border border-white/10 bg-white/[0.06] px-3 font-mono text-[13px] text-white outline-none placeholder:font-sans placeholder:text-zinc-500 focus:border-white/30"
+            className="mt-1 h-11 w-full rounded-[14px] border border-white/10 bg-white/[0.06] px-3 font-mono text-[13px] text-white outline-none placeholder:font-sans placeholder:text-zinc-500"
           />
           <span className="mt-1 block text-[11px] text-zinc-500">
             {t('anyCoin.refundHint', { defaultValue: 'Only used if the payment can’t go through. Use your own wallet, not an exchange.' })}
@@ -315,7 +316,7 @@ export default function AnyCoinPay({
   return (
     <div className="mt-1 flex flex-col gap-3">
       {header(t('anyCoin.title', { defaultValue: 'Any other coin' }), onBack)}
-      <label className="flex h-11 items-center gap-2 rounded-[14px] border border-white/10 bg-white/[0.06] px-3 focus-within:border-white/30">
+      <label className="flex h-11 items-center gap-2 rounded-[14px] border border-white/10 bg-white/[0.06] px-3">
         <Search className="h-4 w-4 text-zinc-400" />
         <input
           value={search}
@@ -327,7 +328,7 @@ export default function AnyCoinPay({
       </label>
       <div className="flex max-h-[44vh] flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
         {!preview && coinsQuery.isLoading ? (
-          <div className="flex justify-center py-8 text-zinc-400"><Loader2 className="h-5 w-5 animate-spin" /></div>
+          <PageRowsLoading rows={6} round className="gap-6 px-3 py-2.5" />
         ) : coinsQuery.isError && !preview ? (
           <p className="py-6 text-center text-sm text-zinc-400">{t('anyCoin.loadFailed', { defaultValue: 'Could not load coins. Try again shortly.' })}</p>
         ) : rows.length === 0 ? (

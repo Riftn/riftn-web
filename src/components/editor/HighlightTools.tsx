@@ -105,11 +105,11 @@ export function HighlightTools({ clip }: { clip: MediaClip }) {
   return <div className="space-y-2 border-t border-white/10 pt-3">
     <p className="text-[11px] font-medium">{t("editor.highlights.title")}</p>
     <label className="flex gap-2 text-xs"><input type="checkbox" checked={useVisual} disabled={progress !== null || applying} onChange={event => setUseVisual(event.target.checked)} />{t("editor.highlights.visual")}</label>
-    <p className="text-[10px] text-white/60">{t(useVisual ? "editor.highlights.visualPrivacy" : "editor.highlights.privacy")}</p>
+    <p className="text-[11px] text-white/60">{t(useVisual ? "editor.highlights.visualPrivacy" : "editor.highlights.privacy")}</p>
     <div className="grid grid-cols-3 gap-1">{[15, 30, 60].map(value => <Button key={value} size="sm" variant={seconds === value ? "secondary" : "ghost"} disabled={progress !== null} onClick={() => setSeconds(value)}>{value}s</Button>)}</div>
     <input className="h-8 w-full rounded border border-white/15 bg-transparent px-2 text-xs" maxLength={240} aria-label={t("editor.highlights.focus")} placeholder={t("editor.highlights.focus")} value={focus} disabled={progress !== null} onChange={event => setFocus(event.target.value)} />
     {!useVisual && hasCaptions && <label className="flex gap-2 text-xs"><input type="checkbox" checked={useCaptions} disabled={progress !== null} onChange={event => setUseCaptions(event.target.checked)} />{t("editor.highlights.useCaptions")}</label>}
-    {!useVisual && hasCaptions && useCaptions && <p className="text-[10px] text-white/50">{t("editor.highlights.captionHint")}</p>}
+    {!useVisual && hasCaptions && useCaptions && <p className="text-[11px] text-white/50">{t("editor.highlights.captionHint")}</p>}
     <Button size="sm" variant="ghost" className="w-full border border-white/10" disabled={progress !== null || applying || !!clip.locked || !!clip.hidden || clip.duration * (clip.speed ?? 1) > 600 || clip.duration < 1 || (useVisual && clip.duration > 600)} onClick={() => void run()}>{t("editor.highlights.find")}</Button>
     {progress !== null && <div className="flex items-center justify-between gap-2"><span className="text-xs text-white/70">{progress}</span><Button size="sm" variant="ghost" onClick={() => controller.current?.abort()}>{t("common.cancel")}</Button></div>}
     {ranges && !ranges.length && <p className="text-xs text-white/70">{t(useVisual ? "follow.noResults" : "editor.highlights.none")}</p>}

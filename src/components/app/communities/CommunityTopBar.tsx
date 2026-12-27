@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { RollingCount } from '@/components/ui/rolling-count';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Pin, PinOff, FileText, MessageSquarePlus, Bell, BellOff, Code, LogIn } from 'lucide-react';
@@ -16,8 +18,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { NewConversationModal } from '@/components/app/chat/NewConversationModal';
-import { InviteFollowers } from './InviteFollowers';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { usePinnedCommunities, usePinCommunity, useUnpinCommunity } from '@/hooks/use-communities';
@@ -30,8 +31,14 @@ import { storageImage, deviceWidth } from '@/lib/media-url';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 import dehubCoin from '@/assets/dehub-coin.png';
+
+// Writing to somebody brings the private chat and the wallet along: only once an invite is asked for.
+const NewConversationModal = lazyWithRetry(() =>
+  import('@/components/app/chat/NewConversationModal').then(({ NewConversationModal }) => ({ default: NewConversationModal })),
+);
+const InviteFollowers = lazyWithRetry(() => import('./InviteFollowers').then(({ InviteFollowers }) => ({ default: InviteFollowers })));
 
 /*
  * The community page's one slim top row: back, photo, name, a short line of
@@ -61,13 +68,38 @@ interface CommunityTopBarProps {
 const MENU_ROW = 'flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-sm text-white';
 const ICON_BTN = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white [@media(hover:hover)]:hover:bg-white/[0.08] active:scale-[0.97] transition';
 
+/** How long "Joined" stands where Join was. */
+const WELCOME_MS = 1800;
+
+/** True for a moment after the reader joins the community they are looking at. */
+function useJustJoined(id: string, isMember: boolean, loading: boolean) {
+  const last = useRef<{ id: string; isMember: boolean } | null>(null);
+  const [joined, setJoined] = useState<string | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    if (last.current?.id === id && !last.current.isMember && isMember) setJoined(id);
+    last.current = { id, isMember };
+  }, [id, isMember, loading]);
+  useEffect(() => {
+    if (!joined) return;
+    const timer = window.setTimeout(() => setJoined(null), WELCOME_MS);
+    return () => clearTimeout(timer);
+  }, [joined]);
+  return isMember && joined === id;
+}
+
 export function CommunityTopBar({ community, isMember, isPendingMember, membershipLoading = false, isOwner, canManage, canInvite, onManage, onOpenInfo, preferences, isPending, onJoinLeave, autoInvite, toolbarSlotRef }: CommunityTopBarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
   const { openPostModal } = useGlobalDropZone();
   const [inviteOpen, setInviteOpen] = useState(false);
+  // Stays once it has been open, so it can close the way it opened.
+  const [inviteAsked, setInviteAsked] = useState(false);
+  if (inviteOpen && !inviteAsked) setInviteAsked(true);
   const [followersOpen, setFollowersOpen] = useState(!!autoInvite);
+  const [followersAsked, setFollowersAsked] = useState(followersOpen);
+  if (followersOpen && !followersAsked) setFollowersAsked(true);
   const { data: pinned = [] } = usePinnedCommunities(walletAddress);
   const pinMutation = usePinCommunity();
   const unpinMutation = useUnpinCommunity();
@@ -76,6 +108,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
   const entryPrice = isOwner ? 0 : entryPriceOf(community);
   const holdJoin = membershipLoading && !isOwner && !isMember;
   const joinPrimary = !holdJoin && !isOwner && !isMember && !isPendingMember;
+  const welcome = useJustJoined(community.id, isMember, membershipLoading);
   const { byId: chatPrefs, update: updateChatPref } = preferences;
   const canAddToMessages = !!walletAddress && (isMember || isOwner) && kind === 'community' && !isPublicChatCommunity(community.id);
   const inMessages = !!chatPrefs.get(roomChatId(community.id))?.listedAt;
@@ -123,7 +156,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           <span data-community-topbar-name className="block truncate text-[15px] font-bold leading-tight text-white lg:text-lg">{community.name}</span>
           <span className="mt-0.5 block truncate text-xs text-zinc-400 lg:text-[13px]">
             {kindLabel && <>{kindLabel} · </>}
-            <span className="tabular-nums">{formatCount(community.member_count)}</span> {t('communities.members')}
+            <RollingCount className="tabular-nums" value={community.member_count} format={(n) => memberCountLabel(t, n)} />
           </span>
         </span>
       </button>
@@ -142,6 +175,11 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
             <span className="inline-flex items-center gap-1 tabular-nums">· <img src={dehubCoin} alt="" className="h-3.5 w-3.5" />{entryPrice.toLocaleString()}</span>
           )}
         </Button>
+      )}
+      {welcome && (
+        <span role="status" data-community-joined className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-white px-4 text-sm font-semibold text-black">
+          <ConfirmTick cheer={1} />{t('communities.joined')}
+        </span>
       )}
       {isPendingMember && !isMember && (
         <Button
@@ -175,7 +213,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           </button>
           {canInvite && (
             <button onClick={() => setInviteOpen(true)} className={`w-full hover:bg-white/10 ${MENU_ROW}`}>
-              <Send className="h-4 w-4 text-zinc-400" />{t('communities.sendInMessage', { defaultValue: 'Send Invite' })}
+              <Send className="h-4 w-4 text-zinc-400" />{t('communities.sendInMessage', { defaultValue: 'Send invite' })}
             </button>
           )}
           <button
@@ -271,18 +309,24 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
         </DropdownMenu>
       )}
 
-      <NewConversationModal
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title={t('communities.inviteToCommunity', { defaultValue: 'Invite to community' })}
-        initialMessage={dehubLinkFor.community(community.slug)}
-        onConversationCreated={() => {
-          setInviteOpen(false);
-          toast.success(t('communities.inviteSent', { defaultValue: 'Invite sent' }));
-        }}
-      />
-      {isMember && canInvite && walletAddress && (
-        <InviteFollowers open={followersOpen} onOpenChange={setFollowersOpen} communityId={community.id} slug={community.slug} wallet={walletAddress} />
+      {inviteAsked && (
+        <Suspense fallback={null}>
+          <NewConversationModal
+            open={inviteOpen}
+            onOpenChange={setInviteOpen}
+            title={t('communities.inviteToCommunity', { defaultValue: 'Invite to community' })}
+            initialMessage={dehubLinkFor.community(community.slug)}
+            onConversationCreated={() => {
+              setInviteOpen(false);
+              toast.success(t('communities.inviteSent', { defaultValue: 'Invite sent' }));
+            }}
+          />
+        </Suspense>
+      )}
+      {followersAsked && isMember && canInvite && walletAddress && (
+        <Suspense fallback={null}>
+          <InviteFollowers open={followersOpen} onOpenChange={setFollowersOpen} communityId={community.id} slug={community.slug} wallet={walletAddress} />
+        </Suspense>
       )}
     </div>
   );

@@ -13,10 +13,10 @@
  */
 
 import { useNavigate } from 'react-router-dom';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
-import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { formatRelativeTime } from '@/i18n/date-locale';
-import { Clock, Headphones } from 'lucide-react';
+import { Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BadgedName } from '@/components/app/BadgedName';
 import { StageCoverArt } from '@/components/app/stages/StageCoverArt';
@@ -29,12 +29,9 @@ import { formatCount } from '@/lib/format-count';
 import { stageDuration } from '@/lib/stage-recordings';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
 import { PersonName } from '@/components/app/person/PersonName';
-export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
-  const { t, i18n } = useTranslation();
-  const { themeChoice } = useAppTheme();
-  const endedAt = themeChoice === COLOURFUL && space.ended_at && Number.isFinite(Date.parse(space.ended_at))
-    ? space.ended_at
-    : null;
+export const PastStageCard = walledRow(function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
+  const { i18n } = useTranslation();
+  const endedAt = space.ended_at && Number.isFinite(Date.parse(space.ended_at)) ? space.ended_at : null;
   const navigate = useNavigate();
   const avatar =
     buildAvatarUrl(space.host_wallet_address || '', space.host_avatar) ||
@@ -46,6 +43,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
       onClick={() =>
         navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)
       }
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`}
       data-no-navigate
       data-stage-card="past"
       style={stageRoomStyle(space.id)}
@@ -69,12 +67,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
             <time dateTime={endedAt} className="truncate text-zinc-400 text-[11px]">
               {formatRelativeTime(endedAt, i18n.language, 'short')}
             </time>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg bg-white/10">
-              <Clock className="w-3 h-3 text-zinc-400" />
-              <span className="text-zinc-400 text-[10px] font-medium">{t('stages.ended')}</span>
-            </span>
-          )}
+          ) : null}
           {!!space.total_listens && (
             <span className="flex items-center gap-1 text-zinc-400 text-[11px]">
               <Headphones className="w-3 h-3" />
@@ -95,6 +88,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
             {avatar && <img src={avatar} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
           </div>
           <BadgedName
+            address={space.host_wallet_address}
             lookupId={space.host_username || space.host_wallet_address}
             className="text-xs text-zinc-400"
           >
@@ -114,6 +108,6 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
       </div>
     </button>
   );
-}
+}, (props) => props.space, 'PastStageCard');
 
 export default PastStageCard;

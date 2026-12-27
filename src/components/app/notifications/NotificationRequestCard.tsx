@@ -23,11 +23,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useReactToComment, useSubmitComment } from '@/hooks/use-feature-request-comments';
 import { useUserVotes, useVoteFeatureRequest } from '@/hooks/use-feature-requests';
 import { isPositiveReaction, type PostReaction } from '@/lib/reactions';
+import { replyIsEmpty, replyMention } from '@/lib/reply-mention';
 import { cn } from '@/lib/utils';
 import {
-  loadRequest,
-  loadRequestComment,
   REQUEST_COMMENT_ACTIONABLE,
+  requestCommentQuery,
+  requestQuery,
 } from '@/lib/notification-request';
 import type { DeHubNotification } from '@/lib/api/dehub/notifications';
 
@@ -56,25 +57,15 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
   const requestId = row._customReferenceId;
   const commentId = row._customCommentId;
 
-  const commentQuery = useQuery({
-    queryKey: ['notification-request-comment', commentId, viewer],
-    queryFn: () => loadRequestComment(commentId!, viewer),
-    enabled: !isNew && !!commentId,
-    staleTime: 60_000,
-  });
-  const requestQuery = useQuery({
-    queryKey: ['notification-request', requestId],
-    queryFn: () => loadRequest(requestId!),
-    enabled: isNew && !!requestId,
-    staleTime: 60_000,
-  });
+  const commentQuery = useQuery(requestCommentQuery(isNew ? undefined : commentId, viewer));
+  const newRequestQuery = useQuery(requestQuery(isNew ? requestId : undefined));
   const { data: votes } = useUserVotes();
   const vote = useVoteFeatureRequest();
   const react = useReactToComment();
   const submit = useSubmitComment();
 
   const comment = commentQuery.data ?? null;
-  const request = requestQuery.data ?? null;
+  const request = newRequestQuery.data ?? null;
 
   const [myReaction, setMyReaction] = useState<PostReaction | null>(null);
   const [likes, setLikes] = useState(0);
@@ -90,10 +81,22 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
     setLikes(comment.likeCount);
   }, [comment]);
   useEffect(() => {
-    if (replyOpen) inputRef.current?.focus({ preventScroll: true });
+    const box = inputRef.current;
+    if (!replyOpen || !box) return;
+    box.focus({ preventScroll: true });
+    // Type after the name, not in front of it.
+    box.setSelectionRange(box.value.length, box.value.length);
   }, [replyOpen]);
 
-  if (isNew ? !request : !comment) return null;
+  if (isNew ? !request : !comment) {
+    // Room for one line and the buttons, so the rows below barely move.
+    return (isNew ? newRequestQuery : commentQuery).isLoading ? (
+      <div data-feed-comment aria-hidden="true" className="mt-1.5">
+        <p className="text-[14.5px] leading-[1.42]">&nbsp;</p>
+        {!!viewer && <div className="mt-1.5 h-8" />}
+      </div>
+    ) : null;
+  }
 
   const author = isNew ? request!.authorAddress : comment!.walletAddress;
   const isOwn = !!viewer && author === viewer;
@@ -142,7 +145,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
 
   const send = async () => {
     const body = draft.trim();
-    if (!body || submit.isPending) return;
+    if (replyIsEmpty(body, replyTo) || submit.isPending) return;
     try {
       await submit.mutateAsync({
         featureRequestId: fid,
@@ -206,9 +209,9 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
           {canReply && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); onEngaged?.(); setReplyOpen((v) => !v); }}
+              onClick={(e) => { e.stopPropagation(); onEngaged?.(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
               data-active={replyOpen ? '' : undefined}
-              className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+              className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
               aria-label={t('messages.reply', { defaultValue: 'Reply' })}
             >
               <MessageSquare className="h-[17px] w-[17px] shrink-0" />
@@ -221,7 +224,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
               onClick={toggleVote}
               data-active={upvoted ? '' : undefined}
               aria-pressed={upvoted}
-              className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px]"
+              className="flex h-8 items-center gap-1 rounded-lg px-2 text-[13px]"
               aria-label={t('glossary.upvote', { defaultValue: 'Upvote' })}
             >
               <ArrowBigUp className={cn('h-[19px] w-[19px] shrink-0', upvoted && 'fill-current')} strokeWidth={1.8} />
@@ -234,7 +237,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
                 onClick={toggleLike}
                 data-active={liked ? '' : undefined}
                 aria-pressed={liked}
-                className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+                className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
                 aria-label={t('reactionInfo.labels.like', { defaultValue: 'Like' })}
               >
                 <ThumbsUp className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
@@ -245,7 +248,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEngaged?.(); open(); }}
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('dehubLinks.viewRequest', { defaultValue: 'View request' })}
             title={t('dehubLinks.viewRequest', { defaultValue: 'View request' })}
           >
@@ -255,9 +258,10 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
       )}
 
       {canReply && replyOpen && (
-        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl px-3 py-2" onClick={stop}>
+        <div data-feed-reply className="mt-1.5 flex items-end gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" onClick={stop}>
           <textarea
             ref={inputRef}
+            data-bare-field
             value={draft}
             rows={1}
             maxLength={5000}
@@ -276,12 +280,12 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
             placeholder={replyTo
               ? t('features.replyingTo', { name: `@${replyTo}`, defaultValue: 'Replying to {{name}}' })
               : t('features.writeReply', { defaultValue: 'Write a reply...' })}
-            className="min-h-[24px] flex-1 resize-none bg-transparent text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
+            className="min-h-[32px] min-w-0 flex-1 resize-none bg-transparent px-0 py-[6px] text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
           />
           <button
             type="button"
             onClick={() => void send()}
-            disabled={!draft.trim() || submit.isPending}
+            disabled={replyIsEmpty(draft, replyTo) || submit.isPending}
             data-feed-pill="primary"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-40"
             aria-label={t('tip.send', { defaultValue: 'Send' })}

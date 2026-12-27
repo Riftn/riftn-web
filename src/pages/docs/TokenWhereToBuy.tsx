@@ -1,8 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Clock } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -10,36 +9,32 @@ const TokenWhereToBuy = () => {
   const { t: _t } = _useCopy();
   const { t } = useLanguage();
 
-  // The old token's exchange and contract links are gone. The new token is
-  // not trading yet, so this page says so and points at the launch list.
+  // Tokens are bought on /buy. The old token's exchange and contract links are
+  // gone, and the on-chain token is not trading yet, so this page says so.
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h1 className="text-4xl font-bold text-foreground mb-4">{t('tokenWhereToBuy.title')}</h1>
       </div>
 
-      <Card data-token-coming-soon>
-        <CardContent className="p-6 sm:p-8 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <Clock className="w-3.5 h-3.5" />
-            {_t('tokenLaunch.eyebrow', 'Coming soon')}
-          </span>
-          <h2 className="mt-4 text-2xl font-bold text-foreground">{_t('tokenLaunch.riftTitle', '$RIFT on-chain launch')}</h2>
-          <p className="mt-2 text-muted-foreground leading-relaxed max-w-md mx-auto">
+      <Card data-token-buy>
+        <CardContent>
+          <h2 className="text-xl font-semibold text-foreground">{_t('tokenPacks.title')}</h2>
+          <p className="mt-2 text-muted-foreground leading-relaxed">
             {t('faq.a4LaunchCurrent')}
           </p>
           <Link
             to="/buy"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            {_t('tokenLaunch.notifyMe', 'Notify me')}
+            {_t('tokenPacks.title')}
           </Link>
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{_t('peerBuy.title')}</CardTitle>
+          <CardTitle>{_t('peerBuy.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-3 text-muted-foreground">{_t('peerBuy.note')}</p>
@@ -47,9 +42,9 @@ const TokenWhereToBuy = () => {
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('tokenWhereToBuy.disclaimer')}</CardTitle>
+          <CardTitle>{t('tokenWhereToBuy.disclaimer')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed text-sm">{t('faq.a20')}</p>

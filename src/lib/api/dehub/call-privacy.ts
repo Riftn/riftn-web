@@ -31,3 +31,21 @@ export function takesCallFrom(peer: string): Promise<boolean> {
     return res?.allowed !== false;
   });
 }
+
+export interface CallListPerson {
+  address: string;
+  username?: string;
+  displayName?: string;
+  avatarImageUrl?: string;
+}
+
+/** The people on my own call list ("Only people I choose"). */
+export async function getCallList(): Promise<CallListPerson[]> {
+  const res = await apiCall<{ data?: CallListPerson[] }>('/api/dm/call-list', { method: 'GET', requiresAuth: true });
+  if (!Array.isArray(res?.data)) throw new Error('Could not load the call list');
+  return res.data.filter(person => !!person?.address);
+}
+
+export async function changeCallList(address: string, add: boolean): Promise<void> {
+  await apiCall<unknown>('/api/dm/call-list', { method: add ? 'POST' : 'DELETE', body: { userAddress: address }, requiresAuth: true });
+}

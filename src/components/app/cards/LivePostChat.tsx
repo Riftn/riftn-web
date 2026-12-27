@@ -1,4 +1,5 @@
 import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
@@ -14,16 +15,18 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type ReactNode, type UIEvent } from 'react';
+import { Component, memo, startTransition, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type MutableRefObject, type ReactNode, type RefObject, type UIEvent } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Loader2, RotateCcw, Pin, CornerDownRight, ArrowUp } from "lucide-react";
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from '@/components/app/chat/message-menu-kit';
 import { ReactionGlyph, RollingCount, useReactionHost } from '@/components/app/chat/ReactionArrival';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
 import { ChatReactorsDrawer } from '@/components/app/chat/ChatReactorsDrawer';
 import Eye from "@/components/ui/cut-icons/visibility";
 import Languages from "@/components/ui/cut-icons/language";
@@ -38,12 +41,16 @@ import Mic from "@/components/ui/cut-icons/mic";
 import X from "@/components/ui/cut-icons/close";
 
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { LiveChatFlowContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveClearedLine, newestSpokenLine } from '@/components/app/live/LiveClearedLine';
+import { LiveChatFlowContext, LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveTabChatContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
+import { starterRewardName } from '@/components/app/live/points/useRewardNames';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
 import { getStreamRewards } from '@/lib/api/dehub/live-rewards';
@@ -59,6 +66,9 @@ import { useLiveChatMessages } from '@/hooks/use-livechat';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
+import { isAtEnd, useFollowNewest } from '@/hooks/use-follow-newest';
+import { UnreadJumpButton } from '@/components/app/chat/UnreadJump';
+import { glideToBottom } from '@/lib/chat-lines-below';
 import { useAuth } from '@/contexts/AuthContext';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import '@/styles/tip-wall.css';
@@ -74,11 +84,15 @@ import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { SupabaseLiveChatMessage } from '@/hooks/use-livechat';
-import { useStreamChatJoins } from '@/hooks/use-stream-chat-joins';
+import { useStreamChatMoments } from '@/hooks/use-stream-chat-joins';
+import type { StreamActivity } from '@/lib/api/dehub/livestream';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
+import { useSwipeAway } from '@/hooks/use-swipe-away';
+import { LiveChatAwayTab } from '@/components/app/live/LiveChatAwayTab';
+import { useHoldDragClear } from '@/hooks/use-hold-drag-clear';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
 import Reply from '@/components/ui/cut-icons/reply';
@@ -90,7 +104,7 @@ import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } 
 import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { Flag, ImagePlus, Link2 } from 'lucide-react';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { stripBold } from '@/lib/bold-markup';
 import { personName } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -136,12 +150,7 @@ function CreatorBadges({ badges }: { badges?: ChatCreatorBadge[] }) {
 function LiveMessageBody({ onReply, children }: { onReply?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSwipeReply(ref, onReply);
-  return <div ref={ref} className="flex items-start gap-2">{children}</div>;
-}
-
-/** Live chat badge */
-function LiveChatBadge({ badgeBalance, badgeLock, username }: { badgeBalance?: number | null; badgeLock?: BadgeLock | null; username?: string | null }) {
-  return <BadgeIcon badgeBalance={badgeBalance} badgeLock={badgeLock} username={username} className="w-[1em] h-[1em]" />;
+  return <div ref={ref} data-swipe-reply={onReply ? '' : undefined} className="flex items-start gap-2">{children}</div>;
 }
 
 /** What the hold menu needs to offer Translate / Show original for one line. */
@@ -207,7 +216,7 @@ function TranslatableChatMsg({ content, onHandle, onEditAt }: { content: string;
             </button>
           ) : null}
           {translateError && (
-            <span className="text-zinc-500 text-[10px]">{translateError}</span>
+            <span className="text-zinc-500 text-[11px]">{translateError}</span>
           )}
         </div>
       )}
@@ -268,8 +277,269 @@ const TIMEOUTS = [
   { seconds: 3600, key: 'timeout1h' },
 ] as const;
 
+/** What a line can do. One object for the life of the chat, so it never redraws a line. */
+interface LineActs {
+  reply: (msg: SupabaseLiveChatMessage) => void;
+  react: (msg: SupabaseLiveChatMessage, emoji: string) => void;
+  toggleReaction: (msg: SupabaseLiveChatMessage, emoji: string) => void;
+  showReactors: (id: string) => void;
+  goTo: (id: string) => void;
+  give: (target: GiveTarget) => void;
+  edit: (msg: SupabaseLiveChatMessage, caret: number | null) => void;
+  saveEdit: (msg: SupabaseLiveChatMessage, next: string) => ReturnType<LiveChat['editMessage']>;
+  stopEditing: () => void;
+  viewImage: (url: string) => void;
+  translateHandleFor: (id: string) => (handle: TranslateHandle | null) => void;
+  retry: (key: string) => void;
+  discard: (key: string) => void;
+  openMenu: (msg: SupabaseLiveChatMessage, point: { x: number; y: number }) => void;
+}
+type LiveChat = ReturnType<typeof useLiveChatMessages>;
+
+interface LiveChatLineProps {
+  msg: SupabaseLiveChatMessage;
+  moment?: StreamActivity;
+  /** How the line arrives (a leading space, then its classes), or nothing. */
+  land: string;
+  overlay: boolean;
+  viewer?: string;
+  mine: boolean;
+  pinned: boolean;
+  editing: boolean;
+  editCaret: number | null;
+  canReply: boolean;
+  /** Some line is held: none of them may swipe. */
+  holding: boolean;
+  canGive: boolean;
+  rows: MutableRefObject<Map<string, HTMLDivElement>>;
+  act: LineActs;
+}
+
+/**
+ * One line of the chat. It redraws only when something about that line
+ * changes: every new message used to redraw the whole list, and the scroll
+ * under the reader's finger waited for it.
+ */
+const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, overlay, viewer, mine, pinned, editing, editCaret, canReply, holding, canGive, rows, act }: LiveChatLineProps) {
+  const { t } = useI18n();
+  const _copy = t;
+  if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
+    return (
+      <div data-post-activity="report" className={`flex items-center gap-2 py-1 px-1 rounded-lg${land}`}>
+        <span className="w-6 flex justify-center flex-shrink-0"><Flag className="w-3.5 h-3.5 text-zinc-500" strokeWidth={2} aria-hidden /></span>
+        <span className="flex-1 min-w-0 text-xs text-zinc-400">{msg.content}</span>
+      </div>
+    );
+  }
+  if (msg.message_type === 'system') {
+    const who = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" }));
+    const face = msg.sender_avatar_url ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url) : undefined;
+    return (
+      <div className={`flex items-start gap-2 py-1 px-1 rounded-lg${land}`}>
+        <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
+        <div className="flex-1 min-w-0 text-xs">
+          {moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
+          {moment?.type === 'gift' ? (
+            <>
+              <span className="text-zinc-400 ml-1.5">
+                {t('live.chatSentGift')}
+                <DhbAmount amount={moment.giftAmount} currency={moment.giftCurrency} iconClassName="h-3 w-3" className="ml-1" />
+              </span>
+              {msg.content && (
+                <p className="chat-body text-zinc-300 break-words whitespace-pre-wrap mt-0.5"><InlineEmoji value={msg.content} /></p>
+              )}
+            </>
+          ) : moment?.type === 'pointsGift' ? (
+            <span className="text-zinc-400 ml-1.5 inline-flex items-center gap-1 align-middle" data-points-gift-line>
+              <PointsIcon className="h-3 w-3" />
+              {msg.content}
+            </span>
+          ) : moment?.type === 'reward' ? (
+            <>
+              <span className="text-zinc-400 ml-1.5 inline-flex items-center gap-1 align-middle">
+                <PointsIcon className="h-3 w-3" />
+                {t('livePoints.chatRedeemedShort')}
+                <span className="font-semibold text-white">{starterRewardName(moment.rewardTitle ?? '', t)}</span>
+              </span>
+              {moment.message && (
+                <p className="chat-body text-zinc-300 break-words whitespace-pre-wrap mt-0.5">{moment.message}</p>
+              )}
+            </>
+          ) : (
+            <span className="text-zinc-400 ml-1.5"><InlineEmoji value={msg.content} /></span>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const avatarUrl = msg.sender_avatar_url
+    ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url)
+    : undefined;
+  const displayName = personName({ displayName: msg.sender_display_name, username: msg.sender_username });
+  const reply = canReply && !editing
+    ? () => act.reply(msg)
+    : undefined;
+
+  return (
+    <div
+      id={chatMessageDomId(msg.id)}
+      ref={(el) => { if (el) rows.current.set(msg.id, el); else rows.current.delete(msg.id); }}
+      data-live-msg={msg.id}
+      onDoubleClick={(e) => dblClickReact(e, msg.reactions, viewer, canReply && !editing && !mine && !msg.send_state && ((emoji) => act.react(msg, emoji)))}
+      data-chat-row
+      className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${pinned ? 'bg-white/[0.06]' : ''}${land}`}
+    >
+      <LiveMessageBody onReply={!holding && !msg.send_state && !msg.id.startsWith('temp-') ? reply : undefined}>
+        <LiveChatAvatar src={avatarUrl} address={msg.sender_address} name={displayName} />
+        <div className="flex-1 min-w-0">
+          {msg.reply_to && (
+            <button
+              type="button"
+              onClick={() => act.goTo(msg.reply_to!.id)}
+              className="mb-0.5 flex min-w-0 max-w-full items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200"
+            >
+              <CornerDownRight className="h-3 w-3 shrink-0" />
+              {/* min-w-0: a flex item will not shrink below its text
+                  by itself, so a long quoted line pushed the whole
+                  list sideways on phones. */}
+              <span className="max-w-[45%] shrink-0 truncate font-semibold">{msg.reply_to.sender_name}</span>
+              <span className="min-w-0 truncate">{stripBold(msg.reply_to.content)}</span>
+            </button>
+          )}
+          <div className="flex items-baseline gap-1.5">
+            <span style={overlay ? { color: liveNameColor(displayName) } : undefined} className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
+              {canGive ? (
+                <button
+                  type="button"
+                  data-give-points-name
+                  onClick={() => act.give({ to: msg.sender_username || msg.sender_address, name: displayName })}
+                  title={t('livePoints.give.titleTo', { name: displayName })}
+                  className="text-[13px] font-semibold text-inherit truncate max-w-[120px] hover:underline"
+                >
+                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                </button>
+              ) : (
+                <span className="text-[13px] font-semibold text-inherit truncate max-w-[120px]">
+                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                </span>
+              )}
+              <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
+              <CreatorBadges badges={msg.sender_creator_badges} />
+            </span>
+            {pinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}
+          </div>
+          {editing ? (
+            <InPlaceEditField
+              draftKey={`chat:edit:${msg.id}`}
+              text={msg.content || ''}
+              caret={editCaret}
+              onSave={(next) => act.saveEdit(msg, next)}
+              onDone={act.stopEditing}
+              maxLength={500}
+              className="text-sm text-zinc-300 whitespace-pre-wrap"
+            />
+          ) : (msg.message_type === 'audio' || msg.message_type === 'voice') && (msg.audio_url || msg.image_url) ? (
+            <div className="mt-1">
+              <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
+            </div>
+          ) : msg.message_type === 'image' && msg.image_url ? (
+            <>
+            <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => act.viewImage(getMediaUrl(msg.image_url) || msg.image_url!)} /></PublicAttachment>
+            {msg.content && <span className="block break-words">{msg.content}</span>}
+            </>
+          ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
+            <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
+          ) : (
+            <TranslatableChatMsg
+              content={msg.content}
+              onHandle={act.translateHandleFor(msg.id)}
+              onEditAt={mine && !msg.send_state && !msg.id.startsWith('temp-') ? (caret) => act.edit(msg, caret) : undefined}
+            />
+          )}
+          {/* Over the picture the lines carry no clock (TikTok style);
+              your own line still shows its sending state. */}
+          <span className={cn('text-[11px] text-zinc-400 mt-0.5 items-center gap-1.5', overlay && !msg.client_key ? 'hidden' : 'flex')}>
+            {!overlay && formatMessageTime(new Date(msg.created_at))}
+            {msg.client_key && (
+              <SendStatus
+                state={msg.send_state}
+                onRetry={() => act.retry(msg.client_key!)}
+                onDiscard={() => act.discard(msg.client_key!)}
+              />
+            )}
+          </span>
+          <StreamReactionChips
+            messageId={msg.id}
+            reactions={msg.reactions}
+            viewer={viewer}
+            onChip={(emoji) => (mine ? act.showReactors(msg.id) : act.toggleReaction(msg, emoji))}
+            overVideo={overlay}
+          />
+        </div>
+        {/* One "..." on hover: every action lives in the message menu, as in Public Chat. */}
+        {!editing && !(msg.client_key && msg.send_state === 'failed') && (
+          <MessageMoreButton
+            className="mt-0.5"
+            onOpen={(point) => act.openMenu(msg, point)}
+          />
+        )}
+      </LiveMessageBody>
+    </div>
+  );
+}, (props) => props.msg, 'LiveChatLine'));
+
+/** Most browsers keep the reader's place when lines above come or go. Safari does not. */
+const browserKeepsPlace = () => typeof CSS !== 'undefined' && !!CSS.supports?.('overflow-anchor', 'auto');
+
+/**
+ * The lines themselves. Older ones joining above, or the oldest dropping off,
+ * must not move what is being read: measured just before they change and put
+ * back before the screen paints.
+ *
+ * A gap between flex items, not space-y: that rule looks at each line's
+ * neighbours, so one line leaving restyled every line after it.
+ */
+class ChatLines extends Component<{ listRef: RefObject<HTMLElement>; boxRef: RefObject<HTMLDivElement>; children: ReactNode }> {
+  getSnapshotBeforeUpdate(before: { children: ReactNode }) {
+    const list = this.props.listRef.current;
+    const lines = this.props.boxRef.current?.children;
+    if (!list || !lines?.length || before.children === this.props.children || browserKeepsPlace()) return null;
+    const edge = list.getBoundingClientRect().top;
+    let low = 0;
+    let high = lines.length - 1;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (lines[mid].getBoundingClientRect().bottom > edge) high = mid;
+      else low = mid + 1;
+    }
+    return { line: lines[low], top: lines[low].getBoundingClientRect().top };
+  }
+
+  componentDidUpdate(_props: unknown, _state: unknown, kept: { line: Element; top: number } | null) {
+    const list = this.props.listRef.current;
+    if (!list || !kept?.line.isConnected) return;
+    const moved = kept.line.getBoundingClientRect().top - kept.top;
+    if (Math.abs(moved) >= 1) list.scrollTop += moved;
+  }
+
+  render() {
+    return <div ref={this.props.boxRef} className="flex flex-col gap-1 py-1">{this.props.children}</div>;
+  }
+}
+
 /** Lines drawn while the reader is at the newest one (see shownMessages). */
 const CHAT_TAIL_LINES = 80;
+/** Older lines join this many at a time once the reader scrolls back. */
+const CHAT_MORE_LINES = 20;
+/** How far past its size the drawn list may run before its oldest lines go, all at once. */
+const CHAT_SPARE_LINES = 40;
+/** Back at the newest line for this long, the older ones are let go again. */
+const CHAT_SETTLED_MS = 2000;
+
+/** What people said waits this long at most for who joined, tipped and liked. */
+const MOMENTS_WAIT_MS = 2000;
+/** A room this many people came into has more lines than fit over the picture, so the grey ones fill that place too. */
+const FULL_ROOM_VIEWS = 10;
 
 export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
   // The desktop watch room asks for the flowing overlay through context, since
@@ -289,6 +559,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // this chat. They share the composer's row — see live-viewer-actions.
   const viewerActions = useLiveViewerActions();
   const watchPanel = useContext(LiveWatchPanelContext);
+  const underTab = useContext(LiveTabChatContext);
+  const clearScreen = useContext(LiveClearScreenContext);
   const { t } = useI18n();
   const streamId = tokenId ? streamChatRoomId(tokenId) : '';
   // The card unmounts every time the post scrolls out of the feed, so without
@@ -296,7 +568,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Detach the stored draft on end so the composer also remeasures at its
   // empty height. Keep the saved words if the host resumes the same room.
   const [newMessage, setNewMessage] = useDraft(streamId && !isOffline ? `live:${streamId}` : null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The box grows with the message (up to 128px, like the other chat boxes)
   // so everything typed stays in view, and it eases to each new height
@@ -307,15 +579,32 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const [uploading, setUploading] = useState(false);
   const [replyTo, setReplyTo] = useState<SupabaseLiveChatMessage | null>(null);
   const boxHeightRef = useRef<number | null>(null);
+  const boxFitRef = useRef({ mode: '', length: 0, least: Infinity });
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
+    // Measuring means collapsing the box, which restyles the whole page several
+    // times: a tenth of a second for every letter. Most letters change nothing,
+    // so measure only when the words may need another height.
+    const fit = boxFitRef.current;
+    const mode = `${overlay}:${replyTo?.id ?? ''}`;
+    if (fit.mode !== mode) Object.assign(fit, { mode, least: Infinity });
+    else {
+      const longer = newMessage.length >= fit.length;
+      const height = boxHeightRef.current ?? 0;
+      fit.length = newMessage.length;
+      const full = longer && height >= 128;
+      const settled = longer || height <= fit.least;
+      if (full || (settled && el.scrollHeight <= el.clientHeight)) return;
+    }
+    fit.length = newMessage.length;
     const before = el.offsetHeight;
     const keepScroll = el.scrollTop;
     const atEnd = el.selectionStart === el.value.length;
     el.style.transition = 'none';
     el.style.height = 'auto';
     const target = Math.min(el.scrollHeight + (el.offsetHeight - el.clientHeight), 128);
+    fit.least = Math.min(fit.least, target);
     if (boxHeightRef.current === null || Math.abs(before - target) < 1) {
       el.style.height = `${target}px`;
       el.scrollTop = atEnd ? el.scrollHeight : keepScroll;
@@ -359,7 +648,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // The send key stays mounted while it folds away.
   const [keyLeaving, setKeyLeaving] = useState(false);
   useEffect(() => { setPhoto(null); }, [streamId, replyTo?.id]);
-  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo);
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const showSend = !isOffline && (typing || !!newMessage.trim() || !!photo || !!gifUrl);
   const wasShowingSendRef = useRef(showSend);
   useEffect(() => {
     if (wasShowingSendRef.current && !showSend) {
@@ -407,7 +698,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     onMentionInsert: (_user, newText) => setNewMessage(newText),
   });
 
-  const { messages: chatMessages, isLoading, send, retrySend, discardSend, editMessage, deleteMessage, addReaction, removeReaction, isModerator, isBanned: bannedHere, mutedUntil, staff, isSuperModerator } = useLiveChatMessages(streamId);
+  const { messages: chatMessages, isLoading: messagesLoading, send, retrySend, discardSend, editMessage, deleteMessage, addReaction, removeReaction, isModerator, isBanned: bannedHere, mutedUntil, staff, isSuperModerator } = useLiveChatMessages(streamId);
   // The stream's creator and the moderators they appointed act on other people's lines.
   const canModerate = isHost || isModerator;
   // Platform moderators can only be timed out or banned by a super moderator.
@@ -425,7 +716,15 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Joins and gifts, as the app's chat has always drawn them: a row with the
   // viewer's face and name, then what they did. They used to be a bare grey
   // line with no avatar, and gifts were not in the chat at all.
-  const allMoments = useStreamChatJoins(liveStreamId, isOffline);
+  const { joins: allMoments, loaded: momentsLoaded } = useStreamChatMoments(liveStreamId, isOffline);
+  // They open together: whichever came second pushed the first ones away.
+  const [waitedForMoments, setWaitedForMoments] = useState(false);
+  const isLoading = messagesLoading || (!momentsLoaded && !waitedForMoments);
+  useEffect(() => {
+    if (messagesLoading || momentsLoaded) return;
+    const timer = setTimeout(() => setWaitedForMoments(true), MOMENTS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [messagesLoading, momentsLoaded]);
   // After the stream, arrivals are noise around what people said: a replay
   // keeps the messages, gifts, follows and the reactions people sent.
   const moments = useMemo(
@@ -439,43 +738,82 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Built once per change of the lines, not on every render: typing a single
   // letter used to re-sort the whole room.
   const momentById = useMemo(() => new Map(moments.map((m) => [`system:${m.id}`, m])), [moments]);
-  const messages: SupabaseLiveChatMessage[] = useMemo(() => [
-    ...chatMessages,
-    ...moments.map((moment): SupabaseLiveChatMessage => ({
-      id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
-      sender_username: moment.username || null, sender_display_name: moment.displayName || null,
-      sender_avatar_url: moment.avatarUrl || null,
-      content: moment.type === 'follow'
-        ? t('liveOverlay.newFollower', { name: personName({ username: moment.username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" })) })
-        : moment.type === 'reaction'
-        ? t('live.chatReaction', { defaultValue: 'sent {{taps}}x {{emoji}}', taps: moment.taps, emoji: moment.reactionEmoji })
-        : moment.type === 'gift'
-        ? (moment.message || '')
-        : moment.type === 'giftSub'
-          ? t('liveHype.chat.giftedSubs', { count: moment.giftCount ?? 1 })
-          : moment.type === 'reward'
-            ? t('livePoints.chatRedeemed', { title: moment.rewardTitle || '' }) + (moment.message ? `: ${moment.message}` : '')
-          : moment.type === 'pointsGift'
-            ? t('livePoints.give.chatLine', { amount: formatCount(moment.pointsAmount ?? 0), name: moment.recipientName || '' })
-          : t('live.chatJoined'),
-      message_type: 'system', image_url: null, is_pinned: false, created_at: moment.timestamp,
-    })),
-    ...postActivity.map((line): SupabaseLiveChatMessage => ({
-      id: `activity:${line.id}`, room_id: streamId, sender_address: line.address || '',
-      sender_username: line.username || null, sender_display_name: line.displayName || null,
-      sender_avatar_url: line.avatarImageUrl || null,
-      content: activityText(line),
-      message_type: 'system', image_url: null, is_pinned: false, created_at: line.at,
-    })),
-  ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)), [chatMessages, moments, postActivity, activityText, streamId, t]);
-  // A busy room drew every line it held (up to 300) on each new message, and
-  // that work starved the stream's picture beside it. While the reader sits
-  // at the newest line only the tail is drawn; scrolling up, or jumping to an
-  // older line, draws the rest.
+  // The arrivals and gifts are lines of their own, made once each: a message
+  // landing, or one more like, must not make them all look new.
+  const momentRows = useMemo(() => {
+    const made = new WeakMap<StreamActivity, SupabaseLiveChatMessage>();
+    return (moment: StreamActivity) => {
+      let row = made.get(moment);
+      if (!row) made.set(moment, (row = {
+        id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
+        sender_username: moment.username || null, sender_display_name: moment.displayName || null,
+        sender_avatar_url: moment.avatarUrl || null,
+        content: moment.type === 'follow'
+          ? t('liveOverlay.newFollower', { name: personName({ username: moment.username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" })) })
+          : moment.type === 'reaction'
+          ? t('live.chatReaction', { defaultValue: 'sent {{taps}}x {{emoji}}', taps: moment.taps, emoji: moment.reactionEmoji })
+          : moment.type === 'gift'
+          ? (moment.message || '')
+          : moment.type === 'giftSub'
+            ? t('liveHype.chat.giftedSubs', { count: moment.giftCount ?? 1 })
+            : moment.type === 'reward'
+              ? t('livePoints.chatRedeemed', { title: starterRewardName(moment.rewardTitle || '', t) }) + (moment.message ? `: ${moment.message}` : '')
+            : moment.type === 'pointsGift'
+              ? t('livePoints.give.chatLine', { amount: formatCount(moment.pointsAmount ?? 0), name: moment.recipientName || '' })
+            : t('live.chatJoined'),
+        message_type: 'system', image_url: null, is_pinned: false, created_at: moment.timestamp,
+      }));
+      return row;
+    };
+  }, [streamId, t, _copy]);
+  const activityRows = useMemo(() => postActivity.map((line): SupabaseLiveChatMessage => ({
+    id: `activity:${line.id}`, room_id: streamId, sender_address: line.address || '',
+    sender_username: line.username || null, sender_display_name: line.displayName || null,
+    sender_avatar_url: line.avatarImageUrl || null,
+    content: activityText(line),
+    message_type: 'system', image_url: null, is_pinned: false, created_at: line.at,
+  })), [postActivity, activityText, streamId]);
+  const messages: SupabaseLiveChatMessage[] = useMemo(
+    () => [...chatMessages, ...moments.map(momentRows), ...activityRows]
+      .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)),
+    [chatMessages, moments, momentRows, activityRows],
+  );
+  // While the reader sits at the newest line only the tail is drawn. Scrolling
+  // back brings the rest in a few at a time, well before they are reached:
+  // drawing hundreds at once froze the list mid-scroll.
   // A mention link (?chatMessage=) may point above the tail.
-  const [showAllLines, setShowAllLines] = useState(() => new URLSearchParams(window.location.search).has('chatMessage'));
-  const shownMessages = showAllLines || messages.length <= CHAT_TAIL_LINES ? messages : messages.slice(-CHAT_TAIL_LINES);
+  const [drawnLines, setDrawnLines] = useState(() => new URLSearchParams(window.location.search).has('chatMessage') ? Infinity : CHAT_TAIL_LINES);
+  const [readingBack, setReadingBack] = useState(false);
+  // The oldest drawn line stays the first for a while: letting one go with
+  // every line that lands made the browser restyle all the others each time.
+  const firstLineRef = useRef<string | null>(null);
+  const shownMessages = useMemo(() => {
+    const first = messages.findIndex((m) => m.id === firstLineRef.current);
+    const drawn = first < 0 ? 0 : messages.length - first;
+    const start = drawn >= Math.min(drawnLines, messages.length) && drawn <= drawnLines + CHAT_SPARE_LINES
+      ? first
+      : Math.max(0, messages.length - drawnLines);
+    firstLineRef.current = messages[start]?.id ?? null;
+    return start ? messages.slice(start) : messages;
+  }, [messages, drawnLines]);
   const tailOnly = shownMessages.length < messages.length;
+  useEffect(() => {
+    if (!readingBack || !tailOnly) return;
+    const id = window.setTimeout(() => startTransition(() => setDrawnLines((lines) => lines + CHAT_MORE_LINES)), 60);
+    return () => window.clearTimeout(id);
+  }, [readingBack, tailOnly, drawnLines]);
+  // Phone viewer: the chat swiped off the picture. A tab on the edge counts what is said meanwhile.
+  const [chatAway, setChatAway] = useState(false);
+  const putAway = useCallback(() => setChatAway(true), []);
+  const bringBack = useCallback(() => {
+    const el = messagesContainerRef.current;
+    if (el) el.style.transform = '';
+    setChatAway(false);
+  }, []);
+  // Screen cleared: the newest line alone stays, drawn on the picture.
+  const clearedSlot = useContext(LiveClearedLineContext);
+  const clearedLine = clearedSlot && !hideMessages ? newestSpokenLine(shownMessages) : null;
+  const clearedName = clearedLine ? personName({ displayName: clearedLine.sender_display_name, username: clearedLine.sender_username }) : '';
   const emptyRoom = !overlay && !isLoading && messages.length === 0;
   // The stream's real audience, shared with the host's broadcast console. This
   // slot used to hold `useLiveChatPresence`, which ignores the room it is given
@@ -500,7 +838,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     return !!giving && !isHost && !!a && a !== (walletAddress || '').toLowerCase() && a !== givingCreator;
   };
   const canPickEmoji = isAuthenticated && !isOffline && !bannedHere && !muted;
-  const showInlinePoints = overlay && !isHost && !isOffline && isAuthenticated && !!liveStreamId && !showSend;
+  const showInlinePoints = (overlay || underTab) && !isHost && !isOffline && isAuthenticated && !!liveStreamId && !showSend;
   // Lines already in the chat when it loaded sit still; anything after glides
   // in, and your own line or gift lands with its text softly glowing (no ring).
   const settledIdsRef = useRef<Set<string> | null>(null);
@@ -535,7 +873,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Tapping the count opens Who's here, the same sheet the phone live page
   // and the app open from their "N here" pill. Fetched only while open.
   const [audienceOpen, setAudienceOpen] = useState(false);
-  const { data: audience, isLoading: audienceLoading } = useLiveAudience(liveStreamId, {
+  const { data: audience } = useLiveAudience(liveStreamId, {
     open: audienceOpen,
     enabled: audienceOpen,
   });
@@ -552,33 +890,99 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // kept scrolling the held line out from under the finger.
   const heldRef = useRef(false);
   const lastAutoScrollRef = useRef(0);
+  const followingRef = useFollowNewest(messagesContainerRef);
+  // Watched by its newest line, not only by how many there are: a busy chat
+  // sits at its cap, where every new line drops an old one and the total
+  // stands still, and the list stopped moving as if it had frozen.
+  const newest = messages[messages.length - 1];
+  const newestKey = newest ? `${messages.length}:${newest.client_key ?? newest.id}` : null;
   useEffect(() => {
     if (heldRef.current) return;
-    if (bottomRef.current) {
+    // Someone reading back stays where they are, unless they just sent a line.
+    const mine = !!newest && !!walletAddress && newest.sender_address?.toLowerCase() === walletAddress.toLowerCase();
+    if (mine) followingRef.current = true;
+    else if (!followingRef.current) return;
+    // Lines arriving back to back jump to the end: a smooth scroll restarted
+    // on every line kept the page repainting non-stop.
+    const now = performance.now();
+    const rapid = now - lastAutoScrollRef.current < 700;
+    lastAutoScrollRef.current = now;
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          // Only the message list moves. scrollIntoView also scrolls every
-          // box around the chat, clipped ones included: in the Shorts viewer
-          // that slid the whole player up by most of a screen, and on the
-          // live page it dragged the page down to the chat.
-          const list = messagesContainerRef.current;
-          // Lines arriving back to back jump to the end: a smooth scroll
-          // restarted on every line kept the page repainting non-stop.
-          const now = performance.now();
-          const rapid = now - lastAutoScrollRef.current < 700;
-          lastAutoScrollRef.current = now;
-          list?.scrollTo({ top: list.scrollHeight, behavior: rapid ? 'auto' : 'smooth' });
-        });
+        // Only the message list moves. scrollIntoView also scrolls every
+        // box around the chat, clipped ones included: in the Shorts viewer
+        // that slid the whole player up by most of a screen, and on the
+        // live page it dragged the page down to the chat.
+        const list = messagesContainerRef.current;
+        // A finger may have landed on the list since: it is the reader's now.
+        if (!list || heldRef.current || !followingRef.current) return;
+        // More than a screen away (the room just loaded) goes straight there.
+        const far = list.scrollHeight - list.scrollTop - list.clientHeight > list.clientHeight;
+        list.scrollTo({ top: list.scrollHeight, behavior: rapid || far ? 'auto' : 'smooth' });
       });
-    }
-  }, [messages.length]);
-  // Back at the newest line: draw only the tail again.
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newestKey]);
+  // Link cards, photos and translations make a line taller after it is drawn.
+  // Someone at the newest line stays on it.
+  const hasLines = messages.length > 0 && !isLoading;
+  // The room's first lines are drawn at the newest one, not scrolled to it.
+  useLayoutEffect(() => {
+    const list = messagesContainerRef.current;
+    if (hasLines && list && followingRef.current && !heldRef.current) list.scrollTop = list.scrollHeight;
+  }, [hasLines, followingRef]);
+  useEffect(() => {
+    const box = linesRef.current;
+    if (!hasLines || !box || typeof ResizeObserver === 'undefined') return;
+    let timer: number | undefined;
+    const stay = () => {
+      const list = messagesContainerRef.current;
+      if (!list || heldRef.current || !followingRef.current) return;
+      list.scrollTop = list.scrollHeight;
+    };
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      // A line that just landed is still gliding in; settle after it.
+      const gliding = 500 - (performance.now() - lastAutoScrollRef.current);
+      if (gliding > 0) timer = window.setTimeout(stay, gliding);
+      else stay();
+    });
+    ro.observe(box);
+    // The room itself can change height (the keyboard, a second live).
+    if (messagesContainerRef.current) ro.observe(messagesContainerRef.current);
+    return () => { ro.disconnect(); window.clearTimeout(timer); };
+  }, [hasLines, followingRef]);
+  const settledTimerRef = useRef<number | undefined>(undefined);
+  // Lines that came and went before the reader scrolled back have landed
+  // already: they join the list still, not gliding in a second time.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const settleLines = useCallback(() => {
+    messagesRef.current.forEach((m) => settledIdsRef.current?.add(m.id));
+  }, []);
+  useEffect(() => () => window.clearTimeout(settledTimerRef.current), []);
   const onListScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
-    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-    if (!atEnd && el.scrollTop < el.clientHeight) setShowAllLines(true);
-    else if (atEnd) setShowAllLines(false);
-  }, []);
+    window.clearTimeout(settledTimerRef.current);
+    if (!isAtEnd(el)) {
+      // The list gliding down to a new line by itself is not reading back.
+      if (!followingRef.current) { settleLines(); setReadingBack(true); }
+      return;
+    }
+    settledTimerRef.current = window.setTimeout(() => {
+      if (!isAtEnd(el) || heldRef.current) return;
+      setReadingBack(false);
+      setDrawnLines(CHAT_TAIL_LINES);
+    }, CHAT_SETTLED_MS);
+  }, [followingRef, settleLines]);
+
+  const toNewest = useCallback(() => {
+    const list = messagesContainerRef.current;
+    if (!list) return;
+    followingRef.current = true;
+    setReadingBack(false);
+    glideToBottom(list);
+  }, [followingRef]);
 
   // The broadcaster's modal makes everything outside it inert. Keep the
   // desktop menus inside that layer, outside the scrolling chat and preview.
@@ -604,7 +1008,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     const list = messagesContainerRef.current;
     if (!el && list && !retried) {
       // An older line than the drawn tail: draw them all, then go to it.
-      setShowAllLines(true);
+      settleLines();
+      setDrawnLines(Infinity);
       requestAnimationFrame(() => requestAnimationFrame(() => scrollToMessageRef.current(messageId, true)));
       return;
     }
@@ -615,7 +1020,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       el.classList.add('bg-white/10');
       setTimeout(() => el.classList.remove('bg-white/10'), 1200);
     }
-  }, []);
+  }, [settleLines]);
   const scrollToMessageRef = useRef(scrollToMessage);
   scrollToMessageRef.current = scrollToMessage;
 
@@ -626,7 +1031,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     !isLoading,
     (id) => {
       const there = chatMessages.some((m) => m.id === id);
-      if (there) setShowAllLines(true);
+      if (there) setDrawnLines(Infinity);
       return there;
     },
     (id) => messageRefs.current.get(id) ?? null,
@@ -639,7 +1044,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       await pinLiveChatMessage(streamId, msg.id);
       setPinnedMessageId(msg.id);
     } catch {
-      toast.error(_copy("copy.675c5fe95089", { defaultValue: "Failed to pin message" }));
+      toast.error(_copy("copy.675c5fe95089", { defaultValue: "Couldn't pin message" }));
     } finally {
       setIsPinning(false);
     }
@@ -652,7 +1057,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       await unpinLiveChatMessage(streamId, pinnedMessageId);
       setPinnedMessageId(null);
     } catch {
-      toast.error(_copy("copy.3b69de078742", { defaultValue: "Failed to unpin message" }));
+      toast.error(_copy("copy.3b69de078742", { defaultValue: "Couldn't unpin message" }));
     } finally {
       setIsPinning(false);
     }
@@ -710,8 +1115,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   heldRef.current = !!held;
   // Right-click (or the "..." on hover) on a computer.
   const menuPoint = useMenuPoint();
+  const saveGifAction = useSaveGifAction();
   const [menuMsg, setMenuMsg] = useState<SupabaseLiveChatMessage | null>(null);
   useEffect(() => { setReplyTo(null); }, [streamId]);
+  const deferHold = useHoldDragClear(messagesContainerRef, overlay && !isHost && !chatAway ? clearScreen : null);
+  useSwipeAway(messagesContainerRef, overlay && !isHost && clearScreen && !chatAway ? putAway : null);
   const messageHold = useHoldMenu((point, target) => {
     const row = target.closest<HTMLElement>('[data-live-msg]');
     const id = row?.getAttribute('data-live-msg');
@@ -719,7 +1127,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     if (!msg || msg.message_type === 'system') return false;
     if (isTouchHold()) {
       if (editingId === msg.id || !row) return false;
-      setHeld({ msg, el: row });
+      const open = () => setHeld({ msg, el: row });
+      if (!deferHold(open)) open();
       return;
     }
     // A computer: the same message menu as Public Chat. Links and selected
@@ -744,7 +1153,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent!" }), { id: toastId });
     } catch (err: any) {
       console.error('[LiveChat] Voice upload failed:', err);
-      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Failed to send voice note" }), { id: toastId });
+      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Couldn't send voice note" }), { id: toastId });
     }
   }, [isAuthenticated, openLoginModal, send, _copy]);
 
@@ -755,7 +1164,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     try {
       await send('', 'gif', gifUrl, replyToId);
     } catch {
-      toast.error(_copy('copy.f59dcbd274a8', { defaultValue: 'Failed to send GIF' }));
+      toast.error(_copy('copy.f59dcbd274a8', { defaultValue: "Couldn't send GIF" }));
     }
   };
 
@@ -765,6 +1174,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       return;
     }
     if (!canPickEmoji || uploading) return;
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      await handleGifSelect(gifUrl);
+      return;
+    }
     if (photo && replyTo) {
       setUploading(true);
       try {
@@ -887,6 +1302,41 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     else addReaction(msg.id, emoji);
   };
 
+  // The lines keep one object of actions; each call reads what is current.
+  const latestActs = useRef<LineActs>(null as unknown as LineActs);
+  latestActs.current = {
+    reply: (msg) => { setReplyTo(msg); textareaRef.current?.focus(); },
+    react: (msg, emoji) => addReaction(msg.id, emoji),
+    toggleReaction,
+    showReactors: setReactorsFor,
+    goTo: scrollToMessage,
+    give: setGiveTarget,
+    edit: startEditing,
+    saveEdit: (msg, next) => editMessage(msg.id, next),
+    stopEditing,
+    viewImage: setViewingImage,
+    translateHandleFor,
+    retry: retrySend,
+    discard: discardSend,
+    openMenu: (msg, point) => { setContextMenuMsg(null); setMenuMsg(msg); menuPoint.openAt(point); },
+  };
+  const lineActs = useMemo<LineActs>(() => ({
+    reply: (...a) => latestActs.current.reply(...a),
+    react: (...a) => latestActs.current.react(...a),
+    toggleReaction: (...a) => latestActs.current.toggleReaction(...a),
+    showReactors: (...a) => latestActs.current.showReactors(...a),
+    goTo: (...a) => latestActs.current.goTo(...a),
+    give: (...a) => latestActs.current.give(...a),
+    edit: (...a) => latestActs.current.edit(...a),
+    saveEdit: (...a) => latestActs.current.saveEdit(...a),
+    stopEditing,
+    viewImage: (...a) => latestActs.current.viewImage(...a),
+    translateHandleFor,
+    retry: (...a) => latestActs.current.retry(...a),
+    discard: (...a) => latestActs.current.discard(...a),
+    openMenu: (...a) => latestActs.current.openMenu(...a),
+  }), [stopEditing, translateHandleFor]);
+
   // The right-click menu: quick reactions, who reacted, then the actions,
   // in the same order as Public Chat's.
   const menuActions: MessageMenuAction[] = [];
@@ -903,13 +1353,15 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       onSelect: () => { if (menuMsg.id === pinnedMessageId) void handleUnpinMessage(); else void handlePinMessage(menuMsg); },
     });
     if (textLine && menuMsg.content?.trim()) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     if (canLinkMessage(menuMsg.id)) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L', onSelect: () => copyChatMessageLink({ kind: 'stream', tokenId }, menuMsg.id) });
     const menuMedia = menuMsg.message_type === 'image' && menuMsg.image_url ? copyableMediaUrl(getMediaUrl(menuMsg.image_url) || menuMsg.image_url)
       : menuMsg.message_type === 'gif' && (menuMsg.image_url || menuMsg.content) ? copyableMediaUrl(outsideImage(menuMsg.image_url || menuMsg.content)) : null;
-    if (menuMedia) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(menuMedia, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
+    const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null);
+    if (saveGif) menuActions.push(saveGif);
+    if (menuMedia) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: () => copyMediaWithToast(menuMedia, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
     if (menuTranslate) menuActions.push(menuTranslate.isTranslated
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: () => menuTranslate.toggle() }
       : { key: 'translate', icon: menuIcons.translate, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), hint: 'T', onSelect: () => menuTranslate.toggle() });
@@ -953,14 +1405,18 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             : 'relative mt-3 border-t border-white/[0.08] pt-3'
       )}
     >
+      {clearedSlot && clearedLine && createPortal(
+        <LiveClearedLine key={clearedLine.id} message={clearedLine} name={clearedName} nameColor={liveNameColor(clearedName)} />,
+        clearedSlot,
+      )}
       {/* Header — the overlay has none. The host already has the room's
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
-      <div className={cn('flex items-center justify-between', overlay && 'hidden',
+      <div className={cn('flex items-center justify-between', (overlay || underTab) && 'hidden',
         watchPanel ? 'mb-2 shrink-0 flex-wrap gap-2 border-b border-white/[0.08] pb-2.5 pt-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
           <MessageSquare className="w-4 h-4 shrink-0 text-zinc-400" aria-hidden="true" />
-          <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream Chat' })}</h3>
+          <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream chat' })}</h3>
           {isOffline && !watchPanel && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
@@ -990,46 +1446,52 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         )}
         </div>
         {watching !== null && (
-          <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} loading={audienceLoading} />
+          <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} />
         )}
       </div>
 
       {/* Pinned message banner (Telegram style) */}
-      {!hideMessages && pinnedMessage && (
-        <button
-          onClick={() => scrollToMessage(pinnedMessage.id)}
+      {!hideMessages && !chatAway && pinnedMessage && (
+        <div
           data-keep-dark={overlay ? '' : undefined}
           className={cn(
-            'w-full flex items-center gap-2 mb-2 px-3 py-2 border-l-2 border-blue-400 text-left transition-colors group',
+            'w-full flex items-center gap-2 mb-2 pr-1 transition-colors group',
             overlay
               ? 'rounded-xl bg-black/40 backdrop-blur-md hover:bg-black/50'
               : 'rounded-lg bg-white/[0.06] hover:bg-white/10'
           )}
         >
-          <Pin className="w-3.5 h-3.5 text-blue-400 shrink-0 fill-current" />
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-blue-400 font-medium leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned Message" })}</p>
-            <p className="text-xs text-zinc-300 truncate">
-              {pinnedMessage.content || (pinnedMessage.message_type === 'voice' ? _copy("copy.68981d194d79", { defaultValue: "🎤 Voice message" }) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}
-            </p>
-          </div>
+          <button type="button" onClick={() => scrollToMessage(pinnedMessage.id)} className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-3 text-left">
+          <Pin className="w-3.5 h-3.5 shrink-0 fill-current text-zinc-300" />
+          <span className="block min-w-0 flex-1">
+            <span className="mb-0.5 block text-[11px] font-medium leading-none text-zinc-300">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
+            <span className="block truncate text-xs text-white">
+              {pinnedMessage.content || (pinnedMessage.message_type === 'voice' ? _copy("copy.68981d194d79", { defaultValue: "Voice message" }) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}
+            </span>
+          </span>
+          </button>
           {isHost && (
             <button
-              onClick={(e) => { e.stopPropagation(); handleUnpinMessage(); }}
+              type="button"
+              onClick={() => { void handleUnpinMessage(); }}
               disabled={isPinning}
-              className="shrink-0 text-zinc-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+              aria-label={_copy("copy.ee3c71613054", { defaultValue: "Unpin" })}
+              className="flex h-9 w-9 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-white"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-        </button>
+        </div>
       )}
 
       {/* Messages */}
+      <div className={cn('relative flex min-h-0 flex-col', (overlay || watchPanel) && 'flex-1', overlay && 'justify-end', hideMessages && 'hidden')}>
       <div
         ref={messagesContainerRef}
         // Scrolling the messages is not a swipe to the next short.
         data-shorts-scrollable
+        data-swipe-away={overlay && !isHost ? '' : undefined}
+        aria-hidden={chatAway || undefined}
         // Over the picture the lines stay white with their shadow in every
         // theme; System Light turned them dark ink on the video.
         data-keep-dark={overlay ? '' : undefined}
@@ -1037,24 +1499,28 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         onScroll={onListScroll}
         className={cn(
           hideMessages && 'hidden',
+          chatAway && 'pointer-events-none',
           // Never sideways: one wide line (a quote, a link, a word with no
           // spaces) used to make the whole list scroll left and right.
           'chat-text-zone overflow-y-auto overflow-x-hidden [overflow-wrap:anywhere] overscroll-contain scrollbar-hide',
+          // The streamer reads the room, so their chat climbs higher; a
+          // viewer is here for the picture.
+          overlay && (isHost ? 'max-h-[60vh]' : 'max-h-[42vh]'),
           overlay
             // The mask lives on the scroller, so the dissolve stays pinned to
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
             // Flowing (TikTok style): lines rise over the foot of the video
-            // and fade out across the top third. No boxes behind the lines.
-            ? 'min-h-0 flex-1 max-h-[42vh] space-y-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_40%)]'
-            : watchPanel ? 'min-h-0 flex-1 space-y-1' : 'h-64 space-y-1 mb-3'
+            // and fade out at the very top. No boxes behind the lines.
+            ? 'min-h-0 flex-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_15%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_15%)]'
+            : watchPanel ? 'min-h-0 flex-1'
+              // Under a card in a feed: at either end of the chat a swipe moves the feed again.
+              : 'h-64 mb-3 [@media(hover:none)]:overscroll-auto'
         )}
       >
-        {!tailOnly && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
+        {!tailOnly && !isLoading && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
         {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-          </div>
+          <div className="flex flex-col gap-1 py-1"><ChatLinesLoading size="live" count={overlay && !(Number(totalViews) >= FULL_ROOM_VIEWS) ? 5 : 12} /></div>
         ) : emptyRoom ? (
           <AppState
             icon="messages"
@@ -1062,180 +1528,37 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             title={isOffline
               ? t('live.chatEmptyReplay', { defaultValue: 'No one chatted in this stream' })
               : _copy('copy.f42e0f66017d', { defaultValue: 'No messages yet' })}
-            description={isOffline ? undefined : _copy('copy.39e31bf6b245', { defaultValue: 'Be the first to say something.' })}
             className={isOffline ? 'h-full' : 'h-[calc(100%-2.5rem)]'}
           />
         ) : (
-          shownMessages.map((msg) => {
-            if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
-              return (
-                <div key={msg.id} data-post-activity="report" className={`flex items-center gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
-                  <span className="w-6 flex justify-center flex-shrink-0"><Flag className="w-3.5 h-3.5 text-zinc-500" strokeWidth={2} aria-hidden /></span>
-                  <span className="flex-1 min-w-0 text-xs text-zinc-400">{msg.content}</span>
-                </div>
-              );
-            }
-            if (msg.message_type === 'system') {
-              const moment = momentById.get(msg.id);
-              const who = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.f541591bfa86", { defaultValue: "A viewer" }));
-              const face = msg.sender_avatar_url ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url) : undefined;
-              return (
-                <div key={msg.id} className={`flex items-start gap-2 py-1 px-1 rounded-lg${landClass(msg)}`}>
-                  <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
-                  <div className="flex-1 min-w-0 text-xs">
-                    {moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
-                    {moment?.type === 'gift' ? (
-                      <>
-                        <span className="text-zinc-400 ml-1.5">
-                          {t('live.chatSentGift')}
-                          <DhbAmount amount={moment.giftAmount} currency={moment.giftCurrency} iconClassName="h-3 w-3" className="ml-1" />
-                        </span>
-                        {msg.content && (
-                          <p className="chat-body text-zinc-300 break-words whitespace-pre-wrap mt-0.5"><InlineEmoji value={msg.content} /></p>
-                        )}
-                      </>
-                    ) : moment?.type === 'pointsGift' ? (
-                      <span className="text-zinc-400 ml-1.5 inline-flex items-center gap-1 align-middle" data-points-gift-line>
-                        <PointsIcon className="h-3 w-3" />
-                        {msg.content}
-                      </span>
-                    ) : moment?.type === 'reward' ? (
-                      <>
-                        <span className="text-zinc-400 ml-1.5 inline-flex items-center gap-1 align-middle">
-                          <PointsIcon className="h-3 w-3" />
-                          {t('livePoints.chatRedeemedShort')}
-                          <span className="font-semibold text-white">{moment.rewardTitle}</span>
-                        </span>
-                        {moment.message && (
-                          <p className="chat-body text-zinc-300 break-words whitespace-pre-wrap mt-0.5">{moment.message}</p>
-                        )}
-                      </>
-                    ) : (
-                      <span className="text-zinc-400 ml-1.5"><InlineEmoji value={msg.content} /></span>
-                    )}
-                  </div>
-                </div>
-              );
-            }
-            const avatarUrl = msg.sender_avatar_url
-              ? buildAvatarUrl(msg.sender_address, msg.sender_avatar_url)
-              : undefined;
-            const displayName = personName({ displayName: msg.sender_display_name, username: msg.sender_username });
-            const isPinned = msg.id === pinnedMessageId;
-            const reply = canReply && editingId !== msg.id
-              ? () => { setReplyTo(msg); textareaRef.current?.focus(); }
-              : undefined;
-
-            return (
-              <div
+          <ChatLines listRef={messagesContainerRef} boxRef={linesRef}>
+            {shownMessages.map((msg) => (
+              <LiveChatLine
                 key={msg.client_key ?? msg.id}
-                id={chatMessageDomId(msg.id)}
-                ref={(el) => { if (el) messageRefs.current.set(msg.id, el); else messageRefs.current.delete(msg.id); }}
-                data-live-msg={msg.id}
-                onDoubleClick={(e) => dblClickReply(e, reply)}
-                data-chat-row
-                className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-blue-400/5 border-l-2 border-blue-400/50 pl-2' : ''}${landClass(msg)}`}
-              >
-                <LiveMessageBody onReply={!held && !msg.send_state && !msg.id.startsWith('temp-') ? reply : undefined}>
-                  <LiveChatAvatar src={avatarUrl} address={msg.sender_address} name={displayName} />
-                  <div className="flex-1 min-w-0">
-                    {msg.reply_to && (
-                      <button
-                        type="button"
-                        onClick={() => scrollToMessage(msg.reply_to!.id)}
-                        className="mb-0.5 flex min-w-0 max-w-full items-center gap-1 text-[10px] text-zinc-400 hover:text-zinc-200"
-                      >
-                        <CornerDownRight className="h-3 w-3 shrink-0" />
-                        {/* min-w-0: a flex item will not shrink below its text
-                            by itself, so a long quoted line pushed the whole
-                            list sideways on phones. */}
-                        <span className="max-w-[45%] shrink-0 truncate font-semibold">{msg.reply_to.sender_name}</span>
-                        <span className="min-w-0 truncate">{stripBold(msg.reply_to.content)}</span>
-                      </button>
-                    )}
-                    <div className="flex items-baseline gap-1.5">
-                      <span style={overlay ? { color: liveNameColor(displayName) } : undefined} className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
-                        {canGiveTo(msg.sender_address) ? (
-                          <button
-                            type="button"
-                            data-give-points-name
-                            onClick={() => setGiveTarget({ to: msg.sender_username || msg.sender_address, name: displayName })}
-                            title={t('livePoints.give.titleTo', { name: displayName })}
-                            className="text-[13px] font-semibold text-inherit truncate max-w-[120px] hover:underline"
-                          >
-                            <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
-                          </button>
-                        ) : (
-                          <span className="text-[13px] font-semibold text-inherit truncate max-w-[120px]">
-                            <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
-                          </span>
-                        )}
-                        <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
-                        <CreatorBadges badges={msg.sender_creator_badges} />
-                      </span>
-                      {isPinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}
-                    </div>
-                    {editingId === msg.id ? (
-                      <InPlaceEditField
-                        draftKey={`chat:edit:${msg.id}`}
-                        text={msg.content || ''}
-                        caret={editCaret}
-                        onSave={(next) => editMessage(msg.id, next)}
-                        onDone={stopEditing}
-                        maxLength={500}
-                        className="text-sm text-zinc-300 whitespace-pre-wrap"
-                      />
-                    ) : (msg.message_type === 'audio' || msg.message_type === 'voice') && (msg.audio_url || msg.image_url) ? (
-                      <div className="mt-1">
-                        <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
-                      </div>
-                    ) : msg.message_type === 'image' && msg.image_url ? (
-                      <>
-                      <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} /></PublicAttachment>
-                      {msg.content && <span className="block break-words">{msg.content}</span>}
-                      </>
-                    ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                      <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
-                    ) : (
-                      <TranslatableChatMsg
-                        content={msg.content}
-                        onHandle={translateHandleFor(msg.id)}
-                        onEditAt={isMine(msg) && !msg.send_state && !msg.id.startsWith('temp-') ? (caret) => startEditing(msg, caret) : undefined}
-                      />
-                    )}
-                    {/* Over the picture the lines carry no clock (TikTok style);
-                        your own line still shows its sending state. */}
-                    <span className={cn('text-[10px] text-zinc-600 mt-0.5 items-center gap-1.5', overlay && !msg.client_key ? 'hidden' : 'flex')}>
-                      {!overlay && formatMessageTime(new Date(msg.created_at))}
-                      {msg.client_key && (
-                        <SendStatus
-                          state={msg.send_state}
-                          onRetry={() => retrySend(msg.client_key!)}
-                          onDiscard={() => discardSend(msg.client_key!)}
-                        />
-                      )}
-                    </span>
-                    <StreamReactionChips
-                      messageId={msg.id}
-                      reactions={msg.reactions}
-                      viewer={viewer}
-                      onChip={(emoji) => (isMine(msg) ? setReactorsFor(msg.id) : toggleReaction(msg, emoji))}
-                      overVideo={overlay}
-                    />
-                  </div>
-                  {/* One "..." on hover: every action lives in the message menu, as in Public Chat. */}
-                  {editingId !== msg.id && !(msg.client_key && msg.send_state === 'failed') && (
-                    <MessageMoreButton
-                      className="mt-0.5"
-                      onOpen={(point) => { setContextMenuMsg(null); setMenuMsg(msg); menuPoint.openAt(point); }}
-                    />
-                  )}
-                </LiveMessageBody>
-              </div>
-            );
-          })
+                msg={msg}
+                moment={msg.message_type === 'system' ? momentById.get(msg.id) : undefined}
+                land={landClass(msg)}
+                overlay={overlay}
+                viewer={viewer}
+                mine={isMine(msg)}
+                pinned={msg.id === pinnedMessageId}
+                editing={editingId === msg.id}
+                editCaret={editingId === msg.id ? editCaret : null}
+                canReply={canReply}
+                holding={!!held}
+                canGive={canGiveTo(msg.sender_address)}
+                rows={messageRefs}
+                act={lineActs}
+              />
+            ))}
+          </ChatLines>
         )}
-        <div ref={bottomRef} />
+      </div>
+      {/* Beside the last line while you read back: one tap returns to the newest. */}
+      <div data-keep-dark="" className={cn('absolute right-1 z-10', overlay ? 'bottom-3' : watchPanel ? 'bottom-2' : 'bottom-5')}>
+        <UnreadJumpButton show={readingBack && !held && !chatAway} up={false} count={0} onClick={toNewest} />
+      </div>
+      {chatAway && <LiveChatAwayTab messages={messages} isMine={isMine} onOpen={bringBack} />}
       </div>
 
       {replayOverlay && (
@@ -1243,7 +1566,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           type="button"
           aria-expanded={!chatCollapsed}
           data-keep-dark=""
-          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-black/70 px-3 text-sm font-medium text-white"
+          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg bg-black/70 px-3 text-sm font-medium text-white"
           onClick={() => setChatCollapsed(collapsed => !collapsed)}
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
@@ -1253,7 +1576,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
 
       {/* Over the desktop picture the rewards strip would crowd out the lines;
           it stays in the full chat panel. */}
-      {!!liveStreamId && !isOffline && !flow && <StreamChatRewards streamId={liveStreamId} />}
+      {!!liveStreamId && !isOffline && !flow && <StreamChatRewards streamId={liveStreamId} overlay={overlay} />}
 
       {lineMenu}
 
@@ -1344,6 +1667,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             with nothing left to send. A reply sits inside the box, on top of
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
+        {gifUrl && !isOffline && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
         <div ref={composeRowRef} className="flex items-end gap-2">
         <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
 
@@ -1354,8 +1678,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               className={cn('live-reply-quote absolute left-3 top-2 z-[1] flex items-center gap-1.5 border-l-2 pl-2 text-[11px] leading-tight', overlay ? 'right-12 border-white' : 'right-12 border-current')}
             >
               {canPickEmoji && (photo ? (
-                <button type="button" className="max-w-[45%] truncate underline" disabled={uploading}
-                  onClick={() => setPhoto(null)} aria-label="Remove attachment">{photo.name} ×</button>
+                <button type="button" className="inline-flex max-w-[45%] items-center gap-1 underline" disabled={uploading}
+                  onClick={() => setPhoto(null)} aria-label="Remove attachment"><span className="truncate">{photo.name}</span><X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               ) : (
                 <label className="relative inline-flex shrink-0 cursor-pointer items-center p-1">
                   <ImagePlus className="h-4 w-4" />
@@ -1397,6 +1721,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               mention.handleInput(val, cursorPos ?? undefined);
             }}
             onKeyDown={handleKeyDown}
+            onPaste={(e) => {
+              const gif = canPickEmoji ? pastedGif(e.clipboardData) : null;
+              if (gif) { e.preventDefault(); setGifUrl(gif); }
+            }}
             onPointerDown={(e) => {
               // Signed out, the box used to sit there disabled and a click
               // did nothing. Now the click opens sign-in instead.
@@ -1419,7 +1747,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               overlay
                 // One bottom row over the picture: a 44-tall box with 12 corners beside
                 // 44 round dark buttons (see live-audience.css), same fill and hairline.
-                ? 'min-h-[44px] rounded-xl border-white/[0.12] bg-[rgb(15_15_18/0.7)] py-[11px] pl-3 backdrop-blur-md placeholder:text-white/80'
+                // The broadcaster's is solid: blurring the live picture under it
+                // redrew the words on every frame.
+                ? cn(isHost ? 'bg-[rgb(15_15_18/0.92)]' : 'bg-[rgb(15_15_18/0.7)] backdrop-blur-md', 'min-h-[44px] rounded-xl border-white/[0.12] py-[11px] pl-3 placeholder:text-white/80')
                 : 'min-h-[46px] rounded-xl border-white/10 bg-white/5 py-3 placeholder:text-zinc-500'
             )}
             rows={1}
@@ -1483,10 +1813,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 type="button"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={handleSend}
-                disabled={uploading || (!newMessage.trim() && !photo) || !canPickEmoji}
+                disabled={uploading || (!newMessage.trim() && !photo && !gifUrl) || !canPickEmoji}
                 aria-label={t('tip.send', { defaultValue: 'Send' })}
                 data-keep-dark={overlay ? '' : undefined}
-                data-state={newMessage.trim() ? 'on' : 'off'}
+                data-state={newMessage.trim() || gifUrl ? 'on' : 'off'}
                 data-enter=""
                 data-leaving={showSend ? undefined : ''}
                 className="live-send-key"
@@ -1496,7 +1826,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             )}
           </div>
         </div>
-        {overlay && viewerActions ? (
+        {(overlay || underTab) && viewerActions ? (
           // No padding of its own: the row is `items-end` and the buttons are
           // the box's height, so anything here lifts them off its baseline.
           // While typing they fold into the box (width to 0, sliding into

@@ -14,14 +14,14 @@
  *   ?w=<widgetId>   one widget, filling the whole source (one source per widget)
  *   ?diag=1         connection state on screen, for when something is not showing
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import '@/styles/live-overlay.css';
 import { SEOHead } from '@/components/SEOHead';
 import { getOverlayByToken, OverlayNotFoundError, type TokenOverlay } from '@/lib/api/dehub/live-overlay';
-import { drawOrder, placeWidget, rectFor } from '@/lib/live-overlay/layout';
+import { drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
 import { isAlertKind, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import { createOverlayEventBus, OverlayEventContext } from '@/components/app/live/overlay/overlay-events';
 import { OverlayWidgetView } from '@/components/app/live/overlay/overlay-widgets';
@@ -30,6 +30,8 @@ import { createRuleBus, RuleAudio, RuleBusContext } from '@/components/app/live/
 import { PollContext, useStreamPoll } from '@/components/app/live/overlay/poll';
 import { OverlayCreatorContext, SubathonContext, useStreamSubathon } from '@/components/app/live/overlay/subathon';
 import { HypeContext, useStreamHype } from '@/components/app/live/overlay/hype-train';
+
+const ObsPet = lazy(() => import('@/components/app/pet/ObsPet'));
 
 /** How often to look for the creator going live, and for a stream ending. */
 const IDLE_POLL_MS = 10_000;
@@ -194,7 +196,8 @@ export default function ObsOverlayPage() {
           <div data-live-overlay data-overlay-layer data-obs-page style={{ position: 'fixed' }} aria-hidden>
             {widgets.map((widget) => {
               // One widget per source: it takes the whole source and OBS places it.
-              const box = onlyWidget ? picture : placeWidget(rectFor(widget, portrait), picture);
+              const rect = rectFor(widget, portrait);
+              const box = onlyWidget ? picture : placeWidget(rect, picture);
               const style = {
                 left: box.left,
                 top: box.top,
@@ -204,18 +207,26 @@ export default function ObsOverlayPage() {
                 '--ow-w': `${box.width}px`,
               } as CSSProperties;
               return (
-                <div key={widget.id} data-overlay-widget={widget.kind} style={style}>
+                <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={(!onlyWidget && spillsOverPicture(widget)) || undefined} style={style}>
                   <OverlayWidgetView
                     kind={widget.kind as OverlayKind}
                     settings={widget.settings || {}}
                     streamId={streamId ?? ''}
                     stats={data!.stats}
                     initialViewers={0}
+                    inVideo
+                    // A source made for one widget is placed by the creator in their own scene: it keeps to itself.
+                    rect={onlyWidget ? undefined : rect}
                   />
                 </div>
               );
             })}
           </div>
+          {!onlyWidget && data && !notFound && (
+            <Suspense fallback={null}>
+              <ObsPet token={token} width={size.w} height={size.h} />
+            </Suspense>
+          )}
     
           {diag && (
             <pre

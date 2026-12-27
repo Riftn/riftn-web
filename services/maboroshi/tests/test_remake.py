@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import access
+import deploy
 import mask_review
 import remake
 import server
@@ -45,13 +46,24 @@ def fixture(path):
         for packet in audio.encode(): output.mux(packet)
 
 
+class SeedanceTariffTests(unittest.TestCase):
+    def test_draft_and_final_seconds_keep_a_quarter_of_the_price(self):
+        costs = {'MABOROSHI_DRAFT_MICROS_PER_SECOND': 132300, 'MABOROSHI_HD_MICROS_PER_SECOND': 698400}
+        for key, cost in costs.items():
+            self.assertGreaterEqual(int(deploy.SEEDANCE_TARIFFS[key]) * .75, cost)
+        row = {'renderer': 'seedance', 'seconds': 10, 'reference_seconds': 0}
+        with patch.dict(os.environ, deploy.SEEDANCE_TARIFFS):
+            self.assertEqual(access.price(row, 'draft'), 3540000)
+            self.assertEqual(access.price(row, 'hd'), 18640000)
+
+
 class RemakeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         task = patch.object(access, 'DATA', Path(self.temp.name)); task.start(); self.addCleanup(task.stop)
         task = patch.dict(os.environ, {'MABOROSHI_MEDIA_SECRET': 's' * 40, 'INTERNAL_SERVICE_SECRET': 'test',
-            'MABOROSHI_PREPARE_MICROS': '1000000', 'MABOROSHI_DRAFT_MICROS_PER_SECOND': '160000', 'MABOROSHI_HD_MICROS_PER_SECOND': '850000'})
+            'MABOROSHI_PREPARE_MICROS': '1000000', 'MABOROSHI_DRAFT_MICROS_PER_SECOND': '177000', 'MABOROSHI_HD_MICROS_PER_SECOND': '932000'})
         task.start(); self.addCleanup(task.stop)
         task = patch('providers.ready', return_value=True); task.start(); self.addCleanup(task.stop)
         with access.database() as db:

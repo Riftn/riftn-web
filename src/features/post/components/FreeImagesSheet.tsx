@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -7,6 +8,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Input } from '@/components/ui/input';
 import { downloadFreeAsset, searchFreeAssets, searchFreeCoverPhotos, type FreeAsset } from '@/lib/editor/freeAssets';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface FreeImagesSheetProps {
   open: boolean;
@@ -28,8 +30,10 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
-  const [items, setItems] = useState<FreeAsset[]>([]);
-  const [loading, setLoading] = useState(false);
+  /** Null while a search is on its way: "nothing found" is only said once we looked. */
+  const [items, setItems] = useState<FreeAsset[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [picking, setPicking] = useState<string | null>(null);
   const download = useRef<AbortController | null>(null);
 
@@ -45,16 +49,16 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
   useEffect(() => {
     if (!open || !submitted) return;
     const controller = new AbortController();
-    setLoading(true);
+    setItems(null);
+    setFailed(false);
     const results = forArticleCover
       ? searchFreeCoverPhotos(submitted, controller.signal, true)
       : searchFreeAssets({ kind: 'photo', query: submitted, signal: controller.signal }).then(result => result.items);
     results
       .then((photos) => { if (!controller.signal.aborted) setItems(photos); })
-      .catch(() => { if (!controller.signal.aborted) setItems([]); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [open, submitted, forArticleCover]);
+  }, [open, submitted, forArticleCover, attempt]);
 
   const pick = async (asset: FreeAsset) => {
     if (download.current) return;
@@ -94,7 +98,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
           className="shrink-0 space-y-2 px-4 pt-3"
           onSubmit={(e) => { e.preventDefault(); if (query.trim()) setSubmitted(query.trim()); }}
         >
-          <div className="relative rounded-xl focus-within:ring-2 focus-within:ring-current">
+          <div className="relative rounded-xl">
             <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
             <Input
               data-search-surface
@@ -113,8 +117,10 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
           </DrawerDescription>
         </form>
         <div className="min-h-[12rem] overflow-y-auto p-4">
-          {loading ? (
-            <div className="flex h-40 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          {failed ? (
+            <LoadFailed onRetry={() => setAttempt((n) => n + 1)} size="section" />
+          ) : !items ? (
+            <PageTilesLoading tiles={12} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />
           ) : items.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">{t('freeImages.empty', { defaultValue: 'No photos found. Try another word.' })}</p>
           ) : (
@@ -130,7 +136,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
                 >
                   <img src={asset.thumbnailUrl} alt={asset.title} loading="lazy" className="h-full w-full object-cover" />
                   {picking === asset.id && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/50"><Loader2 className="h-5 w-5 animate-spin text-white" /></span>
+                    <span data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50"><Loader2 className="h-5 w-5 animate-spin text-white" /></span>
                   )}
                 </button>
               ))}

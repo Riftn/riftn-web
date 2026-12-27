@@ -110,6 +110,32 @@ export function watchStreamPlayback(streamId: string, onPaused: (paused: boolean
 }
 
 /**
+ * A private live's door: `onChange` runs when the streamer answers this viewer,
+ * or, for the streamer, when the waiting room changes. The events only say that
+ * something moved; what is true is read back from the server.
+ */
+export function watchPrivateLive(streamId: string, onChange: () => void): StreamPresence {
+  const conn = acquireStreamSocket();
+  const { socket } = conn;
+  const heard = (data: { streamId?: string }) => {
+    if (String(data?.streamId) === streamId) onChange();
+  };
+  socket.on('stream.private.waiting', heard);
+  socket.on('stream.private.answer', heard);
+  // Answers sent while the connection was down were missed.
+  socket.on('connect', onChange);
+  let left = false;
+  return { leave: () => {
+    if (left) return;
+    left = true;
+    socket.off('stream.private.waiting', heard);
+    socket.off('stream.private.answer', heard);
+    socket.off('connect', onChange);
+    releaseStreamSocket(conn);
+  } };
+}
+
+/**
  * End your own broadcast now, the same request the app sends: the room hears
  * it at once and the replay starts saving. The server checks the owner.
  */
@@ -469,6 +495,8 @@ export interface StreamGiftBroadcast {
   /** The sender's own picture. Absent for an anonymous tip. */
   avatarImageUrl?: string;
   message?: string;
+  /** The sender's own recording of the line, as its storage key. See tip-voice.ts. */
+  voice?: string;
   /** Sender's wallet, lowercased, so a card can spot its own gift. */
   address?: string;
   /** The tip's tx hash, lowercased. The one key that says "this is mine"
@@ -483,6 +511,8 @@ export interface StreamGiftBroadcast {
 export interface StreamPaidGift {
   paidAmount: number;
   message?: string;
+  /** The sender's own recording of the line, as its storage key. */
+  voice?: string;
   address?: string;
   transactionHash?: string;
 }
@@ -534,6 +564,7 @@ export function watchStreamGifts(
       ...sender,
       avatarImageUrl: sender.anonymous ? undefined : account?.avatarImageUrl || payload?.user?.avatarImageUrl || meta.avatarImageUrl || undefined,
       message: meta.message || undefined,
+      voice: typeof meta.voice === 'string' ? meta.voice : undefined,
       address: String(meta.address || payload?.gift?.address || payload?.address || '').toLowerCase() || undefined,
       transactionHash: String(meta.transactionHash || payload?.transactionHash || '').toLowerCase() || undefined,
     });
@@ -546,6 +577,7 @@ export function watchStreamGifts(
     onPaid({
       paidAmount,
       message: typeof data?.message === 'string' && data.message.trim() ? data.message : undefined,
+      voice: typeof data?.voice === 'string' ? data.voice : undefined,
       address: String(data?.address || '').toLowerCase() || undefined,
       transactionHash: String(data?.transactionHash || '').toLowerCase() || undefined,
     });
@@ -583,9 +615,12 @@ export type LiveRoomEvent =
       user: StreamJoinUser;
       message?: string;
       transactionHash?: string;
+      /** Sent from Live Studio to try an alert out: no viewer's player gets it. */
+      test?: boolean;
     }
   | {
       type: 'tipConfirmed';
+      test?: boolean;
       anonymous?: boolean;
       paidAmount: number;
       address: string;
@@ -593,6 +628,7 @@ export type LiveRoomEvent =
       user?: StreamJoinUser;
       selectedTier?: string;
       message?: string;
+      voice?: string;
     }
   | { type: 'follow' | 'share' | 'join'; user: StreamJoinUser }
   | { type: 'subscribe'; user: StreamJoinUser; planName?: string }
@@ -666,6 +702,7 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
       user: data?.user ? roomUser(data.user) : undefined,
       selectedTier: data?.selectedTier || undefined,
       message: data?.message || undefined,
+      voice: typeof data?.voice === 'string' ? data.voice : undefined,
     });
   };
 

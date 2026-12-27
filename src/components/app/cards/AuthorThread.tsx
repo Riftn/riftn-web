@@ -15,6 +15,9 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
+import { walledRow } from '@/components/ErrorBoundary';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -97,7 +100,7 @@ interface VoteOverride {
   reactionCounts?: ReactionCounts;
 }
 
-function ThreadEntry({
+const ThreadEntry = walledRow(function ThreadEntry({
   entry,
   tokenId,
   isOwn,
@@ -153,7 +156,7 @@ function ThreadEntry({
   const handleReact = async (reaction: PostReaction) => {
     if (isOwn) return;
     if (!isAuthenticated) {
-      toast.error(t('comments.logInToReact'));
+      askSignIn();
       return;
     }
     const previous =
@@ -260,7 +263,7 @@ function ThreadEntry({
               className="object-cover"
             />
           )}
-          <AvatarFallback className="bg-zinc-700">{entry.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700">{initialOf(entry.username)}</AvatarFallback>
         </Avatar>
       </button>
       <div className="flex-1 min-w-0">
@@ -270,6 +273,7 @@ function ThreadEntry({
             className="inline-flex items-center gap-1 hover:underline"
           >
             <BadgedName
+              address={entry.address}
               badgeBalance={entry.badgeBalance}
               badgeLock={entry.badgeLock}
               username={entry.username}
@@ -279,7 +283,7 @@ function ThreadEntry({
             </BadgedName>
           </button>
           {isAssistantAddress(entry.address) && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
               {t('editor.rail.agent', 'Agent')}
             </span>
           )}
@@ -390,7 +394,7 @@ function ThreadEntry({
     )}
     </>
   );
-}
+}, (props) => props.entry, 'ThreadEntry');
 
 /**
  * The author putting their thread in order. Hold (touch) or press and drag
@@ -522,7 +526,7 @@ function ThreadReorder({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-8 px-3.5 rounded-full text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
+          className="h-8 px-3.5 rounded-lg text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
         >
           {t('common.cancel')}
         </button>
@@ -530,7 +534,7 @@ function ThreadReorder({
           type="button"
           onClick={() => { void save(); }}
           disabled={saving}
-          className="h-8 px-4 rounded-full text-sm font-semibold bg-white text-black hover:bg-white/90 transition-colors disabled:opacity-60"
+          className="h-8 px-4 rounded-lg text-sm font-semibold bg-white text-black hover:bg-white/90 transition-colors disabled:opacity-60"
         >
           {t('comments.threadParts.save')}
         </button>
@@ -647,7 +651,7 @@ export function AuthorThread({ tokenId, authorAddress, highlightId }: AuthorThre
           <button
             type="button"
             onClick={addToThread}
-            className="inline-flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
           >
             <span data-thread-plus className="author-thread-ring w-6 h-6 rounded-full border-[1.5px] border-white/[0.22] flex items-center justify-center">
               <AddIcon className="w-3.5 h-3.5" />
@@ -658,7 +662,7 @@ export function AuthorThread({ tokenId, authorAddress, highlightId }: AuthorThre
             <button
               type="button"
               onClick={() => setReordering(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
             >
               <SortIcon className="w-4 h-4" />
               {t('comments.threadParts.reorder')}

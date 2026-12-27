@@ -85,7 +85,7 @@ function StoryPermalink({ id, scope, isAuthenticated, canSeeMature, openComments
         <div>
           <p className="text-[17px] font-semibold mb-2">{t('stories.ended', { defaultValue: 'This moment has ended' })}</p>
           <p className="text-[14px] opacity-70 mb-5">{t('stories.endedBody', { defaultValue: 'Stories stay up for 24 hours.' })}</p>
-          <button type="button" className="px-5 h-11 rounded-full bg-white text-black font-semibold" onClick={() => navigate('/app')}>
+          <button type="button" className="px-5 h-11 rounded-[10px] bg-white text-black font-semibold" onClick={() => navigate('/app')}>
             {t('stories.backHome', { defaultValue: 'Go to Home' })}
           </button>
         </div>

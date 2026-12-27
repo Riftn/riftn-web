@@ -69,7 +69,7 @@ export const SLIDES = [
 ] as const;
 
 const entityCopy = () =>
-  _translateCopy("copy.a64c2e2ad08c", { defaultValue: "Riftn is an open-source, user owned entertainment platform offering full feature social media, gaming experiences, streaming services, content creation tools and a plethora of peer-to-peer utilities. Monetize without permission and from your first view, never fearing the algorithm again." });
+  _translateCopy("copy.a64c2e2ad08c", { defaultValue: "Riftn is an open-source, user-owned entertainment platform for social media, games, streaming and creator tools. Earn from your first view, with no permission needed and no algorithm to fear." });
 
 /* Docs lead, guides follow. The two /docs entries at the front are the pages
    that answer "what is this" outright — the guides are all downstream of that
@@ -310,6 +310,11 @@ export function HomeIntroPanel({
       {/* Card inset frame — ~14px, faint 1px white border. */}
       <div aria-hidden="true" className="dehub-intro-plate pointer-events-none absolute inset-[10px] rounded-[14px] border border-white/[0.10] sm:inset-[14px]" />
 
+      {/* Christmas scene. Shown, with the greeting below, only while the boot
+          script in index.html sets data-welcome-tree on <html>; index.css does
+          the rest, so nothing here depends on the date. */}
+      <div aria-hidden="true" className="dehub-intro-tree pointer-events-none absolute" />
+
       {/* --- HUD chrome ---------------------------------------------------- */}
       <div className="relative z-10 px-5 py-5 sm:px-8 sm:py-7">
         <div className="dehub-intro-top mb-5 flex items-start justify-between gap-3">
@@ -362,6 +367,8 @@ export function HomeIntroPanel({
             </button>
           ))}
         </div>
+
+        <p className="dehub-intro-merry font-semibold">{_copy('year.christmas', { defaultValue: 'Merry Christmas' })}</p>
 
         {/* Slide stage — all three stacked in one grid cell (no CLS on rotate).
             Right padding on desktop reserves the hero's column so the headline
@@ -428,14 +435,14 @@ export function HomeIntroPanel({
             onClick={onJoin}
             onPointerDown={onWarmLogin}
             onMouseEnter={onWarmLogin}
-          ><span className="dehub-intro-join-label">{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</span></Button>
+          ><span className="dehub-intro-join-label">{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</span><span aria-hidden="true" className="dehub-intro-snow" /></Button>
           {/* Secondary CTA points at the docs home, not /guide. Relabelled with
               it: a button promising a "tour" that lands on documentation is a
               broken promise, and the honest label is the cheap half of the
               change. Temporary — restoring /guide means restoring both the
               href and the label here and in CLOUDFLARE_WORKER_SEO.js. */}
           <Button asChild variant="outline" size="lg">
-            <Link to="/docs">{_copy("copy.559b1cc46027", { defaultValue: "Read the docs" })}</Link>
+            <Link to="/docs">{_copy("copy.559b1cc46027", { defaultValue: "Read the docs" })}<span aria-hidden="true" className="dehub-intro-snow" /></Link>
           </Button>
         </div>
 
@@ -484,9 +491,8 @@ export function HomeIntroPanel({
                 setting is for. */}
             <div className="dehub-press">
               <span
-                className="text-[11px] uppercase tracking-[0.12em] text-zinc-500"
-                style={{ fontFamily: MONO }}
-              >{_copy("copy.fa9a1cd7ddb3", { defaultValue: "// featured_in" })}</span>
+                className="text-[13px] text-zinc-500"
+              >{_copy('common.featuredIn', { defaultValue: 'Featured in' })}</span>
               {/* <nav>, not a div: this is a labelled set of links, and aria-label
                   on a generic element is ignored by most screen readers. */}
               <nav className="dehub-press-viewport mt-2" aria-label={_copy("copy.f7a75b542419", { defaultValue: "Riftn in the press" })}>
@@ -503,9 +509,9 @@ export function HomeIntroPanel({
                           href={p.url}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          title={`${p.outlet} — ${p.reach}`}
+                          title={`${p.outlet}: ${p.reach}`}
                           tabIndex={copy === 1 ? -1 : undefined}
-                          className="font-exo text-sm font-semibold uppercase tracking-[0.06em] text-white/50 transition-colors hover:text-white/85"
+                          className="font-exo text-sm font-semibold text-white/50 transition-colors hover:text-white/85"
                         >
                           {p.outlet}
                         </a>

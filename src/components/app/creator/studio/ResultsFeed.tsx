@@ -1,8 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { buildAvatarUrl } from "@/lib/media-url";
-import { useVideoDownload } from "@/hooks/use-video-download";
+import { askConfirm } from '@/lib/ask';
+import { jobErrorText } from '@/lib/creator/jobText';
 import { LibraryManager } from './LibraryManager';
-import { useAuth } from "@/contexts/AuthContext";
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
  * Results feed and viewer.
@@ -30,8 +29,8 @@ import { useGenerationStore, type GenerationJob } from '@/store/generationStore'
 import { useCreatorFolderStore } from '@/store/creatorFolderStore';
 import { FolderBar, FolderPicker } from './LibraryFolders';
 import { MeshThumbnailQueue } from './MeshThumbnailQueue';
-import { cancelEditorImport, getEditorImportIds, sendJobToEditor, subscribeToEditorImports } from '@/lib/creator/sendToEditor';
-import { useEditorQuota } from '@/hooks/use-editor-quota';
+import { extensionFor, useJobDownload, useSendToTimeline } from './useJobActions';
+import { cancelEditorImport, getEditorImportIds, subscribeToEditorImports } from '@/lib/creator/sendToEditor';
 import { useCloseOnSurfaceSwitch } from '@/hooks/use-surface-switch';
 
 /** CSS aspect-ratio for a "w:h" string, falling back to 1:1. */
@@ -57,25 +56,6 @@ const Model3dViewer = lazy(() =>
 );
 
 /** File extension for a finished job, used for downloads. */
-function extensionFor(job: GenerationJob): string {
-  switch (job.kind) {
-    case 'video':
-      return 'mp4';
-    case 'audio':
-      return 'mp3';
-    case 'model3d':
-      // The format the creator actually asked for wins. fal's URLs do not
-      // reliably carry an extension, so sniffing one mislabels an FBX as .glb.
-      return (
-        job.exportFormat ??
-        job.url?.match(/\.(glb|gltf|usdz|fbx|obj|stl)(?:\?|$)/i)?.[1]?.toLowerCase() ??
-        'glb'
-      );
-    default:
-      return 'png';
-  }
-}
-
 /** Only GLB/glTF render in the browser; the rest are download-only. */
 function isViewableMesh(job: GenerationJob): boolean {
   if (!job.url) return false;
@@ -133,20 +113,22 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
   return (
     <section className="w-full">
       <MeshThumbnailQueue jobs={jobs} wallet={wallet} />
-      <div className="mb-3 flex items-baseline justify-between gap-3 px-0.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+        <h2 data-cr-heading>
           {t('creator.yourGenerations')}
         </h2>
+        <span className="flex-1" />
+        <LibraryManager wallet={wallet} />
         {finishedCount > 0 && (
           <button
             type="button"
             aria-label={t('creator.clearLibraryAria', { count: finishedCount })}
-            onClick={() => {
+            onClick={async () => {
               // Destructive and not undoable: it rewrites the stored library.
-              const ok = window.confirm(t('creator.clearLibraryConfirm', { count: finishedCount }));
+              const ok = await askConfirm(t('creator.clearLibraryConfirm', { count: finishedCount }), { action: t('creator.clearLibrary'), danger: true });
               if (ok) clearFinished();
             }}
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             {t('creator.clearLibrary')}
           </button>
@@ -154,7 +136,6 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
       </div>
 
       <FolderBar />
-      <LibraryManager wallet={wallet} />
 
       {/* Jobs settle in the store with no toast, so without this a screen
           reader never learns a render finished. */}
@@ -167,20 +148,14 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
       </p>
 
       {jobs.length === 0 && selectedFolderId && allJobs.length > 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/25" />
+        <div className="px-6 py-10 text-center">
+          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creatorFlow.foldersNoItems')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/40">
-            {t('creatorFlow.foldersNoItemsHint')}
-          </p>
         </div>
       ) : jobs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/25" />
+        <div className="px-6 py-10 text-center">
+          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creator.nothingGeneratedYet')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/40">
-            {t('creator.nothingGeneratedHint')}
-          </p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -219,20 +194,20 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
       >
         <Loader2 className="relative h-5 w-5 animate-spin text-white/60" />
         <p className="relative text-[11px] font-medium text-white/70">{job.stage || t('creator.working')}</p>
-        <p className="relative line-clamp-2 px-1 text-[10px] leading-snug text-white/55">{job.prompt}</p>
+        <p className="relative line-clamp-2 px-1 text-[11px] leading-snug text-white/70">{job.prompt}</p>
         {/* Cancelling stops us waiting; it cannot stop the render or refund the
             DHB already spent, so say so before throwing the result away. */}
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             // Video and 3D both queue upstream and are already paid for, so
             // walking away throws away a result that will still be produced.
             const ok =
               (job.kind !== 'video' && job.kind !== 'model3d') ||
-              window.confirm(t('creator.stopWaitingConfirm'));
+              await askConfirm(t('creator.stopWaitingAsk', { defaultValue: 'Stop waiting for this one? It is already paid for, so it keeps going and turns up in Your generations when it is done.' }), { action: t('creator.stopWaiting'), danger: true });
             if (ok) cancel(job.id);
           }}
-          className="relative mt-0.5 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
         >
           {t('creator.stopWaiting')}
         </button>
@@ -252,9 +227,11 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
         <span className="text-[11px] font-medium text-white/65">
           {t(job.status === 'cancelled' ? 'creator.cancelled' : 'creator.failed')}
         </span>
-        <span className="line-clamp-2 text-[10px] leading-snug text-white/55">
-          {job.error?.replace(/\bDHB\b/g, t('buyCoins.tokensUnit')) || t('creator.somethingWentWrong')}
-        </span>
+        {job.status === 'failed' && (
+          <span className="line-clamp-2 max-w-full break-words text-[11px] leading-snug text-white/55">
+            {jobErrorText(job.error, t('buyCoins.tokensUnit')) || t('creator.somethingWentWrong')}
+          </span>
+        )}
       </button>
     );
   }
@@ -321,7 +298,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
         ) : (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-white/[0.07] to-transparent">
             <Box className="h-6 w-6 text-white/40" />
-            <span className="text-[9px] font-medium uppercase tracking-[0.14em] text-white/35">
+            <span className="text-xs font-medium text-white/55">
               {t('creator.viewIn3d')}
             </span>
           </span>
@@ -330,7 +307,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
       <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 pt-6 text-left">
         {/* A mesh made from a photo alone has no prompt, so name it by what it
             is rather than leaving the caption blank. */}
-        <span className="line-clamp-1 text-[10px] font-medium text-white/85">
+        <span className="line-clamp-1 text-[11px] font-medium text-white/85">
           {job.prompt || (job.kind === 'model3d' ? t('creator.fromReferenceImage') : '')}
         </span>
       </span>
@@ -363,11 +340,10 @@ function ResultViewer({
 }: ResultViewerProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const downloadVideo = useVideoDownload();
-  const { user } = useAuth();
+  const download = useJobDownload();
   const remove = useGenerationStore((s) => s.remove);
   const retry = useGenerationStore((s) => s.retry);
-  const quota = useEditorQuota();
+  const sendToTimeline = useSendToTimeline(wallet, onOpenEditor);
   const sending = useSyncExternalStore(subscribeToEditorImports, getEditorImportIds).includes(job.id);
   const save = useGenerationStore((s) => s.save);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -378,6 +354,8 @@ function ResultViewer({
     closeRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
+      // Already used by something open on top, like the "Remove this?" question.
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         onClose();
         return;
@@ -410,63 +388,8 @@ function ResultViewer({
   }, [onClose]);
 
   const handleSend = useCallback(async () => {
-    const id = await sendJobToEditor(job, { wallet,
-      badgeBalance: quota.badgeBalance, username: quota.username });
-    if (id) {
-      toast.success(t('creator.addedToTimeline'));
-      onClose();
-      onOpenEditor();
-    }
-  }, [job, wallet, quota.badgeBalance, quota.username, onClose, onOpenEditor, t]);
-
-  /**
-   * The `download` attribute is ignored for cross-origin URLs, and every video
-   * result and some image results are served from a provider origin, so a plain
-   * anchor just navigated away instead of saving. Fetch to a blob first so the
-   * link is same-origin and the filename sticks.
-   */
-  const handleDownload = useCallback(async () => {
-    // A transcript has no asset to fetch — it is already in hand, so it is
-    // written straight out as a text file rather than downloaded from anywhere.
-    if (!job.url && job.transcript) {
-      const blob = new Blob([job.transcript], { type: 'text/plain;charset=utf-8' });
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = `riftn-transcript-${job.id}.txt`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
-      return;
-    }
-    if (!job.url) return;
-    if (job.kind === "video") {
-      await downloadVideo({ url: job.url, title: "riftn-video-" + job.id, username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) });
-      return;
-    }
-    const filename = `riftn-${job.kind}-${job.id}.${extensionFor(job)}`;
-    let href = job.url;
-    let objectUrl: string | null = null;
-    try {
-      const res = await fetch(job.url);
-      if (res.ok) {
-        objectUrl = URL.createObjectURL(await res.blob());
-        href = objectUrl;
-      }
-    } catch {
-      // Blocked by CORS: fall back to opening the asset directly.
-    }
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = filename;
-    a.rel = 'noopener';
-    if (!objectUrl) a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl!), 30_000);
-  }, [job, downloadVideo, user?.username, user?.address, user?.avatarImageUrl, user?.avatarUrl]);
+    if (await sendToTimeline(job)) onClose();
+  }, [job, sendToTimeline, onClose]);
 
   const failed = job.status === 'failed' || job.status === 'cancelled';
 
@@ -494,9 +417,11 @@ function ResultViewer({
               <p className="mt-3 text-sm font-medium text-white/80">
                 {t(job.status === 'cancelled' ? 'creator.youCancelledRun' : 'creator.runFailed')}
               </p>
-              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/45">
-                {job.error?.replace(/\bDHB\b/g, t('buyCoins.tokensUnit')) || t('creator.noFurtherDetail')}
-              </p>
+              {job.status === 'failed' && (
+                <p className="mx-auto mt-1 max-w-sm break-words text-[13px] leading-relaxed text-white/60">
+                  {jobErrorText(job.error, t('buyCoins.tokensUnit')) || t('creator.noFurtherDetail')}
+                </p>
+              )}
             </div>
           ) : job.kind === 'video' ? (
             <video
@@ -536,7 +461,7 @@ function ResultViewer({
                   {job.segments.map((seg, i) => (
                     <div key={i}>
                       {seg.speaker && (
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-white/40">
+                        <p className="text-xs font-semibold text-white/55">
                           {seg.speaker.replace(/^speaker_?/i, `${t('creator.speaker')} `)}
                         </p>
                       )}
@@ -560,9 +485,7 @@ function ResultViewer({
               <div className="h-[60dvh] max-h-[70dvh] w-full overflow-hidden rounded-xl bg-black/40 lg:h-[70dvh]">
                 <Suspense
                   fallback={
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Loader2 className="h-5 w-5 animate-spin text-white/60" />
-                    </div>
+                    <div aria-hidden="true" className="theme-skeleton h-full w-full" />
                   }
                 >
                   <Model3dViewer url={job.url} />
@@ -593,7 +516,7 @@ function ResultViewer({
         <aside className="flex w-full shrink-0 flex-col border-t border-white/10 lg:w-80 lg:border-l lg:border-t-0">
           <div className="flex items-start justify-between gap-2 px-4 pt-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <p className="text-xs font-semibold text-white/55">
                 {job.modelName}
                 {job.cloudSaved && <span className="ml-2 text-xs text-white/60">{_copy("copy.922cb35a34dc", { defaultValue: "Saved to your account" })}</span>}
                 {job.saveError && <button type="button" className="ml-2 text-xs underline" onClick={() => void save(job.id)}>{job.saveError}</button>}
@@ -681,7 +604,7 @@ function ResultViewer({
 
                 <button
                   type="button"
-                  onClick={() => void handleDownload()}
+                  onClick={() => void download(job)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-[13px] font-medium text-white/85 transition hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
                 >
                   <Download className="h-4 w-4" />
@@ -698,7 +621,7 @@ function ResultViewer({
               <>
                 {/* The render itself was paid for and usually finished; only the
                     polling gave up. Reconnecting is free, so offer it first. */}
-                {job.ticket && (
+                {job.ticket && !job.final && (
                   <button
                     type="button"
                     onClick={() => {
@@ -726,7 +649,11 @@ function ResultViewer({
 
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                // A failed run has nothing in it to lose.
+                const ok = failed ||
+                  await askConfirm(t('creator.clearLibraryConfirm', { count: 1 }), { action: t('creator.removeFromLibrary'), danger: true });
+                if (!ok) return;
                 remove(job.id);
                 onClose();
               }}

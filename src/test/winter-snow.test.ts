@@ -1,12 +1,84 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { act, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WinterSnow } from '@/components/app/WinterSnow';
 import { frostKind } from '@/lib/menu-frost';
 import { snowCount } from '@/lib/winterSky';
+
+const where = vi.hoisted(() => ({ theme: 'winter', pathname: '/' }));
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ theme: where.theme }) }));
+vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: where.pathname }) }));
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
 
 describe('Winter', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('asks the page only for the frames the snow draws', () => {
+    where.theme = 'winter';
+    where.pathname = '/';
+    vi.useFakeTimers();
+    const frames: ((now: number) => void)[] = [];
+    vi.stubGlobal('requestAnimationFrame', (run: (now: number) => void) => frames.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => { frames.length = 0; });
+    const paint = new Proxy({}, { get: () => () => {}, set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(paint as never);
+    const page = render(createElement(WinterSnow));
+    vi.advanceTimersByTime(3000);
+    expect(frames).toHaveLength(1);
+    frames.shift()!(5000);
+    expect(frames).toHaveLength(0);
+    vi.advanceTimersByTime(20);
+    expect(frames).toHaveLength(1);
+    page.unmount();
+    vi.advanceTimersByTime(100);
+    expect(frames).toHaveLength(0);
+  });
+
+  it('draws in a worker where the browser can, and in the page again when that fails', () => {
+    where.theme = 'winter';
+    where.pathname = '/';
+    const workers: { url: string; told: string[]; ended: boolean; onerror?: () => void }[] = [];
+    vi.stubGlobal('Worker', class {
+      told: string[] = [];
+      ended = false;
+      onerror?: () => void;
+      constructor(public url: URL) { workers.push(this as never); }
+      postMessage(message: { type: string; mode?: string }) { this.told.push(message.mode ?? message.type); }
+      terminate() { this.ended = true; }
+    });
+    Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: {} });
+    HTMLCanvasElement.prototype.transferControlToOffscreen = () => ({}) as OffscreenCanvas;
+    const inPage = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      const page = render(createElement(WinterSnow));
+      expect(workers).toHaveLength(1);
+      expect(String(workers[0].url)).toContain('snow.worker');
+      expect(workers[0].told).toEqual(['canvas', 'size', 'still']);
+      where.pathname = '/app/explore';
+      page.rerender(createElement(WinterSnow));
+      expect(workers[0].told.at(-1)).toBe('blow');
+      expect(inPage).not.toHaveBeenCalled();
+
+      const first = page.container.querySelector('[data-winter-snow]');
+      act(() => workers[0].onerror!());
+      expect(workers).toHaveLength(1);
+      expect(workers[0].ended).toBe(true);
+      expect(page.container.querySelector('[data-winter-snow]')).not.toBe(first);
+      expect(inPage).toHaveBeenCalled();
+      page.unmount();
+    } finally {
+      Reflect.deleteProperty(navigator, 'userAgentData');
+      Reflect.deleteProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen');
+    }
+  });
+
   it('keeps the snow field proportional on narrow screens and bounded on large ones', () => {
     expect(snowCount(390, 844)).toBe(snowCount(844, 390));
     expect(snowCount(390, 844)).toBeLessThan(snowCount(1360, 852) / 2);
@@ -14,14 +86,15 @@ describe('Winter', () => {
   });
 
   it('selects the alpine painting by shape without downloading both in the feed', () => {
-    const scene = source('components/app/WinterSnow.tsx');
-    expect(scene).toContain('min-aspect-ratio: 1/1');
-    for (const name of ['landscape', 'portrait']) {
-      expect(scene).toContain("import('@/assets/winter/" + name + ".json')");
-      const { width, height, uri } = JSON.parse(source('assets/winter/' + name + '.json'));
-      expect(width > height).toBe(name === 'landscape');
-      expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
-      expect(uri.length).toBeLessThan(400_000);
+    const file = (name: string) => '/brand-kit/bg/winter-' + name + '.webp';
+    const wide = /@media \(min-aspect-ratio: 1\/1\) \{\s*html\[data-theme="winter"\] \[data-winter-sky\] \{ background-image: url\(([^)]+)\)/;
+    expect(source('index.css').match(wide)?.[1]).toBe(file('landscape-first'));
+    expect(readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')).toContain("sky.href = '" + file('landscape-first') + "'");
+    expect(source('components/app/WinterSnow.tsx')).toContain("winter-${landscape ? 'wide' : 'upright'}.webp");
+    for (const [name, most] of [['landscape-first', 40_000], ['wide', 150_000], ['upright', 150_000]] as const) {
+      const art = readFileSync(resolve(process.cwd(), 'public' + file(name)));
+      expect(art.toString('latin1', 8, 12)).toBe('WEBP');
+      expect(art.length).toBeLessThan(most);
     }
     expect(JSON.parse(source('assets/winter/preview.json')).uri.length).toBeLessThan(32_000);
   });
@@ -41,17 +114,29 @@ describe('Winter', () => {
     expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
   });
 
-  it('puts Winter posts in the original clear desktop side panel rules', () => {
-    const desktop = source('styles/desktop-kit.css');
-    expect(desktop).toContain("[data-theme='winter'] { --g-pane: transparent; }");
-    const selector = "[data-theme='winter'] :is([data-feed-item], [data-feed-list-item])";
-    const rules = desktop.split('}').filter(rule => rule.includes(selector));
-    expect(rules).toHaveLength(2);
-    for (const rule of rules) expect(rule).toContain('[data-side-panel]');
-    expect(rules[0]).toContain('background: var(--g-pane) !important');
-    expect(rules[0]).toContain('box-shadow: var(--g-pane-edge) !important');
-    expect(rules[1]).toContain('backdrop-filter: var(--g-blur) !important');
-    expect(desktop).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
+  it('has its sky in the start page, and none on a preview, a stream overlay or a page without snow', () => {
+    const sky = document.createElement('div');
+    sky.id = 'winter-sky';
+    document.body.append(sky);
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('<div id="winter-sky" data-winter-sky aria-hidden="true"></div>');
+    expect(html.indexOf('id="winter-sky"')).toBeLessThan(html.indexOf('<div id="root">'));
+    expect(source('index.css')).toContain('html[data-theme="winter"]:not([data-obs-overlay]) [data-winter-sky]:not([hidden]) { display: block; }');
+    where.theme = 'winter';
+    where.pathname = '/';
+    const page = render(createElement(WinterSnow));
+    expect(sky.hidden).toBe(false);
+    where.pathname = '/feedbuilder';
+    page.rerender(createElement(WinterSnow));
+    expect(sky.hidden).toBe(true);
+    page.unmount();
+    sky.remove();
+  });
+
+  it('gives Winter posts the same glass as the side panels', () => {
+    // Winter has no glass rules of its own: it wears the scene glass (scene-glass.test.ts).
+    expect(source('styles/desktop-kit.css')).not.toContain("[data-theme='winter'] { --g-pane");
+    expect(source('styles/desktop-kit.css')).not.toContain("[data-theme='winter'] [data-feed-item] { --g-pane:");
     for (const file of ['index.css', 'styles/glass-surfaces.css', 'styles/desktop-kit.css']) {
       expect(source(file)).not.toContain('--winter-pane');
       expect(source(file)).not.toContain('#0c2035');
@@ -63,9 +148,6 @@ describe('Winter', () => {
   });
 
   it('backs the Winter navigation and phone menu independently of the cards', () => {
-    const nav = source('index.css').split('html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-island-surface])')[1].split('}')[0];
-    expect(nav).toContain('--feed-nav-fill: #16344d');
-    expect(nav).toContain('--nav-glass-base: var(--feed-nav-fill)');
     expect(['hazy', 'winter', 'glass'].map(frostKind)).toEqual(['hazy', null, 'plain']);
     const menu = source('styles/menu-frost.css');
     expect(menu).toContain("html[data-theme='winter'] [data-menu-glass]");

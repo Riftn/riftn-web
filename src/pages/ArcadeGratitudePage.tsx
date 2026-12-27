@@ -12,12 +12,14 @@
  *
  * The rules live in riftn-backend src/games/gratitude.service.ts.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUp, Flag, Heart, Loader2, Mail, RotateCcw, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,6 +29,10 @@ import {
   type GamePlayer, type GratitudeCheck, type GratitudeGame, type GratitudeLevel,
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
 const OG_IMAGE = 'https://riftn.com/og/arcade-gratitude.jpg';
@@ -84,7 +90,7 @@ function Writing({ player }: { player: GamePlayer | null | undefined }) {
       <Face player={player} size="h-7 w-7" />
       <div className="flex h-[38px] items-center gap-1 rounded-2xl px-3.5 ring-1 ring-white/[0.08]" style={{ background: 'rgba(255,255,255,0.06)' }}>
         {[0, 1, 2].map((i) => (
-          <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-300" style={{ animationDelay: `${i * 140}ms`, animationDuration: '900ms' }} />
+          <span key={i} className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" style={{ animationDelay: `${i * 140}ms`, animationDuration: '900ms' }} />
         ))}
       </div>
     </div>
@@ -103,7 +109,7 @@ function share(url: string, title: string, copied: string) {
 function Face({ player, size = 'h-8 w-8' }: { player: GamePlayer | null | undefined; size?: string }) {
   return (
     <Avatar className={`${size} shrink-0`}>
-      {player?.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+      {player?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
       <AvatarFallback className="bg-zinc-800 text-xs text-white">{initial(player)}</AvatarFallback>
     </Avatar>
   );
@@ -209,7 +215,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   if (error) {
     return <p className="py-16 text-center text-sm text-zinc-400">{t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })}</p>;
   }
-  if (!game) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>;
+  if (!game) return <GameLoading board="h-[560px]" side />;
 
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
   const opponentName = labels.who(game, opponent, wallet);
@@ -261,7 +267,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const canAccept = game.status === 'pending' && !!wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet);
   const canCancel = game.status === 'pending' && wallet === game.createdBy?.address;
   const playing = game.status === 'active' && !!game.you;
-  const button = 'flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold disabled:opacity-50';
+  const button = 'flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-50';
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
@@ -274,8 +280,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           </div>
           {game.status === 'active' ? (
             <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${game.yourTurn ? 'text-white' : ''}`}
-              style={game.yourTurn ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : { background: 'rgba(255,255,255,0.08)', color: 'rgb(212 212 216)' }}
+              className={game.yourTurn ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
+              style={game.yourTurn ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
             >
               {game.yourTurn
                 ? t('games.gratitude.chipYourTurn', { defaultValue: 'Your turn · {{time}}', time: clock })
@@ -306,7 +312,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
                   className="rounded-2xl px-3.5 py-2.5 ring-1 ring-white/[0.08]"
                   style={{ background: mine ? 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 22%, transparent)' : 'rgba(255,255,255,0.06)' }}
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">#{line.n} · {mine ? t('games.gratitude.you', { defaultValue: 'You' }) : labels.who(game, author, wallet)}</p>
+                  <p className="text-[11px] font-medium text-zinc-400">#{line.n} · {mine ? t('games.gratitude.you', { defaultValue: 'You' }) : labels.who(game, author, wallet)}</p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug text-white">{line.text}</p>
                 </div>
               </div>
@@ -385,8 +391,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm(t('games.gratitude.giveUpConfirm', { defaultValue: 'Out of ideas? {{name}} wins this game.', name: opponentName }))) void run(() => gratitudeAction(id, 'give-up'));
+                onClick={async () => {
+                  if (await askConfirm(t('games.gratitude.giveUpConfirm', { defaultValue: 'Out of ideas? {{name}} wins this game.', name: opponentName }), { action: t('games.spend.giveUp'), danger: true })) void run(() => gratitudeAction(id, 'give-up'));
                 }}
                 className={`${button} bg-zinc-800 text-red-300`}
               >
@@ -439,8 +445,8 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
         </p>
       </div>
       <span
-        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${hot ? 'text-white' : ''}`}
-        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : { background: 'rgba(255,255,255,0.08)', color: 'rgb(212 212 216)' }}
+        className={hot ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
+        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
       >
         {note}
       </span>
@@ -459,7 +465,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<GratitudeLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(300);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: 30_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
 
   const create = async () => {
     setBusy(true);
@@ -492,16 +498,14 @@ function Lobby({ wallet }: { wallet: string }) {
     [t('games.gratitude.openInvites', { defaultValue: 'Open invites' }), data?.open ?? []],
     [t('games.gratitude.finished', { defaultValue: 'Finished' }), games.filter((g) => !['active', 'pending'].includes(g.status)).slice(0, 15)],
   ];
-  const chip = (active: boolean) => (active
-    ? 'rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black'
-    : 'rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700');
+  const chip = (active: boolean) => ({ 'data-kit-chip': true, 'data-size': 'sm', 'data-active': active, 'aria-pressed': active });
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Mail className="h-4 w-4" />{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
-          <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-zinc-800 p-1" data-gratitude-mode>
+          <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" data-gratitude-mode>
             {(['friend', 'computer'] as const).map((m) => (
               <button
                 key={m}
@@ -509,7 +513,7 @@ function Lobby({ wallet }: { wallet: string }) {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => setMode(m)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${mode === m ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${mode === m ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
               >
                 {m === 'friend' ? t('games.gratitude.withFriend', { defaultValue: 'A friend' }) : t('games.gratitude.withComputer', { defaultValue: 'The computer' })}
               </button>
@@ -520,15 +524,15 @@ function Lobby({ wallet }: { wallet: string }) {
               <input
                 value={opponent}
                 onChange={(e) => setOpponent(e.target.value)}
-                placeholder={t('games.gratitude.opponentPlaceholder', { defaultValue: '@username of a friend (empty = open to anyone)' })}
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+                placeholder={t('games.gratitude.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
+                className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
                 autoCapitalize="none"
                 autoCorrect="off"
               />
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.daysLabel', { defaultValue: 'Days per turn' })}</p>
               <div className="flex flex-wrap gap-2">
                 {DAY_CHOICES.map((d) => (
-                  <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
+                  <button key={d} type="button" {...chip(days === d)} onClick={() => setDays(d)}>
                     {t('games.gratitude.dayChip', { defaultValue: '{{days}}d', days: d })}
                   </button>
                 ))}
@@ -540,18 +544,18 @@ function Lobby({ wallet }: { wallet: string }) {
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.levelLabel', { defaultValue: 'Level' })}</p>
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((l) => (
-                  <button key={l} type="button" className={chip(level === l)} onClick={() => setLevel(l)}>{labels.level(l)}</button>
+                  <button key={l} type="button" {...chip(level === l)} onClick={() => setLevel(l)}>{labels.level(l)}</button>
                 ))}
               </div>
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.turnLabel', { defaultValue: 'Time per turn' })}</p>
               <div className="flex flex-wrap gap-2">
                 {TURN_CHOICES.map((sec) => (
-                  <button key={sec} type="button" className={chip(turnSeconds === sec)} onClick={() => setTurnSeconds(sec)}>{labels.turn(sec)}</button>
+                  <button key={sec} type="button" {...chip(turnSeconds === sec)} onClick={() => setTurnSeconds(sec)}>{labels.turn(sec)}</button>
                 ))}
               </div>
             </>
           )}
-          <button type="button" disabled={busy} onClick={() => void create()} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void create()} className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Heart className="h-4 w-4" />}
             {mode === 'computer'
               ? t('games.gratitude.playComputer', { defaultValue: 'Play the computer' })
@@ -559,15 +563,15 @@ function Lobby({ wallet }: { wallet: string }) {
           </button>
         </section>
 
-        {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
+        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {sections.map(([title, list]) => (list.length ? (
           <section key={title} className="flex flex-col gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h2>
+            <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
             {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
           </section>
         ) : null))}
-        {!isLoading && !games.length && !(data?.open ?? []).length ? (
-          <p className="text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet. Invite a friend or play the computer above.' })}</p>
+        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+          <p data-scene-pane className="py-4 text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>
       <div className="w-full md:w-72"><Rules /></div>
@@ -614,7 +618,6 @@ export default function ArcadeGratitudePage() {
           </Link>
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-lg font-bold text-white"><Heart className="h-5 w-5" />{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.gratitude.intro', { defaultValue: 'Take turns saying what you are grateful for. No repeats. Miss your turn and they win.' })}</p>
           </div>
         </div>
         {gameId ? (
@@ -625,7 +628,7 @@ export default function ArcadeGratitudePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
             <div className="flex flex-1 flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-14 text-center ring-1 ring-white/[0.06]">
               <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
-              <button type="button" onClick={() => void connect()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
+              <button type="button" onClick={() => void connect()} className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-semibold text-black">
                 {t('games.signIn', { defaultValue: 'Sign in' })}
               </button>
             </div>

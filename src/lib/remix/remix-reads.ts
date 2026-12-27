@@ -20,7 +20,9 @@ const BATCH_MS = 30;
 const MAX_IDS = 100;
 
 function batcher<T>(load: (ids: number[]) => Promise<Record<string, T>>) {
-  let pending = new Map<string, Array<(value: T | null) => void>>();
+  let pending = new Map<string, (value: T | null) => void>();
+  /** Asked and not answered yet: another chip of the same card takes the same answer. */
+  const asking = new Map<string, Promise<T | null>>();
   let timer: ReturnType<typeof setTimeout> | null = null;
   const flush = async () => {
     const batch = pending;
@@ -32,17 +34,22 @@ function batcher<T>(load: (ids: number[]) => Promise<Record<string, T>>) {
       let found: Record<string, T> = {};
       let failed = false;
       try { found = await load(chunk.map(Number)); } catch { failed = true; }
-      for (const id of chunk) for (const resolve of batch.get(id) ?? []) resolve(failed ? (undefined as unknown as T) : (found[id] ?? null));
+      for (const id of chunk) batch.get(id)?.(failed ? (undefined as unknown as T) : (found[id] ?? null));
     }
   };
   /** null = none; undefined = the read failed (callers may ask again later). */
   return (tokenId: string | number) => {
     const id = String(tokenId);
     if (!/^\d{1,15}$/.test(id)) return Promise.resolve(null as T | null);
-    return new Promise<T | null>((resolve) => {
-      pending.set(id, [...(pending.get(id) ?? []), resolve]);
+    const asked = asking.get(id);
+    if (asked) return asked;
+    const answer = new Promise<T | null>((resolve) => {
+      pending.set(id, resolve);
       timer ??= setTimeout(() => void flush(), BATCH_MS);
     });
+    asking.set(id, answer);
+    void answer.then(() => asking.delete(id));
+    return answer;
   };
 }
 

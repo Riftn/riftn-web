@@ -24,6 +24,8 @@ import {
   type FeatureRequestThread,
 } from '@/hooks/use-feature-request-comments';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
+import { isFeatureStatusEditor } from '@/hooks/use-feature-requests';
 import { ASSISTANT_MENTION, isAssistantAddress } from '@/lib/assistant';
 
 /** Build threads hold long write-ups, so a reply can run well past a post comment. */
@@ -73,7 +75,17 @@ export function FeatureRequestComments({
   const { t } = useI18n();
   const { walletAddress } = useAuth();
 
-  const { data: threads, isLoading, isError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
+  const { data: allThreads, isLoading, isError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
+  // Nobody reads a comment across a block. The team still sees every one.
+  const blocked = useBlockedPeople();
+  const everyone = !blocked.size || isFeatureStatusEditor(walletAddress);
+  const threads = useMemo(() => {
+    if (!allThreads || everyone) return allThreads;
+    const open = (comment: { wallet_address: string }) => !blocked.has(comment.wallet_address.toLowerCase());
+    return allThreads
+      .filter((thread) => open(thread.comment))
+      .map((thread) => ({ ...thread, replies: thread.replies.filter(open) }));
+  }, [allThreads, blocked, everyone]);
   const submitComment = useSubmitComment();
   const editComment = useEditComment();
   const deleteComment = useDeleteComment();

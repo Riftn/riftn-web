@@ -1,7 +1,10 @@
+import { askText } from '@/lib/ask';
 import { useState } from 'react';
+import { ChevronRight, CornerLeftUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BuildActivity } from './BuildActivity';
 import { clients, useClientTree } from './useClientTree';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export function ClientSource({ close }: { close: () => void }) {
   const { t } = useTranslation();
@@ -15,7 +18,7 @@ export function ClientSource({ close }: { close: () => void }) {
       setCopied(true);
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      window.prompt(t('buildActivity.copyLink'), url);
+      void askText(t('buildActivity.copyLink'), { value: url, readOnly: true, action: t('common.done') });
     }
   }
   const [people, setPeople] = useState(false);
@@ -41,7 +44,7 @@ export function ClientSource({ close }: { close: () => void }) {
       </div>
       {client === 'Xbox' && <p className="mb-4 text-sm text-zinc-400">{t('buildActivity.docsOnly')}</p>}
       <div className="mb-3 flex items-center gap-3 break-all font-mono text-sm">
-        {path.length > 0 && <button type="button" aria-label={t('buildActivity.parentFolder')} onClick={tree.up}>↑</button>}
+        {path.length > 0 && <button type="button" aria-label={t('buildActivity.parentFolder')} onClick={tree.up}><CornerLeftUp className="h-4 w-4" aria-hidden /></button>}
         {[client, ...path.map(item => item.name)].join(' / ')}
       </div>
       <div key={client + JSON.stringify(path)} className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10">
@@ -50,10 +53,10 @@ export function ClientSource({ close }: { close: () => void }) {
             <button type="button" key={row.name} onClick={() => tree.open(row)}
               className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm hover:bg-white/5">
               <span className="break-all">{row.name}</span>
-              <span className="shrink-0 text-xs text-zinc-400">{row.type === 'dir' ? '›' : Math.ceil(row.size / 1024) + ' KB'}</span>
+              <span className="shrink-0 text-xs text-zinc-400">{row.type === 'dir' ? <ChevronRight className="h-4 w-4" aria-hidden /> : Math.ceil(row.size / 1024) + ' KB'}</span>
             </button>))
           : view.text !== undefined ? <pre dir="ltr" className="overflow-auto p-4 text-xs leading-5">{view.text}</pre>
-          : <p role="status" className="p-4">{t('buildActivity.loadingSource')}</p>}
+          : <PageRowsLoading rows={6} bare oneLine label={t('buildActivity.loadingSource')} className="p-4" />}
       </div>
       </>}
     </section>

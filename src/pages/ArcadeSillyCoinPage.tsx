@@ -21,6 +21,7 @@
  * Numbers read short (1.2M) by default; the 1.2M / 1,200,000 switch under the
  * balance shows every number in full instead, remembered on this device.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -39,7 +40,11 @@ import {
   SILLY_UPGRADES, sillyMine, sillySend, sillySetTransferNotifications, sillyState, sillyUpgrade,
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/sillycoin';
 const OG_IMAGE = 'https://riftn.com/og/arcade-sillycoin.jpg';
@@ -186,13 +191,13 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
-      <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
+      <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
 
-function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: SillyState | undefined; onSignIn: () => void }) {
+function SillyGame({ wallet, data, retry, onSignIn }: { wallet: string | null; data: SillyState | undefined; /** Set once the game could not load. */ retry?: () => unknown; onSignIn: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const signedIn = !!wallet;
@@ -403,7 +408,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
                 aria-checked={on}
                 aria-label={option ? t('games.sillycoin.numbersFull', { defaultValue: 'Full numbers' }) : t('games.sillycoin.numbersShort', { defaultValue: 'Short numbers' })}
                 onClick={() => setFullNumbers(option)}
-                className="rounded-full px-3 py-1 text-xs font-bold tabular-nums transition-colors"
+                className="rounded-lg px-3 py-1 text-xs font-bold tabular-nums transition-colors"
                 style={on ? neonButton : { color: SW.lilac }}
               >
                 {option ? '1,200,000' : '1.2M'}
@@ -440,7 +445,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
             </button>
           </div>
           <p className="absolute inset-x-0 bottom-1 z-10 flex justify-center px-2">
-            <span className="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-[#ff2bd6]/30" style={{ color: SW.lilac, background: 'rgba(18,0,43,0.88)' }}>{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</span>
+            <span className="rounded-lg px-3 py-1 text-xs font-medium ring-1 ring-[#ff2bd6]/30" style={{ color: SW.lilac, background: 'rgba(18,0,43,0.88)' }}>{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</span>
           </p>
         </div>
 
@@ -573,7 +578,9 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
               {board.map((row) => (
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'ring-1 ring-[#ff2bd6]/60' : ''}`} style={row.player.address === wallet ? { background: 'rgba(255,43,214,0.12)' } : undefined}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums" style={{ color: SW.faint }}>{row.rank}</span>
-                  <PlayerAvatar player={row.player} />
+                  <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                    <PlayerAvatar player={row.player} />
+                  </ProfileFaceLink>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
                   ) : (
@@ -583,8 +590,10 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
                 </li>
               ))}
             </ol>
+          ) : !data ? (
+            retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
           ) : (
-            <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet. Be the first.' })}</p>
+            <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet.' })}</p>
           )}
         </Section>
       </div>
@@ -596,7 +605,7 @@ export default function ArcadeSillyCoinPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['sillycoin', wallet],
     queryFn: () => sillyState(!!wallet),
     staleTime: 15_000,
@@ -635,18 +644,17 @@ export default function ArcadeSillyCoinPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.sillycoin.intro', { defaultValue: 'Tap to mine, upgrade, send coins to friends.' })}</p>
           </div>
           <ArcadeShareMenu slug="sillycoin" title={title} />
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading board="h-[560px]" />
         ) : (
-          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
+          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} />
         )}
 
-        <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: 'rgba(157,0,255,0.12)', color: SW.lilac }}>
+        <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: SW.panel, color: SW.lilac }}>
           {t('games.sillycoin.disclaimer', { defaultValue: 'SillyCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
         </p>
       </div>

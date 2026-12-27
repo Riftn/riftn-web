@@ -29,6 +29,7 @@ import {
   type FreeAssetKind,
   type FreeAssetOrientation,
 } from "@/lib/editor/freeAssets";
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const KINDS: Array<{ id: FreeAssetKind; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: "photo", get label() { return _translateCopy("copy.5e3147ab51e0", { defaultValue: "Photos" }); }, icon: ImageIcon },
@@ -80,7 +81,7 @@ function VisualAssetCard({ asset, adding, onAdd, onPreview }: { asset: FreeAsset
         )}
         <button type="button" onClick={onPreview} aria-label={_copy("copy.c2db6b417427", { defaultValue: "Preview {{value1}}", value1: asset.title })} className="absolute right-1.5 top-1.5 rounded-lg border border-white/25 bg-black/75 p-1.5 text-white hover:bg-white hover:text-black"><Play className="h-3.5 w-3.5" /></button>
         {asset.duration ? (
-          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-medium tabular-nums text-white">
+          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
             {formatDuration(asset.duration)}
           </span>
         ) : null}
@@ -105,7 +106,7 @@ function AssetDetails({ asset }: { asset: FreeAsset }) {
   return (
     <div className="min-w-0 px-2 py-2">
       <p className="truncate text-[11px] font-medium text-white/90" title={asset.title}>{asset.title}</p>
-      <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[9px] text-white/45">
+      <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-white/60">
         <span className="truncate" title={asset.creator}>{asset.creator}</span>
         <span aria-hidden="true">/</span>
         <a
@@ -118,7 +119,7 @@ function AssetDetails({ asset }: { asset: FreeAsset }) {
           {asset.source}<ExternalLink className="h-2.5 w-2.5" />
         </a>
       </div>
-      <p className="mt-1 truncate text-[9px] text-white/35" title={asset.license}>{asset.license}</p>
+      <p className="mt-1 truncate text-[11px] text-white/55" title={asset.license}>{asset.license}</p>
     </div>
   );
 }
@@ -149,8 +150,8 @@ function AudioAssetCard({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[11px] font-medium text-white/90" title={asset.title}>{asset.title}</p>
-        <p className="truncate text-[9px] text-white/45">{asset.creator} {asset.duration ? ` / ${formatDuration(asset.duration)}` : ""}</p>
-        <a href={asset.landingUrl} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-0.5 text-[9px] text-white/40 hover:text-white hover:underline">
+        <p className="truncate text-[11px] text-white/60">{asset.creator} {asset.duration ? ` / ${formatDuration(asset.duration)}` : ""}</p>
+        <a href={asset.landingUrl} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-white/55 hover:text-white hover:underline">
           {asset.source} / {asset.license}<ExternalLink className="h-2.5 w-2.5" />
         </a>
       </div>
@@ -299,7 +300,7 @@ export function FreeAssetsPanel() {
             onChange={(event) => { if (event.target.value !== query) { session.current.cancel(); setPreview(null); setQuery(event.target.value); } }}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="h-9 w-full rounded-lg border border-white/12 bg-white/[0.055] pl-8 pr-8 text-[12px] text-white outline-none placeholder:text-white/30 focus:border-white/35 focus:bg-white/[0.08]"
+            className="h-9 w-full rounded-lg border border-white/12 bg-white/[0.055] pl-8 pr-8 text-[12px] text-white outline-none placeholder:text-white/30 focus:bg-white/[0.08]"
           />
           {query ? (
             <button type="button" onClick={() => { session.current.cancel(); setPreview(null); setQuery.complete(query, ""); }} aria-label={_copy("copy.3b7ea51793e9", { defaultValue: "Clear search" })} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-white/35 hover:bg-white/10 hover:text-white">
@@ -339,7 +340,7 @@ export function FreeAssetsPanel() {
                 onClick={() => { if (item.id !== orientation) { session.current.cancel(); setPreview(null); setOrientation(item.id); } }}
                 aria-pressed={orientation === item.id}
                 className={cn(
-                  "rounded-md px-2 py-1 text-[9px] font-medium transition",
+                  "rounded-md px-2 py-1 text-[11px] font-medium transition",
                   orientation === item.id ? "bg-white/15 text-white" : "text-white/35 hover:bg-white/[0.07] hover:text-white/70",
                 )}
               >
@@ -362,7 +363,7 @@ export function FreeAssetsPanel() {
                 key={suggestion}
                 type="button"
                 onClick={() => { if (suggestion !== query) { session.current.cancel(); setPreview(null); setQuery(suggestion); } }}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] text-white/55 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
               >
                 {suggestion}
               </button>
@@ -371,14 +372,7 @@ export function FreeAssetsPanel() {
         ) : null}
 
         {loading ? <ResultsSkeleton audio={isAudio} /> : error ? (
-          <AppState
-            icon="notifications"
-            title={_copy("copy.29a9b4e8f9e8", { defaultValue: "Assets could not load" })}
-            description={error}
-            kind="error"
-            size="compact"
-            primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => void load(1, false) }}
-          />
+          <LoadFailed onRetry={() => load(1, false)} />
         ) : items.length === 0 ? (
           <AppState
             icon="search"
@@ -413,7 +407,7 @@ export function FreeAssetsPanel() {
             type="button"
             onClick={() => void load(page + 1, true)}
             disabled={loadingMore}
-            className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] text-[10px] font-semibold text-white/70 transition hover:border-white/30 hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] text-[11px] font-semibold text-white/70 transition hover:border-white/30 hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             {loadingMore ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
             {loadingMore ? _copy("copy.dc380888c4e2", { defaultValue: "Loading" }) : _copy("copy.ac8991ef0101", { defaultValue: "Load more" })}

@@ -7,7 +7,7 @@ export async function currentMintFeeRecipient(chainId: number): Promise<string> 
   const latest = await getMintFee(chainId);
   if (!latest?.chargeable || latest.chainId !== chainId || !latest.recipient ||
     !isAddress(latest.recipient) || latest.recipient.toLowerCase() === ZeroAddress) {
-    throw new Error(_translateCopy("copy.51119a7f87de", { defaultValue: "Unable to verify the mint fee destination. Please try again." }));
+    throw new Error(_translateCopy("copy.51119a7f87de", { defaultValue: "Couldn't verify the mint fee destination. Try again." }));
   }
   return latest.recipient;
 }

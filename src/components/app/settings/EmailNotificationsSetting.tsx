@@ -38,11 +38,7 @@ import { Switch } from '@/components/ui/switch';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { useAuth } from '@/contexts/AuthContext';
 
-interface EmailNotificationsSettingProps {
-  variant?: 'row' | 'card';
-}
-
-export function EmailNotificationsSetting({ variant = 'row' }: EmailNotificationsSettingProps) {
+export function EmailNotificationsSetting() {
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress } = useAuth();
   const queryClient = useQueryClient();
@@ -92,7 +88,7 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
   const title = t('settings.emailNotifications');
   const description = linkedEmail
     ? t('settings.emailNotificationsDescLinked', 'Sent to {{email}}', { email: linkedEmail })
-    : t('settings.emailNotificationsDesc');
+    : undefined;
 
   const control = (
     <Switch
@@ -107,7 +103,7 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
     <p className="mt-2 text-xs text-zinc-400">
       {t(
         'settings.emailNotificationsNoAddress',
-        'Add an email address to your account first — that is where these would go.',
+        'Add an email address to your account first. That is where these would go.',
       )}{' '}
       <Link
         to="/app/settings?highlight=sign-in"
@@ -117,26 +113,6 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
       </Link>
     </p>
   );
-
-  if (variant === 'card') {
-    return (
-      <div>
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white/10 p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-              <Mail className="h-5 w-5 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium text-white">{title}</p>
-              <p className="text-sm text-white/50">{description}</p>
-            </div>
-          </div>
-          {control}
-        </label>
-        {footer}
-      </div>
-    );
-  }
 
   return (
     <div data-setting-anchor="email-notifications">

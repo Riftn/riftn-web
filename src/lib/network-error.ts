@@ -36,18 +36,34 @@ export function isNetworkErrorText(text: string): boolean {
 export function isNetworkError(error: unknown): boolean {
   if (!error) return false;
   if (typeof error === 'string') return isNetworkErrorText(error);
-  const e = error as { name?: unknown; message?: unknown; details?: unknown };
+  const e = error as { name?: unknown; message?: unknown; details?: unknown; isTimeout?: unknown };
+  // Our own time limit ran out. Asked by flag: its words change with the language.
+  if (e.isTimeout === true) return true;
   const parts = [e.message, e.details].filter((p): p is string => typeof p === 'string');
   if (e.name === 'TypeError' && parts.some((p) => /fetch|load failed|network/i.test(p))) return true;
   return parts.some(isNetworkErrorText);
 }
 
 /**
- * What kind of raw text this is, if any: a network failure, some other
- * system error (a JavaScript error name, "[object Object]"), or null for an
- * ordinary message that can be shown as written.
+ * What a framework or gateway answers by itself when it is overloaded or down.
+ * Only the stock phrase: a limit the API explains in its own words stays.
  */
-export function rawErrorKind(text: string): 'network' | 'system' | null {
+const SERVER_BUSY =
+  /^(?:\[?[a-z]*(?:exception|error)\s*:\s*)?(?:(?:error\s*)?(?:429|50[0234])\s*:?\s*)?(?:too many requests|internal server error|bad gateway|service (?:temporarily )?unavailable|gateway time-?out)[.!\]]*$|^\s*<(?:!doctype|html)\b/i;
+
+/** A stock "too many requests" / 5xx answer that says nothing useful to a person. */
+export function isServerBusyText(text: string): boolean {
+  return SERVER_BUSY.test(text.trim());
+}
+
+/**
+ * What kind of raw text this is, if any: a network failure, a server that is
+ * overloaded or down, some other system error (a JavaScript error name,
+ * "[object Object]"), or null for an ordinary message that can be shown as
+ * written.
+ */
+export function rawErrorKind(text: string): 'network' | 'busy' | 'system' | null {
+  if (isServerBusyText(text)) return 'busy';
   if (isNetworkErrorText(text)) return 'network';
   if (RAW_ERROR_NAME.test(text) || /\[object \w+\]/.test(text) || /^(undefined|null)$/i.test(text.trim())) return 'system';
   return null;

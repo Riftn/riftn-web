@@ -5,10 +5,11 @@
  * connections via standard Wagmi.
  *
  * This file is deliberately cheap and deliberately NOT lazy: the drawer, its
- * backdrop, the header and the terms footer are all here, so tapping "Log in"
- * puts the sheet on screen on the same frame as the click. Everything with a
- * real cost — wagmi, the wallet-setup steps, RainbowKit's ~270 KB of connect
- * UI — is below the Suspense boundary and arrives behind the open sheet.
+ * backdrop, the sign-in options and the terms footer are all here, so tapping
+ * "Log in" puts the whole sheet on screen on the same frame as the click. What
+ * the options do — and wagmi, the wallet-setup steps, RainbowKit's ~270 KB of
+ * connect UI — is below the Suspense boundary and arrives behind the open
+ * sheet. A tap that beats it is kept and carried out (see LoginOptions).
  *
  * It used to be one lazy component. Clicking "Log in" then bought a chunk
  * fetch, and the evaluation of that chunk's whole static graph, BEFORE vaul
@@ -25,20 +26,24 @@ import { createPortal } from 'react-dom';
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import ChevronRight from "@/components/ui/cut-icons/next";
+import X from "@/components/ui/cut-icons/close";
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
-import { LoginBodySkeleton } from '@/components/app/login/LoginBodySkeleton';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { LoginEarlyOptions, type EarlySignIn } from '@/components/app/login/LoginOptions';
+import { checkPasskeySupport } from '@/lib/passkey-support';
 // Not lazy: the lanes and headline are plain boxes and text, so the sheet's
 // first frame is already the sheet people see. Clips are built only once a
 // tile is on screen (see Clip), so this costs nothing in the tap.
 import { LoginShortsStack, warmLoginStack } from '@/components/app/login/LoginShortsStack';
 import { useTwoFactorPrompt } from '@/lib/two-factor-login';
 import { buildAvatarCdnFallbackUrl } from '@/lib/media-url';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, warmDeferredSheets } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, warmDeferredSheets } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting, useLoginSheet } from '@/contexts/AuthContext';
 import { type LoginStep, resumingStep, isInlineLoginStep } from '@/components/app/login/steps';
 import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
+import { holdPageStill } from '@/lib/page-stillness';
 import { useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
 import { beginAuthTrace, readAuthTrace } from '@/lib/auth-trace';
 import { createLogger } from '@/lib/logger';
@@ -75,8 +80,8 @@ const LoginModalBody = preloadable(() =>
 
 // The last step of signing up, and the only one an existing session can land on
 // cold. Its own chunk so it does not drag the wallet body in behind it.
-const LoginProfileStep = React.lazy(() =>
-  import('@/components/app/login/LoginProfileStep').then(m => ({ default: m.LoginProfileStep })),
+const LoginProfileStep = preloadable(() =>
+  import('@/components/app/login/LoginProfileStep').then(m => m.LoginProfileStep),
 );
 
 // Only accounts with two-step sign-in ever see it, so it stays off first paint.
@@ -84,18 +89,37 @@ const TwoFactorLoginStep = React.lazy(() =>
   import('@/components/app/two-factor/TwoFactorLoginStep').then(m => ({ default: m.TwoFactorLoginStep })),
 );
 
+/** The Riftn mark for a step whose code is late. Held back a beat, so a step that is nearly there does not flash it. */
+const StepLoader = () => (
+  <div className="grid min-h-[180px] flex-1 place-items-center" role="status" aria-busy="true">
+    <span className="animate-in fade-in fill-mode-both delay-300 duration-300 motion-reduce:animate-none"><ButtonLoader size={32} /></span>
+  </div>
+);
+
 /**
- * Warm the body chunk so the skeleton below is insurance rather than the norm.
- * Called from App once the app has painted; safe to call repeatedly.
+ * Warm the body chunk so the stand-in options below are insurance rather than
+ * the norm. Safe to call repeatedly.
  */
 export function prefetchLoginModal(): void {
   void LoginModalBody.preload().catch(() => {});
   void warmLoginStack();
 }
 
-// No idle warm-up for guests: the sheet body carries the wallet stack (about
-// 25 files, 400 KB) and most visitors never open it. The header and sidebar
-// sign-in buttons warm it on hover / touch-start instead (warmLoginSheet).
+/** Guests get the body once the page has settled: it is small without the wallet code. */
+const GUEST_WARM_MS = 4000;
+function warmForGuest(): () => void {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return () => {};
+  let idle = 0;
+  const timer = window.setTimeout(() => {
+    const go = () => { void LoginModalBody.preload().catch(() => {}); void checkPasskeySupport(); };
+    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(go, { timeout: 8000 });
+    else go();
+  }, GUEST_WARM_MS);
+  return () => {
+    window.clearTimeout(timer);
+    if (idle) window.cancelIdleCallback?.(idle);
+  };
+}
 
 /**
  * Call from a login entry point's hover / pointerdown — BEFORE the click. Two
@@ -107,32 +131,57 @@ export function prefetchLoginModal(): void {
 export function warmLoginSheet(): void {
   warmDeferredSheets();
   prefetchLoginModal();
-  // The wallet connectors (RainbowKit, MetaMask SDK, WalletConnect) left the
-  // boot path — see lib/wagmi-wallets. On intent, not on idle: pulling them
-  // for every visitor at idle would put ~500 KB back on every visit.
-  void import('@/lib/wagmi-wallets').catch(() => {});
-  // Which rows the list has depends on two answers — passkey support and the
-  // Telegram bot config. Asked here, they land before the sheet opens, so the
-  // list arrives whole instead of growing a row at a time in front of them.
-  void import('@/lib/login-probes').then(m => m.warmLoginProbes()).catch(() => {});
+  // Not the wallet connectors: running ~500 KB of them between the hover and
+  // the click is what held the sheet back on slower laptops. The Wallet option
+  // starts them itself (see LoginModalBody).
+  void checkPasskeySupport();
+  void import('@/lib/telegram-login').then(m => m.fetchTelegramLoginConfig()).catch(() => {});
 }
 
 /**
  * Paints `fallback` on the sheet's first frame and builds `children` two
- * frames later. It lives INSIDE the sheet, so its clock starts when the sheet
- * itself mounts: a gate on LoginModal counted from the tap, and the drawer's
- * own dormant -> mounting -> live hand-off used up those frames, so on a first
- * open the options and every clip were built inside the frame that should
- * only have slid the sheet up (~200 ms of tap delay on a mid phone).
+ * frames later, once `load` is in. It lives INSIDE the sheet, so its clock
+ * starts when the sheet itself mounts: a gate on LoginModal counted from the
+ * tap, and the drawer's own dormant -> mounting -> live hand-off used up those
+ * frames, so on a first open the options and every clip were built inside the
+ * frame that should only have slid the sheet up (~200 ms of tap delay on a mid
+ * phone).
+ *
+ * Never swaps under a finger: a press that starts on one button and ends on
+ * its replacement is not a click to the browser, and the tap would be lost.
  */
-function AfterSheetFrame({ immediate, fallback, children }: { immediate?: boolean; fallback: React.ReactNode; children: React.ReactNode }) {
+function AfterSheetFrame({ immediate, load, fallback, children }: { immediate?: boolean; load?: () => Promise<unknown>; fallback: React.ReactNode; children: React.ReactNode }) {
   const [ready, setReady] = useState(!!immediate);
   useEffect(() => {
     if (ready) return;
-    let next = 0;
-    const first = requestAnimationFrame(() => { next = requestAnimationFrame(() => setReady(true)); });
-    return () => { cancelAnimationFrame(first); cancelAnimationFrame(next); };
-  }, [ready]);
+    let live = true;
+    let frame = 0;
+    let pressed = false;
+    let due = false;
+    const swap = () => {
+      if (!live) return;
+      if (pressed) due = true;
+      else setReady(true);
+    };
+    const down = () => { pressed = true; };
+    // The click follows the release, on touch a few milliseconds later.
+    const up = () => window.setTimeout(() => { pressed = false; if (due) swap(); }, 60);
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    const painted = new Promise<void>((done) => {
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => done()); });
+    });
+    // A failed load goes through as well: rendering it asks again, and reports.
+    void Promise.all([painted, load?.().catch(() => {})]).then(swap);
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+    };
+  }, [ready, load]);
   return <>{ready ? children : fallback}</>;
 }
 
@@ -144,17 +193,22 @@ function holdLoginSheet(): () => void {
   const root = document.documentElement;
   const token = ++loginSheetHold;
   root.dataset.loginSheet = '';
+  const letPageMove = holdPageStill();
   return () => {
     // Radix lifts its `pointer-events: none` from <body> only after the exit
     // animation. Letting go before that restyles the whole page, so wait.
     let frames = 0;
     const release = () => {
-      if (token !== loginSheetHold) return;
+      if (token !== loginSheetHold) {
+        letPageMove();
+        return;
+      }
       if (document.body.style.pointerEvents === 'none' && ++frames < 180) {
         requestAnimationFrame(release);
         return;
       }
       delete root.dataset.loginSheet;
+      letPageMove();
     };
     requestAnimationFrame(release);
   };
@@ -167,7 +221,8 @@ interface LoginModalProps {
 
 export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   const { style: keyboardStyle } = useKeyboardSafeSheet(open);
-  const { walletPhase, isProcessingRedirect, requiresUsername, isConnecting } = useAuth();
+  const { walletPhase, isProcessingRedirect, requiresUsername, isAuthenticated, isLoading } = useAuth();
+  const isConnecting = useIsConnecting();
   const { loginIntent } = useLoginSheet();
   const { t } = useTranslation();
 
@@ -188,6 +243,12 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   // A sheet that mounts already open (a sign-in resuming after a redirect) is
   // filled straight away; every tap-opened sheet fills after its first frame.
   const [mountedOpen] = useState(open);
+  const early = useRef<EarlySignIn>({ pick: null, typing: false });
+  useLayoutEffect(() => {
+    if (!open) early.current = { pick: null, typing: false };
+  }, [open]);
+  const guest = !isAuthenticated && !isLoading;
+  useEffect(() => (guest ? warmForGuest() : undefined), [guest]);
   // Before Radix's own effects lock <body>, so the hold is already in place.
   useLayoutEffect(() => (open ? holdLoginSheet() : undefined), [open]);
   useEffect(() => {
@@ -302,16 +363,19 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   // The wait for the session is not a screen of its own: the sheet keeps the
   // layout it had and dims, and SignInHandoff carries the rest.
   const waitingForSession = step === 'resuming' || step === 'wallet-signing';
+  // Whoever turns out to be new goes straight from the wait to setting up a profile.
+  useEffect(() => { if (open && waitingForSession) void LoginProfileStep.preload().catch(() => {}); }, [open, waitingForSession]);
   const stackLayout = loginIntent !== 'add-profile' && (isInlineLoginStep(step) || step === 'two-factor' || waitingForSession);
 
-  // Only the sign-in options hold their space; it stays blank (the real list
-  // replaces it). Every other step is a wait or a form the user has already
-  // been told about, so it gets the site loader, the mark the resume uses.
+  // The sign-in options are drawn with the sheet and stay in place while the
+  // code behind them loads. Every other step is a wait or a form the user has
+  // already been told about, so it gets the Riftn mark, the one the resume
+  // uses.
   const fallback = step === 'main'
-    ? <LoginBodySkeleton layout={stackLayout ? 'stack' : undefined} />
+    ? <LoginEarlyOptions layout={stackLayout ? 'stack' : 'default'} early={early} />
     : waitingForSession
     ? <div className={stackLayout ? 'h-[250px]' : 'h-[180px]'} aria-hidden />
-    : <DeHubPageLoader size={56} minHeight="180px" />;
+    : <StepLoader />;
   const veil = <div className="signin-handoff-veil" data-on={open && waitingForSession ? '' : undefined} aria-hidden />
   const walletWaiting = open && isConnecting && (step === 'wallet-signing' || step === 'wallets');
 
@@ -340,6 +404,18 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       <DrawerHeader className="sr-only">
         <DrawerTitle className="sr-only">{titleText}</DrawerTitle>
       </DrawerHeader>
+      {/* Over the clips, so it wears the look of every control on a video: the
+          sheet's own X is in the theme's ink, which is lost on them. */}
+      {!requiresUsername && (
+        <DrawerClose
+          data-media-icon
+          data-drawer-close
+          aria-label={t('common.close', 'Close')}
+          className="absolute right-1.5 top-[calc(0.375rem+env(safe-area-inset-top))] z-10 grid h-11 w-11 place-items-center"
+        >
+          <MediaControlIcon icon={X} size={20} />
+        </DrawerClose>
+      )}
 
       <div className={`login-stack-scroll flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2.5 ${stackSheet ? '' : 'pb-4'}`}>
         <LoginShortsStack
@@ -353,7 +429,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           } : undefined}
         />
         <div className="login-stack-form mt-5">
-          <AfterSheetFrame immediate={mountedOpen} fallback={fallback}>
+          <AfterSheetFrame immediate={mountedOpen} load={step === 'main' ? LoginModalBody.preload : undefined} fallback={fallback}>
             <Suspense fallback={fallback}>
               {step === 'two-factor' && twoFactor
                 ? <TwoFactorLoginStep
@@ -367,7 +443,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                     onSubmit={twoFactor.submit}
                     onCancel={() => { twoFactor.cancel(); setStep('main'); }}
                   />
-                : <LoginModalBody open={open} step={step} setStep={setStep} layout="stack" signingUp={loginIntent === 'signup'} />}
+                : <LoginModalBody open={open} step={step} setStep={setStep} layout="stack" signingUp={loginIntent === 'signup'} early={early} />}
             </Suspense>
           </AfterSheetFrame>
         </div>
@@ -385,7 +461,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           {step !== 'main' && step !== 'resuming' && step !== 'profile' && !step.startsWith('wallet-') && (
             <button
               onClick={() => setStep('main')}
-              className="absolute left-0 p-2 rounded-xl hover:bg-white/10 transition-colors text-white/60 hover:text-white"
+              aria-label={t('common.back', 'Back')}
+              className="absolute -left-3 grid h-11 w-11 place-items-center rounded-[10px] [@media(hover:hover)]:hover:bg-white/10 transition-colors text-white/60 hover:text-white"
             >
               <ChevronRight className="w-5 h-5 rotate-180" />
             </button>
@@ -404,14 +481,14 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       </DrawerHeader>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">
-        <AfterSheetFrame immediate={mountedOpen} fallback={fallback}><Suspense fallback={fallback}>
+        <AfterSheetFrame immediate={mountedOpen} load={step === 'main' ? LoginModalBody.preload : undefined} fallback={fallback}><Suspense fallback={fallback}>
           {/* Kept out of LoginModalBody deliberately: that chunk carries
               wagmi, and the profile step is reached on a plain session
               restore (an account saved without a username) where no wallet
               UI is needed. */}
           {step === 'profile'
             ? <LoginProfileStep />
-            : <LoginModalBody open={open} step={step} setStep={setStep} signingUp={loginIntent === 'signup'} />}
+            : <LoginModalBody open={open} step={step} setStep={setStep} signingUp={loginIntent === 'signup'} early={early} />}
         </Suspense></AfterSheetFrame>
       </div>
 
@@ -429,7 +506,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     return createPortal(
       <div data-welcome-flow role="dialog" aria-modal="true" aria-label={titleText} className="fixed inset-0 z-[2147483646] overflow-y-auto overscroll-contain">
         <div className="mx-auto flex min-h-[100dvh] max-w-[1100px] flex-col pt-[env(safe-area-inset-top)]">
-          <Suspense fallback={<div className="grid flex-1 place-items-center"><DeHubPageLoader /></div>}>
+          <Suspense fallback={<StepLoader />}>
             <LoginProfileStep />
           </Suspense>
         </div>
@@ -474,7 +551,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
         className={stackSheet
           ? "bg-black/80 backdrop-blur-2xl backdrop-saturate-[180%] border-0 p-0 gap-0 rounded-none overflow-clip z-[2147483646] flex flex-col mt-0 h-[100dvh] max-h-[100dvh]"
           : stackLayout
-          ? "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col h-[90dvh] max-h-[90dvh]"
+          ? "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col h-[max(90dvh,min(96dvh,700px))] max-h-[96dvh]"
           : "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col max-h-[90dvh]"}
         overlayClassName="z-[2147483645] login-modal-overlay backdrop-blur-xl md:bg-black/40"
       >

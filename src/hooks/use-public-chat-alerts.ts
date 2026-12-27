@@ -38,6 +38,7 @@
  */
 
 import { globalReactions } from '@/lib/global-chat-reactions';
+import { lineWords } from '@/lib/group-gift';
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -303,7 +304,7 @@ export function usePublicChatAlerts() {
         // and their own switches; they are not somebody talking to the room.
         if (isAssistantAddress(from)) return;
 
-        const text = msg.content?.trim()
+        const text = lineWords(msg.content).trim()
           || (msg.message_type === 'audio'
             ? tRef.current('publicChatAlerts.voiceMessage', 'Voice message')
             : msg.image_url
@@ -313,7 +314,6 @@ export function usePublicChatAlerts() {
 
         const name = msg.sender_display_name
           || (msg.sender_username ? `@${msg.sender_username}` : '')
-          || (from ? `${from.slice(0, 6)}…` : '')
           || tRef.current('digest.someone', 'Someone');
 
         totalRef.current += 1;

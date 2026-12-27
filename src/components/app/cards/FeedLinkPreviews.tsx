@@ -73,7 +73,9 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
   useEffect(() => {
     let cancelled = false;
     const known = url && refreshes === 0 ? peekLinkPreview(url) : null;
-    setPreviews(known ? new Map([[url!, known]]) : new Map());
+    // Most posts have no link, and most links here were read on the first draw.
+    setPreviews(before => before.get(url ?? '') === (known ?? undefined) && before.size === (known ? 1 : 0)
+      ? before : known ? new Map([[url!, known]]) : new Map());
     setApp(null);
     setLoading(!!url && !known);
     if (!url) return;
@@ -136,7 +138,7 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
                     <p className="truncate text-sm font-semibold text-white">{app.name}</p>
                     <p className="truncate text-xs text-white/50">{domain}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black">{t('miniApps.card.open')}</span>
+                  <span className="shrink-0 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black">{t('miniApps.card.open')}</span>
                 </div>
               </motion.div>
             );
@@ -164,10 +166,11 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
         <div data-glass-embed className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
           {/* Shaped like the card most links become, so the swap barely moves anything. */}
           <div className="aspect-[1.91/1] w-full bg-white/5" />
-          <div data-link-preview-text className="px-3 pb-3 pt-3.5 sm:pt-4 space-y-2">
-            <Skeleton className="h-3 w-20" />
+          <div data-link-preview-text className="px-3 pb-3 pt-3.5 sm:pt-4">
+            <Skeleton className="mb-1.5 mt-0.5 h-3 w-20" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-3 w-3/4" />
+            <Skeleton className="mt-2 h-3 w-full" />
+            <Skeleton className="mb-0.5 mt-1 h-3 w-3/4" />
           </div>
         </div>
       )}

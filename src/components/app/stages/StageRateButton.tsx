@@ -53,7 +53,7 @@ export function StageRateButton({
       }}
       className={cn(
         'shrink-0 h-7 min-w-9 px-2 rounded-lg flex items-center justify-center cursor-pointer select-none',
-        'text-[10px] font-mono font-bold leading-none transition-colors',
+        'text-[10px] tabular-nums font-bold leading-none transition-colors',
         rate !== 1
           ? 'bg-white/20 text-white'
           : 'text-white/50 hover:text-white hover:bg-white/10',

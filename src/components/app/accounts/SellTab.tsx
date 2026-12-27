@@ -17,12 +17,13 @@ import { tokenLabel } from '@/lib/token-label';
  * transfer" button, and burying it anywhere less obvious strands paid buyers.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -73,18 +74,18 @@ export function SellTab() {
   }
 
   if (isLoading) {
-    return <div className="h-40 rounded-xl theme-skeleton animate-pulse" />;
+    return <PageRowsLoading rows={4} />;
   }
 
   const username = user?.username || null;
   if (!username) {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-zinc-300">
+      <PageSection as="div" className="text-sm text-zinc-300">
         <Trans
           i18nKey="accounts.setUsernameFirst"
           components={{ settings: <a href="/app/settings" className="underline" /> }}
         />
-      </div>
+      </PageSection>
     );
   }
 
@@ -110,7 +111,7 @@ export function SellTab() {
   return (
     <div className="space-y-4">
       {/* The listing form, which doubles as the editor for a live listing. */}
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
+      <PageSection as="div" className="space-y-4">
         <div className="flex items-center gap-3">
           {avatar ? (
             <img src={avatar} alt="" className="w-11 h-11 rounded-avatar object-cover shrink-0" />
@@ -186,15 +187,16 @@ export function SellTab() {
             </Button>
           )}
         </div>
-      </div>
+      </PageSection>
 
       {((mine?.sold.length ?? 0) > 0 || (mine?.bought.length ?? 0) > 0 || history.length > 0) && (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-white">{t('accounts.history')}</h2>
-          {mine!.sold.map(sale => <SaleRow key={sale.id} sale={sale} kind="sold" />)}
-          {mine!.bought.map(sale => <SaleRow key={sale.id} sale={sale} kind="bought" />)}
-          {history.map(listing => <HistoryRow key={listing.id} listing={listing} />)}
-        </div>
+        <PageSection flush title={t('accounts.history')}>
+          <div className="divide-y divide-white/10">
+            {mine!.sold.map(sale => <SaleRow key={sale.id} sale={sale} kind="sold" />)}
+            {mine!.bought.map(sale => <SaleRow key={sale.id} sale={sale} kind="bought" />)}
+            {history.map(listing => <HistoryRow key={listing.id} listing={listing} />)}
+          </div>
+        </PageSection>
       )}
     </div>
   );
@@ -203,10 +205,12 @@ export function SellTab() {
 function SaleRow({ sale, kind }: { sale: AccountSale; kind: 'sold' | 'bought' }) {
   const { t } = useTranslation();
   const resume = useResumeAccountClaim();
-  const failed = kind === 'bought' && sale.status === 'failed';
+  // Chain 0 is a sale paid from the Tokens balance: a failed one was refunded.
+  const refunded = kind === 'bought' && sale.status === 'failed' && sale.chainId === 0;
+  const failed = kind === 'bought' && sale.status === 'failed' && !refunded;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2">
+    <div className="space-y-2 px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-white break-all">
@@ -219,8 +223,10 @@ function SaleRow({ sale, kind }: { sale: AccountSale; kind: 'sold' | 'bought' })
                 ? t('accounts.bought')
                 : sale.status === 'transferring'
                   ? t('accounts.boughtTransferring')
-                  : t('accounts.boughtTransferFailed')}
-            {failed && sale.failureReason ? ` · ${sale.failureReason}` : ''}
+                  : refunded
+                    ? t('appTokens.kindRefund')
+                    : t('accounts.boughtTransferFailed')}
+            {(failed || refunded) && sale.failureReason ? ` · ${sale.failureReason}` : ''}
           </p>
         </div>
         <p className="text-sm font-semibold text-white flex items-center gap-1.5 shrink-0">
@@ -259,7 +265,7 @@ function SaleRow({ sale, kind }: { sale: AccountSale; kind: 'sold' | 'bought' })
 function HistoryRow({ listing }: { listing: MyAccountListing }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm text-zinc-300 break-all">
           <span className="text-zinc-500">@</span>{listing.username}

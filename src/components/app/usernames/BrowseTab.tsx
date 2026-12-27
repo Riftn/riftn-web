@@ -1,6 +1,7 @@
 import { useSharedListing } from '@/hooks/useSharedListing';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ==========
@@ -30,6 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { UsernameExamples } from './UsernameExamples';
 import { useBrowseUsernames, type UsernameSort } from '@/hooks/use-username-market';
@@ -38,6 +40,7 @@ import { UsernameCard } from './UsernameCard';
 import { BuyUsernameDrawer } from './BuyUsernameDrawer';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { profilePath } from '@/lib/profile-path';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SORTS: { value: UsernameSort; labelKey: string }[] = [
   { value: 'newest', labelKey: 'usernames.sortNewest' },
@@ -160,6 +163,7 @@ export function BrowseTab() {
               <div className="grid grid-cols-2 gap-1.5">
                 {PRICE_PRESETS.map(preset => (
                   <button
+                    aria-pressed={minPriceUsd === preset.min && maxPriceUsd === preset.max}
                     key={preset.id}
                     onClick={() => { setMinPriceUsd(preset.min); setMaxPriceUsd(preset.max); }}
                     className={`text-xs rounded-lg border px-2 py-1.5 ${
@@ -183,7 +187,7 @@ export function BrowseTab() {
         </Popover>
 
         {data && (
-          <span className="text-xs text-zinc-500 ml-auto">
+          <span data-on-scene className="text-xs text-zinc-500 ml-auto">
             {t('usernames.forSaleCount', { count: data.total })}
           </span>
         )}
@@ -193,23 +197,21 @@ export function BrowseTab() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="space-y-2.5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-[88px] rounded-xl theme-skeleton animate-pulse" />
-          ))}
-        </div>
+        <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
       ) : isError && listings.length === 0 ? (
-        <div className="text-center py-12 text-sm text-zinc-500">{t('common.failedToLoad')}</div>
+        <LoadFailed onRetry={query.refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')}
         </div>
       ) : (
-        <div className={`space-y-2.5 ${isFetching ? "opacity-60" : ""}`}>
-          {listings.map(listing => (
-            <UsernameCard key={listing.id} listing={listing} onClick={() => setSelected(listing)} />
-          ))}
-        </div>
+        <PageSection flush>
+          <div className={`divide-y divide-white/10 ${isFetching ? "opacity-60" : ""}`}>
+            {listings.map(listing => (
+              <UsernameCard key={listing.id} listing={listing} onClick={() => setSelected(listing)} />
+            ))}
+          </div>
+        </PageSection>
       )}
 
       {!search && !debouncedSearch && !handle && activeFilters === 0 && (
@@ -223,7 +225,10 @@ export function BrowseTab() {
       />
 
       {!isAuthenticated && listings.length > 0 && (
-        <p className="text-xs text-zinc-500 text-center">{_copy("copy.1c0489b85632", { defaultValue: "Sign in to buy a handle." })}</p>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p data-on-scene className="text-xs text-zinc-500">{_copy("copy.1c0489b85632", { defaultValue: "Sign in to buy a handle." })}</p>
+          <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{_copy('games.signIn', { defaultValue: 'Sign in' })}</Button>
+        </div>
       )}
     </div>
   );

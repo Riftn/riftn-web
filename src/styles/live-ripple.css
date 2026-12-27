@@ -99,6 +99,14 @@
 [data-live-orbit][data-game-lobby] > [data-live-orbit-ring]::before {
   background: conic-gradient(var(--live-orbit-base) 268deg, #43e6ad 301deg, #beffe7 326deg, #43e6ad 339deg, var(--live-orbit-base));
 }
+/* Profile headers: the ring sits on the photo's edge, with no gap. */
+[data-profile-avatar] [data-live-orbit] {
+  --live-orbit-outset: 1.5px;
+  --live-orbit-stroke: 2px;
+}
+[data-profile-avatar] [data-live-orbit] > [data-live-orbit-ring] {
+  border-radius: calc(var(--profile-avatar-radius) + var(--live-orbit-outset));
+}
 @keyframes live-avatar-orbit {
   to { transform: rotate(1turn); }
 }

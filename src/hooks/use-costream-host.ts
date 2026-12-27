@@ -20,7 +20,6 @@ import {
   declineInvite,
   declineRequest,
   endCoStream,
-  getCoStream,
   getMyInvites,
   getMyOpenCoStream,
   inviteGuest,
@@ -28,6 +27,7 @@ import {
   leaveCoStreamQueue,
   leaveSeat,
   pollCoStreamQueue,
+  readCoStream,
   startBattle,
   stopBattle,
   type QueueAnswer,
@@ -128,7 +128,20 @@ export function useCoStreamHost({
   const refresh = useCallback(async (roomId?: string) => {
     const id = roomId ?? roomIdRef.current;
     if (!id) return;
-    const next = await getCoStream(id);
+    // A failed read is not an ended room: the picture stays as it is and the
+    // next poll tries again. A room just joined has no poll yet, so it retries.
+    let next: CoStreamState | null;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        next = await readCoStream(id);
+        break;
+      } catch (err) {
+        logger.warn('Could not read the room', err);
+        if (roomId === undefined) return;
+        if (attempt >= 3) throw err;
+        await new Promise((done) => window.setTimeout(done, 700));
+      }
+    }
     if (roomIdRef.current !== id && roomId === undefined) return;
     if (!next || next.room.status !== 'active') {
       roomIdRef.current = null;

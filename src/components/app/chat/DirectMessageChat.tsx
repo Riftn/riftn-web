@@ -1,11 +1,13 @@
 import { formatMessageTime } from '@/i18n/date-locale';
+import { dmShareKey } from '@/lib/shared-in';
 import { ThreadLoading } from './ChatLoading';
 import { openNotesSheet, useNotesSheetAvailable } from './NotesRow';
 import { outsideImage } from '@/lib/outside-image';
+import { isNetworkError } from '@/lib/network-error';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
-import { dblClickReply } from '@/lib/dblclick-reply';
+import { dblClickReact } from '@/lib/dblclick-reply';
 import { useTranslation as _useCopy, Trans } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -15,7 +17,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Full-screen 1:1 direct message chat view.
  */
 
-import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useReducer, memo, Fragment, type ReactNode } from 'react';
+import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useReducer, useSyncExternalStore, memo, Fragment, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -39,6 +42,7 @@ import Download from "@/components/ui/cut-icons/download";
 
 import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
 import { useTranslation as useI18n } from 'react-i18next';
+import i18next from 'i18next';
 import { useDmEncryption } from '@/hooks/use-dm-encryption';
 import { useDmTyping } from '@/hooks/use-dm-typing';
 import { dmTypingLabel } from '@/i18n/dm-typing-copy';
@@ -69,7 +73,7 @@ import { DmUndecryptableMessages } from './DmLockedState';
 import { useChatPrefs } from '@/hooks/use-chat-prefs';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { ChatBubbleColorDrawer } from '@/components/app/chat/ChatBubbleColorDrawer';
-import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import { chatBubbleVars, openBubblePicker, useChatBubbleColor } from '@/lib/chat-bubble-color';
 import '@/styles/chat-bubble-look.css';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
@@ -78,11 +82,15 @@ import { parseMomentMention, parseMomentReply } from '@/lib/moment-reply';
 import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { conversationIdentity } from '@/lib/conversation-identity';
 import { useTranslation, renderChatTextWithLinks } from '../TranslatableText';
+import { keepsOriginal, noteOriginalFlip, subscribeKeepsOriginal } from '@/lib/dm-original-hold';
+import { resetAutoOriginalStreak } from '@/lib/auto-translate-setting';
 import { useTranslateUp } from '@/hooks/use-translate-up';
 import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
+import { useOlderLines } from '@/hooks/use-older-lines';
+import { landOnUnread } from '@/lib/land-on-unread';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
 import { SendStatus } from './SendStatus';
@@ -99,7 +107,7 @@ import { getMediaUrl, forwardDmMessage, blockConversation, unblockConversation, 
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { apiCall, getAuthToken, DEHUB_API_BASE } from '@/lib/api/dehub/core';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { buildAvatarUrl, chatPhoto } from '@/lib/media-url';
 import { BadgedName } from '@/components/app/BadgedName';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
@@ -172,6 +180,7 @@ import { SaveToFolderSheet } from '@/components/app/chat/SavedFolderPicker';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
+import { isPlainFile, saveWithCare } from '@/lib/file-safety';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { MessagePickTick, MessageSelectBar } from './MessageSelectBar';
 import { useRowLongPress } from '@/hooks/use-row-long-press';
@@ -180,13 +189,14 @@ import { MessageMenu, type MessageMenuAction } from './MessageMenu';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
+import { useSaveGifAction } from './SavedGifs';
 import { DmVoiceCallButton } from '@/components/app/chat/calls/DmVoiceCallButton';
 import { DmVideoCallButton } from '@/components/app/chat/calls/DmVideoCallButton';
 import { DmCallMenu } from '@/components/app/chat/calls/DmCallMenu';
 import { useCallActions } from '@/contexts/CallContext';
 import { dismissKeyboard } from '@/hooks/use-keyboard-open';
 import { formatUnreadCount } from '@/lib/unread-count';
-import { isDmCallNotice, localizeDmCallPreview } from '@/lib/dm-call-notice';
+import { shouldShowCallCard, localizeDmCallPreview } from '@/lib/dm-call-notice';
 import { CallNoteCard } from './calls/CallNoteCard';
 import { VoiceStripPlayer } from '@/components/app/audio/VoiceStripPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
@@ -249,6 +259,12 @@ export type CozyGroupPos = { first: boolean; last: boolean };
 
 const COZY_GROUP_GAP_MS = 5 * 60_000;
 const COZY_GROUPABLE = new Set(['msg', 'media', 'gif']);
+
+/** Two flips the same way settle how one person's lines read; say so on the second. */
+function sayOriginalFlip(speaker: string | null | undefined, to: 'original' | 'translation') {
+  const change = noteOriginalFlip(speaker, to);
+  if (change) toast.success(i18next.t(change === 'held' ? 'autoTranslate.chatHeld' : 'autoTranslate.chatReleased'));
+}
 
 const COZY_POS: Record<string, CozyGroupPos> = {
   tt: { first: true, last: true },
@@ -348,7 +364,7 @@ function EncryptedMediaPlaceholder({
       {media.thumb && (
         <img src={media.thumb} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover blur-lg scale-110" />
       )}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/20">
+      <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/20">
         {status === 'error' ? (
           <button
             type="button"
@@ -390,6 +406,15 @@ function DmPhotoButton({ label, src, onClick }: { label: string; src: string; on
       <SettledImg src={src} alt="" className="absolute inset-0 size-full object-cover" />
     </Button>
   );
+}
+
+/** A document from a chat, saved under its own name where the host allows it. */
+async function saveChatFile(url: string, name: string): Promise<void> {
+  try {
+    await downloadMedia(url, name);
+  } catch {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
 }
 
 const photoGridClass = 'grid w-[20rem] max-w-full grid-cols-2 gap-1';
@@ -463,7 +488,7 @@ function EncryptedMediaBody({
   if (media.kind === 'audio') {
     if (status === 'error') {
       return (
-        <button type="button" onClick={retry} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-700/50 hover:bg-zinc-600/50 text-sm text-zinc-300">
+        <button type="button" onClick={retry} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-700/50 hover:bg-zinc-600/50 text-sm text-zinc-300">
           <AlertCircle className="w-4 h-4" />
           <span>{_copy("copy.ca1844969742", { defaultValue: "Unavailable" })}</span>
           <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
@@ -481,10 +506,16 @@ function EncryptedMediaBody({
       try {
         const objectUrl = url ?? (mediaUrl ? await loadDecryptedMedia(mediaUrl, media, messageId) : undefined);
         if (!objectUrl) return;
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = media.name || 'file';
-        a.click();
+        const save = () => {
+          const a = document.createElement('a');
+          a.href = objectUrl;
+          a.download = media.name || 'file';
+          a.click();
+        };
+        const name = media.name || 'file';
+        // Nobody but the two of them can read this file, so the reader is told it was never checked.
+        if (isOwn || isPlainFile(name)) save();
+        else saveWithCare({ name, check: null, sealed: true, save });
       } catch (err) {
         console.warn('[DM] Could not open encrypted file:', err);
         setFileFailed(true);
@@ -641,7 +672,7 @@ export function CozyDayPill({ iso }: { iso: string }) {
   const { t: _copy } = _useCopy();
   return (
     <div data-chat-day-pill className="sticky top-2 z-10 flex justify-center py-2 pointer-events-none">
-      <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-md">
+      <span className="rounded-lg bg-black/55 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-md">
         {cozyDayLabel(iso, _copy)}
       </span>
     </div>
@@ -671,8 +702,9 @@ function revealDmMessage(container: HTMLElement | null, id: string) {
   setTimeout(() => row.classList.remove('ring-2', 'ring-white/40', 'bg-white/10'), 2000);
 }
 
-const MessageBubble = memo(function MessageBubble({
+const MessageBubble = memo(walledRow(function MessageBubble({
   message,
+  chatId,
   isOwnMessage,
   highlightText,
   txConfirmed = false,
@@ -741,6 +773,8 @@ const MessageBubble = memo(function MessageBubble({
   onForward?: (message: DmMessage) => void;
   /** "Save message": puts this line in Saved messages. */
   onSaveMessage?: (message: DmMessage) => void;
+  /** This chat's id, for the bubble colour picker in your own messages' menu. */
+  chatId?: string;
   /** "Mark unread from here"": the chat shows unread from this line on. */
   onMarkUnread?: (message: DmMessage) => void;
   onReply?: (message: DmMessage) => void;
@@ -758,10 +792,6 @@ const MessageBubble = memo(function MessageBubble({
 }) {
   const { t: _copy } = _useCopy();
   useReactionHost(message._id);
-  // Cozy layout: the avatar and the time line belong to the run, so only its
-  // last bubble carries them. A failed or sending bubble keeps its line, since
-  // that is where Retry and the spinner live.
-  const cozyShowMeta = !cozy || cozy.last || message.sendState === 'failed' || message.sendState === 'sending';
   // Answer an opened view-once / on-open photo you got with the camera.
   const cameraFile = !isOwnMessage && onCameraReply ? (file: File) => onCameraReply(message, file) : undefined;
   const pickable = !!onStartPick && !message.isDeleted && message.sendState !== 'sending' && message.sendState !== 'failed';
@@ -785,7 +815,7 @@ const MessageBubble = memo(function MessageBubble({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPaymentPending, message._id]);
   // The call notice branch lives below the hooks.
-  const isCallMessage = message.msgType === 'msg' && isDmCallNotice(message.content);
+  const isCallMessage = shouldShowCallCard(message);
 
   const avatarUrl = buildAvatarUrl(message.sender?.address || '', message.sender?.avatarImageUrl);
   const displayName = personName(message.sender, _copy("copy.b512d97e7cbf", { defaultValue: "User" }));
@@ -837,7 +867,7 @@ const MessageBubble = memo(function MessageBubble({
         : messageImageDownloadName(url);
     return { url, name };
   }, [message.msgType, message.lock, message._id, ownPrivatePhoto, encMedia, isLockedMedia, primaryMediaUrl, isFileMedia, primaryMedia?.name, primaryMedia?.type, primaryMedia?.mimeType]);
-  const handleDownloadMedia = useCallback(async () => {
+  const saveDownload = useCallback(async () => {
     if (!downloadTarget) return;
     const toastId = `dm-download-${message._id}`;
     toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
@@ -850,6 +880,11 @@ const MessageBubble = memo(function MessageBubble({
       toast.dismiss(toastId);
     }
   }, [downloadTarget, message._id, _copy]);
+  const handleDownloadMedia = useCallback(() => {
+    if (!downloadTarget) return;
+    if (isOwnMessage || !isFileMedia) { void saveDownload(); return; }
+    saveWithCare({ ...downloadTarget, reportTarget: downloadTarget.url, save: () => void saveDownload() });
+  }, [downloadTarget, isOwnMessage, isFileMedia, saveDownload]);
 
   // A shared entity: a text message whose content contains a link to something
   // inside Riftn. Rendered as a rich, tappable card instead of a raw link.
@@ -946,6 +981,9 @@ const MessageBubble = memo(function MessageBubble({
     [sharedLink, message.content],
   );
   const textContent = momentReply?.text ?? (isPostShare ? shareCaption : (bodyContent || ''));
+  // Back to the original twice: this person's lines stay as they wrote them.
+  const speaker = isOwnMessage || sentPair ? null : message.sender?.address;
+  const originalsKept = useSyncExternalStore(subscribeKeepsOriginal, () => keepsOriginal(speaker));
   const {
     isTranslated: autoTranslated,
     translatedText: autoTranslatedText,
@@ -959,7 +997,7 @@ const MessageBubble = memo(function MessageBubble({
     // read as another language change. Sent as private text (never a training
     // tier), and the Auto-translate setting turns it off. Your own messages
     // stay as you wrote them.
-  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat', undefined, false, message.sender?.address);
+  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat', undefined, false, message.sender?.address, undefined, '', originalsKept);
   // A line that already went out in their language carries both versions, so
   // flipping is local: no translator call.
   // Your own line translates only when you ask (menu or the button under it),
@@ -993,8 +1031,13 @@ const MessageBubble = memo(function MessageBubble({
     pickedShowOriginal();
     if (sentPair) setPairFlipped(false);
     else if (ownLine) ownShowOriginal();
-    else autoShowOriginal();
-  }, [pickedShowOriginal, sentPair, ownLine, ownShowOriginal, autoShowOriginal]);
+    else {
+      // This person has a rule of their own, so the offer to switch it off everywhere stays away.
+      resetAutoOriginalStreak();
+      autoShowOriginal();
+      sayOriginalFlip(speaker, 'original');
+    }
+  }, [pickedShowOriginal, sentPair, ownLine, ownShowOriginal, autoShowOriginal, speaker]);
 
   // A contract address or a $TICKER in a plain message cards up the same way it
   // does in a post. Entity shares are left alone — they already have a card, and
@@ -1025,7 +1068,7 @@ const MessageBubble = memo(function MessageBubble({
     : [];
   const canDoubleTap = allowDoubleTapLike && !!viewer && !!onReact && menuable && !selecting && !isOwnMessage
     && message.msgType === 'msg' && !message.undecryptable && !!textContent.trim();
-  // Phones: the reaction picked in Settings > Appearance (the heart by default).
+  // Double tap or double-click: the reaction picked in Settings > Appearance (the heart by default).
   const doubleTap = useDoubleTap(canDoubleTap ? () => {
     const emoji = chatDoubleTapEmoji();
     if (!myReactions.includes(emoji)) onReact(message._id, emoji);
@@ -1053,6 +1096,7 @@ const MessageBubble = memo(function MessageBubble({
       : 'image' as const;
     return { url, kind };
   })();
+  const saveGif = useSaveGifAction()(copyMediaTarget?.kind === 'gif' && !privatePhoto ? copyMediaTarget.url : null);
   const copyMediaNow = () => { if (copyMediaTarget) copyMediaWithToast(copyMediaTarget.url, copyMediaTarget.kind, _copy); };
   // Their line already in your language offers no Translate (your own line
   // still can, since that one translates out into theirs).
@@ -1061,11 +1105,21 @@ const MessageBubble = memo(function MessageBubble({
       && (ownLine || isTranslated || !inReaderLanguage));
   const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
     && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
+  // Beside the words only when the bubble is nothing but words; the rest keeps its line under it.
+  const ticksInline = !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
+    && message.sendState !== 'failed' && message.tipAmount == null && !message.paymentStatus && !message.publicQuote && !message.whenOnline
+    && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isCallMessage;
+  // Cozy layout: the other person's avatar and time belong to the run, so only
+  // its last bubble carries them. Your own lines all show their time and ticks.
+  const cozyShowMeta = !ticksInline && (!cozy || cozy.last || isOwnMessage);
   // Translate also translates every message above this one that still needs it.
   // Your own lines never join that, and a Translate on one only does that one.
   const theirs = !isOwnMessage && !sentPair;
   const translateUpAll = useTranslateUp('dm', message._id, message.createdAt, theirs && canTranslate && !isTranslated && !isTranslating, handleTranslate);
-  const translateUp = theirs ? translateUpAll : handleTranslate;
+  const translateUp = theirs ? () => {
+    translateUpAll();
+    sayOriginalFlip(speaker, 'translation');
+  } : handleTranslate;
   // What the flip on a line sent in their language does next.
   const pairToggleLabel = !sentPair ? ''
     : isOwnMessage
@@ -1091,7 +1145,7 @@ const MessageBubble = memo(function MessageBubble({
       reply: tr('messages.reply'),
       edit: tr('messages.edit'),
       pin: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : tr('messages.pin'),
-      copy: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }),
+      copy: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }),
       forward: tr('messages.forward'),
       download: _copy('copy.d6eafe823591', { defaultValue: 'Download' }),
       translate: sentPair
@@ -1123,8 +1177,12 @@ const MessageBubble = memo(function MessageBubble({
       menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
       holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
     }
+    if (saveGif) {
+      menuActions.push(saveGif);
+      holdActions.push(saveGif);
+    }
     if (copyMediaTarget) {
-      menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
+      menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
       holdActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('chatHold.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
     }
     if (canTranslate) {
@@ -1173,6 +1231,10 @@ const MessageBubble = memo(function MessageBubble({
     if (downloadTarget && !playOnceNote) {
       menuActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
       holdActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
+    }
+    if (isOwnMessage && chatId) {
+      menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: tr('chatBubble.title'), onSelect: () => openBubblePicker(chatId) });
+      holdActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: tr('chatBubble.title'), onSelect: () => openBubblePicker(chatId) });
     }
     // Every line can be deleted for yourself; your own can also go for everyone.
     const canDeleteThis = !!onDelete;
@@ -1271,7 +1333,7 @@ const MessageBubble = memo(function MessageBubble({
     {menus}
     <div
       ref={rowRef}
-      onDoubleClick={(e) => dblClickReply(e, !selecting && onReply && (() => onReply(message)))}
+      onDoubleClick={(e) => dblClickReact(e, message.reactions, currentUserAddress, canDoubleTap && ((emoji) => onReact?.(message._id, emoji)))}
       id={`dm-msg-${message._id}`}
       data-chat-row
       data-cozy-first={cozy?.first ? '' : undefined}
@@ -1357,7 +1419,7 @@ const MessageBubble = memo(function MessageBubble({
                   {seenOnceLabel(quotedKind, !!(message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt))}
                 </span>
               ) : (
-                <span className="min-w-0 truncate">{localizeDmCallPreview(message.replyTo, tr) || message.replyTo.content || (message.replyTo.encMedia ? encryptedMediaLabel(message.replyTo.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
+                <span className="min-w-0 truncate">{localizeDmCallPreview(message.replyTo, tr) || message.replyTo.content || (message.replyTo.encMedia ? encryptedMediaLabel(message.replyTo.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}</span>
               )}
             </button>
           </div>
@@ -1367,7 +1429,7 @@ const MessageBubble = memo(function MessageBubble({
         {/* Tip message — system-style bubble. Monochrome, as on mobile: the amber
             was the last colour left in a thread whose palette is black and white. */}
         {message.msgType === 'tip' && (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.16] text-zinc-200 text-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.16] text-zinc-200 text-sm">
             <TipGemIcon tipped burstKey={isFreshTip(message.createdAt) ? 1 : 0} className="w-4 h-4" />
             <span>{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}<DhbAmount amount={message.tipAmount} currency={message.tipSymbol} />
             </span>
@@ -1414,6 +1476,7 @@ const MessageBubble = memo(function MessageBubble({
                     ref={editTextareaRef}
                     autoFocus
                     data-dm-edit-field
+                    onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
                     dir="auto"
                     value={draftText}
                     onChange={(e) => setDraftText(e.target.value)}
@@ -1428,7 +1491,7 @@ const MessageBubble = memo(function MessageBubble({
                     maxLength={5000}
                     rows={1}
                     disabled={isSavingEdit}
-                    className="w-[28rem] max-w-full text-sm text-white bg-white/[0.08] border border-white/20 rounded-lg px-3 py-1.5 outline-none focus:border-white/40 resize-none disabled:opacity-60"
+                    className="w-[28rem] max-w-full text-sm text-white bg-white/[0.08] border border-white/20 rounded-lg px-3 py-1.5 outline-none resize-none disabled:opacity-60"
                   />
                   <div className="flex items-center gap-2 justify-end">
                     <button
@@ -1495,6 +1558,16 @@ const MessageBubble = memo(function MessageBubble({
                   {dmDisplayText?.trim() ? (
                     <p dir="auto" className="text-sm break-words whitespace-pre-wrap text-left">
                       {renderChatTextWithLinks(dmDisplayText)}
+                      {ticksInline && (
+                        <span data-dm-ticks className="float-end ms-3 mt-1.5 inline-flex items-center gap-1 text-[11px] leading-none text-zinc-400 select-none">
+                          <span>{formatMessageTime(new Date(message.createdAt))}</span>
+                          {(message as { isEdited?: boolean }).isEdited && <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>}
+                          {message.encrypted && <Lock className="w-2.5 h-2.5" aria-label={tr('messages.encrypted')} />}
+                          <span className={`inline-flex min-w-[14px] justify-end ${message.isRead ? 'text-white' : ''}`}>
+                            {message.sendState === 'sending' ? <SendStatus state="sending" /> : message.isRead ? '✓✓' : '✓'}
+                          </span>
+                        </span>
+                      )}
                     </p>
                   ) : null}
                   {/* Same 280px as the entity card above, and for the same
@@ -1585,7 +1658,7 @@ const MessageBubble = memo(function MessageBubble({
                     {withUploadVeil(
                     <div className={photoGridClass} data-dm-album>
                       {plainPhotos.map(photo => {
-                        const url = getMediaUrl(photo.url) || photo.url;
+                        const url = chatPhoto(getMediaUrl(photo.url) || photo.url);
                         return <DmPhotoButton key={photo.url} src={url}
                           label={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                           onClick={(album) => openPlainPhoto(url, album)} />;
@@ -1604,6 +1677,12 @@ const MessageBubble = memo(function MessageBubble({
                       download={primaryMedia?.name}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={isOwnMessage ? undefined : (e) => {
+                        e.preventDefault();
+                        const url = getMediaUrl(primaryMediaUrl)!;
+                        const name = primaryMedia?.name || 'file';
+                        saveWithCare({ name, url, reportTarget: url, save: () => void saveChatFile(url, name) });
+                      }}
                       className="group flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 transition-colors hover:bg-white/[0.08] max-w-[280px]"
                     >
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10">
@@ -1689,10 +1768,10 @@ const MessageBubble = memo(function MessageBubble({
                     ) : (
                     <DmTimeLeft destruct={message.destruct}>
                       {withUploadVeil(<SettledImg
-                        src={getMediaUrl(primaryMediaUrl)!}
+                        src={chatPhoto(getMediaUrl(primaryMediaUrl)!)}
                         alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                         className="max-w-full max-h-64 rounded-lg object-cover cursor-zoom-in"
-                        onClick={() => openPlainPhoto(getMediaUrl(primaryMediaUrl)!)}
+                        onClick={() => openPlainPhoto(chatPhoto(getMediaUrl(primaryMediaUrl)!))}
                       />)}
                     </DmTimeLeft>
                     )}
@@ -1809,7 +1888,7 @@ const MessageBubble = memo(function MessageBubble({
                   <ReactionGlyph messageId={message._id} emoji={emoji} addresses={addresses} me={currentUserAddress} className="h-4 m-0" />
                   {mine ? (
                     <><RollingCount value={addresses.length} className="text-[10px] group-hover/reaction:hidden" /><X className="hidden w-3 h-3 group-hover/reaction:block" /></>
-                  ) : <RollingCount value={addresses.length} className="text-[10px]" />}
+                  ) : <RollingCount value={addresses.length} className="text-[11px]" />}
                 </button>
               );
             })}
@@ -1818,7 +1897,7 @@ const MessageBubble = memo(function MessageBubble({
 
         {/* Forwarded label */}
         {message.isForwarded && !message.publicQuote && (
-          <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "↪ Forwarded" })}</div>
+          <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "Forwarded" })}</div>
         )}
 
         {cozyShowMeta && (
@@ -1903,7 +1982,7 @@ const MessageBubble = memo(function MessageBubble({
     </div>
     </>
   );
-});
+}, (props) => props.message, 'MessageBubble'));
 
 /** Exported for the state gallery, which lays out a cozy thread by hand. */
 export { MessageBubble as DmMessageBubble };
@@ -2009,6 +2088,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // because opening the chat zeroes it in the list cache right after.
   const unreadAtOpenRef = useRef(conversation.unreadCount ?? 0);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
+  const hasUnreadMarker = useRef(false);
+  hasUnreadMarker.current = !!unreadAnchor;
   // Once the marker has been on screen the jump button stops pointing at it.
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
@@ -2307,7 +2388,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         // Don't show error banner for timeout — server creates the conversation
         // asynchronously and getContacts polling will pick it up within ~5s.
         // Only show error for non-timeout failures (e.g. auth error).
-        const isTimeout = err?.message?.includes('timeout');
+        const isTimeout = isNetworkError(err) || err?.message?.includes('timeout');
         if (!isTimeout) setInitError(true);
         // Fallback: use dmSettings from the search result / otherUser data
         const otherUserData = otherUser as any;
@@ -2453,7 +2534,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const typingUserId = user?._id || user?.id;
   const typingChatId = isChatActive && typingUserId && !isGroupChat && otherUser?.address
     && !isAssistantAddress(otherUser.address) ? readChatId : null;
-  const { remoteTyping, onTypingActivity } = useDmTyping(typingChatId, typingUserId);
+  const { remoteTyping, remoteRecording, onTypingActivity, onRecordingActivity } = useDmTyping(typingChatId, typingUserId);
   useEffect(() => {
     if (!typingChatId) return;
     return onDmScreenshot((event) => {
@@ -2464,7 +2545,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // Sits just above the composer, where Public chat shows who is typing.
   const typingStatus = remoteTyping && (
     <p role="status" data-dm-typing className="truncate px-4 pb-1 text-xs text-zinc-400" aria-live="polite">
-      {dmTypingLabel(i18n.languages)}
+      {remoteRecording
+        ? tr('dm.recordingVoice', { defaultValue: 'recording a voice note…' })
+        : dmTypingLabel(i18n.languages)}
     </p>
   );
   const readSpot = useChatReadPosition(readChatId);
@@ -2603,7 +2686,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       const m = list[i];
       if (!m._id.startsWith('temp-') && m.createdAt) ids.push(m._id);
     }
-    const id = newestLineOnScreen(container, ids, (x) => container.querySelector<HTMLElement>(`[id="dm-msg-${x}"]`));
+    const id = newestLineOnScreen(container, ids, (x) => container.querySelector<HTMLElement>(`#dm-msg-${CSS.escape(x)}`));
     if (!id) return;
     const line = list.find((m) => m._id === id);
     if (line?.createdAt) readSpot.report(line._id, line.createdAt);
@@ -2648,7 +2731,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (atEnd) pending.clear();
     // Keep only messages still below the fold. Passing one consumes it once.
     for (const id of pending) {
-      const row = container.querySelector<HTMLElement>(`[id="dm-msg-${CSS.escape(id)}"]`);
+      const row = container.querySelector<HTMLElement>(`#dm-msg-${CSS.escape(id)}`);
       if (!row || row.getBoundingClientRect().top < box.bottom - 4) {
         pending.delete(id);
       } else {
@@ -2657,7 +2740,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     }
     setUnreadBelow(pending.size);
-    const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
+    // Looking for a marker that isn't there reads the whole chat, on every frame of a scroll.
+    const marker = hasUnreadMarker.current ? container.querySelector<HTMLElement>('[data-chat-unread-marker]') : null;
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
@@ -2673,7 +2757,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     const offset = unreadMarkerOffset();
     if (!container || offset === null) return;
     unreadPlacedRef.current = true;
-    if (!manualScroll.current) container.scrollTop = Math.max(0, container.scrollTop + offset - UNREAD_MARKER_TOP_GAP);
+    if (!manualScroll.current) landOnUnread(container, UNREAD_MARKER_TOP_GAP);
     refreshUnreadJump();
     readTrackingRef.current = true;
     scheduleReadReport();
@@ -2930,7 +3014,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       content: isSeenOnce(replyTarget.destruct)
         ? seenOnceLabel(seenOnceKind(replyTarget), true)
         : localizeDmCallPreview(replyTarget, tr) || replyTarget.content
-        || (replyTarget.encMedia ? encryptedMediaLabel(replyTarget.encMedia, _copy) : replyTarget.msgType === 'voice' ? _copy("copy.e7d42aa1a046", { defaultValue: "🎤 Voice" }) : ''),
+        || (replyTarget.encMedia ? encryptedMediaLabel(replyTarget.encMedia, _copy) : replyTarget.msgType === 'voice' ? _copy("copy.e7d42aa1a046", { defaultValue: "Voice" }) : ''),
       timestamp: new Date(replyTarget.createdAt),
       type: replyTarget.msgType === 'gif' ? 'gif' as const : replyTarget.msgType === 'msg' ? 'text' as const : 'image' as const,
     };
@@ -3230,6 +3314,17 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     }
   }, [resolvedConversationId, pickedList, pickedForEveryone, dropFromThread, _copy]);
 
+  const older = useOlderLines(scrollContainerRef, {
+    chat: resolvedConversationId,
+    line: '[id^="dm-msg-"]',
+    oldest: searchQuery.trim() ? null : messages[0]?._id,
+    hasOlder: !!hasNextPage,
+    loadingOlder: isFetchingNextPage,
+    loadOlder: fetchNextPage,
+    near: 100,
+  });
+  const lookForOlder = older.onScroll;
+
   // Handle scroll
   const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
@@ -3239,18 +3334,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (!isInitialMount.current) followingLatest.current = distanceFromBottom <= 4;
     scheduleUnreadJump();
     scheduleReadReport();
-
-    if (!isInitialMount.current && container.scrollTop < 100 && hasNextPage && !isFetchingNextPage) {
-      const previousHeight = container.scrollHeight;
-      const previousTop = container.scrollTop;
-      fetchNextPage().then(() => {
-        requestAnimationFrame(() => {
-          if (container !== scrollContainerRef.current || Math.abs(container.scrollTop - previousTop) > 4) return;
-          container.scrollTop += container.scrollHeight - previousHeight;
-        });
-      });
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, scheduleUnreadJump, scheduleReadReport]);
+    if (!isInitialMount.current) lookForOlder();
+  }, [lookForOlder, scheduleUnreadJump, scheduleReadReport]);
 
   const scrollToBottom = () => {
     // Container-scoped — scrollIntoView would drag the page down with it.
@@ -3430,7 +3515,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           bumpTxConfirmations();
         }
 
-        toast.success(dhbText(_copy("copy.ab9b7678406a", { defaultValue: "Paid {{value1}} DHB", value1: activeFee.toLocaleString() })), { id: 'dm-fee-send', duration: 2000 });
+        toast.success(dhbText(_copy("copy.ab9b7678406a", { defaultValue: "Paid {{value1}} tokens", value1: activeFee.toLocaleString() })), { id: 'dm-fee-send', duration: 2000 });
 
         // Update balance after payment
         if (inApp.enabled) {
@@ -3453,7 +3538,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         } else if (isSessionExpired) {
           toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
             id: 'dm-fee-send',
-            description: _copy("copy.b216dbf4649b", { defaultValue: "Please sign in again to send this message" }),
+            description: _copy("copy.b216dbf4649b", { defaultValue: "Sign in again to send this message" }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
             duration: 10000,
           });
@@ -3543,7 +3628,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             : err instanceof Error && err.message ? err.message : '';
           // Cancelled with the X on the photo: nothing went wrong.
           if (isUploadAbort(err)) return true;
-          toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }), { id: 'dm-send-failed' });
+          toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;
         },
@@ -3557,7 +3642,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     // The chat unmounts on back, so handle rejection outside the mutation observer.
     scheduleDelete(id, () => {
       deleteConversationMutation.mutateAsync(target).catch(() => {
-        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
+        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Couldn't delete conversation" }));
       });
     });
     showUndoToast(tr('toasts.conversation_deleted'), {
@@ -3584,7 +3669,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     } catch (err) {
       console.error('Block/unblock error:', err);
-      toast.error(isBlocked ? _copy("copy.576a5b77b7f1", { defaultValue: "Failed to unblock" }) : _copy("copy.4fe0d0facd1a", { defaultValue: "Failed to block" }));
+      toast.error(isBlocked ? _copy("copy.576a5b77b7f1", { defaultValue: "Couldn't unblock" }) : _copy("copy.4fe0d0facd1a", { defaultValue: "Couldn't block" }));
     } finally {
       setIsBlockProcessing(false);
     }
@@ -3605,7 +3690,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     } catch (err) {
       console.error('Free access toggle error:', err);
-      toast.error(_copy("copy.90e384e43793", { defaultValue: "Failed to update free access" }));
+      toast.error(_copy("copy.90e384e43793", { defaultValue: "Couldn't update free access" }));
     } finally {
       setIsFreeAccessProcessing(false);
     }
@@ -3692,8 +3777,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         cozyDayKey(a.createdAt) === cozyDayKey(b.createdAt) &&
         Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) < COZY_GROUP_GAP_MS;
       const prevMsg = filtered[index - 1];
+      const nextMsg = filtered[index + 1];
       const cozyPos: CozyGroupPos | undefined = cozy
-        ? cozyPosFor(!joins(prevMsg, message), !joins(message, filtered[index + 1]))
+        ? cozyPosFor(!joins(prevMsg, message), !joins(message, nextMsg))
         : undefined;
       const dayPill = cozy && (!prevMsg || cozyDayKey(prevMsg.createdAt) !== cozyDayKey(message.createdAt))
         ? <CozyDayPill iso={message.createdAt} />
@@ -3708,6 +3794,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {unreadMarker}
       <MessageBubble
         message={message}
+        chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
         highlightText={searchLower}
@@ -3782,7 +3869,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
             onClick={() => setShowGroupSettings(true)}
           >
-            <Settings className="w-4 h-4 mr-2" />{_copy("copy.8e4622c03c80", { defaultValue: "Group Settings" })}</DropdownMenuItem>
+            <Settings className="w-4 h-4 mr-2" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DropdownMenuItem>
         )}
         {options ? (
           <>
@@ -3803,7 +3890,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
                 disabled={isFreeAccessProcessing}
               >
                 <Gift className="w-4 h-4 mr-2" />
-                {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke Free Access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant Free Access" })}
+                {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke free access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant free access" })}
               </DropdownMenuItem>
             )}
           </>
@@ -3829,9 +3916,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           disabled={isBlockProcessing}
         >
           {isBlocked ? (
-            <><ShieldCheck className="w-4 h-4 mr-2" />{_copy("copy.fba7f50dd3a0", { defaultValue: "Unblock User" })}</>
+            <><ShieldCheck className="w-4 h-4 mr-2" />{_copy("copy.fba7f50dd3a0", { defaultValue: "Unblock user" })}</>
           ) : (
-            <><ShieldBan className="w-4 h-4 mr-2" />{_copy("copy.e761ae1549da", { defaultValue: "Block User" })}</>
+            <><ShieldBan className="w-4 h-4 mr-2" />{_copy("copy.e761ae1549da", { defaultValue: "Block user" })}</>
           )}
         </DropdownMenuItem>
         {myMessageFee > 0 && (
@@ -3841,7 +3928,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             disabled={isFreeAccessProcessing}
           >
             <Gift className="w-4 h-4 mr-2" />
-            {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke Free Access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant Free Access" })}
+            {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke free access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant free access" })}
           </DropdownMenuItem>
         )}
         {canToggleEncryption && (
@@ -3870,7 +3957,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
           onClick={() => setShowDeleteDialog(true)}
         >
-          <Trash2 className="w-4 h-4 mr-2" />{_copy("copy.9ccd1fb969eb", { defaultValue: "Delete Conversation" })}</DropdownMenuItem>
+          <Trash2 className="w-4 h-4 mr-2" />{_copy("copy.9ccd1fb969eb", { defaultValue: "Delete conversation" })}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>
@@ -3907,6 +3994,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <span className="mt-1 flex max-w-full items-center gap-1 text-[13px] font-semibold text-white">
               <span className="truncate">
                 <BadgedName
+                  address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}
                   badgeLock={(otherUser as any)?.badgeLock}
                   username={otherUser?.username}
@@ -3965,6 +4053,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <div className="min-w-0">
               <h2 className={`font-semibold text-white flex items-center gap-1.5 truncate ${dock ? 'text-sm' : ''}`}>
                 <BadgedName
+                  address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}
                   badgeLock={(otherUser as any)?.badgeLock}
                   username={otherUser?.username}
@@ -4062,8 +4151,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         >
           <Pin className="w-3.5 h-3.5 text-white/80 flex-shrink-0 fill-current" />
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-zinc-300 text-[10px] font-semibold uppercase tracking-wide leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned Message" })}</span>
-            <span className="text-zinc-400 text-xs truncate">{localizeDmCallPreview(pinnedMessage, tr) || pinnedMessage.content || (pinnedMessage.encMedia ? encryptedMediaLabel(pinnedMessage.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
+            <span className="text-zinc-300 text-xs font-semibold leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
+            <span className="text-zinc-400 text-xs truncate">{localizeDmCallPreview(pinnedMessage, tr) || pinnedMessage.content || (pinnedMessage.encMedia ? encryptedMediaLabel(pinnedMessage.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}</span>
           </div>
           <X
             onClick={(e) => { e.stopPropagation(); handleUnpinMessage(); }}
@@ -4089,7 +4178,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               : encryptionNeedsWalletConnection
                 ? tr('messages.encryptionReconnect', { defaultValue: 'Reconnect your wallet to turn on encryption.' })
                 : encryptionStatus === 'error'
-                  ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Please try again.' })
+                  ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Try again.' })
                   : tr('messages.encryptionOff')}
           </span>
           <button
@@ -4121,9 +4210,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       ) : messagesError ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
           <AlertCircle className="w-12 h-12 text-zinc-500 mb-3" />
-          <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Failed to load messages" })}</p>
+          <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Couldn't load messages" })}</p>
           <Button variant="glass" size="sm" onClick={() => refetchMessages()}>
-            <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+            <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
         </div>
       ) : (
         <div className="relative isolate flex-1 min-h-0 flex flex-col">
@@ -4132,18 +4221,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           ref={scrollContainerRef}
           onScroll={handleScroll}
               onPointerDown={dismissKeyboard}
-              onTouchMove={() => { manualScroll.current = true; }}
-              onWheel={() => { manualScroll.current = true; }}
+              onTouchMove={() => { manualScroll.current = true; older.onReader(); }}
+              onWheel={() => { manualScroll.current = true; older.onReader(); }}
           data-chat-wallpaper={cozy && !chatBackground ? '' : undefined}
           className="flex-1 min-h-0 chat-text-zone overflow-y-auto px-4"
         >
+          {older.shift}
           <div className={cozy ? 'mx-auto w-full max-w-[47.5rem]' : 'contents'}>
-          {isFetchingNextPage && (
-            <div className="flex justify-center py-4">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-            </div>
-          )}
-
           {/* Fee info banner shown where messages would be */}
           {feeRequired && (
             <DmFeeInfoBanner
@@ -4166,6 +4250,12 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           <div ref={bottomRef} />
           </div>
         </div>
+
+        {older.waiting && (
+          <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center">
+            <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
+          </div>
+        )}
 
       {/* Jump control: up to the unread marker until it has been seen, then
           down to the newest line. The count is unread lines still below. */}
@@ -4190,7 +4280,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         <div className="px-4 py-2.5 bg-white/5 border-t border-white/10 flex flex-col items-stretch gap-2">
           <div className="flex items-center gap-2 text-zinc-300 text-xs">
             <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{_copy("copy.ae9a8e3ea1b6", { defaultValue: "Could not connect — server didn't respond" })}</span>
+            <span>{_copy("copy.ae9a8e3ea1b6", { defaultValue: "Could not connect. Server didn't respond" })}</span>
           </div>
           <Button
             variant="ghost"
@@ -4253,12 +4343,14 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         scheduledCount={scheduled.items.length}
         autoFocus={focusComposer}
         initialText={initialComposerText}
+        sharedInKey={!isGroupChat && conversation.otherUser?.address ? dmShareKey(conversation.otherUser.address) : null}
         draftKey={draftScope}
         thread={smartReplyThread}
         peerName={displayName}
         onSendMessage={handleSendMessage}
         groupPhotos={!feeRequired}
         onTypingActivity={onTypingActivity}
+        onRecordingActivity={onRecordingActivity}
         allowLock
         videoNotes
         playOnceNotes={!isGroupChat}
@@ -4274,7 +4366,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           accountBanned
             ? tr('banned.line')
             : initError && isVirtualConv
-            ? _copy("copy.5dbb36f20e18", { defaultValue: "Connection failed — tap Retry above" })
+            ? _copy("copy.5dbb36f20e18", { defaultValue: "Connection failed. Tap Retry above" })
             : feeSendDisabled
             ? tr('messages.feeNotEnough', { amount: activeFee.toLocaleString() })
             : undefined

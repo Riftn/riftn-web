@@ -43,6 +43,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { usePendingAction } from '@/hooks/use-pending-action';
 import { BadgedName } from '@/components/app/BadgedName';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface GroupSettingsDrawerProps {
   open: boolean;
@@ -97,7 +98,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Add member failed:', err);
-      toast.error(_copy("copy.6ced81e1675d", { defaultValue: "Failed to add member" }));
+      toast.error(_copy("copy.6ced81e1675d", { defaultValue: "Couldn't add member" }));
     } finally {
       setIsAddingMember(false);
     }
@@ -113,7 +114,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       setEditDescription(data.description || '');
     } catch (err) {
       console.error('[GroupSettings] Failed to fetch info:', err);
-      toast.error(_copy("copy.edbff8a650ac", { defaultValue: "Failed to load group info" }));
+      toast.error(_copy("copy.edbff8a650ac", { defaultValue: "Couldn't load group info" }));
     } finally {
       setIsLoading(false);
     }
@@ -140,7 +141,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Update failed:', err);
-      toast.error(_copy("copy.af15a4d02eb0", { defaultValue: "Failed to update group" }));
+      toast.error(_copy("copy.af15a4d02eb0", { defaultValue: "Couldn't update group" }));
     } finally {
       setIsSaving(false);
     }
@@ -155,7 +156,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onLeft();
     } catch (err) {
       console.error('[GroupSettings] Leave failed:', err);
-      toast.error(_copy("copy.56bdfa488d3d", { defaultValue: "Failed to leave group" }));
+      toast.error(_copy("copy.56bdfa488d3d", { defaultValue: "Couldn't leave group" }));
     } finally {
       setIsLeaving(false);
       setShowLeaveConfirm(false);
@@ -170,7 +171,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       fetchInfo();
     } catch (err) {
       console.error('[GroupSettings] Block failed:', err);
-      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     } finally {
       setBlockingUser(null);
     }
@@ -184,7 +185,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       onUpdated();
     } catch (err) {
       console.error('[GroupSettings] Join failed:', err);
-      toast.error(_copy("copy.4c674e467017", { defaultValue: "Failed to join group" }));
+      toast.error(_copy("copy.4c674e467017", { defaultValue: "Couldn't join group" }));
     }
   };
 
@@ -201,20 +202,18 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
         <DrawerContent column glass className="px-4 pb-8 max-h-[80dvh]">
           <DrawerHeader className="border-b border-white/10 mb-4">
             <DrawerTitle className="text-white flex items-center gap-2">
-              <Users className="w-5 h-5" />{_copy("copy.8e4622c03c80", { defaultValue: "Group Settings" })}</DrawerTitle>
+              <Users className="w-5 h-5" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DrawerTitle>
           </DrawerHeader>
 
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-            </div>
+            <PageRowsLoading rows={6} round className="py-3" />
           ) : info ? (
             <div className="space-y-5 overflow-y-auto">
               {/* Group Info / Edit */}
               {isEditing ? (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-sm text-zinc-400">{_copy("copy.8e7526fdcc5c", { defaultValue: "Group Name" })}</label>
+                    <label className="text-sm text-zinc-400">{_copy("copy.8e7526fdcc5c", { defaultValue: "Group name" })}</label>
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
@@ -285,7 +284,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                       onClick={() => setShowAddMember(!showAddMember)}
                       className="h-7 text-xs text-zinc-400 hover:text-white gap-1"
                     >
-                      {showAddMember ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                      {showAddMember ? <X data-item-x className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                       {showAddMember ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.9fd728c66c9a", { defaultValue: "Add" })}
                     </Button>
                   )}
@@ -305,9 +304,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                       />
                     </div>
                     {isSearching && (
-                      <div className="flex items-center justify-center py-3">
-                        <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-                      </div>
+                      <PageRowsLoading rows={2} round className="py-1" />
                     )}
                     {searchResults.length > 0 && (
                       <div className="space-y-1 max-h-32 overflow-y-auto">
@@ -367,6 +364,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <BadgedName
+                            address={addr}
                             badgeBalance={member.hideBadgeAndBalance ? 0 : member.badgeBalance}
                             lookupId={member.hideBadgeAndBalance ? null : (member.username || addr)}
                             username={member.username}
@@ -422,7 +420,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                     aria-busy={isJoining || undefined}
                     className="w-full rounded-xl gap-2"
                   >
-                    {isJoining ? <ButtonLoader /> : <UserPlus className="w-4 h-4" />}{_copy("copy.b245d5b75bbb", { defaultValue: "Join Group" })}</Button>
+                    {isJoining ? <ButtonLoader /> : <UserPlus className="w-4 h-4" />}{_copy("copy.b245d5b75bbb", { defaultValue: "Join group" })}</Button>
                 )}
 
                 <Button
@@ -430,7 +428,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                   variant="outline"
                   className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 rounded-xl gap-2"
                 >
-                  <LogOut className="w-4 h-4" />{_copy("copy.0099d0462f96", { defaultValue: "Leave Group" })}</Button>
+                  <LogOut className="w-4 h-4" />{_copy("copy.0099d0462f96", { defaultValue: "Leave group" })}</Button>
               </div>
             </div>
           ) : (
@@ -443,7 +441,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       <AlertDialog open={showLeaveConfirm} onOpenChange={setShowLeaveConfirm}>
         <AlertDialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">{_copy("copy.9f97ae74bf23", { defaultValue: "Leave Group?" })}</AlertDialogTitle>
+            <AlertDialogTitle className="text-white">{_copy("copy.9f97ae74bf23", { defaultValue: "Leave group?" })}</AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">{_copy("copy.651245780d28", { defaultValue: "You'll no longer receive messages from this group. You can rejoin later if the group is public." })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

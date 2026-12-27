@@ -8,6 +8,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { chatTimes } from '@/lib/chat-list-order';
 import { createRoomReadStore, type RoomLastLine } from '@/lib/room-chat-read';
 
 export const roomRead = createRoomReadStore({
@@ -68,6 +69,7 @@ export function useRoomChatSummaries(roomIds: string[], walletAddress: string | 
       const out: Record<string, RoomSummary> = {};
       const results = await Promise.allSettled(ids.slice(0, 60).map((id) => readSummary(id, wallet)));
       results.forEach((r, i) => { if (r.status === 'fulfilled') out[ids[i]] = r.value; });
+      chatTimes.remember(wallet, Object.fromEntries(Object.entries(out).map(([id, s]) => [id, s.last?.created_at])));
       return out;
     },
   });
@@ -116,6 +118,7 @@ export function usePublicChatLastLine(enabled: boolean): RoomLastLine | null {
         .filter((m) => m && m.messageType !== 'system' && !(m as { isDeleted?: boolean }).isDeleted)
         .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
       if (!newest) return null;
+      chatTimes.remember('public', { public: newest.createdAt });
       return {
         content: newest.content,
         message_type: newest.audioUrl ? 'audio' : (newest.type || newest.messageType || 'text'),

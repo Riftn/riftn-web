@@ -1,3 +1,4 @@
+import { createDraftVideo } from '@/lib/api/dehub/content';
 import { afterEach, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import { createStory, getStory, type StoryItem } from '@/lib/api/dehub/stories';
@@ -35,4 +36,21 @@ it('rechecks the same Short Moment after processing times out', async () => {
   expect(getStory).toHaveBeenLastCalledWith('short-moment', true);
   expect(useStoriesStore.getState().pending).toBeNull();
   expect(toast.success).toHaveBeenCalledTimes(1);
+});
+
+it('blocks changed Close Friends after video preparation and on retry', async () => {
+  vi.useFakeTimers();
+  vi.mocked(createStory).mockClear();
+  vi.mocked(createDraftVideo).mockResolvedValue({ draftId: 'draft' } as Awaited<ReturnType<typeof createDraftVideo>>);
+  const verifyCloseFriends = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error());
+  shareMoment({ kind: 'video', file: new File([], 'clip.mp4'), preview: '', verifyCloseFriends,
+    fields: { type: 'video', audience: 'close_friends' } }, vi.fn());
+  await vi.advanceTimersByTimeAsync(0);
+  const pending = useStoriesStore.getState().pending;
+  expect(pending?.state).toBe('failed');
+  pending?.retry?.();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(verifyCloseFriends).toHaveBeenCalledTimes(3);
+  expect(createDraftVideo).toHaveBeenCalledTimes(1);
+  expect(createStory).not.toHaveBeenCalled();
 });

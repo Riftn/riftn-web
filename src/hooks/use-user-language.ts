@@ -44,7 +44,7 @@ export function useUserLanguage() {
     if (request !== selection) return;
     if (!ok) {
       setLanguage(resolveLanguage());
-      toast.error(_copy("copy.51af2182291a", { defaultValue: "Could not load language. Please try again." }));
+      toast.error(_copy("copy.51af2182291a", { defaultValue: "Could not load language. Try again." }));
       return;
     }
     try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* Private browsing */ }

@@ -105,7 +105,7 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
     <p className="text-xs text-zinc-400">{t('drawers.coverHint')}</p>
     <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl">
       {cover && <img src={cover} alt="" className="block h-auto max-h-[min(40dvh,320px)] w-auto max-w-full object-contain" />}
-      {busy && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
+      {busy && <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/60"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
     </div>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" className="hidden" onChange={event => {
       const file = event.target.files?.[0];
@@ -119,7 +119,7 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
         className="flex h-12 w-20 flex-shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/5 disabled:opacity-50">
         <Upload className="h-4 w-4 text-white/70" />
       </button>
-      {loadingFrames && <div className="flex h-12 w-20 flex-shrink-0 items-center justify-center rounded-lg border border-white/10"><Loader2 className="h-4 w-4 animate-spin text-white/60" /></div>}
+      {loadingFrames && [0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="theme-skeleton h-12 w-20 flex-shrink-0 rounded-lg" />)}
       {frames.map((frame, index) => <button key={frame.url} type="button" disabled={busy || disabled}
         onClick={() => void save(frame.blob, frame.url)}
         className="flex-shrink-0 overflow-hidden rounded-lg border-2 border-transparent hover:border-white/60 disabled:opacity-50">

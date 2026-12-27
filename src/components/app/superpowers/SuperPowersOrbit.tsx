@@ -92,6 +92,7 @@ export function SuperPowersOrbit({ powers, selectedKey, onSelect, core }: SuperP
             type="button"
             onClick={() => onSelect(power)}
             aria-pressed={selected}
+            data-power-circle
             aria-label={power.label}
             style={{ left: `${x}%`, top: `${y}%` }}
             className={cn(

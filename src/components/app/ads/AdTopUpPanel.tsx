@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -86,7 +87,7 @@ export interface AdTopUpPanelProps {
 /** Pays from the app balance or a card. The on-chain route stays for when app tokens are off. */
 export function AdTopUpPanel(props: AdTopUpPanelProps) {
   const config = useAppTokensConfig();
-  if (config.isLoading) return <div className="flex justify-center py-10"><Loader2 className="size-6 animate-spin text-white" /></div>;
+  if (config.isLoading) return <PageTilesLoading tiles={3} className="space-y-3 py-2" tile="h-12 rounded-xl" />;
   return config.data?.enabled ? <AdPayPanel {...props} adsTopup={config.data.adsTopup === true} /> : <ChainTopUpPanel {...props} />;
 }
 
@@ -239,6 +240,7 @@ function ChainTopUpPanel({
                 key={amt}
                 type="button"
                 onClick={() => { setUsdAmount(amt); setCustomAmount.complete(customAmount, ''); }}
+                aria-pressed={selected}
                 className={cn(
                   'rounded-xl border px-3 py-3 text-center transition-colors',
                   selected ? 'border-white/50 bg-white/10' : 'border-white/10 hover:bg-white/5',
@@ -264,10 +266,10 @@ function ChainTopUpPanel({
         />
 
         {/* Quote */}
-        <div className="bg-gradient-to-r from-emerald-900/30 to-blue-900/30 rounded-xl p-4 border border-emerald-500/20">
+        <div className="border-t border-white/10 pt-4">
           {loadingPrice ? (
             <div className="flex items-center justify-center py-1.5">
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
               <span className="ml-2 text-zinc-400 text-sm">{t('ads.fetchingPrice')}</span>
             </div>
           ) : priceError || !dhbPrice ? (

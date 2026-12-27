@@ -52,7 +52,7 @@ export function DmFeeInfoBanner({
             <BrandIcon src={padlockImg} alt={_copy("copy.db44b8db4f05", { defaultValue: "Lock" })} className="w-8 h-8 object-contain" />
           </div>
           <div className="flex-1">
-            <h3 className="text-white font-semibold text-sm mb-1">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to Message" })}</h3>
+            <h3 className="text-white font-semibold text-sm mb-1">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to message" })}</h3>
             <p className="text-zinc-400 text-xs leading-relaxed">
               <Trans
                 i18nKey="copy.70d1cca2aba3"
@@ -64,11 +64,11 @@ export function DmFeeInfoBanner({
         </div>
 
         {/* Balance info */}
-        <div className="px-3 py-2 rounded-xl bg-zinc-900/60 border border-white/5">
+        <div>
           {balanceLoading ? (
             <div className="flex items-center gap-2">
               <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-              <span className="text-xs text-zinc-500">{_copy("copy.8d9b0f1eaf4a", { defaultValue: "Loading balance..." })}</span>
+              <span aria-hidden className="theme-skeleton my-0.5 h-3 w-24 rounded" />
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -87,14 +87,10 @@ export function DmFeeInfoBanner({
             </div>
           )}
         </div>
-      </div>
 
-      {/* Custom tip section */}
-      <div className="bg-zinc-800/40 border border-white/5 rounded-2xl p-4">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="flex-1 h-px bg-white/10" />
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider whitespace-nowrap">{_copy("copy.0a6beb027c2f", { defaultValue: "Tip more to rank higher in their inbox" })}</span>
-          <div className="flex-1 h-px bg-white/10" />
+        {/* Custom tip section */}
+        <div className="mb-2 mt-4 border-t border-white/10 pt-3">
+          <span className="text-xs text-zinc-400">{_copy("copy.0a6beb027c2f", { defaultValue: "Tip more to rank higher in their inbox" })}</span>
         </div>
 
         <div className="relative">
@@ -111,17 +107,17 @@ export function DmFeeInfoBanner({
         </div>
 
         {isAboveMinimum && hasCustomSufficient && (
-          <p className="text-[10px] text-zinc-400 text-center mt-2">
+          <p className="mt-2 text-xs text-zinc-400">
             <Trans
               i18nKey="copy.338524eabcce"
-              defaults="🔥 Tipping {{value1}} <coin></coin> per message will rank you higher in {{value2}}'s inbox"
+              defaults="Tipping {{value1}} <coin></coin> per message will rank you higher in {{value2}}'s inbox"
               values={{ value1: tipAmount.toLocaleString(), value2: recipientName }}
               components={{ coin: <DhbCoin /> }}
             />
           </p>
         )}
         {isAboveMinimum && !hasCustomSufficient && (
-          <p className="text-[10px] text-zinc-500 text-center mt-2">
+          <p className="mt-2 text-xs text-zinc-400">
             <Trans
               i18nKey="copy.9f11cad12bdd"
               defaults="Insufficient balance for {{value1}} <coin></coin> tip"

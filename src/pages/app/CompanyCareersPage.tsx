@@ -5,9 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
-import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowEmpty, ShowHero, ShowPage } from '@/components/app/page-kit/Showroom';
 import { ApplyDrawer } from '@/components/app/careers/ApplyDrawer';
 import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
@@ -15,11 +14,13 @@ import { RiftnRoles } from '@/components/app/careers/RiftnRoles';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAppliedJobs, getCompany, type Job } from '@/lib/api/dehub/careers';
 import { jobFacts } from '@/lib/careers';
+import { jobPath } from '@/lib/careers-links';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Long posts open on a tap, so a page of jobs stays a list. */
 const PREVIEW = 220;
 
-function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onApply: () => void }) {
+function JobItem({ company, job, applied, onApply }: { company: string; job: Job; applied: boolean; onApply: () => void }) {
   const { t } = useTranslation();
   const long = job.description.length > PREVIEW;
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onAppl
     <li className="careers-job">
       <div className="careers-job-top">
         <div className="careers-row-text">
-          <h2 className="careers-job-title">{job.title}</h2>
+          <h2 className="careers-job-title"><Link to={jobPath(company, job)}>{job.title}</Link></h2>
           <p className="careers-muted">{jobFacts(t, job)}</p>
         </div>
         <KitButton variant={applied ? 'quiet' : 'primary'} disabled={applied} onClick={onApply}>
@@ -85,7 +86,10 @@ export default function CompanyCareersPage() {
       >
         {ours && <RiftnRoles />}
         {!ours && isLoading && (
-          <PageSection className="h-40 animate-pulse" aria-hidden><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>
+          <>
+            <section className="show-hero" aria-hidden><div className="theme-skeleton absolute inset-0" /></section>
+            <PageSection><PageRowsLoading rows={3} /></PageSection>
+          </>
         )}
         {!ours && error && (missing ? (
           <PageEmpty
@@ -95,7 +99,7 @@ export default function CompanyCareersPage() {
             action={<KitButton variant="quiet" onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
           />
         ) : (
-          <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         ))}
         {company && (
           <>
@@ -120,7 +124,7 @@ export default function CompanyCareersPage() {
               <PageSection flush>
                 <ul className="careers-list text-white">
                   {company.jobs.map((job) => (
-                    <JobItem key={job.id} job={job} applied={applied.includes(job.id)} onApply={() => (isAuthenticated ? setApplyTo(job) : openLoginModal())} />
+                    <JobItem key={job.id} company={company.slug} job={job} applied={applied.includes(job.id)} onApply={() => (isAuthenticated ? setApplyTo(job) : openLoginModal())} />
                   ))}
                 </ul>
               </PageSection>

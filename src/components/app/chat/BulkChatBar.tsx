@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Archive, Loader2, MessageCircle, MessageCircleDashed, Reply, Trash2, X } from 'lucide-react';
+import { Archive, MessageCircle, MessageCircleDashed, Pin, PinOff, Reply, Trash2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { messagesKeys } from '@/hooks/use-messages';
@@ -21,6 +22,9 @@ export interface BulkChatBarProps {
   onToggleUnread: () => void;
   onToggleArchive?: () => void;
   allArchived?: boolean;
+  /** Phones have no right-click menu, so they pin from here. */
+  onTogglePin?: () => void;
+  allPinned?: boolean;
   onDelete: () => void;
   /** Resolves with how many chats the reply reached. */
   onReply: (text: string) => Promise<number>;
@@ -32,9 +36,9 @@ export interface BulkChatBarProps {
   className?: string;
 }
 
-const BTN = 'flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold text-zinc-100 transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0';
+const BTN = 'flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-xs font-semibold text-zinc-100 sm:h-9 sm:flex-row sm:gap-1.5 sm:text-[13px] transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0';
 
-export function BulkChatBar({ count, chatIds, allUnread, onToggleUnread, onToggleArchive, allArchived, onDelete, onReply, onCancel, deletableCount = count, touch = false, className }: BulkChatBarProps) {
+export function BulkChatBar({ count, chatIds, allUnread, onToggleUnread, onToggleArchive, allArchived, onTogglePin, allPinned, onDelete, onReply, onCancel, deletableCount = count, touch = false, className }: BulkChatBarProps) {
   const { t } = useTranslation();
   const [replyOpen, setReplyOpen] = useState(false);
   const none = count === 0;
@@ -55,6 +59,7 @@ export function BulkChatBar({ count, chatIds, allUnread, onToggleUnread, onToggl
         data-chat-bulk-bar
         role="toolbar"
         aria-label={t('chatBulk.toolbar', 'Selected chats')}
+        data-glass-menu
         className={cn('mx-2 mb-2 mt-1 shrink-0 rounded-2xl border border-white/10 bg-zinc-900/95 p-1.5 shadow-2xl backdrop-blur-xl', className)}
       >
         <div className="flex items-center gap-1 px-1 pb-1">
@@ -65,15 +70,20 @@ export function BulkChatBar({ count, chatIds, allUnread, onToggleUnread, onToggl
                 : t('chatBulk.pick', { defaultValue: 'Click chats to select them' })
               : t('chatBulk.selected', { defaultValue: '{{count}} selected', count })}
           </span>
-          <button type="button" data-chat-bulk-cancel onClick={onCancel} className={cn(BTN, 'h-8 px-2 text-zinc-400')} aria-label={t('chatBulk.cancel', 'Cancel')} title={t('chatBulk.cancel', 'Cancel')}>
+          <button type="button" data-chat-bulk-cancel onClick={onCancel} className={cn(BTN, 'h-8 w-8 flex-none text-zinc-400 sm:h-8')} aria-label={t('chatBulk.cancel', 'Cancel')} title={t('chatBulk.cancel', 'Cancel')}>
             <X />
           </button>
         </div>
-        <div className={cn('grid gap-1', onToggleArchive ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3')}>
-          <button type="button" data-chat-bulk-unread disabled={none} onClick={onToggleUnread} className={BTN}>
+        <div className="flex gap-1">
+          <button type="button" data-chat-bulk-unread disabled={none} onClick={onToggleUnread} className={BTN} aria-label={allUnread ? t('chatBulk.read', 'Mark read') : t('chatBulk.unread', 'Mark unread')}>
             {allUnread ? <MessageCircle /> : <MessageCircleDashed />}
-            {allUnread ? t('chatBulk.read', 'Mark read') : t('chatBulk.unread', 'Mark unread')}
+            {allUnread ? t('chatBulk.readShort', 'Read') : t('chatBulk.unreadShort', 'Unread')}
           </button>
+          {onTogglePin && (
+            <button type="button" data-chat-bulk-pin disabled={none} onClick={onTogglePin} className={BTN}>
+              {allPinned ? <PinOff /> : <Pin />}{allPinned ? t('chatMenu.unpin', 'Unpin') : t('chatMenu.pin', 'Pin')}
+            </button>
+          )}
           {onToggleArchive && (
             <button type="button" data-chat-bulk-archive disabled={none} onClick={onToggleArchive} className={BTN}>
               <Archive />{allArchived ? t('chatMenu.unarchive', 'Unarchive') : t('chatMenu.archive', 'Archive')}
@@ -139,20 +149,21 @@ function BulkReplyDialog({ open, onOpenChange, count, onSend }: {
           rows={4}
           maxLength={4000}
           placeholder={t('chatBulk.replyPlaceholder', 'Write a message…')}
-          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-3 text-[15px] text-white outline-none placeholder:text-zinc-500 focus:border-white/30"
+          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-3 text-[15px] text-white outline-none placeholder:text-zinc-500"
         />
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => onOpenChange(false)} disabled={sending} className="h-10 rounded-xl px-4 text-sm font-semibold text-zinc-300 hover:bg-white/10">
+        <div className="flex gap-2">
+          <button type="button" data-kit-button="quiet" className="flex-1" onClick={() => onOpenChange(false)} disabled={sending}>
             {t('chatBulk.cancel', 'Cancel')}
           </button>
           <button
             type="button"
+            data-kit-button="primary"
+            className="flex-1"
             data-chat-bulk-reply-send
             onClick={() => void send()}
             disabled={!text.trim() || sending}
-            className="flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-black disabled:opacity-40"
           >
-            {sending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {sending && <ButtonLoader />}
             {t('chatBulk.sendAll', { defaultValue: 'Send to {{count}}', count })}
           </button>
         </div>

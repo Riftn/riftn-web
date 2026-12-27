@@ -21,7 +21,6 @@ export function ChatTextSizeSetting() {
       icon={<Chat />}
       anchor="chat-text-size"
       title={title}
-      description={t('settings.chatTextSizeDesc', 'Bigger or smaller messages in every chat. Adds to your phone or browser text size.')}
       action={
         <SettingDrawerSelect
           value={size}

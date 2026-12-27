@@ -41,10 +41,9 @@ export function StitchPolicySetting() {
       icon={<Scissors />}
       anchor="allow-stitches"
       title={title}
-      description={t('remixLinks.stitch.allowDesc', 'Who can use up to 5 seconds of your videos in their own. You can change it per post too.')}
       action={
         <SettingDrawerSelect
-          value={save.variables ?? data?.settings.stitch.account ?? 'everyone'}
+          value={save.variables ?? data?.settings?.stitch?.account ?? 'everyone'}
           onValueChange={(value) => save.mutate(value as RemixPolicy)}
           disabled={!walletAddress || isLoading || save.isPending}
           title={title}
@@ -80,7 +79,7 @@ export function StitchPolicyPostSelect({ tokenId, className }: { tokenId: string
     onSuccess: (next) => queryClient.setQueryData(key, next),
     onError: () => toast.error(t('remixLinks.stitch.saveFailed', 'Could not save your stitch setting. Try again.')),
   });
-  const value = save.isPending ? (save.variables ?? '') : (data?.settings.stitch.post ?? '');
+  const value = save.isPending ? (save.variables ?? '') : (data?.settings?.stitch?.post ?? '');
   return (
     <select
       id={`stitch-policy-${tokenId}`}

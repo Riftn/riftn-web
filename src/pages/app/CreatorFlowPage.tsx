@@ -42,7 +42,9 @@ export default function CreatorFlowPage() {
   const { status, lastSyncedAt, syncNow } = useFlowSync(wallet);
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem(SIDEBAR_KEY) === '1';
+      const saved = localStorage.getItem(SIDEBAR_KEY);
+      // On a phone the open list would cover most of the canvas.
+      return saved ? saved === '1' : window.innerWidth < 768;
     } catch {
       return false;
     }
@@ -115,7 +117,7 @@ export default function CreatorFlowPage() {
         </div>
         <div className="ml-auto flex items-center gap-2 text-[11px] text-white/45">
           {!isAuthenticated && (
-            <button type="button" onClick={() => openLoginModal()} className="h-8 rounded-full border border-white/20 bg-white/10 px-3 text-[12px] font-medium text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20">
+            <button type="button" onClick={() => openLoginModal()} className="h-8 rounded-lg border border-white/20 bg-white/10 px-3 text-[12px] font-medium text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20">
               {t('creatorFlow.signIn')}
             </button>
           )}

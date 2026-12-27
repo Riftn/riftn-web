@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useVoiceSampleRecorder } from '@/hooks/use-voice-sample-recorder';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -33,6 +34,7 @@ import Mic from "@/components/ui/cut-icons/mic";
 
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { toastTokensShort } from '@/lib/riftn-pay';
 import { cn } from '@/lib/utils';
 import {
   enableStageVoice,
@@ -136,6 +138,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
       });
       onReady();
     } catch (err) {
+      if (toastTokensShort(err)) return;
       const error = err as VoiceCloneError;
       if (error.paid) {
         // The transfer is on chain. Telling them to try again here would take
@@ -159,9 +162,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-5 h-5 animate-spin text-white/40" />
-      </div>
+      <PageRowsLoading rows={3} className="py-4" />
     );
   }
 
@@ -221,7 +222,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
 
       {needsSample && (
         <div className="space-y-3">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+          <div className="space-y-3">
             <p className="text-xs text-white/50">
               {t('stages.readAnything', { seconds: MIN_SECONDS })}
             </p>

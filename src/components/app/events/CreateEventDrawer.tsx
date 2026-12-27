@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Loader2, Globe } from "lucide-react";
+import { X, CalendarIcon, Loader2, Globe } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import { format } from 'date-fns';
@@ -162,7 +162,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                 <button type="button" className="truncate py-2 px-3 text-xs text-white disabled:opacity-50"
                   disabled={!canLoad} onClick={() => loadPreset(item)} title={labels.use}>{item.title}</button>
                 <button type="button" className="py-2 px-3 text-zinc-400" aria-label={labels.remove + ' ' + item.title}
-                  onClick={() => setPresets(rows => rows.filter(row => row.title !== item.title))}>×</button>
+                  onClick={() => setPresets(rows => rows.filter(row => row.title !== item.title))}><X data-item-x className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               </div>
             ))}
             {preset && <Button type="button" variant="outline" size="sm" disabled={busy || (presets.length >= 8 && !presets.some(p => p.title === preset.title))}
@@ -263,7 +263,8 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
               <Label className="text-zinc-400 text-xs">{t('events.endTime')}</Label>
               <Input
                 type="time"
-                value={endTime}
+                value={endDate ? endTime : ''}
+                disabled={!endDate}
                 onChange={(e) => setEndTime(e.target.value)}
                 className="mt-1 bg-white/5 border-white/10 text-white"
               />
@@ -295,7 +296,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
           </div>
 
           {/* Event Type: Private */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 {isPrivate ? (
@@ -313,7 +314,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
           </div>
 
           {/* Gate Fee */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-3">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />

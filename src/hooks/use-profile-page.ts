@@ -8,6 +8,7 @@ import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import { collectedIsPublic } from "@/lib/market/collected";
+import { repliesArePublic } from "@/hooks/use-privacy-settings";
 import { useCollectedNfts } from "@/hooks/use-collected-nfts";
 import { useCardBinder, useCardCount } from "@/hooks/use-card-binder";
 
@@ -17,7 +18,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Play from "@/components/ui/cut-icons/play";
 import DraftsIcon from "@/components/ui/cut-icons/edit";
 import ScheduledIcon from "@/components/ui/cut-icons/clock";
-import { useMyDrafts, useMyScheduledPosts } from "@/components/app/profile/OwnerQueueTabs";
+import { useMyDrafts, useMyScheduledPosts } from "@/hooks/use-owner-queue";
 
 import { useQuery, useInfiniteQuery as useInfiniteQueryTQ, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,7 +45,9 @@ import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { usePublicPlaylists } from '@/hooks/use-bookmark-folders';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { getUserComments, blockUser, unblockUser, getUserReposts, getUserProposalReposts, getNFTInfo } from '@/lib/api/dehub';
+import { userProposalRepostsQuery, userRepostsQuery } from '@/lib/user-reposts';
+import { useRepostsTurn } from '@/hooks/use-reposts-turn';
+import { getUserComments, blockUser, unblockUser } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { TabValue } from '@/components/app/profile/ProfileConstants';
@@ -263,7 +266,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   }), [contentUserId, currentWalletAddress, contentSort, debouncedContentSearch, appliedContentFilters, isOwnContent]);
   const {
     data: userContentData,
-    isLoading: isLoadingContent,
+    isLoading: isLoadingPosts,
     fetchNextPage: fetchNextContentPage,
     hasNextPage: hasNextContentPage,
     isFetchingNextPage: isFetchingNextContentPage,
@@ -274,65 +277,20 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   // the scroll sentinel in ProfileTabContent as the visitor nears the end.
 
 
-  // Defer reposts slightly so the user's own first content page wins the wire
-  // on slow connections — reposts merge into the "All" tab a beat later instead
-  // of competing with the initial posts fetch (and its quote-post enrichment).
-  const [repostsEnabled, setRepostsEnabled] = useState(false);
-  useEffect(() => {
-    if (!apiProfile?.walletAddress) { setRepostsEnabled(false); return; }
-    const timer = setTimeout(() => setRepostsEnabled(true), 700);
-    return () => clearTimeout(timer);
-  }, [apiProfile?.walletAddress]);
+  // Reposts go right behind the first page of posts, never beside it: that page
+  // (and its quote-post enrichment) keeps the whole line on slow connections.
+  const repostsTurn = useRepostsTurn(apiProfile?.walletAddress, !!userContentData);
+  const repostsEnabled = repostsTurn.ask;
 
-  // Fetch user reposts (and enrich quote posts with quoted post data)
-  // Capped at 5 concurrent getNFTInfo calls to avoid N+1 API floods
-  const { data: repostsData } = useQuery({
-    queryKey: ['user-reposts', apiProfile?.walletAddress],
-    queryFn: async () => {
-      if (!apiProfile?.walletAddress) throw new Error('No address');
-      const res = await getUserReposts(apiProfile.walletAddress, 1, 50);
-      const items = res.result || [];
-      
-      // Separate items that need enrichment vs those that don't
-      const needsEnrich: { idx: number; item: any }[] = [];
-      const result = [...items];
-      
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.isQuotePost && item.quotedTokenId && !item.quotedPost) {
-          needsEnrich.push({ idx: i, item });
-        }
-      }
-      
-      // Process in batches of 5
-      const BATCH_SIZE = 5;
-      for (let b = 0; b < needsEnrich.length; b += BATCH_SIZE) {
-        const batch = needsEnrich.slice(b, b + BATCH_SIZE);
-        const settled = await Promise.allSettled(
-          batch.map(({ item }) => getNFTInfo(String(item.quotedTokenId)))
-        );
-        settled.forEach((outcome, i) => {
-          if (outcome.status === 'fulfilled' && outcome.value) {
-            result[batch[i].idx] = { ...batch[i].item, quotedPost: outcome.value };
-          }
-        });
-      }
-      
-      return result;
-    },
+  const { data: repostsData, isFetched: repostsFetched } = useQuery({
+    ...userRepostsQuery(apiProfile?.walletAddress ?? ''),
     enabled: repostsEnabled && !!apiProfile?.walletAddress,
-    staleTime: 2 * 60 * 1000,
   });
-
-  // Governance proposals this user reposted. They have no tokenId, so they come
-  // from their own endpoint and merge into "All" as proposal cards.
-  const { data: proposalRepostsData } = useQuery({
-    queryKey: ['user-proposal-reposts', apiProfile?.walletAddress?.toLowerCase()],
-    queryFn: () => getUserProposalReposts(apiProfile!.walletAddress!, 1, 50),
+  const { data: proposalRepostsData, isFetched: proposalRepostsFetched } = useQuery({
+    ...userProposalRepostsQuery(apiProfile?.walletAddress ?? ''),
     enabled: repostsEnabled && !!apiProfile?.walletAddress,
-    staleTime: 2 * 60 * 1000,
-    retry: false,
   });
+  const isLoadingContent = isLoadingPosts || repostsTurn.holdFor(repostsFetched && proposalRepostsFetched);
 
   const profile = apiProfile;
   const isOwnProfile = !routeUsername && (!userId || (currentUser?.address === userId) || (currentWalletAddress === userId));
@@ -500,6 +458,16 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     };
   }, [userContentData, repostsData, proposalRepostsData, isContentFiltered, pinnedIds, pinsData, hasNextContentPage]);
 
+  // Someone else's profile, open for a moment: count the visit for its owner.
+  const visitedAddress = isAuthenticated && !isViewingOwnProfile ? apiProfile?.walletAddress : undefined;
+  useEffect(() => {
+    if (!visitedAddress) return;
+    const timer = setTimeout(() => {
+      void import('@/lib/api/dehub/premium').then((m) => m.countProfileVisit(visitedAddress)).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [visitedAddress]);
+
   // Comment count — lazy-loaded after a short delay to avoid blocking initial paint
   const [commentCountEnabled, setCommentCountEnabled] = useState(false);
   useEffect(() => {
@@ -508,13 +476,14 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     return () => clearTimeout(timer);
   }, [apiProfile?.walletAddress]);
 
+  const showReplies = !!isViewingOwnProfile || repliesArePublic(apiProfile?.customs as Record<string, unknown> | undefined);
   const { data: commentCountData } = useQuery({
     queryKey: ['user-comments-count', apiProfile?.walletAddress],
     queryFn: () => getUserComments(apiProfile!.walletAddress, 1, 1), // fetch only 1 item, we just need .total
-    enabled: commentCountEnabled && !!apiProfile?.walletAddress,
+    enabled: showReplies && commentCountEnabled && !!apiProfile?.walletAddress,
     staleTime: 5 * 60 * 1000,
   });
-  const commentCount = commentCountData?.total || commentCountData?.data?.length || 0;
+  const commentCount = showReplies ? commentCountData?.total || commentCountData?.data?.length || 0 : 0;
 
   const pinnedCount = isViewingOwnProfile && myPinnedIds ? myPinnedIds.length : pinsData?.items?.length ?? 0;
 
@@ -711,7 +680,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
         isBlocked: isBlocked,
         isBlockedBy: isBlockedBy,
       });
-      handleApiError(error, isBlocked ? _copy("copy.91509428edaa", { defaultValue: "Failed to unblock user" }) : _copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      handleApiError(error, isBlocked ? _copy("copy.91509428edaa", { defaultValue: "Couldn't unblock user" }) : _copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     } finally {
       setIsBlockLoading(false);
     }
@@ -790,6 +759,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     refetchProfile,
     isOwnProfile,
     isViewingOwnProfile,
+    showReplies,
     setFollowStatus,
     // Badge
     badgeUrl,

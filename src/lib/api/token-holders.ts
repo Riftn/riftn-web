@@ -157,7 +157,34 @@ async function getRpcEndpoints(): Promise<{ base: string; bsc: string }> {
 }
 
 /**
- * Get token holders by querying recent transfers then checking current balances
+ * Every current owner from the chain index, in one short call. Null when it
+ * can't be read in full; the caller then falls back to the transfer scan,
+ * which only reaches back about two weeks and missed older owners.
+ */
+export async function getAllOwners(rpcUrl: string, contract: string, tokenId: number | string): Promise<string[] | null> {
+  if (!/\.alchemy\.com\/v2\//.test(rpcUrl)) return null;
+  const base = `${rpcUrl.replace('/v2/', '/nft/v3/')}/getOwnersForNFT?contractAddress=${contract}&tokenId=${tokenId}`;
+  const owners: string[] = [];
+  let pageKey = '';
+  try {
+    for (let page = 0; page < 5; page++) {
+      const res = await fetch(pageKey ? `${base}&pageKey=${encodeURIComponent(pageKey)}` : base);
+      if (!res.ok) return null;
+      const body = await res.json() as { owners?: unknown; pageKey?: string | null };
+      if (!Array.isArray(body.owners)) return null;
+      owners.push(...body.owners.map(String));
+      pageKey = body.pageKey || '';
+      if (!pageKey) return owners;
+    }
+  } catch {
+    // Offline or refused: use the scan.
+  }
+  return null;
+}
+
+/**
+ * Get token holders: the full owner list (or, failing that, recent transfers),
+ * then each address's current balance.
  */
 export async function getTokenHolders(
   tokenId: number | string,
@@ -199,8 +226,11 @@ export async function getTokenHolders(
 
       // Market traders and the creator first: they need no log scan.
       const addresses = new Set<string>();
-      const participants = await knownParticipants(tokenId);
-      for (const a of [...known, ...participants]) {
+      const [participants, owners] = await Promise.all([
+        knownParticipants(tokenId),
+        getAllOwners(rpcUrl, contractAddress, tokenId),
+      ]);
+      for (const a of [...known, ...participants, ...(owners ?? [])]) {
         const addr = String(a || '').toLowerCase();
         if (/^0x[0-9a-f]{40}$/.test(addr) && addr !== ZERO_ADDRESS) addresses.add(addr);
       }
@@ -210,7 +240,7 @@ export async function getTokenHolders(
       // addresses above.
       let singleLogs: { args?: unknown }[] = [];
       let batchLogs: { args?: unknown }[] = [];
-      try {
+      if (!owners) try {
         const fromBlock = currentBlock > RECENT_BLOCKS ? currentBlock - RECENT_BLOCKS : 0n;
         [singleLogs, batchLogs] = await Promise.all([
           client.getLogs({ address: contractAddress, event: TRANSFER_SINGLE_ABI, fromBlock, toBlock: currentBlock }),

@@ -11,6 +11,9 @@ html[data-create-page] [data-main-panel] { visibility: hidden; }
   font-size: 14px; line-height: 20px; container-type: inline-size;
 }
 html:has([data-im-guide][data-compact]) .cp-root { left: 72px; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="immersive"] .cp-root { transition: left var(--im-guide-motion); }
+}
 html[data-system-tone="light"] .cp-root {
   --cp-bg: #fff; --cp-ink: #111114; --cp-dim: #52525b; --cp-chip: #ececee; --cp-panel: #f5f5f6; --cp-line: #cfcfd4;
   --cp-solid: #111114; --cp-on-solid: #fff;
@@ -145,7 +148,7 @@ html[data-create-page] .cp-root [data-placeholder]:empty::before { color: var(--
 .cp-zone > svg { width: 40px; height: 40px; }
 .cp-zone > b { font-size: 22px; line-height: 29px; letter-spacing: -0.02em; color: var(--cp-ink); }
 .cp-zone > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
-.cp-add-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.cp-add-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .cp-add-row > .cp-drop { height: 120px; }
 .cp-add-row[data-quoting] > .cp-drop { height: 64px; flex-direction: row; }
 .cp-add-gif { position: relative; }

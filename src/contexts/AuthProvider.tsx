@@ -18,7 +18,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  *    unchanged.
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { startTransition, useState, useEffect, useCallback, useRef } from 'react';
 import i18n from 'i18next';
 import { createLogger } from '@/lib/logger';
 import { useQueryClient } from '@tanstack/react-query';
@@ -74,7 +74,7 @@ import { advanceAuthTrace, beginAuthTrace, clearAuthTrace, readAuthTrace } from 
 import { clearEngagementCaches } from '@/lib/clear-engagement-caches';
 import { clearPersistedQueryCache } from '@/lib/query-persist';
 import { supabase } from '@/integrations/supabase/client';
-import { oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY } from '@/lib/oauth-return';
+import { keepPlaceForRedirect, oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY } from '@/lib/oauth-return';
 import {
   activateWalletKey,
   addressFromProvider,
@@ -91,7 +91,7 @@ import {
 } from '@/lib/smart-wallet';
 import { fetchWallet, saveWallet, clearWalletCache, getCachedWallet } from '@/lib/wallet-core/store';
 import { replaceStoredWallet, getPendingWalletReplacement, completeWalletReplacement, getReplacementToResume } from '@/lib/wallet-core/replacement';
-import { hasBiometricUsableHere } from '@/lib/wallet-core/biometric-unlock';
+import { hasBiometricUsableHere } from '@/lib/wallet-core/biometric-here';
 import {
   WALLET_UNLOCK_INTERVAL_KEY,
   DEFAULT_WALLET_UNLOCK_INTERVAL,
@@ -120,9 +120,10 @@ import {
   clearProfiles,
   removeProfile,
 } from '@/lib/profiles';
+import { restoreProfileSession } from '@/lib/restore-profile-session';
 import { unregisterPushToken } from '@/lib/api/dehub/push';
 import { getDeviceId } from '@/lib/device-id';
-import { AuthContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
+import { AuthContext, ConnectingContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
 import { finishWalletUnlock, setWalletUnlockPrompt } from '@/lib/wallet-unlock-flow';
 import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
 
@@ -151,6 +152,8 @@ function authErrorText(error: unknown, fallback: string): string {
   if (error instanceof AuthCopyError) return message;
   // Already in the reader's language (lib/deleted-account).
   if ((error as { code?: unknown } | null)?.code === ACCOUNT_DELETED_CODE) return message;
+  // A server fault describes the server ("Error sending magic link email").
+  if (Number((error as { status?: unknown } | null)?.status) >= 500) return fallback;
   return readsEnglish() ? message : fallback;
 }
 
@@ -271,7 +274,7 @@ function reportWalletSignupBlocked(error: unknown): boolean {
   if (!(error instanceof WalletSignupBlockedError)) return false;
   toast.error(_translateCopy("copy.043e8d07a119", { defaultValue: "This wallet cannot open a new account" }), {
     id: 'wallet-signup-blocked',
-    description: authErrorText(error, _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain — a balance, or a transaction it has sent before." })),
+    description: authErrorText(error, _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain: a balance, or a transaction it has sent before." })),
     duration: 15000,
   });
   return true;
@@ -451,7 +454,7 @@ async function signWithProvider(
     signature = await waitForWalletSignature<string>(() => provider.request({
       method: 'personal_sign',
       params: [encodedMessage, address],
-    })) as string;
+    }), provider) as string;
   } catch (e) {
     const error = e as { code?: number; message?: string };
     if (error?.code !== -32602 && !/invalid params|invalid parameters/i.test(error?.message ?? '')) throw e;
@@ -459,10 +462,21 @@ async function signWithProvider(
     signature = await waitForWalletSignature<string>(() => provider.request({
       method: 'personal_sign',
       params: [address, encodedMessage],
-    })) as string;
+    }), provider) as string;
   }
 
   return { ...challenge, signature };
+}
+
+/** True when this browser holds nothing a sign-in could come back from. */
+function nobodySignedInHere(): boolean {
+  try {
+    if (oauthSessionCallbackAtLoad || sessionStorage.getItem(SOCIAL_OAUTH_PENDING_KEY) || isSocialLoginResumeExpected()) return false;
+    if (getAuthToken() || localStorage.getItem('dehub_user') || localStorage.getItem('dehub_wallet')) return false;
+    return readConnectionSource() !== 'web3auth' && !localStorage.getItem('dehub_supabase_uid') && !readLastSession()?.uid;
+  } catch {
+    return false;
+  }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -480,7 +494,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [walletAddress, setWalletAddress] = useState<string | null>(
     () => localStorage.getItem('dehub_wallet')
   );
-  const [isLoading, setIsLoading] = useState(true);
+  // A visitor with no sign-in stored here is signed out from the first render.
+  // Finding that out later redrew the whole page once for every one of them.
+  const [isLoading, setIsLoading] = useState(() => !nobodySignedInHere());
   const [isConnecting, setIsConnecting] = useState(false);
   const [returningFromSocialOAuth] = useState(() => {
     try { return sessionStorage.getItem(SOCIAL_OAUTH_PENDING_KEY) === '1'; }
@@ -1115,7 +1131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData?.session?.user?.id !== userId) {
-        throw new AuthCopyError(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+        throw new AuthCopyError(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
       }
       const silentKey = await makeSilentSignupWallet(userId);
       if (silentKey) {
@@ -1135,7 +1151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // The identity session is still good, so retry the exchange in place
       // rather than making the person go through Google or email again.
       setWalletPhase('none');
-      toast.error(authErrorText(e, _translateCopy("copy.2d6970c5eea7", { defaultValue: "Could not sign in. Please try again." })), {
+      toast.error(authErrorText(e, _translateCopy("copy.2d6970c5eea7", { defaultValue: "Could not sign in. Try again." })), {
         action: {
           label: i18n.t('common.tryAgain', 'Try again'),
           onClick: () => { void proceedToWalletPhase(userId); },
@@ -1967,8 +1983,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     toast.info(
       trigger === 'user'
-        ? _translateCopy("copy.08a41a32cf73", { defaultValue: "Please sign the message in your wallet..." })
-        : _translateCopy("copy.ee59b75ed2c7", { defaultValue: "Your session expired — approve the signature in your wallet to stay signed in." }),
+        ? _translateCopy("copy.08a41a32cf73", { defaultValue: "Sign the message in your wallet..." })
+        : _translateCopy("copy.ee59b75ed2c7", { defaultValue: "Your session expired. Approve the signature in your wallet to stay signed in." }),
     );
 
     // The wallet's connect approval popup takes a moment to close, and a
@@ -2054,7 +2070,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.info(i18n.t('toasts.waiting_for_wallet', 'Waiting for your wallet'), {
           description: i18n.t(
             'toasts.waiting_for_wallet_desc',
-            'Open {{wallet}} and approve the signature — the request is waiting there.',
+            'Open {{wallet}} and approve the signature. The request is waiting there.',
             { wallet: connectorName || i18n.t('toasts.your_wallet', 'your wallet') },
           ),
         });
@@ -2152,13 +2168,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else if (rejected) {
         toast.error(
           trigger === 'user'
-            ? _translateCopy("copy.a79e08840e1e", { defaultValue: "Signature rejected. Please try again." })
+            ? _translateCopy("copy.a79e08840e1e", { defaultValue: "Signature rejected. Try again." })
             : _translateCopy("copy.871525d440a7", { defaultValue: "Signature dismissed. Sign in again whenever you are ready." }),
         );
       } else {
         // Explicitly NOT called a rejection any more. This is the branch that
         // used to accuse people of declining a prompt that had failed on its own.
-        toast.error(_copy("copy.3a949a35377e", { defaultValue: "Wallet signature failed. Please try again." }), {
+        toast.error(_copy("copy.3a949a35377e", { defaultValue: "Wallet signature failed. Try again." }), {
           // The wallet's own words are English; only English readers get them.
           description: readsEnglish() ? described.shortMessage : undefined,
         });
@@ -2194,7 +2210,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // it) landing on a different address really is the silent switch this
       // guard was written for — refuse it.
       if (trigger !== 'user') {
-        throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Please sign in again." }));
+        throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Sign in again." }));
       }
       // A deliberate sign-in as a different wallet, just not through Settings →
       // Add profile. Nothing about it is silent, and refusing it was what sent
@@ -2248,7 +2264,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           connectorMatchesWallet(wagmiConnector, 'phantom');
         if (!canRetryWithSolana) throw firstError;
 
-        toast.info(_copy("copy.74dc16b0f1c2", { defaultValue: "One more signature — this proves your Solana wallet" }), {
+        toast.info(_copy("copy.74dc16b0f1c2", { defaultValue: "One more signature. This proves your Solana wallet" }), {
           description: _copy("copy.0fceecc879e5", { defaultValue: "Phantom’s Ethereum address is brand new, so we check your Solana side instead." }),
         });
 
@@ -2299,7 +2315,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // The login sheet keeps the reason on screen next to the options.
         window.dispatchEvent(new CustomEvent(PROFILE_MOVED_EVENT, { detail: { message: authError.message } }));
       } else {
-        toast.error(_copy("copy.f764b902534d", { defaultValue: "Could not complete sign-in. Please try again." }));
+        toast.error(_copy("copy.f764b902534d", { defaultValue: "Could not complete sign-in. Try again." }));
       }
       throw authError;
     }
@@ -2584,7 +2600,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const sign = async () => {
         const proof = await signWithProvider(provider, 'WALLET-RECOVERY', 'rotate-wallet');
-        if (proof.address !== address.toLowerCase()) throw new AuthCopyError(_translateCopy("copy.d14ddd22f876", { defaultValue: "Wallet changed during recovery. Please try again." }));
+        if (proof.address !== address.toLowerCase()) throw new AuthCopyError(_translateCopy("copy.d14ddd22f876", { defaultValue: "Wallet changed during recovery. Try again." }));
         return proof;
       };
       const reset = resetRotationRef.current;
@@ -2618,7 +2634,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const BASE_CHAIN_ID = 8453;
 
     const eoaProvider = await restoreWalletSession();
-    if (!eoaProvider) throw new AuthCopyError(_translateCopy("copy.8dc01b0b0936", { defaultValue: "Wallet is locked. Please unlock it first." }));
+    if (!eoaProvider) throw new AuthCopyError(_translateCopy("copy.8dc01b0b0936", { defaultValue: "Wallet is locked. Unlock it first." }));
     const ownerAddress = await addressFromProvider(eoaProvider);
     const pending = supabaseUserId ? await getPendingWalletReplacement(supabaseUserId, ownerAddress) : null;
     requiredWalletRotationRef.current = !!pending || !!resetRotationRef.current;
@@ -2642,7 +2658,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Address guard: prevent silent account switch during session refresh
     if (!requiredWalletRotationRef.current && walletAddress && walletAddress.toLowerCase() !== address.toLowerCase()) {
-      throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Please sign in again." }));
+      throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Sign in again." }));
     }
 
     const meta = await getSupabaseAuthMeta();
@@ -2651,7 +2667,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await moveAccountToThisWallet(address, signingProvider, BASE_CHAIN_ID);
     const renewLogin = async () => {
       const proof = await signWithProvider(signingProvider, flow);
-      if (proof.address !== address) throw new AuthCopyError(_translateCopy("copy.98ac971eff76", { defaultValue: "Wallet changed during sign-in. Please try again." }));
+      if (proof.address !== address) throw new AuthCopyError(_translateCopy("copy.98ac971eff76", { defaultValue: "Wallet changed during sign-in. Try again." }));
       return proof;
     };
     const authResponse = await submitWalletProof(initialProof, renewLogin, proof =>
@@ -2758,7 +2774,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // wallet. Let the user start it again after renewal completes.
       finishWalletUnlock(false);
       closeLoginModal();
-      toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready — your account came with it" }), { id: toastId });
+      toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready. Your account came with it" }), { id: toastId });
     } catch (err: any) {
       console.error('[Auth] Wallet replacement failed:', err);
       driftedLinkRef.current = null;
@@ -2834,7 +2850,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signAndAuthenticateSmartWallet(toastId);
         pendingReplacementRef.current = null;
         setWalletPhase('none');
-        toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready — your account came with it" }), { id: toastId });
+        toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready. Your account came with it" }), { id: toastId });
       } catch (err) {
         driftedLinkRef.current = null;
         toast.dismiss(toastId);
@@ -2937,7 +2953,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     authLogger.trace?.('identity-start');
     const supaProvider = mapSocialProvider(provider);
     if (!supaProvider) {
-      toast.error(_translateCopy("copy.10fb79ab37be", { defaultValue: "{{value1}} login is not available. Please use email or another provider.", value1: provider }));
+      toast.error(_translateCopy("copy.10fb79ab37be", { defaultValue: "{{value1}} login is not available. Use email or another provider.", value1: provider }));
       return;
     }
 
@@ -2945,6 +2961,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       sessionStorage.setItem(SOCIAL_OAUTH_PENDING_KEY, '1');
+      keepPlaceForRedirect();
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: supaProvider as any,
@@ -2961,7 +2978,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error(`${provider} login error:`, error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });
-      toast.error(_translateCopy("copy.25f00c6b6d7b", { defaultValue: "Failed to connect with {{value1}}. Please try again.", value1: provider }));
+      toast.error(_translateCopy("copy.25f00c6b6d7b", { defaultValue: "Couldn't connect with {{value1}}. Try again.", value1: provider }));
       setIsConnecting(false);
       try { sessionStorage.removeItem(SOCIAL_OAUTH_PENDING_KEY); } catch { /* storage unavailable */ }
       throw error;
@@ -2978,7 +2995,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const previousSource = readConnectionSource();
 
     setIsConnecting(true);
-    setConnectionSource('web3auth');
+    // Every part of the page reads this one: it must not hold up the button that was tapped.
+    startTransition(() => setConnectionSource('web3auth'));
     writeConnectionSource('web3auth');
     localStorage.setItem(SUPA_LOGIN_PENDING_KEY, '1');
     localStorage.setItem(SUPA_LOGIN_PENDING_AT_KEY, String(Date.now()));
@@ -3005,12 +3023,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (wait !== null) return { alreadySent: true, retryInSeconds: wait };
         throw error;
       }
-      toast.success(_copy("copy.a4dffb5c574f", { defaultValue: "Magic link sent — check your email" }));
       return { alreadySent: false, retryInSeconds: EMAIL_CODE_RESEND_SECONDS };
     } catch (error: any) {
       console.error('Email login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });
-      toast.error(authErrorText(error, _translateCopy("copy.75e9dee5b710", { defaultValue: "Failed to send magic link. Please try again." })));
+      toast.error(authErrorText(error, _translateCopy('loginModal.phoneCheckFailed', { defaultValue: 'Could not send a code. Try again or use another sign-in method.' })));
       localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
       setConnectionSource(previousSource);
       restoreConnectionSource(previousSource);
@@ -3042,7 +3059,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) throw error;
       const uid = data?.session?.user?.id ?? data?.user?.id;
-      if (!uid) throw new AuthCopyError(_translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Please try again." }));
+      if (!uid) throw new AuthCopyError(_translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Try again." }));
       // Hold "Signing you in…" over the sheet while the wallet row lookup and
       // session exchange run, rather than leaving the code form frozen.
       setIsProcessingRedirect(true);
@@ -3054,7 +3071,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error('OTP verification error:', error);
       authLogger.trace?.('otp-verify-error', { reason: error?.message, code: error?.code });
-      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." })));
+      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." })));
     } finally {
       supaLoginHandledRef.current = false;
       setIsConnecting(false);
@@ -3075,7 +3092,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const previousSource = readConnectionSource();
 
     setIsConnecting(true);
-    setConnectionSource('web3auth');
+    startTransition(() => setConnectionSource('web3auth'));
     writeConnectionSource('web3auth');
     localStorage.setItem(SUPA_LOGIN_PENDING_KEY, '1');
 
@@ -3086,11 +3103,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch { /* ignore */ }
 
       await requestPhoneCode(phone, proof, channel);
-      if (!channel) toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent — check your phone" }));
+      if (!channel) toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent. Check your phone" }));
     } catch (error: any) {
       console.error('Phone login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });
-      toast.error(authErrorText(error, _translateCopy("copy.3b81a18b3127", { defaultValue: "Failed to send verification code. Please try again." })));
+      toast.error(authErrorText(error, _translateCopy("copy.3b81a18b3127", { defaultValue: "Couldn't send verification code. Try again." })));
       localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
       setConnectionSource(previousSource);
       restoreConnectionSource(previousSource);
@@ -3118,14 +3135,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data?.error) throw new Error(data.error);
       const session = data?.session;
       if (!session?.access_token || !session?.refresh_token) {
-        throw new AuthCopyError(_translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Please try again." }));
+        throw new AuthCopyError(_translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Try again." }));
       }
       const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
         access_token: session.access_token,
         refresh_token: session.refresh_token,
       });
       const uid = sessionData?.session?.user?.id;
-      if (sessionError || !uid) throw new AuthCopyError(authErrorText(sessionError, _translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Please try again." })));
+      if (sessionError || !uid) throw new AuthCopyError(authErrorText(sessionError, _translateCopy("copy.3c8432b0c6a7", { defaultValue: "Verification failed. Try again." })));
       if (addPasskey) {
         try {
           const { linkPhonePasskey } = await import('@/lib/passkey-login');
@@ -3145,7 +3162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error('Phone OTP verification error:', error);
       authLogger.trace?.('otp-verify-error', { reason: error?.message, code: error?.code });
-      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." })));
+      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." })));
     } finally {
       supaLoginHandledRef.current = false;
       setIsConnecting(false);
@@ -3171,14 +3188,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = mode === 'signup' ? await signUpWithPasskey() : await signInWithPasskey();
       const session = result?.session;
       if (!session?.access_token || !session?.refresh_token) {
-        throw new AuthCopyError(_translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Please try again." }));
+        throw new AuthCopyError(_translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Try again." }));
       }
       const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
         access_token: session.access_token,
         refresh_token: session.refresh_token,
       });
       const uid = sessionData?.session?.user?.id;
-      if (sessionError || !uid) throw new AuthCopyError(authErrorText(sessionError, _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Please try again." })));
+      if (sessionError || !uid) throw new AuthCopyError(authErrorText(sessionError, _translateCopy("copy.42bb80d16005", { defaultValue: "Passkey sign-in failed. Try again." })));
       setIsProcessingRedirect(true);
       try {
         await proceedToWalletPhase(uid);
@@ -3212,7 +3229,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const session = data?.session;
       if (!session?.access_token || !session?.refresh_token) {
-        throw new AuthCopyError(i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Please try again.'));
+        throw new AuthCopyError(i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Try again.'));
       }
       const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
         access_token: session.access_token,
@@ -3221,7 +3238,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const uid = sessionData?.session?.user?.id;
       if (sessionError || !uid) {
         throw new AuthCopyError(
-          authErrorText(sessionError, i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Please try again.')),
+          authErrorText(sessionError, i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Try again.')),
         );
       }
       await proceedRef.current(uid);
@@ -3252,7 +3269,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const config = await fetchTelegramLoginConfig();
       if (!config.enabled || !config.botId) {
-        toast.error(i18n.t('toasts.telegram_unavailable', 'Telegram login is not available right now. Please use another option.'));
+        toast.error(i18n.t('toasts.telegram_unavailable', 'Telegram login is not available right now. Use another option.'));
         setIsConnecting(false);
         return false;
       }
@@ -3285,7 +3302,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return true;
     } catch (error: any) {
       console.error('Telegram login error:', error);
-      toast.error(authErrorText(error, i18n.t('toasts.telegram_connect_failed', 'Failed to connect with Telegram. Please try again.')));
+      toast.error(authErrorText(error, i18n.t('toasts.telegram_connect_failed', "Couldn't connect with Telegram. Try again.")));
       localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
       setConnectionSource(previousSource);
       restoreConnectionSource(previousSource);
@@ -3315,7 +3332,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err: any) {
         console.error('Telegram sign-in error:', err);
         localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
-        toast.error(authErrorText(err, i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Please try again.')));
+        toast.error(authErrorText(err, i18n.t('toasts.telegram_signin_failed', 'Telegram sign-in failed. Try again.')));
       } finally {
         setIsProcessingRedirect(false);
         setIsConnecting(false);
@@ -3431,7 +3448,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         const names: Record<string, string> = { metamask: 'MetaMask', phantom: 'Phantom', trust: 'Trust Wallet' };
         const discovered = connectors.find(c => c.id === wallet)?.name;
-        toast.error(_translateCopy("copy.374b35677d82", { defaultValue: "Failed to connect to {{value1}}. Please try again.", value1: names[wallet] || discovered || wallet }));
+        toast.error(_translateCopy("copy.374b35677d82", { defaultValue: "Couldn't connect to {{value1}}. Try again.", value1: names[wallet] || discovered || wallet }));
       }
       return false;
     } finally {
@@ -3600,15 +3617,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // wiped Supabase storage as part of restoring the previous account,
         // and a straggling persist can only be corrected by the next login or
         // switch, which wipe it again.
-        await Promise.race([
-          supabase.auth.setSession({
-            access_token: plan.supabase.access_token,
-            refresh_token: plan.supabase.refresh_token,
-          }),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('Supabase session restore timed out')), 10_000),
-          ),
-        ]);
+        await restoreProfileSession(supabase.auth.setSession(plan.supabase), plan.uid);
       }
       if (plan.uid) writeLastSession(plan.uid, plan.address);
       markProfileSwitched(targetName);
@@ -3749,14 +3758,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (authRecoveryInFlight.current) return;
       authRecoveryInFlight.current = true;
 
-      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired — restoring…" }));
+      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
       try {
         // force: we are here because the server rejected a request, so the
         // local expiry arithmetic cannot be trusted to decide whether to try.
         const recovered = await stableCallbacks.refreshSession(true);
         toast.dismiss(toastId);
         if (recovered) {
-          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "Session restored — please try again." }));
+          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "Session restored. Try again." }));
         } else {
           // Bring React in line with storage — but ONLY when the credentials
           // are genuinely gone. clearAuthSession runs down in the transport
@@ -3774,7 +3783,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
           setWalletAddress(null);
           toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
-            description: _copy("copy.6660f63e06ce", { defaultValue: "Please sign in again to continue" }),
+            description: _copy("copy.6660f63e06ce", { defaultValue: "Sign in again to continue" }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => stableCallbacks.openLoginModal() },
             duration: 8000,
           });
@@ -3795,7 +3804,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     walletAddress,
     isAuthenticated,
     isLoading,
-    isConnecting,
     isProcessingRedirect,
     requiresUsername,
     needsSignature,
@@ -3808,7 +3816,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     walletAddress,
     isAuthenticated,
     isLoading,
-    isConnecting,
     isProcessingRedirect,
     requiresUsername,
     needsSignature,
@@ -3821,7 +3828,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider value={value}>
-      <LoginSheetContext.Provider value={loginSheet}>{children}</LoginSheetContext.Provider>
+      <LoginSheetContext.Provider value={loginSheet}>
+        <ConnectingContext.Provider value={isConnecting}>{children}</ConnectingContext.Provider>
+      </LoginSheetContext.Provider>
     </AuthContext.Provider>
   );
 }

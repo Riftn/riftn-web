@@ -63,7 +63,7 @@ export function SmartReplyRail({
   // again. A dead band and a working one must never be confusable.
   const notice =
     status === 'empty'
-      ? _copy("copy.11e44bb305b1", { defaultValue: "Nothing to draft from yet — send a message to get started." })
+      ? _copy("copy.11e44bb305b1", { defaultValue: "Nothing to draft from yet. Send a message to get started." })
       : status === 'error'
         ? error || _copy("copy.c242c60db16c", { defaultValue: "Could not draft replies" })
         : null;
@@ -148,7 +148,7 @@ export function SmartReplyRail({
                           the body reserves its full two lines whether it needs
                           them or not — so the two rows line up by geometry
                           rather than by luck of the drafted text length. */}
-                      <span className="w-full truncate text-[9px] uppercase tracking-[0.1em] leading-4 text-zinc-500 transition-colors group-hover:text-zinc-300">
+                      <span className="w-full truncate text-xs leading-4 text-zinc-500 transition-colors group-hover:text-zinc-300">
                         {s.label}
                       </span>
                       <span className="mt-2 min-h-[53px] w-full text-[13px] leading-[1.45] text-white line-clamp-3">

@@ -44,7 +44,7 @@ export function useGovernanceProposal(key: string | undefined) {
   const proposalId = byNumber ? resolved.data : key;
   const detail = useGovernanceProposalById(proposalId);
   return byNumber && !proposalId
-    ? { ...detail, isLoading: resolved.isLoading, isError: resolved.isError, error: resolved.error }
+    ? { ...detail, isLoading: resolved.isLoading, isError: resolved.isError, error: resolved.error, refetch: resolved.refetch }
     : detail;
 }
 

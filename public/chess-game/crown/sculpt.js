@@ -21,7 +21,7 @@ function createCourt(table, grid) {
     return new T.MeshStandardMaterial({color,metalness:shine,roughness:.27,emissive:glow});
   }
   const brass = metal(0xe59c46,.48), stone = metal(0x101d31);
-  const white = metal(0xffecd2,.12), black = metal(0x15243e,.38);
+  const white = metal(0xffecd2,.12), black = metal(0x2f4d7c,.34);
   const ice = metal(0x69e5ff,.35,0x135c80), fire = metal(0xffb641,.4,0xb54509);
   function mesh(parent,geo,mat,x,y,z) {
     const m = new T.Mesh(geo,mat);
@@ -111,16 +111,28 @@ function createCourt(table, grid) {
   table.append(renderer.domElement);
   let frame;
   function draw(){renderer.render(scene,camera)}
+  let angled=false;
+  // The tap grid is laid over the drawn squares, so both follow the board's
+  // shape: a tall phone looks from higher up, which gives bigger squares.
+  function frameUp(){
+    const ratio=table.clientWidth/table.clientHeight||1.1;
+    const tilt=angled ? .73 : ratio<1.06 ? .93 : .86;
+    camera.top=4.5/ratio;
+    camera.bottom=-camera.top;
+    camera.updateProjectionMatrix();
+    camera.position.set(0,tilt*15,Math.sqrt(1-tilt*tilt)*15);
+    camera.lookAt(0,0,0);
+    grid.style.inset=((1-8*tilt*ratio/9)*50)+'% 5.55556%';
+  }
   new ResizeObserver(()=>{
     renderer.setSize(table.clientWidth,table.clientHeight,false);
+    frameUp();
     draw();
   }).observe(table);
   return (cells,angle,move)=>{
     cancelAnimationFrame(frame);
-    const tilt=angle ? .73 : .86;
-    camera.position.set(0,tilt*15,Math.sqrt(1-tilt*tilt)*15);
-    camera.lookAt(0,0,0);
-    grid.style.inset=((1-8*tilt*1.14/9)*50)+'% 5.55556%';
+    angled=angle;
+    frameUp();
     army.clear();
     let mover;
     cells.forEach(({piece,selected,last,danger},i)=>{

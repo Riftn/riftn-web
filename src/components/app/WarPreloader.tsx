@@ -403,7 +403,7 @@ function WarBootSequence() {
       <span className="sr-only">
         {complete
           ? _copy("copy.5b59a8123984", { defaultValue: "Secure link established." })
-          : _copy("copy.e97e4e94ffed", { defaultValue: "Establishing secure link. Please wait." })}
+          : _copy("copy.e97e4e94ffed", { defaultValue: "Connecting…" })}
       </span>
 
       {!prefersReducedMotion && <BootGlobe />}

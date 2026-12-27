@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
-import { activityLabel, type ActivityKind } from './activity';
-import type { YearSlide } from './year/year';
+import type { ActivityKind } from './activity';
+import type { YearShare, YearSlide } from './year/year';
 
 /**
  * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
@@ -17,12 +17,13 @@ export interface ActivityAction {
 /** What the page itself shows, beyond the picture (concept 12-21). */
 export type ActivityShow =
   | { type: 'stage'; spaceId: string }
-  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
+  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
-  | { type: 'replay'; url: string; durationSec?: number }
+  | { type: 'replay'; url: string; views?: number | null }
   | { type: 'mint'; postId: string; price?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
-  | { type: 'event'; eventId: string; place?: string | null; going?: number }
-  | { type: 'post'; text?: string | null; video?: string | null };
+  | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
+  | { type: 'tv'; url: string }
+  | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };
 
 /** An answer given in place at the foot of the page: it reads its own state. */
 export type ActivityToggle =
@@ -35,28 +36,35 @@ export interface ActivityPlay {
   /** Keys for "Hide", the same ones the row's menu hides. */
   hideIds: string[];
   title?: string | null;
+  /** One line of facts under the title, and on its small poster. */
   detail?: string | null;
-  /** Short viewer count on a live's badge ("1.2K"). */
-  crowd?: string | null;
+  /** Under the name at the top: since when, or how long until. */
+  when?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
-  live?: { streamId: string; urls: string[] };
+  live?: { streamId: string; urls: string[]; tokenId?: number };
+  /** Their badge, beside the name at the top. */
+  badge?: string | null;
   /** A page of "Your year". */
   year?: YearSlide;
+  /** What its share sheet sends out. The main button opens that sheet. */
+  yearShare?: YearShare;
   show?: ActivityShow;
   /** Remind me, or Going / Maybe / Can't, at the foot of the page. */
   toggle?: ActivityToggle;
+  /** Riftn's own page: its picture, and nobody to follow, mute or block. */
+  house?: { face: string };
   main: ActivityAction;
   second?: ActivityAction;
   /** Keeps the page's picture as a file. */
   save?: ActivityAction;
   /** Post id behind it: a heart at the foot likes the post. */
   heart?: string;
-  /** Link to the page itself, for a share key at the foot. */
+  /** Link to the page itself, for Share in the menu. */
   share?: string;
 }
 
 export const ACTIVITY_ID = 'activity:';
-const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay']);
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'tv']);
 
 export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
   return {
@@ -90,7 +98,8 @@ export const viewedKey = (item: StoryItem): string => (item.activity ? item.id.s
 export const isActivityItem = (item: StoryItem | undefined): boolean => !!item?.activity;
 
 /** "Hide live", "Hide game"... the menu word follows what is on screen. */
-export function hideLabel(kind: ActivityKind, t: TFunction): string {
+export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow): string {
+  if (show?.type === 'lobby' && show.enter) return t('notes.hide', { defaultValue: 'Hide' });
   switch (kind) {
     case 'moment': return t('stories.activity.hideStory', { defaultValue: 'Hide story' });
     case 'stream': case 'scheduledLive': return t('stories.activity.hideLive', { defaultValue: 'Hide live' });
@@ -100,13 +109,24 @@ export function hideLabel(kind: ActivityKind, t: TFunction): string {
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
     case 'year': return t('year.hide', { defaultValue: 'Hide your year' });
+    case 'tv': return t('notes.hide', { defaultValue: 'Hide' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }
 
-/** The chip under the name: the same word and colour as the row. */
-export function playLabel(kind: ActivityKind, t: TFunction): string {
-  return kind === 'moment' ? t('stories.momentTag', { defaultValue: 'MOMENT' }) : activityLabel(kind, t);
+/** The one word on the white key at the foot; the full label is read out. */
+export function openWord(kind: ActivityKind, t: TFunction): string {
+  switch (kind) {
+    case 'stream': case 'stage': case 'lobby': return t('stories.activity.join', { defaultValue: 'Join' });
+    case 'replay': case 'tv': return t('stories.activity.watch', { defaultValue: 'Watch' });
+    case 'mint': return t('stories.play.collect', { defaultValue: 'Collect' });
+    default: return t('stories.do.open', { defaultValue: 'Open' });
+  }
+}
+
+/** The title on someone's small poster: the thing's own, or what it is. */
+export function peekTitle({ title, show }: ActivityPlay): string | null | undefined {
+  return title || (show?.type === 'lobby' ? show.game : show?.type === 'post' ? show.text : null);
 }
 
 /** One person, many things: live first, then lobby, Moments, the rest, then what is coming up. */

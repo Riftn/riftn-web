@@ -53,7 +53,7 @@ it('hands only the silent copy to the composer when muted', async () => {
   const accept = await record();
   fireEvent.click(screen.getByText('common.mute'));
   expect(document.querySelector('video')?.muted).toBe(true);
-  fireEvent.click(screen.getByText('Use Video'));
+  fireEvent.click(screen.getByText('Use video'));
   await waitFor(() => expect(accept).toHaveBeenCalledWith(silent));
   expect(accept.mock.calls[0][0]).toBe(silent);
 });
@@ -62,7 +62,7 @@ it('keeps the original when mute is undone', async () => {
   const accept = await record();
   fireEvent.click(screen.getByText('common.mute'));
   fireEvent.click(screen.getByText('common.unmute'));
-  fireEvent.click(screen.getByText('Use Video'));
+  fireEvent.click(screen.getByText('Use video'));
   expect(silentCameraVideo).not.toHaveBeenCalled();
   expect(accept.mock.calls[0][0].size).toBe(8);
 });
@@ -71,7 +71,7 @@ it('keeps the muted preview open on export failure', async () => {
   vi.mocked(silentCameraVideo).mockRejectedValueOnce(new Error('Invalid recording'));
   const accept = await record();
   fireEvent.click(screen.getByText('common.mute'));
-  fireEvent.click(screen.getByText('Use Video'));
+  fireEvent.click(screen.getByText('Use video'));
   await waitFor(() => expect(toast.error).toHaveBeenCalled());
   expect(accept).not.toHaveBeenCalled();
   expect(screen.getByText('common.unmute')).toBeEnabled();
@@ -83,7 +83,7 @@ it('ignores a pending export after closing the camera', async () => {
   vi.mocked(silentCameraVideo).mockReturnValueOnce(exportResult);
   const accept = await record();
   fireEvent.click(screen.getByText('common.mute'));
-  fireEvent.click(screen.getByText('Use Video'));
+  fireEvent.click(screen.getByText('Use video'));
   await waitFor(() => expect(silentCameraVideo).toHaveBeenCalled());
   fireEvent.click(screen.getAllByRole('button')[0]);
   finish!(new Blob(['silent']));

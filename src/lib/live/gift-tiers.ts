@@ -15,6 +15,9 @@
  * Love Heart. Display names go through i18n; `name` stays English on the wire.
  */
 
+/** The small gifts, 100 to 900: an icon that flies up from the heart button instead of a show on the screen. */
+export type SmallGiftKey = 'rose' | 'wave' | 'star' | 'maple' | 'earth' | 'planet' | 'clover' | 'posy' | 'rocket';
+
 export type GiftTierKey =
   | 'heart'
   | 'chocolate'
@@ -23,9 +26,15 @@ export type GiftTierKey =
   | 'magicRing'
   | 'spartans'
   | 'party'
-  | 'gold3'
+  | 'moon'
+  | 'iceOut'
+  | 'nice'
+  | 'smokeOut'
+  | 'supercar'
+  | 'champagne'
   | 'gold10'
-  | 'ultimate';
+  | 'ultimate'
+  | SmallGiftKey;
 
 export interface GiftTier {
   key: GiftTierKey;
@@ -46,7 +55,23 @@ export interface GiftTier {
    * Reserved Tailwind text colour for a tier mark. The picker uses emoji.
    */
   accent: string;
+  /** One icon that climbs from the heart button. Never takes the screen, never waits for another gift. */
+  small?: boolean;
 }
+
+/** A small gift. `durationMs` matches SMALL_SECONDS in /public/gift-show/small.js. */
+const small = (key: SmallGiftKey, min: number, name: string, emoji: string, durationMs = 3780): GiftTier => ({
+  key,
+  min,
+  name,
+  labelKey: `liveGift.tier.${key}`,
+  descKey: 'liveGift.tierDesc.small',
+  descFallback: 'Flies up from the heart button.',
+  emoji,
+  durationMs,
+  accent: 'text-zinc-400',
+  small: true,
+});
 
 /** Richest first, so `tierFromAmount` can take the first match. */
 export const GIFT_TIERS: readonly GiftTier[] = [
@@ -56,7 +81,7 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     name: 'Ultimate Celebration',
     labelKey: 'liveGift.tier.ultimate',
     descKey: 'liveGift.tierDesc.ultimate',
-    descFallback: 'Every celebration at once — gold, confetti, coins and a trophy.',
+    descFallback: 'Every celebration at once: gold, confetti, coins and a trophy.',
     emoji: '🏆',
     durationMs: 12000,
     accent: 'text-white',
@@ -64,24 +89,57 @@ export const GIFT_TIERS: readonly GiftTier[] = [
   {
     key: 'gold10',
     min: 750_000,
-    name: 'Golden Screen (10s)',
+    name: 'Golden Screen',
     labelKey: 'liveGift.tier.gold10',
     descKey: 'liveGift.tierDesc.gold10',
-    descFallback: 'The screen turns gold and coins rain down for 10 seconds.',
+    descFallback: 'The screen turns gold and coins rain down.',
     emoji: '🪙',
     durationMs: 10000,
     accent: 'text-zinc-100',
   },
   {
-    key: 'gold3',
+    key: 'nice',
+    min: 690_000,
+    name: 'Nice',
+    labelKey: 'liveGift.tier.nice',
+    descKey: 'liveGift.tierDesc.nice',
+    descFallback: 'A neon NICE sign lights up and kisses land all over the screen.',
+    emoji: '💋',
+    durationMs: 8000,
+    accent: 'text-pink-200',
+  },
+  {
+    key: 'iceOut',
+    min: 600_000,
+    name: 'Ice Out',
+    labelKey: 'liveGift.tier.iceOut',
+    descKey: 'liveGift.tierDesc.iceOut',
+    descFallback: 'The screen freezes over and diamonds are thrown at it.',
+    emoji: '💎',
+    durationMs: 8000,
+    accent: 'text-sky-200',
+  },
+  {
+    key: 'moon',
     min: 500_000,
-    name: 'Golden Screen (3s)',
-    labelKey: 'liveGift.tier.gold3',
-    descKey: 'liveGift.tierDesc.gold3',
-    descFallback: 'The screen turns gold and coins rain down for 3 seconds.',
-    emoji: '🪙',
-    durationMs: 3600,
+    name: 'To the Moon',
+    labelKey: 'liveGift.tier.moon',
+    descKey: 'liveGift.tierDesc.moon',
+    descFallback: 'A rocket lifts off, flies through the stars and lands on the moon.',
+    emoji: '🚀',
+    durationMs: 8500,
     accent: 'text-zinc-200',
+  },
+  {
+    key: 'smokeOut',
+    min: 420_000,
+    name: 'Smoke Out',
+    labelKey: 'liveGift.tier.smokeOut',
+    descKey: 'liveGift.tierDesc.smokeOut',
+    descFallback: 'Green smoke rolls in, lasers cut through it and snacks rain down.',
+    emoji: '💨',
+    durationMs: 8000,
+    accent: 'text-emerald-200',
   },
   {
     key: 'party',
@@ -93,6 +151,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     emoji: '🎉',
     durationMs: 5000,
     accent: 'text-zinc-200',
+  },
+  {
+    key: 'supercar',
+    min: 250_000,
+    name: 'Supercar',
+    labelKey: 'liveGift.tier.supercar',
+    descKey: 'liveGift.tierDesc.supercar',
+    descFallback: 'A supercar drifts in, floods the screen with its lights and launches off.',
+    emoji: '🏎️',
+    durationMs: 7000,
+    accent: 'text-red-200',
   },
   {
     key: 'spartans',
@@ -115,6 +184,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     emoji: '💍',
     durationMs: 3500,
     accent: 'text-zinc-300',
+  },
+  {
+    key: 'champagne',
+    min: 75_000,
+    name: 'Champagne',
+    labelKey: 'liveGift.tier.champagne',
+    descKey: 'liveGift.tierDesc.champagne',
+    descFallback: 'The cork flies at the screen, foam sprays and two glasses clink.',
+    emoji: '🍾',
+    durationMs: 6500,
+    accent: 'text-amber-100',
   },
   {
     key: 'crown',
@@ -160,6 +240,16 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     durationMs: 2400,
     accent: 'text-zinc-400',
   },
+  small('rocket', 900, 'Rockets', '🚀', 2800),
+  // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
+  small('posy', 800, 'Butterfly', '🦋'),
+  small('clover', 700, 'Clovers', '🍀'),
+  small('planet', 600, 'Planets', '🪐'),
+  small('earth', 500, 'Earth', '🌍'),
+  small('maple', 400, 'Maple Leaves', '🍁'),
+  small('star', 300, 'Stars', '⭐'),
+  small('wave', 200, 'Waves', '🌊'),
+  small('rose', 100, 'Roses', '🌹'),
 ] as const;
 
 /** The floor: any gift at all plays something, even one below the ladder. */
@@ -170,6 +260,12 @@ export function tierFromAmount(amount: number): GiftTier {
   return GIFT_TIERS.find((t) => amt >= t.min) ?? BASE_GIFT_TIER;
 }
 
+/** Names a gift was sold under before, which older records and apps not yet updated still send. */
+const EARLIER_NAMES: Record<string, string> = {
+  'Golden Screen (10s)': 'Golden Screen',
+  Bouquet: 'Butterfly',
+};
+
 /**
  * Resolve what a gift record says it bought.
  *
@@ -178,8 +274,7 @@ export function tierFromAmount(amount: number): GiftTier {
  * gift web has ever sent, carry no tier at all.
  */
 export function tierFromGift(gift: { amount?: number | string; selectedTier?: string }): GiftTier {
-  const named = gift.selectedTier
-    ? GIFT_TIERS.find((t) => t.name === gift.selectedTier)
-    : undefined;
+  const name = gift.selectedTier ? (EARLIER_NAMES[gift.selectedTier] ?? gift.selectedTier) : undefined;
+  const named = name ? GIFT_TIERS.find((t) => t.name === name) : undefined;
   return named ?? tierFromAmount(Number(gift.amount) || 0);
 }

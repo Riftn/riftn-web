@@ -254,7 +254,7 @@ export function leaveRoom(roomId?: string) {
 export function emitSendMessage(payload: {
   roomId?: string;
   content: string;
-  messageType?: 'text' | 'media' | 'gif' | 'audio';
+  messageType?: 'text' | 'media' | 'gif' | 'audio' | 'gift';
   imageUrl?: string;
   audioUrl?: string;
   audioDuration?: number;
@@ -412,6 +412,24 @@ export function emitRemoveReaction(roomId: string, messageId: string, emoji: str
   s.emit('livechat:removeReaction', withToken(payload));
 }
 
+/** Tell the room you started or stopped typing. Never queued for later. */
+export function emitLiveChatTyping(roomId: string, isTyping: boolean) {
+  const s = getSocket(keyOf(roomId));
+  if (s.connected) s.emit('livechat:typing', { isTyping });
+}
+
+/** Someone else in the room started or stopped typing. */
+export function onLiveChatTyping(
+  roomId: string | undefined,
+  cb: (event: { address: string; name: string; typing: boolean }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:userTyping'], (data: any) => {
+    const address = String(data?.user?.address || '').toLowerCase();
+    const name = String(data?.user?.displayName || data?.user?.username || '').trim();
+    if (address && name) cb({ address, name, typing: !!data.isTyping });
+  });
+}
+
 /** Public Chat: downvote someone else's line, or take your downvote back. */
 export function emitDownvote(roomId: string, messageId: string, on: boolean) {
   getSocket(keyOf(roomId)).emit('livechat:downvote', withToken({ messageId, on }));
@@ -430,6 +448,18 @@ export function onDownvoteUpdated(
       downvotes: Math.max(0, Number(data?.downvotes) || 0),
       ...(typeof data?.downvoted === 'boolean' && { downvoted: data.downvoted }),
     });
+  });
+}
+
+/** A Public Chat line was tipped: its new total, in Tokens. */
+export function onTipUpdated(
+  roomId: string | undefined,
+  cb: (data: { messageId: string; tips: number }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:tipUpdated'], (data: any) => {
+    const messageId = String(data?.messageId || '');
+    const tips = Number(data?.tips);
+    if (messageId && tips > 0) cb({ messageId, tips });
   });
 }
 

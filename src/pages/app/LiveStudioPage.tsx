@@ -66,7 +66,6 @@ export default function LiveStudioPage() {
       <PageIsland
         icon="live"
         title={t('liveStudio.title')}
-        subtitle={t('liveStudio.subtitle')}
         back
         backFallback="/app/settings"
         tabs={

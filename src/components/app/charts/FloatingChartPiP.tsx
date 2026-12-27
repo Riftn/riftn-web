@@ -173,12 +173,12 @@ export function FloatingChartPiP({ item, index, onClose, onUpdate }: FloatingCha
           )}
           <span className="text-white text-xs font-bold truncate">{cleanSymbol}</span>
           {currentPrice != null && (
-            <span className="text-zinc-400 text-[10px] truncate">
+            <span className="text-zinc-400 text-[11px] truncate">
               ${currentPrice >= 1 ? currentPrice.toLocaleString(undefined, { maximumFractionDigits: 2 }) : currentPrice.toFixed(6)}
             </span>
           )}
           {percentChange != null && (
-            <span className={cn("text-[10px] font-medium flex items-center gap-0.5", isPositive ? "text-emerald-400" : "text-red-400")}>
+            <span className={cn("text-[11px] font-medium flex items-center gap-0.5", isPositive ? "text-emerald-400" : "text-red-400")}>
               {isPositive ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
               {percentChange >= 0 ? '+' : ''}{percentChange.toFixed(2)}%
             </span>
@@ -242,9 +242,7 @@ export function FloatingChartPiP({ item, index, onClose, onUpdate }: FloatingCha
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <div className="w-4 h-4 border-2 border-zinc-600 border-t-zinc-400 rounded-full animate-spin" />
-          </div>
+          <div aria-hidden="true" className="theme-skeleton h-full w-full rounded-lg" />
         )}
       </div>
 

@@ -10,12 +10,15 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import ArcadeIcon from '@/components/ui/cut-icons/arcade';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, type BuilderProjectSummary } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
 
@@ -108,12 +111,9 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
         {!wallet ? (
           <p className="mt-6 text-sm text-muted-foreground">{t('builderSpace.signIn', 'Sign in to see your builds.')}</p>
         ) : builds.isLoading ? (
-          <p role="status" className="mt-6 text-sm text-muted-foreground">{t('builderSpace.loading', 'Loading your builds…')}</p>
+          <PageRowsLoading rows={4} label={t('builderSpace.loading', 'Loading your builds…')} className="mt-6" />
         ) : builds.isError ? (
-          <div className="mt-6 space-y-2">
-            <p className="text-sm text-muted-foreground">{t('builderSpace.loadError', "Couldn't load your builds.")}</p>
-            <Button size="sm" variant="secondary" onClick={() => void builds.refetch()}>{t('common.retry', 'Retry')}</Button>
-          </div>
+          <LoadFailed onRetry={builds.refetch} busy={builds.isFetching} className="mt-6" />
         ) : projects.length === 0 ? (
           <div data-builder-space-empty className="mt-6 space-y-1">
             <p className="text-sm font-medium">{t('builderSpace.emptyTitle', 'No builds yet')}</p>
@@ -165,8 +165,8 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                   )}
                   <Button size="sm" variant="ghost" className="text-red-500"
                     disabled={busyId !== null || state === 'building'}
-                    onClick={() => {
-                      if (!window.confirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }))) return;
+                    onClick={async () => {
+                      if (!(await askConfirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }), { action: t('common.delete', 'Delete'), danger: true }))) return;
                       void run(project.id, async () => {
                         const result = await builderApi.remove(project.id);
                         if (!result.ok || (await builderApi.list()).projects.some(row => row.id === project.id)) {

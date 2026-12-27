@@ -10,11 +10,12 @@ import { isStoreAppRequest, WEB_ONLY_MODEL_CODE, WEB_ONLY_MODEL_MESSAGE } from '
 import { recordGeneration, settleGeneration } from '../_shared/generation-jobs.ts';
 import { authorizeGenerationPoll } from '../_shared/generation-poll-auth.ts';
 import { chargeForJob } from "../_shared/ai-payment-guard.ts";
-import { falQueueUrls } from "../_shared/fal-queue.ts";
+import { falQueueUrls, readFalQueue } from "../_shared/fal-queue.ts";
+import { retiredModelMessage } from '../_shared/retired-models.ts';
 import { CREATOR_FAL_VIDEO_MODELS } from '../_shared/creator-fal-catalog.ts';
 import { buildCreatorFalVideoRequest } from '../_shared/creator-fal-input.ts';
 import { buildSeedance2Input, buildSeedance2Request, seedance2RoutingDecision, seedance2QuoteRoute } from '../_shared/seedance2-input.ts';
-import { quotePriceDhb } from '../_shared/ai-pricing.ts';
+import { MARKUP, quotePriceDhb } from '../_shared/ai-pricing.ts';
 import { AVATAR_MODEL, AVATAR_ENDPOINT, prepareAvatar, verifyAvatarQuote, avatarDeliveryReleased, type AvatarInputs } from '../_shared/creator-avatar.ts';
 import { referenceVideoDuration } from '../_shared/creator-reference-video.ts';
 import { requireDeHubAuth } from '../_shared/auth.ts';
@@ -42,7 +43,6 @@ type FalFamily =
   | 'kling'
   | 'hailuo'
   | 'wan'
-  | 'luma'
   | 'pixverse'
   | 'ltx';
 
@@ -68,7 +68,7 @@ const VIDEO_MODELS: Record<string, {
   falOmitAudio?: boolean;
 }> = {
   ...Object.fromEntries(Object.entries(VENICE_VIDEO_MODELS).map(([id, model]) => [id, {
-    id, name: model.name, description: 'Venice video at provider cost',
+    id, name: model.name, description: 'Venice video, priced from a live quote',
     supports: [model.imageRequired ? 'image-to-video' : 'text-to-video'],
     duration: '5–15s', provider: 'venice' as const,
   }])),
@@ -91,13 +91,6 @@ const VIDEO_MODELS: Record<string, {
     description: 'Top-tier cinematic visuals with native audio generation',
     supports: ['text-to-video', 'image-to-video'],
     duration: '5s or 10s',
-  },
-  'luma-ray2': {
-    id: 'luma/ray-2-720p',
-    name: 'Luma Ray 2',
-    description: 'Latest Luma model, photorealistic results (720p)',
-    supports: ['text-to-video'],
-    duration: '5s',
   },
   'minimax-video': {
     id: 'minimax/video-01',
@@ -253,17 +246,6 @@ const VIDEO_MODELS: Record<string, {
     falTextModel: 'fal-ai/wan-25-preview/text-to-video',
     falImageModel: 'fal-ai/wan-25-preview/image-to-video',
   },
-  'luma-ray2-flash': {
-    id: 'fal-ai/luma-dream-machine/ray-2-flash',
-    name: 'Luma Ray 2 Flash',
-    description: 'Dreamy Luma aesthetic on the budget tier',
-    supports: ['text-to-video', 'image-to-video'],
-    duration: '5s',
-    provider: 'fal',
-    falFamily: 'luma',
-    falTextModel: 'fal-ai/luma-dream-machine/ray-2-flash',
-    falImageModel: 'fal-ai/luma-dream-machine/ray-2-flash/image-to-video',
-  },
   'pixverse-v5': {
     id: 'fal-ai/pixverse/v5',
     name: 'PixVerse V5',
@@ -312,6 +294,9 @@ interface VideoGenerationResponse {
   provider?: string;
   status: 'starting' | 'processing' | 'succeeded' | 'failed';
   error?: string;
+  /** Why it was refused: the site's own word for it, and fal's, kept with the job. */
+  reason?: string;
+  providerError?: { type: string; message: string };
 }
 
 // ─── fal.ai helpers ───
@@ -334,40 +319,6 @@ async function falSubmit(
     throw new Error(`fal.ai submit error (${res.status}): ${text}`);
   }
   return res.json();
-}
-
-async function falStatus(
-  falKey: string,
-  statusUrl: string,
-): Promise<{ status: string; response_url?: string }> {
-  const res = await fetch(statusUrl, { headers: { Authorization: `Key ${falKey}` } });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai status error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-async function falResult(
-  falKey: string,
-  responseUrl: string,
-): Promise<{ video?: { url: string }; [key: string]: unknown }> {
-  const res = await fetch(responseUrl, { headers: { Authorization: `Key ${falKey}` } });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai result error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-function mapFalStatus(s: string): VideoGenerationResponse['status'] {
-  switch (s) {
-    case 'COMPLETED': return 'succeeded';
-    case 'FAILED': return 'failed';
-    case 'IN_QUEUE': return 'starting';
-    case 'IN_PROGRESS': return 'processing';
-    default: return 'processing';
-  }
 }
 
 // ─── Replicate input builders ───
@@ -401,8 +352,6 @@ function buildReplicateInput(
         ...(negativePrompt && { negative_prompt: negativePrompt }),
         ...(seed !== undefined && { seed }),
       };
-    case 'luma-ray2':
-      return { prompt, aspect_ratio: aspectRatio, loop: false };
     case 'minimax-video':
       return { prompt, ...(sourceImage && { first_frame_image: sourceImage }) };
     case 'runway-gen4':
@@ -496,7 +445,7 @@ function buildFalInput(family: FalFamily, o: FalInputOptions): Record<string, un
         prompt,
         duration: `${snapDuration(duration, [4, 6, 8])}s`,
         aspect_ratio: aspectRatio === '9:16' ? '9:16' : '16:9',
-        resolution: snapResolution(resolution, ['720p', '1080p', '4k'], '720p'),
+        resolution: snapResolution(resolution, ['720p', '1080p'], '720p'),
         generate_audio: true,
         ...(sourceImage && { image_url: sourceImage }),
         ...(negativePrompt && { negative_prompt: negativePrompt }),
@@ -555,17 +504,6 @@ function buildFalInput(family: FalFamily, o: FalInputOptions): Record<string, un
         ...(negativePrompt && { negative_prompt: negativePrompt }),
         ...(audioUrls?.length && { audio_url: audioUrls[0] }),
         ...(seed !== undefined && seed !== null && { seed }),
-      };
-
-    // duration is '5s' | '9s'. No 1:1, and no negative prompt.
-    case 'luma':
-      return {
-        prompt,
-        duration: `${snapDuration(duration, [5, 9])}s`,
-        aspect_ratio: aspectRatio === '1:1' ? '16:9' : aspectRatio,
-        resolution: snapResolution(resolution, ['540p', '720p', '1080p'], '720p'),
-        loop: false,
-        ...(sourceImage && { image_url: sourceImage }),
       };
 
     // duration is a stringified '5' | '8'; resolution starts at 360p.
@@ -968,6 +906,12 @@ serve(async (req) => {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const retired = retiredModelMessage(model);
+    if (retired) {
+      return new Response(JSON.stringify({ status: 'failed', error: retired, code: 'MODEL_RETIRED' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     if (!model || !VIDEO_MODELS[model]) {
       throw new Error(`Invalid model. Available: ${Object.keys(VIDEO_MODELS).join(', ')}`);
     }
@@ -999,7 +943,7 @@ serve(async (req) => {
           hasVideoReferences: !!videoUrls?.length,
           hasInlineMedia: ![sourceImage, endFrameUrl, ...(referenceImageUrls ?? []), ...(audioUrls ?? []), ...(videoUrls ?? [])].filter(Boolean).every(kieUsableUrl),
         }, !!kieKey());
-        providerPriceDhb = quotePriceDhb('video', model, { durationSeconds: validatedDuration, videoProvider: seedanceRoute.provider }) ?? undefined;
+        providerPriceDhb = quotePriceDhb('video', model, { durationSeconds: validatedDuration }) ?? undefined;
         if (!providerPriceDhb) throw new Error('The selected video route has no verified price');
         console.log('[video-routing]', { model, ...seedanceRoute });
       } catch (error) {
@@ -1082,7 +1026,7 @@ serve(async (req) => {
         return await recordGeneration(charged, new Response(JSON.stringify({
           status: 'starting', predictionId: result.queue_id, provider: 'venice',
           veniceModel: result.model, downloadUrl: result.download_url,
-          providerCostUsd: charged.priceDhb / 1000, markup: 0,
+          providerCostUsd: charged.priceDhb / 1000 / (1 + MARKUP), markup: MARKUP,
         }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }));
       }
       const kieResponse = seedanceRoute?.provider === 'fal' ? null : await tryKieGeneration(model, {
@@ -1173,7 +1117,7 @@ async function handleVeniceStatus(queueId: string, ticket: any, wallet: string):
   const signed = await db.storage.from('creator-assets').createSignedUrl(path, 3600);
   if (signed.error || !signed.data?.signedUrl) throw new Error('Video link is pending. Reconnect to collect it.');
   const videoUrl = signed.data.signedUrl;
-  return new Response(JSON.stringify({ status: 'succeeded', predictionId: queueId, provider: 'venice', videoUrl, model: ticket.veniceModel, providerCostUsd: ticket.providerCostUsd, markup: 0 }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ status: 'succeeded', predictionId: queueId, provider: 'venice', videoUrl, model: ticket.veniceModel, providerCostUsd: ticket.providerCostUsd, markup: ticket.markup ?? 0 }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 }
 
 // ─── fal.ai generation ───
@@ -1273,21 +1217,14 @@ async function handleFalStatusCheck(
   const urls = falQueueUrls(appId, requestId, stored);
   console.log(`[fal.ai] Checking status for ${requestId} at ${urls.statusUrl}`);
 
-  const statusData = await falStatus(FAL_KEY, urls.statusUrl);
-  const mappedStatus = mapFalStatus(statusData.status);
-
-  let videoUrl: string | undefined;
-  if (mappedStatus === 'succeeded') {
-    const resultData = await falResult(FAL_KEY, urls.responseUrl);
-    videoUrl = resultData.video?.url;
-  }
+  const reading = await readFalQueue(FAL_KEY, urls);
 
   const response: VideoGenerationResponse = {
-    status: mappedStatus,
-    videoUrl,
+    status: reading.status,
     predictionId: requestId,
     provider: 'fal',
-    ...(mappedStatus === 'failed' && { error: 'Video generation failed on fal.ai' }),
+    ...(reading.status === 'succeeded' && { videoUrl: (reading.result.video as { url?: string } | undefined)?.url }),
+    ...(reading.status === 'failed' && { error: reading.error, reason: reading.reason, providerError: reading.providerError }),
   };
 
   return new Response(JSON.stringify(response), {

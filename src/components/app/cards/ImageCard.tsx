@@ -2,6 +2,7 @@ import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -16,6 +17,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 const PhotoTagger = lazy(() => import('@/components/app/photo-tags/PhotoTagger').then((module) => ({ default: module.PhotoTagger })));
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -61,12 +63,14 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useSuperpowers } from '@/hooks/use-superpowers';
 import { useCreatePoll } from '@/hooks/use-polls';
 import { toast } from 'sonner';
+import { DrawnComic } from '@/components/app/feeds/FirstPostBones';
 import { cn } from '@/lib/utils';
 import { cdnImage, cdnImageSrcSet, cdnImageSource } from '@/lib/media-url';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { motion, AnimatePresence } from 'framer-motion';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { CardHeader } from './CardHeader';
+import { useGlideOpen } from '@/lib/glide-height';
 import { FeedCaptionExpander, squeezeBlankLines } from './FeedCaptionExpander';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
@@ -76,6 +80,7 @@ import { ActionBar } from './ActionBar';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
+import { LazyPostFile } from '@/components/app/post-file/LazyPostFile';
 import { PhotoTagsOverlay } from '@/components/app/photo-tags/PhotoTagsOverlay';
 import type { PhotoTag } from '@/lib/api/dehub';
 import { CommentsWrapper } from './CommentsWrapper';
@@ -118,6 +123,7 @@ import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { HandoffImage } from './HandoffImage';
 import { galleryIndex, rememberGalleryIndex, subscribeGallery } from '@/lib/media-presentation';
 import { warmPostPage } from '@/lib/preload-post-page';
+import { warmOnPress } from '@/lib/press-or-swipe';
 import { cacheImageForNavigation } from '@/lib/post-cache';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
 import { openBrainrotFeed } from '@/lib/brainrot-feed';
@@ -162,7 +168,8 @@ const IMMERSIVE_IMAGE_MAX_HEIGHT = 'var(--post-media-max-h, 80dvh)';
 
 /**
  * Tallest a photo gets in feeds (index.css, --feed-image-max-h), the same cap
- * as feed videos: 75% of the screen on desktop, 55% (at most 600px) on phones.
+ * as feed videos: 75% of the screen on desktop. On phones it is 55%, or tall
+ * enough for a 4:5 photo to fill the width, and never over 600px.
  * A tall photo hugs the left with empty space on the right.
  */
 const FEED_IMAGE_CAP = `var(--feed-image-max-h, ${FEED_IMAGE_MAX_HEIGHT}px)`;
@@ -194,6 +201,7 @@ import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { AltTextBadge } from './AltTextBadge';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
+import { GateSheetLoading } from './GateSheetLoading';
 const measuredAspectCache = createMediaAspectCache(
   () => localStorage.getItem('media-aspects-v1'), value => localStorage.setItem('media-aspects-v1', value),
 );
@@ -349,9 +357,7 @@ function ImageSlide({
       {(backdrop || (tallCrop && !!ratio && ratio < 0.95)) && retainBitmap && (
         // A single tall photo only letterboxes on phones (index.css,
         // data-tall-crop); on wider screens it keeps hugging the left.
-        <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-black', !backdrop && 'md:hidden')}>
-          <img data-image-backdrop src={cdnImage(img, { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
-        </div>
+        <PhotoGlow key={img} img={img} data-image-backdrop className={cn('rounded-2xl', !backdrop && 'md:hidden')} />
       )}
       <TapReactionBurst postId={postId} />
       <AltTextBadge text={description} className="absolute left-2 top-2" />
@@ -395,6 +401,19 @@ function ImageSlide({
           }
         }}
       />
+    </div>
+  );
+}
+
+/**
+ * The photo itself, blurred and dimmed, behind it. Holds the grey of the
+ * loading card until it is in, so the frame never blinks black in between.
+ */
+function PhotoGlow({ img, className, ...marks }: { img: string; className?: string; 'data-image-backdrop'?: boolean }) {
+  const [settled, setSettled] = useState(false);
+  return (
+    <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden', settled ? 'bg-black' : 'bg-[var(--skeleton-fill)]', className)}>
+      <img {...marks} src={cdnImage(img, { width: 160 })} alt="" decoding="async" data-ambient-glow onLoad={() => setSettled(true)} onError={() => setSettled(true)} className="h-full w-full scale-125 object-cover opacity-60" />
     </div>
   );
 }
@@ -634,9 +653,7 @@ function ImageCarousel({
       style={wideRails && singleRatio ? { flex: 'none', width: `min(calc(${wideCap} * ${singleRatio.toFixed(4)}), calc(100% - 272px))` } : undefined} data-gallery-frame={framed || undefined} data-sound-playing={soundPlaying || undefined} className={cn('relative overflow-hidden', immersive && !wideRails && !wideAmbient ? 'rounded-none' : 'rounded-2xl')} onWheel={handleWheel} data-no-navigate data-no-swipe={hasMultiple ? true : undefined}>
       {wideAmbient && (
         // The photo itself, blurred and dimmed, fills the space beside it.
-        <div aria-hidden="true" data-keep-dark className="pointer-events-none absolute inset-0 overflow-hidden bg-black">
-          <img src={cdnImage(images[0], { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
-        </div>
+        <PhotoGlow key={images[0]} img={images[0]} />
       )}
       {/* Carousel container */}
       <div
@@ -762,6 +779,8 @@ function FeedDescription({
 }) {
   const { t: _copy } = _useCopy();
   const [expanded, setExpanded] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const glideOpen = useGlideOpen(textRef, setExpanded);
   // Text opens immediately. Media retains multi-tap reactions; links and
   // "See more" keep their own actions.
   const tapGestures = useTapGestures({
@@ -863,15 +882,15 @@ function FeedDescription({
         </FeedCaptionExpander>
       ) : shownDescription && (
         <div>
-          <p className="text-zinc-300 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
+          <p ref={textRef} className="text-zinc-300 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
             {renderTextWithLinks(shownDescription)}
             {stage && hasLongDescription && !expanded && (
-              <button type="button" data-stage-more onClick={() => setExpanded(true)} className="ml-1 font-bold">{_copy("copy.187897ce0afc", { defaultValue: "more" })}</button>
+              <button type="button" data-stage-more onClick={() => glideOpen(true)} className="ml-1 font-bold">{_copy("copy.187897ce0afc", { defaultValue: "more" })}</button>
             )}
           </p>
           {hasLongDescription && !(stage && !expanded) && (
             <button
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => glideOpen(!expanded)}
               className="text-zinc-500 text-xs flex items-center gap-0.5 mt-1 hover:text-zinc-400 transition-colors"
             >
               {expanded ? (
@@ -926,6 +945,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   // The phone post page ("Stage"). Null in every feed.
   const stage = usePostStage();
   const imagesFeedScrollView = useImagesFeedScrollView();
+  const canTip = !!post.creatorId && !post.creatorPaymentsDisabled;
   const [showTipModal, setShowTipModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   /** People tagged on the photos, as saved from this card (until the feed refetches). */
@@ -1066,7 +1086,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     sourceLang,
     textLang,
   };
-  const { isLoading: isTranslating, error: translationError, result: translationResult, translateImage, clearResult } = useImageTranslation();
+  const { isLoading: isTranslating, error: translationError, result: translationResult, pages: translationPages, translateImage, translateImages, clearResult } = useImageTranslation();
 
   // Get images array - use imageUrls if available, otherwise fall back to single image
   const images = useMemo(() => post.imageUrls && post.imageUrls.length > 0 
@@ -1110,7 +1130,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       reportPostDownload(post.id);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
-      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });
+      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Try again." }), { id: toastId });
     } finally {
       setIsDownloading(false);
     }
@@ -1169,13 +1189,11 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   };
   
   const handleTranslateImage = useCallback(async () => {
-    // Use the first image for translation (or could allow selecting which image)
-    const imageUrl = images[0];
-    if (!imageUrl) return;
-    
+    if (!images[0]) return;
     setShowTranslationSheet(true);
-    await translateImage(imageUrl);
-  }, [images, translateImage]);
+    if (images.length > 1) await translateImages(images);
+    else await translateImage(images[0]);
+  }, [images, translateImage, translateImages]);
   
   const handleCloseTranslation = useCallback(() => {
     setShowTranslationSheet(false);
@@ -1194,7 +1212,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -1253,9 +1271,10 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     isOwn: isOwnPost,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
-    noTip: !!post.creatorPaymentsDisabled,
+    noTip: !canTip,
     why: { boosted, createdAt: post.createdAt, likes: post.likes, comments: post.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
@@ -1346,7 +1365,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 onClose={() => setShowOptionsDrawer(false)}
               />
               {/* Tip is on the action bar on a phone (Requests 7399dd7d). */}
-              {!isOwnPost && !isPhone && (
+              {canTip && !isOwnPost && !isPhone && (
                 <button
                   onClick={() => { setShowOptionsDrawer(false); setShowTipModal(true); }}
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -1434,7 +1453,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowPollCreator(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
-                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create Poll" })}</button>
+                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create poll" })}</button>
                   {postTokenId && images.length > 0 && (
                     <button
                       onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowTagger(true), 300); }}
@@ -1494,12 +1513,12 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                         await updateTokenVisibility(post.id, next);
                         setVisibility(next);
                         toast.success(next === 'private' ? _copy("copy.bc3aabd76a18", { defaultValue: "Post set to private" }) : _copy("copy.30a9e349befb", { defaultValue: "Post set to public" }));
-                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Failed to update visibility" })); }
+                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Couldn't update visibility" })); }
                     }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
                     {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
-                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
+                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                   </button>
                 </>
               )}
@@ -1517,7 +1536,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       data-stats-token={post.id}
       onClick={handleCardClick}
       onContextMenu={onPostContextMenu}
-      onPointerDownCapture={warmPostPage}
+      onPointerDownCapture={event => warmOnPress(event.pointerType, warmPostPage)}
       className={isImmersive ? 'overflow-hidden isolate' : 'overflow-visible cursor-pointer isolate'}
     >
       {/* Header with AI and menu buttons. Immersive draws it under the image. */}
@@ -1604,7 +1623,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                   <Ticket className="h-7 w-7 text-white" />
                 </div>
-                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" })}</p>
+                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" })}</p>
                 <p className="text-white/70 text-xs"><TokenText text={_copy("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompact(Number(post.ppvPrice)), value2: tokenSlot(post.ppvCurrency || 'DHB') })} />
                 </p>
                 
@@ -1684,7 +1703,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                   <Lock className="h-7 w-7 text-white" />
                 </div>
-                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings Required" })}</p>
+                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings required" })}</p>
                 <p className="text-white/70 text-xs">{_copy("copy.5ec168a82232", { defaultValue: "Must be holding " })}<DhbAmount amount={formatCompact(Number(post.lockedPrice))} currency={post.lockedCurrency} />
                 </p>
               </div>
@@ -1694,7 +1713,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           if (layout === 'comic' && images.length > 0) {
             const onPostPage = postPage || isImmersive || dockedOnPostPage;
             return (
-              <Suspense fallback={<div style={{ aspectRatio: '4 / 5' }} />}>
+              <Suspense fallback={<DrawnComic id={post.id} />}>
                 <ComicDeckLazy
                   onIndexChange={setActiveImageIndex}
                   images={images}
@@ -1807,6 +1826,11 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         />
         )}
 
+        {/* The file this post hands out. Its first photo is the cover. */}
+        {post.postFile && !contentWarning.hidden && !matureGate.isGated && !isLocked && !isSubGated && !isPPV && (
+          <LazyPostFile tokenId={post.id} file={post.postFile} isOwnPost={isOwnPost} />
+        )}
+
         {/* Quoted post embed (Twitter-style) */}
         {post.isQuotePost && !post.quoteRevoked && post.quotedPost && (
           <QuotedPostEmbed quotedPost={post.quotedPost} quoteTokenId={post.id} className="mt-2" />
@@ -1839,6 +1863,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           articleSlug={post.articleSlug}
           newPostSlug={post.status === 'signed' ? post.newPostId ?? null : null}
           canShareToMoment={momentEligible}
+          canScreenshot={canScreenshotPost(post)}
           tokenId={parseInt(post.id, 10) || undefined}
           isOwnPost={!!isOwnPost}
           quotePolicy={post.quotePolicy}
@@ -1870,7 +1895,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           isReposted={post.isReposted}
           isOptimistic={post.isOptimistic}
           tipCount={tipCount}
-          onTip={post.creatorPaymentsDisabled ? undefined : () => setShowTipModal(true)}
+          onTip={canTip ? () => setShowTipModal(true) : undefined}
           onSeeEngagements={() => {
             if (onOpenComments) {
               onOpenComments('reposts');
@@ -1892,6 +1917,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
             replyPolicy={post.replyPolicy}
             forKids={!!post.forKids}
+            knownCount={post.comments}
           />
         )}
       </div>
@@ -1959,10 +1985,10 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             setFullscreenOpen(false);
             handleQuote();
           },
-          onTip: () => {
+          onTip: canTip ? () => {
             setFullscreenOpen(false);
             setShowTipModal(true);
-          },
+          } : undefined,
         }}
       />
 
@@ -1973,6 +1999,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         isLoading={isTranslating}
         error={translationError}
         result={translationResult}
+        pages={translationPages}
       />
 
       {/* Report Modal */}
@@ -2111,9 +2138,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   </div>
                 </div>
               )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={post.id} open={showBountyDrawer} />
               </Suspense>
@@ -2126,7 +2150,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={post.creatorId || ""}
                 creatorName={post.username}
@@ -2215,7 +2239,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</DrawerTitle>
+            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3">
             <input
@@ -2272,7 +2296,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 queryClient.invalidateQueries({ queryKey: ['polls', tokenIdNum] });
               }}
             >
-              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
             </button>
           </div>
         </DrawerContent>
@@ -2282,7 +2306,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
 });
 
 /** Every post passes the viewer's keyword filters first — see KeywordFilterGate. */
-export const ImageCard = memo(function FilteredImageCard(props: ImageCardProps) {
+export const ImageCard = memo(walledRow(function FilteredImageCard(props: ImageCardProps) {
   const { post } = props;
   return (
     <KeywordFilterGate
@@ -2292,4 +2316,4 @@ export const ImageCard = memo(function FilteredImageCard(props: ImageCardProps) 
       <ImageCardBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.post, 'ImageCard'));

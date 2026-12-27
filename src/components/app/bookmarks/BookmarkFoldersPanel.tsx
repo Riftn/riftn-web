@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm, askText } from '@/lib/ask';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -27,13 +28,16 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Folder, FolderOpen, Globe, Loader2, ArrowUpDown, FolderInput } from "lucide-react";
+import { ChevronLeft, FolderOpen, Globe, Loader2, ArrowUpDown, FileText, FolderInput } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
 
 import X from "@/components/ui/cut-icons/close";
+import ImageIcon from "@/components/ui/cut-icons/images";
+import Music from "@/components/ui/cut-icons/music";
+import Video from "@/components/ui/cut-icons/video";
 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -43,11 +47,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkFolders } from '@/hooks/use-bookmark-folders';
 import { getFolderItems, addItemsToFolderBulk, removeItemFromFolder, publicPlaylistPath, type BookmarkFolder, type BookmarkFolderItem } from '@/lib/api/dehub';
 import { buildImageUrl, buildFeedImageUrls } from '@/lib/media-url';
+import { personName } from '@/lib/person-name';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { AppState } from '@/components/app/AppState';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 
 import { formatCount } from '@/lib/format-count';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 type FolderSort = 'newest' | 'oldest' | 'channel';
 
 const SORT_LABELS: Record<FolderSort, string> = {
@@ -61,7 +68,7 @@ const ITEMS_LIMIT = 100;
 
 function itemChannel(item: BookmarkFolderItem): string {
   const post = item.post as (BookmarkFolderItem['post'] & { minterDisplayName?: string; minterUsername?: string }) | undefined;
-  return post?.minterDisplayName || post?.minterUsername || post?.minter || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+  return personName({ displayName: post?.minterDisplayName, username: post?.minterUsername });
 }
 
 function itemThumbnail(item: BookmarkFolderItem): string | undefined {
@@ -69,6 +76,16 @@ function itemThumbnail(item: BookmarkFolderItem): string | undefined {
   if (!post) return undefined;
   const fromImages = buildFeedImageUrls(post.imageUrls, undefined, (post as { imageSizes?: unknown }).imageSizes)?.[0];
   return fromImages || buildImageUrl(post.tokenId, post.imageUrl);
+}
+
+/** What a post without a picture shows in the thumbnail's place. */
+function ItemGlyph({ postType }: { postType?: string }) {
+  const Icon = /audio/.test(postType ?? '') ? Music : /video|live/.test(postType ?? '') ? Video : /image/.test(postType ?? '') ? ImageIcon : FileText;
+  return (
+    <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400" aria-hidden>
+      <Icon className="h-4 w-4" />
+    </span>
+  );
 }
 
 /**
@@ -111,11 +128,11 @@ function PublicControls({
           folder.isPublic ? 'text-white bg-white/10 hover:bg-white/15' : 'text-zinc-400 hover:text-white hover:bg-white/10',
         )}
         aria-label={t('bookmarks.playlist.makePublic')}
-        title={`${t('bookmarks.playlist.makePublic')} — ${t('bookmarks.playlist.makePublicHint')}`}
+        title={`${t('bookmarks.playlist.makePublic')}. ${t('bookmarks.playlist.makePublicHint')}`}
       >
         <Globe className="w-4 h-4" />
         {!compact && folder.isPublic && (
-          <span className="text-[11px] font-semibold uppercase tracking-wide">{t('bookmarks.playlist.publicBadge')}</span>
+          <span className="hidden text-xs font-semibold sm:inline">{t('bookmarks.playlist.publicBadge')}</span>
         )}
       </button>
     </>
@@ -131,6 +148,8 @@ export function BookmarkFoldersPanel() {
   const {
     folders,
     isLoading,
+    isError,
+    refetch,
     createFolder,
     isCreating,
     updateFolder,
@@ -147,7 +166,7 @@ export function BookmarkFoldersPanel() {
 
   const openFolder = folders.find(f => f._id === openFolderId) ?? null;
 
-  const { data: items = [], isLoading: isLoadingItems } = useQuery({
+  const { data: items = [], isLoading: isLoadingItems, isError: itemsFailed, refetch: refetchItems } = useQuery({
     // Distinct from useFolderItems' key: same folder, different page size, and
     // one cache entry cannot hold both. Still under the ['folder-items'] prefix
     // so the existing invalidations reach it.
@@ -209,7 +228,7 @@ export function BookmarkFoldersPanel() {
     } catch {
       // Clipboard access can be refused (no permission, insecure context);
       // the URL is still usable, so put it where the user can grab it.
-      window.prompt(t('bookmarks.playlist.copyLink'), url);
+      void askText(t('bookmarks.playlist.copyLink'), { value: url, readOnly: true, action: t('common.done') });
     }
   };
 
@@ -267,7 +286,7 @@ export function BookmarkFoldersPanel() {
             }}
             maxLength={40}
             placeholder={_copy("copy.489b9f7c7b08", { defaultValue: "New folder name" })}
-            className="flex-1 h-9 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-zinc-500 focus:outline-none"
+            className="flex-1 h-9 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none"
           />
           <Button
             size="sm"
@@ -286,6 +305,8 @@ export function BookmarkFoldersPanel() {
               <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
             ))}
           </div>
+        ) : isError && !folders.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : folders.length === 0 ? (
           <AppState
             icon="bookmarks"
@@ -298,7 +319,7 @@ export function BookmarkFoldersPanel() {
             {folders.map((folder) => (
               <div
                 key={folder._id}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10"
+                className="flex items-center gap-3 rounded-[10px] px-2 py-2"
               >
                 <FolderOpen className="w-5 h-5 text-zinc-400 shrink-0" />
                 {renamingId === folder._id ? (
@@ -364,8 +385,8 @@ export function BookmarkFoldersPanel() {
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => {
-                        if (!confirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }))) return;
+                      onClick={async () => {
+                        if (!(await askConfirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }), { action: t('common.delete'), danger: true }))) return;
                         deleteFolder(folder._id);
                       }}
                       className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
@@ -398,9 +419,16 @@ export function BookmarkFoldersPanel() {
         </button>
         <div className="flex-1 min-w-0">
           <p className="truncate font-semibold text-white">{openFolder.name}</p>
-          <p className="text-xs text-zinc-500">{items.length} {items.length === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
         </div>
         <PublicControls folder={openFolder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} />
+      </div>
+
+      {/* Play all: music to the corner player, videos one after another,
+          in the order shown. */}
+      {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-zinc-500">{items.length} {items.length === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
         <Button
           size="sm"
           variant="ghost"
@@ -412,19 +440,17 @@ export function BookmarkFoldersPanel() {
         </Button>
       </div>
 
-      {/* Play all: music to the corner player, videos one after another,
-          in the order shown. */}
-      {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
-
       {isLoadingItems ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
           ))}
         </div>
+      ) : itemsFailed && !items.length ? (
+        <LoadFailed onRetry={refetchItems} size="section" />
       ) : sortedItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Folder className="w-12 h-12 text-zinc-600 mb-3" />
+          <ThemedIcon icon="bookmarks" alt="" className="h-14 w-14 object-contain mb-3" />
           <p className="text-zinc-400 text-lg font-medium">{_copy("copy.3043f9fa4d31", { defaultValue: "This folder is empty" })}</p>
           <p className="text-zinc-500 text-sm mt-1">{_copy("copy.8fddbde3c81e", { defaultValue: "Save a post and file it here from the bookmark button." })}</p>
         </div>
@@ -438,8 +464,8 @@ export function BookmarkFoldersPanel() {
               <div
                 key={item._id}
                 className={cn(
-                  'flex items-center gap-3 p-2 rounded-xl border transition-colors',
-                  isSelected ? 'bg-white/10 border-white/30' : 'bg-white/5 border-white/10',
+                  'flex items-center gap-3 rounded-lg p-2 transition-colors',
+                  isSelected && 'bg-white/10',
                 )}
               >
                 <input
@@ -461,7 +487,7 @@ export function BookmarkFoldersPanel() {
                       className="w-16 h-10 rounded-lg object-cover bg-zinc-800 shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-10 rounded-lg bg-zinc-800 shrink-0" />
+                    <ItemGlyph postType={item.post?.postType} />
                   )}
                   <span className="min-w-0">
                     <span className="block truncate text-sm text-white">{title}</span>

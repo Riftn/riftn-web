@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
+import { cancelFrame, createFrameThrottle } from '@/lib/raf-throttle';
 import { POOL_LIGHT_FRAGMENT, POOL_LIGHT_VERTEX, poolLightSpeed } from '@/lib/glass-pool-light';
 
 /**
@@ -37,6 +38,7 @@ export function GlassBackground() {
     let frame = 0;
     let last = 0;
     let drawnAt = 0;
+    const throttle = createFrameThrottle(30);
     // Water clock, smoothed scroll speed and the light's lean.
     let time = 12;
     let speed = 0;
@@ -126,14 +128,16 @@ export function GlassBackground() {
       leanY += (wantY - leanY) * Math.min(1, dt * 4);
       // 30 frames a second while calm; every frame while the page moves, so
       // the water keeps up with the scroll.
-      if (now - lastScrollAt < 400 || now - drawnAt >= 1000 / 31) draw();
-      frame = requestAnimationFrame(tick);
+      const calm = now - lastScrollAt >= 400;
+      const due = throttle(now);
+      if (due || !calm) draw();
+      frame = calm ? throttle.next(tick) : requestAnimationFrame(tick);
     };
     const sync = () => {
       const on = active();
       root.dataset.paused = String(!on);
       if (on && !frame) { last = 0; frame = requestAnimationFrame(tick); }
-      if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (!on && frame) { cancelFrame(frame); frame = 0; }
       if (!on && gl && !drawnAt) draw();
     };
 
@@ -158,7 +162,7 @@ export function GlassBackground() {
       wantX = Math.max(-1, Math.min(1, event.gamma / 30));
       wantY = Math.max(-1, Math.min(1, (event.beta - 45) / 30));
     };
-    const onLost = (event: Event) => { event.preventDefault(); if (frame) cancelAnimationFrame(frame); frame = 0; gl = null; uniforms = null; };
+    const onLost = (event: Event) => { event.preventDefault(); if (frame) cancelFrame(frame); frame = 0; gl = null; uniforms = null; };
     const onRestored = () => { if (setup()) { drawnAt = 0; draw(); sync(); } };
     const onResize = () => { if (gl) draw(); };
 
@@ -182,7 +186,7 @@ export function GlassBackground() {
       liveListeners.delete(sync);
       notifyLive();
       unsubscribe();
-      if (frame) cancelAnimationFrame(frame);
+      if (frame) cancelFrame(frame);
       colourObserver.disconnect();
       document.removeEventListener('visibilitychange', sync);
       document.removeEventListener('scroll', onScroll, { capture: true });

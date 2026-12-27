@@ -101,7 +101,7 @@ WhatsApp allows 3 to 30, Telegram up to 120 and Signal up to 200. On Riftn it de
 ### Which format should I use for stickers?
 
 Lossless WebP or WebM. In our test they were about a third of the size of the same sticker saved as a GIF.`,
-  bannerImage: '/media/gif-paketi-cikartma-paketleri-2026-banner-r2.jpg',
+  bannerImage: '/media/gif-paketi-cikartma-paketleri-2026-card.jpg',
   bannerImageAlt: 'Free GIF and sticker packs in 2026: how to download and share them',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T00:00:00.000Z',

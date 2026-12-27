@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
@@ -8,10 +8,26 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
+import { applicationGroup, POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
+import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
+import { walletImportsPlugin, walletPartGroups } from "./src/build/wallet-imports-plugin";
+import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
+import { firstFrameLooks } from './src/build/first-frame-looks';
+import { createHash } from "node:crypto";
+import { stylesForLook, wrapColourfulRules } from "./src/build/look-styles";
 import { compactBootHead } from "./src/build/boot-html";
+import { firstPostsPlugin } from "./src/build/first-posts-plugin";
+import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
+import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
+import { sharedTranslationPlugin } from "./src/build/shared-translation-plugin";
 import { releaseNote } from "./src/lib/release-note";
+import { pageFileLists } from "./src/build/page-file-lists";
+import { steadyNamesPlugin } from "./src/build/steady-names-plugin";
+
+const fileLists = pageFileLists();
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -165,12 +181,18 @@ function resolveBuildVersion() {
   };
 }
 
+/** The database's address and public key, for the requests a page starts before the app is there. */
+function publicDatabase() {
+  const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } = loadEnv('production', __dirname, 'VITE_SUPABASE_');
+  return { url, key };
+}
+
 /**
  * Publishes the build identity two ways so a running tab can tell it has gone
- * stale: compiled into the bundle as `__BUILD_ID__`, and written to
+ * stale: in index.html as `window.__BUILD_ID__`, and written to
  * dist/version.json for the client to poll.
  *
- * Only the ID is compiled in. The summary and link belong to whatever build is
+ * Only the ID goes in the page. The summary and link belong to whatever build is
  * live NOW, not to the one the user happens to be running, so they are read
  * from the fetched manifest instead.
  */
@@ -182,8 +204,10 @@ function buildVersionPlugin() {
       if (!version.id) {
         console.warn('[build-version] no commit sha resolved — the update toast stays off for this build');
       }
-      return { define: { __BUILD_ID__: JSON.stringify(version.id) } };
     },
+    // In the page, not in the code: the two files that read it came to 200 KB,
+    // and every release made everybody download them again for eight letters.
+    transformIndexHtml: () => [{ tag: 'script', children: `window.__BUILD_ID__=${JSON.stringify(version.id)}`, injectTo: 'head' as const }],
     // writeBundle, not emitFile: dist/ is already on disk here, and this keeps
     // the plugin off Rollup's typed context (see scripts/check-entry-bundle.mjs
     // for the same post-build-on-disk approach).
@@ -366,6 +390,7 @@ function preloadWalletChunkPlugin() {
  *
  *   r  the post page and everything it imports
  *   l  the live player and live chat, less what the post page already has
+ *   a  the article's page, the same way
  *
  * Nothing here is executed early, and nothing is fetched that the page would
  * not fetch anyway a moment later.
@@ -387,12 +412,20 @@ function postLinkCodePlugin() {
     ['^/(?:docs|guides)(?:/|$)', ['pages/DocsSurface.tsx']],
     ['^/(?:guides|docs/blog)/[^/]+', ['pages/docs/BlogPost.tsx']],
   ];
+  let pages: PageStartFiles | undefined;
   return {
     name: 'post-link-code',
     apply: 'build' as const,
+    // What a page starts with is known once index.html is made, after the
+    // other files were named, so its files are written beside them here.
+    writeBundle(options: { dir?: string }) {
+      if (!pages || !options.dir) return;
+      for (const { fileName, source } of pages.files) writeFileSync(path.join(options.dir, fileName), source);
+      console.log(`[post-link-code] ${pages.names.length} pages start with their own shape, answers and code`);
+    },
     transformIndexHtml: {
       order: 'post' as const,
-      handler(html: string, ctx: { bundle?: Record<string, any> }) {
+      async handler(html: string, ctx: { bundle?: Record<string, any> }) {
         const bundle = ctx.bundle;
         if (!bundle) return html;
         if (!html.includes(MARKER)) {
@@ -445,12 +478,17 @@ function postLinkCodePlugin() {
 
         const postPage = chunkOf('pages/app/SinglePostPage.tsx');
         const player = chunkOf('components/app/cards/LiveStreamCard.tsx');
+        const article = chunkOf('components/app/article/ArticleReader.tsx');
         const chat = chunkOf('components/app/cards/LivePostChat.tsx');
         const fullScreenChat = chunkOf('pages/app/FullScreenChatPage.tsx');
         const appLayout = chunkOf('components/app/AppLayout.tsx');
         const layoutCode = closure([appLayout], linked);
         const sidebar = chunkOf('components/app/AppSidebar.tsx');
         const sidebarCode = closure([sidebar], new Set([...linked, ...layoutCode]));
+        // The side menu itself, which only a computer draws.
+        const menus = chunkOf('components/app/navigation/ComputerMenus.ts') ?? chunkOf('components/app/navigation/DesktopSidebar.tsx');
+        const menuCode = closure([menus], new Set([...linked, ...layoutCode, ...sidebarCode]));
+        if (!menus || !menuCode.includes(menus)) throw new Error('Phones must not download the computer side menu');
         const bottomNavCode = closure([chunkOf('components/app/MobileBottomNav.tsx')], new Set([...linked, ...layoutCode]));
         // The welcome screen needs the Home controls but not the hidden cards.
         const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
@@ -465,11 +503,18 @@ function postLinkCodePlugin() {
         if (!feedCode.includes(cards)) {
           throw new Error('HomeFeed entered the initial welcome graph. Keep the cards behind the Home feed loader.');
         }
+        const carried = new Set([...linked, ...layoutCode]);
+        const started = pages = await pageStartFiles(__dirname, (sources, alone) => {
+          const code = sources.map(chunkOf);
+          return code.every(chunk => chunk) ? closure(code, alone ? linked : carried) : null;
+        }, publicDatabase());
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__SIDEBAR_CODE__"', () => JSON.stringify(sidebarCode))
+          .replace('"__COMPUTER_MENU_CODE__"', () => JSON.stringify(menuCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
+          .replace('"__PAGE_CODE__"', () => JSON.stringify({ h: started.hash, n: started.names, a: started.alone }))
           .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
           .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
         console.log(`[post-link-code] layout ${layoutCode.length} files, Home ${homeCode.length} more, feed ${feedCode.length} more`);
@@ -515,7 +560,7 @@ function postLinkCodePlugin() {
           `[post-link-code] post page ${route.length} files ${kb(route)} KB, ` +
             `live player and chat ${live.length} files ${kb(live)} KB`,
         );
-        return html.replace(MARKER, () => JSON.stringify({ r: route, l: live }));
+        return html.replace(MARKER, () => JSON.stringify({ r: route, l: live, a: article ? closure([article], new Set([...linked, ...route])) : [] }));
       },
     },
   };
@@ -558,7 +603,10 @@ function prerenderHomeIntroPlugin() {
           console.log(`[prerender-home-intro] injected ${(markup.length / 1024).toFixed(1)} KB of welcome-panel HTML`);
           // The trailing marker lets index.html keep the panel unpainted until
           // the parser has reached its end (see [data-intro-done] there).
-          return html.replace(slot, () => `<!--home-intro-start--><div data-prerendered-intro>${markup}<i data-intro-done hidden></i></div><!--home-intro-end-->`);
+          // Lazy pictures stay out of the way of everyone who does not
+          // see the panel. The head asks for the ones that matter early.
+          const pictures = markup.replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" ');
+          return html.replace(slot, () => `<!--home-intro-start--><div data-prerendered-intro>${pictures}<i data-intro-done hidden></i></div><!--home-intro-end-->`);
         } catch (e) {
           console.warn('[prerender-home-intro] failed — keeping the skeleton card', e);
           return html;
@@ -636,6 +684,8 @@ function indexClassAttributeSelectorsPlugin() {
         const { collectClassNames, indexClassAttributeSelectors } = await import('./scripts/class-attr-selectors.mjs');
         // @ts-expect-error plain .mjs build script, no types
         const { wrapThemeGatedRules } = await import('./scripts/theme-gated-rules.mjs');
+        // @ts-expect-error plain .mjs build script, no types
+        const { indexIsSelectors } = await import('./scripts/index-is-selectors.mjs');
         const sheets = [];
         for (const asset of Object.values(bundle)) {
           if (asset.type !== 'asset' || !asset.fileName.endsWith('.css') || asset.source == null) continue;
@@ -647,12 +697,18 @@ function indexClassAttributeSelectorsPlugin() {
         let added = 0;
         let gated = 0;
         let wrappers = 0;
+        let listed = 0;
         for (const sheet of sheets) {
           const changed: { conditions: number } = indexClassAttributeSelectors(sheet.root, names);
           // Rules for a look that is not in use: src/lib/theme-gated-styles.ts
           // switches these wrappers off until <html> asks for that look.
           const wrapped: { rules: number; wrappers: number } = wrapThemeGatedRules(sheet.root, postcss);
-          if (!changed.conditions && !wrapped.rules) continue;
+          wrapped.rules += wrapColourfulRules(sheet.root);
+          // `:is(.a, .b)` on the styled element, written out so it is only
+          // tried on elements that can match. See scripts/index-is-selectors.mjs.
+          const written: { rules: number } = indexIsSelectors(sheet.root);
+          listed += written.rules;
+          if (!changed.conditions && !wrapped.rules && !written.rules) continue;
           const out = sheet.root.toString();
           conditions += changed.conditions;
           gated += wrapped.rules;
@@ -660,7 +716,7 @@ function indexClassAttributeSelectorsPlugin() {
           added += out.length - sheet.css.length;
           sheet.asset.source = out;
         }
-        if (conditions || gated) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${gated} theme rules in ${wrappers} wrappers, ${Math.round(added / 1024)} KB`);
+        if (conditions || gated || listed) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${listed} lists, ${gated} theme rules in ${wrappers} wrappers, ${Math.round(added / 1024)} KB`);
       },
     },
   };
@@ -677,9 +733,11 @@ function indexClassAttributeSelectorsPlugin() {
  * (PSI's test machine also draws nothing for ~2.4 s on any page with a
  * blocking external stylesheet, ours or anyone's, and paints at once without.)
  *
- * Only for the look the inlined rules were picked for: a new visitor, System
- * theme, dark tone, default settings. Anything else (a saved theme, dimmed
- * lights, line separators, an OBS overlay) keeps the blocking stylesheet,
+ * Only for the looks the inlined rules were picked for: a new visitor, Winter
+ * Drops (the default) or System, dark tone, default settings. On a phone every other look does the same
+ * with the full sheet: src/build/first-frame-looks.ts adds what its first frame
+ * needs. On a wide screen anything else (a saved theme, dimmed lights, line
+ * separators), and an OBS overlay everywhere, keeps the blocking stylesheet,
  * written by the same inline script, so nobody ever sees a restyle.
  *
  * window.__mainCss() starts the full sheet and resolves when it has applied.
@@ -690,13 +748,13 @@ function indexClassAttributeSelectorsPlugin() {
  * frame comes late enough that a preloaded sheet always had.
  */
 function inlineCriticalCssPlugin() {
-  const phoneAssets = new Map<string, string>();
+  const lookAssets = new Map<string, string>();
   return {
     name: 'inline-critical-css',
     apply: 'build' as const,
     writeBundle(options: { dir?: string }) {
       const assets = path.join(options.dir || path.resolve(__dirname, 'dist'), 'assets');
-      for (const [file, source] of phoneAssets) writeFileSync(path.join(assets, file), source);
+      for (const [file, source] of lookAssets) writeFileSync(path.join(assets, file), source);
     },
     transformIndexHtml: {
       order: 'post' as const,
@@ -721,19 +779,34 @@ function inlineCriticalCssPlugin() {
           const wide: string = splitWideUtilities(root);
           if (/<\/style/i.test(wide)) throw new Error('unsafe inline stylesheet');
           const href = m[1];
-          const parts = phoneStyles(wide ? root.toString() : css);
-          for (const part of parts) phoneAssets.set(part.file, part.source);
+          // The full sheet ready made for each look below, and its parts for a
+          // phone's first visit.
+          const looks: Record<string, string> = {};
+          const phoneParts: Record<string, string[]> = {};
+          for (const theme of ['winter', 'system']) {
+            const source = stylesForLook(wide ? root.toString() : css, { 'data-theme': theme, 'data-system-tone': 'dark' });
+            const file = 'look-' + theme + '-' + createHash('sha256').update(source).digest('hex').slice(0, 16) + '.css';
+            const parts = phoneStyles(source);
+            for (const part of [{ file, source }, ...parts]) lookAssets.set(part.file, part.source);
+            looks[theme] = '/assets/' + file;
+            phoneParts[theme] = parts.map(part => part.file);
+          }
           const loader = [
-            `<style data-critical>${critical}</style>`,
+            `<style data-critical>${critical}${firstFrameLooks(css)}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
-            'if(s.theme==="system"&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            'var made=(s.theme==="winter"||s.theme==="system")&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s);',
+            // On a phone, index.html alone draws the first frame of every look.
+            'if(!("obsOverlay" in s)&&(made||matchMedia("(max-width:767px)").matches)){',
             activateStyles,
-            phoneStyleLoader(parts.map(part => part.file)),
+            'var v=made?' + JSON.stringify(looks) + '[s.theme]:h;',
+            'if(made){' + phoneStyleLoader(phoneParts) + '}',
             // Reserve the first transfer for the inline welcome and its art.
-            'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
-            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
+            'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=v;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
+            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=v;l.setAttribute("data-main-css","");if(made)l.dataset.sheetLook=s.theme;',
+            // Vite looks for the sheet under its own name before a route loads it again.
+            'var own=made&&d.createElement("link");if(own){own.rel="stylesheet";own.crossOrigin="";own.href=h;own.setAttribute("disabled","");}',
             'if(prepare){l.media="not all";l.fetchPriority="high";}',
-            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
+            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);if(own)l.insertAdjacentElement("beforebegin",own);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
@@ -851,30 +924,44 @@ function startEntryAfterFirstPaintPlugin() {
         // their exact text, so the build checks that read them still do.
         const preloads: string[] = [];
         let out = html.replace(/[ \t]*<link\b[^>]*\brel="modulepreload"[^>]*>\n?/g, (tag) => { preloads.push(tag.trim()); return ''; });
+        // Small ones first: what is still loading when the first photo's address
+        // is known holds that photo up the least (src/boot/first-posts.ts).
+        const size = (tag: string) => bundle?.[tag.match(/href="\/([^"]+)"/)?.[1] ?? '']?.code?.length ?? 0;
+        preloads.push(`<link rel="modulepreload" data-entry crossorigin href="${entry}">`);
+        preloads.sort((a, b) => size(a) - size(b));
         const starter = [
-          `<template id="boot-preloads"><link rel="modulepreload" data-entry crossorigin href="${entry}">${preloads.join('')}</template>`,
+          `<template id="boot-preloads">${preloads.join('')}</template>`,
           '<script>(function(){var s=0,d=document,e=' + JSON.stringify(entry) + ';',
           'function mark(n){try{performance.mark(n);}catch(x){}}',
+          // No module may start before the names are here (src/boot/code-names.ts).
+          'function load(f){return window.__codeReady.then(function(){return import(window.__codeUrl(f));});}',
           'mark("boot-vis:"+d.visibilityState);',
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
-          'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
-          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var prepare;',
-          theme ? 'if(window.__mainCss&&location.pathname==="/"&&(d.documentElement.dataset.phoneWelcome==="on"||d.documentElement.dataset.feedLoading==="on")){' +
-            'var ready=import("/' + theme + '").catch(function(){});prepare=function(links){return ready.then(function(){if(window.__prepareHomeStyles)return window.__prepareHomeStyles(links);});};}' : '',
+          'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));if(window.__queueCode)window.__queueCode(frag);else d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
+          // What was painted can be Home from the phone's own memory, with this page
+          // still coming in (src/boot/home-start.ts): the rest of it is needed first.
+          'function go(r){if(s)return;if(!d.getElementById("root")){window.__pageHere=function(){go(r);};d.addEventListener("DOMContentLoaded",window.__pageHere);return;}',
+          's=1;mark("entry-start:"+r);var prepare;',
+          // The first cards go before the full styles (src/boot/first-posts.ts).
+          'prepare=function(){return window.__firstCards;};',
           'var css=window.__mainCss&&window.__mainCss(prepare);add("link:not([data-prefetch-only])");',
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
           'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&(d.documentElement.dataset.phoneWelcome==="on"||matchMedia("(min-width:1024px)").matches)){',
           'stages=' + JSON.stringify(stages) + ';',
-          JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
+          JSON.stringify(libraries) + '.forEach(function(f){load(f).catch(function(){});});',
           'setTimeout(routes,0);}else routes();',
           // All files are already downloading. A task between imports lets
           // the browser paint and process input even on a warm cache.
-          'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
-          'function entry(){mark("entry-import");import(e).catch(function(){});}',
-          'if(css)css.then(function(){setTimeout(run,0);});else run();}',
+          'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);load(f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
+          ENTRY_RECOVERY,
+          'function entry(){mark("entry-import");load(e.slice(1)).catch(function(x){entryLost(e,x);});}',
+          // The first photo goes first (src/boot/first-posts.ts): starting the
+          // app asks for all of its files at once.
+          'function start(){if(window.__firstPhoto)window.__firstPhoto.then(run);else run();}',
+          'if(css)css.then(function(){setTimeout(start,0);});else start();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
           'requestAnimationFrame(function(){mark("first-raf");if(sup)setTimeout(function(){f("frame");},1000);else requestAnimationFrame(function(){f("frame");});});}',
@@ -910,9 +997,16 @@ export default defineConfig(({ mode, command }) => ({
   },
   plugins: [
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
+    firstPostsPlugin(__dirname, publicDatabase()),
+    builtInWordsPlugin(__dirname),
+    sharedTranslationPlugin(),
+    iconImportsPlugin(),
+    walletImportsPlugin(),
+    quietSheetsPlugin(),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
+    fileLists.plugin,
     preloadApplicationPlugin(),
     preloadWalletChunkPlugin(),
     postLinkCodePlugin(),
@@ -925,6 +1019,8 @@ export default defineConfig(({ mode, command }) => ({
     tvLiteAssetsPlugin(),
     warGameCorsPlugin(),
     mcpPlugin(),
+    // Last: it names the files after what the steps above left in them.
+    steadyNamesPlugin(__dirname),
   ].filter(Boolean),
 
   resolve: {
@@ -932,6 +1028,10 @@ export default defineConfig(({ mode, command }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
     dedupe: [
+      // The copies nested in the other Radix packages (1.2.3) hand every
+      // trigger a new ref on each render, so each tooltip and menu on a card
+      // drew itself again after every redraw. The app's own copy keeps the ref.
+      "@radix-ui/react-slot",
       "@web3auth/modal",
       "@web3auth/no-modal",
       "@web3auth/account-abstraction-provider",
@@ -967,6 +1067,7 @@ export default defineConfig(({ mode, command }) => ({
   },
   build: {
     target: ['es2020', 'safari14'],
+    modulePreload: { resolveDependencies: fileLists.resolveDependencies },
     // Gzip-size reporting over this many chunks exhausted the build heap.
     reportCompressedSize: false,
     // Several WebP icons in src/assets/icons are under the 4 KB default and
@@ -979,17 +1080,10 @@ export default defineConfig(({ mode, command }) => ({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
-        // A stylesheet's name is fixed from its text before
-        // dropLegacyAnySelectorsPlugin trims it, so the day that step shipped
-        // the trimmed sheets kept the names of the untrimmed ones and the CDN,
-        // which holds /assets/* for a year, went on serving the old bytes.
-        // The suffix names the trimmed generation. Raise it whenever a build
-        // step starts changing stylesheet text after the name is taken.
-        // s3: indexClassAttributeSelectorsPlugin.
-        // s4: the same step wraps rules for looks that are not in use.
-        // s5: wide utility rules ship inline beside the main sheet.
-        assetFileNames: (asset: { names?: string[] }) =>
-          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s5[extname]' : 'assets/[name]-[hash][extname]',
+        // Files import each other's parts by their own names, not by a letter
+        // that goes by their order: one more part taken from React gave all the
+        // others another letter, and every file that uses React another text.
+        minifyInternalExports: false,
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,
@@ -1001,28 +1095,32 @@ export default defineConfig(({ mode, command }) => ({
         // $initial tag, so routes, the wallet stack and theme extras stay split.
         codeSplitting: {
           groups: [
+            { name: startIconsName, debugName: 'start-icons', priority: 11 },
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
+            ...walletPartGroups.map((group, i) => ({ ...group, priority: 19 - i })),
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
             { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 9 },
-            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 8 },
+            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/](index|built-in-words)\.ts$/, priority: 8 },
             { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 7 },
             { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 6 },
             { name: 'startup-theme', test: /[\\/]src[\\/]lib[\\/]theme-gated-styles\.ts$/, priority: 6 },
             { name: 'boot', tags: ['$initial'], priority: 5 },
             // Keep App's previously static dependencies together. Routes
             // reached through dynamic imports retain their own boundaries.
-            { name: 'application', test: /[\\/]src[\\/]App\.tsx$/, priority: 4 },
+            applicationGroup,
             // Assign shared static dependencies to the earliest shell that uses
             // them. Avoid a separate response and module evaluation for each
             // tiny hook shared with a later route. Keep the route boundaries.
             { name: 'WalletProviders', test: /[\\/]src[\\/]components[\\/]app[\\/]WalletProviders\.tsx$/, priority: 3 },
             { name: 'AppLayout', test: /[\\/]src[\\/]components[\\/]app[\\/]AppLayout\.tsx$/, priority: 2 },
+            ...sharedPartGroups([Infinity, 60, 30, 12, 1], 1),
             { name: 'HomePage', test: /[\\/]src[\\/]pages[\\/]app[\\/]HomePage\.tsx$/, priority: 1 },
             { name: 'MobileBottomNav', test: /[\\/]src[\\/]components[\\/]app[\\/]MobileBottomNav\.tsx$/, priority: 0 },
             // Moments shares many small utilities with the full feed. Fetch
             // them with the row, leaving the viewer and post cards lazy.
             { name: 'StoryShelf', test: /[\\/]src[\\/]components[\\/]app[\\/]stories[\\/]StoryShelf\.tsx$/, priority: 0 },
+            { name: 'PostFeed', test: POST_CARDS, priority: 0 },
           ],
         },
       },
@@ -1032,17 +1130,23 @@ export default defineConfig(({ mode, command }) => ({
 
 // Named vendor chunks (was output.manualChunks, which Rolldown ignores once
 // codeSplitting is set).
+let startIcons: Set<string> | undefined;
+/** Icons the start draws, and what every icon is made with. Taken first, so no other icon comes along. */
+function startIconsName(id: string, graph: Parameters<typeof startNeeds>[0]): string | null {
+  if (!id.includes('/node_modules/lucide-react/')) return null;
+  return (startIcons ??= startNeeds(graph, id)).has(id) ? 'vendor-icons' : null;
+}
+
 function vendorChunkName(id: string): string | null {
   // The default strings and the translation engine are on every boot path.
   // Leave the app's language choice and the lazy locale packs in place.
   if (id.includes('/node_modules/i18next/') || id.endsWith('/src/i18n/core-en.json')) {
     return 'vendor-locale';
   }
-  // Shared icon modules otherwise create a separate request per icon.
-  // Keep the used Lucide exports together; tree shaking still drops
-  // unused icons before this chunk is emitted.
+  // Shared icon modules otherwise create a separate request per icon. What
+  // the start draws is already in vendor-icons (startIconsName).
   if (id.includes('/node_modules/lucide-react/')) {
-    return 'vendor-icons';
+    return 'more-icons';
   }
   // Three.js — only used by lazy theme backgrounds / landing hero.
   // Match ONLY the npm package: a broader '/three/' also catches

@@ -6,15 +6,17 @@
  * so nothing here pays out, sells or moves anything.
  */
 import { useEffect, useState } from 'react';
+import { personName } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Loader2, Trash2, Undo2 } from 'lucide-react';
+import { Check, Trash2, Undo2 } from 'lucide-react';
 import Plus from '@/components/ui/cut-icons/add';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
 import { buildAvatarUrl } from '@/lib/media-url';
 import {
@@ -31,6 +33,7 @@ import { PointsIcon } from '../points/PointsIcon';
 import { PointsGivingSection } from './PointsGivingSection';
 
 import { formatCount } from '@/lib/format-count';
+import { pollLoaded } from '@/lib/poll-loaded';
 const draftId = () => Math.random().toString(36).slice(2, 10);
 
 export function RewardsPanel() {
@@ -57,7 +60,7 @@ export function RewardsPanel() {
     onError: (err) => toast.error((err as Error)?.message || t('livePoints.studio.saveFailed')),
   });
 
-  const queue = useQuery({ queryKey: ['my-live-redemptions'], queryFn: getMyRedemptions, refetchInterval: 10_000 });
+  const queue = useQuery({ queryKey: ['my-live-redemptions'], queryFn: getMyRedemptions, refetchInterval: pollLoaded(10_000) });
   const settle = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'done' | 'refund' }) => settleRedemption(id, action),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-live-redemptions'] }),
@@ -82,7 +85,7 @@ export function RewardsPanel() {
       <p className="mb-3 text-xs text-zinc-500">{t('livePoints.studio.intro')}</p>
 
       {saved.isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={3} bare label={t('common.loading')} />
       ) : (
         <div className="space-y-2" data-rewards-editor>
           {list.length === 0 && (
@@ -94,7 +97,7 @@ export function RewardsPanel() {
             </div>
           )}
           {list.map((r) => (
-            <div key={r.id} className="rounded-xl border border-zinc-800 p-3">
+            <div key={r.id} className="border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
               <div className="flex items-center gap-2">
                 <Input
                   value={r.title}
@@ -154,15 +157,15 @@ export function RewardsPanel() {
 
       <h4 className="mb-2 mt-5 text-sm font-semibold text-white">{t('livePoints.studio.queue')}</h4>
       {queue.isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={3} bare label={t('common.loading')} />
       ) : !pending.length && !handled.length ? (
         <p className="text-sm text-zinc-500">{t('livePoints.studio.queueEmpty')}</p>
       ) : (
-        <ul className="space-y-2" data-redemption-queue>
+        <ul className="divide-y divide-white/10" data-redemption-queue>
           {[...pending, ...handled].map((r) => {
-            const name = r.viewer.displayName || r.viewer.username || `${r.viewer.address.slice(0, 6)}…`;
+            const name = personName(r.viewer);
             return (
-              <li key={r.id} className={`flex items-start gap-3 rounded-xl border border-zinc-800 p-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
+              <li key={r.id} className={`flex items-start gap-3 py-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
                 <img src={buildAvatarUrl(r.viewer.address, r.viewer.avatarImageUrl)} alt="" className="h-8 w-8 flex-none rounded-avatar object-cover" loading="lazy" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="truncate text-white">

@@ -411,7 +411,10 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   // to be a path fragment somebody typed than a profile link, and guessing
   // wrong there costs a card on every stray slash in the feed.
   if (!raw.startsWith('/') && segments.length === 1) {
-    const username = decodeURIComponent(segments[0]).replace(/^@/, '');
+    let username = segments[0];
+    // "riftn.com/%" is no address: it stays the text somebody typed.
+    try { username = decodeURIComponent(username); } catch { return null; }
+    username = username.replace(/^@/, '');
     if (!username || RESERVED_ROOT_SEGMENTS.has(username.toLowerCase())) return null;
     if (!/^[a-zA-Z0-9_.-]{2,40}$/.test(username)) return null;
     // A copied playlist link (`/<handle>?tab=playlists&playlist=<id>`) cards

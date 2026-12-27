@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 
+const OTHER_BADGES = '[data-badge-playing], [data-streamer-badge], [data-premium-mark], [data-verified-badge], [data-chat-pet]';
 const pending = new Map<HTMLElement, Element>();
 let frame: number | null = null;
 type Subscription = { badge: HTMLElement; name: Element; observer?: ResizeObserver; visible: boolean; signature: string };
@@ -90,9 +91,10 @@ export function useInlineBadgeFont<T extends HTMLElement = HTMLSpanElement>() {
   useLayoutEffect(() => {
     const badge = ref.current;
     const parent = badge?.parentElement;
-    const sibling = badge?.previousElementSibling;
-    const name = sibling?.textContent?.trim() && !sibling.matches('[data-badge-playing], [data-streamer-badge]')
-      ? sibling : parent;
+    // The nearest words before it: another badge or a pet in between has no font to copy.
+    let sibling = badge?.previousElementSibling;
+    while (sibling && (!sibling.textContent?.trim() || sibling.matches(OTHER_BADGES))) sibling = sibling.previousElementSibling;
+    const name = sibling ?? parent;
     const previous = subscription.current;
     if (previous && (previous.badge !== badge || previous.name !== name)) {
       releaseBadge(previous);

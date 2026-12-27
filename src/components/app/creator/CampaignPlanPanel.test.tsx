@@ -6,7 +6,7 @@ import { CampaignPlanPanel } from './CampaignPlanPanel';
 import { EMPTY_MARKETING_BRIEF } from '@/lib/creator/marketingBrief';
 import { flushDrafts } from '@/lib/draft-cache';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async (original) => ({ ...await original<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null) }));
 afterEach(cleanup);
 

@@ -266,7 +266,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
         </div>
 
         {showAsk && <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void askAi(); }}>
-          <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] focus-within:border-white/40 pl-3 pr-1.5 py-1.5">
+          <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] pl-3 pr-1.5 py-1.5">
             <Sparkles className="w-4 h-4 text-zinc-300 shrink-0" />
             <input value={ask} onChange={(e) => setAsk(e.target.value)} disabled={asking} maxLength={300}
               placeholder={t('easyTrade.aiPlaceholder')} aria-label={t('easyTrade.aiLabel')}
@@ -296,7 +296,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
         </div>}
 
         {step === 'amount' && <div className="space-y-3">
-          <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] focus-within:border-white/30">
+          <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04]">
             <input inputMode="decimal" placeholder="0" aria-label={t('easyTrade.sellTitle')} value={amount}
               onChange={(e) => { setAmount(decimal(e.target.value)); setQuote(null); setAiReply(''); }}
               className="flex-1 min-w-0 bg-transparent px-4 py-4 text-3xl font-semibold text-white outline-none" />
@@ -347,7 +347,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
         </div>}
 
         {step === 'review' && <div className="space-y-3">
-          <dl className="rounded-xl border border-white/10 bg-white/[0.04] p-4 grid grid-cols-[1fr_auto] gap-y-2.5 text-sm">
+          <dl className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 grid grid-cols-[1fr_auto] gap-y-2.5 text-sm">
             <dt className="text-zinc-400">{t('easyTrade.youSell')}</dt><dd className="text-white text-right"><DhbAmount amount={formatSize(Number(amount))} /></dd>
             <dt className="text-zinc-400">{t('easyTrade.method')}</dt><dd className="text-white text-right">{route === 'list' ? t('easyTrade.methodList', { price: formatPrice(myPrice) }) : t('easyTrade.methodInstant')}</dd>
             <dt className="text-zinc-400">{route === 'list' ? t('easyTrade.ifFilled') : t('easyTrade.youGet')}</dt>

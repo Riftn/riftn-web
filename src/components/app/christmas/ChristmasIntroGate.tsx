@@ -13,6 +13,7 @@ import {
   markChristmasIntroSeen,
 } from '@/lib/christmas-intro';
 import ChristmasIntro from './ChristmasIntro';
+import { wrapUpInApp } from '@/lib/year-wrap';
 
 /** The account answered "seen" this soon after the start: stop it. */
 const LATE_STOP_MS = 1500;
@@ -40,7 +41,7 @@ export function ChristmasIntroGate() {
   const [play, setPlay] = useState(() => {
     if (typeof window === 'undefined' || !animationsEnabled) return false;
     if (/^\/arcade\/santa-dash\/?$/i.test(window.location.pathname)) return false;
-    if (navigator.webdriver) return false;
+    if (navigator.webdriver || wrapUpInApp()) return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     // Not inside someone else's page (embeds, previews).
     try { if (window.self !== window.top) return false; } catch { return false; }

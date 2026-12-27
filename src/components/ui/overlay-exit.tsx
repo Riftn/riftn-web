@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ghostOverlayExit } from '@/lib/overlay-exit-ghost';
+import { ghostOverlayExits } from '@/lib/overlay-exit-ghost';
 
 /**
  * The surfaces an overlay is showing right now. Content components register
@@ -11,7 +11,7 @@ const OverlayExitRegistry = React.createContext<Registry | null>(null);
 
 /**
  * Wraps an overlay root. When `present` flips to false (or the root goes away
- * while open), every registered surface is handed to ghostOverlayExit while it
+ * while open), every registered surface is handed to ghostOverlayExits while it
  * is still on screen.
  *
  * A class because getSnapshotBeforeUpdate and componentWillUnmount are the two
@@ -22,7 +22,7 @@ export class OverlayExit extends React.Component<{ present: boolean; children?: 
   private registry: Registry = { nodes: new Set() };
 
   private ghostAll() {
-    this.registry.nodes.forEach((node) => ghostOverlayExit(node));
+    ghostOverlayExits(this.registry.nodes);
   }
 
   getSnapshotBeforeUpdate(prev: { present: boolean }) {

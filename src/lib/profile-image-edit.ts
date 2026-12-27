@@ -111,6 +111,15 @@ export async function prepareProfileImage(file: File, kind: ProfileImageKind): P
   return new File([blob], `${kind}.jpg`, { type: 'image/jpeg' });
 }
 
+/** The picture that is up now, as a file the photo editor can open. */
+export async function fetchProfileImage(url: string): Promise<File> {
+  const source = new URL(cdnImageSource(url) || url, window.location.href).toString();
+  const res = await fetch(source, { mode: 'cors', credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const blob = await res.blob();
+  return new File([blob], 'current', { type: blob.type });
+}
+
 async function toPng(blob: Blob): Promise<Blob> {
   if (blob.type === 'image/png') return blob;
   const bitmap = await createImageBitmap(blob);

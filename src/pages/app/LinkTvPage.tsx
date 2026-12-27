@@ -222,7 +222,7 @@ function PairTv() {
               }}
               placeholder="ABCD-1234"
               maxLength={9}
-              className="mt-4 h-16 w-full rounded-xl border border-white/15 bg-black/30 text-center font-mono text-3xl font-semibold uppercase tracking-[0.25em] text-white placeholder:text-zinc-600 focus:border-white/40 focus:outline-none"
+              className="mt-4 h-16 w-full rounded-xl border border-white/15 bg-black/30 text-center font-mono text-3xl font-semibold uppercase tracking-[0.25em] text-white placeholder:text-zinc-600 focus:outline-none"
             />
             <div className="mt-3 min-h-5 text-[13px]">
               {checking ? (

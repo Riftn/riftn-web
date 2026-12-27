@@ -7,13 +7,14 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import {
   addStreamModerator,
@@ -28,6 +29,8 @@ import {
   type StreamModerationSettings,
 } from '@/lib/api/dehub/livechat';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
+import { personName, someone } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const myModerationKey = ['my-stream-moderation'] as const;
 
@@ -47,22 +50,19 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-medium text-white">
-          {label}
-        </label>
-        {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-      </div>
+    <div className="flex items-center justify-between gap-4">
+      <label htmlFor={id} className="min-w-0 text-sm font-medium text-white">
+        {label}
+      </label>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
 
-const nameOf = (p: StreamModerationPerson) => p.displayName || p.username || `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+const nameOf = (p: StreamModerationPerson) => personName(p);
 
 export function ModerationPanel() {
   const { t } = useTranslation();
@@ -80,7 +80,7 @@ export function ModerationPanel() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: delegatedBansKey }),
     onError: () => toast.error(t('liveStudio.moderation.saveFailed')),
   });
-  const { data, isLoading, isError } = useQuery<MyStreamModeration>({
+  const { data, isLoading, isError, refetch } = useQuery<MyStreamModeration>({
     queryKey: myModerationKey,
     queryFn: getMyStreamModeration,
     staleTime: 15_000,
@@ -149,14 +149,14 @@ export function ModerationPanel() {
   if (isLoading) {
     return (
       <PageSection title={t('liveStudio.moderation.title')}>
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={4} bare label={t('common.loading')} />
       </PageSection>
     );
   }
   if (isError || !data || !settings) {
     return (
       <PageSection title={t('liveStudio.moderation.title')}>
-        <p className="text-sm text-zinc-400">{t('liveStudio.moderation.loadFailed')}</p>
+        <LoadFailed onRetry={refetch} />
       </PageSection>
     );
   }
@@ -164,16 +164,14 @@ export function ModerationPanel() {
   const people = new Map([...data.moderators, ...data.banned].map((p) => [p.address, p]));
   const who = (address: string) => {
     const p = people.get(address);
-    return p ? nameOf(p) : `${address.slice(0, 6)}…${address.slice(-4)}`;
+    return p ? nameOf(p) : someone();
   };
 
   return (
     <PageSection title={t('liveStudio.moderation.title')}>
-      <p className="mb-4 text-xs text-zinc-500">{t('liveStudio.moderation.intro')}</p>
-
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          <Field label={t('liveStudio.moderation.slowMode')} hint={t('liveStudio.moderation.slowModeHint')}>
+          <Field label={t('liveStudio.moderation.slowMode')}>
             {(id) => (
               <select id={id} className={selectClass} value={settings.slowModeSeconds} onChange={(e) => change({ slowModeSeconds: Number(e.target.value) })}>
                 {SLOW_MODE_CHOICES.map((s) => (
@@ -191,7 +189,6 @@ export function ModerationPanel() {
           />
           <Toggle
             label={t('liveStudio.moderation.subscribersOnly')}
-            hint={t('liveStudio.moderation.subscribersOnlyHint')}
             checked={settings.subscribersOnly}
             onChange={(v) => change({ subscribersOnly: v })}
           />
@@ -264,7 +261,7 @@ export function ModerationPanel() {
             <div className="space-y-2">
               <p className={SETTINGS_LABEL_CLASS}>{t('liveStudio.moderation.delegatedBans')}</p>
               {delegated.isError ? (
-                <p className="text-sm text-zinc-400">{t('liveStudio.moderation.loadFailed')}</p>
+                <LoadFailed onRetry={delegated.refetch} />
               ) : delegated.data?.bans.map(({ creator, banned }) => (
                 <div key={creator.address}>
                   <p className="text-sm text-zinc-400">{nameOf(creator)}</p>

@@ -1,6 +1,4 @@
-import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
-import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
-import DownloadIcon from '@/components/ui/cut-icons/download';
+import { PageBody, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FeedbackLink } from '@/components/app/FeedbackLink';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -32,7 +30,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, ArrowDownToLine, Clipboard, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Loader2,  Clipboard, CheckCircle2, XCircle, Clock } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 
 import X from "@/components/ui/cut-icons/close";
@@ -45,6 +43,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
   CONVERTER_SOURCES,
@@ -133,7 +132,6 @@ function ConverterSession() {
   const submittingRef = useRef(false);
   const [previous, setPrevious] = useState<Set<string>>(new Set());
 
-  const immersive = useImmersivePage();
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const { requireAuth } = useAuthPrompt();
@@ -207,7 +205,7 @@ function ConverterSession() {
         // The exact sentence a rate limit gets. It is doing two jobs: saying
         // nothing is lost, and heading off the re-paste that used to double
         // the queue.
-        if (key === 'rate-limited') toast.message(t('converter.toastRateLimited', { source }));
+        if (key === 'rate-limited') toast.message(t('converter.toastSourceBusy', { source }));
         else if (key === 'completed') {
           toast.success(
             job.result?.duplicate
@@ -265,7 +263,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -284,6 +282,7 @@ function ConverterSession() {
             name: details?.name || undefined,
             description: details?.description || undefined,
             rotation: details?.rotation,
+            removeAudio: details?.removeAudio,
           });
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
@@ -308,6 +307,10 @@ function ConverterSession() {
   );
 
   const handleSubmit = () => {
+    if (!isAuthenticated && !url.trim()) {
+      askSignIn();
+      return;
+    }
     // Checked here as well as on the server so a link from a platform we do
     // not take is answered in the box rather than after a round trip. The
     // server re-detects regardless; this is speed, not enforcement.
@@ -324,7 +327,7 @@ function ConverterSession() {
   // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
   const retryRef = useRef(queueImport);
   useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
-  const retry = useCallback((id: string, link: string, kind?: MediaKind) => retryRef.current(link, kind, undefined, id), []);
+  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio }, String(job.jobId)), []);
 
   const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));
@@ -361,65 +364,18 @@ function ConverterSession() {
         image="https://riftn.com/og/converter.jpg"
       />
 
-      <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col gap-6">
-        {immersive ? <>
-          <PageIsland title={<><DownloadIcon className="inline size-5" /> {t('converter.title')}</>}
-            actions={<Link to="/app/migrate-youtube">{t('converter.migrateAll')}</Link>}
-            subtitle={t('converter.subtitle')}
-            tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
-              { id: 'link', label: t('converter.title') }, { id: 'podcast', label: t('converter.podcast.tab') },
-            ]} />} />
-          <FeedbackLink source="converter" />
-        </> : <>
-        <header className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <ArrowDownToLine className="w-5 h-5" />
-              {t('converter.title')}
-            </h1>
-            {/* Bulk equivalent of this page — a whole channel instead of one
-                link. Lives here, not on the profile: this is where creators
-                already are when they're thinking about moving content over.
-                Still YouTube-only, because a channel walk is a YouTube API
-                shape and no other source has an equivalent. */}
-            <Button variant="glass" size="sm" asChild>
-              <Link to="/app/migrate-youtube">{t('converter.migrateAll')}</Link>
-            </Button>
-          </div>
-          <p className="text-sm text-zinc-400 max-w-prose">{t('converter.subtitle')}</p>
-          <FeedbackLink source="converter" />
-        </header>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('link')}
-            aria-pressed={activeTab === 'link'}
-            className={cn(
-              'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              activeTab === 'link' ? 'bg-white text-black' : 'bg-white/5 text-zinc-300 hover:bg-white/10',
-            )}
-          >
-            {t('converter.title')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('podcast')}
-            aria-pressed={activeTab === 'podcast'}
-            className={cn(
-              'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              activeTab === 'podcast' ? 'bg-white text-black' : 'bg-white/5 text-zinc-300 hover:bg-white/10',
-            )}
-          >
-            {t('converter.podcast.tab')}
-          </button>
-        </div>
-
-        </>}
+      <div className="mx-auto max-w-3xl">
+        <PageIsland title={t('converter.title')}
+          actions={<Link to="/app/migrate-youtube" className="whitespace-nowrap px-2.5 text-[13px] font-medium">{t('converter.migrateAll')}</Link>}
+          subtitle={t('converter.subtitle')}
+          tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
+            { id: 'link', label: t('converter.kindVideo') }, { id: 'podcast', label: t('converter.podcast.tab') },
+          ]} />} />
+        <PageBody className="flex flex-col gap-3">
         {activeTab === 'podcast' ? (
           <PodcastImportSection />
         ) : (
-        <section className="rounded-2xl bg-white/5 p-5 flex flex-col gap-4">
+        <PageSection className="flex flex-col gap-4">
           {/* Same look as the sidebar's search box — bg-zinc-900/rounded-xl/no
               border — so this reads as one of the app's real inputs. */}
           <div className="relative">
@@ -432,7 +388,7 @@ function ConverterSession() {
                 if (e.key === 'Enter') handleSubmit();
               }}
               disabled={submitting}
-              className="pl-10 pr-20 h-[36px] bg-zinc-900 border-0 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="pl-10 pr-20 h-11 bg-white/[0.05] border-white/10 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
             <button
               type="button"
@@ -510,9 +466,8 @@ function ConverterSession() {
           </p>
 
           <Button
-            variant="glass"
             onClick={handleSubmit}
-            disabled={submitting || !url.trim()}
+            disabled={submitting || (isAuthenticated && !url.trim())}
             className="w-full"
           >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -522,7 +477,7 @@ function ConverterSession() {
                 : t('converter.import')
               : t('converter.signInToImport')}
           </Button>
-        </section>
+        </PageSection>
         )}
 
         {/* ── The queue ───────────────────────────────────────────────────
@@ -530,6 +485,8 @@ function ConverterSession() {
             Import asks: where did that go. */}
         <ImportQueue visible={visible} queued={queued} stopping={stopping} previous={previous} submitting={submitting}
           handleDismiss={handleDismiss} stopDownload={stopDownload} queueImport={retry} />
+        <FeedbackLink source="converter" />
+        </PageBody>
       </div>
 
       <ImportDetailsDialog
@@ -557,7 +514,7 @@ const ImportQueue = memo(function ImportQueue({
   stopDownload: (id: string) => void;
   previous: Set<string>;
   submitting: boolean;
-  queueImport: (id: string, url: string, kind?: MediaKind) => void;
+  queueImport: (job: YoutubeImportStatusResponse) => void;
 }) {
   const { t } = useTranslation();
   /** What the tile says it is doing — short enough for a badge, specific
@@ -751,7 +708,7 @@ const ImportQueue = memo(function ImportQueue({
                       <button
                         type="button"
                         disabled={submitting}
-                        onClick={() => queueImport(id, job.url!, job.mediaKind)}
+                        onClick={() => queueImport(job)}
                         className="text-xs text-white underline"
                       >
                         {t('converter.tryAgain')}

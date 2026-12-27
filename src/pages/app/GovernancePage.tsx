@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { walledRow } from '@/components/ErrorBoundary';
+import { CharCount } from '@/components/ui/CharCount';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Governance Page
@@ -10,12 +12,13 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import governanceShieldIcon from '@/assets/governance-shield.png';
 
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill, PageSection } from '@/components/app/page-kit/PageKit';
 import { Loader2, CheckCircle2, RotateCcw } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -47,7 +50,6 @@ import {
   useGovernanceProposals,
   useCompletedProposals,
   useGovernanceUserVotes,
-  useTotalGovernanceCount,
   useSubmitGovernanceProposal,
   useVoteGovernanceProposal,
   useSelfVoteWeight,
@@ -65,6 +67,7 @@ import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/P
 import { ProposalAnswersEditor } from '@/components/app/governance/ProposalAnswersEditor';
 import { z } from 'zod';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type PageTab = 'proposals' | 'passed' | 'rejected';
 
@@ -84,7 +87,7 @@ function formatTimeAgo(dateStr: string, t: (key: string, opts?: any) => string):
 // ──────────────────────────────────────────────────
 // Governance Card
 // ──────────────────────────────────────────────────
-function GovernanceCard({
+const GovernanceCard = walledRow(function GovernanceCard({
   proposal,
   currentVote,
   currentOption,
@@ -166,16 +169,16 @@ function GovernanceCard({
           {verdict && (
             <>
               <ProposalVerdictLabel verdict={verdict} />
-              <span className="text-zinc-500 text-[10px]">·</span>
+              <span className="text-zinc-500 text-[11px]">·</span>
             </>
           )}
           {timeLeft && (
             <>
-              <span className="text-white text-[10px] font-semibold">{timeLeft}</span>
-              <span className="text-zinc-500 text-[10px]">·</span>
+              <span className="text-white text-[11px] font-semibold">{timeLeft}</span>
+              <span className="text-zinc-500 text-[11px]">·</span>
             </>
           )}
-          <span className="text-zinc-500 text-[10px]">{formatTimeAgo(proposal.created_at, t)}</span>
+          <span className="text-zinc-500 text-[11px]">{formatTimeAgo(proposal.created_at, t)}</span>
         </div>
       </div>
 
@@ -199,7 +202,7 @@ function GovernanceCard({
           const againstPct = 100 - forPct;
           return (
             <div className="space-y-1">
-              <div className="flex justify-between text-[10px]">
+              <div className="flex justify-between text-[11px]">
                 <span className="text-emerald-400 font-medium">{forPct}% {t('governance.forLabel')}</span>
                 <span className="text-red-400 font-medium">{againstPct}% {t('governance.againstLabel')}</span>
               </div>
@@ -298,7 +301,7 @@ function GovernanceCard({
       </SharedTranslationProvider>
     </div>
   );
-}
+}, (props) => props.proposal, 'GovernanceCard');
 
 // ──────────────────────────────────────────────────
 // Submit Proposal Drawer
@@ -408,7 +411,7 @@ function SubmitProposalDrawer({
             />
             <div className="flex justify-between mt-1">
               {errors.title && <span className="text-red-400 text-[11px]">{errors.title}</span>}
-              <span className="text-zinc-500 text-[11px] ml-auto">{title.length}/100</span>
+              <CharCount length={title.length} max={100} className="text-zinc-500 text-[11px] ml-auto" />
             </div>
           </div>
 
@@ -424,7 +427,7 @@ function SubmitProposalDrawer({
             />
             <div className="flex justify-between mt-1">
               {errors.description && <span className="text-red-400 text-[11px]">{errors.description}</span>}
-              <span className="text-zinc-500 text-[11px] ml-auto">{description.length}/1000</span>
+              <CharCount length={description.length} max={1000} className="text-zinc-500 text-[11px] ml-auto" />
             </div>
           </div>
 
@@ -539,19 +542,8 @@ function GovernanceSkeletons() {
 // ──────────────────────────────────────────────────
 // Infinite Scroll Sentinel
 // ──────────────────────────────────────────────────
-function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => void; isFetching: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && !isFetching) onIntersect(); },
-      { rootMargin: '200px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onIntersect, isFetching]);
+function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => unknown; isFetching: boolean }) {
+  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: isFetching, fetchNextPage: onIntersect, near: 200 });
 
   return (
     <div ref={ref} className="flex justify-center py-4">
@@ -671,7 +663,7 @@ export default function GovernancePage() {
 
   const { data: proposalsData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGovernanceProposals(sort, search);
   const proposals = useMemo(() => proposalsData?.pages.flat() ?? [], [proposalsData]);
-  const { data: completedProposals, isLoading: isLoadingCompleted } = useCompletedProposals();
+  const { data: completedProposals, isLoading: isLoadingCompleted, isError: completedFailed, refetch: refetchCompleted } = useCompletedProposals();
   const { data: userVotes } = useGovernanceUserVotes();
   const voteMutation = useVoteGovernanceProposal();
 
@@ -727,7 +719,6 @@ export default function GovernancePage() {
     setDrawerOpen(true);
   };
 
-  const { data: totalCount } = useTotalGovernanceCount();
   const passedProposals = useMemo(() => (completedProposals ?? []).filter(p => verdictOf(p) === 'passed'), [completedProposals]);
   const rejectedProposals = useMemo(() => (completedProposals ?? []).filter(p => verdictOf(p) === 'rejected'), [completedProposals]);
   const passedCount = passedProposals.length;
@@ -759,12 +750,11 @@ export default function GovernancePage() {
 
   return (
     <div className="min-h-screen">
-      <SEOHead title={_copy("copy.d337c11fa526", { defaultValue: "Governance: Vote on Community Proposals" })} description={_copy("copy.16f2ec30029c", { defaultValue: "Participate in decentralized governance on Riftn. Submit proposals, vote with your staking badge weight, and shape the platform's future." })} url="https://riftn.com/app/governance" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Riftn Governance', url: 'https://riftn.com/app/governance', description: _copy("copy.af3d83f09598", { defaultValue: "Decentralized governance, submit and vote on proposals to shape Riftn." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
+      <SEOHead title={_copy("copy.d337c11fa526", { defaultValue: "Governance: Vote on Community Proposals" })} description={_copy("copy.16f2ec30029c", { defaultValue: "Participate in decentralized governance on Riftn. Submit proposals, vote with your staking badge weight, and shape the platform's future." })} url="https://riftn.com/app/governance" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Riftn Governance', url: 'https://riftn.com/app/governance', description: _copy("copy.af3d83f09598", { defaultValue: "Decentralized governance: submit and vote on proposals to shape Riftn." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.e31ead08f6e6", { defaultValue: "Riftn Governance — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       <PageIsland
         icon={<BrandIcon src={governanceShieldIcon} alt={_copy("copy.86f8a694159b", { defaultValue: "Governance" })} className="h-8 w-8 object-contain brightness-75" />}
         title={t('governance.title')}
-        subtitle={totalCount === undefined ? t('common.loading', { defaultValue: 'Loading...' }) : t('governance.proposalCount', { count: totalCount })}
         actions={
           <IslandAction label={t('governance.propose')} onClick={handleSubmitClick}>
             <Plus className="h-[18px] w-[18px]" />
@@ -811,11 +801,7 @@ export default function GovernancePage() {
           {isLoading ? (
             <GovernanceSkeletons />
           ) : isError ? (
-            <PageEmpty
-              icon="governance"
-              title={t('governance.loadFailed', "Couldn't load proposals")}
-              action={<KitButton onClick={() => refetch()}>{t('common.retry', 'Retry')}</KitButton>}
-            />
+            <PageSection><LoadFailed onRetry={refetch} size="section" icon="governance" /></PageSection>
           ) : proposals.length > 0 ? (
             <div className="space-y-3">
               {proposals.map((proposal) => (
@@ -842,7 +828,7 @@ export default function GovernancePage() {
             <PageEmpty
               icon="governance"
               title={passedCount + rejectedCount > 0 ? t('governance.noOpenProposals', 'No open proposals right now') : t('governance.noProposalsYet')}
-              body={passedCount + rejectedCount > 0 ? t('governance.decidedInTabs', 'Decided proposals are in the Passed and Rejected tabs.') : t('governance.beFirstToSubmit')}
+              body={passedCount + rejectedCount > 0 ? t('governance.decidedInTabs', 'Decided proposals are in the Passed and Rejected tabs.') : undefined}
               action={
                 <KitButton onClick={handleSubmitClick}>
                   <Plus className="w-4 h-4" />
@@ -859,6 +845,8 @@ export default function GovernancePage() {
         <>
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
+          ) : completedFailed && !completedProposals ? (
+            <LoadFailed onRetry={refetchCompleted} size="section" />
           ) : passedProposals.length > 0 ? (
             <div className="space-y-3">
               {passedProposals.map((proposal) => (
@@ -877,7 +865,7 @@ export default function GovernancePage() {
               ))}
             </div>
           ) : (
-            <PageEmpty icon="governance" title={t('governance.noPassedYet')} body={t('governance.passedAppearHere')} />
+            <PageEmpty icon="governance" title={t('governance.noPassedYet')} />
           )}
         </>
       )}
@@ -887,6 +875,8 @@ export default function GovernancePage() {
         <>
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
+          ) : completedFailed && !completedProposals ? (
+            <LoadFailed onRetry={refetchCompleted} size="section" />
           ) : rejectedProposals.length > 0 ? (
             <div className="space-y-3">
               {rejectedProposals.map((proposal) => (
@@ -905,7 +895,7 @@ export default function GovernancePage() {
               ))}
             </div>
           ) : (
-            <PageEmpty icon="governance" title={t('governance.noRejectedYet')} body={t('governance.rejectedAppearHere')} />
+            <PageEmpty icon="governance" title={t('governance.noRejectedYet')} />
           )}
         </>
       )}

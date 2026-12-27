@@ -9,6 +9,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import '@/styles/chat-hold.css';
 import { Button } from '@/components/ui/button';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { PastedGif } from '@/components/app/chat/PastedGif';
+import { pastedGif } from '@/lib/pasted-gif';
 import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -27,6 +29,7 @@ import { SUPPORTED_LANGUAGES } from '@/i18n';
 
 const TRANSLATE_TO_KEY = 'riftn.chat.translateTo';
 
+import { useSharedIn } from '@/hooks/use-shared-in';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
@@ -38,6 +41,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { Message } from './ChatMessage';
 import { VoiceRecorder } from './VoiceRecorder';
 import { NoteRecordButton } from './NoteRecordButton';
+import GiftIcon from '@/components/ui/cut-icons/gifts';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { SmartReplyRail } from './SmartReplyRail';
 import { useSmartReplies, type SmartReplyTurn } from '@/hooks/use-smart-replies';
@@ -94,7 +98,11 @@ interface ChatInputProps {
   groupPhotos?: boolean;
   onSendMessage: (args: ChatInputSendArgs) => Promise<boolean>;
   onTypingActivity?: (hasText: boolean) => void;
+  /** A voice note started or ended, so the chat can tell the other person. */
+  onRecordingActivity?: (recording: boolean) => void;
   onTipClick?: () => void;
+  /** A gift for everyone in the room to share. */
+  onGiftClick?: () => void;
   /**
    * The clock beside the tip gem: send this message later. Handed what is
    * typed and a way to empty the box once it has been scheduled. Left out,
@@ -144,6 +152,8 @@ interface ChatInputProps {
    * the user reviews the fee and sends with one tap instead of retyping).
    */
   initialText?: string;
+  /** This chat's key in lib/shared-in: what another app shared to it lands in the box, not sent. */
+  sharedInKey?: string | null;
   /** A link the user explicitly shared to this composer. */
   incomingLink?: string;
   onIncomingLinkApplied?: () => void;
@@ -180,7 +190,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -231,6 +241,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       packing.current = null;
     };
   }, [draftKey, allowDocuments]);
+  // A GIF pasted from "Copy media", shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  useEffect(() => setGifUrl(null), [draftKey]);
   const [docFile, setDocFile] = useState<File | null>(null);
   // A document can go out locked too: they pay to download it.
   const [docLockPrice, setDocLockPrice] = useState<number | null>(null);
@@ -375,7 +388,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   const handleSend = async () => {
     if (packing.current || sendDisabled || isSendingFee || sendInFlight.current) return;
     const pendingFile = studioItems[0]?.file || imageFile || docFile || undefined;
-    const pendingType: ChatInputSendArgs['type'] = audioPreview ? 'voice' : pendingFile ? 'media' : 'msg';
+    const pendingType: ChatInputSendArgs['type'] = audioPreview ? 'voice' : pendingFile ? 'media' : gifUrl ? 'gif' : 'msg';
     if (pendingType === 'msg' && !message.trim()) return;
     if (canSend && !canSend({ type: pendingType, mediaFile: audioPreview ? audioPreview.file : pendingFile })) return;
     if (confirmBeforeSend && !(await confirmBeforeSend())) return;
@@ -479,6 +492,12 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       clearDoc();
       setMessage.complete(message, '');
       resetComposerHeight();
+      return;
+    }
+
+    if (gifUrl) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      if (await onSendMessage({ content: '', type: 'gif', gifUrl })) setGifUrl(null);
       return;
     }
 
@@ -593,7 +612,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       return;
     }
     if (!allowDocuments) {
-      toast.error(_copy("toasts.please_select_an_image_file", { defaultValue: "Please select an image file" }));
+      toast.error(_copy("toasts.please_select_an_image_file", { defaultValue: "Select an image file" }));
       return;
     }
     const check = validateAttachment(file);
@@ -710,6 +729,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
     if (list[0]) attachFile(list[0]);
   };
 
+  useSharedIn(sharedInKey, ({ text, files }) => {
+    if (text) setMessage((prev) => (prev.trim() ? `${prev.trimEnd()}\n${text}` : text));
+    attachFiles(files);
+    const media = files.filter((f) => /^(image|video)\//.test(f.type)).length;
+    if (files.length > Math.max(1, media)) toast.info(t('shareIn.onlyFirst', { defaultValue: 'Only the first file was added. Send the others one at a time.' }));
+  });
+
   const handleAttachPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     // Reset immediately so picking the same file twice in a row still fires.
@@ -722,6 +748,12 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   // both — a rich copy brings its inline images along and the words are what
   // was meant.
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const gif = pastedGif(e.clipboardData);
+    if (gif) {
+      e.preventDefault();
+      setGifUrl(gif);
+      return;
+    }
     if (e.clipboardData.getData('text/plain')) return;
     const file = e.clipboardData.files[0];
     if (!file) return;
@@ -823,7 +855,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       });
 
       if (error) {
-        toast.error(error.message || _copy("copy.95724793b6b1", { defaultValue: "Failed to enhance text" }));
+        toast.error(error.message || _copy("copy.95724793b6b1", { defaultValue: "Couldn't enhance text" }));
         return;
       }
 
@@ -834,7 +866,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
         toast.error(data.error);
       }
     } catch (err) {
-      toast.error(_copy("copy.95724793b6b1", { defaultValue: "Failed to enhance text" }));
+      toast.error(_copy("copy.95724793b6b1", { defaultValue: "Couldn't enhance text" }));
     } finally {
       setIsEnhancing(false);
       textareaRef.current?.focus();
@@ -922,10 +954,10 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 
   const scheduleDraft = () => onScheduleClick?.({
     text: message.trim(),
-    hasAttachment: !!(studioItems.length || imageFile || docFile || audioPreview),
+    hasAttachment: !!(studioItems.length || imageFile || docFile || audioPreview || gifUrl),
     clear: () => { setMessage.complete(message, ''); resetComposerHeight(); },
   });
-  const hasSomethingToSend = !!(message.trim() || imageFile || docFile || audioPreview || studioItems.length);
+  const hasSomethingToSend = !!(message.trim() || imageFile || docFile || audioPreview || gifUrl || studioItems.length);
   const showVoiceAction = voiceAsPrimaryAction && !hasSomethingToSend && !isSendingFee;
   return (
     <>
@@ -1114,6 +1146,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           <span>{t('common.cancel')}</span>
         </button>
       )}
+      {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
       {/* Document Preview */}
       {docFile && (
         <div className="mb-2 relative inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg max-w-[260px]">
@@ -1145,7 +1178,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       {audioPreview && (
         <div className="mb-2 relative inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg">
           <div className="w-2 h-2 rounded-full bg-white" />
-          <span className="text-sm text-white">{_copy("copy.f5763184d69c", { defaultValue: "🎤 Voice message ({{value1}})", value1: formatDuration(audioPreview.duration) })}
+          <span className="text-sm text-white">{_copy("copy.f5763184d69c", { defaultValue: "Voice message ({{value1}})", value1: formatDuration(audioPreview.duration) })}
           </span>
           <button
             onClick={removeAudioPreview}
@@ -1245,6 +1278,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 <NoteRecordButton
                   voiceMaxSeconds={voiceMaxDuration}
                   onVoice={handleVoiceNote}
+                  onRecordingChange={onRecordingActivity}
                   onVideo={handleVideoNote}
                   allowPlayOnce={playOnceNotes}
                   disabled={sendDisabled || isSendingFee}
@@ -1254,6 +1288,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 <VoiceRecorder
                   maxDuration={voiceMaxDuration}
                   onRecordingComplete={handleVoiceRecordingComplete}
+                  onRecordingChange={onRecordingActivity}
                   disabled={sendDisabled || isSendingFee}
                   triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
                   triggerClassName={cn(ROW_A_BUTTON, 'text-zinc-400')}
@@ -1339,6 +1374,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               {onTipClick && (
                 <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })} onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></TrayCell>
               )}
+              {onGiftClick && (
+                <TrayCell label={t('groupGift.short', { defaultValue: 'Gift' })} onClick={() => { setTrayOpen(false); onGiftClick(); }}><GiftIcon /></TrayCell>
+              )}
               {onPollClick && (
                 <TrayCell label={_copy('dm.trayPoll', { defaultValue: 'Poll' })} onClick={() => { setTrayOpen(false); onPollClick(); }}><BarChart3 /></TrayCell>
               )}
@@ -1423,6 +1461,21 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             </Tooltip>
           )}
 
+          {onGiftClick && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              data-group-gift-open
+              className="h-8 w-8 text-white/70 hover:text-white hover:bg-zinc-700"
+              title={t('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+              aria-label={t('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+              onClick={onGiftClick}
+            >
+              <GiftIcon className="w-5 h-5" />
+            </Button>
+          )}
+
           {onScheduleClick && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -1473,14 +1526,14 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+                  aria-label={_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
                   className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700"
                   onClick={onPollClick}
                 >
                   <BarChart3 className="w-5 h-5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</TooltipContent>
+              <TooltipContent>{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</TooltipContent>
             </Tooltip>
           )}
 
@@ -1514,6 +1567,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <NoteRecordButton
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
+              onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
               disabled={sendDisabled}
@@ -1522,6 +1576,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
+              onRecordingChange={onRecordingActivity}
               disabled={sendDisabled}
             />
           ))}
@@ -1563,10 +1618,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors text-left"
               >
                 <Wand2 className="w-4 h-4 text-zinc-300" />
-                <div className="flex flex-col">
-                  <span>{_copy("copy.a91c19f54936", { defaultValue: "Enhance" })}</span>
-                  <span className="text-[10px] text-zinc-500">{_copy("copy.0563e717bbdb", { defaultValue: "Fix spelling & grammar" })}</span>
-                </div>
+                <span>{_copy("copy.0563e717bbdb", { defaultValue: "Fix spelling & grammar" })}</span>
               </button>
               <div className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors">
                 <button
@@ -1580,10 +1632,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                   className="flex items-center gap-2 min-w-0 flex-1 text-left disabled:opacity-50"
                 >
                   <Languages className="w-4 h-4 text-zinc-300 flex-shrink-0" />
-                  <span className="flex flex-col min-w-0">
-                    <span>{_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}</span>
-                    <span className="text-[10px] text-zinc-500 truncate">{SUPPORTED_LANGUAGES.find(l => l.code === translateTo)?.nativeName ?? translateTo}</span>
-                  </span>
+                  <span className="min-w-0 truncate">{_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}</span>
                 </button>
                 <select
                   aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
@@ -1602,10 +1651,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors text-left"
               >
                 <MessageCircleQuestion className="w-4 h-4 text-zinc-300" />
-                <div className="flex flex-col">
-                  <span>{_copy("copy.b8c209cdead6", { defaultValue: "Ask" })}</span>
-                  <span className="text-[10px] text-zinc-500">{_copy("copy.63e722c79bfc", { defaultValue: "Tag @assistant for help" })}</span>
-                </div>
+                <span>{_copy("dm.trayAsk", { defaultValue: "Ask @assistant" })}</span>
               </button>
             </PopoverContent>
           </Popover>
@@ -1614,6 +1660,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <NoteRecordButton
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
+              onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
               disabled={sendDisabled || isSendingFee}
@@ -1622,6 +1669,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
+              onRecordingChange={onRecordingActivity}
               disabled={sendDisabled || isSendingFee}
               hideTrigger={!showVoiceAction}
               triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}

@@ -1,3 +1,4 @@
+import { inSentence } from '@/lib/in-sentence';
 import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { profileSearchTitle, profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -26,9 +27,9 @@ import { Input } from '@/components/ui/input';
 import { LoginModal } from '@/components/app/LoginModal';
 import { AuthGate } from '@/components/app/AuthGate';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
-import { CreatePlanModal, EditPlanModal } from '@/components/app/subscriptions';
-import { TipModal } from '@/components/app/modals/TipModal';
-import { FollowersListDrawer } from '@/components/app/profile';
+import { lazySheet } from '@/lib/lazy-sheet';
+import { TipModalLazy as TipModal } from '@/components/app/modals/TipModalLazy';
+import { FollowersListDrawer } from '@/components/app/profile/FollowersListDrawerLazy';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -40,7 +41,6 @@ import {
 import dehubCoin from '@/assets/dehub-coin.png';
 
 import { useProfilePage } from '@/hooks/use-profile-page';
-import { usePinnedCommunities } from '@/hooks/use-communities';
 import { useProfileFollow } from '@/hooks/use-profile-follow';
 import { useUserPins } from '@/hooks/use-pins';
 import { Pin } from 'lucide-react';
@@ -51,15 +51,22 @@ import { formatTimeAgo, formatViews } from '@/lib/feed-utils';
 import { resolveViewCount } from '@/lib/engagement';
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
+import { useOpeningReads, useShapeFirst } from '@/components/app/profile/opening-reads';
 import { ProfileTabContent } from '@/components/app/profile/ProfileTabContent';
 import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentToolbar';
-import { ProfileSkeleton } from '@/components/app/PageSkeletons';
+import { ProfileSkeleton, SeededProfileSkeleton } from '@/components/app/PageSkeletons';
 import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
+const CreatePlanModal = lazySheet(() => import('@/components/app/subscriptions/CreatePlanModal').then(m => ({ default: m.CreatePlanModal })));
+const EditPlanModal = lazySheet(() => import('@/components/app/subscriptions/EditPlanModal').then(m => ({ default: m.EditPlanModal })));
 const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
 const ProfileSpotlightRows = lazy(() => import('@/components/app/profile/ProfileSpotlightRows'));
 const ProfileBooksRow = lazy(() => import('@/components/app/books/ProfileBooksRow'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
-import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
+import { useNextPages } from '@/hooks/use-next-pages';
+import { HomeFeed } from '@/lib/home-feed-code';
+import { HomePage } from '@/lib/home-page-code';
+import { SinglePostPage } from '@/lib/preload-post-page';
+import { getDefaultBanner, parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { useCreateUsernameOffer } from '@/hooks/use-username-offers';
@@ -71,7 +78,7 @@ import { CollapsingProfileHeader } from '@/components/app/profile/CollapsingProf
 import { PageHeader } from '@/components/app/PageHeader';
 import { ProfileFollowButton } from '@/components/app/profile/ProfileFollowButton';
 import { UserAvatar } from '@/components/app/UserAvatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { PINNED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { StreamerBadge } from '@/components/app/live/StreamerBadge';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
@@ -82,9 +89,10 @@ import { articleReadMinutes, mergeArticleTile, parseArticleTile, type ArticleTil
 import { buildFeedImageUrls as articleTileCover } from '@/lib/media-url';
 import { updateProfile, setPostBackground } from '@/lib/api/dehub';
 import { PROFILE_VIEW_DEFAULT_KEY, ProfileViewModeContext, parseProfileViewDefault, startingProfileView, useProfileViewState, type ProfileViewMode } from '@/lib/profile-view-mode';
+import { booksRowShown } from '@/lib/profile-cards';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
+import { storedPostAspect } from '@/lib/video-aspect';
 import { checkUsernameAvailability } from '@/lib/api/dehub/auth';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
@@ -122,8 +130,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
           videoUrl: buildVideoUrl(post.tokenId),
           hlsUrl: buildHlsUrl(post.hlsUrl),
           videoSet: postVideoSet(post),
-          storedAspect: storedVideoAspect(post.videoInfo),
-          storedAspectShown: storedVideoSizeShown(post.videoInfo),
+          ...storedPostAspect(post),
           title: post.title || post.name || '',
           channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || 'Unknown',
           channelAvatar: avatar, verified: false,
@@ -205,6 +212,11 @@ const PROFILE_TABS_STICKY_TOP = 4;
 const PROFILE_TAB_BEAM_DROP = 4;
 
 export default function ProfilePage() {
+  if (useShapeFirst()) return <div className="relative"><CollapsingProfileHeader /><SeededProfileSkeleton /></div>;
+  return <ProfilePageContent />;
+}
+
+function ProfilePageContent() {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
@@ -214,6 +226,8 @@ export default function ProfilePage() {
   // Scroller names its tabs where there is room for the words.
   const namedTabs = useImmersiveShellDesktop(theme === 'scroller');
   const colourfulTabs = themeChoice === 'colourful';
+  // A tap goes on to a post, or back to a feed this visit may not have opened yet.
+  useNextPages(SinglePostPage.warm, HomePage.warm, HomeFeed.warm);
   // UI-only state managed in orchestrator
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -250,7 +264,7 @@ export default function ProfilePage() {
   // Keep one profile shell until the first tab can paint. Once shown, the
   // page stays mounted while its cached queries revalidate.
   const revealAddress = data.apiProfile?.walletAddress;
-  const { isFetched: pinsFetched } = usePinnedCommunities(revealAddress);
+  const openingRead = useOpeningReads(revealAddress);
   const [revealCapAddress, setRevealCapAddress] = useState<string>();
   const [revealedAddress, setRevealedAddress] = useState<string>();
   useEffect(() => {
@@ -259,7 +273,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched);
+    && !(data.isCountsSettled && openingRead);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {
@@ -732,7 +746,15 @@ return () => rail.removeEventListener('wheel', onWheel);
     // stays instead of a lone arrow that jumps when the profile arrives.
     // While the reveal holds, the name and photo are already known (seeded by
     // the tap or fetched): show them, so the page never opens faceless.
-    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl } : null;
+    const seed = data.profile ? {
+      name: data.profile.name,
+      handle: data.profile.handle,
+      avatarUrl: data.profile.avatarUrl,
+      // Until the profile itself is here, no cover may only mean not known yet.
+      coverUrl: data.profile.coverUrl || (data.isFetchingProfile ? undefined : getDefaultBanner(data.profile.walletAddress)),
+      bio: data.profile.bio,
+      customs: data.profile.customs,
+    } : null;
     return <div className="relative"><CollapsingProfileHeader /><ProfileSkeleton seed={seed} /></div>;
   }
 
@@ -757,7 +779,7 @@ return () => rail.removeEventListener('wheel', onWheel);
     
     const notFoundContent = (
       <div className="relative min-h-screen flex flex-col items-center justify-center gap-6 p-4 text-center">
-        <PageHeader overlay plainBack />
+        <PageHeader overlay plainBack onMedia={false} />
         {/* Any unknown top-level path lands here (/:username is the catch-all),
             so this is the SPA's real 404: without its own head it kept the
             home title, index,follow and a self canonical. */}
@@ -774,14 +796,11 @@ return () => rail.removeEventListener('wheel', onWheel);
           offerReserve={showReserve}
           onTaken={() => data.refetchProfile?.()}
           plain={(
-          <>
+          <div data-scene-pane="roomy" className="flex w-full max-w-[400px] flex-col items-center gap-6">
             <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
-            <h2 className="text-xl font-bold text-white">{t('profile.notFound')}</h2>
-            <p className="text-zinc-400 max-w-md">
-              {data.isProfileError && !data.isProfileNotFound
-                ? t('profile.unableToLoad')
-                : t('profile.doesNotExist')}
-            </p>
+            <h2 className="text-xl font-bold text-white">
+              {data.isProfileError && !data.isProfileNotFound ? t('profile.unableToLoad') : t('profile.notFound')}
+            </h2>
             {/* A load error (e.g. a transient API hiccup while flicking tabs)
                 used to stick until a full page refresh — offer an in-place
                 retry that refetches the profile instead. */}
@@ -795,7 +814,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                 {data.isFetchingProfile ? t('common.loading') : t('common.tryAgain')}
               </Button>
             )}
-          </>
+          </div>
           )}
         />
       </div>
@@ -827,7 +846,7 @@ return () => rail.removeEventListener('wheel', onWheel);
       <SEOHead
         title={data.profile?.handle && !data.isTargetPrivate && i18n.language?.startsWith('en')
           ? profileSearchTitle(data.profile.handle, data.profile.name || '')
-          : (data.profile?.name || data.profile?.handle) ? _copy("copy.d63869b9dc77", { defaultValue: "{{value1}} on Riftn — posts, videos & profile", value1: data.profile?.name || data.profile?.handle }) : _copy("copy.31169fe03ec0", { defaultValue: "Profile on Riftn" })}
+          : (data.profile?.name || data.profile?.handle) ? _copy("copy.d63869b9dc77", { defaultValue: "{{value1}} on Riftn: posts, videos & profile", value1: data.profile?.name || data.profile?.handle }) : _copy("copy.31169fe03ec0", { defaultValue: "Profile on Riftn" })}
         description={data.profile?.handle && !data.isTargetPrivate && i18n.language?.startsWith('en')
             ? profileSummary(data.profile.handle, data.profile.bio || '')
             : data.profile?.bio || _copy("copy.11ef7a60f50a", { defaultValue: "View {{value1}} on Riftn", value1: data.profile?.name || data.profile?.handle || _copy("copy.f119e4acc42e", { defaultValue: "this profile" }) })}
@@ -916,10 +935,10 @@ return () => rail.removeEventListener('wheel', onWheel);
               <div className="hidden min-w-0 max-w-24 md:block">
                 <div className="flex items-center gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
                   <p className="min-w-0 truncate">{data.profile.name}</p>
-                  <BadgeIcon src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
+                  <NameBadge address={data.profile.walletAddress} src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
                   <StreamerBadge address={data.profile.walletAddress} artworkSize={PINNED_BADGE_SIZE} />
                 </div>
-                <p className="truncate text-[10px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
+                <p className="truncate text-[11px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
               </div>
             </div>}
           </>}
@@ -965,7 +984,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                     onClick={() => {
                       // Someone else's empty tab says so instead of opening a blank panel.
                       if (!data.isViewingOwnProfile && tab.count === 0 && !isActive) {
-                        toast.error(t('profile.tabEmptyToast', { tab: t(`profile.tabs.${tab.value}`, tab.label), defaultValue: 'No {{tab}} here yet' }));
+                        toast.error(t('profile.tabEmptyToast', { tab: inSentence(t(`profile.tabs.${tab.value}`, tab.label), i18n.language), defaultValue: 'No {{tab}} here yet' }));
                         return;
                       }
                       selectTab(tab.value);
@@ -1058,7 +1077,7 @@ return () => rail.removeEventListener('wheel', onWheel);
             onSelect={data.isViewingOwnProfile && data.profile?.walletAddress ? () => setSelectOpen(true) : undefined}
           />
         )}
-        {activeTab === 'home' && data.apiProfile?.walletAddress ? (
+        {activeTab === 'home' && data.apiProfile?.walletAddress && booksRowShown(data.apiProfile.customs) ? (
           <Suspense fallback={null}><ProfileBooksRow address={data.apiProfile.walletAddress} /></Suspense>
         ) : null}
         {data.isViewingOwnProfile && data.profile?.walletAddress && (
@@ -1083,7 +1102,7 @@ return () => rail.removeEventListener('wheel', onWheel);
         {postBgPostHold.ringEl}
         <div ref={articleTileHold.hostRef} className="relative" {...articleTileHold.handlers}>
         {articleTileHold.ringEl}
-        <div data-feed-root>
+        <div data-feed-root data-empty-panes>
             <ProfileTabContent
               activeTab={activeTab}
               profileAddress={data.apiProfile?.walletAddress || ''}
@@ -1101,6 +1120,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               isFollowing={data.isFollowing}
               isPending={data.isPending}
               isViewingOwnProfile={data.isViewingOwnProfile}
+              showReplies={data.showReplies}
               isContentFiltered={data.isContentFiltered}
               canReorderGrid={data.canReorderGrid}
               onGridReordered={() => data.setContentSort('custom')}
@@ -1163,9 +1183,6 @@ return () => rail.removeEventListener('wheel', onWheel);
             <DrawerTitle className="text-white">{t('profile.makeOffer', { handle: data.profile.handle })}</DrawerTitle>
           </DrawerHeader>
           <div className="space-y-4">
-            <p className="text-zinc-400 text-sm">
-              {t('profile.enterOfferAmount')}
-            </p>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">$</span>
               <Input
@@ -1284,10 +1301,10 @@ function MissingProfileBody({ username, offerReserve, onTaken, plain }: {
   if (username && check.isLoading) return null;
   if (username && check.data?.status && check.data.available === false) {
     return (
-      <>
+      <div data-scene-pane="roomy" className="flex w-full max-w-[400px] flex-col items-center gap-6">
         <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
         <h2 className="text-xl font-bold text-white">{t('profile.unavailable', 'Profile not available')}</h2>
-      </>
+      </div>
     );
   }
   if (offerReserve && check.data?.available !== false) return <UsernameReserve username={username} onTaken={onTaken} />;

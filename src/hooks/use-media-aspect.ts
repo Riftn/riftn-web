@@ -51,31 +51,46 @@ export function streamPostAspect(key: string, known?: number): number {
   return videoAspects.get(key) ?? known ?? 9 / 16;
 }
 
-const liveKey = (streamId: string) => `live:${streamId}`;
+// A broadcast can turn, or share another window, at any time. So its shape is
+// kept with the moment it was seen, for this visit only: a shape saved for
+// longer opened a wide live tall because it was tall the last time.
+const liveShapes = new LruCache<string, { ratio: number; at: number }>(250);
 
 /** Any player that shows a broadcast teaches the next one its shape. */
 export function rememberLiveAspect(streamId: string, ratio: number): void {
-  rememberVideoAspect(liveKey(streamId), ratio);
+  if (!Number.isFinite(ratio) || ratio <= 0) return;
+  liveShapes.set(streamId, { ratio, at: Date.now() });
+}
+
+/**
+ * The last shape known for a broadcast: a player that showed it, unless the
+ * stream carries a frame captured after that.
+ */
+export function knownLiveAspect({ streamId, frameAspect, capture }: Pick<LiveStream, 'streamId' | 'frameAspect' | 'capture'>): number | undefined {
+  const seen = streamId ? liveShapes.get(streamId) : undefined;
+  if (!seen || !frameAspect) return seen?.ratio ?? frameAspect;
+  const capturedAt = Number(capture?.match(LIVE_CAPTURE)?.[1]) || 0;
+  return capturedAt > seen.at ? frameAspect : seen.ratio;
 }
 
 // The ingest names its captures <stream>-<timestamp>. They have the shape of
 // the broadcast. A cover the creator uploaded has no timestamp and can be any
 // shape, so it is never used.
-const LIVE_CAPTURE = /live\/thumbnails\/[a-f\d]{24}-\d{13}\.(?:jpe?g|png|webp)/i;
+const LIVE_CAPTURE = /live\/thumbnails\/[a-f\d]{24}-(\d{13})\.(?:jpe?g|png|webp)/i;
 export const isLiveCapture = (url?: string | null): url is string => !!url && LIVE_CAPTURE.test(url);
 
 const shapeLoads = new Map<string, Promise<void>>();
 
 /** Read a broadcast's shape off its latest capture, once per broadcast. */
 export function loadLiveShape({ streamId, frameAspect, capture }: Pick<LiveStream, 'streamId' | 'frameAspect' | 'capture'>): Promise<void> {
-  if (!streamId || frameAspect || !isLiveCapture(capture) || videoAspects.get(liveKey(streamId))) return Promise.resolve();
+  if (!streamId || frameAspect || !isLiveCapture(capture) || liveShapes.get(streamId)) return Promise.resolve();
   let load = shapeLoads.get(streamId);
   if (!load) {
     load = new Promise<void>((done) => {
       const img = new Image();
       img.onload = () => {
         // A player that got there first has the real answer.
-        if (img.naturalWidth && img.naturalHeight && !videoAspects.get(liveKey(streamId))) {
+        if (img.naturalWidth && img.naturalHeight && !liveShapes.get(streamId)) {
           rememberLiveAspect(streamId, img.naturalWidth / img.naturalHeight);
         }
         done();
@@ -90,12 +105,12 @@ export function loadLiveShape({ streamId, frameAspect, capture }: Pick<LiveStrea
 
 /**
  * The shape of a broadcast before its video has loaded, so the room opens in
- * its final layout: a player that already showed it, then the size stored on
- * the stream, then the latest capture. Undefined while nothing is known.
+ * its final layout: what a player or the ingest saw last, then the picture of
+ * the latest capture. Undefined while nothing is known.
  */
 export function useLiveShape({ streamId, frameAspect, capture }: Pick<LiveStream, 'streamId' | 'frameAspect' | 'capture'>, enabled = true): number | undefined {
   const [, refresh] = useState(0);
-  const known = enabled ? (streamId ? videoAspects.get(liveKey(streamId)) : undefined) ?? frameAspect : undefined;
+  const known = enabled ? knownLiveAspect({ streamId, frameAspect, capture }) : undefined;
   const missing = enabled && !known;
   useLayoutEffect(() => {
     if (!missing) return;

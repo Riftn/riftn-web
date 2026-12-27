@@ -161,7 +161,7 @@ export function GeneratedAudioPlayer({ audioUrl, className }: GeneratedAudioPlay
               style={{ left: `calc(${progress * 100}% - 1px)` }}
             />
           </button>
-          <div className="flex items-center justify-between mt-1 text-[10px] text-white/40">
+          <div className="flex items-center justify-between mt-1 text-[11px] text-white/55">
             <span>{formatTime(currentTime)}</span>
             <span>-{formatTime(Math.max(duration - currentTime, 0))}</span>
           </div>

@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useRef, useEffect } from 'react';
@@ -11,7 +12,7 @@ import Mic from "@/components/ui/cut-icons/mic";
 import { SEOHead } from '@/components/SEOHead';
 import { NebulaBackground } from '@/components/ui/NebulaBackground';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { warmLoginSheet } from '@/components/app/LoginModal';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,8 @@ export default function PromptLanding() {
   const [recording, setRecording] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, openLoginModal, isConnecting, needsSignature } = useAuth();
+  const { isAuthenticated, openLoginModal, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
   const { theme } = useAppTheme();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -48,7 +50,7 @@ export default function PromptLanding() {
   const toggleRecord = () => {
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert(t('prompt.voiceUnsupported', 'Voice input is not supported in this browser.'));
+      toast.error(t('prompt.voiceUnsupported', 'Voice input is not supported in this browser.'));
       return;
     }
 
@@ -157,7 +159,7 @@ export default function PromptLanding() {
             }}
             placeholder={t('prompt.placeholder', 'More AI, gaming clips, indie music…')}
             rows={3}
-            className="w-full resize-none rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl px-6 py-5 text-base placeholder-white/30 focus:outline-none focus-visible:outline-none focus:border-white/10 transition-colors"
+            className="w-full resize-none rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl px-6 py-5 text-base placeholder-white/30 focus:outline-none focus-visible:outline-none transition-colors"
           />
           <div className="w-full flex items-center gap-2">
             <LiquidGlassBubble2
@@ -205,7 +207,7 @@ export default function PromptLanding() {
           onClick={() => navigate('/app')}
           className="mt-6 text-xs text-white/40 hover:text-white/70 transition-colors"
         >
-          {t('prompt.skip', 'Skip — just take me to the feed')}
+          {t('prompt.skip', 'Skip, just take me to the feed')}
         </button>
       </div>
     </div>

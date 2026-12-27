@@ -1,7 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
  * fal.ai AI Tools Configuration
- * All tools use DHB pay-per-use with 20% markup
+ * All tools use DHB pay-per-use at a 25% margin
  */
 
 export interface AiToolModel {
@@ -23,9 +23,9 @@ export interface AiToolModel {
 export type AiToolCategory = 'music' | 'tts' | 'background-removal' | 'upscale' | 'speech-to-text';
 
 /**
- * Markup percentage (20% = 1.2x cost)
+ * A 25% margin: price = cost / 0.75
  */
-export const AI_TOOLS_MARKUP = 0.2;
+export const AI_TOOLS_MARKUP = 1 / 3;
 
 export const getToolCostUsd = (model: AiToolModel): number => {
   return model.baseCostUsd * (1 + AI_TOOLS_MARKUP);
@@ -46,7 +46,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
     emoji: '🎵',
     category: 'music',
     tier: 'premium',
-    baseCostUsd: 0.165,
+    baseCostUsd: 0.03,
   },
   'ace-step': {
     id: 'ace-step',
@@ -64,7 +64,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
   'dia-tts': {
     id: 'dia-tts',
     tool: 'dia-tts',
-    name: 'Dia TTS',
+    name: 'Gemini TTS',
     get description() { return _translateCopy("copy.1edd473d8b41", { defaultValue: "Ultra-realistic dialogue & speech" }); },
     emoji: '🗣️',
     category: 'tts',
@@ -129,10 +129,10 @@ export const getToolsByCategory = (category: AiToolCategory): AiToolModel[] =>
   AI_TOOL_OPTIONS.filter(t => t.category === category);
 
 export const CATEGORY_LABELS: Record<AiToolCategory, { label: string; emoji: string; color: string }> = {
-  'music': { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music Generation" }); }, emoji: '🎵', color: 'purple' },
+  'music': { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music generation" }); }, emoji: '🎵', color: 'purple' },
   
   'tts': { get label() { return _translateCopy("copy.06a2701c2a41", { defaultValue: "Text-to-Speech" }); }, emoji: '🗣️', color: 'cyan' },
-  'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background Removal" }); }, emoji: '✂️', color: 'green' },
-  'upscale': { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image Upscaling" }); }, emoji: '🔍', color: 'amber' },
-  'speech-to-text': { get label() { return _translateCopy("copy.abfe6d40e5fc", { defaultValue: "Speech-to-Text" }); }, emoji: '📝', color: 'blue' },
+  'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background removal" }); }, emoji: '✂️', color: 'green' },
+  'upscale': { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image upscaling" }); }, emoji: '🔍', color: 'amber' },
+  'speech-to-text': { get label() { return _translateCopy("copy.4dfe412f5171", { defaultValue: "Speech to text" }); }, emoji: '📝', color: 'blue' },
 };

@@ -53,6 +53,11 @@ describe('refreshReferralCard', () => {
     expect(out).toMatch(/wide\.png\?v=[0-9a-z]+&pass=echo&bg=ascii/);
     expect(out).toContain('/r/YWXRY67Q?n=abc&pass=echo&bg=ascii');
   });
+  it('shares the plain invite picture when the code has no member behind it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('[]', { status: 200 })));
+    const out = await refreshReferralCard(FN_HTML, '/r/NOBODY12', 'https://riftn.com/r/NOBODY12');
+    expect(out).toContain('https://riftn.com/og/invite.jpg');
+  });
   it('names the live profile everywhere the snapshot name was', async () => {
     stubLookups(MART);
     const out = await refreshReferralCard(FN_HTML, '/r/YWXRY67Q', 'https://riftn.com/r/YWXRY67Q');

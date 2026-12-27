@@ -6,7 +6,7 @@ import { StoryViewer } from './StoryViewer';
 import type { ShelfEntry } from '@/lib/api/dehub/stories';
 
 const api = vi.hoisted(() => ({ wallet: '', modDeleteStory: vi.fn().mockResolvedValue({ ok: true }), deleteStory: vi.fn() }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: api.wallet }) }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => ({ isAuthenticated: true, walletAddress: api.wallet }) }));
 vi.mock('@/hooks/use-story-shelf', () => ({ useRefreshStoryShelf: () => vi.fn() }));
 vi.mock('@/lib/api/dehub/stories', () => ({
   getStory: vi.fn(), markStoryViewed: vi.fn().mockResolvedValue({ ok: true }), deleteStory: api.deleteStory, modDeleteStory: api.modDeleteStory,

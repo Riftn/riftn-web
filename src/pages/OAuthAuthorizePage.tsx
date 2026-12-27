@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   approveAuthorizeRequest,
@@ -17,7 +18,8 @@ import {
  * /oauth/authorize — where a Mastodon app (Ivory, Ice Cubes, Tusky, Elk…)
  * sends someone signing in to "dehub.io". Shows the app and what it asks for;
  * Allow mints a one-time code (dehub-stream-backend src/mastodon) and sends
- * the person back to the app with it, Cancel sends them back without.
+ * the person back to the app with it, Cancel sends them back without. An app
+ * picks its own name, so the page also says where that code goes.
  * Not indexed: every URL here is one app's one sign-in attempt.
  */
 
@@ -33,6 +35,17 @@ const SCOPE_KEYS: Record<string, string> = {
 function scopeLines(scopes: string[]): string[] {
   const tops = [...new Set(scopes.map((scope) => scope.split(':')[0]))];
   return ['read', 'write', 'follow', 'push', 'profile'].filter((top) => tops.includes(top)).map((top) => SCOPE_KEYS[top]);
+}
+
+/** Where Allow sends the person: a site by its address, an app by its own kind of link. */
+function sendsTo(request: AuthorizeRequest): string {
+  if (request.outOfBand) return '';
+  try {
+    const back = new URL(request.redirectUri);
+    return /^https?:$/.test(back.protocol) ? back.host : `${back.protocol}//`;
+  } catch {
+    return '';
+  }
 }
 
 export default function OAuthAuthorizePage() {
@@ -106,20 +119,19 @@ export default function OAuthAuthorizePage() {
   };
 
   const name = user?.displayName || user?.username || walletAddress || '';
+  const place = request ? sendsTo(request) : '';
 
   return (
     <div data-glass-page data-theme-page-surface className="relative z-[1] flex min-h-screen items-center justify-center bg-black p-4 text-white">
       <SEOHead title={t('mastodonApps.authTitle')} description={t('mastodonApps.seoDescription')} noindex noCanonical />
-      <main className="w-full max-w-md rounded-2xl border border-white/15 bg-white/[0.03] p-6">
-        <div className="mb-4 flex items-center gap-2 text-white/70">
-          <ShieldCheck className="size-5" />
-          <h1 className="text-lg font-semibold text-white">{t('mastodonApps.authTitle')}</h1>
-        </div>
+      <main className="w-full max-w-md">
+        <PageSection as="div">
+        <h1 className="mb-4 flex items-center gap-2 text-lg font-semibold text-white"><ShieldCheck className="size-5" />{t('mastodonApps.authTitle')}</h1>
 
         {invalid ? (
           <p role="alert" className="text-sm text-white/70">{t('mastodonApps.invalid')}</p>
         ) : !request ? (
-          <div className="h-24 animate-pulse rounded-xl bg-white/5" />
+          <PageRowsLoading rows={3} bare noTail />
         ) : code ? (
           <div className="space-y-3">
             <p className="text-sm text-white/70">{t('mastodonApps.codeTitle')}</p>
@@ -133,7 +145,7 @@ export default function OAuthAuthorizePage() {
             <div>
               <p className="text-base font-medium">{t('mastodonApps.authWants', { app: request.name })}</p>
               {request.website ? (
-                <a href={request.website} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 underline">
+                <a href={request.website} target="_blank" rel="noopener noreferrer" className="text-xs text-white/70 underline">
                   {request.website}
                 </a>
               ) : null}
@@ -143,13 +155,14 @@ export default function OAuthAuthorizePage() {
                 <li key={key}>{t(key)}</li>
               ))}
             </ul>
+            {place ? <p className="break-all text-sm text-white/70">{t('mastodonApps.authSendsTo', { place })}</p> : null}
             {!isAuthenticated ? (
               <Button className="w-full" onClick={() => openLoginModal()}>
                 {t('mastodonApps.authSignIn')}
               </Button>
             ) : (
               <>
-                <p className="break-all text-xs text-white/50">{t('mastodonApps.authSignedInAs', { name })}</p>
+                <p className="break-all text-xs text-white/70">{t('mastodonApps.authSignedInAs', { name })}</p>
                 <div className="flex gap-3">
                   <Button className="flex-1" disabled={busy} onClick={() => void allow()}>
                     {t('mastodonApps.allow')}
@@ -162,6 +175,7 @@ export default function OAuthAuthorizePage() {
             )}
           </div>
         )}
+        </PageSection>
       </main>
     </div>
   );

@@ -1,70 +1,59 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ArrowUpRight } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
-
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { SEOHead } from "@/components/SEOHead";
-import ogImage from "@/assets/og-claude.jpg";
-import dehubLogo from "@/assets/dehub-wordmark-white.png";
-import dehubIcon from "@/assets/dehub-mark-white.png";
-import anthropicLogo from "@/assets/ai-logos/anthropic.png";
+import { PageSection } from "@/components/app/page-kit/PageKit";
+import { ADD_TO_CLAUDE } from "@/lib/mcp-url";
 
-const APP_URL =
-  "https://claude.ai/new#settings/customize-connectors/10c6ee66-064b-4d66-b544-139cdc732b0f";
 // Canonical + OG must live on dehub.io — pointing them at a preview mirror
 // told Google the staging host was the real page.
 const PAGE_URL = "https://riftn.com/connect/claude";
-const OG_IMAGE = "https://riftn.com" + ogImage;
+const CARD = "/og/connect-claude.jpg";
+const OG_IMAGE = "https://riftn.com" + CARD;
 
-const steps = [
+const steps = () => [
   {
-    get title() { return _translateCopy("copy.d2afb2d04c64", { defaultValue: "Open the Riftn connector in Claude" }); },
-    get body() { return _translateCopy("copy.5493c4b8b7ef", { defaultValue: "Click the button below. Claude will open directly on the Riftn connector inside Settings → Connectors." }); },
+    title: _translateCopy("connect.claudeStep1", { defaultValue: "Add Riftn to Claude" }),
+    body: _translateCopy("connectGuide.claudeAdd", { defaultValue: "The button opens Claude with everything filled in. Press Add." }),
   },
   {
-    get title() { return _translateCopy("copy.ae7947534d62", { defaultValue: "Enable the connector" }); },
-    get body() { return _translateCopy("copy.0c21500d882f", { defaultValue: "Turn Riftn on and approve access. Claude will now be able to browse public Riftn posts, look up profiles and read trending topics." }); },
+    title: _translateCopy("connect.claudeStep2", { defaultValue: "Connect your account" }),
+    body: _translateCopy("connect.claudeStep2Body", { defaultValue: "Press Connect. Riftn opens: sign in, pick what Claude may do and press Allow connection." }),
   },
   {
-    get title() { return _translateCopy("copy.2f5962c2d543", { defaultValue: "Start a chat and prompt it" }); },
-    get body() { return _translateCopy("copy.2b235e67df53", { defaultValue: "Open a new conversation and mention Riftn in your message — Claude will call the connector automatically whenever it needs live Riftn context." }); },
+    title: _translateCopy("connect.claudeStep3", { defaultValue: "Ask away" }),
+    body: _translateCopy("connect.claudeStep3Body", { defaultValue: "In a chat, open the + menu, turn Riftn on under Connectors and ask." }),
   },
 ];
 
 const examples = () => [
+  _translateCopy("connectGuide.try1", { defaultValue: "Catch me up. What do I need to answer on Riftn?" }),
+  _translateCopy("connectGuide.try2", { defaultValue: "Write a post about my week. Show me two versions and publish the one I pick." }),
+  _translateCopy("connectGuide.try3", { defaultValue: "How did my posts do this month, and what should I post next?" }),
   _translateCopy("copy.3c8701908f73", { defaultValue: "Give me a briefing of the top posts on Riftn in the last 24 hours." }),
-  _translateCopy("copy.9b7200c0c085", { defaultValue: "Search Riftn for posts about Ethereum staking and summarise the sentiment." }),
-  _translateCopy("copy.b17c259bbce1", { defaultValue: "Pull the profile @satoshi from Riftn and describe their recent activity." }),
-  _translateCopy("copy.dc069b0cf511", { defaultValue: "Draft three reply options to the top Riftn post about AI, in a concise tone." }),
 ];
 
-const faqs: { q: string; a: string; aKey?: string }[] = [
+const faqs = () => [
   {
-    get q() { return _translateCopy("copy.6ece694556c3", { defaultValue: "Is the Riftn Claude connector free?" }); },
-    get a() { return _translateCopy("copy.ad2811b8e577", { defaultValue: "Yes. The connector itself is free to add. You need a Claude account on a plan that supports custom connectors (Claude Pro, Team or Enterprise)." }); },
+    q: _translateCopy("copy.6ece694556c3", { defaultValue: "Is the Riftn Claude connector free?" }),
+    a: _translateCopy("connect.claudeFaqFree", { defaultValue: "Yes. Adding Riftn is free and works on every Claude plan. On the free plan Claude allows one custom connector." }),
   },
   {
-    get q() { return _translateCopy("copy.bf754664571e", { defaultValue: "What can Claude do with Riftn?" }); },
-    get a() { return _translateCopy("copy.b7e6642632f8", { defaultValue: "Through MCP, Claude can browse public Riftn posts, search topics and look up creator profiles. It does not post on your behalf." }); },
+    q: _translateCopy("copy.bf754664571e", { defaultValue: "What can Claude do with Riftn?" }),
+    a: _translateCopy("connect.claudeFaqCan", { defaultValue: "Without an account it reads public posts and profiles. With your account it can post, reply, message, run communities and events, show your numbers and pay with your Tokens inside a daily limit you pick. You choose each permission and can end it at any time." }),
   },
   {
-    get q() { return _translateCopy("copy.3d82c0d85307", { defaultValue: "Do I need a Riftn account to use it?" }); },
-    get a() { return _translateCopy("copy.fbc5cbf604e7", { defaultValue: "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold tokens." }); },
-    aKey: "connect.claudeFaqAccount",
-  },
-  {
-    get q() { return _translateCopy("copy.0585927db9a9", { defaultValue: "Which Claude models work with the connector?" }); },
-    get a() { return _translateCopy("copy.629b8f0c31a1", { defaultValue: "Any Claude model that supports MCP connectors — including the current Claude Sonnet, Opus and Haiku families on Pro and Team plans." }); },
+    q: _translateCopy("copy.3d82c0d85307", { defaultValue: "Do I need a Riftn account to use it?" }),
+    a: _translateCopy("connect.claudeFaqAccount", { defaultValue: "No. Reading public content works without an account. You only need a Riftn account to post, tip or hold Riftn tokens." }),
   },
 ];
 
 export default function ConnectClaudePage() {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const howTo = steps(), questions = faqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -72,10 +61,10 @@ export default function ConnectClaudePage() {
         "@type": "HowTo",
         name: _copy("copy.a394cce9c396", { defaultValue: "How to use Riftn inside Claude" }),
         description:
-          _copy("copy.66d89fc56a4e", { defaultValue: "Add the Riftn connector to Claude and let it browse posts, profiles and trends from the Riftn decentralized social network." }),
+          _copy("connect.claudeDescription", { defaultValue: "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat." }),
         image: OG_IMAGE,
         totalTime: "PT1M",
-        step: steps.map((s, i) => ({
+        step: howTo.map((s, i) => ({
           "@type": "HowToStep",
           position: i + 1,
           name: s.title,
@@ -84,7 +73,7 @@ export default function ConnectClaudePage() {
       },
       {
         "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
+        mainEntity: questions.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -97,7 +86,7 @@ export default function ConnectClaudePage() {
     <div data-glass-page className="min-h-screen bg-black text-white">
       <SEOHead
         title={_copy("copy.31aa434fa5e5", { defaultValue: "Riftn for Claude: Use Riftn inside Claude (MCP Connector)" })}
-        description={_copy("copy.3a478f078658", { defaultValue: "Add Riftn to Claude in one click. Browse posts, look up profiles and pull trending topics from the Riftn decentralized social network directly inside Claude." })}
+        description={_copy("connect.claudeDescription", { defaultValue: "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat." })}
         url={PAGE_URL}
         image={OG_IMAGE}
         type="article"
@@ -107,106 +96,60 @@ export default function ConnectClaudePage() {
       <div className="mx-auto max-w-3xl px-4 py-8 md:py-14">
         <Link
           to="/app"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"
+          data-on-scene=""
+          className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80"
         >
           <ArrowLeft className="h-4 w-4" />{_copy("copy.2e69c1cda2b3", { defaultValue: "Back to Riftn" })}</Link>
 
-        <div
-          className="mb-8 aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-white/10"
-          style={{
-            backgroundImage: `url(${ogImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-          aria-hidden="true"
-        />
+        <img src={CARD} alt="" width={1200} height={630} className="mb-3 h-auto w-full rounded-2xl" />
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-[24px]">
-          <img src={dehubIcon} alt="Riftn" className="h-4 w-4 object-contain" />
-          <span className="text-white/40">×</span>
-          <img src={anthropicLogo} alt="Claude" className="h-4 w-4 object-contain" />
-          <span className="ml-1 text-[10px] font-black italic tracking-wider text-white">{_copy("copy.5b4569693eb1", { defaultValue: "MCP LIVE" })}</span>
-        </div>
+        <PageSection className="mb-3">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-5xl">{_copy("copy.88be8e79a171", { defaultValue: "Use Riftn inside Claude" })}</h1>
+          <p className="mt-3 text-base text-white/70 md:text-lg">{_copy("connect.claudeDescription", { defaultValue: "Add Riftn to Claude in one click. Read posts and profiles, or sign in to post, message, see your numbers and pay with Tokens from your chat." })}</p>
+        </PageSection>
 
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">{_copy("copy.88be8e79a171", { defaultValue: "Use Riftn inside Claude" })}</h1>
-        <p className="mt-3 text-base text-white/60 md:text-lg">{_copy("copy.2b005fde7045", { defaultValue: "Riftn is available as a native Claude connector. Turn it on once and Claude can browse Riftn posts, creators and trends live — right from your chat." })}</p>
-
-        <a
-          href={APP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-5 py-3 text-sm font-bold text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-[24px] transition-transform hover:-translate-y-0.5"
-        >
-          <img src={anthropicLogo} alt="" className="h-4 w-4 object-contain" />{_copy("copy.8a6656d1e13b", { defaultValue: "Open Riftn in Claude" })}<ArrowUpRight className="h-4 w-4" />
-        </a>
-
-
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.c104151457b7", { defaultValue: "Setup in 3 steps" })}</h2>
-          <ol className="mt-6 space-y-4">
-            {steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-[24px]"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-sm font-bold">
-                    {i + 1}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold">{s.title}</h3>
-                    <p className="mt-1 text-sm text-white/60">{s.body}</p>
-                  </div>
+        <PageSection className="mb-3">
+          <h2 className="mb-4 text-xl font-semibold">{_copy("copy.c104151457b7", { defaultValue: "Setup in 3 steps" })}</h2>
+          <ol className="space-y-5">
+            {howTo.map((s, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="w-4 shrink-0 text-base font-semibold text-white/70" aria-hidden="true">{i + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold">{s.title}</h3>
+                  <p className="mt-1 text-sm text-white/70">{s.body}</p>
+                  {i === 0 ? (
+                    <a data-kit-button="primary" className="mt-3" href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">
+                      {_copy("connectGuide.addTo", { defaultValue: "Add to {{app}}", app: "Claude" })}<ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
+                  ) : null}
                 </div>
               </li>
             ))}
           </ol>
-        </section>
+        </PageSection>
 
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.7887eb17f548", { defaultValue: "Prompts to try" })}</h2>
-          <ul className="mt-6 space-y-2">
-            {examples().map((e) => (
-              <li
-                key={e}
-                className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white/80"
-              >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-white/40" />
-                <span>{e}</span>
-              </li>
-            ))}
+        <PageSection className="mb-3">
+          <h2 className="mb-3 text-xl font-semibold">{_copy("copy.7887eb17f548", { defaultValue: "Prompts to try" })}</h2>
+          <ul className="list-disc space-y-2 ps-5 text-sm text-white/80">
+            {examples().map((e, i) => <li key={i}>{e}</li>)}
           </ul>
-        </section>
+        </PageSection>
 
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.dbc468a14b60", { defaultValue: "FAQ" })}</h2>
-          <div className="mt-6 space-y-4">
-            {faqs.map((f) => (
-              <div
-                key={f.q}
-                className="rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-[24px]"
-              >
+        <PageSection className="mb-3">
+          <h2 className="mb-4 text-xl font-semibold">{_copy("copy.dbc468a14b60", { defaultValue: "FAQ" })}</h2>
+          <div className="space-y-5">
+            {questions.map((f, i) => (
+              <div key={i}>
                 <h3 className="text-base font-semibold">{f.q}</h3>
-                <p className="mt-2 text-sm text-white/60">{f.aKey ? t(f.aKey) : f.a}</p>
+                <p className="mt-1 text-sm text-white/70">{f.a}</p>
               </div>
             ))}
           </div>
-        </section>
+        </PageSection>
 
-        <div className="mt-14 flex flex-wrap gap-3">
-          <a
-            href={APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-5 py-3 text-sm font-bold text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-[24px]"
-          >
-            <img src={anthropicLogo} alt="" className="h-4 w-4 object-contain" />{_copy("copy.8a6656d1e13b", { defaultValue: "Open Riftn in Claude" })}<ArrowUpRight className="h-4 w-4" />
-          </a>
-          <Link
-            to="/connect/chatgpt"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5"
-          >{_copy("copy.dae9ea33bcbd", { defaultValue: "Prefer ChatGPT? Open the ChatGPT guide" })}</Link>
-        </div>
+        <Link to="/connect/chatgpt" data-on-scene="" className="inline-flex min-h-11 items-center text-sm text-white underline hover:opacity-80">
+          {_copy("copy.dae9ea33bcbd", { defaultValue: "Prefer ChatGPT? Open the ChatGPT guide" })}
+        </Link>
       </div>
     </div>
   );

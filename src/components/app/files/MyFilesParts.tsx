@@ -36,26 +36,33 @@ export function errorText(tx: ReturnType<typeof useFilesCopy>, err: unknown): st
   switch (driveErrorCode(err)) {
     case 'storage_full': return tx('errFull');
     case 'file_not_found': case 'folder_not_found': return tx('errNotFound');
-    case 'program_file_no_link': return tx('programNoLink');
+    case 'program_file_no_link': return tx('programNoShare');
+    case 'unsafe_file': return tx('errUnsafe');
     case 'password_needs_badge': return tx('errPasswordBadge');
     case 'no_people': return tx('errNoPeople');
     default: return tx('errGeneric');
   }
 }
 
+const FRONT = 'z-[2147482400]';
+
 /** Bottom drawer on phones, centred dialog on computers. */
-export function FilesSheet({ open, onOpenChange, title, subtitle, children }: {
+export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false, front = false, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   subtitle?: ReactNode;
+  /** Always a drawer: opened from the composer, itself a drawer, a dialog would sit behind it. */
+  drawer?: boolean;
+  /** Asked from anywhere, so it has to sit over viewers and other sheets. */
+  front?: boolean;
   children: ReactNode;
 }) {
   const phone = useIsTabletOrMobile();
-  if (phone) {
+  if (phone || drawer) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent column glass data-files-sheet>
+        <DrawerContent column glass data-files-sheet overlayClassName={front ? FRONT : undefined} className={front ? FRONT : undefined}>
           <DrawerHeader className="px-4 pb-2 text-left">
             <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
@@ -67,7 +74,7 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, children }: {
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-files-sheet className="max-w-[440px]">
+      <DialogContent data-files-sheet overlayClassName={front ? FRONT : undefined} className={cn('max-w-[440px]', front && FRONT)}>
         <DialogHeader>
           <DialogTitle className="truncate text-[17px] font-semibold text-white">{title}</DialogTitle>
           {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
@@ -115,7 +122,7 @@ export function FileBadge({ file, size = 40, thumb = false }: { file: Pick<Drive
       ref={setBox}
       data-file-badge
       data-file-thumb={showThumb ? file.kind : undefined}
-      className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[10px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
+      className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[11px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
       style={{ width: size, height: size, background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
     >
       {showThumb && file.kind === 'image' ? (
@@ -197,7 +204,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
   const modes: { id: ModeChoice; icon: ReactNode; label: string; hint: string; disabled?: boolean }[] = [
     { id: 'none', icon: <Lock className="h-[18px] w-[18px]" />, label: tx('modeOnlyMe'), hint: tx('modeOnlyMeHint') },
     { id: 'link', icon: <Link2 className="h-[18px] w-[18px]" />, label: tx('modeLink'), hint: tx('modeLinkHint'), disabled: program },
-    { id: 'people', icon: <Users className="h-[18px] w-[18px]" />, label: tx('modePeople'), hint: tx('modePeopleHint') },
+    { id: 'people', icon: <Users className="h-[18px] w-[18px]" />, label: tx('modePeople'), hint: tx('modePeopleHint'), disabled: program },
     { id: 'public', icon: <Globe className="h-[18px] w-[18px]" />, label: tx('modePublic'), hint: tx('modePublicHint'), disabled: program },
   ];
 
@@ -265,13 +272,13 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
               <span className="block text-[15px] font-semibold text-white">{m.label}</span>
               <span className="block text-[13px] text-zinc-400">{m.hint}</span>
             </span>
-            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', mode === m.id ? 'border-transparent bg-white text-black' : 'border-white/30')} data-keep-white={mode === m.id ? '' : undefined}>
+            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', mode === m.id ? 'border-transparent bg-white text-black' : 'border-white/30')}>
               {mode === m.id ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
             </span>
           </button>
         ))}
       </div>
-      {program ? <p className="mt-2 text-[12.5px] leading-snug text-zinc-400">{tx('programNoLink')}</p> : null}
+      {program ? <p className="mt-2 text-[12.5px] leading-snug text-zinc-400">{tx('programNoShare')}</p> : null}
       {current?.paused && current.pausedReason === 'report' ? <p className="mt-2 text-[12.5px] leading-snug text-amber-300">{tx('linkPausedReport')}</p> : null}
 
       {mode === 'people' ? (
@@ -295,9 +302,9 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
                 key={r.id}
                 type="button"
                 onClick={() => setRole(r.id)}
+                aria-pressed={role === r.id}
                 data-selected={role === r.id ? 'true' : undefined}
                 className={cn('h-9 rounded-lg text-[13px] font-semibold transition-colors', role === r.id ? 'bg-white text-black' : 'text-zinc-300')}
-                data-keep-white={role === r.id ? '' : undefined}
               >
                 {r.label}
               </button>

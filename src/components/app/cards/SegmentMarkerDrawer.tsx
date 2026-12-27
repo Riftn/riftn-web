@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Segment Marker Drawer
@@ -25,8 +26,10 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
+import { askConfirm } from '@/lib/ask';
 import { useSegmentActions, useVideoSegments } from '@/hooks/use-video-segments';
 import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from '@/lib/api/video-segments';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function clock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -51,7 +54,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // Always fetched while the drawer is open, whatever the skip preference —
   // this is the screen where the marks are the point.
-  const { segments, isLoading } = useVideoSegments(tokenId, open);
+  const { segments, isLoading, isError, refetch } = useVideoSegments(tokenId, open);
   const { submit, vote, remove } = useSegmentActions(tokenId);
 
   const [start, setStart] = useState<number | null>(null);
@@ -91,10 +94,10 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
-        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Mark a sponsor read or intro and everyone with skipping on jumps past it. Let the video run — tap Start when it begins and End when it stops." })}</p>
+        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Tap Start when the sponsor bit begins and End when it stops." })}</p>
 
         {/* Mark */}
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-3">
+        <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-3">
           <div className="flex items-center gap-2">
             <Button
               size="sm"
@@ -118,6 +121,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           <div className="flex flex-wrap gap-1.5">
             {SEGMENT_CATEGORIES.map((value) => (
               <button
+                aria-pressed={category === value}
                 key={value}
                 onClick={() => setCategory(value)}
                 className={cn(
@@ -145,16 +149,18 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
         </div>
 
         {/* Existing */}
-        <div className="mt-4 space-y-2 max-h-[40vh] overflow-y-auto">
+        <div className="mt-4 max-h-[40vh] overflow-y-auto">
           {isLoading ? (
-            <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-zinc-500" /></div>
+            <PageRowsLoading rows={3} className="py-2" />
+          ) : isError && !segments.length ? (
+            <LoadFailed onRetry={refetch} />
           ) : segments.length === 0 ? (
             <AppState icon="videos" title={_copy("copy.e5f6facf9cbe", { defaultValue: "Nothing marked on this video yet" })} size="compact" />
           ) : (
             segments.map((segment) => {
               const isMine = !!walletAddress && segment.address.toLowerCase() === walletAddress.toLowerCase();
               return (
-                <div key={segment.id} className="flex items-center gap-2 p-2 rounded-xl bg-white/5 border border-white/10">
+                <div key={segment.id} className="flex items-center gap-2 border-b border-white/[0.08] py-2 last:border-b-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-white truncate">
                       {SEGMENT_LABELS[segment.category]}
@@ -168,7 +174,9 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
                   </div>
                   {isMine ? (
                     <button
-                      onClick={() => remove.mutate(segment.id)}
+                      onClick={async () => {
+                        if (await askConfirm(_copy("copy.77f3aefe8b8b", { defaultValue: "Remove your mark" }), { action: _copy('common.remove'), danger: true })) remove.mutate(segment.id);
+                      }}
                       aria-label={_copy("copy.77f3aefe8b8b", { defaultValue: "Remove your mark" })}
                       className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
                     >

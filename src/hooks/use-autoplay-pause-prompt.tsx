@@ -53,10 +53,10 @@ export function useAutoplayPausePrompt(videoId: string) {
         closeButton: true,
         description: (
           <label className="flex items-center justify-between gap-6 pt-2">
-            <span>{i18n.t('settings.autoPlay', 'Auto-play Videos')}</span>
+            <span>{i18n.t('settings.autoPlay', 'Auto-play videos')}</span>
             <Suspense fallback={<span className="h-6 w-11" />}><Switch
               checked
-              aria-label={i18n.t('settings.autoPlay', 'Auto-play Videos')}
+              aria-label={i18n.t('settings.autoPlay', 'Auto-play videos')}
               onCheckedChange={(enabled) => {
                 setAutoplayEnabled(enabled);
                 toast.dismiss(TOAST_ID);

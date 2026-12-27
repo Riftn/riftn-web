@@ -82,7 +82,7 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
       id: 'pixverse-effects', name: 'PixVerse Effects', vendor: 'PixVerse', emoji: '🎬', tier: 'standard',
       description: 'Viral effects, character transformations and dances from one photo',
       family: 'pixverseeffects', falTextModel: 'fal-ai/pixverse/v5.5/effects', falImageModel: 'fal-ai/pixverse/v5.5/effects',
-      minDuration: 5, maxDuration: 5, defaultDuration: 5, allowedDurations: [5], perSecondCostUsd: 0.04,
+      minDuration: 5, maxDuration: 5, defaultDuration: 5, allowedDurations: [5], perSecondCostUsd: 0.0534,
       resolutions: ['720p'], aspectRatios: ['16:9', '9:16', '1:1'],
     }), supports: ['image-to-video'],
   },
@@ -164,7 +164,7 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
     id: 'gemini-omni', name: 'Gemini Omni', vendor: 'Google', emoji: '✨', tier: 'premium',
     description: 'Google video generation with synchronized sound',
     family: 'omni', falTextModel: 'google/gemini-omni-flash', falImageModel: 'google/gemini-omni-flash/image-to-video',
-    minDuration: 3, maxDuration: 10, defaultDuration: 8, perSecondCostUsd: 0.125,
+    minDuration: 3, maxDuration: 10, defaultDuration: 8, perSecondCostUsd: 0.13,
     resolutions: ['720p'], aspectRatios: ['16:9', '9:16'], hasAudio: true,
   }),
   'minimax-h3': video({
@@ -347,13 +347,13 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
   },
   'flux-2-klein-4b': {
     id: 'flux-2-klein-4b', name: 'FLUX.2 Klein 4B', vendor: 'Black Forest Labs', emoji: '🎨', tier: 'fast',
-    description: 'Fast generation and edits with multiple references', baseCostUsd: 0.01, supportsEdit: true,
+    description: 'Fast generation and edits with multiple references', baseCostUsd: 0.03, supportsEdit: true, maxReferenceImages: 2,
     text: 'fal-ai/flux-2/klein/4b', edit: 'fal-ai/flux-2/klein/4b/edit', editUsesPlural: true,
     sizing: 'image_size', exactImageSize: true,
   },
   'flux-2-klein-9b': {
     id: 'flux-2-klein-9b', name: 'FLUX.2 Klein 9B', vendor: 'Black Forest Labs', emoji: '🎨', tier: 'standard',
-    description: 'Sharper text, realism and reference image editing', baseCostUsd: 0.011, supportsEdit: true,
+    description: 'Sharper text, realism and reference image editing', baseCostUsd: 0.033, supportsEdit: true, maxReferenceImages: 2,
     text: 'fal-ai/flux-2/klein/9b', edit: 'fal-ai/flux-2/klein/9b/edit', editUsesPlural: true,
     sizing: 'image_size', exactImageSize: true,
   },
@@ -375,12 +375,6 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/hidream-i1-full',
     sizing: 'image_size', exactImageSize: true,
   },
-  'hidream-i1-dev': {
-    id: 'hidream-i1-dev', name: 'HiDream I1 Dev', vendor: 'HiDream', emoji: '🎨', tier: 'standard',
-    description: 'Balanced illustration and photographic detail', baseCostUsd: 0.03, supportsEdit: false,
-    text: 'fal-ai/hidream-i1-dev',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'hidream-i1-fast': {
     id: 'hidream-i1-fast', name: 'HiDream I1 Fast', vendor: 'HiDream', emoji: '🎨', tier: 'fast',
     description: 'Fast visual exploration at a lower cost', baseCostUsd: 0.01, supportsEdit: false,
@@ -400,12 +394,6 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/stable-diffusion-v35-large',
     sizing: 'image_size', exactImageSize: true,
   },
-  'sd-3.5-medium': {
-    id: 'sd-3.5-medium', name: 'Stable Diffusion 3.5 Medium', vendor: 'Stability AI', emoji: '🎨', tier: 'standard',
-    description: 'Versatile styles and accessible creative drafts', baseCostUsd: 0.02, supportsEdit: false,
-    text: 'fal-ai/stable-diffusion-v35-medium',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'sd-3.5-turbo': {
     id: 'sd-3.5-turbo', name: 'Stable Diffusion 3.5 Turbo', vendor: 'Stability AI', emoji: '🎨', tier: 'fast',
     description: 'Rapid four-step image generation', baseCostUsd: 0.015, supportsEdit: false,
@@ -418,24 +406,11 @@ export const CREATOR_FAL_IMAGE_MODELS: Record<string, CreatorFalImageModel> = {
     text: 'fal-ai/sana',
     sizing: 'image_size', exactImageSize: true,
   },
-  'lumina-2': {
-    id: 'lumina-2', name: 'Lumina Image 2', vendor: 'Alpha-VLLM', emoji: '🎨', tier: 'premium',
-    description: 'Expressive scenes with strong prompt alignment', baseCostUsd: 0.075, supportsEdit: false,
-    text: 'fal-ai/lumina-image/v2',
-    sizing: 'image_size', exactImageSize: true,
-  },
   'qwen-image-2512': {
     id: 'qwen-image-2512', name: 'Qwen Image 2512', vendor: 'Alibaba', emoji: '🎨', tier: 'standard',
     description: 'Natural detail and multilingual text rendering', baseCostUsd: 0.02, supportsEdit: false,
     text: 'fal-ai/qwen-image-2512',
     sizing: 'image_size', exactImageSize: true,
-  },
-  'qwen-image-max': {
-    id: 'qwen-image-max', name: 'Qwen Image Max', vendor: 'Alibaba', emoji: '🎨', tier: 'premium',
-    description: 'Polished typography and reference image edits', baseCostUsd: 0.075, supportsEdit: true,
-    text: 'fal-ai/qwen-image-max/text-to-image', edit: 'fal-ai/qwen-image-max/edit', editUsesPlural: true,
-    sizing: 'image_size', exactImageSize: true,
-    maxPromptLength: 800, maxReferenceImages: 3,
   },
   'nucleus-image': {
     id: 'nucleus-image', name: 'Nucleus Image', vendor: 'Nucleus', emoji: '🎨', tier: 'fast',

@@ -16,7 +16,7 @@ const TopUpDialog = lazy(() => import('@/components/app/credits/SubscriptionCred
  * USD credit balance; `?topup=1` (the link a short-balance reply carries)
  * opens the top-up straight away.
  */
-export function BuilderModelPicker({ isLight }: { isLight: boolean }) {
+export function BuilderModelPicker({ isLight, scenic }: { isLight: boolean; scenic?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -43,11 +43,18 @@ export function BuilderModelPicker({ isLight }: { isLight: boolean }) {
     }
   };
 
-  const dim = isLight ? 'text-[#5a5a5a]' : 'text-[#949499]';
+  const dim = isLight ? 'text-[#5a5a5a]' : scenic ? 'text-zinc-300' : 'text-[#949499]';
   const ink = isLight ? 'text-[#1a1a1a]' : 'text-[#fff]';
 
   return (
-    <div className={cn('mt-6 rounded-2xl border p-4 backdrop-blur-md', isLight ? 'border-[rgba(0,0,0,0.12)] bg-[rgba(255,255,255,0.7)]' : 'border-[rgba(255,255,255,0.09)] bg-[rgba(10,10,12,0.55)]')}>
+    <div
+      data-scene-pane={scenic || undefined}
+      className={
+        scenic
+          ? 'mt-3'
+          : cn('mt-6 rounded-2xl border p-4 backdrop-blur-md', isLight ? 'border-[rgba(0,0,0,0.12)] bg-[rgba(255,255,255,0.7)]' : 'border-[rgba(255,255,255,0.09)] bg-[rgba(10,10,12,0.55)]')
+      }
+    >
       <div className="flex items-center justify-between gap-3">
         <span className={cn('text-[14px] font-semibold', ink)}>{t('builder.modelLabel')}</span>
         {credits && (
@@ -65,10 +72,10 @@ export function BuilderModelPicker({ isLight }: { isLight: boolean }) {
             aria-checked={selected === m.id}
             onClick={() => choose(m.id)}
             className={cn(
-              'flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
+              'flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
               selected === m.id
-                ? (isLight ? 'border-[#1a1a1a] bg-[rgba(0,0,0,0.05)]' : 'border-[#fff] bg-[rgba(255,255,255,0.08)]')
-                : (isLight ? 'border-[rgba(0,0,0,0.12)]' : 'border-[rgba(255,255,255,0.09)]'),
+                ? (isLight ? 'bg-[rgba(0,0,0,0.07)]' : 'bg-[rgba(255,255,255,0.12)]')
+                : '',
             )}
           >
             <span className={cn('text-[14px]', ink)}>{m.label}</span>

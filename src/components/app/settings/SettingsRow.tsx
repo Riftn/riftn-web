@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { SettingInfo } from './SettingInfo';
+
+/** The whole row fades once; its switch does not fade a second time inside it. */
+const FADED = 'opacity-60 [&_[role=switch]]:!opacity-100';
 
 /**
  * One material for every inline control on the settings page — select
@@ -29,10 +34,93 @@ export const SETTINGS_LABEL_CLASS = 'mb-1.5 block text-sm font-medium text-white
 /** Section heading above a group of rows. */
 export const SETTINGS_HEADING_CLASS = 'mb-4 flex items-center gap-2 text-sm font-medium text-zinc-400';
 
+/** A row's small action (Add, Remove, Connect): the house quiet button at row size. */
+export function SettingsButton({ className, style, field = false, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** Beside an input: as tall as the field. */
+  field?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      data-kit-button="quiet"
+      data-settings-button=""
+      {...props}
+      className={cn('relative shrink-0 text-white after:absolute after:-inset-y-1 after:inset-x-0', className)}
+      style={{ height: field ? 40 : 36, paddingInline: 12, ...style }}
+    />
+  );
+}
+
+const InGroup = createContext(false);
+
+/** One block of settings: a small heading, then its rows on a single rhythm. */
+export function SettingsGroup({ title, anchor, children }: {
+  title: string;
+  anchor?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section data-setting-anchor={anchor} data-settings-group="" className="border-t border-zinc-800 pt-5">
+      <h3 className={SETTINGS_HEADING_CLASS}>{title}</h3>
+      <InGroup.Provider value><div className="space-y-2">{children}</div></InGroup.Provider>
+    </section>
+  );
+}
+
+/** A form field's name, with room at the end for a live status. */
+export function SettingsFieldLabel({ htmlFor, info, status, children }: {
+  htmlFor?: string;
+  info?: ReactNode;
+  status?: ReactNode;
+  children: string;
+}) {
+  return (
+    <div className="mb-1.5 flex min-h-5 items-center gap-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-white">{children}</label>
+      {info ? <SettingInfo label={children}>{info}</SettingInfo> : null}
+      {status ? <span className="ms-auto flex min-w-0 items-center gap-1 text-xs">{status}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * A row that opens to show its controls: the stream key, badge lending, the
+ * things most people set once. What is inside mounts on first open.
+ */
+export function SettingsFold({ children, defaultOpen = false, ...row }: Omit<SettingsRowProps, 'as' | 'onClick' | 'action' | 'wrapAction' | 'anchor'> & {
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div>
+      <SettingsRow
+        {...row}
+        as="button"
+        expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        action={<ChevronDown aria-hidden className={cn('size-4 text-zinc-400 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')} />}
+      />
+      {open ? <div className="space-y-4 pb-2 pt-3 ps-8 duration-200 animate-in fade-in-0 motion-reduce:animate-none">{children}</div> : null}
+    </div>
+  );
+}
+
 interface SettingsRowProps {
   icon: ReactNode;
   title: ReactNode;
+  /** What is true right now (an address, a count, a state), never what the title already says. */
   description?: ReactNode;
+  /**
+   * An "i" beside the title. Rare on purpose: only where someone could lose
+   * money, privacy or their account, or could not guess from the name. If a
+   * name needs explaining, fix the name.
+   */
+  info?: ReactNode;
+  /** The control this row names: the title becomes its label. */
+  htmlFor?: string;
+  /** Set on a row that opens something below itself. */
+  expanded?: boolean;
   action?: ReactNode;
   /** Let a wide control move below the description when the row is narrow. */
   wrapAction?: boolean;
@@ -50,6 +138,16 @@ interface SettingsRowProps {
   anchor?: string;
 }
 
+/** The "i" after a title. The hard space keeps it on the line of the title's last word. */
+function TitleInfo({ name, className, children }: { name?: string; className?: string; children: ReactNode }) {
+  return (
+    <span className="whitespace-nowrap">
+      {'\u00a0'}
+      <span className={cn('ms-0.5 inline-flex h-5 whitespace-normal align-bottom', className)}><SettingInfo label={name}>{children}</SettingInfo></span>
+    </span>
+  );
+}
+
 /**
  * Shared alignment contract for settings rows.
  *
@@ -62,6 +160,9 @@ export function SettingsRow({
   icon,
   title,
   description,
+  info,
+  htmlFor,
+  expanded,
   action,
   wrapAction = false,
   as: Component = 'div',
@@ -70,22 +171,65 @@ export function SettingsRow({
   disabled = false,
   anchor,
 }: SettingsRowProps) {
+  const titleId = useId();
   const interactive = Component === 'button';
+  // Rows in a SettingsGroup share one height, so a switch, a button and a
+  // plain chevron all sit on the same rhythm.
+  const compact = useContext(InGroup);
+  const name = typeof title === 'string' ? title : undefined;
+  // A button cannot hold the "i" (a button too), so a tappable row with one is
+  // a plain box with its own button stretched underneath.
+  if (interactive && info) {
+    return (
+      <div
+        data-setting-anchor={anchor}
+        data-settings-row=""
+        className={cn('relative -mx-2 grid min-h-9 w-[calc(100%+1rem)] grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 text-left', description ? 'items-start py-1' : 'items-center', disabled && FADED, className)}
+      >
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={disabled}
+          aria-labelledby={titleId}
+          aria-expanded={expanded}
+          data-setting-fold={expanded === undefined ? undefined : ''}
+          className="absolute inset-0 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 [@media(hover:hover)]:hover:bg-white/5"
+        />
+        <span className="pointer-events-none relative flex size-5 shrink-0 items-center justify-center text-zinc-500 [&_img]:size-5 [&_svg]:size-5">{icon}</span>
+        <span className="pointer-events-none relative min-w-0">
+          <span className="block break-words font-medium leading-5 text-white">
+            <span id={titleId}>{title}</span>
+            <TitleInfo name={name} className="pointer-events-auto">{info}</TitleInfo>
+          </span>
+          {description ? <span className="mt-0.5 block break-words text-sm leading-5 text-zinc-500">{description}</span> : null}
+        </span>
+        <span data-settings-action="" className="pointer-events-none relative ms-2 flex min-h-5 shrink-0 items-center self-center">{action}</span>
+      </div>
+    );
+  }
   return (
     <Component
       data-setting-anchor={anchor}
       data-settings-row=""
       type={interactive ? 'button' : undefined}
+      aria-expanded={interactive ? expanded : undefined}
+      data-setting-fold={interactive && expanded !== undefined ? '' : undefined}
       onClick={onClick}
       disabled={interactive ? disabled : undefined}
       className={cn(
-        'w-full min-w-0 items-start gap-x-3 text-left',
+        'w-full min-w-0 gap-x-3 text-left',
+        compact && 'min-h-9',
+        // One line centres on its control; more lines start level with the icon.
+        description || wrapAction ? 'items-start' : 'items-center',
         wrapAction
           ? 'relative flex flex-wrap gap-y-2 ps-8'
           : 'grid grid-cols-[1.25rem_minmax(0,1fr)_auto]',
         interactive &&
-          '-mx-2 w-[calc(100%+1rem)] rounded-xl px-2 py-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
-        disabled ? 'cursor-default opacity-60' : undefined,
+          '-mx-2 w-[calc(100%+1rem)] rounded-xl px-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+        interactive && (compact ? 'py-1' : 'py-2'),
+        // A row that is only locked while it saves does not fade: see Switch.
+        !interactive && '[transition:opacity_150ms]',
+        disabled ? cn('cursor-default', FADED, !interactive && '[transition-delay:700ms]') : undefined,
         className,
       )}
     >
@@ -96,7 +240,10 @@ export function SettingsRow({
         {icon}
       </span>
       <span className={cn('min-w-0', wrapAction && 'flex-[1_1_12rem]')}>
-        <span className="block break-words font-medium leading-5 text-white">{title}</span>
+        <span className="block break-words font-medium leading-5 text-white">
+          {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : title}
+          {info ? <TitleInfo name={name}>{info}</TitleInfo> : null}
+        </span>
         {description ? (
           <span className="mt-0.5 block break-words text-sm leading-5 text-zinc-500">
             {description}

@@ -144,8 +144,9 @@ export function mapApiComment(apiComment: ApiCommentResponse): Comment {
 
   return {
     id: String(apiComment.id),
-    username: apiComment.writor?.username || 'Anonymous',
-    displayName: apiComment.writor?.displayName || undefined,
+    username: apiComment.writor?.username || apiComment.user?.username || 'Anonymous',
+    // `writor` only carries the handle: the name is on the full account row.
+    displayName: apiComment.writor?.displayName || apiComment.user?.displayName || undefined,
     avatar: resolvedAvatar,
     text: apiComment.content || (apiComment as any).text || (apiComment as any).body || '',
     imageUrl: commentImageUrl,

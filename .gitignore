@@ -132,3 +132,6 @@ scripts/*
 
 /public/locale-packs/
 !scripts/fill-public-article-locales.mjs
+
+# Python leftovers
+__pycache__/

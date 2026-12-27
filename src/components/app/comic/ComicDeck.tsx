@@ -17,6 +17,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cdnImage } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { COMIC_WIDTH, comicRatio } from '@/lib/comic-look';
+import { firstPictureDecoding } from '@/lib/first-picture';
 import { ANIMATED_COMIC_BORDERS, isComicBorder } from '@/lib/comic-borders';
 import '@/styles/comic.css';
 
@@ -41,7 +43,6 @@ const EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
 
 /** Cover URL to its clamped aspect ratio. */
 const coverRatios = new Map<string, number>();
-const clampCover = (ratio?: number) => ratio ? Math.max(0.62, Math.min(1.5, ratio)) : undefined;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -148,18 +149,18 @@ export const ComicDeck = memo(function ComicDeck({ images, captions, description
   // landscape strip is not letterboxed in a portrait card. Remembered per
   // cover, so the post page opens at the size the feed card already had
   // instead of starting portrait and jumping.
-  const [ratio, setRatio] = useState(() => coverRatios.get(images[0]) ?? clampCover(hintedImageRatio(images[0])) ?? 0.75);
+  const [ratio, setRatio] = useState(() => coverRatios.get(images[0]) ?? comicRatio(hintedImageRatio(images[0])) ?? 0.75);
   useEffect(() => {
-    const known = coverRatios.get(images[0]) ?? clampCover(hintedImageRatio(images[0]));
+    const known = coverRatios.get(images[0]) ?? comicRatio(hintedImageRatio(images[0]));
     if (known) { setRatio(known); return; }
     const img = new Image();
     img.onload = () => {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const next = clampCover(img.naturalWidth / img.naturalHeight)!;
+      const next = comicRatio(img.naturalWidth / img.naturalHeight)!;
       coverRatios.set(images[0], next);
       setRatio(next);
     };
-    img.src = cdnImage(images[0], { width: 720 }) || '';
+    img.src = cdnImage(images[0], { width: COMIC_WIDTH }) || '';
   }, [images]);
 
   // Holographic and glitter strips only move while the card is on screen.
@@ -178,7 +179,7 @@ export const ComicDeck = memo(function ComicDeck({ images, captions, description
   useEffect(() => {
     if (index === 0 && !full && !warm) return;
     for (const i of [index + 1, index + 2, index - 1]) {
-      const src = i >= 0 && i < total ? cdnImage(images[i], { width: 720 }) : '';
+      const src = i >= 0 && i < total ? cdnImage(images[i], { width: COMIC_WIDTH }) : '';
       if (src) { const img = new Image(); img.decoding = 'async'; img.src = src; }
     }
   }, [index, images, total, full, warm]);
@@ -231,11 +232,11 @@ export const ComicDeck = memo(function ComicDeck({ images, captions, description
       </div>
       <div className="comic-art" style={{ aspectRatio: String(ratio) }}>
         <img
-          src={cdnImage(images[i], { width: 720 })}
+          src={cdnImage(images[i], { width: COMIC_WIDTH })}
           alt={i === index ? alt : ''}
           draggable={false}
           loading={i === 0 && !aboveFold ? 'lazy' : 'eager'}
-          decoding={i === 0 ? 'async' : 'sync'}
+          decoding={i === 0 ? firstPictureDecoding() : 'sync'}
         />
         {descriptions?.[i]?.trim() ? <span className="comic-alt">ALT</span> : null}
       </div>

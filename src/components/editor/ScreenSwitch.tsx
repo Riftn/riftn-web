@@ -23,7 +23,7 @@ export function ScreenSwitch() {
   return <nav aria-label={t("editor.pages.label")} className="space-y-2">
     <p className="text-xs font-semibold text-white">{t("editor.pages.position", { current: current.index + 1, total: pages.length })}</p>
     <div className="flex flex-wrap gap-1.5">
-      {pages.map(page => <button key={page.index} type="button" aria-current={page.index === current.index ? "page" : undefined} onClick={() => pick(page)} className={`min-h-11 rounded-lg border px-3 text-xs transition ${page.index === current.index ? "border-white bg-white text-black" : "border-white/20 bg-white/5 text-white/80 hover:bg-white/10"}`}>
+      {pages.map(page => <button aria-pressed={page.index === current.index} key={page.index} type="button" aria-current={page.index === current.index ? "page" : undefined} onClick={() => pick(page)} className={`min-h-11 rounded-lg border px-3 text-xs transition ${page.index === current.index ? "border-white bg-white text-black" : "border-white/20 bg-white/5 text-white/80 hover:bg-white/10"}`}>
         {t("editor.pages.page", { number: page.index + 1 })}
       </button>)}
     </div>

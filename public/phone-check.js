@@ -1,5 +1,7 @@
 (() => {
   const key = location.hash.slice(1);
+  // Apps from before the light look send no theme and stay dark.
+  const theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';
   const LOGS = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/client-logs';
   let sent = false;
   let errors = 0;
@@ -61,7 +63,7 @@
     widget = window.turnstile.render('#check', {
       sitekey: key,
       action: 'phone_login',
-      theme: 'dark',
+      theme,
       size: 'flexible',
       'refresh-expired': 'auto',
       'refresh-timeout': 'auto',

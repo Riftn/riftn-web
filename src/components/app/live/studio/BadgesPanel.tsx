@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { createEventBadge, endEventBadge, getMyEventBadges, type BadgeAudience } from '@/lib/api/dehub/live-hype';
 
@@ -65,7 +66,7 @@ export function BadgesPanel() {
     <PageSection title={t('liveHype.badges.title')}>
       <p className="mb-3 text-xs text-zinc-500">{t('liveHype.badges.intro')}</p>
       {isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={2} label={t('common.loading')} />
       ) : (
         <>
           {badges.length > 0 && (

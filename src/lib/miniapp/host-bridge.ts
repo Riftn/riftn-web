@@ -20,6 +20,7 @@
  * asks miniapp-auth for a token whose audience is the domain THIS side loaded,
  * not a domain the frame names.
  */
+import { openOutside } from '@/lib/outside-links';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -194,7 +195,7 @@ export function useMiniAppHost(frame: RefObject<HTMLIFrameElement>, options: Min
           const url = cleanExternalUrl(req.params.url);
           if (!url) return fail('invalid', 'Only https:// links can be opened.');
           if (tooSoon('openUrl')) return fail('rate_limited', 'Slow down.');
-          window.open(url, '_blank', 'noopener,noreferrer');
+          openOutside(url);
           return ok();
         }
         case 'actions.addApp': {

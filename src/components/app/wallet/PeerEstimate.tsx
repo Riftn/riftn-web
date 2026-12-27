@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { clearCreateReturn, createReturn } from '@/lib/create-return';
 import { useTranslation } from 'react-i18next';
-import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
+import { BuyIcon, BuyShortcuts, useBuyMethodName } from './BuyShortcuts';
+import { lastBuyMethod, rememberBuyMethod, type BuyMethod } from './buyMethods';
 import { PackCurrency } from './PackCurrency';
 import { PeerCheckout } from './PeerCheckout';
 import { platforms } from './peerIdentityApi';
@@ -18,16 +21,51 @@ function localCurrency() {
   } catch { return 'USD'; }
 }
 
-export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => void; usd?: number; children?: ReactNode }) {
+/** What the pack picker needs to hand over to payment. */
+export type PackPay = {
+  /** The method used last time, already worded, or null on a first purchase. */
+  method: string | null;
+  /** Open the list of ways to pay. */
+  choose: () => void;
+  /** Go to payment: the last method, or the list when there is none. */
+  buy: () => void;
+};
+
+type Props = {
+  onCrypto?: () => void;
+  usd?: number;
+  children?: ReactNode;
+  /** The pack picker, shown first. Payment then takes its place. */
+  packs?: (pay: PackPay) => ReactNode;
+  /** Open on the list of ways to pay, for a buyer coming back from one. */
+  startOnMethods?: boolean;
+  /** Called when the buyer is back on the pack picker. */
+  onPacks?: () => void;
+  /** Where payment brings the buyer back to. Ads also pay amounts that are not packs. */
+  from?: 'buy' | 'ads';
+};
+
+export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = false, onPacks, from }: Props) {
   const { t, i18n } = useTranslation();
   const tokens = Math.round((usd ?? 5) * 1000);
   const rates = usePackRates(localCurrency(), tokens);
-  const checkout = usePackCheckout(tokens);
+  const checkout = usePackCheckout(tokens, from);
+  const [choosing, setChoosing] = useState(startOnMethods);
+  const navigate = useNavigate();
+  const [creating] = useState(createReturn);
+  const name = useBuyMethodName();
+  const last = lastBuyMethod();
+  function pick(method: BuyMethod) {
+    rememberBuyMethod(method);
+    setChoosing(true);
+    if (method === 'crypto') onCrypto?.();
+    else rates.open(method);
+  }
   const { state, chosen, currency, other, showOther } = rates;
-  const { options, busy, start, status } = checkout;
-  const card = usd && options?.packs.includes(tokens) ? options.card : null;
+  const { options, fits, busy, start, status } = checkout;
+  const card = usd && fits ? options?.card : null;
   const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
-  const supported = selected && options?.methods.includes(selected.platform) && options.packs.includes(tokens);
+  const supported = selected && fits && options?.methods.includes(selected.platform);
   const price = (amount: number) => formatPay(amount, currency, i18n.language);
   const cardButton = card ? <button className="pack-card" type="button" disabled={busy} onClick={() => void start(card, 'USD')}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -61,9 +99,16 @@ export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => voi
         status.data?.state === 'cancelled' ? t('packPay.cancelled') : t('packPay.pending')}</strong>
       {status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
         <button className="pack-submit" type="button" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
+      {creating && status.data?.state === 'credited' && <button className="pack-submit" type="button"
+        onClick={() => { clearCreateReturn(); navigate(creating, { replace: true }); }}>{t('topUp.back', { defaultValue: 'Go back and create' })}</button>}
       <button type="button" className="block min-h-11" onClick={checkout.dismiss}>{t('peerBuy.back')}</button>
-    </div> : !rates.active ? <>
-      <BuyShortcuts onCrypto={onCrypto} onPeer={rates.open} />
+    </div> : packs && !choosing && !rates.active ? packs({
+      method: last && name(last),
+      choose: () => setChoosing(true),
+      buy: () => last ? pick(last) : setChoosing(true),
+    }) : !rates.active ? <>
+      <BuyShortcuts onCrypto={onCrypto && (() => pick('crypto'))} onPeer={pick}
+        onBack={packs && (() => { setChoosing(false); onPacks?.(); })} />
       {cardButton}{children}
     </> : <fieldset disabled={busy} className="min-w-0 space-y-3">
       <div className="flex items-center justify-between gap-3">

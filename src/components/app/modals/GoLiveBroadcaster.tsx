@@ -1,4 +1,6 @@
+import type { CameraSide } from '@/features/post/types';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 /**
  * Go Live Broadcaster
  * ===================
@@ -15,9 +17,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { displayPacerStats } from '@/lib/livepeer/display-frame-pacer';
 import { closeLiveMini } from '@/lib/live-mini';
+import { saveLiveResume } from '@/lib/live-resume';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { visualActivity } from '@/lib/visual-activity';
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, memo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -39,6 +42,8 @@ import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   publishToWhip,
+  pictureIsStarved,
+  needsShareAudioSender,
   WhipHttpError,
   type WhipHealth,
   type WhipSession,
@@ -50,6 +55,7 @@ import {
   displaySurfaceOf,
   hearSharedAudioLocally,
   isSharedTabAudioSuppressed,
+  noSoundMessage,
   requestDisplayCapture,
   tuneDisplayAudio,
   tuneDisplayTrack,
@@ -71,6 +77,7 @@ import {
 } from '@/lib/studio/background';
 import { createGuestMixer } from '@/lib/livepeer/guest-mixer';
 import { createProgramOutput } from '@/lib/studio/program';
+import { MODE_LEVELS, channelCeiling, isSoundMode, type SoundMode } from '@/lib/studio/sound-modes';
 import { createAudioDesk, DESK_CHANNELS, type AudioDesk, type DeskChannel, type GateStrength } from '@/lib/studio/audio-desk';
 import {
   SCENES,
@@ -100,10 +107,12 @@ import { SoundboardPanel } from '@/components/app/shared/SoundboardPanel';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
 import { getLiveStream, updateStreamThumbnail } from '@/lib/api/dehub/livestream';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { resolveLikeCount } from '@/lib/engagement';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
+import { PrivateLiveRequestsButton } from '@/components/app/live/private/PrivateLiveRequests';
+import { useIsMyPrivateLive } from '@/components/app/live/private/use-private-live';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { LiveReactionFlow } from '@/components/app/live/LiveReactionFlow';
 import { HostGiftEffects } from '@/components/app/live/HostGiftEffects';
@@ -122,11 +131,15 @@ import {
 } from '@/lib/live-ingest';
 
 import { formatCount } from '@/lib/format-count';
+import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
+import { createShareSoundWatch } from '@/lib/studio/share-sound-watch';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
 const LivePostChat = lazy(() =>
-  import('@/components/app/cards/LivePostChat').then((m) => ({ default: m.LivePostChat }))
+  // The console redraws every second (clock, meters); the chat, and the line
+  // being typed in it, must not.
+  import('@/components/app/cards/LivePostChat').then((m) => ({ default: memo(m.LivePostChat) }))
 );
 
 const logger = createLogger('GoLiveBroadcaster');
@@ -161,17 +174,6 @@ const GLASS_PILL =
  */
 const CONSOLE_POLL_MS = 15_000;
 
-/*
- * When the outgoing picture counts as starved.
- *
- * Under about five frames a second a viewer is not watching a stream, they
- * are watching a slideshow; under ~150 kbit/s the encoder has given up on
- * the picture to protect the voice, which is what WebRTC does first. The
- * numbers are deliberately far below "not great" — this warning is for a
- * broadcast that is failing, not one that is merely soft.
- */
-const STARVED_FPS = 5;
-const STARVED_KBPS = 150;
 /** Consecutive bad samples before it is called (3s each — see whip.ts). */
 const STARVED_SAMPLES = 2;
 
@@ -191,6 +193,8 @@ const POSTER_WIDTH = 640;
 
 interface GoLiveBroadcasterProps {
   cameraEnabled: boolean;
+  /** Which phone camera opens the live; the flip button takes over from there. */
+  cameraSide?: CameraSide;
   micEnabled: boolean;
   fillViewport?: boolean;
   streamKey: string;
@@ -225,6 +229,8 @@ interface GoLiveBroadcasterProps {
    * id the viewers' side has too.
    */
   tokenId?: string;
+  /** When this live first went on air, for one continued after a refresh. */
+  startedAt?: number;
   /** Fired when the creator ends the broadcast; the parent runs API teardown. */
   onEnd: () => void;
   /**
@@ -399,13 +405,13 @@ const MEDIA_FAILURE_WINDOW_MS = 20_000;
  * spot) keeps publishing again for as long as the server holds the live open
  * (STREAM_GRACE_PERIOD_SECONDS in the API), every few seconds.
  */
-const DROP_RECONNECT_GRACE_MS = 90_000;
+const DROP_RECONNECT_GRACE_MS = 5 * 60_000;
 const DROP_RECONNECT_EVERY_MS = 3_000;
 
 /** Turns the DOM's terse permission errors into something a creator can act on. */
 function describeMediaError(error: unknown): string {
   if (error instanceof WhipHttpError && isPathDeadError(error)) {
-    return 'Something on this network blocked the broadcast. Tap Go Live again — the retry takes a different route.';
+    return 'Something on this network blocked the broadcast. Tap Go Live again. The retry takes a different route.';
   }
   if (isNetworkShapedError(error)) {
     return 'Could not reach the streaming server. Check your connection or try again on another network (a VPN often helps).';
@@ -478,6 +484,7 @@ function loadDeskState(): DeskState {
     volume: { mic: 1, game: 1, clip: 1 },
     muted: { mic: false, game: false, clip: false },
     gate: 'off',
+    mode: null,
   };
   try {
     const raw = JSON.parse(window.localStorage.getItem(DESK_STORAGE_KEY) || 'null');
@@ -490,7 +497,7 @@ function loadDeskState(): DeskState {
     const gate: GateStrength = raw.gate === 'low' || raw.gate === 'high' ? raw.gate : 'off';
     // Mutes are not remembered: starting a stream muted by accident is worse
     // than re-muting a channel.
-    return { volume, muted: fallback.muted, gate };
+    return { volume, muted: fallback.muted, gate, mode: isSoundMode(raw.mode) ? raw.mode : null };
   } catch {
     return fallback;
   }
@@ -498,7 +505,7 @@ function loadDeskState(): DeskState {
 
 function saveDeskState(state: DeskState) {
   try {
-    window.localStorage.setItem(DESK_STORAGE_KEY, JSON.stringify({ volume: state.volume, gate: state.gate }));
+    window.localStorage.setItem(DESK_STORAGE_KEY, JSON.stringify({ volume: state.volume, gate: state.gate, mode: state.mode }));
   } catch {
     /* private mode: levels simply are not remembered */
   }
@@ -510,11 +517,13 @@ export function GoLiveBroadcaster({
   playbackId,
   provider,
   cameraEnabled,
+  cameraSide = 'front',
   micEnabled,
   initialScreenStream = null,
   captureCard = false,
   streamId,
   tokenId,
+  startedAt,
   onEnd,
   onLive,
   onSelfHostedUnreachable,
@@ -532,11 +541,14 @@ export function GoLiveBroadcaster({
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>('starting');
   const [errorMessage, setErrorMessage] = useState('');
-  const hasVideo = !!initialScreenStream || captureCard || cameraEnabled;
+  // A camera left off at the start can still join once live (see addCamera).
+  const [cameraAdded, setCameraAdded] = useState(false);
+  const cameraAddedRef = useRef(false);
+  const hasVideo = !!initialScreenStream || captureCard || cameraEnabled || cameraAdded;
   const [micOn, setMicOn] = useState(micEnabled);
   const [hasMic, setHasMic] = useState(micEnabled);
   const [videoOn, setVideoOn] = useState(hasVideo);
-  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>(cameraSide === 'back' ? 'environment' : 'user');
   // Seeded from the prop so the first paint already reads as a screen share
   // (no mirrored self-view frame, no "Starting camera…" on a desktop capture).
   const [captureMode, setCaptureMode] = useState<CaptureMode>(
@@ -550,7 +562,7 @@ export function GoLiveBroadcaster({
   const [bubbleOn, setBubbleOn] = useState(false);
   const [bubbleCorner, setBubbleCorner] = useState<BubbleCorner>('bottom-right');
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useState(() => (startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : 0));
   const [isEnding, setIsEnding] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   /*
@@ -649,10 +661,13 @@ export function GoLiveBroadcaster({
   const [bgMode, setBgMode] = useState<BackgroundMode>('none');
   // The handed-over capture is consumed exactly once, on mount.
   const initialScreenRef = useRef<MediaStream | null>(initialScreenStream);
+  // Opens the broadcast again on the devices it has now. Null until it is on air.
+  const republishRef = useRef<(() => Promise<boolean>) | null>(null);
+  const addingDeviceRef = useRef(false);
   // Mirrors for the async swap paths, which run long after their closures were
   // created and must not act on a stale toggle.
   const videoOnRef = useRef(hasVideo);
-  const facingModeRef = useRef<'user' | 'environment'>('user');
+  const facingModeRef = useRef<'user' | 'environment'>(facingMode);
   const videoLookRef = useRef<VideoEffectId>('none');
   const captureModeRef = useRef<CaptureMode>(
     initialScreenStream ? 'screen' : captureCard ? 'card' : 'camera'
@@ -698,8 +713,7 @@ export function GoLiveBroadcaster({
 
     // A camera the host deliberately switched off sends zero frames, which is
     // the same reading as a collapsed uplink and none of the same problem.
-    const bad =
-      videoOnRef.current && (sample.fps < STARVED_FPS || sample.videoKbps < STARVED_KBPS);
+    const bad = videoOnRef.current && pictureIsStarved(sample, !!screenStreamRef.current);
     badSamplesRef.current = bad ? badSamplesRef.current + 1 : 0;
 
     if (!bad) {
@@ -719,6 +733,7 @@ export function GoLiveBroadcaster({
         audioKbps: sample.audioKbps,
         limitation: sample.limitation,
         rttMs: sample.rttMs,
+        sourceFps: sample.sourceFps,
         visibility: document.visibilityState,
         ...(screenTrack && { pump: displayPacerStats() }),
         ...(screenTrack && {
@@ -739,12 +754,17 @@ export function GoLiveBroadcaster({
    * Until now the only way to see any of it was to open the post in a second
    * tab, which is also the only place the chat lived.
    */
+  const queryClient = useQueryClient();
   const { data: console_ } = useQuery({
     queryKey: ['broadcast-console', streamId],
     queryFn: () => getLiveStream(streamId as string),
     enabled: !!streamId && (phase === 'live' || phase === 'reconnecting'),
     refetchInterval: CONSOLE_POLL_MS,
     staleTime: CONSOLE_POLL_MS,
+  });
+  // A paid tip moves the total with the gift, not on the next poll.
+  useStreamGifts(streamId, phase === 'live' || phase === 'reconnecting', () => undefined, () => {
+    void queryClient.invalidateQueries({ queryKey: ['broadcast-console', streamId] });
   });
   const { data: postLikes } = useQuery({
     queryKey: ['live-broadcast-post-likes', tokenId],
@@ -778,6 +798,7 @@ export function GoLiveBroadcaster({
    */
   const watching = useStreamAudience(streamId, phase === 'live' || phase === 'reconnecting') ?? 0;
   const [viewersOpen, setViewersOpen] = useState(false);
+  const isPrivateLive = useIsMyPrivateLive(streamId ?? undefined);
 
   // The Stages voice-effect graph, reused as-is: mic → effect chain →
   // MediaStreamDestination. The broadcast publishes that destination rather
@@ -794,7 +815,9 @@ export function GoLiveBroadcaster({
   } = useVoiceEffects();
 
   const probeCameras = useCallback(() => {
-    if (!cameraEnabled) return;
+    // Read through a ref: the connect effect depends on this callback, and a
+    // camera joining a running broadcast must not start it over.
+    if (!cameraEnabled && !cameraAddedRef.current) return;
     navigator.mediaDevices
       ?.enumerateDevices()
       .then((devices) => {
@@ -1394,6 +1417,7 @@ export function GoLiveBroadcaster({
     videoSwapRef.current = true;
 
     let display: MediaStream | null = null;
+    let reconnectingShare: MediaStreamTrack | null = null;
     try {
       display = await requestDisplayCapture(SCREEN_CONSTRAINTS);
       const track = display.getVideoTracks()[0] ?? null;
@@ -1412,13 +1436,23 @@ export function GoLiveBroadcaster({
 
       screenStreamRef.current = display;
       watchForShareStop(track);
-      await applySystemAudio(display.getAudioTracks()[0] ?? null);
+      const shared = display.getAudioTracks()[0] ?? null;
+      await applySystemAudio(shared);
+      if (!shared) toast.info(noSoundMessage(t), { duration: 10_000 });
 
       setMirror(false);
       setVideoOn(true);
       captureModeRef.current = 'screen';
       setCaptureMode('screen');
       display = null; // adopted — must not be stopped below
+
+      // Without Web Audio the first sound can arrive with this share.
+      // Reuse the same connection recovery as adding the first microphone.
+      const raw = program.unwrap(guestMixer.unwrap(sessionRef.current));
+      if (republishRef.current && track.readyState === 'live' && needsShareAudioSender(raw, streamRef.current, shared)) {
+        reconnectingShare = track;
+        await republishRef.current();
+      }
     } catch (error) {
       // Dismissing the picker throws NotAllowedError; that is a normal "no".
       logger.info('Screen share not started', error);
@@ -1426,7 +1460,12 @@ export function GoLiveBroadcaster({
       display?.getTracks().forEach((t) => t.stop());
       videoSwapRef.current = false;
     }
-  }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook]);
+    // The browser can end this share while the swap lock is held. Let the
+    // existing stop handler finish once the replacement session is ready.
+    if (reconnectingShare?.readyState === 'ended' && screenStreamRef.current?.getVideoTracks()[0] === reconnectingShare) {
+      await stopScreenShare();
+    }
+  }, [canShareScreen, swapVideoTrack, applySystemAudio, watchForShareStop, releaseLook, program, guestMixer, stopScreenShare, t]);
 
   const changeSharedTabMonitor = (hear: boolean) => {
     sharedAudioMonitor.setHear(hear);
@@ -1726,6 +1765,8 @@ export function GoLiveBroadcaster({
         // Resolves false when there is nothing to move or the move failed, and
         // the caller shows its error as before.
         let livepeerFallbackUsed = false;
+        // The route on air now, for putting a new device on it.
+        let onRelay = false;
         const fallBackToLivepeer = async (dead: WhipSession | null): Promise<boolean> => {
           const ask = onSelfHostedUnreachableRef.current;
           if (livepeerFallbackUsed || !ask || !directBits.url) return false;
@@ -1739,6 +1780,8 @@ export function GoLiveBroadcaster({
             if (cancelled) return true;
             if (!moved?.streamKey || moved.provider === 'mediamtx') return false;
             logger.warn('self-hosted ingest unreachable; publishing on Livepeer');
+            // This session is on other credentials than openSession knows.
+            republishRef.current = null;
             const next = await publishToWhip({
               streamKey: moved.streamKey,
               stream,
@@ -1858,7 +1901,7 @@ export function GoLiveBroadcaster({
                   setPhase('error');
                   setErrorMessage(
                     mediaDied
-                      ? 'This network blocked the video from leaving your device. Tap Go Live again — the retry takes a different route.'
+                      ? 'This network blocked the video from leaving your device. Tap Go Live again. The retry takes a different route.'
                       : detail || 'The broadcast connection failed.'
                   );
                   // Nothing left to try, so holding the camera, mic and wake
@@ -1881,6 +1924,7 @@ export function GoLiveBroadcaster({
           });
           acceptedAt = Date.now();
           opened = session;
+          onRelay = viaRelay;
           return session;
         };
 
@@ -1956,6 +2000,11 @@ export function GoLiveBroadcaster({
           setPhase('error');
           setErrorMessage(t('goLive.connectionFailed'));
           void teardown();
+        };
+
+        republishRef.current = async () => {
+          await reconnectAfterDrop(program.unwrap(guestMixer.unwrap(sessionRef.current)), onRelay);
+          return !cancelled && !!sessionRef.current;
         };
 
         let session: WhipSession;
@@ -2041,6 +2090,7 @@ export function GoLiveBroadcaster({
 
     return () => {
       cancelled = true;
+      republishRef.current = null;
       void teardown();
     };
     // facingMode deliberately excluded: switching cameras swaps the track in
@@ -2093,10 +2143,61 @@ export function GoLiveBroadcaster({
     };
   }, [phase, program, guestMixer]);
 
+  // Shared sound that dies as the creator changes tab or window is joined to
+  // the mix again, and noted with what the browser said about it.
+  useEffect(() => {
+    if (!desk || (phase !== 'live' && phase !== 'reconnecting')) return;
+    const watch = createShareSoundWatch();
+    const moved = () => watch.moved(Date.now());
+    const check = () => {
+      const audio = systemAudioRef.current;
+      const { volume, muted } = deskStateRef.current;
+      if (!audio || muted.game || volume.game <= 0) return;
+      if (!watch.tick(desk.level('game'), Date.now())) return;
+      const screen = screenStreamRef.current?.getVideoTracks()[0];
+      logger.warn('shared sound stopped after a tab change', {
+        mix: desk.state(),
+        soundMuted: audio.muted,
+        soundState: audio.readyState,
+        displaySurface: displaySurfaceOf(screen),
+        displayMuted: screen?.muted,
+        playedHere: isSharedTabAudioSuppressed(audio),
+        mic: !!micTrackRef.current,
+        visibility: document.visibilityState,
+      });
+      void desk.resume();
+      desk.rejoin('game');
+    };
+    const id = window.setInterval(check, 1000);
+    document.addEventListener('visibilitychange', moved);
+    window.addEventListener('focus', moved);
+    window.addEventListener('blur', moved);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', moved);
+      window.removeEventListener('focus', moved);
+      window.removeEventListener('blur', moved);
+    };
+  }, [desk, phase]);
+
   // Closing the tab must end the stream, not strand it until Livepeer's
   // ingest timeout. pagehide fires on iOS where beforeunload does not.
+  // A refresh is not the end: what was on air is noted for this tab, and the
+  // reloaded page offers to continue it (see lib/live-resume).
+  const leavingRef = useRef<Parameters<typeof saveLiveResume>[0] | null>(null);
+  leavingRef.current = streamId && tokenId && !isEnding && (phase === 'live' || phase === 'reconnecting')
+    ? {
+        streamId,
+        tokenId,
+        source: captureMode === 'card' ? 'capture' : captureMode,
+        camera: videoOn && captureMode === 'camera',
+        mic: micOn && hasMic,
+        startedAt: Date.now() - elapsed * 1000,
+      }
+    : null;
   useEffect(() => {
     const onPageHide = () => {
+      if (leavingRef.current) saveLiveResume(leavingRef.current);
       void sessionRef.current?.stop();
       streamRef.current?.getTracks().forEach((t) => t.stop());
       micTrackRef.current?.stop();
@@ -2169,13 +2270,90 @@ export function GoLiveBroadcaster({
     };
   }, [phase, streamId]);
 
+  /**
+   * A broadcast can start with only a camera, only a mic, or only a screen.
+   * Whatever was left off is asked for here, on the creator's own tap, and
+   * nothing else may call these: a scene must never open a device by itself.
+   */
+  const addMic = async () => {
+    if (addingDeviceRef.current || !streamRef.current || !sessionRef.current) return;
+    addingDeviceRef.current = true;
+    try {
+      const track = await acquireMic();
+      if (!track) {
+        toast.error(t('square.cameraBlocked'));
+        return;
+      }
+      // The live may have ended while the browser was asking.
+      const stream = streamRef.current;
+      if (!stream) {
+        track.stop();
+        rawMicStreamRef.current?.getTracks().forEach((raw) => raw.stop());
+        rawMicStreamRef.current = null;
+        cleanupVoice();
+        return;
+      }
+      const hadSound = stream.getAudioTracks().length > 0;
+      micTrackRef.current = track;
+      sceneMutedMicRef.current = false;
+      await applySystemAudio(systemAudioRef.current);
+      setHasMic(true);
+      setMicOn(true);
+      // Without the audio desk a silent start has no sound to swap into.
+      if (!hadSound) await republishRef.current?.();
+    } finally {
+      addingDeviceRef.current = false;
+    }
+  };
+
+  const addCamera = async () => {
+    if (addingDeviceRef.current || videoSwapRef.current || !streamRef.current || !republishRef.current) return;
+    addingDeviceRef.current = true;
+    videoSwapRef.current = true;
+    let track: MediaStreamTrack | null = null;
+    try {
+      const capture = await navigator.mediaDevices.getUserMedia({ video: { ...cameraConstraints(), facingMode }, audio: false });
+      track = capture.getVideoTracks()[0] ?? null;
+      const stream = streamRef.current;
+      const republish = republishRef.current;
+      if (!track || !stream || !republish) return;
+      const camera = track;
+      stream.addTrack(camera);
+      track = null; // the stream's now: teardown stops it
+      videoOnRef.current = true;
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setMirror(camera.getSettings?.().facingMode !== 'environment');
+      cameraAddedRef.current = true;
+      setCameraAdded(true);
+      probeCameras();
+      setVideoOn(true);
+      // A sound-only connection has no place for a picture, so it is opened
+      // again with both. Viewers see the same short pause as a dropped network.
+      // Handing the track over once more puts it in a picture shared with guests.
+      if (await republish()) await sessionRef.current?.replaceTrack('video', camera);
+    } catch (error) {
+      logger.warn('Could not turn the camera on', error);
+      toast.error(t('square.cameraBlocked'));
+    } finally {
+      track?.stop();
+      addingDeviceRef.current = false;
+      videoSwapRef.current = false;
+    }
+  };
+
   const toggleMic = () => {
     // Muting happens at the RAW capture, upstream of the effect graph — never
     // on the published track. The published track is the graph's output, which
     // also carries soundboard clips and, when a screen is shared, the system
     // audio; disabling it would take all of that off air with the voice.
-    if (!rawMicStreamRef.current) return;
+    if (!rawMicStreamRef.current) {
+      void addMic();
+      return;
+    }
     const next = !micOn;
+    // The mic is the creator's again, so a scene that had muted it must not
+    // turn it back on when it ends.
+    sceneMutedMicRef.current = false;
     setRawMicEnabled(next);
     setMicOn(next);
   };
@@ -2270,7 +2448,10 @@ export function GoLiveBroadcaster({
 
   const toggleVideo = () => {
     const track = streamRef.current?.getVideoTracks()[0];
-    if (!track) return;
+    if (!track) {
+      void addCamera();
+      return;
+    }
     track.enabled = !track.enabled;
     // With a look on, the published track is a canvas: disabling that alone
     // would leave the camera capturing — and its indicator light on — behind a
@@ -2400,6 +2581,26 @@ export function GoLiveBroadcaster({
     updateDesk((s) => ({ ...s, gate }));
   };
 
+  /** Talking, Gaming or Music: moves every slider to where the mode starts. */
+  const setSoundMode = (mode: SoundMode) => {
+    const levels = MODE_LEVELS[mode];
+    for (const c of DESK_CHANNELS) deskRef.current?.setVolume(c, levels[c]);
+    updateDesk((s) => ({ ...s, mode, volume: { ...levels } }));
+    // Music with nothing shared is played into the mic, where speech
+    // processing would strip it. Reopening the mic drops a voice effect, so a
+    // creator using one keeps the mic they have.
+    const musicMic = mode === 'music' && (micMusic || !systemAudioRef.current);
+    if (musicMic !== micMusic && effect === 'none') void changeMicMusic(musicMic);
+  };
+
+  // Music is held in the green until its slider goes past where it started.
+  useEffect(() => {
+    if (!desk) return;
+    for (const c of DESK_CHANNELS) {
+      desk.setCeiling(c, channelCeiling(deskState.mode, c, deskState.volume[c], micMusic));
+    }
+  }, [desk, micMusic, deskState.mode, deskState.volume]);
+
   // The noise gate would chop a song up between its notes.
   useEffect(() => {
     desk?.setGate(micMusic ? 'off' : deskState.gate);
@@ -2422,16 +2623,32 @@ export function GoLiveBroadcaster({
     }
   };
 
+  const muteForScene = () => {
+    if (!micOn || !rawMicStreamRef.current) return;
+    sceneMutedMicRef.current = true;
+    setRawMicEnabled(false);
+    setMicOn(false);
+  };
+
   const sceneDefaults = (id: SceneId) => ({
     title: t(`studioDeck.scenes.names.${id}`),
     subtitle: SCENES[id].kind === 'card' ? t(`studioDeck.scenes.subtitles.${id}`) : undefined,
   });
 
   const sceneStartedAtRef = useRef(0);
-  const showCard = async (id: SceneId, customs: Partial<Record<SceneId, SceneCustom>>) => {
+  // Only the newest card change lands: a slow picture must not put back a card
+  // that has come down since, or an older wording over a newer one.
+  const cardTurnRef = useRef(0);
+  const showCard = async (id: SceneId, customs: Partial<Record<SceneId, SceneCustom>>, edit = false) => {
+    const turn = ++cardTurnRef.current;
     const custom = customs[id];
     const image = custom?.image ? await loadImage(custom.image).catch(() => null) : null;
-    program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current));
+    if (turn !== cardTurnRef.current) return;
+    program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current), { edit });
+  };
+  const takeCardDown = () => {
+    cardTurnRef.current += 1;
+    program.setCard(null);
   };
 
   // A screen-first broadcast has no camera to return to. Keep the current
@@ -2454,7 +2671,7 @@ export function GoLiveBroadcaster({
       if (SCENES[id].layout === 'screen-bubble' && captureModeRef.current === 'screen') {
         if (!(await requestStopScreenShare())) return;
       }
-      program.setCard(null);
+      takeCardDown();
       restoreSceneMic();
       setActiveScene(null);
     } finally {
@@ -2476,11 +2693,7 @@ export function GoLiveBroadcaster({
         sceneStartedAtRef.current = Date.now();
         await showCard(id, sceneCustoms);
         if (sceneMutesMic(id, sceneCustoms[id])) {
-          if (micOn && rawMicStreamRef.current) {
-            sceneMutedMicRef.current = true;
-            setRawMicEnabled(false);
-            setMicOn(false);
-          }
+          muteForScene();
         } else {
           restoreSceneMic();
         }
@@ -2493,9 +2706,11 @@ export function GoLiveBroadcaster({
           } else if (captureModeRef.current === 'card' && bubbleRef.current) await toggleCameraBubble();
         } else if (def.layout === 'screen-bubble') {
           if (captureModeRef.current === 'camera') await startScreenShare();
-          if (captureModeRef.current !== 'camera' && !bubbleRef.current) await toggleCameraBubble();
+          // The screen picker was closed: whatever was on air stays on air.
+          if (captureModeRef.current === 'camera') return;
+          if (!bubbleRef.current) await toggleCameraBubble();
         }
-        program.setCard(null);
+        takeCardDown();
         restoreSceneMic();
       }
       setActiveScene(id);
@@ -2509,7 +2724,15 @@ export function GoLiveBroadcaster({
     setSceneCustoms(next);
     if (!saveSceneCustoms(next)) toast.error(t('studioDeck.imageTooLarge'));
     // The card on air follows the edit.
-    if (activeScene === id && SCENES[id].kind === 'card') void showCard(id, next);
+    if (activeScene !== id || SCENES[id].kind !== 'card') return;
+    if (change.muteMic === true) muteForScene();
+    else if (change.muteMic === false) restoreSceneMic();
+    // A new length counts from now. Counted from when the card went up, a
+    // shorter one could already be over and drop the card on the spot.
+    if (change.countdownMinutes !== undefined && change.countdownMinutes !== activeCountdownMinutes) {
+      sceneStartedAtRef.current = Date.now();
+    }
+    void showCard(id, next, true);
   };
 
   // A countdown card comes down by itself at zero, so the picture returns
@@ -2698,9 +2921,10 @@ export function GoLiveBroadcaster({
               </button>
             )}
 
-            <span className={cn(GLASS_PILL, 'font-mono text-[11px] text-white')}>
+            <span className={cn(GLASS_PILL, 'tabular-nums text-[11px] text-white')}>
               {formatElapsed(elapsed)}
             </span>
+            {streamId && fullBleed && isPrivateLive && <PrivateLiveRequestsButton streamId={streamId} className="h-8" />}
           </div>
         )}
 
@@ -2720,7 +2944,8 @@ export function GoLiveBroadcaster({
           'flex items-center gap-2',
           // Wraps on a computer, so the first button is never cut off.
           !fullBleed && 'flex-wrap justify-center',
-          // Floating over the picture, nothing behind them. The row can outgrow
+          // Floating over the picture on a soft shade, so they read on a black
+          // screen share as well as a bright one. The row can outgrow
           // a narrow phone once screen share, bubble and flip are all showing,
           // so it scrolls sideways rather than wrapping into the video.
           fullBleed &&
@@ -2728,18 +2953,16 @@ export function GoLiveBroadcaster({
             // does not. justify-center on an overflowing row pushes the start
             // off the left edge where no scroll reaches it, which hid the mic
             // and camera buttons on a phone.
-            'absolute inset-x-0 bottom-0 z-10 justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+            'absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
         )}
       >
         <ControlButton
           floating={fullBleed}
           active={micOn}
           onClick={toggleMic}
-          disabled={phase === 'error' || !hasMic}
+          disabled={phase === 'error' || (!hasMic && (isCard || phase !== 'live'))}
           label={
-            !hasMic && !micEnabled && !isCard
-              ? t('goLive.micOff')
-              : !hasMic
+            !hasMic && isCard
               ? _copy("copy.87c132fee0b3", { defaultValue: "No microphone available" })
               : micOn
                 ? _copy("copy.2d1be6900bbe", { defaultValue: "Mute microphone" })
@@ -2753,7 +2976,7 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active={videoOn}
           onClick={toggleVideo}
-          disabled={!hasVideo || phase === 'error'}
+          disabled={phase === 'error' || (!hasVideo && phase !== 'live')}
           label={
             videoOn
               ? isScreen
@@ -2957,6 +3180,9 @@ export function GoLiveBroadcaster({
               {watching}{_copy("copy.dcb8e1a4fcaa", { defaultValue: " watching" })}
             </button>
           )}
+          {streamId && !fullBleed && isPrivateLive && (
+            <PrivateLiveRequestsButton streamId={streamId} />
+          )}
           <span className="flex items-center gap-1.5 leading-none">
             <Heart className="h-3.5 w-3.5 shrink-0" />
             <span className="tabular-nums">{formatCount(postLikes ?? room?.likes ?? 0)}</span>
@@ -2964,7 +3190,7 @@ export function GoLiveBroadcaster({
           {/* No gift icon: the DHB coin already says what this number is, and
               two glyphs around one figure read as two separate stats. */}
           <DhbAmount
-            amount={<span className="tabular-nums">{room?.totalTips ?? 0}</span>}
+            amount={<span className="tabular-nums">{formatCount(room?.totalTips ?? 0)}</span>}
             iconClassName="h-3.5 w-3.5"
             className="gap-1.5 leading-none"
           />
@@ -2985,8 +3211,8 @@ export function GoLiveBroadcaster({
           <SignalLow className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {health?.limitation === 'cpu'
-              ? _copy("copy.4315d2b20d81", { defaultValue: "This device cannot encode the video fast enough — viewers are seeing a frozen picture. Closing other apps will help." })
-              : _copy("copy.e39f372d587a", { defaultValue: "Your upload has dropped — viewers are seeing a frozen picture even though your preview looks fine. Moving closer to the router or switching networks will help." })}
+              ? _copy("copy.4315d2b20d81", { defaultValue: "This device can't keep up, so viewers see a frozen picture. Close other apps." })
+              : _copy("copy.e39f372d587a", { defaultValue: "Your connection dropped, so viewers see a frozen picture. Move closer to the router or switch network." })}
             {health ? ` (${health.fps} fps · ${health.videoKbps} kbps)` : ''}
           </span>
         </div>
@@ -3008,7 +3234,7 @@ export function GoLiveBroadcaster({
           picture, so the room is always in view and nothing jumps to show it. */}
       {!fullBleed && (openPanel === 'none' || openPanel === 'chat') && tokenId && (
         <div className="flex min-h-0 flex-1 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
-          <Suspense fallback={<ChatSkeleton />}>
+          <Suspense fallback={<ChatLinesLoading size="live" />}>
             <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost menuInDrawer />
           </Suspense>
         </div>
@@ -3042,13 +3268,11 @@ export function GoLiveBroadcaster({
           // "below the video" once the video is the whole screen. Bottom-
           // aligned so a quiet room keeps the composer where a busy one has
           // it even when the first viewer has yet to join.
-          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[55dvh] max-w-lg flex-col justify-end"
+          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[70dvh] max-w-lg flex-col justify-end"
         >
           <Suspense
             fallback={
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-5 w-5 animate-spin text-white/60" />
-              </div>
+              <ChatLinesLoading size="live" count={5} />
             }
           >
             {/* isHost: the same panel viewers see on the post page, plus the
@@ -3071,7 +3295,7 @@ export function GoLiveBroadcaster({
           )}
         >
           <VoiceEffectSelector activeEffect={effect} onSelect={(id) => void changeEffect(id)} />
-          <p className="mt-2 text-[11px] text-zinc-500">{_copy("copy.73d1216aba0a", { defaultValue: "Viewers hear the effect; your own captions and transcripts still read the unprocessed microphone." })}</p>
+          <p className="mt-2 text-[11px] text-zinc-500">{_copy("copy.73d1216aba0a", { defaultValue: "Viewers hear this. Your captions still use your real voice." })}</p>
         </div>
       )}
 
@@ -3089,7 +3313,7 @@ export function GoLiveBroadcaster({
             backgroundBlur={backgroundBlur}
             onToggleBackgroundBlur={() => void toggleBackgroundBlur()}
           />
-          <p className="mt-2 text-[11px] text-zinc-500">{t('videoLooks.hint')}</p>
+          
           {backgroundRemovalSupported() && (
             <BackgroundPicker
               mode={bgMode}
@@ -3141,6 +3365,7 @@ export function GoLiveBroadcaster({
           <AudioPanel
             desk={desk}
             state={deskState}
+            onMode={setSoundMode}
             onVolume={setChannelVolume}
             onMute={setChannelMuted}
             onGate={setGate}
@@ -3172,7 +3397,7 @@ export function GoLiveBroadcaster({
         onClose={() => setTool(null)}
         playClip={playClip}
         stopClip={stopInjectedSound}
-        errorMessage="Could not play that — your microphone feed is not running"
+        errorMessage="Could not play that. Your microphone feed is not running"
       />
       </div>
       </div>
@@ -3209,7 +3434,7 @@ export function GoLiveBroadcaster({
         ) : (
           <Radio className="h-4 w-4" />
         )}
-        {fullBleed ? null : isEnding ? _copy("copy.3677a36e467e", { defaultValue: "Ending…" }) : _copy("copy.ee288ef2bd85", { defaultValue: "End Stream" })}
+        {fullBleed ? null : isEnding ? _copy("copy.3677a36e467e", { defaultValue: "Ending…" }) : _copy("copy.ee288ef2bd85", { defaultValue: "End stream" })}
       </button>
 
       {streamId && <BroadcasterViewersSheet streamId={streamId} open={viewersOpen} onOpenChange={setViewersOpen} live />}
@@ -3218,21 +3443,6 @@ export function GoLiveBroadcaster({
         onOpenChange={setConfirmEnd}
         onConfirm={() => void handleEnd()}
       />
-    </div>
-  );
-}
-
-/** The chat column's first frame: the shape of a quiet room, so nothing jumps when it loads. */
-function ChatSkeleton() {
-  return (
-    <div className="flex h-full min-h-[16rem] flex-col justify-end gap-3" aria-hidden>
-      {[72, 56, 84].map((w, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <div className="size-6 shrink-0 animate-pulse rounded-full bg-white/10" />
-          <div className="h-3 animate-pulse rounded-full bg-white/10" style={{ width: `${w}%` }} />
-        </div>
-      ))}
-      <div className="mt-1 h-10 animate-pulse rounded-xl bg-white/[0.06]" />
     </div>
   );
 }
@@ -3271,14 +3481,15 @@ function ControlButton({
       title={label}
       data-golive-tool={pressed ? 'open' : active ? 'on' : 'off'}
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40',
+        'flex shrink-0 items-center justify-center rounded-xl transition-colors',
         floating
           ? cn(
-              'h-12 w-12 [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.9))]',
-              pressed ? 'bg-white/20 text-white' : active ? 'text-white active:text-white/70' : 'text-red-400 active:text-red-300'
+              // A control that can't be used right now still has to be seen.
+              'h-12 w-12 [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.9))] disabled:opacity-70 [&_svg]:size-6 [&_svg]:stroke-[2.25]',
+              pressed ? 'bg-white/25 text-white' : active ? 'text-white active:text-white/70' : 'text-red-300 active:text-red-200'
             )
           : cn(
-              'h-11 w-11 border',
+              'h-11 w-11 border disabled:opacity-40',
               pressed
                 ? 'border-white/60 bg-white/25 text-white'
                 : active

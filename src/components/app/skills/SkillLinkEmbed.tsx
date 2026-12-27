@@ -33,7 +33,7 @@ export function SkillLinkEmbed({ slug, path, fallback }: { slug: string; path: s
       </button>
       <div className="flex items-center justify-between px-2 border-t border-white/10">
         <button type="button" className="px-2 h-9 text-xs font-medium text-white" onClick={() => navigate(path)}>
-          {t('skills.useInAssistant', { defaultValue: 'Use in Assistant' })}
+          {t('skills.useInAssistant', { defaultValue: 'Use in assistant' })}
         </button>
         <SkillShareButton slug={skill.slug} />
       </div>

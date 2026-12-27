@@ -11,13 +11,8 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  * request body lives in the generate-3d edge function, not here.
  *
  * ── On `baseCostUsd` ─────────────────────────────────────────────────────────
- * fal.ai does not publish a per-generation price on the 3D model pages the way
- * it does for video, so these are deliberately CONSERVATIVE (rounded up)
- * estimates. They set what a creator is charged, at the shared 20% markup, so
- * erring high means the platform is never underwater on a generation. Reconcile
- * them against a real fal.ai invoice after the first week of traffic and adjust
- * — a number that is too high is a pricing decision, a number that is too low
- * is a loss on every mesh.
+ * What the provider bills at the settings sent, read off its price pages on
+ * 24 Dec 2026, before the 25% margin. Mirrors MODEL3D_COST_USD on the server.
  */
 
 export type Model3dMode = 'text-to-3d' | 'image-to-3d';
@@ -29,7 +24,7 @@ export interface Model3dModel {
   supports: Model3dMode[];
   tier: 'premium' | 'standard' | 'fast';
   emoji: string;
-  /** Base cost in USD before markup. See the note above — estimated, not published. */
+  /** Base cost in USD before markup. See the note above — the provider rate. */
   baseCostUsd: number;
   /** Surcharge applied when standard textures are requested. */
   texturedMultiplier?: number;
@@ -69,8 +64,8 @@ export interface Model3dModel {
   tips?: string[];
 }
 
-/** Markup percentage (20% = 1.2x cost), matching image and video generation. */
-export const MODEL3D_GENERATION_MARKUP = 0.2;
+/** A 25% margin (price = cost / 0.75), matching image and video generation. */
+export const MODEL3D_GENERATION_MARKUP = 1 / 3;
 
 /**
  * Final USD cost with markup.
@@ -102,16 +97,17 @@ export const getModel3dCostDhb = (
 };
 
 export const MODEL3D_MODELS: Record<string, Model3dModel> = {
-  'tripo-2.5': {
-    id: 'tripo-2.5',
-    name: 'Tripo 2.5',
+  'tripo-3.1': {
+    id: 'tripo-3.1',
+    name: 'Tripo 3.1',
     get description() { return _translateCopy("copy.fff1c1ce5e17", { defaultValue: "Best all-round mesh, text or image" }); },
     supports: ['text-to-3d', 'image-to-3d'],
     tier: 'premium',
     emoji: '🗿',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.25,
+    texturedMultiplier: 1.4,
     // Tripo bills HD texturing above standard; untextured is the base rate.
-    hdMultiplier: 1.5,
+    hdMultiplier: 1.8,
     supportsTexture: true,
     supportsPbr: true,
     supportsFaceLimit: true,
@@ -122,10 +118,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '1-3 min',
     get tips() {
       return [
-        _translateCopy("copy.17f0305abae4", { defaultValue: "🗿 The safe default — clean topology and reliable texturing" }),
-        _translateCopy("copy.4e4a6fee7170", { defaultValue: "🖼️ Attach an image for a much closer match than text alone" }),
-        _translateCopy("copy.3952ec2eadc0", { defaultValue: "📐 Quad topology if you plan to edit the mesh in Blender" }),
-        _translateCopy("copy.a2295359cbd3", { defaultValue: "🎨 HD textures cost more but hold up close to camera" }),
+        _translateCopy("copy.17f0305abae4", { defaultValue: "The safe default: clean topology and reliable texturing" }),
+        _translateCopy("copy.4e4a6fee7170", { defaultValue: "Attach an image for a much closer match than text alone" }),
+        _translateCopy("copy.3952ec2eadc0", { defaultValue: "Quad topology if you plan to edit the mesh in Blender" }),
+        _translateCopy("copy.a2295359cbd3", { defaultValue: "HD textures cost more but hold up close to camera" }),
       ];
     },
   },
@@ -136,7 +132,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['image-to-3d'],
     tier: 'standard',
     emoji: '🌏',
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.16,
     texturedMultiplier: 3,
     supportsTexture: true,
     supportsSeed: true,
@@ -144,10 +140,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '1-2 min',
     get tips() {
       return [
-        _translateCopy("copy.29eb0bd604b2", { defaultValue: "🌏 Strongest geometry for the price" }),
-        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "🖼️ Needs an image — it has no text-to-3D path" }),
-        _translateCopy("copy.1ad2517b885e", { defaultValue: "⚪ Untextured is a third of the price; texture only when you need it" }),
-        _translateCopy("copy.8e0359a174a2", { defaultValue: "🔍 Higher octree resolution sharpens detail and costs render time" }),
+        _translateCopy("copy.29eb0bd604b2", { defaultValue: "Strongest geometry for the price" }),
+        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "Needs an image. It has no text-to-3D path" }),
+        _translateCopy("copy.1ad2517b885e", { defaultValue: "Untextured is a third of the price; texture only when you need it" }),
+        _translateCopy("copy.8e0359a174a2", { defaultValue: "Higher octree resolution sharpens detail and costs render time" }),
       ];
     },
   },
@@ -158,19 +154,17 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['image-to-3d'],
     tier: 'fast',
     emoji: '⚡',
-    baseCostUsd: 0.08,
-    // Larger texture maps cost more compute time on the same endpoint.
-    hdMultiplier: 1.4,
+    baseCostUsd: 0.02,
     supportsTexture: true,
     supportsSeed: true,
     maxReferenceImages: 1,
     typicalDuration: '30-60 s',
     get tips() {
       return [
-        _translateCopy("copy.9f83d1d03403", { defaultValue: "⚡ Fastest way to see whether an idea reads in 3D" }),
-        _translateCopy("copy.180bf6efef31", { defaultValue: "🖼️ Image only — describe nothing, attach something" }),
-        _translateCopy("copy.ff4dc503a91d", { defaultValue: "🔁 Pin a seed to compare settings on the same mesh" }),
-        _translateCopy("copy.322eae865bed", { defaultValue: "💡 Cheap enough to run three times and pick the best" }),
+        _translateCopy("copy.9f83d1d03403", { defaultValue: "Fastest way to see whether an idea reads in 3D" }),
+        _translateCopy("copy.180bf6efef31", { defaultValue: "Image only. Describe nothing, attach something" }),
+        _translateCopy("copy.ff4dc503a91d", { defaultValue: "Pin a seed to compare settings on the same mesh" }),
+        _translateCopy("copy.322eae865bed", { defaultValue: "Cheap enough to run three times and pick the best" }),
       ];
     },
   },
@@ -181,9 +175,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['text-to-3d', 'image-to-3d'],
     tier: 'premium',
     emoji: '💎',
-    baseCostUsd: 0.45,
-    // HD maps onto Rodin's `quality: 'high'`, which bills above `medium`.
-    hdMultiplier: 1.6,
+    baseCostUsd: 0.4,
     supportsTexture: true,
     supportsPbr: true,
     // Rodin is the only one here whose endpoint takes prompt and image together.
@@ -192,10 +184,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '2-5 min',
     get tips() {
       return [
-        _translateCopy("copy.399f6c7158f3", { defaultValue: "💎 The one to use when the mesh is going into a real pipeline" }),
-        _translateCopy("copy.13bb81848781", { defaultValue: "📦 Exports FBX, OBJ, USDZ and STL as well as GLB" }),
-        _translateCopy("copy.beba774c16f6", { defaultValue: "✨ PBR materials react properly to scene lighting" }),
-        _translateCopy("copy.ccb72461e35d", { defaultValue: "🖼️ Works from a prompt, an image, or both together" }),
+        _translateCopy("copy.399f6c7158f3", { defaultValue: "The one to use when the mesh is going into a real pipeline" }),
+        _translateCopy("copy.13bb81848781", { defaultValue: "Exports FBX, OBJ, USDZ and STL as well as GLB" }),
+        _translateCopy("copy.beba774c16f6", { defaultValue: "PBR materials react properly to scene lighting" }),
+        _translateCopy("copy.ccb72461e35d", { defaultValue: "Works from a prompt, an image, or both together" }),
       ];
     },
   },
@@ -211,7 +203,7 @@ export type TextureQuality = (typeof TEXTURE_QUALITIES)[number];
 /** Poly budgets, phrased by what they are for rather than by a raw number. */
 export const FACE_LIMIT_PRESETS: { value: number; label: string; detail: string }[] = [
   { value: 10_000, get label() { return _translateCopy("copy.99a4c3f7f9da", { defaultValue: "Game-ready" }); }, get detail() { return _translateCopy("copy.427c17ea8cbe", { defaultValue: "Light enough for realtime" }); } },
-  { value: 30_000, get label() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); }, get detail() { return _translateCopy("copy.72773b8a1d40", { defaultValue: "Default — detail without bulk" }); } },
+  { value: 30_000, get label() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); }, get detail() { return _translateCopy("copy.72773b8a1d40", { defaultValue: "Default: detail without bulk" }); } },
   { value: 100_000, get label() { return _translateCopy("copy.b6a3909630c4", { defaultValue: "High detail" }); }, get detail() { return _translateCopy("copy.2130687fef99", { defaultValue: "Close-up renders" }); } },
   { value: 300_000, get label() { return _translateCopy("copy.66c9ab177708", { defaultValue: "Maximum" }); }, get detail() { return _translateCopy("copy.bbdb618fd82c", { defaultValue: "Largest file, slowest to load" }); } },
 ];

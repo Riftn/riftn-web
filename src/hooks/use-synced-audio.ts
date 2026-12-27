@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useCardHold } from '@/hooks/use-card-hold';
 import { bindSoundWindow, mixGain, soundMix, soundTimeFor } from '@/lib/sound-window';
 import { applyVideoVolume, setSongMixGain } from '@/lib/dub-volume';
 import { claimHandoffAudio, getHandoffAudio, isHandoffAudioActive, releaseHandoffAudio, setHandoffAudio, subscribeHandoffAudio } from '@/lib/audio-handoff';
@@ -19,6 +20,7 @@ export function useSyncedAudio({ mediaKey, soundtrackUrl, isPlaying, isMuted, vo
   const key = soundtrackUrl ? `synced:${mediaKey}:${soundtrackUrl}` : '';
   const token = useRef<object | null>(null);
   const [, refresh] = useState(0);
+  useCardHold(!!key && isPlaying);
   useLayoutEffect(() => {
     if (!key || !soundtrackUrl || !surfaceActive) return;
     token.current = claimHandoffAudio(key, () => videoRef.current, mediaKey);

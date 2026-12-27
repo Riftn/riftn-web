@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { useState } from 'react';
-import { exitFor, ghostOverlayExit } from '@/lib/overlay-exit-ghost';
+import { exitFor, ghostOverlayExit, ghostOverlayExits } from '@/lib/overlay-exit-ghost';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 const rect = (left: number, top: number, width: number, height: number) =>
@@ -55,6 +55,17 @@ describe('ghostOverlayExit', () => {
     vi.advanceTimersByTime(3000);
     expect(document.querySelector('[data-overlay-ghost]')).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('measures everything it copies before the first copy goes in', () => {
+    stubLayout();
+    const order: string[] = [];
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => { order.push('measured'); return rect(0, 400, 1024, 368); });
+    const insert = Node.prototype.insertBefore;
+    document.body.innerHTML = '<div><div data-overlay-scrim></div></div><div><div role="dialog"></div></div>';
+    vi.spyOn(Node.prototype, 'insertBefore').mockImplementation(function (this: Node, node, before) { order.push('put in'); return insert.call(this, node, before) as never; });
+    ghostOverlayExits([document.querySelector<HTMLElement>('[data-overlay-scrim]'), document.querySelector<HTMLElement>('[role="dialog"]')]);
+    expect(order).toEqual(['measured', 'measured', 'put in', 'put in']);
   });
 
   it('copies a dialog while it is still on screen when it closes', () => {

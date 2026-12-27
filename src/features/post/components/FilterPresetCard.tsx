@@ -22,6 +22,7 @@ export function FilterPresetCard({
   return (
     <button
       onClick={onClick}
+      aria-pressed={isSelected}
       className={cn(
         'flex flex-col items-center gap-1.5 p-1.5 rounded-xl transition-all duration-200 shrink-0',
         isSelected

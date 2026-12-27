@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveFeedPreview } from '@/components/app/cards/LiveFeedPreview';
 
 vi.mock('@/components/app/cards/LiveEndedMedia', () => ({ LiveEndedMedia: () => <div>Poster</div> }));
+// The gift layer has its own test (live-video-gifts).
+vi.mock('@/components/app/live/LiveVideoGifts', () => ({ default: () => null }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'viewer' }) }));
 const presence = vi.hoisted(() => ({ join: vi.fn(), leave: vi.fn(), observe: vi.fn(() => ({ leave: vi.fn() })), playback: vi.fn((_id: string, _callback: (paused: boolean) => void, _ended?: () => void) => ({ leave: vi.fn() })) }));
 vi.mock('@/lib/api/dehub/stream-presence', () => ({

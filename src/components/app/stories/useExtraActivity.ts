@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { tvPath, useShelfTv, type ShelfTv } from "@/lib/shelf-tv";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
-import { useScheduledSpaces } from "@/contexts/StageContext";
+import { useScheduledSpaces, useSpacesLoading } from "@/contexts/StageContext";
 import { useHomePostFilter } from "@/hooks/use-home-post-filter";
 import { useKidsModeLock } from "@/hooks/use-kids-mode";
 import { mapApiLiveStreamToLocal, useDeHubLive } from "@/hooks/use-dehub-feed";
 import { useEvents } from "@/hooks/use-events";
 import { extractReplayUrl } from "@/lib/live-replay";
+import { resolveViewCount } from "@/lib/engagement";
+import { cacheNftForNavigation } from "@/lib/post-cache";
 import { searchNFTs } from "@/lib/api/dehub/feed";
 import { apiCall } from "@/lib/api/dehub/core";
 import type { MarketActivityEvent } from "@/hooks/use-market-activity";
@@ -25,31 +28,35 @@ interface Stream {
   endedAt?: string;
 }
 
-/** True once the browser has a quiet moment after the first paint. */
-function useQuietMoment() {
-  const [quiet, setQuiet] = useState(false);
+/** True once the browser has a quiet moment after the first paint, or at once when in a hurry. */
+function useQuietMoment(hurry: boolean) {
+  const [quiet, setQuiet] = useState(hurry);
   useEffect(() => {
+    if (hurry) return setQuiet(true);
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(() => setQuiet(true), { timeout: 1500 });
       return () => window.cancelIdleCallback(id);
     }
     const id = window.setTimeout(() => setQuiet(true), 200);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [hurry]);
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extra[]; loading: boolean } {
+export function useExtraActivity(viewer: string, enabled: boolean, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
   const kids = useKidsModeLock();
   const visible = useHomePostFilter();
   const active = enabled && !kids;
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const spaces = useScheduledSpaces();
+  const spacesLoading = useSpacesLoading();
   const live = useDeHubLive({ enabled: active });
-  // Mints, news and events are extras: they start after Home itself has
-  // settled instead of adding to its busiest moment.
-  const quiet = useQuietMoment();
-  const options = { enabled: active && quiet, staleTime: 120_000, retry: false };
+  // Mints, news and events are extras: with a row from last time on screen they
+  // start after Home itself has settled. Without one the row waits for them.
+  const quiet = useQuietMoment(hurry);
+  // One more try: a list that fails takes its tile out of the row.
+  const options = { enabled: active && quiet, staleTime: 120_000, retry: 1 };
   const market = useQuery({
     ...options, queryKey: ["shelf-mints", viewer],
     queryFn: () => apiCall<{ items: MarketActivityEvent[] }>("/api/market/activity", { params: { limit: 40 } }),
@@ -58,6 +65,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     ...options, queryKey: ["shelf-official", viewer],
     queryFn: async () => (await searchNFTs({ creator_id: RIFTN_ACCOUNT, sortMode: "new", unit: 4 })).data,
   });
+  const tv = useShelfTv(active && quiet);
   const events = useEvents(null, "upcoming", active && quiet);
   // Up to 200 lives are read here, so only new data (or a new minute, which
   // starts and ends things) goes through them again, not every redraw.
@@ -84,7 +92,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
       if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
         found.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), path: "/app/post/" + stream.tokenId, open: () => navigate("/app/post/" + stream.tokenId) });
       } else if (stream.endedAt && extractReplayUrl(stream)) {
-        found.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream),
+        found.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream), views: local.postViews,
           tokenId: stream.tokenId != null ? String(stream.tokenId) : null,
           path: "/app/post/" + id, open: () => navigate("/app/post/" + id) });
       }
@@ -112,10 +120,15 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     if (post) found.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
       avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
       at: post.createdAt, cover: post.imageUrl || post.thumbnail_url || null, title: post.title || null,
-      text: post.description || null, tokenId: String(post.tokenId), video: post.videoUrl || null,
-      path: "/app/post/" + post.tokenId, open: () => navigate("/app/post/" + post.tokenId) });
+      text: post.description || null, tokenId: String(post.tokenId), video: post.videoUrl || null, views: resolveViewCount(post),
+      path: "/app/post/" + post.tokenId, open: () => { cacheNftForNavigation(queryClient, post); navigate("/app/post/" + post.tokenId); } });
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
-  }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate]);
-  return { rows, loading: active && (!quiet || live.isLoading || market.isLoading || events.isLoading || official.isLoading) };
+  }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate, queryClient]);
+  // For a row kept from the last visit, which has no links of its own.
+  const openRow = (row: Extra) => {
+    const same = rows.find(({ kind, id }) => kind === row.kind && id === row.id);
+    if (same) same.open(); else if (row.path) navigate(row.path);
+  };
+  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || live.isLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
 }

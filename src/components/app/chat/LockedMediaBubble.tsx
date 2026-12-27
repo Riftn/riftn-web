@@ -11,7 +11,10 @@
  * The real file only ever comes from GET /dm/locked/:id, never from the
  * message itself, so nothing here can show it to someone who has not paid.
  */
+import { downloadMedia } from '@/lib/download-media';
+import { saveWithCare } from '@/lib/file-safety';
 import { useContext, useEffect, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Lock, LockOpen, Check, Play, FileText, Download } from 'lucide-react';
@@ -161,7 +164,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     if (paying || !status?.payTo) return;
     const me = auth?.walletAddress;
     if (!me) {
-      toast.error(t('dmPaidLock.lockedSignIn', 'Sign in to unlock this.'));
+      askSignIn();
       return;
     }
     setPaying(true);
@@ -209,7 +212,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     if (paying || !status?.payTo) return;
     const me = auth?.walletAddress;
     if (!me) {
-      toast.error(t('dmPaidLock.lockedSignIn', 'Sign in to unlock this.'));
+      askSignIn();
       return;
     }
     setPaying(true);
@@ -251,7 +254,11 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
           target="_blank"
           rel="noopener noreferrer"
           download={href ? name : undefined}
-          onClick={href ? undefined : (e) => e.preventDefault()}
+          onClick={(e) => {
+            if (href && mine) return;
+            e.preventDefault();
+            if (href) saveWithCare({ name, url: href, reportTarget: href, save: () => { void downloadMedia(href, name).catch(() => window.open(href, '_blank', 'noopener,noreferrer')); } });
+          }}
           className={cn('flex items-center gap-2.5 rounded-lg bg-black/20 px-3 py-2.5', href && 'hover:bg-black/30')}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10">
@@ -279,7 +286,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
               onClick={handleUnlock}
               disabled={pending || !status}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border border-current/30 bg-black/30 px-4 py-1.5 text-sm font-semibold transition-transform hover:bg-black/40 active:scale-95',
+                'inline-flex items-center gap-1.5 rounded-lg border border-current/30 bg-black/30 px-4 py-1.5 text-sm font-semibold transition-transform hover:bg-black/40 active:scale-95',
                 (pending || !status) && 'opacity-80',
               )}
             >
@@ -382,7 +389,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
           onClick={handleUnlock}
           disabled={pending || !status}
           className={cn(
-            'mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/55 px-4 py-2 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-transform hover:bg-black/70 active:scale-95',
+            'mt-1 inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-black/55 px-4 py-2 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-transform hover:bg-black/70 active:scale-95',
             (pending || !status) && 'opacity-80',
           )}
         >
