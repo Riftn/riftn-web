@@ -66,7 +66,8 @@ export function controls(keep: Keep, height: number) {
       void main(){
         vec3 N=normalize(n), V=normalize(v), R=reflect(-V,N);
         float fresnel=pow(1.-clamp(dot(N,V),0.,1.),3.);
-        float strip=exp(-92.*abs(R.y-.55))*1.6+exp(-75.*abs(R.x+.71));
+        float strip=1.35*exp(-155.*(R.y-.55)*(R.y-.55))*smoothstep(-.4,.7,-R.x)
+                    +.8*exp(-220.*(R.x+.71)*(R.x+.71))*smoothstep(-.2,.6,R.y);
         float shine=lobe(R,vec3(-.6,.8,.42),64.)*1.7+lobe(R,vec3(.85,.25,.25),120.);
         float sky=.5+.5*N.y;
         vec3 rgb=paint.rgb*(.18+sky*.85);

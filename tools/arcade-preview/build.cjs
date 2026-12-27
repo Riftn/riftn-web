@@ -46,7 +46,16 @@ async function inspect() {
       page.on('pageerror', e => { errors.push(e.message); console.error(e); });
       page.on('console', e => { if (e.type() === 'error') { errors.push(e.text()); console.error(e.text()); } });
       const capture = async name => {
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+        await page.evaluate(moving => new Promise(resolve => {
+          const start = performance.now();
+          let frames = 0;
+          function frame(now) {
+            frames++;
+            if (frames >= 2 && (!moving || (frames >= 40 && now - start > 1800))) resolve();
+            else requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        }), name !== 'street');
         await page.screenshot({path: out + '/' + label + '-' + name + '.png', timeout: 30000});
       };
       try {

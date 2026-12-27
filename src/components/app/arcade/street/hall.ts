@@ -68,7 +68,7 @@ export function townHall(group: THREE.Group, keep: Keep) {
       for (const dy of [-.27,.26]) box(end, y + dy, -.534, 1.04, .045, .06, shadow);
       box(end, y - .92, -.59, 1.5, .15, .36, stone);
     }
-    for (const x of [side * 2.7, side * 5.6]) {
+    for (const x of [side * 3.64, side * 5.6]) {
       column(x, 1.06, 2, .058, 2.12, slate);
       column(x, .28, 2, .17, .56, shadow);
       column(x, 2.24, 2, .155, .39, lamp, 3.1);
@@ -95,7 +95,8 @@ export function townHall(group: THREE.Group, keep: Keep) {
     box(2.48 * side, 7.58, 1.2, 5.19, .085, .12, shadow, 1, -side * .369);
   }
   // Clock tower, belfry and copper dome.
-  box(0, 9.16, -1.34, 3.42, 3.72, 3.38, stone);
+  box(0, 9.76, -1.34, 3.42, 4.92, 3.38, stone);
+  const towerStart = positions.length;
   for (const x of [-1.57,1.57]) box(x, 9.5, .43, .14, 2.94, .19, gold, 1.5);
   for (const y of [10.98,11.23]) box(0, y, -1.34, 3.87, .15, 3.98, gold, 1.4);
   for (const [radius, z, tone] of [[1.24,.45,slate],[1.13,.48,gold],[1.05,.51,lamp]]) {
@@ -113,6 +114,8 @@ export function townHall(group: THREE.Group, keep: Keep) {
   add(new THREE.SphereGeometry(1.33,32,14,0,Math.PI*2,0,Math.PI/2).scale(1,1.05,1).translate(0,12.76,-1.34),slate);
   column(0,14.46,-1.34,.055,1,gold,2);
   add(new THREE.SphereGeometry(.17,16,12).translate(0,14.49,-1.34),gold,2);
+  // Clear the near edge of the pitched roof even from the entrance.
+  for (let i = towerStart + 1; i < positions.length; i += 3) positions[i] += 1.2;
   const geom = keep(new THREE.BufferGeometry());
   geom.setIndex(indices);
   geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
@@ -121,7 +124,7 @@ export function townHall(group: THREE.Group, keep: Keep) {
   const map = keep(new THREE.CanvasTexture(glow('#ffd883','rgba(255,154,40,.34)')));
   const wash = keep(new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, fog:false, blending:THREE.AdditiveBlending, opacity:.72}));
   const flare = keep(new THREE.PlaneGeometry(1.85,1.85));
-  for (const x of [-5.6,-2.7,2.7,5.6]) {
+  for (const x of [-5.6,-3.64,3.64,5.6]) {
     const sprite = new THREE.Mesh(flare,wash);
     sprite.position.set(x,2.24,2.25);
     sprite.raycast = () => undefined;

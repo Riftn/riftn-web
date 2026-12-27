@@ -205,7 +205,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     group.updateMatrixWorld();
 
     // Keep the eye on the street side of the opposite row, even in portrait.
-    const off = place.end ? 19 : Math.min(14.55, (2 * side - 2) / Math.sin(TURN));
+    const off = place.end ? 20.5 : Math.min(14.55, (2 * side - 2) / Math.sin(TURN));
     return {
       group, light: carpet, portal, poster, map: shown.map!, hole: hole.x,
       stand: group.localToWorld(new THREE.Vector3(0, place.end ? 3.1 : 5.45, off)),
@@ -271,11 +271,18 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   street.traverse((one) => { one.renderOrder = 2; });
 
   const dots: number[] = [], cables: number[] = [];
-  for (let row = 0; row < rows; row++) for (let i = 0; i <= 20; i++) {
-    const u = i / 20 * 2 - 1, y = 10.36 + u * u * 1.62, z = 6.2 - row * GAP;
-    const x = u * side;
-    if (i) cables.push(dots[dots.length - 3], dots[dots.length - 2] + .083, z, x, y + .083, z);
-    dots.push(x, y, z);
+  const strand = (x0: number, z0: number, x1: number, z1: number) => {
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20, y = 10.85 + (2 * t - 1) ** 2 * 1.13;
+      const x = x0 + t * (x1 - x0), z = z0 + t * (z1 - z0);
+      if (i) cables.push(dots[dots.length - 3], dots[dots.length - 2] + .083, dots[dots.length - 1], x, y + .083, z);
+      dots.push(x, y, z);
+    }
+  };
+  if (rows) strand(-side, 6.2, side, 6.2);
+  for (let row = 1; row < rows; row++) {
+    const z = 6.2 - row * GAP;
+    for (const x of [-side, side]) strand(x, z + GAP, x, z);
   }
   const wire = keep(new THREE.BufferGeometry());
   wire.setAttribute('position', new THREE.Float32BufferAttribute(cables, 3));
@@ -286,7 +293,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   bulbs.renderOrder = 3;
   scene.add(bulbs);
 
-  const mouth = { stand: new THREE.Vector3(0, narrow ? 4.4 : 5.25, narrow ? 18 : 22.65), look: new THREE.Vector3(0, narrow ? 4.8 : 7.6, -20) };
+  const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
   const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
 
   const last = buildings.length - 1;
