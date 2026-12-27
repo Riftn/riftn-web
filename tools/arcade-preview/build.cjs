@@ -51,16 +51,19 @@ async function inspect() {
       };
       try {
         await page.goto(pathToFileURL(file).href);
-        await page.waitForSelector('body[data-ready]', {timeout: 45000});
+        await page.waitForSelector('body[data-ready] #world canvas', {timeout: 45000});
         await capture('street');
-        await page.locator('#action').click();
-        await page.waitForSelector('body[data-at="0"]', {timeout: 45000});
+        if (label === 'desktop') await page.mouse.click(310, 350);
+        else await page.locator('#action').tap();
+        await page.waitForSelector('body[data-at="0"] #world canvas', {timeout: 45000});
         await capture('cabinet');
-        await page.locator('#action').click();
+        if (label === 'desktop') await page.locator('#action').click();
+        else await page.locator('#action').tap();
         await page.waitForSelector('dialog[open]', {timeout: 45000});
         await page.locator('#back').click();
         await page.keyboard.press('End');
-        await page.waitForSelector('body[data-at="6"]', {timeout: 45000});
+        await page.waitForSelector('body[data-at="6"] #world canvas', {timeout: 45000});
+        await page.waitForFunction(() => document.getElementById('next').disabled);
         await capture('square');
         if (errors.length) throw Error(errors.join('; '));
       } catch (e) {

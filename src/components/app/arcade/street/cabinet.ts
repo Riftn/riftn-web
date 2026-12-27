@@ -35,7 +35,8 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
       const j = shape.index ? shape.index.getX(i) : i;
       normal.set(normals.getX(j), normals.getY(j), normals.getZ(j));
       const light = .23 + .8 * Math.max(0, normal.dot(key)) + .15 * Math.abs(normal.x);
-      const shine = gloss * Math.pow(Math.max(0, normal.dot(gleam)), 24);
+      const shine = gloss * (Math.pow(Math.max(0, normal.dot(gleam)), 24)
+        + .7 * Math.pow(Math.max(0, normal.y * .84 + normal.z * .54), 45));
       xyz.push(pos.getX(j), pos.getY(j), pos.getZ(j));
       rgb.push(paint.r * light + shine, paint.g * light + shine, paint.b * light + shine);
     }
@@ -52,7 +53,13 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
     const path = new THREE.CurvePath<THREE.Vector3>();
     const at = (i: number) => new THREE.Vector3(x, lip[i].y, lip[i].x + .03);
     for (let i = 2; i < lip.length - 1; i++) path.add(new THREE.LineCurve3(at(i - 1), at(i)));
-    add(new THREE.TubeGeometry(path, 144, .125, 8, false), 0xffffff, true, .65);
+    add(new THREE.TubeGeometry(path, 144, .105, 10, false), 0xffffff, true, .8);
+    const stripe = new THREE.CurvePath<THREE.Vector3>();
+    for (let i = 2; i < lip.length - 1; i++) {
+      const tip = (k: number) => at(k).add(new THREE.Vector3(-side * .085, 0, .068));
+      stripe.add(new THREE.LineCurve3(tip(i - 1), tip(i)));
+    }
+    add(new THREE.TubeGeometry(stripe, 144, .016, 4, false), 0xffefd7);
   }
   box(width - .4, crown - 1.5, .15, 0, (crown - 1.5) / 2, -5.29, black);
   box(width - .5, .25, 4.3, 0, crown - .18, -1.82, dark);
@@ -91,12 +98,15 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   const xy = sideArt.getAttribute('position'), uv = sideArt.getAttribute('uv');
   for (let i = 0; i < xy.count; i++) uv.setXY(i, .5 + (xy.getX(i) + 2.2) / (crown * 16 / 9), xy.getY(i) / crown);
   sideArt.rotateY(-Math.PI / 2);
+  const otherSide = keep(sideArt.clone());
+  const otherUV = otherSide.getAttribute('uv');
+  for (let i = 0; i < otherUV.count; i++) otherUV.setX(i, 1 - otherUV.getX(i));
   return (group: THREE.Group, poster: THREE.Texture, id: string) => {
     const accent = keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
     const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xb5b3cc, side: THREE.DoubleSide }));
     group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent));
     for (const side of [-1, 1]) {
-      const art = new THREE.Mesh(sideArt, print);
+      const art = new THREE.Mesh(side < 0 ? sideArt : otherSide, print);
       art.position.x = side * (half + .004);
       group.add(art);
     }

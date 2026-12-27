@@ -177,8 +177,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       screen.rotation.x = bezel.rotation.x = -.108;
       screen.position.z = -.26;
       bezel.position.z = -.294;
-      roof.group.scale.y = .65;
-      roof.group.position.set(0, sill + wide + .47, .77);
+      roof.group.scale.y = .555;
+      roof.group.position.set(0, sill + wide + .58, .77);
       letters.position.set(0, sill + wide + 1.33, .78);
     }
     group.add(face, bezel, screen, letters, roof.group, maker, portal.group, step, pool, way);
@@ -192,7 +192,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       light.color.copy(base).multiplyScalar(0.3);
       carpet.color.copy(base).multiplyScalar(0.85);
       portal.tint(r, g, b);
-      trim?.(lamp ? new THREE.Color('rgb(' + lamp.join(',') + ')') : base);
+      trim?.(lamp ? new THREE.Color().setRGB(lamp[0] / 255, lamp[1] / 255, lamp[2] / 255, THREE.SRGBColorSpace) : base);
     };
     colour();
 
@@ -207,7 +207,6 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     street.add(group);
     group.updateMatrixWorld();
 
-    const size = group.scale.x;
     // Keep the eye on the street side of the opposite row, even in portrait.
     const off = place.end ? (narrow ? 18 : 14) : Math.min(13.4, (2 * side - 2) / Math.sin(TURN));
     return {
@@ -282,7 +281,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   bulbs.renderOrder = 3;
   scene.add(bulbs);
 
-  const mouth = { stand: new THREE.Vector3(0, 2.6, narrow ? 13 : 20), look: new THREE.Vector3(0, narrow ? 3 : 6.4, -20) };
+  const mouth = { stand: new THREE.Vector3(0, narrow ? 2.6 : 3.55, narrow ? 13 : 23.4), look: new THREE.Vector3(0, narrow ? 3 : 7.8, -20) };
   const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
 
   const last = buildings.length - 1;
