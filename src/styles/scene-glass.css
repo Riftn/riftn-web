@@ -1,0 +1,113 @@
+/* One glass for every scene theme.
+   Every box on Winter, War, Osaka, Island, Jungle, Glass, Cosmic, Hazy, Swarms,
+   Lava Lamp, Hacker and Horror is the same soft frosted pane, only the colour
+   changes: the menu, page tops, side boxes, page boxes and post cards. The
+   scenery blurs through a light tint of the theme's own colour, with one thin
+   rim and one faint sheen. System, System Light, Minimal and Light have no
+   scenery and are not touched.
+
+   Change the glass here and nowhere else. A theme only brings --tint-accent
+   and --glass-tint. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  --bento-rim: color-mix(in srgb, var(--tint-accent) 45%, white);
+  --tint-bento: .3;
+  --tint-card: .3;
+  --tint-bento-raised: .42;
+  --glass-thin: .3;
+  --glass-regular: .36;
+  --glass-raised: .46;
+  --scene-dim: 1;
+  --jungle-blur: var(--tint-glass-blur);
+  --osaka-blur: var(--tint-glass-blur);
+  --glass-edge-panel: var(--glass-edge);
+  --tint-glass-blur: blur(18px) saturate(170%) brightness(var(--scene-dim));
+  --glass-blur: var(--tint-glass-blur);
+  --nav-glass-blur: var(--tint-glass-blur);
+  --pane-tint: color-mix(in srgb, var(--tint-mix) calc(var(--tint-bento) * 100%), transparent);
+  --glass-highlight: linear-gradient(155deg, color-mix(in srgb, var(--bento-rim) 10%, transparent), color-mix(in srgb, var(--bento-rim) 1.5%, transparent) 46%, color-mix(in srgb, var(--bento-rim) 5%, transparent));
+  --glass-edge-flat: inset 0 0 0 1px color-mix(in srgb, var(--bento-rim) 19%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bento-rim) 22%, transparent);
+  --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 6 16 / .26);
+  --scene-glass: var(--glass-highlight), linear-gradient(var(--pane-tint), var(--pane-tint));
+  --nav-glass: transparent;
+  --nav-glass-base: var(--pane-tint);
+  --g-pane: var(--scene-glass);
+  --g-pane-edge: var(--glass-edge-flat);
+  --g-blur: var(--tint-glass-blur);
+  --g-under: transparent;
+  /* Drawers, menus, pop-ups and toasts lie over words and photos: the same
+     colour, a little fuller, with what is behind turned down. */
+  --float-glass: color-mix(in srgb, var(--tint-mix) 58%, transparent);
+  --float-glass-blur: blur(24px) saturate(170%) brightness(.5);
+}
+/* Bright scenery is turned down inside the glass, so white words stay readable
+   without a heavier, muddier tint. */
+html[data-theme='glass']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .75; }
+html[data-theme='lavalamp']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .58; }
+html:is([data-theme='jungle'], [data-theme='osaka'], [data-theme='island']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { --scene-dim: .75; }
+/* The boxes themselves. A box that holds more boxes stays clear, and the menu
+   and page tops draw their glass on a layer of their own. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-side-panel]:not(:has(> [data-sidebar-glass-backdrop])), [data-page-bento]:not([data-bento-flat]):not([data-feed-nav-outer] > *):not([data-kit-island]):not(:has([data-page-bento])), [data-feed-item]:not(:has([data-page-bento])), [data-sidebar-glass-backdrop], [data-feed-island-surface], [data-assistant-input], [data-bottom-nav] > nav) {
+  background: var(--scene-glass) !important;
+  box-shadow: var(--glass-edge-flat) !important;
+  backdrop-filter: var(--tint-glass-blur) !important;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-side-panel]:has(> [data-sidebar-glass-backdrop]) { background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+/* Jungle's boxes used to be planks: wood grain and a carved edge on every box and
+   on every row inside it. Same glass now, tinted leaf green. */
+html[data-theme='jungle']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  --jungle-grain: linear-gradient(transparent, transparent);
+  --jungle-grain-soft: var(--jungle-grain);
+  --jungle-edge: var(--glass-edge-flat);
+  --jungle-edge-lift: var(--glass-edge);
+  --jungle-edge-column: var(--glass-edge-flat);
+}
+/* Page tops and the feed bar: the scrolled page stops at their lower edge
+   (use-feed-swallow-clip), so they need no fill of their own to stay readable. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-kit-island], [data-feed-new-posts-chip]) > [data-nav-glass-backdrop]::after {
+  background: var(--scene-glass) !important;
+  box-shadow: var(--glass-edge-flat) !important;
+}
+/* War's page tops cut two corners off, so they paint themselves. Same glass. */
+html[data-theme='war']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-island],
+html[data-theme='war']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav]::before {
+  background: var(--scene-glass) !important;
+  backdrop-filter: var(--tint-glass-blur) !important;
+}
+/* One typing box, in the comments and in the side chat: a dark well with the rim.
+   The rim is a shadow, not a border, so a field that grows with its words
+   (scrollHeight) keeps its size. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-comment-field], [data-sidebar-chat-composer] textarea.chat-text-input) {
+  background: rgb(0 0 0 / .24) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bento-rim) 28%, transparent) !important;
+  backdrop-filter: none !important;
+  color: #fff !important;
+  caret-color: #fff;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input {
+  min-height: 40px;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  -webkit-text-fill-color: #fff;
+}
+html:is([data-theme='war'], [data-theme='hacker']) [data-sidebar-chat-composer] textarea.chat-text-input:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-radius: 2px !important; }
+html[data-focus-keys]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bento-rim) 60%, transparent) !important;
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea.chat-text-input::placeholder {
+  color: rgb(255 255 255 / .78) !important;
+  -webkit-text-fill-color: rgb(255 255 255 / .78) !important;
+  opacity: 1;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    --tint-bento: 1;
+    --tint-card: 1;
+    --tint-bento-raised: 1;
+    --tint-glass-blur: none;
+    --glass-blur: none;
+    --float-glass: var(--tint-mix);
+    --float-glass-blur: none;
+  }
+}
