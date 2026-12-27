@@ -84,7 +84,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
           <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{period} · {stage}</p>
         </div>
         {mission.value != null && (
-          <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-[var(--tint-accent)]', ink)}>{percent}%</span>
+          <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-white', ink)}>{percent}%</span>
         )}
       </div>
 

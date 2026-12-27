@@ -224,7 +224,7 @@ function PairTv() {
               maxLength={9}
               className="mt-4 h-16 w-full rounded-xl border border-white/15 bg-black/30 text-center font-mono text-3xl font-semibold uppercase tracking-[0.25em] text-white placeholder:text-zinc-600 focus:outline-none"
             />
-            <div className="mt-3 min-h-5 text-[13px]">
+            <div className="mt-2 -mb-3 min-h-5 text-[13px]">
               {checking ? (
                 <span className="inline-flex items-center gap-2 text-zinc-400">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

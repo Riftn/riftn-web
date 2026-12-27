@@ -399,7 +399,8 @@ export default function BinaryMetalPage() {
                 placeholder={t('binaryMetal.placeholder', { defaultValue: 'Your words, your riff' })}
                 className="mt-3 w-full resize-none rounded-xl border border-white/15 bg-black/30 px-3 py-3 text-[16px] font-semibold leading-snug text-white placeholder:text-zinc-500 focus:outline-none lg:text-[20px]"
               />
-              <p className="mt-2 text-right text-[12px] tabular-nums text-zinc-500"><CharCount length={chars} max={maxChars} /></p>
+              {/* Its line is kept free inside the pane's own bottom room. */}
+              <p className="mt-1.5 -mb-3 min-h-[18px] text-right text-[12px] tabular-nums text-zinc-500"><CharCount length={chars} max={maxChars} /></p>
             </PageSection>
 
             <PageSection eyebrow={t('binaryMetal.binaryEyebrow', { defaultValue: 'Binary · each letter is one bar of 8 notes' })}>
