@@ -16,6 +16,31 @@ env:
   PNPM_VERSION: '9.15.9'
 
 jobs:
+  arcade-preview:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arcade/three-cabinets-preview'
+    name: Arcade cabinet preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle the street and exercise the portals
+        run: |
+          npm install --prefix "$RUNNER_TEMP/arcade" --no-audit --no-fund --no-package-lock --ignore-scripts three@0.181.1 esbuild@0.25.12 playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/arcade/node_modules" node tools/arcade-preview/build.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arcade-preview
+          path: arcade-preview/
+          if-no-files-found: error
+
   migration-versions:
     name: Migration history and event admission
     runs-on: ubuntu-latest

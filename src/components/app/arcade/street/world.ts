@@ -3,6 +3,7 @@ import { smallArt } from '../arcade-view';
 import { facade, glow, ground, sign, spill, title, type Tint } from './paint';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
+import { cabinets } from './cabinet';
 
 /** One building on the street. */
 export interface StreetPlace {
@@ -121,10 +122,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   scene.add(gates.rush);
   const lamps = signs(keep, gates.time);
   const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.6 : 8.2;
+  const cabinetSill = 3.76;
+  const addCabinet = cabinets(keep, WALL, cabinetSill, wide);
 
   const raise = (place: StreetPlace, index: number): Building => {
     // As much wall over the screen as beside it.
-    const sill = 3.24, height = sill + wide + (WALL - SCREEN) / 2;
+    const sill = place.end ? 3.24 : cabinetSill, height = sill + wide + (WALL - SCREEN) / 2;
     const group = new THREE.Group(), hole = { x: SCREEN / 2 - 1.22, ...DOOR };
     let tint: Tint = [150, 160, 185], lamp: Tint | null = null, plain = false;
 
@@ -132,10 +135,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const brick = () => facade(wall, { width: WALL, height, sill, screen: [SCREEN, wide], hole, tint, lamp, seed: 77 + index * 991, sharp: narrow ? 44 : 64 });
     brick();
     const front = flat(wall, { alphaTest: 0.5 });
-    const face = board(WALL, height, front, 0, height / 2, 0);
-    // Everything but the front, so the open door really shows a room behind the wall.
-    const block = new THREE.Mesh(keep(new THREE.BoxGeometry(WALL, height, 7)), [dark, dark, dark, dark, unseen, dark]);
-    block.position.set(0, height / 2, -3.51);
+    const faceHeight = place.end ? height : 3.1;
+    const face = board(WALL, faceHeight, front, 0, faceHeight / 2, 0);
+    front.map!.repeat.y = faceHeight / height;
 
     const poster = document.createElement('canvas');
     poster.width = narrow ? 640 : 1024; poster.height = poster.width * 9 / 16;
@@ -165,7 +167,21 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const mark = (mesh: THREE.Object3D, part: string) => { Object.assign(mesh.userData, { index, part }); };
     mark(face, 'wall'); mark(screen, 'wall'); mark(letters, 'wall'); mark(maker, 'maker'); mark(way, 'door');
     step.userData.floor = pool.userData.floor = way.userData.floor = true;
-    group.add(face, block, board(SCREEN + 0.28, wide + 0.28, frame, 0, sill + wide / 2, 0.09), screen, letters, roof.group, maker, portal.group, step, pool, way);
+    const bezel = board(place.end ? SCREEN + .28 : WALL - .48, place.end ? wide + .28 : wide + .78, frame, 0, sill + wide / 2, .09);
+    const trim = place.end ? null : addCabinet(group, shown.map!, place.id);
+    if (place.end) {
+      const block = new THREE.Mesh(keep(new THREE.BoxGeometry(WALL, height, 7)), [dark, dark, dark, dark, unseen, dark]);
+      block.position.set(0, height / 2, -3.51);
+      group.add(block);
+    } else {
+      screen.rotation.x = bezel.rotation.x = -.108;
+      screen.position.z = -.26;
+      bezel.position.z = -.294;
+      roof.group.scale.y = .65;
+      roof.group.position.set(0, sill + wide + .47, .77);
+      letters.position.set(0, sill + wide + 1.33, .78);
+    }
+    group.add(face, bezel, screen, letters, roof.group, maker, portal.group, step, pool, way);
     // The casing, roof lettering and portal trim belong to the same storefront.
     group.traverse((part) => {
       if (part instanceof THREE.Mesh && !part.userData.floor && !part.userData.part) mark(part, 'wall');
@@ -176,6 +192,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       light.color.copy(base).multiplyScalar(0.3);
       carpet.color.copy(base).multiplyScalar(0.85);
       portal.tint(r, g, b);
+      trim?.(lamp ? new THREE.Color('rgb(' + lamp.join(',') + ')') : base);
     };
     colour();
 

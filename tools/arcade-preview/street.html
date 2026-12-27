@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arcade | Riftn</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070912;color:white;font:500 16px system-ui;overflow:hidden}
+main,#loading{position:fixed;inset:0}#loading{display:grid;place-items:center;background:#070912;z-index:5;letter-spacing:.25em;font-weight:800}
+body[data-ready] #loading{display:none}header,footer{position:fixed;width:100%;display:flex;align-items:center;gap:14px;padding:12px 2%;pointer-events:none}
+header{top:0;background:linear-gradient(#03040ba8,transparent)}footer{bottom:0;padding:60px 2% max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03040bf0)}
+button,select{background:none;color:inherit;font:inherit;border:0;cursor:pointer;pointer-events:auto;min-height:44px;padding:0 6px}
+button:hover,select:hover{color:#ffdc95}select{margin-left:auto;max-width:40vw}option{color:#141622;background:white}
+strong{font-size:20px}#caption{margin-right:auto;max-width:55%;text-shadow:0 2px 6px black}
+nav{display:flex;align-items:center;gap:12px}nav button{font-size:28px;min-width:40px}
+#action,#back{background:#fff;color:#080910;border-radius:14px;padding:0 24px;font-size:16px;font-weight:650}
+button:disabled{opacity:.3;cursor:default}#action:hover,#back:hover{background:#ffe5bd}
+dialog{background:#10111b;color:#fff;text-align:center;border:1px solid #ffffff25;border-radius:20px;padding:24px;width:min(92vw,460px)}
+dialog::backdrop{background:#070912c9}dialog img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+@media(max-width:640px){header{gap:6px;padding:6px 12px}footer{flex-direction:column;gap:10px;font-size:14px;padding-inline:14px}#caption{max-width:100%;width:100%;text-align:center}nav{width:100%}#action{flex:1}strong{font-size:17px}}
+</style>
+<main id="world"></main>
+<header><button id="home" aria-label="Street entrance">⌂</button><strong>Arcade</strong><select id="search" aria-label="Find a game"><option value="">Find a game</option></select><button id="motion" aria-label="Stop animations">Ⅱ</button></header>
+<footer><div id="caption" aria-live="polite"></div><nav><button id="prev" aria-label="Previous game">‹</button><button id="action">Start walking</button><button id="next" aria-label="Next game">›</button></nav></footer>
+<dialog><img alt=""><h2></h2><button id="back">Back to the street</button></dialog>
+<div id="loading">RIFTN</div>
+<!-- street -->
+</html>
