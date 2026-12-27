@@ -10,6 +10,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { shortWallet } from '@/lib/person-name';
 
 /** Local upload previews belong only to the editor's own profile. */
 export function previewProfileImages(
@@ -95,8 +96,8 @@ export function seedProfileCache(
     // Leave unavailable stats undefined so the UI never flashes a made-up zero.
     const shell: ProfileData = {
       id: address,
-      name: data.displayName || username || 'Unknown User',
-      handle: username ? `@${username}` : '@unknown',
+      name: data.displayName || username || shortWallet(address),
+      handle: username ? `@${username}` : '',
       verified: false,
       bio: '',
       avatarUrl: avatarRaw?.startsWith('http') ? avatarRaw : buildAvatarUrl(address, avatarRaw),

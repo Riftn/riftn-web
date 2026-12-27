@@ -6,9 +6,9 @@
  * closes the sheet and plays the reveal on the item.
  */
 import { useTranslation } from 'react-i18next';
-import { Check, Loader2, Ticket } from 'lucide-react';
-import X from '@/components/ui/cut-icons/close';
-import { Button } from '@/components/ui/button';
+import { Check } from 'lucide-react';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 
 export type UnlockPhase = 'idle' | 'paying' | 'confirming' | 'done';
@@ -45,19 +45,8 @@ export function UnlockConfirmSheet({
           </div>
         ) : (
           <>
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Ticket className="w-5 h-5 text-white" />
-                {title}
-              </DrawerTitle>
-              <button
-                type="button"
-                onClick={() => !busy && onOpenChange(false)}
-                aria-label={t('common.close', 'Close')}
-                className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors"
-              >
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
+            <DrawerHeader className="px-0 pb-3 pr-10 text-left">
+              <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
@@ -69,7 +58,7 @@ export function UnlockConfirmSheet({
                   <p className="truncate text-xs text-white/60">{sub}</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
+              <div className="flex items-center justify-between">
                 <span className="text-white text-sm">{t('drawers.unlockPrice', 'Price')}</span>
                 <span className="text-white text-lg font-bold">
                   {priceLabel}
@@ -77,25 +66,20 @@ export function UnlockConfirmSheet({
                 </span>
               </div>
               <div className="flex gap-3 mt-1">
-                <Button variant="glass" className="flex-1" onClick={() => onOpenChange(false)} disabled={busy}>
+                <KitButton variant="quiet" className="flex-1" onClick={() => onOpenChange(false)} disabled={busy}>
                   {t('common.close', 'Close')}
-                </Button>
-                <Button variant="glass" className="flex-1" onClick={onPay} disabled={busy} data-unlock-pay>
-                  {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  {phase === 'paying'
-                    ? t('dmPaidLock.sheetPaying', 'Paying')
-                    : phase === 'confirming'
-                      ? t('dmPaidLock.sheetConfirming', 'Confirming')
-                      : t('dmPaidLock.sheetPay', { defaultValue: 'Pay {{price}}', price: priceLabel })}
-                </Button>
+                </KitButton>
+                <KitButton className="flex-1" onClick={onPay} disabled={busy} data-unlock-pay>
+                  {busy && <ButtonLoader />}
+                  <span aria-live="polite">
+                    {phase === 'paying'
+                      ? t('dmPaidLock.sheetPaying', 'Paying')
+                      : phase === 'confirming'
+                        ? t('dmPaidLock.sheetConfirming', 'Confirming')
+                        : t('dmPaidLock.sheetPay', { defaultValue: 'Pay {{price}}', price: priceLabel })}
+                  </span>
+                </KitButton>
               </div>
-              <p className="min-h-[1rem] text-center text-xs text-white/60" aria-live="polite">
-                {phase === 'paying'
-                  ? t('dmPaidLock.sheetPayingLine', { defaultValue: 'Paying {{dhb}}…', dhb: dhbLabel.replace(/^≈\s*/, '') })
-                  : phase === 'confirming'
-                    ? t('dmPaidLock.lockedConfirming', 'Confirming payment…')
-                    : ''}
-              </p>
             </div>
           </>
         )}

@@ -1,4 +1,5 @@
 import PenSquare from "@/components/ui/cut-icons/edit";
+import { shortWallet } from '@/lib/person-name';
 import LogIn from "@/components/ui/cut-icons/sign-in";
 import CornerDownLeft from "@/components/ui/cut-icons/reply";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -615,7 +616,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   };
 
   // Get user display info for avatar
-  const displayName = user?.displayName || user?.username || _copy("copy.e7a8aa2df7e5", { defaultValue: "Anonymous" });
+  const displayName = user?.displayName || user?.username || shortWallet(user?.address);
   const userAvatarUrl = user?.avatarImageUrl && user?.address
     ? buildAvatarUrl(user.address, user.avatarImageUrl)
     : null;

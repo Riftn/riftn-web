@@ -19,10 +19,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { dismissKeyboard, useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
-import { lazy, Suspense, useMemo, useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent } from 'react';
+import { lazy, Suspense, useContext, useMemo, useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
+import { CommentsSplitContext } from '@/lib/comments-split';
 
 // The thread itself is a lazy chunk. This wrapper sits inside every feed card,
 // so CommentsSection (the composer, reactions, likers drawer, translation…)
@@ -65,12 +66,8 @@ interface CommentsWrapperProps {
   /** Keep the composer and header in view while the list scrolls beside a video. */
   watchPanel?: boolean;
   composerAsked?: number;
-  /** Phone post page ("Stage") — see CommentsSection `stage`. Inline only. */
-  stage?: boolean;
-  stageCount?: number;
   /** The post's own comment count, when the host has it (see CommentsSection). */
   knownCount?: number;
-  onStageTabChange?: (tab: 'replies' | 'quotes' | 'reposts' | 'search') => void;
 }
 
 function useAdaptiveDrawerHeight(enabled: boolean) {
@@ -276,7 +273,7 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
   );
 }
 
-export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, watchPanel = false, composerAsked, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
+export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, watchPanel = false, composerAsked, knownCount }: CommentsWrapperProps) {
   // Inline, split and immersive layouts mount different thread trees.
   // Keep the committed selection local to this opening of this post. A
   // late exit from an older thread can only write to its own session.
@@ -325,6 +322,8 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
     if (card) bringCardUnderChrome(card);
   }, [phoneSheet, open]);
   const guard = useCloseGuard(onOpenChange);
+  // A phone post page puts this in its drawer: the drawer's own list, no page.
+  const inDrawer = useContext(CommentsSplitContext);
   // Inline expansion only — the immersive drawer sits over fullscreen media and
   // should keep the scroll to itself.
   const wheelChainRef = useWheelChaining(open && !isPhone && !(isTabletOrMobile && immersive));
@@ -339,7 +338,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
         <AnimatePresence>
           {open && (
             <PostCommentsSplit key="feed-comments-split" onClose={guard.requestClose} closeOnTapAbove>
-              <div data-comments-wrapper className="px-1">
+              <div data-comments-wrapper>
                 <Suspense fallback={null}>
                   {/* Keyed on the post: a host that swaps the post under a
                       mounted wrapper would otherwise hand the section's draft,
@@ -355,6 +354,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
                     forKids={forKids}
                     postAuthorAddress={postAuthorAddress}
                     onDirtyChange={guard.onDirtyChange}
+                    knownCount={knownCount}
                   />
                 </Suspense>
               </div>
@@ -437,7 +437,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
   // CommentsSection lose their sticky containing block.
   if (forceInline) {
     return open ? (
-      <div data-comments-wrapper data-no-navigate className={watchPanel ? 'absolute inset-0' : stage ? undefined : 'mt-3'} onClick={(e) => e.stopPropagation()}>
+      <div data-comments-wrapper data-no-navigate className={watchPanel ? 'absolute inset-0' : 'mt-3'} onClick={(e) => e.stopPropagation()}>
         <Suspense fallback={null}>
           <CommentsSection
             key={tokenId}
@@ -449,14 +449,11 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
             replyPolicy={replyPolicy}
             forKids={forKids}
             postAuthorAddress={postAuthorAddress}
-            page={!watchPanel}
+            page={!watchPanel && !inDrawer}
             embedded={watchPanel}
             watchPanel={watchPanel}
             composerAsked={composerAsked}
-            stage={stage}
-            stageCount={stageCount}
             knownCount={knownCount}
-            onStageTabChange={onStageTabChange}
           />
         </Suspense>
       </div>

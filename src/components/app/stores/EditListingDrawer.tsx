@@ -8,7 +8,8 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { Button } from '@/components/ui/button';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -121,7 +122,7 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
   return (
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
       <DrawerContent column glass className="border-t border-white/10">
-        <DrawerHeader>
+        <DrawerHeader className="pr-12 text-left">
           <DrawerTitle className="text-white">{t('stores.editListing')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -165,9 +166,9 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
               </Select>
             </div>
           </div>
-          <label className="flex items-center gap-3 cursor-pointer">
+          <label className="flex min-h-11 items-center justify-between gap-3 cursor-pointer">
+            <span className="text-sm text-zinc-300">{t('stores.digitalItem')}</span>
             <Switch checked={isDigital} onCheckedChange={setIsDigital} />
-            <Label className="text-zinc-300 cursor-pointer">{t('stores.digitalItem')}</Label>
           </label>
           {!isDigital && (
             <div>
@@ -184,8 +185,8 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
               {images.map((url, i) => (
                 <div key={i} className="relative w-16 h-16 rounded-lg overflow-hidden border border-white/10">
                   <img src={url} className="w-full h-full object-cover" alt="" />
-                  <button onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} className="absolute top-0 right-0 bg-black/60 p-0.5 rounded-bl">
-                    <X className="w-3 h-3 text-white" />
+                  <button onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} aria-label={t('comments.removeImage', 'Remove image')} data-keep-dark className="absolute right-0 top-0 flex h-7 w-7 items-center justify-center rounded-bl-lg bg-black/60">
+                    <X className="h-3.5 w-3.5 text-white" />
                   </button>
                 </div>
               ))}
@@ -198,10 +199,10 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
             </div>
           </div>
 
-          <Button onClick={handleSubmit} disabled={updateListing.isPending} className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/10">
-            {updateListing.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          <KitButton className="w-full" onClick={handleSubmit} disabled={updateListing.isPending}>
+            {updateListing.isPending ? <ButtonLoader /> : null}
             {t('stores.saveListing')}
-          </Button>
+          </KitButton>
         </div>
       </DrawerContent>
     </Drawer>

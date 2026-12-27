@@ -24,9 +24,6 @@ export interface PostStageValue {
   openOptions?: () => void;
 }
 
-/** Window event the page fires to bring up the docked comment composer. */
-export const POST_STAGE_COMPOSE_EVENT = 'post-stage:compose';
-
 export const PostStageContext = createContext<PostStageValue | null>(null);
 
 export function usePostStage(): PostStageValue | null {

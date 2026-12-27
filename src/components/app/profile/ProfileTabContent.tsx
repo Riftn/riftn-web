@@ -78,7 +78,7 @@ import type { UserCommentItem, UserCommentParent } from '@/lib/api/dehub/users';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 
 const EditPostModal = lazy(() => import('../modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // NFTs held on every chain; lazy so profiles that never open the tab skip it.
@@ -1416,7 +1416,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
           storyboard: toStoryboard((post as { storyboard?: unknown }).storyboard),
           ...storedPostAspect(post as { videoInfo?: unknown; stream?: unknown }),
           title: post.title || post.name || '',
-          channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
           channelAvatar: avatar, verified: false,
           views: formatViews(resolveViewCount(post)).replace(' views', ''),
           uploadedAgo: formatTimeAgo(rawTimestamp),
@@ -1430,7 +1430,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
       ) : postType === 'image' || postType === 'feed-images' ? (
         <ImageCard post={{
           id: String(post.tokenId), type: 'image', contentRating: post.contentRating,
-          username: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          username: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
           verified: false, avatar,
           image: buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg',
           imageUrls: buildFeedImageUrls(post.imageUrls, undefined, (post as { imageSizes?: unknown }).imageSizes) || [buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg'],
@@ -1450,7 +1450,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
           views: formatViews(resolveViewCount(post)).replace(' views', ''),
           author: {
             id: resolvedAddress,
-            name: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+            name: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || shortWallet(resolvedAddress),
             handle: post.minterUsername || creatorObj?.username || resolvedAddress?.slice(0, 8) || 'anon',
             avatarSeed: avatar, verified: false,
           },

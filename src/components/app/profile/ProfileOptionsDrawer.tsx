@@ -65,7 +65,7 @@ export function ProfileOptionsContent({
   const [askingAi, setAskingAi] = useState(false);
 
   const handleCopyProfileUrl = () => {
-    navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${profile.handle.replace('@', '')}`));
+    navigator.clipboard.writeText(viewerShareUrl(profile.handle ? `https://riftn.com/${profile.handle.replace('@', '')}` : `https://riftn.com/profile?id=${profile.walletAddress}`));
     trackShare('copy_link', { kind: 'profile' });
     toast.success(t('profileOptions.profileUrlCopied'));
     setShareSheetOpen(false);
@@ -129,16 +129,18 @@ export function ProfileOptionsContent({
         </div>
         <span className="text-white font-medium">{t('profileOptions.copyProfileUrl')}</span>
       </button>
-      <button
-        onClick={handleCopyUsername}
-        className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
-      >
-        <div className="w-8 h-8 flex items-center justify-center">
-          <AtSign className="w-4 h-4 text-white" />
-        </div>
-        <span className="text-white font-medium">{t('profileOptions.copyUsername')}</span>
-      </button>
-      {!profile.isPrivate && (
+      {profile.handle && (
+        <button
+          onClick={handleCopyUsername}
+          className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
+        >
+          <div className="w-8 h-8 flex items-center justify-center">
+            <AtSign className="w-4 h-4 text-white" />
+          </div>
+          <span className="text-white font-medium">{t('profileOptions.copyUsername')}</span>
+        </button>
+      )}
+      {!profile.isPrivate && profile.handle && (
         <button
           onClick={handleCopyRssFeed}
           className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"

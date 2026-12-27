@@ -162,7 +162,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                 <button type="button" className="truncate py-2 px-3 text-xs text-white disabled:opacity-50"
                   disabled={!canLoad} onClick={() => loadPreset(item)} title={labels.use}>{item.title}</button>
                 <button type="button" className="py-2 px-3 text-zinc-400" aria-label={labels.remove + ' ' + item.title}
-                  onClick={() => setPresets(rows => rows.filter(row => row.title !== item.title))}><X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
+                  onClick={() => setPresets(rows => rows.filter(row => row.title !== item.title))}><X data-item-x className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
               </div>
             ))}
             {preset && <Button type="button" variant="outline" size="sm" disabled={busy || (presets.length >= 8 && !presets.some(p => p.title === preset.title))}
@@ -263,7 +263,8 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
               <Label className="text-zinc-400 text-xs">{t('events.endTime')}</Label>
               <Input
                 type="time"
-                value={endTime}
+                value={endDate ? endTime : ''}
+                disabled={!endDate}
                 onChange={(e) => setEndTime(e.target.value)}
                 className="mt-1 bg-white/5 border-white/10 text-white"
               />

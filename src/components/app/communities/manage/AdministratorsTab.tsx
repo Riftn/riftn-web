@@ -32,7 +32,7 @@ import { CardHeader } from '@/components/app/cards/CardHeader';
 import { BadgedName } from '@/components/app/BadgedName';
 import { AppState } from '@/components/app/AppState';
 import { AdminRightsDialog } from './AdminRightsDialog';
-import { personName } from '@/lib/person-name';
+import { nameOrWait, personName, shortWallet } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -60,11 +60,11 @@ function Avatar({ url }: { url?: string }) {
 
 function OwnerRow({ member, identity }: { member: CommunityMember; identity?: CandidateIdentity }) {
   const { t } = useTranslation();
-  const { data: fetched } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
+  const { data: fetched, isLoading } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
   const profile = identity
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, member.wallet_address, isLoading);
 
   return (
     <div className="flex items-center gap-3 p-2.5 rounded-xl">
@@ -96,12 +96,12 @@ function AdminRow({
   identity?: CandidateIdentity;
 }) {
   const { t } = useTranslation();
-  const { data: fetched } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
+  const { data: fetched, isLoading } = useDeHubProfile({ userId: identity ? undefined : member.wallet_address });
   const profile = identity
     ? { name: identity.name, handle: identity.username, avatarUrl: identity.avatarUrl, badgeBalance: identity.badgeBalance }
     : fetched;
 
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, member.wallet_address, isLoading);
   const badge = member.custom_title?.trim() || t('communities.manage.adminBadge', { defaultValue: 'Admin' });
   const granted = ADMIN_RIGHTS.filter((right) => member.permissions?.[right.key] === true).length;
 
@@ -165,7 +165,7 @@ function toIdentity(summary: AccountSummary): CandidateIdentity {
   const username = summary.username?.trim() || undefined;
   const avatarPath = summary.avatarImageUrl || undefined;
   return {
-    name: personName({ displayName: summary.displayName, username }),
+    name: personName({ displayName: summary.displayName, username }, shortWallet(summary.address)),
     username,
     avatarUrl: avatarPath ? buildAvatarUrl(summary.address, avatarPath, deviceWidth(36)) : undefined,
     badgeBalance: summary.badgeBalance ?? undefined,
@@ -181,13 +181,15 @@ function CandidateRow({
   member,
   onPromote,
   identity,
+  waiting,
 }: {
   member: CommunityMember;
   onPromote: (member: CommunityMember) => void;
   identity?: CandidateIdentity;
+  waiting: boolean;
 }) {
   const { t } = useTranslation();
-  const displayName = personName(identity);
+  const displayName = nameOrWait(identity, member.wallet_address, waiting);
 
   return (
     <div className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors">
@@ -380,6 +382,7 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
                   key={member.id}
                   member={member}
                   identity={profiles.get(member.wallet_address.toLowerCase())}
+                  waiting={profilesLoading}
                   onPromote={openFor}
                 />
               ))

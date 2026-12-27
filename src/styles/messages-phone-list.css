@@ -82,7 +82,7 @@
     padding-block: 4px;
     overflow: clip;
     border-radius: 16px;
-    background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
+    background: var(--scene-glass);
     box-shadow: var(--glass-edge-flat);
     backdrop-filter: var(--tint-glass-blur);
   }

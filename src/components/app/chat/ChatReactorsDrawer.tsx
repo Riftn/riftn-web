@@ -37,7 +37,8 @@ export function ChatReactorsDrawer({ messageId, onClose, reactions, local = fals
       <DrawerContent
         data-chat-reactors-drawer
         column
-        className="p-0 gap-0 rounded-t-[28px] overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
+        glass
+        className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
       >
         <DrawerHeader className="px-5 pt-4 pb-3 shrink-0">
           <DrawerTitle className="text-base font-semibold text-center">

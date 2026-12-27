@@ -1,7 +1,11 @@
 import { useContext, useLayoutEffect, type RefObject } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
-const GLASS_NAV_THEMES = ['glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror', 'system', 'immersive'];
+// The bar on these is the same clear glass as every box on the page. Words or a
+// bright photo passing behind it would make its labels unreadable, so the page
+// ends at the bar's LOWER edge and only the scenery is ever behind the glass.
+const SCENE_THEMES = ['glass', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror'];
+const GLASS_NAV_THEMES = [...SCENE_THEMES, 'system', 'immersive'];
 // The feed stops below the pill's rounded top corners, so nothing peeks past
 // them. Falls back to this when the pill reports no radius.
 const PILL_CUT_INSET = 4;
@@ -246,9 +250,10 @@ export function useFeedSwallowClip(
       const pr = cut.getBoundingClientRect();
       const cr = el.getBoundingClientRect();
       const nested = el.contains(cut);
-      // Profile headers explicitly request their bottom edge. Every feed pill
-      // uses one full-width line at the upper rim, including canvas themes.
-      const bottom = !nested && opts.edge === 'bottom';
+      // Profile headers explicitly request their bottom edge, and so does the
+      // clear bar of a scene theme. Any other pill uses one full-width line at
+      // its upper rim.
+      const bottom = !nested && (opts.edge === 'bottom' || SCENE_THEMES.includes(theme));
       const cutY = bottom ? pr.bottom : pr.top + Math.min(cutInset, pr.height / 2);
       const currentY = cutY - cr.top;
       const outer = cut.closest<HTMLElement>('[data-feed-nav-outer], [data-kit-island-outer]');

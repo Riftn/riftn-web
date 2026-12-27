@@ -1334,8 +1334,6 @@ export function FollowersListDrawer({
   const { theme } = useAppTheme();
   const scrollerNetwork = theme === 'scroller' && inline;
   const immersiveNetwork = (useImmersivePage() && inline) || scrollerNetwork;
-  // System draws no panel, so its list runs on under the bottom bar.
-  const boxless = theme === 'system' && inline;
   const selectTab = (key: DisplayTab) => {
     setTab(key === 'notBack' ? 'following' : key);
     setFilter(key === 'notBack' ? 'notBack' : 'all');
@@ -1430,7 +1428,7 @@ export function FollowersListDrawer({
                   onClick={() => setSearchQuery.complete(searchQuery, '')}
                   className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-500 [@media(hover:hover)]:hover:text-white"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X data-item-x className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
@@ -1484,7 +1482,7 @@ export function FollowersListDrawer({
           </div>
         )}
 
-        <div ref={scrollRef} className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6', boxless && 'max-md:pb-24')} style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div ref={scrollRef} className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6', inline && 'max-md:pb-24')} style={{ WebkitOverflowScrolling: 'touch' }}>
           {tab === 'lists' && !activeList ? <div className="px-2">{renderLists()}</div> : renderPeople()}
         </div>
 
@@ -1570,8 +1568,8 @@ export function FollowersListDrawer({
   if (inline) {
     return (
       <PanelOnPage.Provider value>
-        {/* With no pane to end in, the list runs on under the bottom bar instead of being cut off above it. */}
-        <div data-network-panel className={cn('relative isolate flex h-[calc(100dvh-10rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]', boxless && 'max-md:-mb-16 max-md:h-[calc(100dvh-4rem)]')}>
+        {/* On a phone the list runs on under the bottom bar instead of being cut off above it. */}
+        <div data-network-panel className="relative isolate flex h-[calc(100dvh-4rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
           {content}
         </div>
       </PanelOnPage.Provider>

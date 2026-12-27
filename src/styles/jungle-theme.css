@@ -391,32 +391,17 @@ html[data-theme='jungle'] [data-vaul-overlay] {
    nothing else.
    ========================================================================== */
 
-/* An empty comments section (no comments, no composer: signed out on a
-   post nobody has answered) is only its padding. Painted, it drew an 8px
-   dark plank under the post. It takes the material once it holds anything. */
-html[data-theme='jungle'] :is([data-notification-row], [data-poll-card], [data-comments-section]:has(:not(div, [data-comment-search]))) {
+html[data-theme='jungle'] [data-poll-card] {
   border-radius: var(--jungle-r-card) !important;
   border-color: transparent !important;
   background: var(--jungle-grain-soft), rgb(var(--jungle-bark) / var(--glass-thin)) !important;
   box-shadow: var(--jungle-edge) !important;
 }
 
-/* Unread/active row: the end-grain rail again, in the accent. Consistent with
-   the feed item, so "this one is live" means the same thing everywhere. */
-html[data-theme='jungle'] [data-notification-row][data-active='true'] {
-  background: var(--jungle-grain-soft), rgb(var(--jungle-timber) / 0.86) !important;
-  box-shadow:
-    var(--jungle-edge),
-    inset 3px 0 0 rgb(var(--jungle-leaf-c) / 0.68) !important;
-}
-
 /* ==========================================================================
    7. CONTROLS
    ==========================================================================
-   The primary action is the one hero moment per screen, and in this theme it
-   is SUNLIGHT: a gold plaque with dark engraved text and real thickness.
-   Everything else stays quiet, because a page where six things glow has no
-   primary action.
+   The Create button is the shared glass, like every other theme's.
 
    Every control pins its own centring — the fix for the class of bug where a
    theme changes a button's box and the label ends up a pixel or two high.
@@ -430,44 +415,9 @@ html[data-theme='jungle'] [data-primary-cta] {
   line-height: 1.2;
   border-radius: var(--jungle-r-chip) !important;
   border-color: transparent !important;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--jungle-gold)) 0%,
-    rgb(var(--jungle-gold) / 0.88) 52%,
-    rgb(var(--jungle-gold) / 0.76) 100%
-  ) !important;
-  /* Loam, not white. Gold at this luminance takes dark text far better —
-     9.2:1 here against 1.9:1 for white — and white-on-gold is the classic
-     unreadable warm CTA. */
-  color: rgb(var(--jungle-loam)) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(var(--jungle-glint) / 0.55),
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    0 4px 14px rgb(var(--jungle-gold) / 0.18),
-    0 2px 0 rgb(112 72 22 / 0.6) !important;
-  text-shadow: none !important;
-}
-
-html[data-theme='jungle'] [data-primary-cta] :is([class*='text-white'], [class*='text-zinc-'], [class*='text-neutral-']) {
-  color: inherit !important;
-}
-html[data-theme='jungle'] [data-primary-cta]:hover {
-  box-shadow:
-    inset 0 1px 0 rgb(var(--jungle-glint) / 0.7),
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    0 6px 20px rgb(var(--jungle-gold) / 0.28),
-    0 2px 0 rgb(112 72 22 / 0.6) !important;
-}
-
-/* Tactile press. The 2px bottom edge above is the plaque's thickness, so the
-   press has to travel exactly that far and lose it, or the button appears to
-   sink through its own shadow. */
-html[data-theme='jungle'] [data-primary-cta]:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgb(var(--jungle-glint) / 0.35),
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    0 2px 8px rgb(var(--jungle-gold) / 0.16) !important;
+  background: var(--scene-glass) !important;
+  box-shadow: var(--glass-edge-flat) !important;
+  color: rgb(var(--jungle-bone)) !important;
 }
 
 /* Hand-rolled primary actions (`bg-white text-black` on a button or link —
@@ -750,22 +700,23 @@ html[data-theme='jungle'] [data-theme-option][data-active='true'] {
    ==========================================================================
    Not every route carries a data-* hook. Anything still painting a raw zinc or
    neutral slab would punch a flat grey hole in the jungle, so those fills are
-   converted to timber wholesale. Scoped to #app-root and exempting media, per
-   house rule 5.
+   washed wholesale. Scoped to #app-root and exempting media, per house rule 5.
+   Only a fill the element wears now: `hover:bg-zinc-900` used to match too, and
+   put a box round every row of the menu and the lists.
 
    This is what makes "every page" true rather than "every page we remembered".
    ========================================================================== */
 
 html[data-theme='jungle'] #app-root
   :is(
-    [class*='bg-zinc-9'],
-    [class*='bg-zinc-8'],
-    [class*='bg-zinc-7'],
-    [class*='bg-neutral-9'],
-    [class*='bg-neutral-8'],
-    [class*='bg-gray-9'],
-    [class*='bg-slate-9'],
-    [class*='bg-black']
+    [class^='bg-zinc-9'], [class*=' bg-zinc-9'],
+    [class^='bg-zinc-8'], [class*=' bg-zinc-8'],
+    [class^='bg-zinc-7'], [class*=' bg-zinc-7'],
+    [class^='bg-neutral-9'], [class*=' bg-neutral-9'],
+    [class^='bg-neutral-8'], [class*=' bg-neutral-8'],
+    [class^='bg-gray-9'], [class*=' bg-gray-9'],
+    [class^='bg-slate-9'], [class*=' bg-slate-9'],
+    [class^='bg-black'], [class*=' bg-black']
   ):not([data-keep-dark]):not([data-media-full]):not([data-video-controls]):not(
     [data-primary-cta]
   ):not([data-feed-nav-outer]):not(main):not([data-post-overlay]):not(
@@ -773,8 +724,7 @@ html[data-theme='jungle'] #app-root
   ):not(
     [data-post-drawer]
   ):not([data-glass-page]):not([data-mobile-header]) {
-  background-color: rgb(var(--jungle-bark) / 0.86) !important;
-  background-image: var(--jungle-grain-soft) !important;
+  background-color: rgb(var(--jungle-bone) / 0.07) !important;
 }
 
 /* The exclusions above are not decoration. This net is scoped under #app-root,

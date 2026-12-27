@@ -2123,7 +2123,7 @@ function AssistantPageForAccount() {
       )}
       <div
         data-assistant-input
-        className={`relative flex flex-col gap-1 rounded-[24px] border bg-white/[0.06] backdrop-blur-2xl px-2.5 pt-2.5 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-all duration-500 ${
+        className={`relative flex flex-col gap-1 rounded-2xl border bg-white/[0.06] backdrop-blur-2xl px-2.5 pt-2.5 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-all duration-500 ${
           inputGlow
             ? 'border-white/60 shadow-[0_0_20px_rgba(255,255,255,0.3)]'
             : 'border-white/12'

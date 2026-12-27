@@ -11,7 +11,7 @@ import { getAccountByUsername, type DeHubUser } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { SearchCreator } from './use-dehub-search';
 import { useAuth } from '@/contexts/AuthContext';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { shortWallet } from '@/lib/person-name';
 
 /**
  * Map Riftn user to SearchCreator format
@@ -22,8 +22,8 @@ export function mapUserToSearchCreator(user: DeHubUser): SearchCreator {
   
   return {
     id: address || user._id || user.id || '',
-    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown user" }),
-    handle: user.username ? `@${user.username.replace('@', '')}` : '@unknown',
+    name: user.displayName || user.display_name || user.username || shortWallet(address),
+    handle: user.username ? `@${user.username.replace('@', '')}` : '',
     avatar: buildAvatarUrl(address, rawAvatarUrl),
     verified: user.isVerified || user.is_verified || false,
     bio: user.bio,

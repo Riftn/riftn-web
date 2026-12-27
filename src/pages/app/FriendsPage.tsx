@@ -12,7 +12,8 @@ export default function FriendsPage() {
   if (locked) return <Navigate to="/app" replace />;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    // The panel is as tall as a phone screen and runs on under the bottom bar.
+    <div className="mx-auto max-w-3xl max-md:-mb-16">
       <PageIsland back backFallback="/app" icon="accounts" title={t('network.friends', 'Friends')} />
       <PageBody className="pb-0">
         {isAuthenticated && walletAddress ? (

@@ -1,4 +1,5 @@
 import { articleRestrictions } from '@/lib/article-translation';
+import { shortWallet } from '@/lib/person-name';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { placeQueuedBoosts } from "./placeQueuedBoosts";
@@ -680,7 +681,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         replyPolicy: pinnedPost.replyPolicy,
         author: {
           id: pinnedPost.minter,
-          name: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+          name: pinnedPost.minterDisplayName || pinnedPost.mintername || shortWallet(pinnedPost.minter),
           handle: pinnedPost.mintername || pinnedPost.minter,
           avatarSeed: avatarUrl,
           verified: false,

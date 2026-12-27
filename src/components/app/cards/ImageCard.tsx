@@ -1917,6 +1917,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
             replyPolicy={post.replyPolicy}
             forKids={!!post.forKids}
+            knownCount={post.comments}
           />
         )}
       </div>

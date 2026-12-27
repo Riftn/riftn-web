@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { shortWallet } from '@/lib/person-name';
 import { usePostMenuContext } from '@/lib/post-menu';
 /**
  * Quoted Post Embed Component
@@ -322,7 +323,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
     quotedPost.minterDisplayName ||
     quotedPost.minterUsername ||
     quotedPost.mintername ||
-    _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+    shortWallet(quotedPost.minter);
   const handle =
     quotedPost.minterUser?.username ||
     quotedPost.minterUsername ||

@@ -990,6 +990,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             replyPolicy={post.replyPolicy}
             forKids={!!post.forKids}
             postAuthorAddress={threadSlot ? post.author.id : undefined}
+            knownCount={post.stats.comments}
           />
         )}
       </div>

@@ -25,7 +25,7 @@ import {
 } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 
 const REASON_MAX = 200;
 
@@ -41,7 +41,7 @@ export interface RestrictionDialogProps {
 
 export function RestrictionDialog({ community, membership, target, mode, open, onOpenChange }: RestrictionDialogProps) {
   const { t } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: target?.wallet_address });
+  const { data: profile, isLoading: profileLoading } = useDeHubProfile({ userId: target?.wallet_address });
   const abilities = useCommunityAbilities(community, membership);
   // Purging messages needs delete_messages, which banning does not imply.
   const canPurge = abilities.can('delete_messages');
@@ -66,8 +66,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
     }
   }, [open, mode, wallet, setReason]);
 
-  const displayName =
-    personName(profile);
+  const displayName = nameOrWait(profile, target?.wallet_address, profileLoading);
 
   const isBan = mode === 'ban';
   const isPending = isBan

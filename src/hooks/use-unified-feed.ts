@@ -1,4 +1,5 @@
 import { isStreamLive } from '@/lib/live-status';
+import { shortWallet } from '@/lib/person-name';
 import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Unified Feed Hook
@@ -561,7 +562,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     type: 'post',
     author: {
       id: item.minter,
-      name: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.b764cdc0eab7", { defaultValue: "Unknown" }),
+      name: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || shortWallet(item.minter),
       handle: item.minterUsername || item.mintername || item.minter,
       avatarSeed: avatarUrl,
       verified: false,
