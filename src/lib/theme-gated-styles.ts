@@ -78,7 +78,7 @@ function conditionsOf(rule: CSSMediaRule): string[] | null {
 function* collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): Generator<void> {
   const rules = container.cssRules;
   for (let i = 0; i < rules.length; i++) {
-    if (i && i % 64 === 0) yield;
+    if (i && i % 128 === 0) yield;
     const rule = rules[i];
     if (rule instanceof CSSMediaRule) {
       const conditions = conditionsOf(rule);
