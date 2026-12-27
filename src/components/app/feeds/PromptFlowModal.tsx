@@ -5,10 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
+import { Slider } from '@/components/ui/slider';
 import { ArrowUp } from "lucide-react";
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
-import Check from "@/components/ui/cut-icons/check";
 
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { cn } from '@/lib/utils';
@@ -204,27 +203,22 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
               return (
                 <div key={w.id} className="flex items-center gap-3">
                   <span className="text-sm w-28 truncate">{w.name}</span>
-                  <input
-                    type="range"
+                  <Slider
                     min={0}
                     max={100}
-                    value={w.weight}
-                    onChange={e => handleWeightChange(w.id, Number(e.target.value))}
-                    className="flex-1 accent-white focus:outline-none focus-visible:outline-none"
+                    value={[w.weight]}
+                    onValueChange={([next]) => handleWeightChange(w.id, next)}
+                    aria-label={w.name}
+                    className="flex-1"
                   />
                   <span className="text-xs text-white/60 w-10 text-right tabular-nums">{w.weight}%</span>
                 </div>
               );
             })}
           </div>
-          <LiquidGlassBubble2
-            label={t('prompt.save', 'Save')}
-            icon={<Check className="w-4 h-4" />}
-            onClick={handleSave}
-            width="100%"
-            height="48px"
-            className="mt-2"
-          />
+          <Button size="lg" className="mt-2 w-full rounded-[10px]" onClick={handleSave}>
+            {t('prompt.save', 'Save')}
+          </Button>
         </div>
       )}
     </>
@@ -242,7 +236,7 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-keep-dark className="max-w-md bg-black/80 backdrop-blur-2xl border border-white/10 text-white rounded-2xl p-6">
+      <DialogContent className="max-w-md">
         {body}
       </DialogContent>
     </Dialog>

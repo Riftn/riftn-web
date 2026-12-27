@@ -866,9 +866,6 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               {i18n.t('editor.rail.agent', 'Agent')}
             </span>
           )}
-          {comment.displayName && (
-            <span data-war-readout className="text-zinc-500 text-[13px] leading-5 truncate max-w-[110px]">@{comment.username}</span>
-          )}
           <span data-war-readout className="text-zinc-500 text-[13px] leading-5">{comment.timeAgo}</span>
         </div>
         {/* Sending and sent look exactly like any other comment. Only a
@@ -2414,6 +2411,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         ({ comment, replies }) =>
           comment.text.toLowerCase().includes(query) ||
           comment.username.toLowerCase().includes(query) ||
+          comment.displayName?.toLowerCase().includes(query) ||
           replies.some(({ comment: r }) => r.text.toLowerCase().includes(query) || r.username.toLowerCase().includes(query))
       );
     }
