@@ -179,7 +179,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
                     {new Date(order.created_at).toLocaleDateString()}{order.partner_order_id ? ` · ${order.partner_order_id.slice(0, 8)}` : ''}
                   </p>
                 </div>
-                <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${TONE_CLASS[cashoutTone(order.status)]}`}>
+                <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${TONE_CLASS[cashoutTone(order.status)]}`}>
                   {statusLabel(order.status)}
                 </span>
               </div>

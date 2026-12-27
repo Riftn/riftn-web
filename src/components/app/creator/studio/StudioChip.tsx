@@ -172,7 +172,7 @@ export function SelectChip<T extends string>({
             <Check
               className={cn(
                 'mt-0.5 h-3.5 w-3.5 shrink-0',
-                option.value === value ? 'text-white' : 'text-transparent',
+                option.value === value ? 'text-white' : 'opacity-0',
               )}
             />
             <span className="min-w-0 flex-1">

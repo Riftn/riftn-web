@@ -128,7 +128,7 @@ export function LoginWalletsStep({
         ))}
         {row('walletconnect', <div className="flex-shrink-0"><WalletConnectIcon /></div>, 'WalletConnect', () => setQueued('walletconnect'))}
         {onImportWallet && row('import', <KeyRound className="w-5 h-5 flex-shrink-0" />, t('copy.a865110e919b', { defaultValue: 'Import wallet' }), onImportWallet)}
-        <p className="text-white/40 text-[10px] text-center mt-2 px-2">
+        <p className="text-white/70 text-[11px] text-center mt-2 px-2">
           {isMobileDevice()
             ? t('loginModal.walletInfoMobile')
             : t('loginModal.walletInfoDesktop')}

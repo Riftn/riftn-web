@@ -25,16 +25,16 @@ export default function PricingPage() {
           >{_copy("copy.3132d47e432c", { defaultValue: "Open Creator" })}</Link>
         </header>
         <main>
-          <p className="mx-auto max-w-3xl px-5 pt-6 text-center text-sm leading-relaxed text-white/70">
+          <div className="px-3 pt-2"><p data-scene-pane className="mx-auto max-w-3xl px-2 text-center text-sm leading-relaxed text-white/70">
             {_copy("pricing.freeToJoin", { defaultValue: "Joining Riftn and publishing a standard post are free. Tokens pay for the optional creative tools. You see the price before anything is made." })}
-          </p>
+          </p></div>
           <PricingSection />
           {/* /pricing (Tokens for AI) and /premium (Riftn Extra social
               membership) are different products — disambiguate for both users
               and search. */}
-          <p className="mx-auto max-w-3xl px-4 pb-12 text-center text-sm text-white/60">{_copy("copy.0274668420cd", { defaultValue: "Looking for the Riftn Extra social membership instead?" })}{' '}
+          <div className="px-3 pb-12"><p data-scene-pane className="mx-auto max-w-3xl px-1 text-center text-sm text-white/60">{_copy("copy.0274668420cd", { defaultValue: "Looking for the Riftn Extra social membership instead?" })}{' '}
             <Link to="/premium" className="text-white underline underline-offset-4 hover:text-white/80">{_copy("copy.91adb89491e6", { defaultValue: "See Premium plans" })}</Link>
-          </p>
+          </p></div>
         </main>
       </div>
     </>

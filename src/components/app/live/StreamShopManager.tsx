@@ -102,7 +102,7 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
                   <p className="text-xs text-zinc-500">${Number(listing.price).toLocaleString()}</p>
                 </div>
                 <div className="w-24">
-                  <Label className="text-[10px] text-zinc-500">{t('live.livePrice')}</Label>
+                  <Label className="text-[11px] text-zinc-400">{t('live.livePrice')}</Label>
                   <Input
                     value={livePrices[listing.id] ?? ''}
                     onChange={e => setLivePrices(p => ({ ...p, [listing.id]: e.target.value }))}
@@ -157,7 +157,7 @@ function LiveOrders({ tokenId }: { tokenId: string | null }) {
           <Thumb src={order.store_listings?.images?.[0] ?? undefined} className="w-8 h-8 rounded-md" />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-white truncate">{order.store_listings?.title || t('live.item')}</p>
-            <p className="text-[10px] text-zinc-500">
+            <p className="text-[11px] text-zinc-400">
               <PersonName address={order.buyer_address} /> ·{' '}
               {formatDistanceToNow(new Date(order.created_at), { addSuffix: true })}
             </p>
@@ -238,7 +238,7 @@ export function StreamShopManager({ tokenId }: Props) {
                 <Thumb src={product.store_listings?.images?.[0]} className="w-10 h-10 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-white truncate">{product.store_listings?.title}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] text-zinc-500">
+                  <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                     <span>${effectivePrice(product).toLocaleString()}</span>
                     {product.live_price != null && <span className="text-white">{t('live.livePriceLower')}</span>}
                     {soldOut && <span className="text-amber-400">{t('live.soldOut')}</span>}

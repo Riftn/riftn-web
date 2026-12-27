@@ -4,6 +4,9 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SettingInfo } from './SettingInfo';
 
+/** The whole row fades once; its switch does not fade a second time inside it. */
+const FADED = 'opacity-60 [&_[role=switch]]:!opacity-100';
+
 /**
  * One material for every inline control on the settings page — select
  * triggers, small action buttons, the follow-requests button. `bg-zinc-800` is
@@ -181,7 +184,7 @@ export function SettingsRow({
       <div
         data-setting-anchor={anchor}
         data-settings-row=""
-        className={cn('relative -mx-2 grid min-h-9 w-[calc(100%+1rem)] grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 text-left', description ? 'items-start py-1' : 'items-center', disabled && 'opacity-60', className)}
+        className={cn('relative -mx-2 grid min-h-9 w-[calc(100%+1rem)] grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 text-left', description ? 'items-start py-1' : 'items-center', disabled && FADED, className)}
       >
         <button
           type="button"
@@ -226,7 +229,7 @@ export function SettingsRow({
         interactive && (compact ? 'py-1' : 'py-2'),
         // A row that is only locked while it saves does not fade: see Switch.
         !interactive && '[transition:opacity_150ms]',
-        disabled ? cn('cursor-default opacity-60', !interactive && '[transition-delay:700ms]') : undefined,
+        disabled ? cn('cursor-default', FADED, !interactive && '[transition-delay:700ms]') : undefined,
         className,
       )}
     >

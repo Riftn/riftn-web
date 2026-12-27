@@ -11,6 +11,7 @@ import { recordGeneration, settleGeneration } from '../_shared/generation-jobs.t
 import { authorizeGenerationPoll } from '../_shared/generation-poll-auth.ts';
 import { chargeForJob } from "../_shared/ai-payment-guard.ts";
 import { falQueueUrls, readFalQueue } from "../_shared/fal-queue.ts";
+import { retiredModelMessage } from '../_shared/retired-models.ts';
 import { CREATOR_FAL_VIDEO_MODELS } from '../_shared/creator-fal-catalog.ts';
 import { buildCreatorFalVideoRequest } from '../_shared/creator-fal-input.ts';
 import { buildSeedance2Input, buildSeedance2Request, seedance2RoutingDecision, seedance2QuoteRoute } from '../_shared/seedance2-input.ts';
@@ -42,7 +43,6 @@ type FalFamily =
   | 'kling'
   | 'hailuo'
   | 'wan'
-  | 'luma'
   | 'pixverse'
   | 'ltx';
 
@@ -91,13 +91,6 @@ const VIDEO_MODELS: Record<string, {
     description: 'Top-tier cinematic visuals with native audio generation',
     supports: ['text-to-video', 'image-to-video'],
     duration: '5s or 10s',
-  },
-  'luma-ray2': {
-    id: 'luma/ray-2-720p',
-    name: 'Luma Ray 2',
-    description: 'Latest Luma model, photorealistic results (720p)',
-    supports: ['text-to-video'],
-    duration: '5s',
   },
   'minimax-video': {
     id: 'minimax/video-01',
@@ -253,17 +246,6 @@ const VIDEO_MODELS: Record<string, {
     falTextModel: 'fal-ai/wan-25-preview/text-to-video',
     falImageModel: 'fal-ai/wan-25-preview/image-to-video',
   },
-  'luma-ray2-flash': {
-    id: 'fal-ai/luma-dream-machine/ray-2-flash',
-    name: 'Luma Ray 2 Flash',
-    description: 'Dreamy Luma aesthetic on the budget tier',
-    supports: ['text-to-video', 'image-to-video'],
-    duration: '5s',
-    provider: 'fal',
-    falFamily: 'luma',
-    falTextModel: 'fal-ai/luma-dream-machine/ray-2-flash',
-    falImageModel: 'fal-ai/luma-dream-machine/ray-2-flash/image-to-video',
-  },
   'pixverse-v5': {
     id: 'fal-ai/pixverse/v5',
     name: 'PixVerse V5',
@@ -370,8 +352,6 @@ function buildReplicateInput(
         ...(negativePrompt && { negative_prompt: negativePrompt }),
         ...(seed !== undefined && { seed }),
       };
-    case 'luma-ray2':
-      return { prompt, aspect_ratio: aspectRatio, loop: false };
     case 'minimax-video':
       return { prompt, ...(sourceImage && { first_frame_image: sourceImage }) };
     case 'runway-gen4':
@@ -524,17 +504,6 @@ function buildFalInput(family: FalFamily, o: FalInputOptions): Record<string, un
         ...(negativePrompt && { negative_prompt: negativePrompt }),
         ...(audioUrls?.length && { audio_url: audioUrls[0] }),
         ...(seed !== undefined && seed !== null && { seed }),
-      };
-
-    // duration is '5s' | '9s'. No 1:1, and no negative prompt.
-    case 'luma':
-      return {
-        prompt,
-        duration: `${snapDuration(duration, [5, 9])}s`,
-        aspect_ratio: aspectRatio === '1:1' ? '16:9' : aspectRatio,
-        resolution: snapResolution(resolution, ['540p', '720p'], '720p'),
-        loop: false,
-        ...(sourceImage && { image_url: sourceImage }),
       };
 
     // duration is a stringified '5' | '8'; resolution starts at 360p.
@@ -934,6 +903,12 @@ serve(async (req) => {
 
     if (typeof prompt !== 'string' || !prompt.trim()) {
       return new Response(JSON.stringify({ status: 'failed', error: 'A text prompt is required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const retired = retiredModelMessage(model);
+    if (retired) {
+      return new Response(JSON.stringify({ status: 'failed', error: retired, code: 'MODEL_RETIRED' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

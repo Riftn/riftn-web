@@ -96,7 +96,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                 <div className="flex-1 flex flex-col justify-center gap-1">
                   {distribution.map(d => (
                     <div key={d.star} className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-muted-foreground w-3 text-right">{d.star}</span>
+                      <span className="text-[11px] text-muted-foreground w-3 text-right">{d.star}</span>
                       <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
                       <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                         <div
@@ -104,7 +104,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                           style={{ width: `${d.pct}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-muted-foreground w-4">{formatCount(d.count)}</span>
+                      <span className="text-[11px] text-muted-foreground w-4">{formatCount(d.count)}</span>
                     </div>
                   ))}
                 </div>

@@ -348,8 +348,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               <Link
                 to="/podcasters"
                 data-podcasters-kit-row
-                className="flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
-                style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
+                className="-mx-3 flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
               >
                 <ThemedIcon icon="podcasters" alt="" className="h-6 w-6 shrink-0 object-contain" />
                 <span className="min-w-0 flex-1">{t("podcastersPage.kitRow", { defaultValue: PODCASTERS_COPY.kitRow })}</span>
@@ -534,7 +533,7 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
   const link = withPass(buildReferralDeepLink(SITE, code, trimmed), design, background);
 
   return (
-    <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
+    <div className="space-y-3">
       <div>
         <h3 className="text-sm font-semibold text-white">{_copy("copy.fc036ea0e9f0", { defaultValue: "Link to a specific page" })}</h3>
       </div>
@@ -575,7 +574,7 @@ function StreamerInviteKit({ code, onCopy }: { code: string; onCopy: (text: stri
       <div>
         <h3 className="text-sm font-semibold text-white">{_copy("copy.b3412a3b86de", { defaultValue: "Invite streamers" })}</h3>
       </div>
-      <p className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/80 whitespace-pre-line break-words">{message}</p>
+      <p className="text-sm text-white/80 whitespace-pre-line break-words">{message}</p>
       <Button variant="secondary" onClick={() => onCopy(message, _copy("copy.846d8244b7d8", { defaultValue: "Invite message copied" }))}>
         <Copy className="w-4 h-4 mr-2" />{_copy("copy.77db95ebd737", { defaultValue: " Copy message" })}</Button>
     </div>

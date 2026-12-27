@@ -5,7 +5,6 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
-import { Button } from "@/components/ui/button";
 import { PageSection } from "@/components/app/page-kit/PageKit";
 import { ADD_TO_CLAUDE } from "@/lib/mcp-url";
 
@@ -119,11 +118,9 @@ export default function ConnectClaudePage() {
                   <h3 className="text-base font-semibold">{s.title}</h3>
                   <p className="mt-1 text-sm text-white/70">{s.body}</p>
                   {i === 0 ? (
-                    <Button asChild className="mt-3 min-h-11 gap-2 rounded-xl px-4 font-semibold">
-                      <a href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">
-                        {_copy("connectGuide.addTo", { defaultValue: "Add to {{app}}", app: "Claude" })}<ArrowUpRight className="size-4" aria-hidden="true" />
-                      </a>
-                    </Button>
+                    <a data-kit-button="primary" className="mt-3" href={ADD_TO_CLAUDE} target="_blank" rel="noopener noreferrer">
+                      {_copy("connectGuide.addTo", { defaultValue: "Add to {{app}}", app: "Claude" })}<ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
                   ) : null}
                 </div>
               </li>

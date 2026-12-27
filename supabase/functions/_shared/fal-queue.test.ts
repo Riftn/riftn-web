@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { falQueueUrls, readFalQueue } from './fal-queue.ts';
 
-const urls = falQueueUrls('tripo3d/tripo/v2.5/image-to-3d', 'abc');
+const urls = falQueueUrls('tripo3d/h3.1/image-to-3d', 'abc');
 const real = globalThis.fetch;
 afterEach(() => { globalThis.fetch = real; });
 
@@ -16,7 +16,7 @@ function fal(status: unknown, result?: unknown, code = 200) {
 }
 
 test('polls the app root, not the endpoint path', () => {
-  assert.equal(urls.statusUrl, 'https://queue.fal.run/tripo3d/tripo/requests/abc/status');
+  assert.equal(urls.statusUrl, 'https://queue.fal.run/tripo3d/h3.1/requests/abc/status');
 });
 
 test('a waiting request is not asked for its result', async () => {

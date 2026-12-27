@@ -5,7 +5,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   isolation: isolate;
   background: none !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 /* The card's own shape. Out to its border edge, under everything in it. */

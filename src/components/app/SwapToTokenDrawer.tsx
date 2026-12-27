@@ -352,7 +352,7 @@ export function SwapToTokenDrawer({
                 )}
               </Button>
 
-              <p className="text-[10px] text-zinc-600 text-center">{_copy("copy.b9a1bc8a4642", { defaultValue: "Powered by Uniswap V3 on Base • Token: {{value1}}", value1: `${targetAddress.slice(0, 6)}…${targetAddress.slice(-4)}` })}
+              <p className="text-[11px] text-zinc-400 text-center">{_copy("copy.b9a1bc8a4642", { defaultValue: "Powered by Uniswap V3 on Base • Token: {{value1}}", value1: `${targetAddress.slice(0, 6)}…${targetAddress.slice(-4)}` })}
               </p>
             </>
           )}

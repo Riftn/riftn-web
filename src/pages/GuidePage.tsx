@@ -449,7 +449,7 @@ const GuidePage: React.FC = () => {
 <FeedSwallowMotion className="space-y-6">
           {/* Hero */}
           {!isSearching && (
-            <div data-scene-pane className="pt-2">
+            <div data-scene-pane className="px-4 pt-2 md:px-8">
               <h1 className="text-2xl md:text-3xl font-bold">
                 {t("guide.heroTitle")}
               </h1>

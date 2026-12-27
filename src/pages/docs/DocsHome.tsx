@@ -8,6 +8,7 @@ import { getLatestPost } from '@/utils/blogUtils';
 import { BlogBanner } from '@/components/blog/BlogBanner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePublicPageLocale } from '@/hooks/usePublicPageLocale';
+import { DOCS_HOME } from '@/lib/article-top';
 import { localizedPageUrl } from '@/lib/seo/public-locales';
 
 // Declare the global build time variable
@@ -101,8 +102,9 @@ const DocsHome = () => {
               <BlogBanner
                 src={bannerImage}
                 width={1100}
-                widths={[480, 736, 1100, 1440]}
-                sizes="(min-width: 1024px) 900px, 100vw"
+                widths={DOCS_HOME.widths}
+                sizes={DOCS_HOME.sizes}
+                loading="eager"
                 alt={latestPage.data?.h1 || bannerImageAlt || ''}
                 className="rounded-xl"
               />

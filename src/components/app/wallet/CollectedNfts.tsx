@@ -30,9 +30,9 @@ const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then(
 /** Chains the in-app NFT sheet can trade on; others open where they are listed. */
 const TRADED = new Set([56, 8453, 1, 4663, 137]);
 
-function HideSwitch() {
+function HideSwitch({ hint }: { hint?: string }) {
   const { t } = useTranslation();
-  const { showCollected, updateSettings, isUpdating, isLoading } = usePrivacySettings({ refreshOnMount: false });
+  const { showCollected, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   return (
     <label className="flex min-h-[44px] items-center justify-between gap-3 px-1">
       <span className="min-w-0">
@@ -41,6 +41,7 @@ function HideSwitch() {
           {showCollected
             ? t('collected.showOnProfileOn', { defaultValue: 'Anyone can see your NFTs in the Collected tab.' })
             : t('collected.showOnProfileOff', { defaultValue: 'Only you can see your Collected tab.' })}
+          {hint ? ` ${hint}` : null}
         </span>
       </span>
       <Switch
@@ -127,12 +128,13 @@ function useGridColumns(): number {
 /** Full rows shown before "Show more". */
 const PREVIEW_ROWS = 3;
 
-export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip, asks, waiting }: {
+export default function CollectedNfts({ address, own, showSwitch, profileHint, quickRemove, manage, skip, asks, waiting }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
   /** Show the "Show on my profile" switch above the grid. */
   showSwitch?: boolean;
+  profileHint?: string;
   /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
   quickRemove?: boolean;
   /** My collection: All / Hidden chips on top and a menu on each NFT to hide it or bring it back. */
@@ -272,7 +274,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
     }
   };
 
-  const switchRow = own && showSwitch ? <HideSwitch /> : null;
+  const switchRow = own && showSwitch ? <HideSwitch hint={profileHint} /> : null;
 
   if (q.hidden && !own) {
     return (

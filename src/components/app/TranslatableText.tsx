@@ -1291,7 +1291,8 @@ export function useTranslation(
       }
 
       if (!data.translatedText) {
-        if (!current()) return;
+        // Nobody asked for this one: the post simply stays as written.
+        if (silent || !current()) return;
         setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
         setTimeout(() => { if (current()) setError(null); }, 3000);
         return;
@@ -1306,7 +1307,7 @@ export function useTranslation(
       // caching — the next attempt may reach a provider that answers honestly.
       if (looksLikeTranslationGarbage(translated) || hasUnexpectedHan(text, translated, targetLang)) {
         console.error('[Translate] Provider returned unusable text, discarding');
-        if (!current()) return;
+        if (silent || !current()) return;
         setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
         setTimeout(() => { if (current()) setError(null); }, 3000);
         return;
@@ -1346,7 +1347,7 @@ export function useTranslation(
       setIsTranslated(true);
     } catch (err) {
       console.error('[Translate] Translation failed:', err);
-      if (!current()) return;
+      if (silent || !current()) return;
       setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
       setTimeout(() => { if (current()) setError(null); }, 3000);
     } finally {

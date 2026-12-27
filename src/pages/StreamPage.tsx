@@ -94,7 +94,7 @@ export default function StreamPage() {
               <ol className="list-decimal pl-5">
                 {STREAM_PAGE.setup.map((step) => <li key={step}>{step}</li>)}
               </ol>
-              <Link className="underline underline-offset-4" to="/guides/how-to-stream-on-riftn">{STREAM_PAGE.setupLabel}</Link>
+              <Link className="mt-2 inline-block underline underline-offset-4" to="/guides/how-to-stream-on-riftn">{STREAM_PAGE.setupLabel}</Link>
             </div>
           ) : (
             <p className="mt-4 text-sm text-white/80">{t("streamPage.howToStart")}</p>

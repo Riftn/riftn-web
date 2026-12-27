@@ -520,7 +520,7 @@ export default function YoutubeMigratePage() {
                 /converter, because it is the same action at a different
                 scale — a creator moving between the two pages should not
                 meet two different-looking forms. */}
-            <div className="flex items-center rounded-xl bg-zinc-800 pl-3 pr-1.5">
+            <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.06] pl-3 pr-1.5">
               <Link2 className="w-4 h-4 shrink-0 text-zinc-500" />
               <Input
                 placeholder={t('migrate.placeholder')}

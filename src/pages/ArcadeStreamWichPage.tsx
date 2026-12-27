@@ -239,12 +239,12 @@ function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | nu
             {t('games.streamwich.thisStream', { defaultValue: 'This stream: {{coins}} coins · {{viewers}} watching', coins: short(live.coins), viewers: short(live.viewers) })}
           </p>
         ) : signedIn ? (
-          <Link to="/live-studio" className="mt-3 inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold" style={btn}>
+          <Link to="/live-studio" className="mt-3 inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold" data-own-ink style={btn}>
             <Radio className="h-4 w-4" />
             {t('games.streamwich.goLive', { defaultValue: 'Go live' })}
           </Link>
         ) : (
-          <button type="button" onClick={onSignIn} className="mt-3 rounded-[10px] px-4 py-2 text-sm font-bold" style={btn}>
+          <button type="button" onClick={onSignIn} className="mt-3 rounded-[10px] px-4 py-2 text-sm font-bold" data-own-ink style={btn}>
             {t('games.signIn', { defaultValue: 'Sign in' })}
           </button>
         )}
@@ -278,7 +278,7 @@ function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | nu
                   disabled={!canBuy}
                   onClick={() => void run(u.kind, () => streamWichUpgrade(u.kind), t('games.streamwich.bought', { defaultValue: '{{name}} bought', name: t(`games.streamwich.upgrade.${u.kind}`, { defaultValue: UPGRADE_NAMES[u.kind] }) }))}
                   className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold tabular-nums disabled:opacity-45"
-                  style={btn}
+                  data-own-ink style={btn}
                 >
                   {busy === u.kind ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                   {u.maxed ? t('games.streamwich.maxed', { defaultValue: 'Max' }) : short(u.cost ?? 0)}
@@ -302,6 +302,7 @@ function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | nu
                 key={s.id}
                 type="button"
                 data-streamwich-skin-tile={s.id}
+                data-own-ink
                 aria-pressed={wearing}
                 onMouseEnter={() => setPreview(s.id)}
                 onMouseLeave={() => setPreview(null)}
@@ -347,7 +348,7 @@ function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | nu
                   return res;
                 }, t('games.streamwich.petFed', { defaultValue: '{{pet}} ate a snack', pet: myPet.pet!.name }))}
                 className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold tabular-nums disabled:opacity-45"
-                style={btn}
+                data-own-ink style={btn}
               >
                 {busy === 'pet' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                 {t('games.streamwich.petButton', { defaultValue: 'Snack · {{n}}', n: short(me?.pet.cost ?? 300) })}
@@ -370,7 +371,7 @@ function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | nu
             <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={t('games.streamwich.toPlaceholder', { defaultValue: '@username' })} autoCapitalize="none" autoCorrect="off" spellCheck={false} className={inputClass} style={inputStyle} />
             <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t('games.streamwich.amountPlaceholder', { defaultValue: 'How many' })} className={inputClass} style={inputStyle} />
             <input value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} placeholder={t('games.streamwich.notePlaceholder', { defaultValue: 'Note (optional)' })} maxLength={NOTE_MAX} className={inputClass} style={inputStyle} />
-            <button type="button" disabled={busy === 'send'} onClick={() => void send()} className="mt-1 flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold disabled:opacity-45" style={btn}>
+            <button type="button" disabled={busy === 'send'} onClick={() => void send()} className="mt-1 flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-bold disabled:opacity-45" data-own-ink style={btn}>
               {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {t('games.streamwich.sendButton', { defaultValue: 'Send' })}
             </button>

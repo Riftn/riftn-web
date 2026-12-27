@@ -320,6 +320,17 @@ html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero)
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child:not([data-msg-phone-b] *), [data-scene-pane]) { border-radius: 16px; padding: 12px; }
 /* A pane that holds one message and its button. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-scene-pane='roomy']:not(#_) { padding: 24px 16px; }
+/* The bar on the pages outside the app has no fill of its own, so off System
+   its logo ran over the page's words. There it stays at the top of the page. */
+html:not([data-theme='system']) [data-glass-page] > header[data-clear-top-bar]:not(#_) { position: relative; }
+/* A long page's sections: on scenery each is one pane with a small gap, not a black slab. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-scene-band]:not(#_) { border: 0; padding: 4px 12px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-scene-stack] > section[data-scene-pane]:not(#_) { margin-top: 10px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-scene-pane='flush']:not(#_) { padding: 0; }
+/* A community's name and its tabs are one pane of glass, held off the screen's edges. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-community-head]:not(#_) { margin: 8px 8px 0; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-community-head] [data-community-tabs] { border-bottom-color: transparent; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-community-tab='chat'] [data-community-body] > [data-app-state]:not(#_) { width: auto; margin: 8px; }
 /* Live TV on phones: its cards keep the page's inset under the picture. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-tv-below] { padding: 8px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-tv-below] > * + * { margin-top: 8px; }
@@ -365,3 +376,17 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-compare-matrix] { --matrix-fill: color-mix(in srgb, rgb(var(--glass-tint, 9 9 11)) 88%, var(--tint-accent)); }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is([data-compare-matrix], [data-compare-matrix] .bg-background) { background-color: var(--matrix-fill); }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-compare-matrix] .bg-zinc-900 { background-color: color-mix(in srgb, var(--matrix-fill) 92%, white); }
+/* Under a post: the tab row is a pill like the one at the top of the page, not
+   a dark strip across the scenery, and the shade behind the reply box is
+   frosted glass instead of black. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-comment-tabs-pin]:not(#_) {
+  margin: 0 0 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 60%), linear-gradient(var(--nav-glass), var(--nav-glass)), var(--nav-glass-base);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-comment-composer-pin]:not(#_)::before { background: rgb(var(--glass-tint, 9 9 11) / 0.4); }
+html[data-theme='war'] [data-comment-tabs-pin]:not(#_):not(#_) { border-radius: 2px; }

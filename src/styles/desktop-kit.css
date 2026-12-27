@@ -73,7 +73,7 @@
 
   /* Explore: everything in the middle column shares the column's edges */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] [data-feed-swallow-content] > .space-y-2 { padding-inline: 12px !important; }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] [data-page-bento].p-1 { padding: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] [data-page-bento].p-1 { padding: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] [data-fc-head],
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] .fc-rail { padding-inline: 0 !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-follow-card] { border-radius: var(--dk-panel) !important; }
@@ -178,7 +178,6 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='glass'],[data-theme='cosmic'],[data-theme='hazy'],[data-theme='swarms'],[data-theme='lavalamp'],[data-theme='winter'],[data-theme='osaka'],[data-theme='island'],[data-theme='hacker'],[data-theme='horror']) [data-side-panel]:not([data-sidebar-glass-surface]),
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='glass'],[data-theme='cosmic'],[data-theme='hazy'],[data-theme='swarms'],[data-theme='lavalamp'],[data-theme='winter'],[data-theme='osaka'],[data-theme='island'],[data-theme='hacker'],[data-theme='horror']) [data-sidebar-glass-surface] > [data-sidebar-glass-backdrop],
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='glass'],[data-theme='cosmic'],[data-theme='hazy'],[data-theme='swarms'],[data-theme='lavalamp'],[data-theme='winter'],[data-theme='osaka'],[data-theme='island'],[data-theme='hacker'],[data-theme='horror']) [data-desktop-right-rail] [data-search-bento] {
-    -webkit-backdrop-filter: var(--g-blur) !important;
     backdrop-filter: var(--g-blur) !important;
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='glass'],[data-theme='cosmic'],[data-theme='hazy'],[data-theme='swarms'],[data-theme='lavalamp'],[data-theme='winter'],[data-theme='osaka'],[data-theme='island'],[data-theme='hacker'],[data-theme='horror']) [data-sidebar-glass-surface] { box-shadow: var(--g-pane-edge) !important; }
@@ -188,7 +187,7 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) :is([data-feed-nav], [data-kit-island]) > [data-nav-glass-backdrop] { display: block !important; position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
   /* Light mode keeps the white pane on the feed nav: the liquid nav glass is
      tuned for dark and turns the pill grey on a white page. */
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-feed-nav] > [data-nav-glass-backdrop]::before { content: ''; position: absolute; inset: -48px; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-feed-nav] > [data-nav-glass-backdrop]::before { content: ''; position: absolute; inset: -48px; backdrop-filter: var(--g-blur); }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-feed-nav] > [data-nav-glass-backdrop]::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit;
     background: var(--g-pane), var(--g-under) !important;
@@ -197,7 +196,7 @@
   /* The feed nav keeps the liquid nav glass from glass-surfaces.css (frosted
      tint, top sheen, crisp rim). The flat pane here, 45% black, read as a dark
      see-through strip over scrolling posts. */
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-kit-island] > [data-nav-glass-backdrop]::before { content: ''; position: absolute; inset: -48px; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-kit-island] > [data-nav-glass-backdrop]::before { content: ''; position: absolute; inset: -48px; backdrop-filter: var(--g-blur); }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-kit-island] > [data-nav-glass-backdrop]::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit;
     background: var(--g-pane), var(--g-under) !important;
@@ -214,7 +213,6 @@
     background: var(--g-raised) !important;
     border-color: transparent !important;
     box-shadow: var(--g-raised-edge) !important;
-    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   /* side box tabs become a small segmented control */
@@ -257,7 +255,6 @@
     background: var(--g-quiet) !important;
     border-color: transparent !important;
     box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 
@@ -278,7 +275,6 @@
     background: var(--g-quiet) !important;
     border-color: transparent !important;
     box-shadow: inset 0 0 0 1px var(--g-line) !important;
-    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 
@@ -295,7 +291,6 @@
     background: var(--g-pane), var(--g-under) !important;
     border: 0 !important;
     box-shadow: var(--g-pane-edge) !important;
-    -webkit-backdrop-filter: var(--g-blur) !important;
     backdrop-filter: var(--g-blur) !important;
     border-radius: var(--dk-panel) !important;
     padding: var(--dk-pad) !important;

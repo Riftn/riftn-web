@@ -75,7 +75,7 @@ const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob;
       <div style={style} className={tile} aria-busy="true" title={job.prompt}>
         {/* Not the page's own skeleton: a picture being made is no reason to keep the page back. */}
         <span aria-hidden data-cr-making className="absolute inset-0" />
-        <span className="absolute inset-x-0 bottom-0 truncate px-2 pb-1.5 text-[10px] font-medium text-white/70">
+        <span className="absolute inset-x-0 bottom-0 truncate px-2 pb-1.5 text-[11px] font-medium text-white/70">
           {job.stage || t('creator.working')}
         </span>
       </div>

@@ -179,7 +179,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
           )}
         </div>
 
-        <p className="mt-3 text-[10px] leading-relaxed text-white/45">{t('live.progress.rule')}</p>
+        <p className="mt-3 text-[11px] leading-relaxed text-white/70">{t('live.progress.rule')}</p>
       </div>
 
       <Dialog open={cardsOpen} onOpenChange={setCardsOpen}>
@@ -249,7 +249,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
             <li key={s.streamId} className="flex items-center gap-3 px-3 py-2 text-xs">
               <div className="min-w-0 flex-1">
                 <div className={cn('truncate', s.qualified ? 'text-white' : 'text-white/50')}>{s.title || '—'}</div>
-                <div className="text-[10px] text-white/40 tabular-nums">
+                <div className="text-[11px] text-white/70 tabular-nums">
                   {t('live.progress.minutes', { count: s.minutes })}
                   <span className="text-white/25"> · </span>
                   {t('live.progress.viewers', { count: s.peakViewers })}
@@ -260,7 +260,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
               {s.qualified ? (
                 <span className="tabular-nums text-white/80">{t('live.progress.xp', { xp: `+${s.minutes}` })}</span>
               ) : (
-                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-white/50">
+                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-white/70">
                   {t('live.progress.notCounted')}
                 </span>
               )}

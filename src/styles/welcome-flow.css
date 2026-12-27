@@ -5,7 +5,6 @@
  */
 [data-welcome-flow] {
   background: rgb(0 0 0 / 0.62);
-  -webkit-backdrop-filter: blur(36px) saturate(150%);
   backdrop-filter: blur(36px) saturate(150%);
   color: #fff;
 }

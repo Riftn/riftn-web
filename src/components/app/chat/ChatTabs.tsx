@@ -411,7 +411,6 @@ export function ChatTabsManager({ tabs, onReorder, onHide, onEdit, onDelete, onN
       onClose={onClose}
       footer={<KitButton onClick={onClose} className="flex-1">{t('common.done', 'Done')}</KitButton>}
     >
-      <p className="mb-3 text-[13px] text-zinc-500">{t('chatTabs.editHint', 'Drag to reorder. Hidden tabs keep their chats.')}</p>
       {tabs.map((tab, i) => (
         <div
           key={tab.id}

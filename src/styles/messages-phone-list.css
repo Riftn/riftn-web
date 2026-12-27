@@ -69,7 +69,6 @@
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button):active,
@@ -196,7 +195,6 @@
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-jump] {
     background: color-mix(in srgb, hsl(var(--background)) 82%, transparent) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
     backdrop-filter: blur(18px) saturate(150%) !important;
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-jump] [data-jump-orb] { background: transparent !important; }

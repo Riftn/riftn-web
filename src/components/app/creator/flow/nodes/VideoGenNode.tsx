@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { VIDEO_MODEL_OPTIONS, VIDEO_MODELS, snapVideoDuration, getVideoResolutions } from '@/constants/video-models.constants';
 import { captureVideoFrame } from '@/lib/creator/flow/frames';
 import { DEFAULT_VIDEO_MODEL } from '@/lib/creator/flow/runner';
+import { currentModelId } from '@/lib/creator/retiredModels';
 import type { FlowNode, GenEntry, NodeData } from '@/lib/creator/flow/types';
 import { uid } from '@/lib/creator/flow/types';
 import { useCreatorFlowStore } from '@/store/creatorFlowStore';
@@ -77,7 +78,7 @@ export default function VideoGenNode({ id, data, selected }: NodeProps<FlowNode>
   const [capturing, setCapturing] = useState(false);
   useElevateWhileOpen(cardRef, menu !== null);
 
-  const model = (data.model as string) || DEFAULT_VIDEO_MODEL;
+  const model = currentModelId((data.model as string) || DEFAULT_VIDEO_MODEL);
   const cfg = VIDEO_MODELS[model];
   const aspects = cfg?.aspectRatios ?? ASPECTS;
   const aspect = aspects.includes(data.aspectRatio ?? '') ? data.aspectRatio! : aspects[0];

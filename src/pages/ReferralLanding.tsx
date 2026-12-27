@@ -9,7 +9,6 @@ import Copy from "@/components/ui/cut-icons/copy";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isValidAffiliateCode, setAffiliateRef, recordAffiliateClick, recordAffiliateCtaClick, getPersistedViewerAddress } from "@/lib/affiliateRef";
 import { resolveDeepLinkTarget } from "@/lib/affiliateDeepLink";
@@ -50,6 +49,8 @@ export default function ReferralLanding() {
   const pageUrl = `${SITE}/r/${code}`;
   const shareUrl = withPass(subId ? `${pageUrl}?sub=${encodeURIComponent(subId)}` : pageUrl, design, background);
   const ctaUrl = withAffiliateRef("/app", code, subId);
+
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   // On a phone without the app, send people to their store with the invite
   // still attached. Google Play hands `referrer` to the app on first launch;
@@ -250,31 +251,27 @@ export default function ReferralLanding() {
                   ))}
                 </nav>
               )}
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <div className="mx-auto flex w-full max-w-xs flex-col gap-3 pt-2 sm:max-w-none sm:flex-row sm:justify-center">
                 {store && (
-                  <Button asChild size="lg">
-                    <a href={store.href} onClick={openStore} rel="noopener">
-                      {store.os === "ios" ? t('download.ios.button') : t('dehubAppPage.googlePlay')}
-                    </a>
-                  </Button>
+                  <a data-kit-button="primary" href={store.href} onClick={openStore} rel="noopener">
+                    {store.os === "ios" ? t('download.ios.button') : t('dehubAppPage.googlePlay')}
+                  </a>
                 )}
-                <Button asChild size="lg" variant={store ? "outline" : "default"}>
-                  <Link
-                    to={landing.destination ? withAffiliateRef(landing.destination, code, subId) : ctaUrl}
-                    onClick={() => recordAffiliateCtaClick(code, landing.destination || "/app", getPersistedViewerAddress())}
-                  >{landing.ctaLabel || t('referral.continueToDehub')} <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                </Button>
-                <Button size="lg" variant="outline" onClick={() => copy(shareUrl)}>
-                  <Copy className="mr-2 h-4 w-4" /> {t('referral.copyInviteLink')}
-                </Button>
-                {typeof navigator !== "undefined" && (navigator as Navigator & { share?: (d: ShareData) => Promise<void> }).share && (
-                  <Button size="lg" variant="ghost" onClick={() => {
-                    (navigator as Navigator & { share: (d: ShareData) => Promise<void> }).share({
-                      title, text: description, url: shareUrl,
-                    }).catch(() => undefined);
+                <Link
+                  data-kit-button={store ? "quiet" : "primary"}
+                  to={landing.destination ? withAffiliateRef(landing.destination, code, subId) : ctaUrl}
+                  onClick={() => recordAffiliateCtaClick(code, landing.destination || "/app", getPersistedViewerAddress())}
+                >{landing.ctaLabel || t('referral.continueToDehub')} <ArrowRight className="h-4 w-4" /></Link>
+                {canShare ? (
+                  <button type="button" data-kit-button="quiet" onClick={() => {
+                    navigator.share({ title, text: description, url: shareUrl }).catch(() => undefined);
                   }}>
-                    <Share2 className="mr-2 h-4 w-4" /> {t('referral.share')}
-                  </Button>
+                    <Share2 className="h-4 w-4" /> {t('referral.share')}
+                  </button>
+                ) : (
+                  <button type="button" data-kit-button="quiet" onClick={() => copy(shareUrl)}>
+                    <Copy className="h-4 w-4" /> {t('referral.copyInviteLink')}
+                  </button>
                 )}
               </div>
             </>
@@ -282,7 +279,7 @@ export default function ReferralLanding() {
             <>
               <h1 className="text-4xl font-bold">{t('referral.invalidInvite')}</h1>
               <p className="text-white/70">{t('referral.invalidInviteHint')}</p>
-              <Button asChild size="lg"><Link to="/app">{t('referral.goToDehub')}</Link></Button>
+              <Link data-kit-button="primary" to="/app">{t('referral.goToDehub')}</Link>
             </>
           )}
         </div>

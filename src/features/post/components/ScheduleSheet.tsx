@@ -293,7 +293,7 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
                   <div className="mt-2 space-y-[3px]">
                     {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map(d => (
                       <div key={d.getTime()} className="flex items-center gap-1.5">
-                        <span className="w-9 shrink-0 text-[10px] font-medium text-white/55">{sameDay(d, today) ? t('whenSheet.today', { defaultValue: 'Today' }) : d.toLocaleDateString(locale, { weekday: 'short' })}</span>
+                        <span className="w-9 shrink-0 text-[11px] font-medium text-white/70">{sameDay(d, today) ? t('whenSheet.today', { defaultValue: 'Today' }) : d.toLocaleDateString(locale, { weekday: 'short' })}</span>
                         <div className="grid flex-1 grid-cols-24 gap-[2px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
                           {fansGrid[d.getDay()].map((count, hour) => {
                             const at = atMinutes(d, hour * 60);
@@ -314,7 +314,7 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
                         </div>
                       </div>
                     ))}
-                    <div className="flex justify-between pl-[42px] text-[10px] text-white/45">
+                    <div className="flex justify-between pl-[42px] text-[11px] text-white/70">
                       <span>{timeLabel(atMinutes(today, 0))}</span>
                       <span>{timeLabel(atMinutes(today, 12 * 60))}</span>
                       <span>{timeLabel(atMinutes(today, 23 * 60))}</span>

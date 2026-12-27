@@ -102,9 +102,7 @@ export default function DeleteAccount() {
         {!accepted && !isBanned && (
           <section data-page-bento id="deactivate" className="space-y-4 rounded-2xl bg-zinc-900 p-5 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-white">
-                <Pause className="size-5" />
-              </span>
+              <Pause className="size-5 shrink-0 text-white" />
               <h2 className="text-lg font-semibold text-white">
                 {t(paused ? 'accountDeactivation.done' : 'accountDeactivation.title', paused ? 'Account deactivated' : 'Deactivate account')}
               </h2>
@@ -156,10 +154,8 @@ export default function DeleteAccount() {
         {!paused && (
         <section data-page-bento id="delete" className="space-y-5 rounded-2xl bg-zinc-900 p-5 sm:p-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(220,38,38,0.14)', color: '#ef4444' }}>
-              <Trash2 className="size-5" />
-            </span>
-            <h1 className="text-xl font-semibold text-white sm:text-2xl">
+            <Trash2 className="size-5 shrink-0 text-red-500" />
+            <h1 className="text-lg font-semibold text-white">
               {t(accepted ? 'accountDeletion.accepted' : 'accountDeletion.title')}
             </h1>
           </div>

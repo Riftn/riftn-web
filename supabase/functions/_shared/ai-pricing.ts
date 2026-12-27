@@ -72,7 +72,6 @@ export const VIDEO_COST_USD: Record<string, { base: number; perSecond?: number; 
   ...Object.fromEntries(Object.values(CREATOR_FAL_VIDEO_MODELS).map(m => [m.id, { base: m.baseCostUsd, perSecond: m.perSecondCostUsd, minSeconds: m.minDuration }])),
   'ltx-video': { base: 0.085 },
   'ltx-13b': { base: 0.1, perSecond: 0.02 },
-  'luma-ray2-flash': { base: 0.4, perSecond: 0.08, lengths: [5, 9] }, // 720p ceiling
   'pixverse-v5': { base: 0.4 }, // 5s at 1080p or 8s at 720p, whichever is picked
   'minimax-video': { base: 0.5 },
   'kling-2.5-turbo': { base: 0.35, perSecond: 0.07, lengths: [5, 10] },
@@ -83,7 +82,6 @@ export const VIDEO_COST_USD: Record<string, { base: number; perSecond?: number; 
   'runway-gen4': { base: 0.5, perSecond: 0.05, lengths: [5, 10] },
   'wan-2.5': { base: 0.75, perSecond: 0.15, lengths: [5, 10, 15] },
   'wan-2.6': { base: 0.75, perSecond: 0.15, lengths: [5, 10, 15] },
-  'luma-ray2': { base: 0.9 },
   'seedance-1.5-pro': { base: 0.6, perSecond: 0.12, minSeconds: 2 },
   'kling-3.0': { base: 0.84, perSecond: 0.168, minSeconds: 3 },
   'seedance-2.0-fast': { base: 1.2095, perSecond: 0.2419, minSeconds: 4 },
@@ -103,7 +101,8 @@ export const MODEL3D_COST_USD: Record<
 > = {
   'hunyuan3d-v2': { base: 0.16, textured: 3 },
   'trellis': { base: 0.02 },
-  'tripo-2.5': { base: 0.25, textured: 1.4, hd: 1.8 }, // $0.20 / $0.30 / $0.40 plus $0.05 for quads,
+  'tripo-3.1': { base: 0.25, textured: 1.4, hd: 1.8 }, // $0.20 / $0.30 / $0.40 plus $0.05 for quads
+  'tripo-2.5': { base: 0.25, textured: 1.4, hd: 1.8 }, // switched off by Tripo; older apps still ask for its price and get 3.1
   'rodin-hyper3d': { base: 0.4 },
 };
 
@@ -111,7 +110,7 @@ export const MODEL3D_COST_USD: Record<
 export const TOOL_COST_USD: Record<string, number> = {
   'birefnet': 0.02,
   'whisper': 0.03,
-  'dia-tts': 0.04,
+  'dia-tts': 0.04, // the id apps send for speech; runs on Gemini TTS now, about $0.03 a minute from January 2027
   'aura-sr': 0.04,
   'ace-step': 0.05,
   'creative-upscaler': 0.08,

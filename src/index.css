@@ -1485,7 +1485,11 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
     transition: top 300ms ease-in-out;
   }
   [data-comment-composer-pin] {
-    transition: bottom 300ms ease-in-out;
+    transition: bottom 300ms ease-in-out, opacity 160ms ease-out;
+  }
+  [data-comment-composer-pin][data-tucked] {
+    opacity: 0;
+    pointer-events: none;
   }
   html:not([data-nav-hidden='true']) body:not([data-immersive-video-mode]) [data-comment-tabs-pin] {
     top: 5.75rem;
@@ -3517,9 +3521,10 @@ html[data-system-tone="light"] [data-keep-dark] [data-new-member-chip] {
 /* Restore white text only on ACTUAL dark button chips (button / [role=button]
    with a dark zinc bg) or explicit opt-in via [data-keep-dark]. Inputs and
    textareas that share the same bg-zinc-800 utility get remapped to paper
-   below, so their text stays dark ink. */
+   below, so their text stays dark ink. [data-own-ink] is a piece in there with
+   colours of its own (a skin sample on its own paper). */
 html[data-theme="light"] [data-keep-dark],
-html[data-theme="light"] [data-keep-dark] *,
+html[data-theme="light"] [data-keep-dark] *:not(:where([data-own-ink], [data-own-ink] *)),
 html[data-theme="light"] button.bg-zinc-800.text-white,
 html[data-theme="light"] button.bg-zinc-700.text-white,
 html[data-theme="light"] button.bg-zinc-600.text-white,
@@ -3529,7 +3534,7 @@ html[data-theme="light"] [role="button"].bg-zinc-600.text-white {
   color: #ffffff !important;
 }
 html[data-system-tone="light"] [data-keep-dark],
-html[data-system-tone="light"] [data-keep-dark] *,
+html[data-system-tone="light"] [data-keep-dark] *:not(:where([data-own-ink], [data-own-ink] *)),
 html[data-system-tone="light"] button.bg-zinc-800.text-white,
 html[data-system-tone="light"] button.bg-zinc-700.text-white,
 html[data-system-tone="light"] button.bg-zinc-600.text-white,
@@ -6499,7 +6504,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     border-radius: 0;
     background: transparent;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   html[data-theme="immersive"] [data-profile-skeleton] {
@@ -6674,7 +6678,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     height: 2rem;
     background: none !important;
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
   }
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) > :last-child > button svg {
@@ -6914,7 +6917,6 @@ html:is([data-theme="system"], [data-theme="minimal"]) [data-profile-photo] {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   color: #fff !important;
 }
 [data-video-topbar="bare"] :is(button, [role="button"]) svg,
@@ -7204,7 +7206,6 @@ html body [data-video-card] [data-video-inline-tools] button {
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   width: 2rem;
   min-width: 2rem;
   padding-left: 0;
@@ -7300,7 +7301,6 @@ html:not([data-theme="light"], [data-theme="minimal"], [data-theme="osaka"], [da
     rgb(20 20 24 / 0.74);
   border: 1px solid rgb(255 255 255 / 0.24);
   border-top-color: rgb(255 255 255 / 0.42);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 8px 22px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.2);
   transition: transform 0.2s, background-color 0.2s;
@@ -7494,7 +7494,6 @@ html[data-theme="immersive"] [data-tablet-portrait] > [data-media-full]:not(#_):
    blur inside a scrolling list that sits in a blurred sheet sees none of the
    list, so the rows stayed sharp behind the pill and the strip below. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-notifications-drawer] {
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 /* Liquid glass on every theme: the page behind blurred hard under a thin
@@ -7508,7 +7507,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-overlay]:has(+ [data-notifications-drawer]) {
   background-color: rgb(0 0 0 / 0.15) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
   backdrop-filter: blur(24px) saturate(1.6) !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-overlay]:has(+ [data-notifications-drawer]) {
@@ -7585,7 +7583,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-notifications
   right: 0 !important;
   height: calc(100% + 6px) !important;
   background: rgb(9 9 11 / 0.3) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent) !important;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent) !important;
@@ -7616,7 +7613,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) img[data-image-failed] {
 html[data-theme='minimal'] [data-comment-composer-pin] {
   background: transparent;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border-top-width: 0;
 }
 [data-comment-composer-pin] [data-comment-field] {

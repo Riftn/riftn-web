@@ -73,9 +73,9 @@ export function WorkUser({
           </span>
         </Link>
         {showAddress && (
-          <span className="block truncate font-mono text-[10px] text-white/40">{shortAddress(address)}</span>
+          <span className="block truncate font-mono text-[11px] text-white/70">{shortAddress(address)}</span>
         )}
-        {!isError && reviews && <span className="block text-[10px] text-white/60">{t(reviews.length?'work.integrity.ratingSummary':'work.integrity.newReputation',{rating,count:reviews.length})}</span>}
+        {!isError && reviews && <span className="block text-[11px] text-white/70">{t(reviews.length?'work.integrity.ratingSummary':'work.integrity.newReputation',{rating,count:reviews.length})}</span>}
       </div>
       {trailing}
     </div>

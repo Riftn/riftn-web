@@ -1,9 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import openaiLogo from '@/assets/ai-logos/openai.png';
 import { MCP_URL } from '@/lib/mcp-url';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 // The existing Riftn listing. ChatGPT owns installation and starts OAuth.
 const CHATGPT_APP_URL =
@@ -13,13 +10,10 @@ export default function ConnectChatGPTLink({ className }: { className?: string }
   const { t } = useTranslation();
 
   return (
-    <Button asChild className={cn('min-h-11 gap-2 rounded-xl px-4 font-semibold', className)}>
-      <a href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer">
-        <img src={openaiLogo} alt="" className="size-4 object-contain" />
-        {t('accountConnect.connectChatGPT', { defaultValue: 'Connect to ChatGPT' })}
-        <ArrowUpRight className="size-4" aria-hidden="true" />
-      </a>
-    </Button>
+    <a data-kit-button="primary" className={className} href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer">
+      {t('accountConnect.connectChatGPT', { defaultValue: 'Connect to ChatGPT' })}
+      <ArrowUpRight className="size-4" aria-hidden="true" />
+    </a>
   );
 }
 

@@ -127,7 +127,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
         >
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold">{pet.name}</span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] text-white/80">{t(`streamPet.stage.${pet.stage}`)}</span>
+            <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] text-white/80">{t(`streamPet.stage.${pet.stage}`)}</span>
           </div>
           <p className="mt-1 text-xs leading-snug text-white/70">{petMoodLine(t, pet, own)}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">

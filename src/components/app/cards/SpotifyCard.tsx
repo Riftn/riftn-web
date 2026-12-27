@@ -376,7 +376,7 @@ export const SpotifyCard = forwardRef<HTMLDivElement, SpotifyCardProps>(function
             <span className={cn('min-w-0 truncate text-[11px] font-medium', isPlaying ? 'text-white/80' : 'text-white/55')}>{status}</span>
             {isPreview && (
               <span
-                className="shrink-0 rounded-full border border-white/15 px-1.5 text-[10px] font-semibold leading-4 text-white/70"
+                className="shrink-0 rounded-full border border-white/15 px-1.5 text-[11px] font-semibold leading-4 text-white/70"
                 title={t('spotify.previewHint', { defaultValue: 'Sign in to Spotify in this browser for full songs' })}
               >
                 {t('spotify.preview', { defaultValue: 'Preview' })}

@@ -50,15 +50,13 @@ const TOOLS: Record<string, ToolConfig> = {
   },
 
   // ─── Text-to-Speech ───
+  // The id stays because released apps send it. Dia itself was switched off, so
+  // speech runs on Gemini, which also speaks the languages Dia never did.
   'dia-tts': {
-    appId: 'fal-ai/dia-tts',
-    name: 'Dia TTS',
+    appId: 'google/gemini-3.8-flash-lite-tts',
+    name: 'Gemini TTS',
     async: false,
-    buildInput: (p) => {
-      const input: Record<string, unknown> = { text: p.text || p.prompt || '' };
-      if (p.audio_url) input.audio_url = p.audio_url;
-      return input;
-    },
+    buildInput: (p) => ({ prompt: p.text || p.prompt || '' }),
     extractResult: (d) => ({
       audioUrl: (d.audio as Record<string, unknown>)?.url,
     }),

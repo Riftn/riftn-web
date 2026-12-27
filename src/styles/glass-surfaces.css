@@ -130,7 +130,6 @@ html[data-theme][data-theme]:is([data-theme='system'], [data-theme='glass'], [da
   background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.025) 45%, rgb(255 255 255 / 0)), linear-gradient(var(--nav-glass), var(--nav-glass)), var(--nav-glass-base) !important;
   /* Keep the standard property last: the production CSS optimiser otherwise
      retains only the Safari prefix and removes blur in Chromium/Firefox. */
-  -webkit-backdrop-filter: var(--nav-glass-blur) !important;
   backdrop-filter: var(--nav-glass-blur) !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.4) !important;
 }
@@ -161,7 +160,6 @@ html[data-theme][data-theme]:is([data-theme='system'], [data-theme='glass'], [da
   position: relative;
   isolation: isolate;
   background: var(--feed-nav-fill, transparent) !important;
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
@@ -184,7 +182,6 @@ html[data-theme][data-theme]:is([data-theme='system'], [data-theme='glass'], [da
   content: '';
   position: absolute;
   inset: -48px;
-  -webkit-backdrop-filter: var(--nav-glass-blur);
   backdrop-filter: var(--nav-glass-blur);
 }
 html[data-theme][data-theme]:is([data-theme='system'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
@@ -208,7 +205,6 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
   [data-sidebar-glass-surface]:not(#_):not(#_) {
   isolation: isolate;
   background: transparent !important;
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
@@ -222,7 +218,6 @@ html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [da
   pointer-events: none;
   transform: translateZ(0);
   background: var(--glass-highlight), color-mix(in srgb, var(--tint-mix, rgb(var(--glass-tint))) calc(var(--tint-bento) * 100%), transparent);
-  -webkit-backdrop-filter: var(--tint-glass-blur);
   backdrop-filter: var(--tint-glass-blur);
 }
 }
@@ -423,7 +418,6 @@ html[data-theme='horror'] {
 
 @media (prefers-reduced-transparency: reduce) {
   html[data-theme][data-theme] [data-sidebar-glass-backdrop] {
-    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   html, html[data-theme='lavalamp'] {
@@ -459,7 +453,6 @@ html[data-theme] [data-unread-chip]:not(#_):not(#_):not(#_) {
   background: var(--unread-chip-bg) !important;
   color: var(--unread-chip-fg) !important;
   opacity: 1 !important;
-  -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   mix-blend-mode: normal !important;
   isolation: isolate;

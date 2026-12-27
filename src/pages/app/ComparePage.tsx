@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, isReviewNote, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
 import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from '@/data/platform-comparison-sort';
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
+import { useFilledList } from '@/hooks/use-filled-list';
 import { cn } from '@/lib/utils';
 
 type Column = { id: PlatformId | 'dehub'; name: string; short: string };
@@ -87,6 +88,9 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
   );
 });
 
+/** More than a screen of them. */
+const FIRST_ROWS = 16;
+
 export default function ComparePage() {
   const { t, i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language)?.replace('_', '-');
@@ -130,11 +134,17 @@ export default function ComparePage() {
     const rows = filtered.filter(f => f.category === category);
     return { category, rows, totals: featureTotals(rows) };
   }).filter(g => g.rows.length), [filtered]);
+  // Some 850 rows of twelve cells: all in the first drawing kept a phone blank for three seconds.
+  const order = useMemo(() => (sort === 'category' ? groups.flatMap(group => group.rows) : sorted), [sort, groups, sorted]);
+  const [complete, setComplete] = useState(false);
+  const filled = useFilledList(order, FIRST_ROWS, 24);
+  const drawn = useMemo(() => new Set(complete ? order : filled), [complete, order, filled]);
   const resetMatrix = () => {
     setCollapsed(new Set());
     if (matrix.current) matrix.current.scrollTop = 0;
   };
   const jumpTo = (category: string) => {
+    setComplete(true);
     setCollapsed(previous => {
       const next = new Set(previous);
       next.delete(category);
@@ -261,11 +271,11 @@ export default function ComparePage() {
           <PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another word.')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
         ) : (
           <PageSection flush className="overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+          <div className="grid gap-2 px-3 py-2 text-sm sm:flex sm:items-center">
             <label className="flex min-w-0 items-center gap-2 text-zinc-400">
               <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
               <select value={sort} onChange={event => setSort(event.target.value)}
-                className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 text-white">
+                className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-white">
                 {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
@@ -292,9 +302,9 @@ export default function ComparePage() {
                           <span className={cn('grid h-7 w-7 place-items-center rounded-full', dehub ? 'bg-white text-black' : 'bg-white/[0.08] text-white')}>
                             <BrandMark id={col.id} className={dehub ? 'h-[18px] w-[18px]' : 'h-4 w-4'} />
                           </span>
-                          <span className={cn('-mb-0.5 max-w-[54px] truncate pb-0.5 text-[10px] leading-none', dehub ? 'font-semibold text-white' : 'text-zinc-400')}>{col.short}</span>
+                          <span className={cn('-mb-0.5 max-w-[56px] truncate pb-0.5 text-[11px] leading-none', dehub ? 'font-semibold text-white' : 'text-zinc-400')}>{col.short}</span>
                           <span className={cn('tabular-nums leading-none', dehub ? 'text-[15px] font-bold text-white' : 'text-[13px] font-semibold text-zinc-200')}>{total.yes}</span>
-                          <span className="text-[9.5px] tabular-nums leading-none text-zinc-500" title={copy('shareHint', 'Share of every feature in the chart')}>{percent(total.yes, filtered.length)}</span>
+                          <span className="text-[11px] tabular-nums leading-none text-zinc-500" title={copy('shareHint', 'Share of every feature in the chart')}>{percent(total.yes, filtered.length)}</span>
                           <span className="block h-1 w-9 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
                             <span className={cn('block h-full rounded-full', dehub ? 'bg-emerald-500' : 'bg-white/45')} style={{ width: `${Math.max(4, (total.yes / best) * 100)}%` }} />
                           </span>
@@ -306,7 +316,7 @@ export default function ComparePage() {
               </thead>
               {sort !== 'category' ? (
                 <tbody>
-                  {sorted.map(feature => (
+                  {sorted.filter(feature => drawn.has(feature)).map(feature => (
                     <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen}
                       subtitle={sort === 'most' || sort === 'fewest'
                         ? `${supportCount(feature)}/${COLUMNS.length}  \u00b7  ${categoryName(feature.category)}`
@@ -329,7 +339,7 @@ export default function ComparePage() {
                         </td>
                       ))}
                     </tr>
-                    {!collapsed.has(group.category) && group.rows.map(feature => (
+                    {!collapsed.has(group.category) && group.rows.filter(feature => drawn.has(feature)).map(feature => (
                       <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen} />
                     ))}
                   </tbody>

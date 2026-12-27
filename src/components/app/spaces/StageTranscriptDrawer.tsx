@@ -202,7 +202,7 @@ function SpeakerHeader({
   const tsButton = (
     <button
       onClick={onSeek}
-      className="text-[10px] text-white/40 hover:text-white tabular-nums ml-auto px-1.5 py-0.5 rounded-md hover:bg-white/10 transition"
+      className="text-[11px] text-white/70 hover:text-white tabular-nums ml-auto px-1.5 py-0.5 rounded-md hover:bg-white/10 transition"
     >
       {formatTimestamp(timestamp)}
     </button>

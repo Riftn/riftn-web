@@ -16,6 +16,7 @@ import Download from "@/components/ui/cut-icons/download";
 import { useTranslation } from 'react-i18next';
 import type { NodeProps } from '@xyflow/react';
 import { IMAGE_MODEL_OPTIONS, IMAGE_MODELS, imageModelSupportsEdit } from '@/constants/image-models.constants';
+import { currentModelId } from '@/lib/creator/retiredModels';
 import { DEFAULT_IMAGE_MODEL } from '@/lib/creator/flow/runner';
 import type { FlowNode, GenEntry, NodeData } from '@/lib/creator/flow/types';
 import { uid } from '@/lib/creator/flow/types';
@@ -58,7 +59,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
   const [hoveredHandle, setHoveredHandle] = useState<'prompt' | 'image' | null>(null);
   useElevateWhileOpen(cardRef, modelOpen || ratioOpen);
 
-  const model = (data.model as string) || DEFAULT_IMAGE_MODEL;
+  const model = currentModelId((data.model as string) || DEFAULT_IMAGE_MODEL);
   const modelCfg = IMAGE_MODELS[model];
   const aspect = (data.aspectRatio as string) || '1:1';
   const status = data.status ?? 'idle';

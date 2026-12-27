@@ -351,7 +351,8 @@ export default function FullWalletPage() {
           {hasAddressChoice ? (
             <Popover open={copyMenuOpen} onOpenChange={setCopyMenuOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="shrink-0 text-zinc-400 hover:text-white" title={t('wallet.chooseAddressNetwork')}>
+                <Button variant="ghost" size="sm" className="h-auto min-h-10 max-w-[45%] whitespace-normal px-2 text-xs text-zinc-400 hover:text-white" title={t('wallet.chooseAddressNetwork')}>
+                  <span className="[overflow-wrap:anywhere]">{t('wallet.walletAddress')}</span>
                   {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 </Button>
               </PopoverTrigger>
@@ -360,7 +361,8 @@ export default function FullWalletPage() {
               </PopoverContent>
             </Popover>
           ) : (
-            <Button variant="ghost" size="icon" className="shrink-0 text-zinc-400 hover:text-white" onClick={() => handleCopy()} title={walletAddress || ''}>
+            <Button variant="ghost" size="sm" className="h-auto min-h-10 max-w-[45%] whitespace-normal px-2 text-xs text-zinc-400 hover:text-white" onClick={() => handleCopy()} title={walletAddress || ''}>
+              <span className="[overflow-wrap:anywhere]">{t('wallet.walletAddress')}</span>
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </Button>
           )}
@@ -485,7 +487,16 @@ export default function FullWalletPage() {
       {walletAddress ? (
         <PageSection data-wallet-nfts title={_copy("collected.walletTitle", { defaultValue: "NFTs" })}>
           <Suspense fallback={null}>
-            <CollectedNfts address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} />
+            <CollectedNfts
+              address={walletAddress}
+              own
+              showSwitch={!isBanned}
+              profileHint={t('collected.walletProfileHint', {
+                profile: t('nav.profile'),
+                tab: t('collected.tab'),
+              })}
+              quickRemove={!isBanned}
+            />
           </Suspense>
         </PageSection>
       ) : null}
@@ -672,7 +683,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-sm font-medium text-white">{tokenLabel(grouped.symbol)}</span>
-            {grouped.isCustom && <span className="text-[10px] bg-white/10 text-zinc-300 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
+            {grouped.isCustom && <span className="text-[11px] bg-white/10 text-zinc-300 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
           </div>
           <span className="text-xs text-zinc-500 truncate block">{fmtPrice(price) || grouped.name}</span>
         </div>

@@ -504,7 +504,7 @@ function WallMedal({ m, t, index }: { m: Milestone; t: TFunction; index: number 
           <span aria-hidden className="bm-bar">
             <span className="bm-bar-fill" style={{ width: `${progressPct(m)}%` }} />
           </span>
-          <span className="-mt-0.5 tabular-nums text-[10px] leading-tight text-white/45">
+          <span className="-mt-0.5 tabular-nums text-[11px] leading-tight text-white/70">
             {t('badgeMuseum.progress', {
               defaultValue: '{{value}} / {{goal}}',
               value: formatCount(m.value),

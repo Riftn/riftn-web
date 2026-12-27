@@ -111,7 +111,7 @@ export function GeneratePanel() {
   const [voiceId, setVoiceId] = useState(DEFAULT_VOICE_ID);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [voiceListKey, setVoiceListKey] = useState(0);
-  const [model3dModel, setModel3dModel] = useState<Model3dModelKey>(TEXT_3D_MODELS[0]?.id ?? 'tripo-2.5');
+  const [model3dModel, setModel3dModel] = useState<Model3dModelKey>(TEXT_3D_MODELS[0]?.id ?? 'tripo-3.1');
   const [model3dPaywallOpen, setModel3dPaywallOpen] = useState(false);
   const [musicSeconds, setMusicSeconds] = useState(MUSIC_DEFAULT_SECONDS);
   const [sfxSeconds, setSfxSeconds] = useState(0);

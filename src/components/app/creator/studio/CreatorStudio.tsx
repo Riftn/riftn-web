@@ -204,7 +204,7 @@ const DEFAULT_SNAPSHOT: StudioSnapshot = {
   extraReferences: { image: [], video: [], audio: [], '3d': [] },
   imageModel: 'gemini-3-pro-image',
   videoModel: 'seedance-2.5',
-  model3dModel: 'tripo-2.5',
+  model3dModel: 'tripo-3.1',
   imageAspect: '1:1',
   videoAspect: '16:9',
   batch: 1,
@@ -1208,7 +1208,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
   useEffect(() => {
     if (mode !== '3d' || references['3d']) return;
     const model = MODEL3D_MODELS[model3dModel];
-    if (model && !model.supports.includes('text-to-3d')) setModel3dModel('tripo-2.5');
+    if (model && !model.supports.includes('text-to-3d')) setModel3dModel('tripo-3.1');
     // Drop a preset that only makes sense with an attachment too. Leaving it
     // would send "reconstruct the attached image" to a text-only model, at a
     // price the preset never advertised.

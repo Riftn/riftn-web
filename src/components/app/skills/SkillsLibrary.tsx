@@ -108,7 +108,7 @@ export function SkillsLibrary() {
               }`}
             >
               {t(FILTER_KEYS[f])}
-              <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-white/5 text-zinc-500'}`}>
+              <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-white/5 text-zinc-400'}`}>
                 {counts[f]}
               </span>
             </button>
