@@ -24500,7 +24500,7 @@
     "try3": "Comment ont marché mes publications ce mois-ci, et que devrais-je publier ensuite ?",
     "try4": "Donne 500 Tokens de pourboire à @friend pour sa dernière vidéo.",
     "try5": "Trouve un événement ce week-end et réserve-moi une place.",
-    "try6": "Transforme ma meilleure publication en publicité pour 5K Tokens maximum."
+    "try6": "Transforme ma meilleure publication en publicité pour 15K Tokens maximum."
   },
   "avatarPrompt": {
     "title": "Ajoute une photo de profil",
@@ -28667,5 +28667,26 @@
     "bnbPlan": "Que se passe-t-il si les BNB ne sont pas rendus ?",
     "lcs": "Où en est Last Chad Standing ?",
     "adult": "Où en est Fansite ?"
+  },
+  "plugIn": {
+    "title": "Branche Riftn à ton IA",
+    "may": "Ce que {{app}} peut faire",
+    "connect": "Connecter",
+    "connectApp": "Connecter {{app}}",
+    "disconnectApp": "Déconnecter {{app}}",
+    "disconnectAsk": "Déconnecter {{app}} ?",
+    "account": "Voir ton compte et tes chiffres",
+    "post": "Publier et gérer ton profil",
+    "spentOf": "{{spent}} sur {{limit}} aujourd’hui",
+    "notInChatgpt": "Pas dans ChatGPT",
+    "onComputer": "Sur PC",
+    "copyLink": "Copier le lien pour ton ordinateur",
+    "already": "Déjà connecté ?",
+    "ask": "Idées de demandes",
+    "keys": "Clés personnelles pour bots",
+    "other": "Utiliser une autre app",
+    "help": "Quelque chose ne marche pas ?",
+    "address": "Adresse à coller dans l’app",
+    "nothingYet": "Rien pour l’instant."
   }
 }

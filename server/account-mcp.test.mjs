@@ -436,6 +436,41 @@ test('ending or changing a connection holds while its Riftn session is being ren
   // Both the old session and the one that arrived late are signed out.
   assert.deepEqual(f.calls.filter(call => call.url.endsWith('/auth/logout')).map(call => JSON.parse(call.init.body).refreshToken), ['session-one-1', 'session-one-2']);
 });
+test('a person can change what a connected app may do, and it counts at once', async () => {
+  const f = fixture(), c = await connect(f, { scope: 'dehub:read dehub:social dehub:spend', redirect: 'https://claude.ai/callback' });
+  const manage = (route, body, token = 'one') => f.service.fetch(req(`/mcp/oauth/${route}`, 'POST', body, { Origin: ORIGIN, 'x-dehub-token': token }));
+  const list = async () => (await (await manage('connections', {})).json()).connections[0];
+  const { id } = await list();
+  const scopes = async () => (await f.service.bearer(new Request(ORIGIN + '/mcp', { headers: { Authorization: `Bearer ${c.access_token}` } }))).scopes;
+  // Off: gone on the very next call, and the daily limit goes with it.
+  assert.deepEqual((await (await manage('permissions', { id, scopes: ['dehub:read'] })).json()).scopes, ['dehub:read']);
+  assert.deepEqual(await scopes(), ['dehub:read']);
+  assert.equal((await list()).daily_tokens, undefined);
+  const refused = await rpc(f, 'dehub_update_profile', { bio: 'New bio' }, c.access_token);
+  assert.equal((await refused.json()).result?.isError ?? true, true);
+  // The app may still renew by naming what it was first given. That gives nothing back.
+  const renewed = await f.service.fetch(req('/mcp/oauth/token', 'POST', new URLSearchParams({ grant_type: 'refresh_token', refresh_token: c.refresh_token, client_id: c.client_id, resource: RESOURCE, scope: 'dehub:read dehub:social dehub:spend' }).toString()));
+  assert.equal(renewed.status, 200);
+  assert.equal((await renewed.json()).scope, 'dehub:read');
+  assert.deepEqual(await scopes(), ['dehub:read']);
+  // On again, also something the app never asked for.
+  await manage('permissions', { id, scopes: ['dehub:messages', 'dehub:read'] });
+  assert.deepEqual((await scopes()).sort(), ['dehub:messages', 'dehub:read']);
+  // Nothing at all, made-up permissions and other people's connections are refused.
+  for (const wrong of [[], ['dehub:everything'], 'dehub:read', undefined]) assert.equal((await manage('permissions', { id, scopes: wrong })).status, 400);
+  assert.equal((await manage('permissions', { id, scopes: ['dehub:read'] }, 'two')).status, 404);
+  assert.deepEqual((await scopes()).sort(), ['dehub:messages', 'dehub:read']);
+  await manage('disconnect', { id });
+  assert.equal((await manage('permissions', { id, scopes: ['dehub:read'] })).status, 404);
+});
+test('ChatGPT can never be given a paying permission', async () => {
+  const f = fixture(), c = await connect(f, { scope: 'dehub:read' });
+  const manage = (route, body) => f.service.fetch(req(`/mcp/oauth/${route}`, 'POST', body, { Origin: ORIGIN, 'x-dehub-token': 'one' }));
+  const [linked] = (await (await manage('connections', {})).json()).connections;
+  assert.equal(linked.chatgpt, true);
+  for (const scope of ['dehub:spend', 'dehub:ads']) assert.equal((await manage('permissions', { id: linked.id, scopes: ['dehub:read', scope] })).status, 400);
+  assert.deepEqual((await f.service.bearer(new Request(ORIGIN + '/mcp', { headers: { Authorization: `Bearer ${c.access_token}` } }))).scopes, ['dehub:read']);
+});
 test('the connect page says when its sign-in ran out, instead of blaming the service', async () => {
   const f = fixture(), post = (body, token) => f.service.fetch(req('/mcp/oauth/connections', 'POST', body, { Origin: ORIGIN, 'x-dehub-token': token }));
   assert.equal((await post({}, 'old')).status, 401);

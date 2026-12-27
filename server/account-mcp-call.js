@@ -38,7 +38,7 @@ function refusal(scope, ctx) {
   const what = ALLOW[scope];
   if (ctx.chatgpt && SPENDING_SCOPES.includes(scope)) return failure(`ChatGPT can't pay with Tokens. Do this on ${ORIGIN}.`);
   if (ctx.key) return failure(`This key may not ${what || 'do that'}. Make a new key at ${ORIGIN}/connect and switch that on.`);
-  return failure(what ? `Reconnect Riftn and allow this app to ${what}.` : 'Link your Riftn account to use this tool.', { connect_url: `${ORIGIN}/connect` });
+  return failure(what ? `This app may not ${what} yet. Switch it on at ${ORIGIN}/connect, or reconnect Riftn.` : 'Link your Riftn account to use this tool.', { connect_url: `${ORIGIN}/connect` });
 }
 
 /** Does something at most once per request_id, however often it is sent. */

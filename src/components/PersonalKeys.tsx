@@ -21,10 +21,14 @@ interface Made { key: string; name: string }
 
 export interface PersonalKeysPreview { keys: Connection[]; made?: Made; scopes?: string[] }
 
-export default function PersonalKeys({ preview }: { preview?: PersonalKeysPreview }) {
+/** `bare`: inside a row that already carries the name and the panel. */
+export default function PersonalKeys({ preview, bare }: { preview?: PersonalKeysPreview; bare?: boolean }) {
+  const { t } = useTranslation();
   // The state gallery has no AuthProvider, so read the context directly.
   const walletAddress = useContext(AuthContext)?.walletAddress;
-  return <PersonalKeysPanel key={walletAddress || 'signed-out'} preview={preview} />;
+  const panel = <PersonalKeysPanel key={walletAddress || 'signed-out'} preview={preview} />;
+  if (bare) return panel;
+  return <PageSection className="mb-3" title={t('mcpKeys.title')}>{panel}</PageSection>;
 }
 
 function CopyBox({ text, label }: { text: string; label: string }) {
@@ -84,9 +88,8 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
   const date = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' });
 
   return (
-    <PageSection id="keys" className="mb-3 scroll-mt-24" aria-label={t('mcpKeys.title')}>
-      <h2 className="text-xl font-semibold">{t('mcpKeys.title')}</h2>
-      <p className="mt-2 text-sm text-white/60">{t('mcpKeys.body')}</p>
+    <>
+      <p className="text-sm text-white/70">{t('mcpKeys.body')}</p>
       {!signedIn ? (
         <div className="mt-4"><SignInButton>{t('mcpKeys.signIn')}</SignInButton></div>
       ) : <>
@@ -141,6 +144,6 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
         )}
       </>}
       {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
-    </PageSection>
+    </>
   );
 }
