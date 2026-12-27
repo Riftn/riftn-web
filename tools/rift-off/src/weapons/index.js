@@ -1,0 +1,853 @@
+import * as THREE from 'three';
+import { Rng } from '../core/rng.js';
+import { WeaponMaterials, ENV_OCCLUSION } from './materials.js';
+import { Viewmodel } from './viewmodel.js';
+import { ProjectileSim } from './ballistics.js';
+import { WEAPON_DEFS, WEAPON_SLOTS, buildRecoilPattern, SPREAD_MODS } from './defs.js';
+import { BUILDERS } from './arsenal.js';
+import { clamp, clamp01, lerp, damp, DEG } from './mathx.js';
+
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover:none)').matches;
+
+/**
+ * WEAPONS: the five guns, the first-person rig, aiming, recoil, reloads and
+ * the shots themselves.
+ *   arsenal.js    the guns, modelled from side profiles on geometry.js
+ *   hands.js      gloves and armoured arms, solved back from the hand
+ *   viewmodel.js  sway, bob, lag, recoil, aim and the animation clips
+ *   ballistics.js travelling shots
+ *   defs.js       every tuning number
+ *
+ * PUBLIC API — `const wp = ctx.get('weapons')`
+ * ────────────────────────────────────────────────────────────────────────────
+ *   wp.current            { id, label, class, mode, magSize, ... } (the def)
+ *   wp.ammo               { mag, chambered, reserve, magSize, total, empty }
+ *   wp.fireMode           'auto' | 'burst' | 'semi'
+ *   wp.spreadDegrees      live cone half-angle — drive the crosshair gap with it
+ *   wp.adsProgress        0..1
+ *   wp.reloading / wp.firing / wp.switching / wp.inspecting
+ *   wp.weaponIds          ['rifle','smg','pistol']
+ *   wp.setWeapon(id)      draw/holster animated swap
+ *   wp.nextWeapon()
+ *   wp.cycleFireMode()
+ *   wp.reload()           no-op if full or empty of reserve
+ *   wp.inspect()
+ *   wp.tryFire()          honours fire mode + rpm; returns true if a shot left
+ *   wp.viewmodel          the rig (fx/ui may read muzzle/eject transforms)
+ *   wp.muzzleWorld(v3)    world-space muzzle, for anything that needs it
+ *   wp.debugPose(kind)    'idle' | 'ads' | 'fire'  (the capture harness)
+ *   wp.stats              { tris, drawCalls, live, fired }
+ *
+ * EVENTS EMITTED  (all canonical)
+ *   weapon:fire    { weapon, origin, dir, seed }
+ *   weapon:reload  { weapon, phase: 'start'|'magout'|'magin'|'end' }
+ *   bullet:tracer  { from, to, speed }
+ * `bullet:impact` comes from physics, because physics owns penetration.
+ * Anything else (ammo counts, fire mode, the current weapon) is a getter on
+ * this object rather than an event, so no new event types are introduced.
+ */
+const SLOT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+
+export class WeaponSystem {
+  static id = 'weapons';
+  static deps = ['materials', 'physics'];
+
+  constructor() {
+    this.viewmodel = null;
+    this.sim = null;
+    this.states = new Map();
+    this.activeId = 'rifle';
+    this.debugMode = null;
+
+    this._fireTimer = 0;
+    this._burstLeft = 0;
+    this._burstCooldown = 0;
+    this._semiLatch = false;
+    this._spread = 0;
+    this._shotIndex = 0;
+    this._sinceShot = 10;
+    this._switchTimer = 0;
+    this._switchTo = null;
+    this._reloadPhase = null;
+    this._last = 'pistol';
+    /** Ids that may be held, or null for all of them. */
+    this.allowed = null;
+    /** Upgrades from the modes. */
+    this.damageScale = 1;
+    this.rateScale = 1;
+    /** Overdrive, on top of the two scales above. */
+    this.boost = 1;
+    this._shot = {};
+
+    this._aimPoint = new THREE.Vector3();
+    this._muzzle = new THREE.Vector3();
+    this._dir = new THREE.Vector3();
+    this._right = new THREE.Vector3();
+    this._up = new THREE.Vector3();
+    this._tmp = new THREE.Vector3();
+    this._camDir = new THREE.Vector3();
+    this._firePayload = { weapon: null, origin: new THREE.Vector3(), dir: new THREE.Vector3(), seed: 0 };
+    this._reloadPayload = { weapon: null, phase: 'start' };
+    this._pendingShots = 0;
+    this._pendingFirst = false;
+
+    this._droppedMags = [];
+    this._state = {
+      ads: false,
+      sprint: false,
+      lowReady: false,
+      speed: 0,
+      crouch: false,
+      airborne: false,
+      trigger: false,
+      empty: false,
+    };
+    // Preallocated HUD snapshot handed to `ui` (see getHudState).
+    this._hudState = {
+      name: '', mode: 'auto', ammo: 0, reserve: 0, magSize: 0,
+      reloading: false, reloadProgress: 0, ads: false, spread: 0, firing: false,
+    };
+  }
+
+  /* ====================================================================== */
+  /*  init                                                                  */
+  /* ====================================================================== */
+
+  async init(ctx) {
+    this.ctx = ctx;
+    this.rng = ctx.rng.fork();
+    this.mats = new WeaponMaterials(ctx);
+    this.sim = new ProjectileSim(ctx);
+    this.viewmodel = new Viewmodel(ctx, this.mats);
+    // three only honours `material.envMapIntensity` when the material carries its
+    // OWN `envMap`; for a material lit by `scene.environment` the renderer
+    // overwrites that uniform with `scene.environmentIntensity` every frame
+    // (WebGLRenderer.setProgram, the isMeshStandardMaterial branch). The
+    // viewmodel is drawn from its own scene, so ENV_OCCLUSION — how much of the
+    // sky a shouldered weapon actually sees, see materials.js — has to be
+    // expressed there or it is silently a no-op.
+    ctx.viewScene.environmentIntensity = ENV_OCCLUSION;
+    this.viewmodel.onClipEvent = (name, clip) => this._onClipEvent(name, clip);
+
+    const t0 = performance.now();
+    let tris = 0;
+    for (const id of WEAPON_SLOTS) {
+      const def = { ...WEAPON_DEFS[id] };
+      def.cycleTime = 60 / def.rpm;
+      const model = BUILDERS[id]();
+      const entry = this.viewmodel.addWeapon(model, def);
+      tris += entry.tris;
+      this.states.set(id, {
+        def,
+        pattern: buildRecoilPattern(def, Rng),
+        mag: def.magSize,
+        chambered: true,
+        reserve: def.reserve,
+        mode: def.modes[0],
+        modeIndex: 0,
+      });
+    }
+    this.viewmodel.setActive(this.activeId);
+    this.viewmodel.play('draw');
+
+    // Player hooks (all optional: the viewmodel works standalone).
+    this.player = ctx.peek('player');
+    this.fx = ctx.peek('fx');
+    this.physics = ctx.peek('physics');
+    this._off = [];
+    this._off.push(
+      ctx.events.on('player:land', (e) => this.viewmodel.land(Math.abs(e?.velocity ?? 3)))
+    );
+    this._off.push(ctx.events.on('player:jump', () => this.viewmodel.jump()));
+
+    this.stats = { tris, drawCalls: 0, live: 0, fired: 0 };
+    console.info(
+      `[weapons] ${this.states.size} weapons · ${(tris / 1000).toFixed(1)}k tris viewmodel · ` +
+        `built in ${(performance.now() - t0).toFixed(0)}ms`
+    );
+  }
+
+  /* ====================================================================== */
+  /*  public getters                                                        */
+  /* ====================================================================== */
+
+  get state() {
+    return this.states.get(this.activeId);
+  }
+
+  get current() {
+    return this.state?.def ?? null;
+  }
+
+  get weaponIds() {
+    return [...this.states.keys()];
+  }
+
+  get ammo() {
+    const s = this.state;
+    if (!s) return { mag: 0, chambered: false, reserve: 0, magSize: 0, total: 0, empty: true };
+    const mag = s.mag;
+    const ch = s.chambered ? 1 : 0;
+    return {
+      mag: mag + ch,
+      inMag: mag,
+      chambered: s.chambered,
+      reserve: s.reserve,
+      magSize: s.def.magSize,
+      total: mag + ch + s.reserve,
+      empty: mag + ch === 0,
+    };
+  }
+
+  get fireMode() {
+    return this.state?.mode ?? 'semi';
+  }
+
+  get adsProgress() {
+    return this.viewmodel?.adsT ?? 0;
+  }
+
+  get reloading() {
+    const n = this.viewmodel?.clipName;
+    return n === 'reloadTac' || n === 'reloadEmpty';
+  }
+
+  get inspecting() {
+    return this.viewmodel?.clipName === 'inspect';
+  }
+
+  get switching() {
+    return this._switchTo !== null;
+  }
+
+  get firing() {
+    return this._sinceShot < 0.12;
+  }
+
+  /** Current spread cone half-angle in degrees — the crosshair should use this. */
+  get spreadDegrees() {
+    return this._spread;
+  }
+
+  muzzleWorld(out) {
+    return this.viewmodel.muzzleWorld(out ?? this._tmp);
+  }
+
+  /**
+   * HUD adapter polled by `ui` every lateUpdate. Shape is fixed by the contract
+   * documented at the top of src/ui/index.js; the object is preallocated and
+   * mutated in place because `ui` reads it once per frame and never keeps it.
+   */
+  getHudState() {
+    const h = this._hudState;
+    const s = this.state;
+    if (!s) return h;
+    const a = this.ammo;
+    const vm = this.viewmodel;
+    h.name = s.def.label ?? s.def.id;
+    h.mode = s.mode;
+    // `a.mag` counts the chambered round, so a topped-off rifle is 31. The HUD
+    // draws one pip per round against magSize, so clamp the *display* to the
+    // magazine capacity rather than overflowing the pip strip.
+    h.ammo = Math.min(a.mag, a.magSize);
+    h.reserve = a.reserve;
+    h.magSize = a.magSize;
+    h.reloading = this.reloading;
+    // 0..1 through the active reload clip; the bar is meaningless otherwise.
+    h.reloadProgress = h.reloading && vm?.clip?.duration
+      ? Math.min(1, vm.clipT / vm.clip.duration)
+      : 0;
+    h.ads = (vm?.adsT ?? 0) > 0.5;
+    // `ui` maps this to reticle bloom as 4 + spread * 40 px, so hand it a
+    // normalised 0..1 rather than raw degrees.
+    h.spread = Math.min(1, Math.max(0, this._spread / 6));
+    h.firing = this.firing;
+    return h;
+  }
+
+  /* ====================================================================== */
+  /*  weapon management                                                     */
+  /* ====================================================================== */
+
+  setWeapon(id) {
+    if (!this.states.has(id) || id === this.activeId || this._switchTo) return false;
+    if (this.allowed && !this.allowed.includes(id)) return false;
+    this._switchTo = id;
+    this._switchTimer = this.viewmodel.play('holster');
+    return true;
+  }
+
+  nextWeapon(step = 1) {
+    const ids = this.allowed ?? this.weaponIds;
+    const i = ids.indexOf(this.activeId);
+    return this.setWeapon(ids[(i + step + ids.length) % ids.length]);
+  }
+
+  /** Limit what can be held (Gun Game, One Shot). null allows everything. */
+  setLoadout(ids) {
+    this.allowed = ids;
+    if (ids && !ids.includes(this.activeId)) this.setWeaponImmediate(ids[0]);
+  }
+
+  /** Full magazines and full reserves for every gun. */
+  refill(share = 1) {
+    for (const s of this.states.values()) {
+      if (share >= 1) {
+        s.mag = s.def.magSize;
+        s.chambered = true;
+      }
+      s.reserve = Math.min(s.def.reserve, s.reserve + Math.ceil(s.def.reserve * share));
+    }
+  }
+
+  cycleFireMode() {
+    const s = this.state;
+    if (!s || s.def.modes.length < 2) return s?.mode;
+    s.modeIndex = (s.modeIndex + 1) % s.def.modes.length;
+    s.mode = s.def.modes[s.modeIndex];
+    this._burstLeft = 0;
+    return s.mode;
+  }
+
+  reload() {
+    const s = this.state;
+    if (!s || this.reloading || this.switching) return false;
+    if (s.mag >= s.def.magSize || s.reserve <= 0) return false;
+    this.viewmodel.stopClip();
+    const empty = s.mag === 0 && !s.chambered;
+    this.viewmodel.play(empty ? 'reloadEmpty' : 'reloadTac');
+    this._pendingReloadEmpty = empty;
+    return true;
+  }
+
+  inspect() {
+    if (this.reloading || this.switching || this.inspecting) return false;
+    this.viewmodel.play('inspect');
+    return true;
+  }
+
+  /* ====================================================================== */
+  /*  firing                                                                */
+  /* ====================================================================== */
+
+  canFire() {
+    const s = this.state;
+    if (!s) return false;
+    if (this.reloading || this.switching) return false;
+    if (this._fireTimer > 0) return false;
+    return s.chambered;
+  }
+
+  /** One round leaves the barrel. Returns false if the trigger clicked dry. */
+  tryFire() {
+    const s = this.state;
+    if (!s) return false;
+    if (this.reloading || this.switching || this._fireTimer > 0) return false;
+    if (!s.chambered) {
+      // Dry: lock the bolt back and let the player know by feel.
+      this.viewmodel.boltHold = 1;
+      this._fireTimer = 0.25;
+      return false;
+    }
+    if (this.inspecting) this.viewmodel.stopClip();
+
+    const def = s.def;
+    const first = this._sinceShot > 0.35;
+    // ---- feed the next round ----
+    s.chambered = false;
+    if (s.mag > 0) {
+      s.mag--;
+      s.chambered = true;
+    } else {
+      this.viewmodel.boltHold = 1;
+    }
+
+    // ---- deterministic recoil pattern ----
+    const idx = Math.min(this._shotIndex, def.recoil.patternLength - 1);
+    const pitch = s.pattern[idx * 2];
+    const yaw = s.pattern[idx * 2 + 1];
+    this._shotIndex++;
+
+    // ---- aim: camera forward + a spread cone, once per pellet ----
+    const cam = this.ctx.camera;
+    cam.updateMatrixWorld();
+    this._camDir.set(0, 0, -1).applyQuaternion(cam.quaternion).normalize();
+    this._right.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    this._up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    this.viewmodel.muzzleWorld(this._muzzle);
+    this._aim(cam.position);
+    const seed = this.rng.u32();
+    const cone = Math.tan(this._spread * DEG);
+    const shot = this._shot;
+    shot.id = seed;
+    shot.origin = this._muzzle;
+    shot.dir = this._dir;
+    shot.speed = def.muzzleVelocity;
+    shot.damage = def.damage * this.damageScale * this.boost;
+    shot.penetration = def.penetration;
+    shot.dragK = def.dragK;
+    shot.dropoff = def.dropoff;
+    shot.maxRange = def.maxRange;
+    shot.weapon = def;
+    for (let i = 0; i < def.pellets; i++) {
+      this._dir.copy(this._camDir);
+      if (cone > 1e-5) {
+        const d = this.rng.disc(this._disc ?? (this._disc = { x: 0, y: 0 }));
+        this._dir.addScaledVector(this._right, cone * d.x).addScaledVector(this._up, cone * d.y).normalize();
+      }
+      shot.tracer = i % 2 === 0;
+      this.sim.spawn(shot);
+    }
+
+    // ---- feedback ----
+    this.viewmodel.addRecoil(pitch, yaw, first);
+    const p = this.player;
+    if (p?.addRecoil) {
+      // The camera climb is the learnable part; the viewmodel kick is the feel.
+      p.addRecoil(pitch, yaw, def.recoil.roll * 0.35, def.recoil.punch);
+    }
+    this._spread = Math.min(def.spreadMax, this._spread + def.spreadPerShot);
+    this._fireTimer = 60 / (def.rpm * this.rateScale);
+    this._sinceShot = 0;
+    this.mats.pulse.value = 1;
+    this.stats.fired++;
+    this._pendingShots++;
+    this._pendingFirst = this._pendingFirst || first;
+    this._fireSeed = seed;
+
+    return true;
+  }
+
+  /**
+   * Turn `_camDir` into the direction from the muzzle to whatever the crosshair
+   * is on, so a shot lands where you point at every distance. A shot that would
+   * only just miss a unit is bent onto it: a hair with a mouse, more on glass.
+   */
+  _aim(eye) {
+    const dir = this._camDir;
+    const agents = this.ctx.peek('ai')?.agents;
+    const st = this.ctx.input.stick;
+    const help = TOUCH ? 0.045 : st.lookX || st.lookY || st.moveX || st.moveY ? 0.035 : 0.012;
+    let best = help;
+    let far = 0;
+    const p = this._aimPoint;
+    if (agents) for (const a of agents) {
+      if (!a.alive) continue;
+      const k = a.scale ?? 1;
+      const x = a.position.x - eye.x;
+      const z = a.position.z - eye.z;
+      const flat = Math.hypot(x, z);
+      if (flat < 1 || flat > 90) continue;
+      // The nearest point on the line from hip to head.
+      const lift = eye.y + (dir.y / Math.max(0.2, Math.hypot(dir.x, dir.z))) * flat;
+      const y = Math.min(a.position.y + (a.crouch ? 1.15 : 1.62) * k, Math.max(a.position.y + 0.75 * k, lift)) - eye.y;
+      const d = Math.hypot(flat, y);
+      const off = Math.acos(Math.min(1, (x * dir.x + y * dir.y + z * dir.z) / d));
+      if (off >= best || off < 0.25 / d) continue;
+      best = off;
+      far = d;
+      p.set(x / d, y / d, z / d);
+    }
+    if (far) dir.copy(p);
+    const hit = this.physics?.raycast(eye, dir, 200, this.physics.MASK?.BULLET);
+    const dist = Math.max(3, hit?.hit ? hit.distance : 120);
+    dir.multiplyScalar(dist).add(eye).sub(this._muzzle).normalize();
+  }
+
+  /* ====================================================================== */
+  /*  reload / clip callbacks                                               */
+  /* ====================================================================== */
+
+  _onClipEvent(name, clipName) {
+    const s = this.state;
+    const isReload = clipName === 'reloadTac' || clipName === 'reloadEmpty';
+    switch (name) {
+      case 'start':
+        if (isReload) this._emitReload('start');
+        break;
+      case 'magout':
+        if (isReload) this._emitReload('magout');
+        break;
+      case 'magdrop':
+        if (isReload) this._dropMagazine();
+        break;
+      case 'magin':
+        if (isReload) {
+          this._emitReload('magin');
+          this._completeReload(clipName === 'reloadEmpty');
+        }
+        break;
+      case 'boltrelease':
+        this.viewmodel.boltHold = 0;
+        break;
+      case 'end':
+        if (isReload) {
+          this._emitReload('end');
+          this.viewmodel.boltHold = 0;
+        }
+        if (clipName === 'holster' && this._switchTo) {
+          this._last = this.activeId;
+          this.activeId = this._switchTo;
+          this._switchTo = null;
+          this.viewmodel.setActive(this.activeId);
+          this.viewmodel.play('draw');
+          this._shotIndex = 0;
+          this._spread = 0;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  /**
+   * The chambered-round model: a tactical reload keeps the round in the chamber
+   * and gives you magSize+1; an empty reload has to feed one out of the fresh
+   * magazine, so you end up with exactly magSize.
+   */
+  _completeReload(empty) {
+    const s = this.state;
+    if (!s) return;
+    const want = s.def.magSize - s.mag;
+    const take = Math.min(want, s.reserve);
+    s.reserve -= take;
+    s.mag += take;
+    if (empty && !s.chambered && s.mag > 0) {
+      s.mag--;
+      s.chambered = true;
+    }
+    this._shotIndex = 0;
+  }
+
+  _emitReload(phase) {
+    this._reloadPayload.weapon = this.current;
+    this._reloadPayload.phase = phase;
+    this.ctx.events.emit('weapon:reload', this._reloadPayload);
+  }
+
+  /** Spawn the discarded magazine as a real rigid body in the world. */
+  _dropMagazine() {
+    const phys = this.physics ?? (this.physics = this.ctx.peek('physics'));
+    const w = this.viewmodel.active;
+    if (!w) return;
+    const proxy = this._magProxy(w);
+    if (!proxy) return;
+    const mag = w.parts.magazine;
+    mag.updateMatrixWorld();
+    proxy.group.position.setFromMatrixPosition(mag.matrixWorld);
+    proxy.group.quaternion.setFromRotationMatrix(mag.matrixWorld);
+    proxy.group.visible = true;
+    // Magazine geometry hangs below its origin, so bias the body centre down.
+    const half = w.magLen * 0.45;
+    proxy.group.position.y -= half * 0.4;
+
+    const vel = this._tmp.set(0, -0.7, 0);
+    const pv = this.player?.velocity;
+    if (pv) vel.add(pv);
+    vel.x += this.rng.signed() * 0.25;
+    vel.z += this.rng.signed() * 0.25;
+
+    if (phys?.spawnDebris) {
+      proxy.body = phys.spawnDebris(proxy.group.position, vel, {
+        size: Math.max(0.02, w.magLen * 0.28),
+        surface: 'rubber',
+        mass: 0.38,
+        lifetime: 22,
+        restitution: 0.18,
+        object3D: proxy.group,
+      });
+      proxy.until = this.ctx.time.elapsed + 22;
+    } else {
+      proxy.until = this.ctx.time.elapsed + 2;
+    }
+  }
+
+  /** Two reusable world-space magazine props per weapon. */
+  _magProxy(w) {
+    if (!this._magPools) this._magPools = new Map();
+    let pool = this._magPools.get(w.id);
+    if (!pool) {
+      pool = [];
+      for (let i = 0; i < 2; i++) {
+        const group = new THREE.Object3D();
+        group.name = `dropped-mag-${w.id}-${i}`;
+        group.visible = false;
+        // Share the viewmodel's geometry and materials; the world copy needs no
+        // resources of its own.
+        w.parts.magazine.traverse((o) => {
+          if (o.isMesh) {
+            const m = new THREE.Mesh(o.geometry, o.material);
+            m.position.copy(o.position);
+            m.quaternion.copy(o.quaternion);
+            m.castShadow = true;
+            group.add(m);
+          }
+        });
+        this.ctx.scene.add(group);
+        pool.push({ group, body: null, until: 0 });
+        this._droppedMags.push(pool[i]);
+      }
+      this._magPools.set(w.id, pool);
+    }
+    // Reuse the oldest.
+    let best = pool[0];
+    for (const p of pool) if (p.until < best.until) best = p;
+    if (best.body && this.physics?.removeRigidBody) this.physics.removeRigidBody(best.body);
+    best.body = null;
+    return best;
+  }
+
+  /* ====================================================================== */
+  /*  frame                                                                 */
+  /* ====================================================================== */
+
+  fixedUpdate(h) {
+    this.sim.fixedUpdate(h);
+  }
+
+  update(dt, ctx) {
+    const s = this.state;
+    if (!s) return;
+    const def = s.def;
+    const input = ctx.input;
+    const player = this.player ?? (this.player = ctx.peek('player'));
+    const st = this._state;
+
+    this._sinceShot += dt;
+    if (this._fireTimer > 0) this._fireTimer -= dt;
+    const glow = this.mats.pulse;
+    if (glow.value > 0.002) glow.value *= Math.exp(-dt * 11);
+    if (this._burstCooldown > 0) this._burstCooldown -= dt;
+
+    // ---- spread recovery -------------------------------------------------
+    const rest = this._restSpread(def, player, st);
+    this._spread = Math.max(rest, this._spread - def.spreadDecay * dt * (1 + this.adsProgress));
+    if (this._sinceShot > 0.6) this._shotIndex = 0;
+
+    // ---- gather state ----------------------------------------------------
+    const live = !input.frozen && input.enabled !== false && this.debugMode === null;
+    st.ads = live ? input.ads || player?.adsRequested === true : this.debugMode === 'ads';
+    st.sprint = live ? player?.sprinting === true && this._sinceShot > 0.3 : false;
+    st.speed = player?.horizontalSpeed ?? player?.speed ?? 0;
+    st.crouch = player?.stance === 'crouch';
+    st.airborne = player?.airborne === true;
+    st.lowReady = player?.state === 'mantle' || player?.mantling === true;
+    st.empty = s.mag === 0 && !s.chambered;
+
+    // ---- input -----------------------------------------------------------
+    if (live) {
+      if (input.actionPressed('reload')) this.reload();
+      if (input.pressed('KeyB')) this.cycleFireMode();
+      if (input.pressed('KeyI')) this.inspect();
+      for (let i = 0; i < WEAPON_SLOTS.length; i++) {
+        if (input.pressed(SLOT_KEYS[i])) this.setWeapon(WEAPON_SLOTS[i]);
+      }
+      if (input.pressed('KeyQ')) this.setWeapon(this._last);
+      if (input.pressed('Tab')) this.nextWeapon();
+      if (input.wheel) this.nextWeapon(Math.sign(input.wheel));
+      this._runTrigger(dt, input.fire, input.firePressed, def, s);
+      st.trigger = input.fire && this.canFire();
+      // Auto-reload on a dry trigger pull, like every modern shooter.
+      if (input.firePressed && st.empty) this.reload();
+    } else if (this.debugMode) {
+      this._runDebug(ctx);
+      st.trigger = this._sinceShot < 0.09;
+    }
+
+    // Push the ADS curve to the player so camera FOV / move speed follow it.
+    player?.setAdsProgress?.(this.viewmodel.adsT);
+
+    this.stats.live = this.sim.stats.live;
+    this.stats.fired = this.sim.stats.fired;
+  }
+
+  /** Fire-mode state machine. */
+  _runTrigger(dt, held, pressed, def, s) {
+    switch (s.mode) {
+      case 'auto':
+        if (held) this.tryFire();
+        break;
+      case 'burst':
+        if (pressed && this._burstLeft === 0 && this._burstCooldown <= 0) {
+          this._burstLeft = def.burstCount;
+        }
+        if (this._burstLeft > 0 && this._fireTimer <= 0) {
+          if (this.tryFire()) {
+            this._burstLeft--;
+            this._fireTimer = 60 / def.burstRpm;
+            if (this._burstLeft === 0) this._burstCooldown = def.burstDelay;
+          } else {
+            this._burstLeft = 0;
+          }
+        }
+        break;
+      default: // semi
+        if (pressed) this.tryFire();
+        break;
+    }
+  }
+
+  _restSpread(def, player, st) {
+    let base = lerp(def.spreadHip, def.spreadAds, this.adsProgress);
+    if (st.crouch) base *= SPREAD_MODS.crouch;
+    if (player?.stance === 'prone') base *= SPREAD_MODS.prone;
+    if (st.speed < 0.4) base *= SPREAD_MODS.still;
+    else if (st.speed > 3.2) base *= SPREAD_MODS.walking;
+    if (st.sprint) base *= SPREAD_MODS.sprinting;
+    if (st.airborne) base *= SPREAD_MODS.airborne;
+    return base;
+  }
+
+  lateUpdate(dt, ctx) {
+    const vm = this.viewmodel;
+    if (!vm) return;
+    vm.update(dt, this._state);
+
+    // ---- muzzle flash / audio, now that the pose is final ---------------
+    if (this._pendingShots > 0) {
+      const def = this.current;
+      vm.muzzleWorld(this._firePayload.origin);
+      vm.boreDir(this._firePayload.dir);
+      this._firePayload.weapon = def;
+      this._firePayload.seed = this._fireSeed >>> 0;
+      for (let i = 0; i < this._pendingShots; i++) {
+        ctx.events.emit('weapon:fire', this._firePayload);
+      }
+      this._pendingShots = 0;
+      this._pendingFirst = false;
+    }
+
+    // ---- retire dropped magazines --------------------------------------
+    if (this._droppedMags.length) {
+      const now = ctx.time.elapsed;
+      for (const p of this._droppedMags) {
+        if (p.group.visible && p.until && now > p.until) {
+          p.group.visible = false;
+          if (p.body && this.physics?.removeRigidBody) {
+            this.physics.removeRigidBody(p.body);
+            p.body = null;
+          }
+        }
+      }
+    }
+  }
+
+  /* ====================================================================== */
+  /*  capture harness                                                       */
+  /* ====================================================================== */
+
+  /**
+   * Freeze the viewmodel in a photogenic state.
+   * The harness applies a shot, then pumps `SETTLE` frames before grabbing the
+   * frame, so 'fire' schedules a short burst that peaks right at the capture.
+   */
+  debugPose(kind = 'idle', opts = {}) {
+    const vm = this.viewmodel;
+    this.debugMode = kind;
+    this.setWeaponImmediate(opts?.id ?? 'rifle');
+    vm.stopClip();
+    vm.recPos.reset();
+    vm.recRot.reset();
+    vm.settle.reset();
+    vm.lag.reset();
+    vm.lagRot.reset();
+    vm.boltHold = 0;
+    vm.boltCycle = 0;
+    vm.sprintT = 0;
+    vm.lowReadyT = 0;
+    vm.bobPhase = 0;
+    vm._angVel.yaw = 0;
+    vm._angVel.pitch = 0;
+    vm._hasPrev = false;
+    // A fixed, non-zero noise phase: a settled but not artificially symmetric pose.
+    vm.noiseT = 12.37;
+    vm.debugFrozen = true;
+    this._spread = kind === 'ads' ? 0.24 : 2.05;
+    this._sinceShot = 10;
+    this._debugFrame = 0;
+
+    const s = this.state;
+    if (s) {
+      s.mag = kind === 'fire' ? 22 : s.def.magSize;
+      s.chambered = true;
+      s.reserve = s.def.reserve;
+    }
+
+    if (kind === 'ads') {
+      vm.adsT = 1;
+      this._state.ads = true;
+    } else {
+      vm.adsT = 0;
+      this._state.ads = false;
+    }
+    this._state.sprint = false;
+    this._state.speed = 0;
+    this._state.trigger = false;
+    // Frames (at the harness's fixed 60 Hz) on which to fire for the 'fire'
+    // shot. The burst has to land at the END of the harness's settle window: a
+    // flash core lives 52 ms (~3 frames), so the last rounds must leave the
+    // barrel a frame or two before the grab or there is nothing to photograph.
+    // `grabFrame` is how many frames the harness will pump — it is a CLI flag
+    // (`--settle`), so it cannot be hard-coded here. The offsets below straddle
+    // the grab because the harness pumps on its own rAF chain, which can land a
+    // frame either side of the engine's.
+    // A flash core lives 52 ms — about three frames at 60 Hz — while the exact
+    // frame the shutter lands on is only known to within a handful of frames
+    // (the harness pumps its settle count on its own rAF chain, then the
+    // screenshot RPC costs a few more). So: three spaced rounds early to fill
+    // the frame with drifting smoke, brass in flight and a tracer, then a
+    // sustained tail on a 2-frame cadence, so a flash is lit continuously
+    // across the whole uncertainty window.
+    //
+    // The cadence was 3 frames, which is the flash core's own lifetime rounded
+    // UP: measured across settle 86/88/90/92/94, frame 90 landed in the trough
+    // between two cores and photographed a dying flash (10k hot pixels against
+    // 26-29k on either side). Two frames guarantees overlap.
+    if (kind === 'fire') {
+      const grab = Math.round(opts?.grabFrame ?? 90);
+      const frames = [grab - 26, grab - 19, grab - 12];
+      for (let f = grab - 6; f <= grab + 18; f += 2) frames.push(f);
+      this._scriptFrames = frames.filter((f) => f >= 2);
+    } else {
+      this._scriptFrames = null;
+    }
+    return kind;
+  }
+
+  /** Swap without the draw animation (harness + debug only). */
+  setWeaponImmediate(id) {
+    if (!this.states.has(id)) return false;
+    this._switchTo = null;
+    this.activeId = id;
+    this.viewmodel.setActive(id);
+    return true;
+  }
+
+  _runDebug(ctx) {
+    this._debugFrame = (this._debugFrame ?? 0) + 1;
+    const frames = this._scriptFrames;
+    if (!frames) return;
+    for (const f of frames) {
+      if (f === this._debugFrame) {
+        this._fireTimer = 0;
+        this.tryFire();
+      }
+    }
+  }
+
+  /* ====================================================================== */
+
+  resize() {}
+
+  dispose() {
+    for (const off of this._off ?? []) off();
+    this.sim?.clear();
+    for (const p of this._droppedMags) {
+      p.group.removeFromParent();
+      if (p.body && this.physics?.removeRigidBody) this.physics.removeRigidBody(p.body);
+    }
+    this._droppedMags.length = 0;
+    this.viewmodel?.dispose();
+    this.mats?.dispose();
+  }
+}
