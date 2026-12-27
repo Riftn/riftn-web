@@ -426,6 +426,8 @@ html[data-theme] [data-unread-chip]:not(#_):not(#_):not(#_) {
   mix-blend-mode: normal !important;
   isolation: isolate;
 }
+/* War washes a white chip down to its own cyan, and the dark number with it. */
+html[data-theme='war'] .unread-count-chip:not(#_):not(#_):not(#_) { background: var(--unread-chip-bg) !important; }
 
 /* Hover tooltips are liquid glass too: the Radix <TooltipContent>, the label
    NativeTitleTooltips draws for every `title=` attribute (side panel tabs,
