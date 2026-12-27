@@ -3722,7 +3722,7 @@ export default function StateGalleryPage() {
           <h2 className="mb-3 text-sm font-semibold">{_copy("copy.43a84f7c2297", { defaultValue: "Badge animations" })}</h2>
           <div className="flex flex-wrap items-center gap-3">
             <select aria-label={_copy("copy.ec7ae81278ad", { defaultValue: "Badge tier" })} value={badgeTier} onChange={event => setBadgeTier(Number(event.target.value))}
-              className="rounded-lg border border-white/15 bg-background p-2 text-sm">
+              className="text-sm">
               {BADGE_ORDER.map((tier, index) => <option key={tier} value={index}>{index + 1}. {tier}</option>)}
             </select>
             <button className="flex items-center gap-2 p-2" onPointerEnter={warmBadge} onFocus={warmBadge} onTouchStart={warmBadge} onClick={event => setBadge({ anchor: event.currentTarget.querySelector('img'), promote: false })}>

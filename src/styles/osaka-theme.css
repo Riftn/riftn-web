@@ -751,7 +751,7 @@ html[data-theme='osaka']
     )
   ) {
   border-radius: var(--osaka-r-input) !important;
-  background: rgb(var(--osaka-void) / 0.45) !important;
+  background: rgb(var(--osaka-mist) / 0.07) !important;
   border-color: transparent !important;
   box-shadow: inset 0 0 0 1px rgb(var(--osaka-mist) / 0.1) !important;
   color: rgb(var(--osaka-mist)) !important;
@@ -949,7 +949,7 @@ html[data-theme='osaka'] #app-root
     )
   ) {
   border-radius: var(--osaka-r-input) !important;
-  background: rgb(var(--osaka-void) / 0.45) !important;
+  background: rgb(var(--osaka-mist) / 0.07) !important;
   border-color: transparent !important;
   box-shadow: inset 0 0 0 1px rgb(var(--osaka-mist) / 0.1) !important;
   color: rgb(var(--osaka-mist)) !important;
@@ -1013,7 +1013,7 @@ html[data-theme='osaka']
   :is([role='dialog'], [role='alertdialog'], [data-vaul-drawer], [data-radix-popper-content-wrapper])
   [data-select-trigger] {
   border-radius: var(--osaka-r-input) !important;
-  background: rgb(var(--osaka-void) / 0.45) !important;
+  background: rgb(var(--osaka-mist) / 0.07) !important;
   border-color: transparent !important;
   box-shadow: inset 0 0 0 1px rgb(var(--osaka-mist) / 0.1) !important;
   color: rgb(var(--osaka-mist)) !important;

@@ -5844,7 +5844,6 @@
     "invalidSeed": "Seed mora biti cijeli broj od 0 do 2147483647.",
     "cinema": {
       "title": "Filmska režija",
-      "hint": "Usmjerite vizualni stil svoje sljedeće slike ili videa. Rezultati se razlikuju ovisno o modelu.",
       "none": "Bez režije",
       "reset": "Očisti režiju",
       "close": "Zatvori",

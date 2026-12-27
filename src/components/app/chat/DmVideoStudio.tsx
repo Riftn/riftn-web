@@ -849,8 +849,8 @@ export function DmMediaStudio({
                         onClick={() => pickCropRatio(r.id)}
                         aria-pressed={on}
                         className={cn(
-                          'shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors',
-                          on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
+                          'shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors font-medium',
+                          on ? 'border-white bg-white text-black' : 'border-white/15 text-white/60 hover:text-white',
                         )}
                       >
                         {r.id === 'original' ? _copy('copy.studio.ratioOriginal', { defaultValue: 'Original' }) : r.id === 'free' ? _copy('copy.studio.ratioFree', { defaultValue: 'Free' }) : r.label}

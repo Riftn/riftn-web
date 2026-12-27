@@ -5887,7 +5887,6 @@
     "invalidSeed": "Der Seed muss eine ganze Zahl von 0 bis 2147483647 sein.",
     "cinema": {
       "title": "Kinoregie",
-      "hint": "Steuern Sie den visuellen Stil Ihres nächsten Bildes oder Videos. Ergebnisse variieren je nach Modell.",
       "none": "Keine Regie",
       "reset": "Regie zurücksetzen",
       "close": "Schließen",

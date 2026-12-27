@@ -5829,7 +5829,6 @@
     "invalidSeed": "Sėkla turi būti sveikasis skaičius nuo 0 iki 2147483647.",
     "cinema": {
       "title": "Kino režisūra",
-      "hint": "Nukreipkite kito vaizdo ar vaizdo įrašo vizualinį stilių. Rezultatai priklauso nuo modelio.",
       "none": "Be režisūros",
       "reset": "Išvalyti režisūrą",
       "close": "Uždaryti",

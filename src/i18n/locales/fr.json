@@ -9009,7 +9009,6 @@
     "invalidSeed": "La graine doit être un entier compris entre 0 et 2147483647.",
     "cinema": {
       "title": "Direction cinématographique",
-      "hint": "Définissez le style visuel de votre prochaine image ou vidéo. Les résultats varient selon le modèle.",
       "none": "Aucune indication",
       "reset": "Effacer les indications",
       "close": "Fermer",

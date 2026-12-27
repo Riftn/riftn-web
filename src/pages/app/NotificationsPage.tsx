@@ -2314,26 +2314,26 @@ export function FilteredNotificationsSection() {
   const rows = useNotificationRows(notifications, enrichedAvatars);
 
   return (
-    <div data-filtered-notifications data-notifications-page data-notification-surface className="mt-4 overflow-hidden rounded-2xl border border-white/5">
+    <div data-notifications-page data-filtered-notifications className="mt-3">
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm text-zinc-400 hover:text-white"
+        className="flex w-full items-center justify-between gap-3 py-3 text-sm text-white"
       >
-        <span className="flex items-center gap-2">
-          <FilterIcon className="h-4 w-4" aria-hidden="true" />
+        <span className="flex items-center gap-3">
+          <FilterIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />
           {t('notificationFilters.filteredTitle')}
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
         isLoading ? (
-          <PageRowsLoading rows={3} className="px-4 pb-4" />
+          <PageRowsLoading rows={3} className="pb-4" />
         ) : isError && !notifications.length ? (
           <LoadFailed onRetry={refetch} />
         ) : rows.length === 0 ? (
-          <p className="px-4 pb-4 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
+          <p className="pb-3 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
         ) : (
           <div className="divide-y divide-zinc-800 border-t border-zinc-800">
             {rows.map(({ bundle, actors }) => (

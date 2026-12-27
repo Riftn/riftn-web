@@ -5858,7 +5858,6 @@
     "invalidSeed": "Tsy maintsy isa feno manomboka amin'ny 0 ka hatramin'ny 2147483647 ny seed.",
     "cinema": {
       "title": "Fitarihana sinema",
-      "hint": "Tariho ny fomba hita maso amin'ny sary na horonan-tsary manaraka. Miovaova arakaraka ny modely ny vokatra.",
       "none": "Tsy misy fitarihana",
       "reset": "Fafao ny fitarihana",
       "close": "Hidio",

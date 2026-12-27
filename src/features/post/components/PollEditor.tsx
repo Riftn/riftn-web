@@ -1,6 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import Check from "@/components/ui/cut-icons/check";
 
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
@@ -172,7 +171,6 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
                       : 'bg-white/[0.06] text-white/50 hover:bg-white/10 hover:text-white/70'
                   )}
                 >
-                  {picked && <Check className="w-3 h-3" />}
                   {opt.label}
                 </button>
               );
@@ -190,7 +188,6 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
                   : 'bg-white/[0.06] text-white/50 hover:bg-white/10 hover:text-white/70'
               )}
             >
-              {customPicked && <Check className="w-3 h-3" />}
               {_copy('earnings.custom', { defaultValue: 'Custom' })}
             </button>
           </div>

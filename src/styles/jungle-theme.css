@@ -491,7 +491,7 @@ html[data-theme='jungle'] [data-follow-btn]:active {
    multi-line, and 1.2 there would crush the leading. */
 html[data-theme='jungle'] #app-root :is(input, textarea, select):not([data-keep-dark]):not([data-media-full] *):not([data-video-controls] *) {
   border-radius: var(--jungle-r-input) !important;
-  background: rgb(var(--jungle-loam) / 0.72) !important;
+  background: rgb(var(--jungle-bone) / 0.07) !important;
   border-color: transparent !important;
   box-shadow: var(--jungle-edge-carved) !important;
   color: rgb(var(--jungle-bone)) !important;

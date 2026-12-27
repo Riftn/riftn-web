@@ -5879,7 +5879,6 @@
     "invalidSeed": "Il seed deve essere un numero intero da 0 a 2147483647.",
     "cinema": {
       "title": "Regia cinematografica",
-      "hint": "Guida lo stile visivo della tua prossima immagine o video. I risultati variano in base al modello.",
       "none": "Nessuna regia",
       "reset": "Cancella regia",
       "close": "Chiudi",

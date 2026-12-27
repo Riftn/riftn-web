@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync("src/styles/native-controls.css", "utf8");
 const main = readFileSync("src/main.tsx", "utf8");
 
-describe("tick boxes and sliders drawn by the browser", () => {
+describe("tick boxes, sliders and lists drawn by the browser", () => {
   it("take the colour of the words around them, not the browser's blue", () => {
     expect(css).toMatch(/input\[type='range'\]\) \{\s*accent-color: currentColor/);
     expect(css).toMatch(/background: currentColor/);
@@ -18,9 +18,14 @@ describe("tick boxes and sliders drawn by the browser", () => {
   it("leaves the size and margin classes in charge", () => {
     const rules: string[] = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/^[^\s{}@][^{}]*(?=\{)/gm) ?? [];
     const heavy = rules.filter((rule) => !rule.trim().startsWith(":where("));
-    // Only the light slider has weight: it has to win over `accent-white`.
-    expect(heavy).toHaveLength(1);
-    expect(heavy[0]).toContain("input[type='range']");
+    // Weight only where something has to be beaten: `accent-white` on a light
+    // page, a theme's own `background: …` on a list, the browser's autofill blue.
+    expect(heavy.filter((rule) => !/input\[type='range'\]|select:(not|where)\(|:autofill/.test(rule))).toEqual([]);
+  });
+
+  it("gives every list the same arrow, on both reading directions", () => {
+    expect(css).toMatch(/select:not\([^)]*\) \{\s*appearance: none !important/);
+    expect(css).toMatch(/\[dir='rtl'\] select/);
   });
 
   it("loads with the site, after the base styles", () => {

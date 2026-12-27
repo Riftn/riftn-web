@@ -81,7 +81,7 @@ function Workspace({ wallet }: { wallet: string }) {
         placeholder={target ? t('arcade.studioAskEdit') : t('arcade.studioAsk')}
         maxLength={2000 - prefix.length} value={prompt} onChange={e => setPrompt(e.target.value)} />
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-zinc-400">
-        {pricing.data?.models && <select aria-label={t('builder.modelLabel')} className="h-10 max-w-full rounded-xl border border-white/15 bg-zinc-800 px-3 text-sm text-white"
+        {pricing.data?.models && <select aria-label={t('builder.modelLabel')} className="max-w-full text-sm"
           value={quote?.id ?? ''} onChange={e => setModel(e.target.value)}>
           {pricing.data.models.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>}

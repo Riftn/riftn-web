@@ -85,8 +85,8 @@ function Chip({ label, on, onClick, disabled }: { label: string; on: boolean; on
       disabled={disabled}
       aria-pressed={on}
       className={cn(
-        'h-10 shrink-0 rounded-[10px] border px-3.5 text-xs transition-colors disabled:opacity-35',
-        on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/70 hover:text-white',
+        'h-10 shrink-0 rounded-[10px] border px-3.5 text-xs transition-colors disabled:opacity-35 font-medium',
+        on ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white',
       )}
     >
       {label}

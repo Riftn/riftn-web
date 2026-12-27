@@ -503,7 +503,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                     onClick={() => { setLength(seconds); if (duration) setStart(s => Math.min(s, Math.max(0, duration - seconds))); }}
                     className={cn(
                       'h-9 flex-1 rounded-lg text-sm font-medium transition-colors',
-                      length === seconds ? 'bg-white/25 text-white font-semibold ring-1 ring-inset ring-white/60' : 'bg-white/[0.06] text-white/60 hover:bg-white/10',
+                      length === seconds ? 'bg-white/25 text-white ring-1 ring-inset ring-white/60' : 'bg-white/[0.06] text-white/60 hover:bg-white/10',
                     )}
                   >
                     {seconds}s

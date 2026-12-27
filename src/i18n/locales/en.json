@@ -9004,7 +9004,6 @@
     "invalidSeed": "Seed must be a whole number from 0 to 2147483647.",
     "cinema": {
       "title": "Cinema direction",
-      "hint": "Guide the visual style of your next image or video. Results vary by model.",
       "none": "No direction",
       "reset": "Clear direction",
       "close": "Close",

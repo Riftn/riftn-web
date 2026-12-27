@@ -5874,7 +5874,6 @@
     "invalidSeed": "De Seed mues e ganzi Zahl vo 0 bis 2147483647 sii.",
     "cinema": {
       "title": "Kino-Regie",
-      "hint": "Leit de visuelle Stil vo dim nächschte Bild oder Video. D Resultat sind je nach Modell andersch.",
       "none": "Kei Regie",
       "reset": "Regie lösche",
       "close": "Schliesse",

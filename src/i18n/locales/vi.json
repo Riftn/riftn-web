@@ -5883,7 +5883,6 @@
     "invalidSeed": "Seed phải là số nguyên từ 0 đến 2147483647.",
     "cinema": {
       "title": "Định hướng điện ảnh",
-      "hint": "Định hướng phong cách hình ảnh cho ảnh hoặc video tiếp theo. Kết quả khác nhau tùy mô hình.",
       "none": "Không định hướng",
       "reset": "Xóa định hướng",
       "close": "Đóng",

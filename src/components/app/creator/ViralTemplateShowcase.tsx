@@ -63,7 +63,7 @@ export function ViralTemplateShowcase({ onPick }: { onPick: (effect: ViralTempla
             aria-label={t('viralTemplates.search')} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
         </label>
         <div className="mb-4 flex gap-2 overflow-x-auto pb-2">{CATEGORIES.map(item => <button key={item} type="button" aria-pressed={category === item}
-          onClick={() => { setCategory(item); setLimit(24); setPlaying(null); }} className={`min-h-11 shrink-0 rounded-[10px] px-4 text-sm ${category === item ? 'bg-white font-semibold text-black' : 'border border-white/20 text-white/70'}`}>{t(`viralTemplates.${item}`)}</button>)}</div>
+          onClick={() => { setCategory(item); setLimit(24); setPlaying(null); }} className={`min-h-11 shrink-0 rounded-[10px] px-4 text-sm font-medium ${category === item ? 'bg-white text-black' : 'border border-white/20 text-white/70'}`}>{t(`viralTemplates.${item}`)}</button>)}</div>
         <p role="status" className="sr-only">{t('viralTemplates.results', { count: results.length })}</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">{visible.filter(effect => effect.preview && effect.poster).map(effect => card(effect))}</div>
         <div className="mt-5 divide-y divide-white/10">{visible.filter(effect => !effect.preview || !effect.poster).map(effect => <div key={effect.id} className="flex items-center justify-between gap-4 py-3">

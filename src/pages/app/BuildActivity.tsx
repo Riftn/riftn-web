@@ -34,7 +34,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
         <p className="my-2 text-xs text-zinc-400">{breakdown(p, t)}</p>
         <div className="flex items-center justify-between">
           <span>{units(grid.total)}</span>
-          <select className="rounded bg-zinc-800 p-1" aria-label={t('buildActivity.year')} value={a.year}
+          <select aria-label={t('buildActivity.year')} value={a.year}
             onChange={e => { a.setYear(e.target.value); a.setDate(''); }}>
             {grid.years.map(y => <option key={y} value={y}>{y || t('buildActivity.lastYear')}</option>)}
           </select>

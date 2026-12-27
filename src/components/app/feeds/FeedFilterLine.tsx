@@ -273,9 +273,9 @@ export function FeedPresetsRow({
               onClick={() => (editing ? onDelete(p.name) : onApply(p.name))}
               aria-label={editing ? t('feedFilters.deletePreset', { name: p.name, defaultValue: 'Delete {{name}}' }) : p.name}
               className={cn(
-                'flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm transition-colors',
+                'flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm transition-colors font-medium',
                 active
-                  ? 'border border-white/30 bg-gradient-to-br from-white/20 via-white/10 to-white/5 font-semibold text-white'
+                  ? 'border border-white/30 bg-gradient-to-br from-white/20 via-white/10 to-white/5 text-white'
                   : 'border border-white/10 text-zinc-400',
               )}
             >

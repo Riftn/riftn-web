@@ -9194,7 +9194,6 @@
     "invalidSeed": "De seed moet een geheel getal van 0 tot en met 2147483647 zijn.",
     "cinema": {
       "title": "Filmregie",
-      "hint": "Bepaal de visuele stijl van je volgende afbeelding of video. De resultaten verschillen per model.",
       "none": "Geen aanwijzing",
       "reset": "Aanwijzingen wissen",
       "close": "Sluiten",

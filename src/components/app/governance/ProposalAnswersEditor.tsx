@@ -7,7 +7,6 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import Check from '@/components/ui/cut-icons/check';
 import X from '@/components/ui/cut-icons/close';
 import Plus from '@/components/ui/cut-icons/add';
 import { cn } from '@/lib/utils';
@@ -51,7 +50,6 @@ export function ProposalAnswersEditor({
               answerType === kind.id ? 'bg-white text-black' : 'bg-white/[0.06] text-white/60 hover:bg-white/10 hover:text-white/80',
             )}
           >
-            {answerType === kind.id && <Check className="h-3 w-3" />}
             {kind.label}
           </button>
         ))}

@@ -659,7 +659,7 @@ const FeatureCard = walledRow(function FeatureCard({
               <select
                 value={editCategory}
                 onChange={(e) => setEditCategory(e.target.value as FeatureCategory)}
-                className="w-full bg-zinc-800/50 border border-white/10 text-white rounded-lg text-sm p-2 focus:outline-none focus:ring-1 focus:ring-white/20"
+                className="w-full text-sm"
               >
                 {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
@@ -1027,7 +1027,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
             </Button>
             <select
               aria-label={t('copy.a4fe65264ef7', 'Language')}
-              className="max-w-32 rounded-md bg-zinc-900 px-1 py-1 text-base sm:text-xs text-zinc-400 outline-none [@media(hover:hover)]:hover:text-white"
+              className="max-w-32 text-base sm:text-xs"
               value={translateTo}
               disabled={submitMutation.isPending || translator.busy}
               onChange={event => {
@@ -1092,7 +1092,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
         <summary className="cursor-pointer py-1">{t('features.promptDetails', 'Optional details')}</summary>
         <fieldset disabled={submitMutation.isPending} className="grid gap-3 mt-2">
           <label>{t('features.titleLabel')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-lg" value={title} maxLength={100} onChange={e => setTitle(e.target.value)} /></label>
-          <label>{t('features.categoryLabel')}<select value={category} onChange={e => setCategory(e.target.value as FeatureCategory)} className="block w-full rounded-lg bg-zinc-800 border border-white/15 p-2 mt-1 text-white">
+          <label>{t('features.categoryLabel')}<select value={category} onChange={e => setCategory(e.target.value as FeatureCategory)} className="block w-full mt-1">
             {CATEGORIES.filter(c => c.id !== 'all').map(cat => <option key={cat.id} value={cat.id}>{t(cat.labelKey)}</option>)}
           </select></label>
           <label>{t('features.promptDevice', 'Device & OS (for bugs)')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-lg" value={deviceDetails} maxLength={300} onChange={e => setDeviceDetails(e.target.value)} /></label>

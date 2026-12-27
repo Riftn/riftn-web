@@ -5850,7 +5850,6 @@
     "invalidSeed": "A seed 0 és 2147483647 közötti egész szám kell legyen.",
     "cinema": {
       "title": "Filmes rendezés",
-      "hint": "Irányítsd a következő képed vagy videód vizuális stílusát. Az eredmények modellenként eltérnek.",
       "none": "Nincs rendezés",
       "reset": "Rendezés törlése",
       "close": "Bezárás",

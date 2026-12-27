@@ -78,7 +78,7 @@ export function RemixMenuItems({ source, onStart, isOwner = false }: { source: R
     {isOwner && source.tokenId && <label className="flex w-full items-center justify-between gap-3 px-4 py-3 text-white">
       <span>{t('duet.allowLabel', { defaultValue: 'Allow duets' })}</span>
       <select value={policy} onChange={event => void savePolicy(event.target.value as RemixPolicy | '')}
-        className="rounded-lg border border-white/15 bg-black/40 px-2 py-1 text-sm text-white">
+        className="text-sm">
         <option value="">{t('duet.policyDefault', { defaultValue: 'Account setting' })}</option>
         <option value="everyone">{t('duet.policyEveryone', { defaultValue: 'Everyone' })}</option>
         <option value="followers">{t('duet.policyFollowers', { defaultValue: 'Followers' })}</option>
