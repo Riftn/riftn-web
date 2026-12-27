@@ -16,7 +16,10 @@ try {
   await tile.waitFor({ state: 'visible', timeout: 30000 });
 
   async function posterPath(video) {
-    return video.evaluate((element) => new URL(element.poster).pathname.replace(/^\/cdn-cgi\/image\/[^/]+\//, '/'));
+    // The grid can serve a resized WebP while the viewer uses the original.
+    return video.evaluate((element) => new URL(element.poster).pathname
+      .replace(/^\/cdn-cgi\/image\/[^/]+\//, '/')
+      .replace(/\.(jpe?g|png|webp)\.w\d+\.webp$/i, '.$1'));
   }
 
   const expected = await posterPath(tile.locator(videoWithPoster));
