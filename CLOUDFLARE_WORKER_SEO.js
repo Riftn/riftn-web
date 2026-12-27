@@ -1,4 +1,5 @@
-import { guideCompanions } from './src/components/blog/guide-companions.js';
+import { guideCompanions, guidesInTopic } from './src/components/blog/guide-companions.js';
+import { sectionGuidesHtml } from './server/section-guides.js';
 import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
 import { renderLocaleBody } from './src/lib/seo/locale-routes.js';
@@ -907,10 +908,23 @@ function relatedPostsHtml(manifest, currentSlug, limit = 5) {
   const curated = guideCompanions(currentSlug, manifest);
   const others = [...new Set([...curated, ...neighbours, ...tagged, ...posts])]
     .filter(p => p && p.slug !== currentSlug).slice(0, limit);
-  if (!others.length) return '';
-  const items = others.map((p) =>
-    `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
-  return `<nav aria-label="More from the Riftn blog"><h2>More from the Riftn Blog</h2><ul>${items}</ul></nav>`;
+  const list = (name, heading, rows) => {
+    if (!rows.length) return '';
+    const items = rows.map((p) =>
+      `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
+    return `<nav aria-label="${name}"><h2>${heading}</h2><ul>${items}</ul></nav>`;
+  };
+  // The main guide on a topic also links down to every narrower one.
+  const topic = guidesInTopic(currentSlug, manifest).filter(p => !others.includes(p));
+  return list('More from the Riftn blog', 'More from the Riftn Blog', others) + list('More on this topic', 'More on this topic', topic);
+}
+
+/** The posts a page in this language lists. Old company news keeps its
+ *  translations for readers but out of search, so a translated page spends its
+ *  links on the ones search engines may show. */
+function listedPosts(manifest, lang, table) {
+  if (!lang || lang === 'en') return manifest;
+  return new Map([...manifest].filter(([slug]) => !table[`/guides/${slug}`]?.[lang]?.readerOnly));
 }
 
 /**
@@ -1013,7 +1027,7 @@ export function postVideoLd(contentHtml, post) {
   };
 }
 
-function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount) {
+function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount, listed = manifest) {
   const image = buildBlogShareImage(post);
   const title = blogTitle(post);
   const longDescription = (post.seoDescription || post.excerpt || `${post.title}, read on Riftn.`).replace(/\s+/g, ' ').trim();
@@ -1111,7 +1125,7 @@ ${tagMeta}
 ${banner ? `<img src="${escHtml(banner)}" alt="${escHtml(imageAlt)}"${bannerDims} fetchpriority="high" decoding="async" style="max-width:100%;height:auto">` : ''}
 <!--hl-body-->${body}<!--/hl-body-->
 </article>
-${manifest ? relatedPostsHtml(manifest, post.slug) : ''}
+${manifest ? relatedPostsHtml(listed, post.slug) : ''}
 </main>
 <p><a href="${APP_URL}/docs/blog">← All Riftn blog posts</a> · <a href="${APP_URL}/">Riftn home</a></p>
 </body>
@@ -3646,7 +3660,9 @@ function commentsHtml(record, nodes = threadNodes(record)) {
       const who = node.author && escHtml(node.author.name);
       const by = node.author?.url ? '<a href="' + escHtml(node.author.url) + '">' + who + '</a>' : who;
       const id = node.url?.split('#')[1];
-      const link = id ? ' <a href="' + escHtml(node.url) + '">Permalink</a>' : '';
+      // The comment is on this page, so its link stays on it. A ?c= address
+      // is the same post again, and gave crawlers one more copy per comment.
+      const link = id ? ' <a href="#' + id + '">Permalink</a>' : '';
       const date = node.datePublished ? ' <time datetime="' + escHtml(node.datePublished) + '">' + escHtml(String(node.datePublished).slice(0, 10)) + '</time>' : '';
       return '<li' + (id ? ' id="' + id + '"' : '') + '>' + (by ? '<strong>' + by + '</strong>: ' : '') +
         escHtml(node.text).replace(/\n/g, '<br>') + date + link + (node.comment ? list(node.comment) : '') + '</li>';
@@ -4167,6 +4183,7 @@ function homeJsonLd(value) {
     }
     if (node['@type'] === 'Organization') {
       node.logo = ORG_LOGO;
+      node.description = ORG_JSONLD.description;
       changed = true;
     }
     // The company keeps its former names so "DeHub" searches still find it.
@@ -6053,7 +6070,17 @@ th{color:#fff;font-weight:700}
 // spent a hop or a duplicate on every page.
 const PRERENDER_HEADER = `<header class="dh-head"><a href="${APP_URL}/"><img src="${APP_URL}/brand/riftn-wordmark-white.png" alt="Riftn" width="720" height="213"></a><a class="dh-open" href="${APP_URL}/explore">Open Riftn</a></header><main class="dh-main">`;
 
-const PRERENDER_FOOTER = `</main><footer class="dh-foot">Riftn (formerly DeHub) | open source, user owned and censorship resistant media.<br><a href="${APP_URL}/docs">Docs</a> · <a href="${APP_URL}/docs/blog">Blog</a> · <a href="${APP_URL}/glossary">Glossary</a> · <a href="${APP_URL}/compare">Compare</a> · <a href="${APP_URL}/explore">Explore</a></footer>`;
+// The main guide for each search we want to be found for. Every page links to
+// them; keep the list short, and the names in LINK_LABELS.
+const FOOTER_GUIDES = [
+  ['best-decentralised-social-media-platforms-2026', 'Decentralized social media platforms'],
+  ['top-10-alternative-social-media-apps-2026', 'Alternative social media apps'],
+  ['decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['first-user-built-social-network', 'First user-built social network'],
+  ['top-50-decentralized-social-apps-2026', 'Top 50 decentralized apps'],
+];
+
+const PRERENDER_FOOTER = `</main><footer class="dh-foot">Riftn (formerly DeHub) | open source, user owned and censorship resistant media.<br><a href="${APP_URL}/docs">Docs</a> · <a href="${APP_URL}/docs/blog">Blog</a> · <a href="${APP_URL}/glossary">Glossary</a> · <a href="${APP_URL}/compare">Compare</a> · <a href="${APP_URL}/explore">Explore</a> · <a href="${APP_URL}/download">Download</a><br>${FOOTER_GUIDES.map(([slug, label]) => `<a href="${APP_URL}/guides/${slug}">${label}</a>`).join(' · ')}</footer>`;
 
 /**
  * The other half of the problem: every builder in this file, and the ssr-seo
@@ -7818,6 +7845,59 @@ const ENTITY_SITEMAPS = {
 };
 
 /**
+ * The pages members make, listed on the page of the section they belong to.
+ * Without these the sitemap was the only way to reach them. Each list holds
+ * what the sitemap would, by the same rule.
+ */
+const DIRECTORY_LISTS = {
+  build: {
+    heading: 'Recent requests',
+    query: 'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,vote_count,comment_count&order=created_at.desc&limit=300',
+    kind: 'features',
+    limit: 40,
+    // The ten newest, which lead back through the older ones, then the ones
+    // most people asked for.
+    order: (rows) => [...rows.slice(0, 10), ...rows.slice(10).sort((a, b) => (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0))],
+  },
+  communities: {
+    heading: 'Public communities',
+    query: 'communities?is_private=eq.false&select=slug,name,description,member_count&order=member_count.desc&limit=200',
+    kind: 'communities',
+    limit: 60,
+  },
+  packs: {
+    heading: 'Packs to add',
+    query: 'creator_packs?item_count=gt.0&select=slug,name&order=updated_at.desc&limit=100',
+    kind: 'packs',
+    limit: 60,
+  },
+  stores: {
+    heading: 'Stores on Riftn',
+    query: 'stores?is_active=eq.true&select=id,name,description,banner_url,avatar_url&order=updated_at.desc&limit=100',
+    kind: 'stores',
+    limit: 60,
+  },
+};
+
+export function directoryListHtml(key, rows, { heading, limit, order } = DIRECTORY_LISTS[key]) {
+  const { entry } = ENTITY_SITEMAPS[DIRECTORY_LISTS[key].kind][0];
+  const nameOf = (row) => String(row.title || row.name || '').replace(/\s+/g, ' ').trim();
+  const listed = (rows || []).filter((row) => nameOf(row) && entry(row));
+  const items = (order ? order(listed) : listed).slice(0, limit).map((row) =>
+    `<li><a data-creator-copy href="${escHtml(entry(row).loc)}">${escHtml(truncate(nameOf(row), 90))}</a></li>`);
+  return items.length ? `<section class="dh-list"><h2>${escHtml(heading)}</h2><ul>${items.join('')}</ul></section>` : '';
+}
+
+/** Requests filed just before this one, so the older ones stay in reach. */
+async function earlierRequestsHtml(feature) {
+  const rows = await supabaseRows(
+    `feature_requests?status=neq.declined&is_private=not.is.true&created_at=lt.${encodeURIComponent(feature.created_at)}` +
+    '&select=id,title,description,status,vote_count,comment_count&order=created_at.desc&limit=80',
+  );
+  return directoryListHtml('build', rows, { heading: 'Earlier requests', limit: 5 });
+}
+
+/**
  * One entity sitemap from its rows, one array per part. Exported for its
  * tests: the indexability rules are the point of the file and invisible in
  * any single response.
@@ -8676,6 +8756,9 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (!isCanonicalHost) resp.headers.set('X-Robots-Tag', 'noindex');
     if (!(resp.headers.get('Content-Type') || '').includes('text/html')) return resp;
     let html = stylePrerendered(await resp.text());
+    // The proxied pages still carry the request board's old address in the
+    // nav on every post and profile, one redirect short of the page.
+    html = html.replaceAll(`<a href="${APP_URL}/app/features">Features</a>`, `<a href="${APP_URL}/build">Build</a>`);
     const route = canonicalizePath(pathname).replace(/^\/docs\/blog\//, '/guides/');
     let catalogPage = false;
     if (resp.status === 200) {
@@ -8753,6 +8836,10 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (related && resp.status === 200) {
       const link = '<p class="dh-related"><a href="' + APP_URL + related[0] + '">' + escHtml(related[1]) + '</a></p>';
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
+    }
+    if (resp.status === 200 && !url.searchParams.has('feature')) {
+      const guides = sectionGuidesHtml(route, requestedLocale(url), await seoI18nTable(env, request.url));
+      if (guides) html = html.replace(/<\/(main|body)>/i, match => guides + match);
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
       if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) {
@@ -10054,7 +10141,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (cleanPath === '/docs/blog') {
     const manifest = await getBlogManifest(request, env);
     if (manifest.size) {
-      return guard(new Response(buildBlogIndexHtml(manifest), { status: 200, headers: blogHeaders }));
+      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      return guard(new Response(buildBlogIndexHtml(listed), { status: 200, headers: blogHeaders }));
     }
     return guardNext();
   }
@@ -10093,7 +10181,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (post) {
       const canonical = `${APP_URL}/guides/${encodeURIComponent(slug)}`;
       const content = await getBlogContent(request, env, slug);
-      return guard(new Response(buildBlogHtml(post, canonical, content && content.html, manifest, content && content.wordCount), {
+      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      return guard(new Response(buildBlogHtml(post, canonical, content && content.html, manifest, content && content.wordCount, listed), {
         status: 200,
         headers: blogHeaders,
       }));
@@ -10262,11 +10351,14 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       if (feature) {
         // Use the same anonymous access as public board readers. Omit markup
         // for empty threads and keep the request readable if replies fail.
-        const replies = featureIsIndexable(feature) && Number(feature.comment_count) > 0
-          ? await supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
-              '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
-          : [];
-        return guard(new Response(buildFeatureRequestHtml(feature, replies || []), {
+        const [replies, earlier] = await Promise.all([
+          featureIsIndexable(feature) && Number(feature.comment_count) > 0
+            ? supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
+                '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
+            : [],
+          featureIsIndexable(feature) ? earlierRequestsHtml(feature) : '',
+        ]);
+        return guard(new Response(injectBeforeCta(buildFeatureRequestHtml(feature, replies || []), earlier), {
           status: 200,
           headers: !featureIsIndexable(feature)
             ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
@@ -10302,6 +10394,9 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       html = injectBeforeCta(html, tvGuideHtml(await supabaseRows(
         'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
       )));
+    }
+    if (Object.hasOwn(DIRECTORY_LISTS, sectionKey) && !browserPublicDocument) {
+      html = injectBeforeCta(html, directoryListHtml(sectionKey, await supabaseRows(DIRECTORY_LISTS[sectionKey].query)));
     }
     // Company pages hang off /jobs, so its bot HTML links to each of them.
     if (sectionKey === 'jobs') {
@@ -10961,6 +11056,9 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
         }
         if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
       }
+      // Point the button at the post's own address: the numbered one it
+      // arrives with redirects here.
+      html = html.replace(/(<a class="dh-cta" href=")[^"]*(")/, (_, open, close) => open + appHref(postUrl) + close);
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
