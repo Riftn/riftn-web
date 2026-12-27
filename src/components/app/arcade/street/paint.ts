@@ -18,7 +18,7 @@ interface Wall {
   tint: Tint; seed: number; sharp: number;
 }
 
-/** A brick front with the screen's light on it, windows above and an open doorway cut out of it. */
+/** A brick front with the screen's light on it, and an open doorway cut out of it. */
 export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen: [wide, tall], hole, tint, seed, sharp: p }: Wall) {
   const x = pen(canvas, width * p, height * p), next = roll(seed), up = (metres: number) => canvas.height - metres * p, middle = canvas.width / 2;
   x.fillStyle = ['#15161d', '#1a1518', '#12181b', '#181620', '#17181a'][seed % 5];
@@ -34,21 +34,9 @@ export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen:
   x.fillStyle = light;
   x.fillRect(0, 0, canvas.width, canvas.height);
   x.globalCompositeOperation = 'source-over';
-  x.fillStyle = '#0b0b10';
-  x.fillRect(0, 0, canvas.width, 0.32 * p);
-  const top = up(height - 0.7), pane = Math.max(0.9, height - sill - tall - 1.6) * p;
-  for (let i = 0; i < 5; i++) {
-    const left = (i + 0.5) * canvas.width / 5 - 0.5 * p, on = next() > 0.55;
-    x.fillStyle = '#08080c';
-    x.fillRect(left - 4, top - 4, p + 8, pane + 8);
-    x.fillStyle = on ? '#96693a' : '#11141d';
-    x.fillRect(left, top, p, pane);
-    x.fillStyle = '#08080c';
-    x.fillRect(left + p / 2 - 1.5, top, 3, pane);
-  }
   // Shop front.
   x.fillStyle = '#0a0a0e';
-  x.fillRect(middle - (wide / 2 + 0.14) * p, up(2.8), (wide + 0.28) * p, 2.8 * p);
+  x.fillRect(middle - (wide / 2 + 0.14) * p, up(sill - 0.2), (wide + 0.28) * p, (sill - 0.2) * p);
   // An arch, a little wider than the opening: the portal's stones cover the cut.
   const half = (hole.width / 2 + 0.12) * p, at = middle + hole.x * p, spring = up(hole.height - hole.width / 2);
   x.globalCompositeOperation = 'destination-out';
