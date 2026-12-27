@@ -453,7 +453,7 @@ export function RealtimeChatPanel({
                         <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-baseline gap-1.5">
+                        <span className="inline-flex max-w-full items-baseline gap-1.5">
                           <span className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
                             <button onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}

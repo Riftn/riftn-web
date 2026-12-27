@@ -7641,11 +7641,17 @@ html[data-theme] [data-audio-backdrop]:has([data-audio-studio-placeholder]):not(
 /* One-line names and @handles: clip only sideways. `truncate` used
    overflow:hidden, which also cut the tails of g, j, p and y wherever the
    line height is tighter than Manrope (a 14px @handle on a 16px line).
-   overflow-x:clip keeps the ellipsis and lets the tails hang below. */
+   overflow-x:clip keeps the ellipsis and lets the tails hang below.
+   In a row a clipped line keeps its full width unless told otherwise (a
+   hidden one shrank by itself), and long names ran over the buttons next to
+   them. :where() leaves any min-width set on the element in charge. */
 @supports (overflow: clip) {
   .truncate {
     overflow: visible;
     overflow-x: clip;
+  }
+  :where(.truncate) {
+    min-width: 0;
   }
 }
 

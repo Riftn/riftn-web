@@ -34,6 +34,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
 
+import MoreHorizontal from "@/components/ui/cut-icons/more";
 import X from "@/components/ui/cut-icons/close";
 import ImageIcon from "@/components/ui/cut-icons/images";
 import Music from "@/components/ui/cut-icons/music";
@@ -41,7 +42,13 @@ import Video from "@/components/ui/cut-icons/video";
 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkFolders } from '@/hooks/use-bookmark-folders';
@@ -53,7 +60,6 @@ import { AppState } from '@/components/app/AppState';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 
 import { formatCount } from '@/lib/format-count';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { LoadFailed } from '@/components/app/LoadFailed';
 type FolderSort = 'newest' | 'oldest' | 'channel';
 
@@ -65,6 +71,11 @@ const SORT_LABELS: Record<FolderSort, string> = {
 
 /** One page of 100 covers any folder a person actually curates by hand. */
 const ITEMS_LIMIT = 100;
+
+const BAR_BUTTON = 'flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-white hover:bg-white/10 disabled:opacity-50';
+
+/** The longest a folder's name can be. */
+const NAME_LIMIT = 40;
 
 function itemChannel(item: BookmarkFolderItem): string {
   const post = item.post as (BookmarkFolderItem['post'] & { minterDisplayName?: string; minterUsername?: string }) | undefined;
@@ -89,53 +100,55 @@ function ItemGlyph({ postType }: { postType?: string }) {
 }
 
 /**
- * The public switch and, once public, the copy-link button. Same two controls
- * on a folder row and on the open folder's header, so the panel never has two
- * slightly different ways of doing the one thing.
+ * What can be done with a folder. The same menu on its row and at the top of
+ * the open folder.
  */
-function PublicControls({
-  folder,
-  onToggle,
-  onCopyLink,
-  compact = false,
-}: {
+function FolderMenu({ folder, onRename, onToggle, onCopyLink, onDelete }: {
   folder: BookmarkFolder;
+  onRename: (folder: BookmarkFolder) => void;
   onToggle: (folder: BookmarkFolder) => void;
   onCopyLink: (folder: BookmarkFolder) => void;
-  compact?: boolean;
+  onDelete: (folder: BookmarkFolder) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <>
-      {folder.isPublic && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <button
           type="button"
-          onClick={() => onCopyLink(folder)}
-          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
-          aria-label={t('bookmarks.playlist.copyLink')}
-          title={t('bookmarks.playlist.copyLink')}
+          aria-label={`${folder.name}, ${t('feedView.more', { defaultValue: 'More options' })}`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10"
         >
-          <Link2 className="w-4 h-4" />
+          <MoreHorizontal className="h-5 w-5" />
         </button>
-      )}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={!!folder.isPublic}
-        onClick={() => onToggle(folder)}
-        className={cn(
-          'flex items-center gap-1.5 rounded-lg p-2 transition-colors',
-          folder.isPublic ? 'text-white bg-white/10 hover:bg-white/15' : 'text-zinc-400 hover:text-white hover:bg-white/10',
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[200px]">
+        <DropdownMenuItem className="gap-2" onSelect={() => onRename(folder)}>
+          <Pencil className="h-4 w-4" />
+          {t('savedFolders.rename', { defaultValue: 'Rename' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          role="menuitemcheckbox"
+          aria-checked={!!folder.isPublic}
+          className="gap-2"
+          onSelect={() => onToggle(folder)}
+        >
+          <Globe className="h-4 w-4" />
+          {t('bookmarks.playlist.makePublic')}
+          {folder.isPublic && <Check className="ml-auto h-4 w-4" />}
+        </DropdownMenuItem>
+        {folder.isPublic && (
+          <DropdownMenuItem className="gap-2" onSelect={() => onCopyLink(folder)}>
+            <Link2 className="h-4 w-4" />
+            {t('bookmarks.playlist.copyLink')}
+          </DropdownMenuItem>
         )}
-        aria-label={t('bookmarks.playlist.makePublic')}
-        title={`${t('bookmarks.playlist.makePublic')}. ${t('bookmarks.playlist.makePublicHint')}`}
-      >
-        <Globe className="w-4 h-4" />
-        {!compact && folder.isPublic && (
-          <span className="hidden text-xs font-semibold sm:inline">{t('bookmarks.playlist.publicBadge')}</span>
-        )}
-      </button>
-    </>
+        <DropdownMenuItem className="gap-2 text-red-400 focus:text-red-300" onSelect={() => onDelete(folder)}>
+          <Trash2 className="h-4 w-4" />
+          {t('common.delete')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -158,8 +171,6 @@ export function BookmarkFoldersPanel() {
 
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
   const [newFolderName, setNewFolderName] = useSurfaceDraft("components/app/bookmarks/BookmarkFoldersPanel.tsx:newFolderName", '');
-  const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [renameValue, setRenameValue] = useSurfaceDraft("components/app/bookmarks/BookmarkFoldersPanel.tsx:renameValue", folders.find(folder => folder._id === renamingId)?.name ?? '', renamingId);
   const [sort, setSort] = useState<FolderSort>('newest');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [isMoving, setIsMoving] = useState(false);
@@ -214,6 +225,19 @@ export function BookmarkFoldersPanel() {
 
   const togglePublic = (folder: BookmarkFolder) => {
     updateFolder({ folderId: folder._id, isPublic: !folder.isPublic });
+  };
+
+  const renameFolder = async (folder: BookmarkFolder) => {
+    const name = await askText(t('savedFolders.rename', { defaultValue: 'Rename' }), {
+      value: folder.name,
+      action: t('common.save'),
+    });
+    if (name && name !== folder.name) updateFolder({ folderId: folder._id, name: name.slice(0, NAME_LIMIT) });
+  };
+
+  const removeFolder = async (folder: BookmarkFolder) => {
+    if (!(await askConfirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }), { action: t('common.delete'), danger: true }))) return;
+    deleteFolder(folder._id, { onSuccess: () => { if (folder._id === openFolderId) closeFolder(); } });
   };
 
   // The profile URL is the username when there is one; the address route
@@ -284,7 +308,7 @@ export function BookmarkFoldersPanel() {
               if (e.key !== 'Enter' || !newFolderName.trim()) return;
               createFolder({ name: newFolderName.trim() }, { onSuccess: () => setNewFolderName.complete(newFolderName, '') });
             }}
-            maxLength={40}
+            maxLength={NAME_LIMIT}
             placeholder={_copy("copy.489b9f7c7b08", { defaultValue: "New folder name" })}
             className="flex-1 h-9 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none"
           />
@@ -300,11 +324,7 @@ export function BookmarkFoldersPanel() {
         </div>
 
         {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
-            ))}
-          </div>
+          <PageRowsLoading rows={3} picture="h-5 w-5" className="gap-2" rowClassName="min-h-12 px-2" />
         ) : isError && !folders.length ? (
           <LoadFailed onRetry={refetch} size="section" />
         ) : folders.length === 0 ? (
@@ -317,85 +337,30 @@ export function BookmarkFoldersPanel() {
         ) : (
           <div className="space-y-2">
             {folders.map((folder) => (
-              <div
-                key={folder._id}
-                className="flex items-center gap-3 rounded-[10px] px-2 py-2"
-              >
-                <FolderOpen className="w-5 h-5 text-zinc-400 shrink-0" />
-                {renamingId === folder._id ? (
-                  <input
-                    autoFocus
-                    value={renameValue}
-                    onChange={(e) => setRenameValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') setRenamingId(null);
-                      if (e.key !== 'Enter' || !renameValue.trim()) return;
-                      updateFolder({ folderId: folder._id, name: renameValue.trim() }, { onSuccess: () => { if (setRenameValue.complete(renameValue, renameValue)) setRenamingId(null); } });
-                    }}
-                    maxLength={40}
-                    className="flex-1 h-8 px-2 rounded-lg bg-zinc-800 border border-zinc-700 text-sm text-white focus:outline-none"
-                  />
-                ) : (
-                  <button
-                    onClick={() => { setOpenFolderId(folder._id); setSelected(new Set()); }}
-                    className="flex-1 min-w-0 text-left"
-                  >
+              <div key={folder._id} className="flex items-center gap-1 rounded-[10px]">
+                <button
+                  type="button"
+                  onClick={() => { setOpenFolderId(folder._id); setSelected(new Set()); }}
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left"
+                >
+                  <FolderOpen className="h-5 w-5 shrink-0 text-zinc-400" />
+                  <span className="min-w-0">
                     <span className="flex items-center gap-1.5 font-medium text-white">
-                      <span className="truncate">{folder.name}</span>
+                      <span className="min-w-0 truncate">{folder.name}</span>
                       {folder.isPublic && (
                         <span className="inline-flex shrink-0" title={t('bookmarks.playlist.publicBadge')}>
                           <Globe className="w-3.5 h-3.5 text-zinc-400" aria-label={t('bookmarks.playlist.publicBadge')} />
                         </span>
                       )}
                     </span>
-                    <span className="block text-xs text-zinc-500">
-                      {formatCount(folder.itemCount ?? 0)} {folder.itemCount === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}
-                    </span>
-                  </button>
-                )}
-
-                {renamingId === folder._id ? (
-                  <>
-                    <button
-                      onClick={() => {
-                        if (!renameValue.trim()) return;
-                        updateFolder({ folderId: folder._id, name: renameValue.trim() }, { onSuccess: () => { if (setRenameValue.complete(renameValue, renameValue)) setRenamingId(null); } });
-                      }}
-                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
-                      aria-label={_copy("copy.b7297226fd1f", { defaultValue: "Save name" })}
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => setRenamingId(null)}
-                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
-                      aria-label={_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <PublicControls folder={folder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} compact />
-                    <button
-                      onClick={() => { setRenamingId(folder._id); }}
-                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
-                      aria-label={_copy("copy.f2b9fd00aab3", { defaultValue: "Rename {{value1}}", value1: folder.name })}
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={async () => {
-                        if (!(await askConfirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }), { action: t('common.delete'), danger: true }))) return;
-                        deleteFolder(folder._id);
-                      }}
-                      className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
-                      aria-label={_copy("copy.264fa40661cb", { defaultValue: "Delete {{value1}}", value1: folder.name })}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </>
-                )}
+                    {!!folder.itemCount && (
+                      <span className="block text-xs text-zinc-500">
+                        {formatCount(folder.itemCount)} {folder.itemCount === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}
+                      </span>
+                    )}
+                  </span>
+                </button>
+                <FolderMenu folder={folder} onRename={renameFolder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} onDelete={removeFolder} />
               </div>
             ))}
           </div>
@@ -406,6 +371,8 @@ export function BookmarkFoldersPanel() {
 
   // ── One folder ─────────────────────────────────────────────────────────
   const otherFolders = folders.filter(f => f._id !== openFolder._id);
+  // Known from the list, so the line stands there before the posts arrive.
+  const count = isLoadingItems ? openFolder.itemCount ?? 0 : items.length;
 
   return (
     <div className="space-y-3">
@@ -420,40 +387,41 @@ export function BookmarkFoldersPanel() {
         <div className="flex-1 min-w-0">
           <p className="truncate font-semibold text-white">{openFolder.name}</p>
         </div>
-        <PublicControls folder={openFolder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} />
+        <FolderMenu folder={openFolder} onRename={renameFolder} onToggle={togglePublic} onCopyLink={copyPlaylistLink} onDelete={removeFolder} />
       </div>
 
       {/* Play all: music to the corner player, videos one after another,
           in the order shown. */}
       {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
 
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-zinc-500">{items.length} {items.length === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setSort(prev => (prev === 'newest' ? 'oldest' : prev === 'oldest' ? 'channel' : 'newest'))}
-          className="h-9 shrink-0 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs gap-1.5"
-        >
-          <ArrowUpDown className="w-3.5 h-3.5" />
-          {SORT_LABELS[sort]}
-        </Button>
-      </div>
+      {count > 0 && (
+        <div className="flex min-h-9 items-center justify-between gap-2 px-2">
+          <p className="text-xs text-zinc-500">{formatCount(count)} {count === 1 ? _copy("copy.72231043bc18", { defaultValue: "post" }) : _copy("copy.a44f1b975171", { defaultValue: "posts" })}</p>
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => setSort(prev => (prev === 'newest' ? 'oldest' : prev === 'oldest' ? 'channel' : 'newest'))}
+              data-kit-button="quiet"
+              className="h-9 shrink-0 gap-1.5 text-xs"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              {SORT_LABELS[sort]}
+            </button>
+          )}
+        </div>
+      )}
 
       {isLoadingItems ? (
-        <div className="space-y-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
-          ))}
-        </div>
+        <PageRowsLoading rows={Math.min(count || 4, 6)} picture="h-10 w-16" noTail className="gap-2" rowClassName="h-14 pl-9 pr-2" />
       ) : itemsFailed && !items.length ? (
         <LoadFailed onRetry={refetchItems} size="section" />
       ) : sortedItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <ThemedIcon icon="bookmarks" alt="" className="h-14 w-14 object-contain mb-3" />
-          <p className="text-zinc-400 text-lg font-medium">{_copy("copy.3043f9fa4d31", { defaultValue: "This folder is empty" })}</p>
-          <p className="text-zinc-500 text-sm mt-1">{_copy("copy.8fddbde3c81e", { defaultValue: "Save a post and file it here from the bookmark button." })}</p>
-        </div>
+        <AppState
+          icon="bookmarks"
+          title={_copy("copy.3043f9fa4d31", { defaultValue: "This folder is empty" })}
+          description={_copy("copy.8fddbde3c81e", { defaultValue: "Save a post and file it here from the bookmark button." })}
+          size="section"
+        />
       ) : (
         <div className="space-y-2">
           {sortedItems.map((item) => {
@@ -502,41 +470,40 @@ export function BookmarkFoldersPanel() {
         </div>
       )}
 
-      {/* Selection actions. Fixed to the bottom of the panel rather than the
-          viewport — the page's own nav already owns the bottom edge. */}
+      {/* What to do with the picked posts. It stays at the foot of the panel:
+          the page's own bar already has the bottom of the screen. */}
       {selected.size > 0 && (
-        <div className="sticky bottom-2 flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900/95 backdrop-blur-xl p-2">
-          <span className="px-1 text-xs text-zinc-400">{selected.size}{_copy("copy.97a2e8815acd", { defaultValue: " selected" })}</span>
-          {otherFolders.length > 0 && (
-            <div className="relative flex items-center gap-1">
-              <FolderInput className="w-4 h-4 text-zinc-400" />
-              <select
-                value=""
-                disabled={isMoving}
-                onChange={(e) => { if (e.target.value) void moveSelected(e.target.value); }}
-                className="h-8 rounded-lg bg-zinc-800 border border-zinc-700 text-xs text-white px-2 focus:outline-none"
-              >
-                <option value="">{_copy("copy.5af2f53c9459", { defaultValue: "Move to…" })}</option>
-                {otherFolders.map(f => (
-                  <option key={f._id} value={f._id}>{f.name}</option>
-                ))}
-              </select>
-            </div>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={isMoving}
-            onClick={removeSelected}
-            className="h-8 ml-auto rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10"
-          >
-            {isMoving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4 mr-1" />}{_copy("copy.c3812fc4acb8", { defaultValue: "Remove" })}</Button>
-          <Button
-            size="sm"
-            variant="ghost"
+        <div data-glass-menu className="sticky bottom-20 z-10 flex items-center gap-1 rounded-xl p-1 md:bottom-2">
+          <button
+            type="button"
             onClick={() => setSelected(new Set())}
-            className="h-8 rounded-lg text-zinc-400 hover:text-white"
-          >{_copy("copy.83b12c2216ef", { defaultValue: "Clear" })}</Button>
+            aria-label={_copy("copy.83b12c2216ef", { defaultValue: "Clear" })}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <span className="mr-auto min-w-0 truncate text-sm text-white">{formatCount(selected.size)}{_copy("copy.97a2e8815acd", { defaultValue: " selected" })}</span>
+          {otherFolders.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" disabled={isMoving} className={BAR_BUTTON}>
+                  <FolderInput className="h-4 w-4" />
+                  {_copy("copy.5af2f53c9459", { defaultValue: "Move to…" })}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="max-h-[50vh] min-w-[180px] max-w-[280px] overflow-y-auto">
+                {otherFolders.map(f => (
+                  <DropdownMenuItem key={f._id} className="max-w-full" onSelect={() => void moveSelected(f._id)}>
+                    <span className="truncate">{f.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          <button type="button" disabled={isMoving} onClick={removeSelected} className={cn(BAR_BUTTON, 'text-red-400')}>
+            {isMoving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {_copy("copy.c3812fc4acb8", { defaultValue: "Remove" })}
+          </button>
         </div>
       )}
     </div>
