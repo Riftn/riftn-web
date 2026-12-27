@@ -22,7 +22,7 @@ vi.mock('@/components/ui/drawer', () => ({
 }));
 vi.mock('@/hooks/use-subscriptions', () => ({
   tokenPayError: () => null,
-  useCreatorPlans: () => ({ isLoading: false, plans: [{ id: 'plan1', name: 'Fan', price: 10, isPublished: true }] }),
+  useCreatorPlans: () => ({ isLoading: false, plans: [{ id: 'plan1', name: 'Fan', price: 10, duration: 1, currency: 'USDT', isPublished: true }] }),
 }));
 vi.mock('@/lib/api/dehub/live-hype', () => ({
   quoteSubscriptionGift: mocks.quote, confirmSubscriptionGift: mocks.confirm, payGiftWithTokens: mocks.payTokens,
@@ -97,11 +97,21 @@ describe('GiftSubsDrawer payment safety', () => {
     expect(mocks.toastTxError).not.toHaveBeenCalled();
   });
 
+  it('keeps the wallet closed until checkout configuration resolves', () => {
+    Object.assign(mocks.tokenPay, { unavailable: true });
+    open();
+    expect(mocks.quote).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
   it('pays from the token balance without touching the wallet', async () => {
     mocks.tokenPay = { on: true, balance: 90_000, short: false };
     mocks.payTokens.mockResolvedValue({ giftId: 'g1', status: 'granted', count: 5, granted: 5, recipients: [] });
     open();
     await waitFor(() => expect(mocks.payTokens).toHaveBeenCalledWith('g1'));
+    expect(mocks.quote).toHaveBeenCalledWith('plan1', expect.objectContaining({
+      paymentMethod: 'app_tokens', expectedUnitMicros: 10_000_000, expectedDuration: 1,
+    }));
     expect(mocks.send).not.toHaveBeenCalled();
     expect(mocks.toastTxError).not.toHaveBeenCalled();
   });
