@@ -859,6 +859,9 @@ export async function authedUpload<T>(
   // Its message is written for the creator ("This post needs 2,000 DHB and you
   // hold 500"), so it is carried through intact rather than wrapped in an HTTP
   // status the person reading it cannot act on.
+  if (result.status === 402 && result.code === 'STORAGE_DUE') {
+    throw new PaymentRequiredError(_translateCopy('mintStorage.paused', { defaultValue: 'Posting is paused until you renew your storage' }));
+  }
   if (result.status === 402) {
     throw new PaymentRequiredError(result.message || _translateCopy("copy.e6b09ed01f70", { defaultValue: "This post needs tokens you do not have." }));
   }
