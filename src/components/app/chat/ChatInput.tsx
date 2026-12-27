@@ -1328,7 +1328,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                     aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
                     value={translateTo}
                     onChange={(e) => { chooseTranslateTo(e.target.value); setTranslatePickOpen(false); void handleTranslate(e.target.value); }}
-                    className="w-full rounded-md border border-white/10 bg-white/10 px-2 py-1.5 text-[13px] text-white focus:outline-none"
+                    className="w-full text-[13px]"
                   >
                     {SUPPORTED_LANGUAGES.map(l => (
                       <option key={l.code} value={l.code} className="bg-zinc-900 text-white">{l.nativeName}</option>
@@ -1639,7 +1639,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                   aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
                   value={translateTo}
                   onChange={(e) => chooseTranslateTo(e.target.value)}
-                  className="w-24 shrink-0 bg-white/10 text-white text-[11px] rounded-md px-1 py-1 border border-white/10 focus:outline-none"
+                  className="w-28 shrink-0 text-[11px]"
                 >
                   {SUPPORTED_LANGUAGES.map(l => (
                     <option key={l.code} value={l.code} className="bg-zinc-900 text-white">{l.nativeName}</option>

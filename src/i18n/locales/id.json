@@ -5882,7 +5882,6 @@
     "invalidSeed": "Seed harus berupa bilangan bulat dari 0 hingga 2147483647.",
     "cinema": {
       "title": "Arahan sinematik",
-      "hint": "Pandu gaya visual gambar atau video Anda berikutnya. Hasil bervariasi tergantung model.",
       "none": "Tanpa arahan",
       "reset": "Hapus arahan",
       "close": "Tutup",

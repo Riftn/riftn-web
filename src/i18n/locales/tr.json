@@ -9008,7 +9008,6 @@
     "invalidSeed": "Tohum değeri 0 ile 2147483647 arasında bir tam sayı olmalıdır.",
     "cinema": {
       "title": "Sinematik yönlendirme",
-      "hint": "Sonraki görselinizin veya videonuzun görsel tarzını belirleyin. Sonuçlar modele göre değişir.",
       "none": "Yönlendirme yok",
       "reset": "Yönlendirmeleri temizle",
       "close": "Kapat",

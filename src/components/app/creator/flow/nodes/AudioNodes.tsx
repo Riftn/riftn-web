@@ -67,7 +67,7 @@ export function AudioInputNode({ id, data }: NodeProps<FlowNode>) {
       {!readOnly && <>
         <button type="button" disabled={busy} onClick={() => void load().catch(() => {})} className="nodrag min-h-11 text-xs underline">{t('creator.referenceLibrary')}</button>
         {libraryError && <p role="alert" className="text-xs">{t(libraryError)}</p>}
-        <select aria-label={t('creatorFlow.nodeAudioInput')} disabled={busy} className="nodrag nowheel w-full bg-zinc-900 p-2 text-xs" value={data.audioAssetId || ''}
+        <select aria-label={t('creatorFlow.nodeAudioInput')} disabled={busy} className="nodrag nowheel w-full text-xs" value={data.audioAssetId || ''}
           onChange={event => { const asset = visibleAssets.find(asset => asset.id === event.target.value); update(id, { audioAssetId: asset?.id, audioUrl: asset?.url }); }}>
           <option value="">{t('creator.libraryEmpty')}</option>{visibleAssets.map(asset => <option key={asset.id} value={asset.id}>{asset.label}</option>)}
         </select>
@@ -92,7 +92,7 @@ export function AudioGenNode({ id, data }: NodeProps<FlowNode>) {
     <AboveLabel text={data.label || t('creatorFlow.nodeAudioGen')} /><CornerResizer />
     <div className="space-y-3 p-4 text-xs">
       <label className="block">{t('creator.navAudio')}
-        <select disabled={readOnly || running} value={task} className="nodrag nowheel mt-1 w-full bg-zinc-900 p-2" onChange={event => {
+        <select disabled={readOnly || running} value={task} className="nodrag nowheel mt-1 w-full" onChange={event => {
           removeEdges(id, 'audio'); removeEdges(id, 'prompt');
           update(id, { audioTask: event.target.value as NodeData['audioTask'], audioAssetId: undefined, audioUrl: undefined, outputText: undefined, status: 'idle', jobId: undefined });
         }}>{AUDIO_TASKS.map(value => <option key={value} value={value}>{t(TASK_KEYS[value])}</option>)}</select>

@@ -998,7 +998,7 @@ export function ThreadedComments<C extends ThreadedComment>({
               </button>
               <select
                 aria-label={t('copy.a4fe65264ef7', 'Language')}
-                className="max-w-36 rounded-md bg-zinc-900 px-1 py-1"
+                className="max-w-36"
                 value={targetLang}
                 disabled={submitting || translator.busy}
                 onChange={event => {

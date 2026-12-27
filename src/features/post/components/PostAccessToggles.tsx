@@ -1843,9 +1843,9 @@ export function ChoiceRow({
               aria-checked={value === o.value}
               onClick={() => onChange(o.value)}
               className={cn(
-                'rounded-lg px-2.5 py-1 text-xs transition-colors',
+                'rounded-lg px-2.5 py-1 text-xs transition-colors font-medium',
                 value === o.value
-                  ? 'bg-white text-black font-semibold'
+                  ? 'bg-white text-black'
                   : 'bg-white/10 text-white hover:bg-white/15',
               )}
             >

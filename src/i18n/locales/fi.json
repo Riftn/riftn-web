@@ -5844,7 +5844,6 @@
     "invalidSeed": "Seedin on oltava kokonaisluku väliltä 0–2147483647.",
     "cinema": {
       "title": "Elokuvallinen ohjaus",
-      "hint": "Ohjaa seuraavan kuvasi tai videosi visuaalista tyyliä. Tulokset vaihtelevat malleittain.",
       "none": "Ei ohjausta",
       "reset": "Tyhjennä ohjaus",
       "close": "Sulje",

@@ -232,7 +232,6 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
         <div className="flex gap-2 overflow-x-auto" role="group">
           {CALL_FACE_FILTERS.map(choice => (
             <button key={choice.id} type="button" data-sc-chip data-st-dark-glass aria-pressed={draft.face === choice.id} onClick={() => set({ face: choice.id as FaceFilterId })}>
-              {draft.face === choice.id && <Check className="size-4" />}
               {choice.id !== 'none' && <span aria-hidden>{choice.emoji}</span>}
               {t(choice.labelKey, choice.label)}
             </button>

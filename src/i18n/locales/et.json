@@ -5844,7 +5844,6 @@
     "invalidSeed": "Seed peab olema täisarv vahemikus 0 kuni 2147483647.",
     "cinema": {
       "title": "Kinematograafiline suund",
-      "hint": "Suuna oma järgmise pildi või video visuaalset stiili. Tulemused sõltuvad mudelist.",
       "none": "Ilma suunata",
       "reset": "Tühjenda suund",
       "close": "Sulge",

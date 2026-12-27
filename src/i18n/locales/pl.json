@@ -5856,7 +5856,6 @@
     "invalidSeed": "Seed musi być liczbą całkowitą od 0 do 2147483647.",
     "cinema": {
       "title": "Reżyseria kinowa",
-      "hint": "Nadaj styl wizualny kolejnemu obrazowi lub filmowi. Wyniki zależą od modelu.",
       "none": "Bez reżyserii",
       "reset": "Wyczyść reżyserię",
       "close": "Zamknij",

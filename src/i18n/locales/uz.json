@@ -5853,7 +5853,6 @@
     "invalidSeed": "Seed 0 dan 2147483647 gacha butun son bo'lishi kerak.",
     "cinema": {
       "title": "Kino rejissurasi",
-      "hint": "Keyingi rasm yoki videongizning vizual uslubini yo'naltiring. Natijalar modelga qarab farq qiladi.",
       "none": "Yo'naltirishsiz",
       "reset": "Yo'naltirishni tozalash",
       "close": "Yopish",

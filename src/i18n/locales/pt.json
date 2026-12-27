@@ -5882,7 +5882,6 @@
     "invalidSeed": "A seed deve ser um número inteiro de 0 a 2147483647.",
     "cinema": {
       "title": "Direção cinematográfica",
-      "hint": "Guie o estilo visual de sua próxima imagem ou vídeo. Os resultados variam por modelo.",
       "none": "Sem direção",
       "reset": "Direção clara",
       "close": "Fechar",

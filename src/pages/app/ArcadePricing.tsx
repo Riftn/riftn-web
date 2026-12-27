@@ -43,7 +43,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
       {open ? 'Cancel' : 'Set play price'}
     </button>
     {open && <div className="space-y-3 rounded-xl border border-border p-3">
-      <select aria-label="Free play rule" className="w-full rounded-lg bg-background p-2" value={mode}
+      <select aria-label="Free play rule" className="w-full" value={mode}
         onChange={event => setMode(event.target.value === 'daily' ? 'daily' : 'total')}>
         <option value="daily">Daily allowance</option><option value="total">Game total</option>
       </select>

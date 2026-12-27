@@ -183,7 +183,7 @@ export function ScenesPanel({
             <label className="flex items-center justify-between gap-3 text-sm text-white/80">
               <span>{t('studioDeck.scenes.countdown')}</span>
               <select
-                className="rounded-lg border border-white/15 bg-black/40 px-2 py-1 text-sm text-white"
+                className="text-sm"
                 value={custom.countdownMinutes ?? SCENES.starting.countdownMinutes ?? 0}
                 onChange={(e) => onCustomize(editable, { countdownMinutes: Number(e.target.value) })}
               >
@@ -460,7 +460,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                     ))}
                   {c.kind === 'camera' && cameras.length > 1 && (
                     <select
-                      className="rounded-lg border border-white/15 bg-black/40 px-2 py-1 text-xs text-white"
+                      className="text-xs"
                       value={c.deviceId ?? ''}
                       onChange={(e) => {
                         const device = cameras.find((d) => d.deviceId === e.target.value);

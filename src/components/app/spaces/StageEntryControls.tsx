@@ -131,7 +131,7 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
                 {stageRoomLabel(t, 'roomTopic')}
                 <select value={lock.data.topic ?? ''} disabled={toggle.isPending}
                   onChange={(event) => toggle.mutate({ topic: STAGE_TOPICS.find((topic) => topic === event.target.value) ?? null })}
-                  className="mt-1 block w-full rounded-lg border border-white/20 bg-zinc-900 px-2 py-1.5">
+                  className="mt-1 block w-full">
                   <option value="">{stageRoomLabel(t, 'topicNone')}</option>
                   {STAGE_TOPICS.map((topic) => <option key={topic} value={topic}>{stageTopicLabel(t, topic)}</option>)}
                 </select>

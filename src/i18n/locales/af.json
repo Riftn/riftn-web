@@ -5877,7 +5877,6 @@
     "invalidSeed": "Saad moet 'n heelgetal van 0 tot 2147483647 wees.",
     "cinema": {
       "title": "Filmregie",
-      "hint": "Lei die visuele styl van jou volgende beeld of video. Resultate verskil per model.",
       "none": "Geen regie",
       "reset": "Maak regie skoon",
       "close": "Maak toe",

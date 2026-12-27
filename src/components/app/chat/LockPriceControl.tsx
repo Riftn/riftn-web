@@ -81,8 +81,8 @@ export function LockPriceControl({ value, onChange, kind }: LockPriceControlProp
               type="button"
               onClick={() => { setCustom(''); onChange(p); }}
               className={cn(
-                'rounded-lg px-2.5 py-1 text-xs transition-colors',
-                value === p && !custom ? 'bg-white/20 font-semibold ring-1 ring-current' : 'bg-white/5 hover:bg-white/10',
+                'rounded-lg px-2.5 py-1 text-xs transition-colors font-medium',
+                value === p && !custom ? 'bg-white/20 ring-1 ring-current' : 'bg-white/5 hover:bg-white/10',
               )}
             >
               {formatLockUsd(p)}

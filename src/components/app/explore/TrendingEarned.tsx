@@ -74,8 +74,8 @@ function SortWords({ value, onChange }: { value: TrendSort; onChange: (sort: Tre
             data-active={active || undefined}
             onClick={() => onChange(sort)}
             className={cn(
-              'relative shrink-0 whitespace-nowrap pb-2 pt-1 text-[14px] transition-colors',
-              active ? 'font-semibold text-white' : 'font-medium text-zinc-500 [@media(hover:hover)]:hover:text-zinc-300',
+              'relative shrink-0 whitespace-nowrap pb-2 pt-1 text-[14px] transition-colors font-semibold',
+              active ? 'text-white' : 'text-zinc-500 [@media(hover:hover)]:hover:text-zinc-300',
             )}
           >
             {t(LABEL_KEY[sort])}

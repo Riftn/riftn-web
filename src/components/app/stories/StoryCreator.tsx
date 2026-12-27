@@ -930,7 +930,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
             <select
               data-sc-caption-font
               aria-label={t('stories.captionFont', { defaultValue: 'Caption font' })}
-              className="rounded-lg bg-zinc-800 px-2 py-1.5 text-sm text-white"
+              className="text-sm"
               value={editingLayer.font ?? 'classic'}
               onChange={event => patch(editingLayer.id, { font: event.target.value as CaptionFont })}
             >

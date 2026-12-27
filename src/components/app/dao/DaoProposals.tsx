@@ -431,7 +431,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
 
             <div>
               <label className="mb-1.5 block text-xs text-zinc-400">{_copy("copy.fbccc2394f7f", { defaultValue: "Pay with" })}</label>
-              <select value={selectedKey} onChange={(event) => { setSelectedKey(event.target.value); setManualAmount.complete(manualAmount, ''); }} className="h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-white">
+              <select value={selectedKey} onChange={(event) => { setSelectedKey(event.target.value); setManualAmount.complete(manualAmount, ''); }} className="w-full text-sm">
                 {DAO_PAYMENT_OPTIONS.map((item) => (
                   <option key={`${item.chainId}:${item.symbol}`} value={`${item.chainId}:${item.symbol}`} disabled={!item.enabled}>
                     {item.symbol} · {item.chain}{item.enabled ? '' : _copy("copy.3455b0b36e9e", { defaultValue: " · awaiting treasury setup" })}

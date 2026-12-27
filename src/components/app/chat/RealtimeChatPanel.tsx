@@ -632,7 +632,7 @@ export function RealtimeChatPanel({
                       </button>
                       <select
                         aria-label={_copy('copy.a4fe65264ef7', 'Language')}
-                        className="max-w-28 rounded-md bg-zinc-900 px-1 py-1 text-xs text-zinc-300"
+                        className="max-w-28 text-xs"
                         value={targetLang}
                         disabled={isSending || translator.busy}
                         onChange={(event) => {

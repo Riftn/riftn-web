@@ -85,8 +85,8 @@ export function ExploreCategoryWords({
               data-active={active || undefined}
               onClick={() => onChange(c.id)}
               className={cn(
-                'relative shrink-0 whitespace-nowrap pb-2.5 pt-1.5 text-[15px] capitalize transition-colors',
-                active ? 'font-semibold text-white' : 'font-medium text-zinc-500',
+                'relative shrink-0 whitespace-nowrap pb-2.5 pt-1.5 text-[15px] capitalize transition-colors font-semibold',
+                active ? 'text-white' : 'text-zinc-500',
               )}
             >
               {c.name}

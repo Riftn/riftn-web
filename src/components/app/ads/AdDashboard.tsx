@@ -31,7 +31,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-[15px] font-bold">{openInbox ? t('ads.responsePerformance', { defaultValue: 'Performance' }) : metrics[3]}</h2>
       <div className="flex max-w-full items-center gap-2">
-        <select aria-label={t('ads.campaignWord', { defaultValue: 'Campaign' })} className="min-w-0 max-w-56 h-9 rounded-lg border border-foreground/15 bg-background px-3 text-sm text-foreground"
+        <select aria-label={t('ads.campaignWord', { defaultValue: 'Campaign' })} className="min-w-0 max-w-56 text-sm"
           value={campaign ?? ''} onChange={event => select(event.target.value || null)}>
           <option value="">{t('ads.responseAll', { defaultValue: 'All campaigns' })}</option>
           {campaigns.data?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

@@ -57,9 +57,9 @@ export function CleanWords<T extends string>({
               aria-selected={active}
               onClick={() => onChange(item.id)}
               className={cn(
-                'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors',
+                'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors font-semibold',
                 size === 'md' ? 'pb-2.5 pt-1.5 text-[15px]' : 'py-1.5 text-[13px]',
-                active ? 'font-semibold text-white' : 'font-medium text-zinc-500',
+                active ? 'text-white' : 'text-zinc-500',
               )}
             >
               {item.label}

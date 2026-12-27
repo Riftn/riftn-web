@@ -121,8 +121,8 @@ function Chip({ label, on, onClick, dot }: { label: string; on: boolean; onClick
       onClick={onClick}
       aria-pressed={on}
       className={cn(
-        'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors',
-        on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
+        'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors font-medium',
+        on ? 'border-white bg-white text-black' : 'border-white/15 text-white/60 hover:text-white',
       )}
     >
       {label}

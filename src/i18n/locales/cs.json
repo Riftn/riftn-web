@@ -5868,7 +5868,6 @@
     "invalidSeed": "Seed musí být celé číslo od 0 do 2147483647.",
     "cinema": {
       "title": "Filmová režie",
-      "hint": "Určete vizuální styl svého dalšího obrázku nebo videa. Výsledky se liší podle modelu.",
       "none": "Bez režie",
       "reset": "Vymazat režii",
       "close": "Zavřít",

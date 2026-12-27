@@ -44,6 +44,8 @@ interface SelectChipProps<T extends string> {
   onChange: (value: T) => void;
   /** Shown instead of the raw value on the chip face. */
   display?: string;
+  /** Something other than the starting choice is picked. */
+  picked?: boolean;
   disabled?: boolean;
   /** Popover width. Model lists need more room than aspect ratios. */
   width?: 'sm' | 'md';
@@ -62,6 +64,7 @@ export function SelectChip<T extends string>({
   options,
   onChange,
   display,
+  picked,
   disabled,
   width = 'sm',
   searchable = false,
@@ -99,7 +102,7 @@ export function SelectChip<T extends string>({
   return (
     <Popover key={epoch} open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={CHIP_BASE} disabled={disabled} title={current?.label ?? value} aria-label={`${label}: ${current?.label ?? value}`}>
+        <button type="button" className={cn(CHIP_BASE, picked && 'border-white/40 bg-white/20 text-white')} aria-pressed={picked} disabled={disabled} title={current?.label ?? value} aria-label={`${label}: ${current?.label ?? value}`}>
           <span className="max-w-[7rem] truncate">{display ?? current?.label ?? value}</span>
           <ChevronDown className="h-3 w-3 shrink-0 text-white/50" />
         </button>

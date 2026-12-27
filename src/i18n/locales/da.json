@@ -5848,7 +5848,6 @@
     "invalidSeed": "Seed skal være et heltal fra 0 til 2147483647.",
     "cinema": {
       "title": "Filmisk retning",
-      "hint": "Styr den visuelle stil på dit næste billede eller din næste video. Resultaterne varierer efter model.",
       "none": "Ingen retning",
       "reset": "Ryd retning",
       "close": "Luk",

@@ -5894,7 +5894,6 @@
     "invalidSeed": "Dapat buong numero mula 0 hanggang 2147483647 ang seed.",
     "cinema": {
       "title": "Direksyong pang-sinema",
-      "hint": "Gabayan ang visual na estilo ng susunod mong larawan o video. Nag-iiba ang resulta depende sa model.",
       "none": "Walang direksyon",
       "reset": "I-clear ang direksyon",
       "close": "Isara",

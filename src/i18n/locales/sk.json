@@ -5941,7 +5941,6 @@
     "invalidSeed": "Seed musí byť celé číslo od 0 do 2147483647.",
     "cinema": {
       "title": "Filmová réžia",
-      "hint": "Usmernite vizuálny štýl vášho ďalšieho obrázka alebo videa. Výsledky sa líšia podľa modelu.",
       "none": "Bez réžie",
       "reset": "Vymazať réžiu",
       "close": "Zavrieť",

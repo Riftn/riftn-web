@@ -5834,7 +5834,6 @@
     "invalidSeed": "Seed må være et heltall fra 0 til 2147483647.",
     "cinema": {
       "title": "Filmregi",
-      "hint": "Styr den visuelle stilen på ditt neste bilde eller video. Resultatene varierer etter modell.",
       "none": "Ingen regi",
       "reset": "Fjern regi",
       "close": "Lukk",

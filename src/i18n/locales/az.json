@@ -5845,7 +5845,6 @@
     "invalidSeed": "Seed 0-dan 2147483647-yə qədər tam ədəd olmalıdır.",
     "cinema": {
       "title": "Kino istiqaməti",
-      "hint": "Növbəti şəkil və ya videonuzun vizual üslubunu istiqamətləndirin. Nəticələr modeldən asılı olaraq fərqlənir.",
       "none": "İstiqamət yoxdur",
       "reset": "İstiqaməti təmizlə",
       "close": "Bağla",

@@ -5852,7 +5852,6 @@
     "invalidSeed": "Seed-ul trebuie să fie un număr întreg între 0 și 2147483647.",
     "cinema": {
       "title": "Regie cinematografică",
-      "hint": "Ghidează stilul vizual al următoarei imagini sau al următorului videoclip. Rezultatele variază în funcție de model.",
       "none": "Fără regie",
       "reset": "Șterge regia",
       "close": "Închideți",

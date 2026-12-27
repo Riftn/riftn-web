@@ -515,7 +515,7 @@ function Lobby({ wallet }: { wallet: string }) {
             </button>
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-3 rounded-lg bg-zinc-800/60 px-3 py-2.5">
+        <label className="mt-3 flex items-center gap-3 py-1">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-white">{t('games.chess.pickTitle', { defaultValue: 'Pick your move' })}</span>
             <span className="block text-xs text-zinc-500">

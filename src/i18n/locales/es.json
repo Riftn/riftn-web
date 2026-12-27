@@ -9005,7 +9005,6 @@
     "invalidSeed": "La semilla debe ser un número entero entre 0 y 2147483647.",
     "cinema": {
       "title": "Dirección cinematográfica",
-      "hint": "Define el estilo visual de tu próxima imagen o vídeo. Los resultados varían según el modelo.",
       "none": "Sin indicación",
       "reset": "Borrar indicaciones",
       "close": "Cerrar",
