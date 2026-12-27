@@ -11,7 +11,6 @@ import { AvatarPrompt } from "@/components/app/AvatarPrompt";
 import { MatureAgePrompt } from "@/components/app/MatureAgePrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
 import { FollowAllOffer } from "@/components/app/FollowAllOffer";
-import { WinterDefaultToast } from "@/components/app/winter/WinterDefaultToast";
 import { HalloweenGhostPrompt } from "@/components/app/halloween/HalloweenGhostPrompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NativeTitleTooltips } from "@/components/app/NativeTitleTooltips";
@@ -1601,8 +1600,6 @@ const App = () => (
                               {/* Halloween 2026 only: once per device while Horror is on. */}
                               <HalloweenGhostPrompt />
 
-                              {/* Once per device: Winter Drops is the default now, with a way back. */}
-                              <WinterDefaultToast />
                             </HideWhenBanned>
                           )}
 
