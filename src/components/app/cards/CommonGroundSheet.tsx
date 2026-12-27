@@ -169,8 +169,6 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
         </div>
       )}
 
-      <p className="text-xs text-zinc-500">{t('conversation.commonGround.privateNote')}</p>
-
       <div className={cn('flex items-center gap-2', step > 1 ? 'justify-between' : 'justify-end')}>
         {step > 1 && (
           <Button

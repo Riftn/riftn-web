@@ -372,6 +372,26 @@ export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 
 export const ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'home-for-christmas',
+    creator: 'riftn',
+    title: 'Home for Christmas',
+    tagline: 'Get three baby squirrels home through the snow.',
+    description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
+    action: 'Play',
+    art: '/arcade/home-for-christmas.webp',
+    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    credit: { name: 'Home for Christmas', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
+    // It draws its own loading bar and shows the controls on its title screen.
+    bootTauMs: 6000,
+    hasOwnBootScreen: true,
+    buildUrl: () => '/home-for-christmas-game/index.html',
+    exitSource: 'home-for-christmas-game',
+    // The best distance: the frame has no storage of its own.
+    saves: true,
+    allow: 'fullscreen; autoplay; gamepad',
+    checkCapability: () => requireHardwareWebgl('Home for Christmas', true),
+  },
+  {
     slug: 'faultline',
     // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
     creator: COCHRANIZ3R,
@@ -564,22 +584,22 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'claude-of-duty',
     creator: 'riftn',
     get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
-    get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
-    get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
+    get tagline() { return _translateCopy("copy.3a948d29fc74", { defaultValue: "Shoot, dash and portal your way through a broken neon city." }); },
+    get description() { return _translateCopy("copy.89d3d656c1f2", { defaultValue: "A fast first-person shooter in a city torn open by a rift. Five solo modes, a boss, five guns, rift grenades and online rooms for eight players." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: '/arcade/riftoff.webp',
+    art: '/arcade/riftoff-2.webp',
     artTitled: true,
     // Read off the engine's own default bindings, not written from memory.
     get controls() {
       return [
       _translateCopy("copy.ff73efa451e4", { defaultValue: "Move with W, A, S, D or the arrow keys. Look and shoot with the mouse." }),
-      _translateCopy("copy.c718a21950e6", { defaultValue: "Space jumps, Shift sprints, C crouches and Z goes prone." }),
-      _translateCopy("copy.7d1b81c85706", { defaultValue: "R reloads, G throws a grenade, V is melee, and Q and E lean." }),
-      _translateCopy("copy.34669ebeeac1", { defaultValue: "1, 2 or Tab swap weapons. T is the flashlight. Escape pauses." }),
-      _translateCopy("copy.febe50b0a46e", { defaultValue: "On a phone, move with the on-screen stick and drag to look around." }),
+      _translateCopy("copy.0be1d645103b", { defaultValue: "Space jumps, Shift sprints and C crouches. Press C while you sprint to slide." }),
+      _translateCopy("copy.97f4103fbc7d", { defaultValue: "E dashes, G throws a rift grenade, V is melee and R reloads." }),
+      _translateCopy("copy.dc6c21ed7e17", { defaultValue: "1, 2 or Tab swap guns. F starts Overdrive when it is charged. Escape pauses." }),
+      _translateCopy("copy.ede9325a7987", { defaultValue: "On a phone, move with the stick on the left, drag to look around and tap the buttons on the right." }),
       ];
     },
-    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
+    get artAlt() { return _translateCopy("copy.8caca541423c", { defaultValue: "First-person view of a white rifle firing at a red armoured boss in front of a glowing portal in a neon city" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',
@@ -587,10 +607,8 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       licenceFile: 'LICENSE-ClaudeOfDuty',
     },
     /**
-     * `q=` picks the preset; the engine defaults to "ultra" when it is absent,
-     * and ultra is what made first load take the better part of a minute on a
-     * black screen. `prewarm=0` is not an optimisation but a hang fix — see the
-     * long note in WarGameLauncher, which owns this URL's history.
+     * `q=` picks the graphics preset. The game picks for itself when it is
+     * absent, but only the page can see the graphics card's name.
      */
     buildUrl: () => {
       const sep = WAR_URL.includes('?') ? '&' : '?';
@@ -607,15 +625,16 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       // Unknown GPU lands on medium rather than high: guessing low costs some
       // fidelity, guessing high costs playability, and that is not symmetric.
       else q = renderer ? 'high' : 'medium';
-      return `${WAR_URL}${sep}q=${q}&prewarm=0`;
+      return `${WAR_URL}${sep}q=${q}`;
     },
-    // 25-60s of procedural baking with no loading UI of its own, and it renders
-    // black throughout. Without a readout that is indistinguishable from a crash,
-    // which is exactly how it was first reported.
+    // The city and its shaders are built before the menu shows, so nothing has
+    // to load during a match. The game has no loading screen of its own.
     bootTauMs: 22000,
     readySource: 'war-game',
     exitSource: 'war-game',
     online: true,
+    // Settings and best scores.
+    saves: true,
     allow: 'pointer-lock; fullscreen; gamepad; autoplay',
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.afb8a55cade5", { defaultValue: "The game" }), true),
   },

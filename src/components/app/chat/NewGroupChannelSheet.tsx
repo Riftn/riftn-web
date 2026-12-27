@@ -30,7 +30,7 @@ export type NewChatKind = 'group' | 'channel';
 
 const QUICK_PRICES = [100, 1000, 10000];
 
-function Choice({ active, onClick, icon, title, detail }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; detail: string }) {
+function Choice({ active, onClick, icon, title, detail }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; detail?: string }) {
   return (
     <button
       type="button"
@@ -52,7 +52,7 @@ function Choice({ active, onClick, icon, title, detail }: { active: boolean; onC
           {active && <Check className="h-3 w-3" />}
         </span>
       </span>
-      <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{detail}</span>
+      {detail && <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{detail}</span>}
     </button>
   );
 }
@@ -198,7 +198,6 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
                   onClick={() => setPaid(false)}
                   icon={null}
                   title={t('communities.newChat.free', { defaultValue: 'Free' })}
-                  detail={t('communities.newChat.freeDetail', { defaultValue: 'No charge to join' })}
                 />
                 <Choice
                   active={paid}

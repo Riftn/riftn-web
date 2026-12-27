@@ -108,6 +108,13 @@ if (typeof window !== 'undefined') {
   }
 }
 
+/** Runs `run` once that has happened, without drawing anything again for it. */
+export function onFirstInteraction(run: () => void): () => void {
+  if (interacted) { run(); return () => {}; }
+  interactionListeners.add(run);
+  return () => { interactionListeners.delete(run); };
+}
+
 export function useFirstInteraction(): boolean {
   const [value, setValue] = useState(interacted);
   useEffect(() => {

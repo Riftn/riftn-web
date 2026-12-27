@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personName, shortWallet } from '@/lib/person-name';
 import { personMenu } from '@/lib/item-menu';
 /**
  * Profile Hover Card
@@ -270,7 +271,7 @@ function HoveredProfileCard({
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                   <span className="font-semibold text-white text-sm truncate max-w-[180px] leading-tight">
-                    {profile.displayName || profile.username || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" })}
+                    {personName(profile, shortWallet(profile.address))}
                   </span>
                   <NameBadge address={profile.address} badgeBalance={profile.badgeBalance} username={profile.username || ''} />
                   {profile.verified && <VerifiedBadge />}

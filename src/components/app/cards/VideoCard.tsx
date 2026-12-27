@@ -4097,6 +4097,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 replyPolicy={video.replyPolicy}
                 forKids={!!video.forKids}
                 immersive={isImmersive}
+                knownCount={video.commentCount}
               />
             )}
           </>

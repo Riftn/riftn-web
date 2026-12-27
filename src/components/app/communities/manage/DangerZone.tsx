@@ -32,7 +32,7 @@ import { Input } from '@/components/ui/input';
 import { useCommunityAbilities, useDeleteCommunity, useTransferOwnership } from '@/hooks/use-community-admin';
 import { useCommunityMembers, type Community, type CommunityMember } from '@/hooks/use-communities';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
-import { personHandle, personName } from '@/lib/person-name';
+import { nameOrWait, personHandle } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface DangerZoneProps {
@@ -58,9 +58,9 @@ function CandidateRow({
   onMatchChange: (memberId: string, matches: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
+  const { data: profile, isLoading } = useDeHubProfile({ userId: member.wallet_address });
 
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, member.wallet_address, isLoading);
   const handle = personHandle(profile);
   const avatarUrl = profile?.avatarUrl;
 

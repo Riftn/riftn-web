@@ -30,7 +30,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AppState } from '@/components/app/AppState';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
@@ -61,7 +61,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
     ? <Shield className="w-3.5 h-3.5 text-blue-400" />
     : null;
 
-  const displayName = personName(profile);
+  const displayName = personName(profile, shortWallet(member.wallet_address));
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl;
   const isMuted = !!member.muted_until && new Date(member.muted_until).getTime() > Date.now();

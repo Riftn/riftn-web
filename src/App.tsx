@@ -8,6 +8,7 @@ import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
+import { MatureAgePrompt } from "@/components/app/MatureAgePrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
 import { FollowAllOffer } from "@/components/app/FollowAllOffer";
 import { WinterDefaultToast } from "@/components/app/winter/WinterDefaultToast";
@@ -62,7 +63,7 @@ import { CopyGate, SkeletonAppear, placeholderSince } from "@/components/app/Cop
 import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
-import { isReservedUsername } from "@/lib/reserved-usernames";
+import { freshThemeVisit, guestThemePreview } from "@/lib/guest-theme-preview";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
@@ -92,7 +93,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { isPostPagePath } from "@/lib/post-page-path";
 import { PostPageLoading } from "@/components/app/QuietPostLoading";
 import { ChatRoomLoading, InboxRows, opensPublicChat } from '@/components/app/chat/ChatLoading';
-import { loadPostPage } from "@/lib/preload-post-page";
+import { SinglePostPage } from "@/lib/preload-post-page";
+import { ProfilePage } from "@/lib/profile-page-code";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
 import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
@@ -274,7 +276,6 @@ const YearPage = lazyWithRetry(() => import("./pages/app/YourYearPage"));
 // route below), so clicking on and off a blog post never remounts the panels.
 const DocsSurface = lazyWithRetry(() => import("./pages/DocsSurface"));
 export const preloadDocsSurface = () => DocsSurface.preload();
-const ProfilePage = React.lazy(() => import("./pages/app/ProfilePage"));
 const PostInfoPage = React.lazy(() => import("@/lib/preload-post-page").then(module => module.loadPostInfoPage()));
 const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPage"));
 const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
@@ -282,11 +283,9 @@ const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
 const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
-// lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
-// moment for it on a post link) the post is part of the first render instead
-// of a second pass behind a loading state.
-const SinglePostPage = lazyWithRetry(loadPostPage);
-// Resolve the post page's code without rendering it.
+// Resolve the post page's code without rendering it: once it is in hand
+// (main.tsx waits a moment for it on a post link) the post is part of the
+// first render instead of a second pass behind a loading state.
 export const preloadPostPage = (): Promise<unknown> => SinglePostPage.preload();
 const NewPostPage = React.lazy(() => import("./pages/app/NewPostPage"));
 const UploadPage = React.lazy(() => import("./pages/app/UploadPage"));
@@ -1481,15 +1480,21 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 
-// A public profile can be previewed in either media layout without changing
-// the visitor's preferences. Account themes always win after sign-in.
+// Guest previews belong to the URL. Account themes always win after sign-in.
 function RouteTheme({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
-  const handle = /^\/([\w.-]+)\/?$/.exec(pathname)?.[1];
-  const choice = !isAuthenticated && !isLoading && handle && search.includes('previewTheme=') && !isReservedUsername(handle)
-    ? new URLSearchParams(search).get('previewTheme') : null;
-  const preview = choice === 'scroller' || choice === 'immersive' ? choice : undefined;
+  const [fresh, setFresh] = React.useState(() => freshThemeVisit(key => window.localStorage.getItem(key)));
+  React.useEffect(() => {
+    if (!fresh) return;
+    if (isAuthenticated) { setFresh(false); return; }
+    const changed = (event: StorageEvent) => {
+      if (event.key === 'dehub.theme' || event.key === 'dehub.defaultTheme') setFresh(false);
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [fresh, isAuthenticated]);
+  const preview = fresh ? guestThemePreview(pathname, search, isAuthenticated, isLoading) : undefined;
   return <ThemeProvider preview={preview}>{children}</ThemeProvider>;
 }
 
@@ -1595,6 +1600,7 @@ const App = () => (
                               {/* Asks accounts with no profile picture to add one,
                                   a few times at most. Same provider requirement. */}
                               <AvatarPrompt />
+                              <MatureAgePrompt />
                               <NonFollowerOffer />
                               <FollowAllOffer />
 

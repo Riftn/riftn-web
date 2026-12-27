@@ -256,7 +256,6 @@ const descriptions = {
   '/jobs': 'Jobs at Riftn and verified companies. Interviews happen on Riftn video. Hiring? Get your own Careers page, free.',
   '/live-studio': 'Set up tip and follower alerts, goal bars and top supporter overlays for Riftn live streams from your phone, browser, capture card or encoder.',
   '/dehub-app': 'Download the official Riftn app from the App Store or Google Play. Follow creators, watch live streams and chat with your community at riftn.com.',
-  '/': 'Riftn is an open source social network owned by its users. Share posts, watch videos, go live with your community and choose what appears in your feed.',
   '/builder': 'Describe an app in your Riftn messages. Preview the result, ask for changes in the same conversation and share a link that anyone can open in a browser.',
   '/creators': 'Apply to become a creator on Riftn. Publish videos, music and posts, host live streams and earn from subscriptions, audience tips and paid content.',
   '/docs/brand-guidelines': 'Use the Riftn logo, colours and wordmark consistently across websites, apps and promotional materials. Check the brand guidelines before publishing your design.',
@@ -287,10 +286,6 @@ const translatedDescriptions = {
     fr: 'Téléchargez Riftn sur l’App Store ou Google Play. Suivez des créateurs, regardez des directs et discutez avec votre communauté sur riftn.com.',
     nl: 'Download de officiële Riftn-app in de App Store of op Google Play. Volg makers, bekijk livestreams en chat met je community op riftn.com.',
     tr: 'Resmî Riftn uygulamasını App Store veya Google Play’den indirin. İçerik üreticilerini takip edin, canlı yayınları izleyin ve riftn.com’da sohbet edin.',
-  },
-  '/': {
-    fr: 'Riftn est un réseau social open source qui appartient à ses utilisateurs. Publiez des vidéos, lancez des directs et échangez sans censure.',
-    es: 'Riftn es una red social de código abierto que pertenece a sus usuarios. Publica videos, transmite en vivo y conversa sin censura.',
   },
   '/arcade/gods-eye': {
     ar: 'استكشف الكرة الأرضية على خريطة تفاعلية ثلاثية الأبعاد في Riftn، وانتقل بين المناطق وقرّب الصورة لمتابعة ما يجري حول العالم في الوقت الفعلي.',

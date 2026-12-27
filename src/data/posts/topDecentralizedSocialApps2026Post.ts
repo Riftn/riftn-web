@@ -30,7 +30,7 @@ Riftn is one of the early pioneers of decentralized streaming and social, first 
 
 - **Users (4/10):** 5,932 accounts and 536 monthly active users. Small, but sticky: 58% of monthly users are active every week. Accounts grew 56% in the last 12 months. Live numbers: [riftn.com/stats](https://riftn.com/stats).
 - **Features (10/10):** Video and shorts, Live streaming, Posts, stories and DMs, Build-the-app prompts, Paid DMs, Pay-per-view, Tradable subscription NFTs, Token-gated posts, Tips, Mint uploads on-chain, Up to 90% ad revenue share, Community moderation votes, Stores and listings, Games, AI creator studio, Open source.
-- **Dev activity (10/10):** 6,083 public commits in 90 days across the web and mobile apps, more than any other app on this list. Contributors: 4 code authors, plus every community member who has filed a request on [riftn.com/features](https://riftn.com/features). On Riftn, users shape the roadmap directly, so each one counts as a contributor.
+- **Dev activity (10/10):** 6,083 public commits in 90 days across the web and mobile apps, more than any other app on this list. Contributors: 4 code authors, plus every community member who has filed a request on [riftn.com/build](https://riftn.com/build). On Riftn, users shape the roadmap directly, so each one counts as a contributor.
 - **Future (10/10):** the only app here with top marks for features, dev activity and future at the same time.
 
 > Disclosure: Riftn publishes this index. Every number behind Riftn's score is public at riftn.com/stats and on GitHub.
@@ -781,7 +781,7 @@ The established apps here are real, working networks, many of them open source. 
 
 ## Try the #1 pick
 
-Open [riftn.com](https://riftn.com), browse the feed, go live, or post a feature request on [riftn.com/features](https://riftn.com/features) and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).`,
+Open [riftn.com](https://riftn.com), browse the feed, go live, or post a feature request on [riftn.com/build](https://riftn.com/build) and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).`,
   bannerImage: '/media/top-50-decentralized-social-apps-2026-card.jpg',
   bannerImageAlt: 'Top 50 decentralized social apps 2026, the DeSoc Index by Riftn',
   author: { name: 'Riftn Team' },

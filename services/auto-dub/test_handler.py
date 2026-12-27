@@ -98,6 +98,101 @@ class DubTests(unittest.TestCase):
         self.assertEqual(post.call_args.kwargs['json']['jobId'], 'attempt')
 
 
+class LineLengthTests(unittest.TestCase):
+    STOP = 9
+
+    def read(self, *tries):
+        tries = [np.array([t]) for t in tries]
+        engine = MagicMock(side_effect=tries)
+        with patch.object(handler, '_token_range', (4, 50)):
+            return handler.bounded(engine, self.STOP)(temperature=1), engine
+
+    def test_a_line_that_babbles_or_stops_early_is_read_again(self):
+        good = [1, 2, 3, 4, self.STOP]
+        tokens, engine = self.read([1] * 50, [1, self.STOP], good)
+        self.assertEqual(tokens.tolist(), [good])
+        self.assertEqual(engine.call_count, 3)
+        self.assertEqual(engine.call_args.kwargs, {'temperature': 1, 'max_new_tokens': 50})
+
+    def test_the_longest_finished_try_is_kept(self):
+        tokens, _ = self.read([1, self.STOP], [1, 2, self.STOP], [1] * 50)
+        self.assertEqual(tokens.tolist(), [[1, 2, self.STOP]])
+
+    def test_a_line_that_never_ends_is_left_out(self):
+        with self.assertRaises(RuntimeError):
+            self.read([1] * 50, [1] * 50, [1] * 50)
+
+    def test_the_range_holds_lines_the_model_read_well(self):
+        # Speech tokens measured on clean readings of each line.
+        for text, tokens in (
+            ('每个人都必须通过它，当然因为你穿过它，你进入了一个平行的世界。', (117, 157)),
+            ('来吧，拿去吧。', (39, 64)),
+            ('आज की यह युवा पीढ़ी खो गई है।', (60, 72)),
+            ('شكراً لصبركم، وشكراً لوجودكم هنا اليوم معنا.', (105, 127)),
+            ('忍耐強く待ってくれてありがとうございます。また会いましょう。', (95, 117)),
+            ('Danke, dass Sie hier sind. Wir sehen uns auf der anderen Seite.', (82, 106)),
+            ('The other day I read a phrase that fascinated me, and it went more or less like this.', (95, 125)),
+        ):
+            least, most = handler.token_range(text)
+            self.assertLess(least, tokens[0], text)
+            self.assertGreater(most, tokens[1] * 1.3, text)
+
+
+class SharingTests(unittest.TestCase):
+    def setUp(self):
+        cache = tempfile.TemporaryDirectory()
+        self.addCleanup(cache.cleanup)
+        env = patch.dict(os.environ, {'XDG_CACHE_HOME': cache.name})
+        env.start()
+        self.addCleanup(env.stop)
+        handler._host.update(checked=-1e9, resumed=-1e9)
+        handler._video.update(checked=-1e9)
+
+    def test_a_dub_waits_for_a_busy_machine_but_not_for_good(self):
+        with patch.object(handler, 'host_busy', side_effect=[True, True, False]), patch.object(handler.time, 'sleep') as sleep:
+            handler.wait_for_host()
+        self.assertEqual(sleep.call_count, 1)
+        handler._host.update(checked=-1e9, resumed=-1e9)
+        with patch.object(handler, 'host_busy', return_value=True), patch.object(handler, 'HOST_WAIT_S', 0), patch.object(handler.time, 'sleep'):
+            handler.wait_for_host()
+            handler._host['checked'] = -1e9
+            with patch.object(handler, 'host_busy') as again:
+                handler.wait_for_host()
+            again.assert_not_called()
+
+    def test_a_stage_waits_while_a_video_is_dubbed(self):
+        held = []
+
+        def sleep(_):
+            held.append(True)
+            turn.__exit__(None, None, None)
+
+        turn = handler.video_turn()
+        turn.__enter__()
+        with patch.object(handler.time, 'sleep', side_effect=sleep):
+            handler.let_videos_finish()
+            handler._video['checked'] = -1e9
+            handler.let_videos_finish()
+        self.assertEqual(held, [True])
+
+    def test_a_saved_job_keeps_no_secret_and_gives_up_in_the_end(self):
+        job = {'dubId': 'dub', 'jobId': 'one', 'secret': 'hidden', 'acceptedAt': handler.time.time()}
+        handler.save_job('video', job)
+        with open(handler.job_file('video', job)) as f:
+            self.assertNotIn('hidden', f.read())
+        handler.drop_job('video', {**job, 'jobId': 'older'})
+        with patch.object(handler, 'report') as report:
+            for _ in range(handler.MAX_RESUMES):
+                self.assertEqual([j['jobId'] for j in handler.saved_jobs('video', 'hidden')], ['one'])
+            report.assert_not_called()
+            self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
+            for thread in handler.threading.enumerate():
+                if thread.daemon and thread._target is report:
+                    thread.join(5)
+            report.assert_called_once()
+        self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
+
+
 class FinishedLinesTests(unittest.TestCase):
     """Runs whole jobs with ffmpeg and the network replaced, cutting them off part way."""
 

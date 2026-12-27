@@ -47,8 +47,11 @@ export function usePhoneCheck(enabled: boolean) {
     if (!turnstileToken) throw new Error('Verification unavailable');
     return { deviceId, turnstileToken };
   }
+  const root = document.documentElement.dataset;
+  const theme = root.theme === 'light' || root.systemTone === 'light' ? 'light' : 'dark';
+  // The browser paints a frame white when its page and its frame disagree on light or dark.
   return { check, widget: key ? (
-    <iframe ref={frame} src={`/phone-check.html#${key}`} title="Security check"
-      className="w-full h-20 border-0" referrerPolicy="no-referrer" onError={() => finish('')} />
+    <iframe ref={frame} src={`/phone-check.html?theme=${theme}#${key}`} title="Security check"
+      className="block w-full h-[65px] border-0" style={{ colorScheme: 'light' }} referrerPolicy="no-referrer" onError={() => finish('')} />
   ) : null };
 }

@@ -1,6 +1,9 @@
 /** The address people paste to connect an assistant to Riftn. */
 export const MCP_URL = 'https://riftn.com/mcp';
 
+/** ChatGPT's plugin page, where Riftn is added by its address. Becomes the listing's own link once that is public. */
+export const CHATGPT_APP_URL = 'https://chatgpt.com/plugins';
+
 /** Opens Claude with Riftn filled in, ready to add. */
 export const ADD_TO_CLAUDE = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Riftn&connectorUrl=${encodeURIComponent(MCP_URL)}`;
 /** The same for the code editors that can add a server from a link. */

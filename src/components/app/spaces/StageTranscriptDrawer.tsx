@@ -69,7 +69,7 @@ import { usePendingAction } from '@/hooks/use-pending-action';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { profilePath } from '@/lib/profile-path';
-import { personName, someone } from '@/lib/person-name';
+import { nameOrWait, someone } from '@/lib/person-name';
 
 interface Segment { speaker: string; text: string; start: number; end: number }
 interface Chapter { title: string; start: number; end: number }
@@ -183,7 +183,7 @@ function SpeakerHeader({
   const navigate = useNavigate();
   const overrideUser = override?.username;
   const isUser = !overrideUser && entry?.type === 'user' && !!entry.wallet;
-  const { data: profile } = useDeHubProfile({
+  const { data: profile, isLoading } = useDeHubProfile({
     address: isUser ? entry!.wallet : undefined,
     userId: isUser ? entry!.wallet : undefined,
     enabled: isUser,
@@ -247,7 +247,7 @@ function SpeakerHeader({
   }
 
   if (isUser) {
-    const name = personName(profile);
+    const name = nameOrWait(profile, entry!.wallet, isLoading);
     const handle = profile?.handle;
     return (
       <div className="flex items-center gap-2 mb-2">

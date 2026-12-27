@@ -69,7 +69,6 @@ import { cn } from '@/lib/utils';
 import { FadeSlot } from '@/components/ui/fade-slot';
 import { createPortal, flushSync } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
-import { POST_STAGE_COMPOSE_EVENT } from '@/components/app/post-stage/post-stage-context';
 import { VoiceStripPlayer } from '../audio/VoiceStripPlayer';
 import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from '@/components/app/comments/CommentPhotoEditor';
 import { LiveMicBars } from '../audio/LiveMicBars';
@@ -241,21 +240,10 @@ interface CommentsSectionProps {
    * index.css for the pin offsets.
    */
   page?: boolean;
-  /**
-   * The phone post page ("Stage"), on top of `page`: no tab strip. A plain
-   * "Comments N" header with sort (and search) replaces it; quotes and
-   * reposts are reached from the repost sheet and shown here with a way
-   * back. The composer docks to the bottom of the screen as liquid glass.
-   */
-  stage?: boolean;
-  /** The post's comment total, for the stage header. */
-  stageCount?: number;
   /** Comment count the host already knows (the post's own count). Lets the
    *  page layout skip the loading header when the post has no comments, so
    *  nothing appears and then vanishes under the post. */
   knownCount?: number;
-  /** Tells the host which list the stage is showing, so it can reopen one. */
-  onStageTabChange?: (tab: 'replies' | 'quotes' | 'reposts' | 'search') => void;
   /** Composer hint for a new comment; Shorts says "Say something...". */
   placeholder?: string;
 }
@@ -878,9 +866,6 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               {i18n.t('editor.rail.agent', 'Agent')}
             </span>
           )}
-          {comment.displayName && (
-            <span data-war-readout className="text-zinc-500 text-[13px] leading-5 truncate max-w-[110px]">@{comment.username}</span>
-          )}
           <span data-war-readout className="text-zinc-500 text-[13px] leading-5">{comment.timeAgo}</span>
         </div>
         {/* Sending and sent look exactly like any other comment. Only a
@@ -1408,8 +1393,11 @@ function useFloatingPin(
   }, [on, barRef, slotRef, sectionRef]);
 }
 
-function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false, composerAsked = 0 }: CommentsSectionProps) {
-  const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
+function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, knownCount, placeholder, watchPanel = false, composerAsked = 0 }: CommentsSectionProps) {
+  const inCommentsSplit = useContext(CommentsSplitContext);
+  // One plain head: "Comments 8" with its few tools, instead of the tab strip.
+  const plainHead = watchPanel || inCommentsSplit;
+  const displayStageCount = useCommentCount(plainHead ? tokenId : undefined, knownCount ?? 0);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
   // it, so there is nothing to show them here.
@@ -1487,10 +1475,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // so a bar left in there shows the comments under it as plain text. An
   // empty slot keeps its place in the page and it follows it (useFloatingPin).
   const isActivePage = useContext(CachedPageActiveContext);
-  const inCommentsSplit = useContext(CommentsSplitContext);
   const floatPin = page && isMobile && isActivePage && !inCommentsSplit;
   const dockComposer = (el: React.ReactElement) =>
-    (stage || floatPin) && typeof document !== 'undefined' ? createPortal(el, document.body) : el;
+    floatPin && typeof document !== 'undefined' ? createPortal(el, document.body) : el;
   /** Cleared by "Show all comments", and by arriving with nothing to focus. */
   const [showAllThreads, setShowAllThreads] = useState(!focusCommentId);
   useEffect(() => {
@@ -1546,8 +1533,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // Phone post page: the docked composer stays out of the way until the reader
   // taps Comment (the post's bar) or Reply (a comment). A draft, a reply target
   // or an attachment keeps it up.
-  const [stageComposerOpen, setStageComposerOpen] = useState(false);
-  const composerRootRef = useRef<HTMLDivElement>(null);
   const [tipComment, setTipComment] = useState<Comment | null>(null);
   // Which of the viewer's own comments has its likers drawer open.
   const [likersCommentId, setLikersCommentId] = useState<string | null>(null);
@@ -1618,23 +1603,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // A GIF is already hosted (GIPHY), so unlike commentImage it needs no
   // upload step — just the URL, carried straight through to comment_image.
   const [commentGifUrl, setCommentGifUrl] = useState<string | null>(restoredDraft?.gifUrl ?? null);
-  // Arriving on a comment (a notification tap) shows the composer straight
-  // away: the post's own Comment button is off screen by then.
-  const stageComposerHidden = stage && !stageComposerOpen && !focusCommentId && !replyTo && !newComment.trim()
-    && !voiceNote && !isRecording && !commentImage && !commentGifUrl;
   const imageInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // The post's Comment button asks for the composer. Synchronous, so the
-  // focus still lands inside the tap and phones raise the keyboard.
-  useEffect(() => {
-    if (!stage) return;
-    const open = () => {
-      flushSync(() => setStageComposerOpen(true));
-      inputRef.current?.focus({ preventScroll: true });
-    };
-    window.addEventListener(POST_STAGE_COMPOSE_EVENT, open);
-    return () => window.removeEventListener(POST_STAGE_COMPOSE_EVENT, open);
-  }, [stage]);
   useEffect(() => {
     const input = inputRef.current;
     if (!composerAsked || !input) return;
@@ -2441,6 +2411,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         ({ comment, replies }) =>
           comment.text.toLowerCase().includes(query) ||
           comment.username.toLowerCase().includes(query) ||
+          comment.displayName?.toLowerCase().includes(query) ||
           replies.some(({ comment: r }) => r.text.toLowerCase().includes(query) || r.username.toLowerCase().includes(query))
       );
     }
@@ -2797,7 +2768,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       // Reveal the dock before focusing, within the same tap. Deferring focus
       // loses the user gesture that mobile browsers require for the keyboard.
       flushSync(() => {
-        if (stage) setStageComposerOpen(true);
         setReplyTo(found);
         // An empty box gets the @name. Switching who you answer swaps the old
         // @name at the front for the new one and keeps the rest of the text.
@@ -3270,7 +3240,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   );
   const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
-  const knownEmpty = (stageCount ?? knownCount) === 0;
+  const knownEmpty = knownCount === 0;
   // The window under a feed post is short until it has replies in it.
   const emptySize = page || isMobile || embedded ? 'section' : 'compact';
   const hideEmptyInline = !!page && !error && activeTab === 'replies' && !isAssistantReplying
@@ -3304,14 +3274,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     >
 
       {/* Tab Switcher - Left: Replies, Quotes, Search, Sort | Right: Like, Dislike, Bookmark, Share (desktop/tablet only) */}
-      {hideEmptyInline ? null : stage || watchPanel ? (
-        /* Stage header: the count, sort and search. Quotes and reposts open
-           from the repost sheet and get a back arrow to the comments. */
+      {hideEmptyInline ? null : plainHead ? (
+        /* The count, quotes, reposts, search and sort. Quotes and reposts get
+           a back arrow to the comments. */
         <div data-stage-comments-head className={cn("flex items-center justify-between pt-3", watchPanel ? "gap-1 pb-1 pt-1 mb-2" : "gap-2 pb-1")}>
           {activeTab === 'quotes' || activeTab === 'reposts' ? (
             <button
               type="button"
-              onClick={() => { setActiveTab('replies'); onStageTabChange?.('replies'); }}
+              onClick={() => setActiveTab('replies')}
               className="flex min-w-0 items-center gap-1.5 text-left"
               aria-label={t('postStage.backToComments', 'Back to comments')}
             >
@@ -3323,19 +3293,19 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           ) : (
             <h2 data-stage-ink className="min-w-0 truncate text-[17px] font-bold">
               {t('postStage.comments', 'Comments')}
-              {(watchPanel || typeof stageCount === 'number') && (
+              {displayStageCount > 0 && (
                 <span data-stage-muted className="ml-1.5 font-semibold tabular-nums">{formatCount(displayStageCount)}</span>
               )}
             </h2>
           )}
           {activeTab !== 'quotes' && activeTab !== 'reposts' && (
-            <div className={cn("flex items-center", watchPanel ? "ms-auto gap-0.5" : "gap-2")}>
-              {watchPanel && (
+            <div className={cn("flex items-center", watchPanel ? "ms-auto gap-0.5" : "gap-1")}>
+              {(watchPanel || inCommentsSplit) && (
                 <>
-                  <button type="button" aria-label={t('comments.tabQuotes')} onClick={() => setActiveTab('quotes')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                  <button type="button" data-stage-plain aria-label={t('comments.tabQuotes')} onClick={() => setActiveTab('quotes')} className={cn("grid place-items-center", watchPanel ? "size-7" : "size-9")}>
                     <Quote className="size-4" />
                   </button>
-                  <button type="button" aria-label={t('comments.tabReposts')} onClick={() => setActiveTab('reposts')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                  <button type="button" data-stage-plain aria-label={t('comments.tabReposts')} onClick={() => setActiveTab('reposts')} className={cn("grid place-items-center", watchPanel ? "size-7" : "size-9")}>
                     <Repeat2 className="size-5" />
                   </button>
                 </>
@@ -3344,11 +3314,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 type="button"
                 data-stage-plain
                 data-active={activeTab === 'search' ? 'true' : undefined}
-                onClick={() => {
-                  const next = activeTab === 'search' ? 'replies' : 'search';
-                  setActiveTab(next);
-                  onStageTabChange?.(next);
-                }}
+                onClick={() => setActiveTab(activeTab === 'search' ? 'replies' : 'search')}
                 aria-label={t('comments.tabSearch')}
                 className="flex h-8 w-8 items-center justify-center"
               >
@@ -3499,7 +3465,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
 
       {/* Content Area - scrollable, takes remaining space */}
       {/* On a post's own page the thread is one pane of glass on the moving themes. */}
-      <div data-comments-list data-scene-pane={page && !stage && !hideEmptyInline ? '' : undefined} className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
+      <div data-comments-list data-scene-pane={page && !hideEmptyInline ? '' : undefined} className={`relative flex-1 min-h-0 ${!isMobile && activeTab === 'search' ? 'max-h-[272px]' : ''}`}>
         {/* Replies Tab */}
         {activeTab === 'replies' && (
           <div ref={repliesScroller} className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
@@ -3748,17 +3714,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           data-drop-hover={composerDropHover || undefined}
           data-comment-composer
           data-comment-composer-pin={page || undefined}
-          data-stage-composer={stage || undefined}
-          ref={stage ? composerRootRef : floatPin ? pinBarRef : undefined}
+          ref={floatPin ? pinBarRef : undefined}
           className={cn(
-            // Hidden, not unmounted: a photo picker opened from it must still
-            // be able to hand its file back.
-            stageComposerHidden && "hidden",
-            stage
-              // Docked to the bottom of the screen for the whole page, over a
-              // translucent blur (post-stage.css). The bottom nav is hidden here.
-              ? "fixed inset-x-0 bottom-0 z-[45] px-3 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
-              : floatPin
+            floatPin
               ? "fixed inset-x-0 bottom-0 z-20 px-2 sm:px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
               : page
               // The app's reply bar: full width, pinned to the bottom of the
@@ -3973,9 +3931,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                         if (document.activeElement === inputRef.current) return;
                         setIsInputExpanded(false);
                         if (inputRef.current) inputRef.current.style.height = '';
-                        // Left empty: the phone post page puts the composer away
-                        // again, unless focus only moved to one of its own buttons.
-                        if (stage && !composerRootRef.current?.contains(document.activeElement)) setStageComposerOpen(false);
                       }, 150);
                     }
                   }}

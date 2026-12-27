@@ -24,6 +24,7 @@ import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { verifiedGithubLogin } from '@/lib/github-link';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { shortWallet } from '@/lib/person-name';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
@@ -159,8 +160,8 @@ export function mapUserToProfile(user: DeHubUser): ProfileData {
 
   return {
     id: user._id || user.id || '',
-    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown user" }),
-    handle: user.username ? `@${user.username.replace('@', '')}` : '@unknown',
+    name: user.displayName || user.display_name || user.username || shortWallet(address),
+    handle: user.username ? `@${user.username.replace('@', '')}` : '',
     ensName: user.ensName || undefined,
     verified: user.isVerified || user.is_verified || false,
     bio: user.bio || user.aboutMe || '',
@@ -634,6 +635,18 @@ function likesReceivedOf(user: unknown): number | undefined {
   return typeof likes === 'number' && Number.isFinite(likes) && likes >= 0 ? likes : undefined;
 }
 
+interface OpenedProfile {
+  username?: string;
+  userId?: string;
+  viewer?: string;
+  address?: string;
+}
+
+type OpeningReads = (queryClient: QueryClient, address: string, viewer: string | undefined) => void;
+let openingReads: OpeningReads | undefined;
+/** The reads for what stands above the tabs come with the profile page's code (opening-reads.ts). */
+export const setOpeningReads = (reads: OpeningReads): void => { openingReads = reads; };
+
 const warmedProfiles = new Map<string, number>();
 /** How long one hover keeps a profile from being asked for again. */
 const PROFILE_WARM_MS = 60_000;
@@ -646,28 +659,31 @@ const PROFILE_WARM_MS = 60_000;
  * otherwise the posts follow the account. Best-effort: any failure is left for
  * the page's own fetch.
  */
-export function prefetchProfileOpen(
-  queryClient: QueryClient,
-  { username, userId, viewer, address }: { username?: string; userId?: string; viewer?: string; address?: string },
-): void {
+export function prefetchProfileOpen(queryClient: QueryClient, { username, userId, viewer, address }: OpenedProfile): void {
   const lookup = username || userId;
   if (!lookup) return;
   const warmKey = `${lookup}|${viewer ?? ''}`;
   const now = Date.now();
   if (now - (warmedProfiles.get(warmKey) ?? 0) < PROFILE_WARM_MS) return;
   warmedProfiles.set(warmKey, now);
-  const warmPosts = (wallet: string | undefined, sortMode: ProfileSortMode) => {
-    // Your own profile lists scheduled posts from another endpoint.
-    if (!wallet || (viewer && wallet.toLowerCase() === viewer.toLowerCase())) return;
+  // Your own profile lists scheduled posts from another endpoint.
+  const isOwn = (wallet: string) => !!viewer && wallet.toLowerCase() === viewer.toLowerCase();
+  const posts = (wallet: string, sortMode: ProfileSortMode) => {
     const args = { userId: wallet, sortMode, trimmedSearch: '', filters: EMPTY_PROFILE_FILTERS, includeOwnScheduled: false };
-    return queryClient.prefetchInfiniteQuery({
-      queryKey: userContentKey({ ...args, viewerAddress: viewer }),
-      queryFn: ({ pageParam }) => fetchUserContentPage(queryClient, { ...args, limit: 10 }, pageParam as number),
-      initialPageParam: 1,
-      staleTime: 1000 * 60 * 10,
-    });
+    return { key: userContentKey({ ...args, viewerAddress: viewer }), ask: () => fetchUserContentPage(queryClient, { ...args, limit: 10 }, 1) };
   };
-  void warmPosts(address, 'newest');
+  const keepPosts = (key: ReturnType<typeof userContentKey>, queryFn: () => ReturnType<typeof fetchUserContentPage>) =>
+    queryClient.prefetchInfiniteQuery({ queryKey: key, queryFn, initialPageParam: 1, staleTime: 1000 * 60 * 10 });
+  // Whether this creator arranged their posts comes with the account. 'custom'
+  // answers with the newest first for everybody who didn't, so one question
+  // does for both and the posts need not wait for the account.
+  if (address && !isOwn(address)) {
+    const arranged = posts(address, 'custom');
+    let answer: ReturnType<typeof arranged.ask> | undefined;
+    const once = () => (answer ??= arranged.ask());
+    void keepPosts(arranged.key, once);
+    void keepPosts(posts(address, 'newest').key, once);
+  }
   void queryClient
     .fetchQuery({
       queryKey: ['dehub-profile', lookup, viewer],
@@ -675,6 +691,19 @@ export function prefetchProfileOpen(
       staleTime: 1000 * 60 * 5,
       retry: false,
     })
-    .then((profile) => warmPosts(profile?.walletAddress, profile?.hasCustomOrder === true ? 'custom' : 'newest'))
+    .then((profile) => {
+      const wallet = profile?.walletAddress;
+      if (!wallet || isOwn(wallet)) return;
+      const shown = posts(wallet, profile.hasCustomOrder ? 'custom' : 'newest');
+      void keepPosts(shown.key, shown.ask);
+      // Their own order is not the newest first: that list is asked for when it is picked.
+      if (profile.hasCustomOrder) setTimeout(() => queryClient.removeQueries({ queryKey: posts(wallet, 'newest').key, exact: true, type: 'inactive' }), 5000);
+    })
     .catch(() => { warmedProfiles.delete(warmKey); });
+}
+
+/** With the tap itself: the two reads above and everything else the page waits for before it shows. */
+export function readProfileOpen(queryClient: QueryClient, person: OpenedProfile): void {
+  prefetchProfileOpen(queryClient, person);
+  if (person.address) openingReads?.(queryClient, person.address, person.viewer);
 }

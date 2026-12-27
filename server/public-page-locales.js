@@ -53,6 +53,30 @@ const LABELS = {
   tr: ["Riftn'ı aç", 'Belgeler', 'Blog', 'Keşfet', 'Ana sayfa', 'Videolar', 'Kısa videolar', 'Müzik', "Riftn'ı keşfet", 'Diğer belgeler', 'Riftn blogundan diğer yazılar', 'Tüm Riftn yazıları', 'Riftn ana sayfası', "Riftn'da aç", 'Yazar:', 'Riftn — açık kaynaklı, kullanıcılarına ait ve sansüre dayanıklı medya.'],
 };
 const ENGLISH = ['Open Riftn', 'Docs', 'Blog', 'Explore', 'Home Feed', 'Video Feed', 'Shorts', 'Music', 'Explore Riftn', 'More documentation', 'More from the Riftn Blog', '← All Riftn blog posts', 'dehub.io home', 'Open in Riftn', 'By', 'Riftn — open source, user owned and censorship resistant media.'];
+// Headings and short link names shared by the crawler pages' navigation. A
+// language is listed only where the linked page is served in it.
+const LINK_LABELS = {
+  'Home': { ar: 'الرئيسية', es: 'Inicio', fr: 'Accueil', pt: 'Início', tr: 'Ana sayfa' },
+  'Videos': { ar: 'الفيديوهات', es: 'Vídeos', fr: 'Vidéos', nl: "Video's", pt: 'Vídeos', tr: 'Videolar' },
+  'Images': { ar: 'الصور', es: 'Imágenes', nl: 'Afbeeldingen', pt: 'Imagens', tr: 'Görseller' },
+  'Live': { ar: 'مباشر', es: 'En directo', fr: 'En direct', pt: 'Ao vivo', tr: 'Canlı' },
+  'Glossary': { ar: 'المصطلحات', es: 'Glosario', fr: 'Glossaire', nl: 'Woordenlijst', pt: 'Glossário', tr: 'Sözlük' },
+  'Compare': { ar: 'قارن', es: 'Comparar', fr: 'Comparer', nl: 'Vergelijken', pt: 'Comparar', tr: 'Karşılaştır' },
+  'Download': { ar: 'تنزيل', es: 'Descargar', fr: 'Télécharger', nl: 'Downloaden', pt: 'Baixar', tr: 'İndir' },
+  'Decentralized social media platforms': { ar: 'منصات التواصل الاجتماعي اللامركزية', es: 'Redes sociales descentralizadas', fr: 'Réseaux sociaux décentralisés', nl: 'Gedecentraliseerde sociale media', pt: 'Redes sociais descentralizadas', tr: 'Merkeziyetsiz sosyal medya platformları' },
+  'Alternative social media apps': { ar: 'تطبيقات تواصل اجتماعي بديلة', es: 'Redes sociales alternativas', fr: 'Réseaux sociaux alternatifs', nl: 'Alternatieve sociale media', pt: 'Redes sociais alternativas', tr: 'Alternatif sosyal medya uygulamaları' },
+  'What is decentralized social media?': { ar: 'ما هو التواصل الاجتماعي اللامركزي؟', es: '¿Qué son las redes sociales descentralizadas?', fr: "Qu'est-ce qu'un réseau social décentralisé ?", nl: 'Wat zijn gedecentraliseerde sociale media?', pt: 'O que são redes sociais descentralizadas?', tr: 'Merkeziyetsiz sosyal medya nedir?' },
+  'First user-built social network': { ar: 'أول شبكة اجتماعية يبنيها مستخدموها', es: 'La primera red social creada por sus usuarios', fr: 'Le premier réseau social construit par ses utilisateurs', nl: 'Het eerste sociale netwerk dat gebruikers zelf bouwen', tr: 'Kullanıcılarının inşa ettiği ilk sosyal ağ' },
+  'Top 50 decentralized apps': { ar: 'أفضل 50 تطبيقًا لامركزيًا', es: 'Las 50 mejores apps descentralizadas', fr: 'Top 50 des applis décentralisées', nl: 'Top 50 gedecentraliseerde apps', tr: 'En iyi 50 merkeziyetsiz uygulama' },
+  'More on this topic': { ar: 'المزيد حول هذا الموضوع', es: 'Más sobre este tema', fr: 'Plus sur ce sujet', nl: 'Meer over dit onderwerp', pt: 'Mais sobre este tema', tr: 'Bu konuda daha fazlası' },
+  'Related guides': { ar: 'أدلة ذات صلة', es: 'Guías relacionadas', fr: 'Guides associés', nl: 'Gerelateerde gidsen', pt: 'Guias relacionados', tr: 'İlgili rehberler' },
+  'Recent requests': { ar: 'أحدث الطلبات', es: 'Peticiones recientes', fr: 'Demandes récentes', nl: 'Recente verzoeken', tr: 'Son istekler' },
+  'Public communities': { ar: 'المجتمعات العامة', es: 'Comunidades públicas', fr: 'Communautés publiques', nl: "Openbare community's", tr: 'Herkese açık topluluklar' },
+  'Packs to add': { ar: 'حزم يمكنك إضافتها', es: 'Packs para añadir', fr: 'Packs à ajouter', nl: 'Packs om toe te voegen', tr: 'Ekleyebileceğin paketler' },
+  'Stores on Riftn': { ar: 'المتاجر على Riftn', es: 'Tiendas en Riftn', fr: 'Boutiques sur Riftn', nl: 'Winkels op Riftn', tr: "Riftn'daki mağazalar" },
+};
+/** A shared label in the page's language, or as written. */
+export const chromeLabel = (label, lang) => LINK_LABELS[label]?.[lang] || label;
 const FEED_LABELS = {
   pt: ["Vídeos recentes", "Shorts recentes", "Novidades no Riftn", "Faixas recentes", "visualizações"],
   de: ["Neueste Videos", "Neueste Kurzvideos", "Neu auf Riftn", "Neueste Titel", "Aufrufe"],
@@ -72,6 +96,7 @@ export function localizePublicChrome(html, route, lang, table) {
   const feed = FEED_LABELS[lang] || ['Latest videos', 'Latest shorts', 'Latest on Riftn', 'Latest tracks', 'views'];
   const dictionary = Object.fromEntries(ENGLISH.map((source, i) => [source, labels[i]]));
   dictionary['Riftn home'] = LABELS[lang]?.[12] || 'Riftn home';
+  for (const [source, names] of Object.entries(LINK_LABELS)) if (names[lang]) dictionary[source] = names[lang];
   ['Latest videos', 'Latest shorts', 'Latest on Riftn', 'Latest tracks'].forEach((source, i) => { dictionary[source] = feed[i]; });
   const creatorCopy = [];
   html = html.replace(/<([a-z][\w-]*)\b[^>]*\bdata-creator-copy(?:="[^"]*")?[^>]*>[\s\S]*?<\/\1>/gi, content => {

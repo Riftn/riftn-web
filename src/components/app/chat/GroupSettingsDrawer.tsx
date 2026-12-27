@@ -284,7 +284,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                       onClick={() => setShowAddMember(!showAddMember)}
                       className="h-7 text-xs text-zinc-400 hover:text-white gap-1"
                     >
-                      {showAddMember ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                      {showAddMember ? <X data-item-x className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                       {showAddMember ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.9fd728c66c9a", { defaultValue: "Add" })}
                     </Button>
                   )}

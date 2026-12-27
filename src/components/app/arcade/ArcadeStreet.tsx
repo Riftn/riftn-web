@@ -6,17 +6,23 @@ import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
 import Back from '@/components/ui/cut-icons/back';
 import More from '@/components/ui/cut-icons/more';
+import ExitFullscreen from '@/components/ui/cut-icons/exit-fullscreen';
+import Fullscreen from '@/components/ui/cut-icons/fullscreen';
+import Home from '@/components/ui/cut-icons/home';
 import Next from '@/components/ui/cut-icons/next';
+import Pause from '@/components/ui/cut-icons/pause';
 import Play from '@/components/ui/cut-icons/play';
+import Search from '@/components/ui/cut-icons/search';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useNarrowSidebar } from '@/contexts/SidebarCollapseContext';
 import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
-import { StreetStill, useEdges } from './ArcadeNight';
+import { FindOnStreet } from './ArcadeFinder';
+import { StreetStill } from './ArcadeNight';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { remember, remembered, streetStill } from './arcade-view';
-import { openStreet, type Street } from './street/world';
+import { chooseMotion, remember, remembered, streetStill, wantsMotion } from './arcade-view';
+import { carry } from './street/portal';
+import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
 
 /** The words over the town hall: how many are in there, and who is speaking. */
@@ -43,17 +49,19 @@ interface ArcadeStreetProps {
 export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady, open, children }: ArcadeStreetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const still = Boolean(useReducedMotion());
-  useNarrowSidebar();
-  const edges = useEdges();
+  const calm = Boolean(useReducedMotion());
+  const [moves, setMoves] = useState(wantsMotion);
+  const still = calm && !moves;
   const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
   const [ready, setReady] = useState(false);
+  const [finding, setFinding] = useState(false);
   const [at, setAt] = useState<number | null>(null);
   const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight < 0.85);
   // A phone may take the graphics card away from a page in the background: the street is built again on the way back.
   const [built, setBuilt] = useState(0);
   const lostAt = useRef(-Infinity);
   const ids = places.map((place) => place.id).join();
+  const nearby = useRef(-1);
   const latest = useRef({ places, onReady, onFailed });
   latest.current = { places, onReady, onFailed };
 
@@ -69,8 +77,10 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
     else if (username) navigate(profilePath(username));
     else if (profileUrl) window.open(profileUrl, '_blank', 'noopener,noreferrer');
   };
-  const act = useRef({ go, visit });
-  act.current = { go, visit };
+  // The app opens the game on its own screen, over this one.
+  const arrive = (picture: HTMLCanvasElement) => { if (!open) carry(picture); };
+  const act = useRef({ go, visit, arrive });
+  act.current = { go, visit, arrive };
 
   useEffect(() => {
     const turned = () => setNarrow(window.innerWidth / window.innerHeight < 0.85);
@@ -88,8 +98,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
       if (gone || !host.current) return;
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === remembered()), still, {
-          at: (index) => { setAt(index); if (index !== null) remember(now()[index]?.id ?? ''); },
-          enter: (index) => act.current.go(now()[index]),
+          at: (index) => { setAt(index); if (index !== null && index >= 0) remember(now()[index]?.id ?? ''); },
+          enter: (index, picture) => { if (picture) act.current.arrive(picture); act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: () => { setReady(true); latest.current.onReady?.(); },
           failed: () => {
@@ -114,22 +124,40 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
     return () => { window.removeEventListener('arcade:outside', outside); window.removeEventListener('popstate', outside); };
   }, []);
 
+  // W A S D by where the keys are, so other keyboards walk with the same fingers.
   useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('[role="dialog"], [role="menu"]')) return;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const walk: Record<string, () => void> = {
-        ArrowUp: () => street.current?.step(1), ArrowRight: () => street.current?.step(1), PageDown: () => street.current?.step(1),
-        ArrowDown: () => street.current?.step(-1), ArrowLeft: () => street.current?.step(-1), PageUp: () => street.current?.step(-1),
-        Home: () => street.current?.walkTo(-1), End: () => street.current?.walkTo(latest.current.places.length - 1),
-      };
-      if (!walk[event.key]) return;
-      event.preventDefault();
-      walk[event.key]();
+    const ways: Record<string, Way> = {
+      KeyW: 'on', ArrowUp: 'on', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right',
+      ArrowLeft: 'turnLeft', ArrowRight: 'turnRight', ShiftLeft: 'run', ShiftRight: 'run',
     };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    const busy = (event: KeyboardEvent) => event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || Boolean(document.querySelector('[role="dialog"], [role="menu"]'))
+      || Boolean((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]'));
+    const down = (event: KeyboardEvent) => {
+      if (busy(event)) return;
+      const walk = ways[event.code], jump: Record<string, () => void> = {
+        PageDown: () => street.current?.step(1), PageUp: () => street.current?.step(-1),
+        Home: () => street.current?.walkTo(-1), End: () => street.current?.walkTo(latest.current.places.length - 1),
+        Escape: () => street.current?.free(),
+      };
+      if (walk) street.current?.hold(walk, true);
+      else if (event.code === 'KeyE' && !event.repeat && nearby.current >= 0) street.current?.enter(nearby.current);
+      else if (jump[event.key]) jump[event.key]();
+      else return;
+      if (walk !== 'run' && event.key !== 'Escape') event.preventDefault();
+    };
+    const up = (event: KeyboardEvent) => { if (ways[event.code]) street.current?.hold(ways[event.code], false); };
+    const drop = () => (Object.values(ways)).forEach((way) => street.current?.hold(way, false));
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', drop);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', drop); };
+  }, []);
+
+  const [full, setFull] = useState(() => Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const changed = () => setFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
 
   // The picture of the first view goes once the street has faded in over it.
@@ -143,6 +171,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   // The words stay put while the next ones are on their way.
   const [shown, setShown] = useState(-1);
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
+  nearby.current = at ?? -1;
   const place: ArcadePlace | undefined = places[shown];
   const more = useMemo(() => place ? ([
     [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
@@ -154,25 +183,36 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   ] as const).filter((entry): entry is readonly [string, string] => Boolean(entry[0])) : [], [open, place, t]);
 
   return createPortal(
-    <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')} style={edges}>
+    <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
       <StreetStill src={unlit} />
       <div ref={host} data-street-world data-ready={ready || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
+        {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}
         <h1>{t('arcade.title')}</h1>
-        <button type="button" data-street-word onClick={onList}>{t('arcade.allGames', 'All games')}</button>
+        <button type="button" data-street-word data-search onClick={() => setFinding(true)} aria-label={t('arcade.find', 'Find a game')}><Search aria-hidden /><span>{t('arcade.find', 'Find a game')}</span></button>
         {children}
+        {calm && (
+          <button type="button" data-street-icon onClick={() => { chooseMotion(!moves); setMoves(!moves); }} aria-label={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')} title={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')}>
+            {moves ? <Pause /> : <Play />}
+          </button>
+        )}
+        {!open && document.fullscreenEnabled && (
+          <button type="button" data-street-icon data-full onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)} aria-label={full ? t('calls.roomExitFullScreen', 'Exit full screen') : t('calls.roomFullScreen', 'Full screen')}>
+            {full ? <ExitFullscreen /> : <Fullscreen />}
+          </button>
+        )}
       </div>
       <footer data-shown={at !== null && ready ? '' : undefined}>
         {place ? (
           <p aria-live="polite">
-            <span className="sr-only">{`${place.title}, ${place.maker.name}. `}</span>
+            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
             {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
           </p>
         ) : (
           <p>
             <span data-for="touch">{t('arcade.walkTouch', 'Swipe up to walk. Tap a building to go to it.')}</span>
-            <span data-for="mouse">{t('arcade.walkMouse', 'Scroll to walk. Click a building to go to it.')}</span>
+            <span data-for="mouse">{t('arcade.walkMouse', 'Walk with WASD or the arrow keys, drag to look around. Go in through a door to play.')}</span>
           </p>
         )}
         <div>
@@ -195,6 +235,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
           <button type="button" data-street-icon disabled={shown >= places.length - 1} onClick={() => street.current?.step(1)} aria-label={t('arcade.nextGame', 'Next game')}><Next /></button>
         </div>
       </footer>
+      <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
     </section>,
     document.body,
   );

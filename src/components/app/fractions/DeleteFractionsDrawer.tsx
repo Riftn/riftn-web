@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import Trash2 from '@/components/ui/cut-icons/delete';
 import { Button } from '@/components/ui/button';
 import { DeleteTick } from './DeleteTick';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -55,9 +54,7 @@ export function DeleteFractionsDrawer({ wallet, position, onClose }: {
     <Drawer open={!!position} dismissible={!busy} onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
       <DrawerContent column glass data-delete-fractions>
         <DrawerHeader className="text-left">
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Trash2 className="h-5 w-5 text-red-500" />{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
-          </DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             {t('fractions.delBody', { name, defaultValue: 'All 1,000 fractions of “{{name}}” are destroyed. Nobody can bring them back, hold them or sell them.' })}
           </DrawerDescription>

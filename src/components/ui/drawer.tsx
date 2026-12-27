@@ -314,7 +314,7 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 const COLUMN_CLASS =
   "app-column-bounds md:left-[var(--app-main-left,0px)] md:right-auto md:w-[var(--app-main-width,100vw)]";
 
-/** How a sheet's own close control is recognised: the close glyph, or an explicit mark. */
+/** How a sheet's own close control is recognised: the close glyph, or an explicit mark. An X that removes or clears something (`data-item-x`) is not one. */
 const OWN_CLOSE = '[data-cut-icon="CutClose"], .lucide-x, [data-drawer-close], [aria-label="Close"]';
 
 /**
@@ -343,7 +343,15 @@ function DrawerAutoClose() {
     if (!sheet) return;
     const belongs = (el: Element) =>
       !el.closest("[data-drawer-auto-close]") && el.closest("[data-vaul-drawer]") === sheet;
-    const findClose = (root: Element) => Array.from(root.querySelectorAll(OWN_CLOSE)).find(belongs);
+    // A sheet closes from its header. An X further down removes a picture, a
+    // chip or a person.
+    const inHeader = (el: Element) => {
+      if (el.closest("[data-item-x]")) return false;
+      const box = el.getBoundingClientRect();
+      return !box.height || box.top - sheet.getBoundingClientRect().top < 96;
+    };
+    const closes = (el: Element) => belongs(el) && inHeader(el);
+    const findClose = (root: Element) => Array.from(root.querySelectorAll(OWN_CLOSE)).find(closes);
     let close = findClose(sheet);
     setNeeded(!close);
     if (typeof MutationObserver === "undefined") return;
@@ -359,7 +367,7 @@ function DrawerAutoClose() {
       for (const record of records) {
         for (const node of Array.from(record.addedNodes)) {
           if (!(node instanceof Element) || !sheet.contains(node)) continue;
-          close = node.matches(OWN_CLOSE) && belongs(node) ? node : findClose(node);
+          close = node.matches(OWN_CLOSE) && closes(node) ? node : findClose(node);
           if (close) {
             setNeeded(false);
             return;

@@ -39,6 +39,7 @@ import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { formatCount } from '@/lib/format-count';
 import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market-data';
 import { cn } from '@/lib/utils';
+import { deviceWidth } from '@/lib/media-url';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -528,7 +529,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
         {backLink}
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-8">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white/5">
-            {made.image ? <NftArt src={made.image} alt="" className="h-full w-full" /> : null}
+            {made.image ? <NftArt width={deviceWidth(440)} src={made.image} alt="" className="h-full w-full" /> : null}
           </div>
           <div className="flex min-w-0 flex-col">
             <div className="px-1 text-[13px] font-medium text-white/60">
@@ -567,7 +568,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
           <div className="cp-nft">
             <div className="cp-media cp-nft-art" data-empty={!art && !text || undefined}>
               <button type="button" className="cp-hero-open" data-nft-create-art disabled={busy || !!pending} onClick={() => fileInput.current?.click()} aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}>
-                {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+                {art ? <NftArt width={deviceWidth(440)} src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
                   <span className="cp-drop"><ImagePlus />{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}<small>{t('nftCreate.pickArtOrText', { defaultValue: 'Or just write something: your words become the art' })}</small></span>
                 )}
               </button>
@@ -664,7 +665,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
             className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-white/5 text-left"
             aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}
           >
-            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+            {art ? <NftArt width={deviceWidth(440)} src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
               <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-white/60">
                 <ImagePlus className="h-7 w-7" />
                 <span className="text-[13px]">{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}</span>

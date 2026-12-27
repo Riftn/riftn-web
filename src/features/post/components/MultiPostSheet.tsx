@@ -138,15 +138,14 @@ export function MultiPostSheetView({
                 <button
                   key={platform}
                   type="button"
+                  aria-label={`${t('multiPost.connect')} ${PLATFORM_NAMES[platform]}`}
                   onClick={() => onConnect(platform)}
                   disabled={connecting !== null}
                   className="flex items-center gap-2 rounded-lg px-1 py-2.5 text-left text-sm transition-colors hover:bg-white/10 disabled:opacity-50"
                 >
                   <PlatformIcon platform={platform} />
                   <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
-                  {connecting === platform
-                    ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    : <span className="text-xs text-white/50">{t('multiPost.connect')}</span>}
+                  {connecting === platform && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 </button>
               ))}
             </div>

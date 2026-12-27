@@ -19,6 +19,7 @@ Look and flow, redone on 25 December 2026 (the rules code is byte for byte the s
 - Next unit beside End turn, which lights up once every unit has moved
 - moves slide, hits show their damage, and notes on the map say what rivals did on their turn
 - a results screen with each kingdom's score breakdown
+- the side panel and the dialogs have their own scroll bar: a crown riding a filling tide
 - drag the map with a mouse, Ctrl + wheel to zoom
 
 The rules, the maps and the computer rivals are untouched.

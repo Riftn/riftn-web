@@ -231,6 +231,7 @@ export interface PostFormComputed {
   hasContent: boolean;
   /** e.g. "17 DHB" — null while unpriced, or when minting costs nothing. */
   mintFeeLabel: string | null;
+  mintPaysStorage: boolean;
   /** Bounty locks tokens through the mint, so minting cannot be turned off. */
   mintRequired: boolean;
   /** Today’s free posting allowance and what is left of it. Null when unread. */

@@ -4870,7 +4870,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-24T19:00:00.000Z",
-    "updatedAt": "2026-11-24T19:00:00.000Z",
+    "updatedAt": "2026-12-27T09:00:00.000Z",
     "tags": [
       "Riftoff",
       "Browser Games",

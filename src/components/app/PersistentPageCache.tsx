@@ -39,6 +39,7 @@ import {
   withPhonePill,
 } from './PageSkeletons';
 import { withPageBones } from './PageBonesLoader';
+import { ProfilePage } from '@/lib/profile-page-code';
 import { withArcadeNight } from './arcade/ArcadeNight';
 import { MessagesPageSkeleton } from './chat/MessagesPageSkeleton';
 
@@ -55,7 +56,6 @@ const BookmarksSkeleton = withPhonePill(FeedSkeleton, () => <FeedBodySkeleton co
 
 // Lazy page imports with chunk-load retry
 const ExplorePage = lazyWithRetry(() => import('@/pages/app/ExplorePage'));
-const ProfilePage = lazyWithRetry(() => import('@/pages/app/ProfilePage'));
 const NotificationsPage = lazyWithRetry(() => import('@/pages/app/NotificationsPage'));
 const MessagesPage = lazyWithRetry(() => import('@/pages/app/MessagesPage'));
 const LeaderboardPage = lazyWithRetry(() => import('@/pages/app/LeaderboardPage'));

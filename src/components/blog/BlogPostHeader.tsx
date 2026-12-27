@@ -33,7 +33,7 @@ export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDat
           <Link
             key={tag}
             to={`/docs/blog?tag=${encodeURIComponent(tag)}`}
-            className="bg-sky-blue/10 text-royal-blue px-3 py-1 rounded-full text-sm font-medium hover:bg-sky-blue/20 transition-colors duration-200 cursor-pointer"
+            className="bg-sky-blue/10 text-royal-blue px-3 py-1 rounded-lg text-sm font-medium hover:bg-sky-blue/20 transition-colors duration-200 cursor-pointer"
           >
             {tag}
           </Link>

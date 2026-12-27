@@ -18,7 +18,9 @@ import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { profilePath } from '@/lib/profile-path';
 import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import { ArcadeLeaderboard } from './ArcadeLeaderboard';
+import { ArcadeFinderBar, NoGames, useArcadeFinder } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
+import './arcade-list.css';
 
 /** The games that are a competition, in registry order. */
 const RANKED_GAMES = ARCADE_GAMES.filter((game) => game.leaderboard);
@@ -56,9 +58,9 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
     [`${place.slowHref}?play=computer`, t('games.chess.pickButton', { defaultValue: 'Pick your move, vs computer' })],
   );
   return (
-    <li className="flex min-w-0 flex-col gap-3">
+    <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
       <Link to={place.href} className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
-        <span className="block aspect-video overflow-hidden rounded-xl bg-black">
+        <span className="block aspect-video overflow-hidden rounded-lg bg-black">
           <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
             className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
         </span>
@@ -68,7 +70,9 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
         </span>
       </Link>
       <div data-on-scene className="flex flex-col gap-1">
+        <span className="text-xs leading-4 text-zinc-300">{place.by}</span>
         <Maker maker={place.maker} />
+        {place.price && <span className="text-[13px] font-semibold leading-5 text-white">{place.price}</span>}
         {more.length > 0 && (
           <div className="flex flex-wrap gap-x-4">
             {more.map(([href, words]) => <Link key={href} to={href} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-white underline-offset-4 hover:underline">{words}</Link>)}
@@ -140,15 +144,19 @@ function BuilderShelf() {
 
 export default function ArcadeList({ places, pending, failed, wallet }: { places: ArcadePlace[]; pending: boolean; failed: boolean; wallet: string | null }) {
   const { t } = useTranslation();
+  const finder = useArcadeFinder(places);
   const [board, setBoard] = useState(RANKED_GAMES[0]?.slug ?? '');
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
   if (pending) return <PageBusy />;
   return (
     <div className="space-y-8">
       {failed && <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>}
-      <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-        {places.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
-      </ul>
+      <ArcadeFinderBar finder={finder} places={places} />
+      {finder.found.length ? (
+        <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+          {finder.found.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
+        </ul>
+      ) : <NoGames finder={finder} />}
       <BuilderShelf />
 
       {RANKED_GAMES.length > 0 ? (

@@ -11,6 +11,27 @@ interface UseMutualFollowersOptions {
   enabled?: boolean;
 }
 
+export function mutualFollowersQuery(walletAddress: string, profileAddress: string) {
+  return {
+    queryKey: ['mutual-followers-v3', walletAddress.toLowerCase(), profileAddress.toLowerCase()],
+    queryFn: async (): Promise<{ items: FollowListItem[]; totalCount: number }> => {
+      try {
+        return await getMutualFollowers(profileAddress, 20);
+      } catch {
+        const [myFollowing, theirFollowers] = await Promise.all([
+          getFollowList(walletAddress, 'following', { limit: 100 }),
+          getFollowList(profileAddress, 'followers', { limit: 100 }),
+        ]);
+        const myFollowingSet = new Set(myFollowing.items.map((item) => item.address.toLowerCase()));
+        const items = theirFollowers.items.filter((item) => myFollowingSet.has(item.address.toLowerCase()));
+        return { items, totalCount: items.length };
+      }
+    },
+    staleTime: 5 * 60 * 1000, // 5 min cache
+    gcTime: 10 * 60 * 1000,
+  };
+}
+
 /**
  * Mutual followers: people you follow who also follow the visited profile.
  * The server intersects the full lists; the old first-100-of-each check is
@@ -28,24 +49,8 @@ export function useMutualFollowers({ profileAddress, enabled = true }: UseMutual
   const shouldFetch = enabled && isAuthenticated && !!walletAddress && !!profileAddress && !isOwnProfile;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['mutual-followers-v3', walletAddress?.toLowerCase(), profileAddress?.toLowerCase()],
-    queryFn: async (): Promise<{ items: FollowListItem[]; totalCount: number }> => {
-      if (!walletAddress || !profileAddress) return { items: [], totalCount: 0 };
-      try {
-        return await getMutualFollowers(profileAddress, 20);
-      } catch {
-        const [myFollowing, theirFollowers] = await Promise.all([
-          getFollowList(walletAddress, 'following', { limit: 100 }),
-          getFollowList(profileAddress, 'followers', { limit: 100 }),
-        ]);
-        const myFollowingSet = new Set(myFollowing.items.map((item) => item.address.toLowerCase()));
-        const items = theirFollowers.items.filter((item) => myFollowingSet.has(item.address.toLowerCase()));
-        return { items, totalCount: items.length };
-      }
-    },
+    ...mutualFollowersQuery(walletAddress ?? '', profileAddress ?? ''),
     enabled: shouldFetch,
-    staleTime: 5 * 60 * 1000, // 5 min cache
-    gcTime: 10 * 60 * 1000,
   });
 
   const { data: scores } = useQuery({

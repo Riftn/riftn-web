@@ -16,6 +16,8 @@ export interface Connection {
   kind?: string;
   hint?: string;
   host?: string;
+  /** ChatGPT connections can't pay. */
+  chatgpt?: boolean;
   used_at?: number;
   daily_tokens?: number;
   spent_today?: number;

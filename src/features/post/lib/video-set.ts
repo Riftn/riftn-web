@@ -1,3 +1,5 @@
+import { coverFromVideo } from './video-cover';
+
 /**
  * More than one video in a post (Requests 2c202fb9): a video carousel.
  *
@@ -46,7 +48,7 @@ export function postVideoSet(post: unknown): number[] | undefined {
 }
 
 /** Duration and a cover frame for a picked clip. Never throws: a clip that cannot be read just has none. */
-export async function readClip(preview: string): Promise<{ duration?: number; thumbnail?: string; thumbnailBlob?: Blob }> {
+export async function readClip(preview: string, firstOnly = false): Promise<{ duration?: number; thumbnail?: string; thumbnailBlob?: Blob }> {
   const video = document.createElement('video');
   video.preload = 'auto';
   video.muted = true;
@@ -59,19 +61,8 @@ export async function readClip(preview: string): Promise<{ duration?: number; th
       video.onerror = () => { clearTimeout(timeout); reject(new Error('unreadable')); };
       video.load();
     });
-    await new Promise<void>((resolve) => {
-      const timeout = setTimeout(resolve, 5000);
-      video.onseeked = () => { clearTimeout(timeout); resolve(); };
-      video.currentTime = Math.min(1, duration * 0.1);
-    });
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 360;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return { duration };
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    if (!blob || !blob.size) return { duration };
+    const blob = await coverFromVideo(video, firstOnly);
+    if (!blob) return { duration };
     return { duration, thumbnailBlob: blob, thumbnail: URL.createObjectURL(blob) };
   } catch {
     return {};

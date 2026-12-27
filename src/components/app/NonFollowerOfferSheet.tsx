@@ -1,12 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import Unfollow from '@/components/ui/cut-icons/unfollow';
-import Check from '@/components/ui/cut-icons/check';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-import { formatCount } from '@/lib/format-count';
 export type NonFollowerOfferStage = 'offer' | 'confirm' | 'working' | 'done' | 'error';
 
 interface NonFollowerOfferSheetProps {
@@ -54,12 +51,6 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
 
   const content = (
     <div data-non-follower-offer={stage} className="flex flex-col items-center gap-5 px-5 pb-6 pt-2 text-center">
-      <span data-non-follower-icon className="mt-2 flex h-20 w-20 items-center justify-center rounded-[22px] border border-white/15 bg-white/[0.08] text-white">
-        {stage === 'done' ? <Check className="h-9 w-9" /> : <Unfollow className="h-9 w-9" />}
-      </span>
-      {stage === 'offer' && (
-        <span data-non-follower-count className="-mt-1 text-4xl font-semibold tabular-nums text-white">{formatCount(count)}</span>
-      )}
       <p className="max-w-xs text-sm text-zinc-400" aria-live="polite">{body}</p>
       {stage === 'working' && (
         <div data-non-follower-progress className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -70,7 +61,7 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
         {stage === 'offer' && (
           <>
             <Button size="lg" className="w-full" onClick={onAsk}>
-              {t('follow.nonFollowers.cta', 'Unfollow all {{count}}', { count })}
+              {t('follow.nonFollowers.unfollowAll', 'Unfollow all')}
             </Button>
             <Button variant="ghost" className="w-full" onClick={onNotNow}>
               {t('follow.nonFollowers.notNow', 'Not now')}
@@ -80,7 +71,7 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
         {stage === 'confirm' && (
           <>
             <Button size="lg" variant="destructive" data-non-follower-confirm className="w-full" onClick={onConfirm}>
-              {t('follow.nonFollowers.confirm', 'Yes, unfollow {{count}}', { count })}
+              {t('profileOptions.unfollow', 'Unfollow')}
             </Button>
             <Button variant="ghost" className="w-full" onClick={onBack}>
               {t('follow.nonFollowers.cancel', 'Cancel')}

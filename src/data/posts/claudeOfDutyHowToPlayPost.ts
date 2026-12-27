@@ -22,16 +22,24 @@ The game picks a graphics preset for your hardware before it loads: low on weake
 ## Controls
 
 - **Move:** W, A, S, D or the arrow keys.
-- **Look and shoot:** the mouse.
-- **Jump, sprint, crouch, prone:** Space, Shift, C and Z.
-- **Reload:** R. The screen tells you when to reload.
-- **Grenade:** G. A warning appears when a grenade lands close to you.
+- **Look and shoot:** the mouse. Hold the right button to aim.
+- **Jump, sprint, crouch:** Space, Shift and C. Press C while you sprint to slide.
+- **Dash:** E. It refills after a moment.
+- **Reload:** R.
+- **Rift grenade:** G. It pulls enemies together before it goes off.
 - **Melee:** V.
-- **Lean left and right:** Q and E.
-- **Swap weapons:** 1, 2 or Tab.
-- **Flashlight:** T.
-- **Pause:** Escape. The pause menu holds the settings and a Leave Game button.
-- **On a phone:** move with the on-screen stick and drag to look around.
+- **Overdrive:** F, once the meter is full.
+- **Swap guns:** 1, 2 or Tab.
+- **Pause:** Escape. The pause menu holds the settings and a way out.
+- **On a phone:** the stick on the left moves you, dragging looks around, and every action has a button on the right.
+
+## The five solo modes
+
+- **Rift Survival:** hold the square against endless waves. Pick an upgrade after each one. The Warden, a boss, arrives on wave 5.
+- **Strike:** three minutes to score as many points as you can.
+- **Zone Control:** stand in the zone to score while it moves around the city.
+- **Gun Game:** a new gun every two kills, and the last kill is by hand.
+- **One Shot:** every hit kills, theirs too. You have three lives.
 
 ## Settings worth changing
 
@@ -44,11 +52,11 @@ Press Escape and open the settings:
 
 ## Tips to win more fights
 
-- **Crouch or go prone before you shoot at range.** You hold the weapon steadier and present a smaller target.
-- **Lean around cover** with Q and E instead of stepping out.
-- **Reload behind cover**, never in the open.
-- **Pick up ammo** from the ground when the prompt appears.
-- **Save grenades** for enemies you cannot see behind cover.
+- **Keep moving.** Slide, dash and jump between cover instead of standing still.
+- **Aim for the head.** Headshots do far more damage.
+- **Throw a rift grenade at a group.** It pulls them together first.
+- **Use the portals and jump pads** to get behind a squad or out of trouble.
+- **Save Overdrive** for the Warden or a crowded wave.
 
 ## Why the first load takes a while
 
@@ -70,7 +78,7 @@ The game is still building its world. Wait for the progress bar to finish. If it
 
 ### Who made Riftoff?
 
-It is an open source game, released under the MIT licence on [GitHub](https://github.com/mshumer/Claude-of-Duty). Riftn hosts it in its free [Arcade](/arcade).
+Riftn built this version, on top of an open source engine released under the MIT licence on [GitHub](https://github.com/mshumer/Claude-of-Duty). It is part of the free [Arcade](/arcade).
 
 ### What other games can I play?
 
@@ -81,7 +89,7 @@ Riftn is a social media protocol, and its Arcade is free for everyone. [Play Rif
   bannerImageAlt: 'Riftoff: how to play the free browser shooter, with controls and tips',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T19:00:00.000Z',
-  updatedAt: '2026-11-24T19:00:00.000Z',
+  updatedAt: '2026-12-27T09:00:00.000Z',
   tags: ['Riftoff', 'Browser Games', 'FPS', 'Riftn Arcade', 'Free Games'],
   readingTime: 4,
   featured: false,

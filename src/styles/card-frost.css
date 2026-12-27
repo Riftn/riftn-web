@@ -48,18 +48,18 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   border: 0 solid;
   border-image-slice: 0 fill;
 }
-/* The card's tint, sheen and rim, as the live glass wears them. */
+/* The card's rim, as the live glass wears it. */
 [data-card-frost]::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--glass-highlight), color-mix(in srgb, var(--tint-mix) calc(var(--tint-card) * 100%), transparent);
+  background: var(--scene-glass);
   box-shadow: var(--glass-edge-flat);
 }
-/* A page's one long pane (PageBody) wears it too, in the tint of the page's
-   other cards. A page made of cards has no pane to frost. */
-[data-card-frost='pane'] { display: none; inset: 0; margin: 0 !important; --tint-card: max(var(--tint-bento), .5); }
+/* A page's one long pane (PageBody) wears it too. A page made of cards has no
+   pane to frost. */
+[data-card-frost='pane'] { display: none; inset: 0; margin: 0 !important }
 html[data-theme='winter'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane][data-frosted] > [data-card-frost='pane'] { display: block; }
 html[data-theme='winter'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane][data-frosted]::before { display: none; }
 @keyframes card-frost {

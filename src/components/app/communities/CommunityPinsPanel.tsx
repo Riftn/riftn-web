@@ -17,6 +17,7 @@ import { formatCount } from '@/lib/format-count';
  */
 
 import { filterPins, type PinsFilter as Filter, type PinsPanelItem } from '@/lib/community-pins';
+import { fitImage } from '@/lib/media-url';
 
 export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   open: boolean;
@@ -83,7 +84,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
               className="flex w-full items-start gap-2.5 rounded-xl p-2 text-left hover:bg-accent"
             >
               {p.image_url ? (
-                <img src={p.image_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                <img src={fitImage(p.image_url, 48)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
               ) : (
                 <Pin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               )}

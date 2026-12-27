@@ -44,7 +44,7 @@ import {
   useSetMemberRole,
   type AdminRight,
 } from '@/hooks/use-community-admin';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 
 export interface AdminRightsDialogProps {
   community: Community;
@@ -66,7 +66,7 @@ interface AdminRightsFormProps {
 function AdminRightsForm({ community, membership, target, onOpenChange }: AdminRightsFormProps) {
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
-  const { data: profile } = useDeHubProfile({ userId: target.wallet_address });
+  const { data: profile, isLoading } = useDeHubProfile({ userId: target.wallet_address });
   const setRole = useSetMemberRole();
   const [dismissOpen, setDismissOpen] = useState(false);
 
@@ -88,7 +88,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
   });
   const [customTitle, setCustomTitle] = useSurfaceDraft<string>("components/app/communities/manage/AdminRightsDialog.tsx:customTitle", target.custom_title ?? '', draftIdentity([community, target]));
 
-  const displayName = personName(profile);
+  const displayName = nameOrWait(profile, target.wallet_address, isLoading);
   const subtitle = profile?.handle || '';
   const avatarUrl = profile?.avatarUrl;
 

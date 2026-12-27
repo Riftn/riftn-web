@@ -1,10 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { MCP_URL } from '@/lib/mcp-url';
-
-// The existing Riftn listing. ChatGPT owns installation and starts OAuth.
-const CHATGPT_APP_URL =
-  'https://chatgpt.com/apps#settings/Connectors?connector=asdk_app_6a4962fb2cdc8191afcda7ca74b6082c';
+import { CHATGPT_APP_URL, MCP_URL } from '@/lib/mcp-url';
 
 export default function ConnectChatGPTLink({ className }: { className?: string }) {
   const { t } = useTranslation();
@@ -17,17 +13,17 @@ export default function ConnectChatGPTLink({ className }: { className?: string }
   );
 }
 
-/** Adding Riftn by its address, for accounts where ChatGPT does not open the listing. */
+/** Adding Riftn by its address. Open from the start while ChatGPT has no public listing to press Connect on. */
 export function ChatGPTManualSteps() {
   const { t } = useTranslation();
   const steps = [
-    t('connectGuide.chatgptAdd', { defaultValue: 'In ChatGPT on the web, open Plugins, press + and choose Add custom MCP server.' }),
+    t('connectGuide.chatgptAdd', { defaultValue: 'In ChatGPT on the web, open Plugins, press Add and choose Add custom MCP server.' }),
     t('connectGuide.chatgpt3'),
     t('connectGuide.chatgpt4'),
     t('connectGuide.chatgpt5'),
   ];
   return (
-    <details className="mt-3" data-chatgpt-manual>
+    <details open className="mt-3" data-chatgpt-manual>
       <summary className="cursor-pointer py-2 text-sm font-semibold">{t('connectGuide.chatgptFallback', { defaultValue: "ChatGPT can't load it? Add Riftn yourself" })}</summary>
       <code className="mt-3 block select-all break-all font-mono text-sm">{MCP_URL}</code>
       <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-white/80">

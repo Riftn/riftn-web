@@ -89,7 +89,7 @@ import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
-import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarCdnFallbackUrl, buildAvatarUrl, chatPhoto } from '@/lib/media-url';
 import { useCommunityChat, type CommunityChatMessage } from '@/hooks/use-community-chat';
 import { useOlderLines } from '@/hooks/use-older-lines';
 import { landOnUnread } from '@/lib/land-on-unread';
@@ -1621,7 +1621,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
                             <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
-                              <img src={msg.image_url} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-full w-auto max-h-72 rounded-lg object-cover" loading="lazy" />
+                              <img src={chatPhoto(msg.image_url)} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-full w-auto max-h-72 rounded-lg object-cover" loading="lazy" />
                             </a>
                             {!!msg.content && (
                               <p className="text-sm text-zinc-200 mt-1 whitespace-pre-wrap break-words"><BoldText text={msg.content} /></p>

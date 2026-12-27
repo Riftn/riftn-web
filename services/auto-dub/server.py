@@ -4,6 +4,7 @@ import hmac
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from threading import BoundedSemaphore, Condition, Lock
 
 from fastapi import FastAPI, Header, HTTPException
@@ -21,7 +22,13 @@ for name in ("server.py", "handler.py", "clips.py", "live_clips.py"):
         BUILD.update(file.read())
 BUILD = BUILD.hexdigest()[:12]
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_):
+    carry_on()
+    yield
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 # One dub renders at a time. A couple more wait their turn here rather than
 # being turned away; past that the caller keeps the rest in its own line.
 DUB_QUEUE = max(0, int(os.environ.get("DUB_QUEUE", "2")))
@@ -97,10 +104,17 @@ def authorized(authorization: str) -> str:
 
 def run(job):
     try:
-        handler({"input": job})
+        with dubs.video_turn():
+            handler({"input": job})
+        dubs.drop_job("video", job)
     finally:
         hold(-1)
-        slots.release()
+        try:
+            # The next dub in line reuses the model.
+            if held == 0:
+                dubs.let_go()
+        finally:
+            slots.release()
 
 
 def run_live_clip(job):
@@ -133,6 +147,12 @@ def submit(body: dict, authorization: str = Header(default="")):
     job["secret"] = secret
     # The upload URL ages from now, not from when the render starts.
     job["acceptedAt"] = time.time()
+    dubs.save_job("video", job)
+    start(job)
+    return {"id": job["jobId"]}
+
+
+def start(job):
     hold(1)
     try:
         executor.submit(run, job)
@@ -140,7 +160,14 @@ def submit(body: dict, authorization: str = Header(default="")):
         hold(-1)
         slots.release()
         raise
-    return {"id": job["jobId"]}
+
+
+def carry_on():
+    """Pick up the dubs the last restart cut off."""
+    for job in dubs.saved_jobs("video", os.environ.get("DUB_WORKER_SECRET", "")):
+        if not slots.acquire(blocking=False):
+            break
+        start(job)
 
 
 @app.post("/clips", status_code=202)

@@ -169,7 +169,7 @@ async function audit() {
   // Wait for the new surface before checking the tab, not the outgoing tree.
   await page.locator('[data-trending-sort] [role=tab]').first().click();
   // Tall videos keep their comments beside the picture on desktop, with Quotes
-  // as a button there. Only the other cards open the tabbed comments.
+  // as a button there. Other cards start with tabs and switch to a split header.
   const cards = page.locator('[data-explore-trending-videos] [data-video-card]');
   await cards.first().waitFor({ state: 'visible' });
   const tabbed = cards.filter({ hasNot: page.locator('[data-watch-discussion]') });
@@ -181,6 +181,13 @@ async function audit() {
     for (const width of [740, 1440, 740, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
+      if (width === 740) {
+        const back = page.locator(surface).getByRole('button', { name: 'Back to comments', exact: true });
+        await back.waitFor({ state: 'visible' });
+        // Reposts uses the same back control. Its visible label identifies the active view.
+        assert.equal((await back.innerText()).trim(), 'Quotes', 'Split comments lost the Quotes view');
+        continue;
+      }
       const current = page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true });
       await current.waitFor({ state: 'visible' });
       assert.equal(await current.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');

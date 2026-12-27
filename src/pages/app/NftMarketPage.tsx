@@ -38,6 +38,7 @@ import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import { currentPrice } from '@/lib/market/seaport';
 import { pollLoaded } from '@/lib/poll-loaded';
+import { deviceWidth } from '@/lib/media-url';
 
 type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
@@ -764,7 +765,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                 {activityRows.map(({ type, at, o }) => (
                   <div key={`${type}:${o.orderHash}`} data-nft-activity className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 last:border-b-0">
                     <button type="button" onClick={() => setOpen(targetOf(o))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
+                      <NftArt width={deviceWidth(44)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-semibold text-white">{o.isCollection ? (o.collectionName || t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })) : titleOf(o.nftName, o.tokenId)}</p>
                         {type === 'sale' ? <OrderSeller address={o.maker} profile={o.makerProfile} /> : null}
@@ -810,7 +811,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
           <div data-page-bento className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
             <div className="flex -space-x-2">
               {cart.slice(0, 3).map((o) => (
-                <NftArt key={o.orderHash} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
+                <NftArt key={o.orderHash} width={deviceWidth(32)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
               ))}
             </div>
             <div className="min-w-0 flex-1">

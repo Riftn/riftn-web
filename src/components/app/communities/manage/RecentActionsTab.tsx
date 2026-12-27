@@ -32,7 +32,7 @@ import {
   type CommunityAdminLogEntry,
 } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
-import { personName } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -190,11 +190,11 @@ const ProfileAvatar = memo(function ProfileAvatar({ address }: { address: string
 
 const ProfileName = memo(function ProfileName({ address, onPerson }: { address: string; onPerson: (wallet: string) => void }) {
   const { i18n } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: address });
+  const { data: profile, isLoading } = useDeHubProfile({ userId: address });
   return (
     <button type="button" className="text-white font-medium underline decoration-dotted underline-offset-4"
       title={logLabels(i18n?.language).byPerson} onClick={() => onPerson(address)}>
-      {personName(profile)}
+      {nameOrWait(profile, address, isLoading)}
     </button>
   );
 });

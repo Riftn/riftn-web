@@ -54,3 +54,32 @@ it('waits for the signed-in profile and drops mature previews on opt-out or sign
   state.auth.isAuthenticated = false;
   check(false);
 });
+
+it('keeps the last answer while the profile is read again, but waits for the first one', () => {
+  state.auth = { isAuthenticated: true, isLoading: false, walletAddress: 'another' };
+  state.profile = { isSuccess: true, dataUpdatedAt: 123, isPlaceholderData: false, isRefetching: true, data: { showMatureContent: true } };
+  const { result, rerender } = renderHook(useHomePostFilter);
+  const check = (expected: boolean) => {
+    rerender();
+    expect(result.current(mature)).toBe(expected);
+  };
+  // What this device had saved, still being checked.
+  check(false);
+  state.profile.isRefetching = false;
+  check(true);
+  state.profile.isRefetching = true;
+  check(true);
+  expect(renderHook(useHomePostFilter).result.current(mature)).toBe(true);
+  // Switched off meanwhile.
+  state.profile.data.showMatureContent = false;
+  check(false);
+  state.profile.data.showMatureContent = true;
+  // Another account waits for its own answer, and so does this one after signing out.
+  state.auth.walletAddress = 'third';
+  check(false);
+  state.auth.walletAddress = 'another';
+  state.auth.isAuthenticated = false;
+  check(false);
+  state.auth.isAuthenticated = true;
+  check(false);
+});

@@ -91,6 +91,7 @@ const PrivacyPolicy = () => {
           <li><strong>{t('privacyPolicy.thirdPartyItem8Prefix')}</strong> {t('privacyPolicy.thirdPartyItem8')}</li>
           <li><strong>{t('privacyPolicy.thirdPartyItem9Prefix')}</strong> {t('privacyPolicy.thirdPartyItem9')}</li>
           <li><strong>{t('privacyPolicy.thirdPartyItem10Prefix')}</strong> {t('privacyPolicy.thirdPartyItem10')}</li>
+          <li><strong>{t('privacyPolicy.thirdPartyItem11Prefix')}</strong> {t('privacyPolicy.thirdPartyItem11')}</li>
         </ul>
         <p className="mt-3">{t('privacyPolicy.thirdPartyNote')}</p>
       </Section>

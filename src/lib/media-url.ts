@@ -359,7 +359,10 @@ export function storageImage(url: string | null | undefined, width: number): str
 // 736 / 1100 rather than 720 / 1080: common phones ask for 721 (412 CSS px at
 // 1.75x) and 1081 (412 at 2.625x) device px, one over the old rungs, and the
 // pick is the first rung >= needed, so those phones jumped a whole rung.
-const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
+// 160, 400 and 800 are the ready-made copies: without them a face that needs
+// 137 px stepped to 192 and took the 400 copy, five times the file. index.html
+// has the same steps for the picture it asks for first.
+const WIDTH_LADDER = [64, 96, 128, 160, 192, 256, 360, 400, 480, 736, 800, 1100, 1440, 1920];
 /** The step that lands on the 800 px copy. */
 const PHONE_MAX_WIDTH = 736;
 
@@ -407,6 +410,19 @@ export function isMdUp(): boolean {
   return mdMatches;
 }
 
+/** A picture `width` device px wide from our CDN or Supabase Storage. Anything else is returned untouched. */
+export function sizedImage(url: string, width: number): string {
+  return storageImage(cdnImage(url, { width }), width);
+}
+
+/**
+ * A photo in a chat bubble. Its bubble takes its size from the file, so it is
+ * always the largest copy: a phone photo of 2 MB in a bubble 260 px wide is
+ * 40 KB this way. Hand the same address to FullscreenImageViewer: it opens on
+ * this copy and sharpens to the upload.
+ */
+export const chatPhoto = (url: string): string => cdnImage(url, { width: 800 });
+
 /**
  * A picture at the size of the place it is shown in, `cssPx` wide: the
  * ready-made copy for our CDN, the resizer for Supabase Storage. Anything else
@@ -417,8 +433,7 @@ export function fitImage(url: string, cssPx: number): string;
 export function fitImage(url: string | null | undefined, cssPx: number): string | undefined;
 export function fitImage(url: string | null | undefined, cssPx: number): string | undefined {
   if (!url) return undefined;
-  const width = deviceWidth(cssPx);
-  return storageImage(cdnImage(url, { width }), width);
+  return sizedImage(url, deviceWidth(cssPx));
 }
 
 /** A phone-wide window. False on the server, which has no window to measure. */

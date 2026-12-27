@@ -1697,6 +1697,7 @@ function BuildBoard() {
                 person={person}
                 onPick={(next) => { setPerson(next); if (next) { setMineOnly(false); setSavedOnly(false); } }}
                 onOpen={() => setPickingPerson(true)}
+                loading={!hasAllShipped && !isShippedLoadError}
                 rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
               />
             )}
@@ -1972,7 +1973,6 @@ function BuildBoard() {
             <RequestLoadError retry={() => refetchOptions()} />
           ) : visibleOptions.length > 0 ? (
             <div className="space-y-3">
-              <p className="px-1 text-[13px] leading-snug text-zinc-400">{t('features.optionsIntro')}</p>
               {visibleOptions.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
                   <FeatureCard

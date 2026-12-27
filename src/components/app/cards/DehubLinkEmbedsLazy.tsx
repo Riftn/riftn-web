@@ -18,6 +18,7 @@
 import { lazy, Suspense, useMemo } from 'react';
 import type { DehubLinkMatch } from '@/lib/dehub-links';
 import { MAX_EMBEDS_PER_MESSAGE, findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
+import { LinkCardRoom } from './LinkCardRoom';
 
 const DehubLinkEmbedsImpl = lazy(() =>
   import('./DehubLinkEmbed').then((m) => ({ default: m.DehubLinkEmbeds })),
@@ -34,7 +35,7 @@ export function DehubLinkEmbeds({
   // all, or every card in the feed queues a chunk it has no use for.
   if (links.length === 0) return null;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={links.map((link) => <LinkCardRoom key={`${link.kind}-${link.path}`} link={link} compact={compact} />)}>
       <DehubLinkEmbedsImpl links={links} compact={compact} />
     </Suspense>
   );

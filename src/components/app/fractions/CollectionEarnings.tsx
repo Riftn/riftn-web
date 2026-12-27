@@ -24,6 +24,7 @@ import { orderNet, soldOrders } from '@/lib/market/nft-sales';
 import type { NftTarget } from './FractionsOverview';
 import { FractionThumb } from './FractionThumb';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { deviceWidth } from '@/lib/media-url';
 
 /** Money keeps its exact amount: grouped, never shortened. */
 const money = (n: number, locale: string) => n.toLocaleString(locale, { maximumFractionDigits: 6 });
@@ -291,7 +292,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
                   onClick={() => onOpenNft({ chainId: o.chainId, contract: o.contract, tokenId: o.tokenId })}
                   className="flex min-h-[60px] w-full items-center gap-3 py-2.5 text-left"
                 >
-                  <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-10 w-10 shrink-0 rounded-lg" />
+                  <NftArt width={deviceWidth(40)} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-10 w-10 shrink-0 rounded-lg" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium text-white">{o.nftName?.trim() || `#${o.tokenId}`}</span>
                     <span className="block truncate text-[12px] text-zinc-400">

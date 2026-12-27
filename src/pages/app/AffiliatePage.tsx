@@ -51,7 +51,7 @@ import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
 import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimCard";
 
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
-import { personName, someone } from '@/lib/person-name';
+import { personName, shortWallet, someone } from '@/lib/person-name';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
@@ -733,10 +733,10 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
     address: viewerWallet || undefined,
   });
 
-  const username = profile?.handle && profile.handle !== "@unknown"
+  const username = profile?.handle
     ? profile.handle.replace(/^@/, "")
     : null;
-  const name = personName(profile);
+  const name = personName(profile, shortWallet(entry.address));
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
   const joined = formatReferralDate(entry.createdAt);
 

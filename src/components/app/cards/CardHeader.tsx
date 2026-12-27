@@ -24,7 +24,7 @@ import { BADGE_TAP_LINE } from '@/lib/name-badge-layout';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { readyProfile } from '@/lib/open-profile';
-import { prefetchProfileOpen } from '@/hooks/use-dehub-profile';
+import { prefetchProfileOpen, readProfileOpen } from '@/hooks/use-dehub-profile';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -160,11 +160,11 @@ export function CardHeader({
   // own reads, so the page opens from cache. A finger or pen starts them with its
   // press: the click itself keeps a slow phone too busy to send anything.
   const warmTimer = useRef<number | undefined>(undefined);
-  const warmProfileData = () => {
+  const warmProfileData = (read = prefetchProfileOpen) => {
     const name = creatorUsername?.replace('@', '') || undefined;
     if (!name && !creatorId) return;
     if (viewerAddress && creatorId && creatorId.toLowerCase() === viewerAddress.toLowerCase()) return;
-    prefetchProfileOpen(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined, address: creatorId });
+    read(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined, address: creatorId });
   };
   const onWarmEnter = (e: React.PointerEvent) => {
     // A finger "enters" as it lands, so the press below answers for it.
@@ -172,11 +172,11 @@ export function CardHeader({
     warmProfilePage();
     if (e.pointerType !== 'mouse' || !isDesktopPointer()) return;
     window.clearTimeout(warmTimer.current);
-    warmTimer.current = window.setTimeout(warmProfileData, PROFILE_HOVER_WARM_MS);
+    warmTimer.current = window.setTimeout(() => warmProfileData(), PROFILE_HOVER_WARM_MS);
   };
   const onWarmDown = (e: React.PointerEvent) => {
     window.clearTimeout(warmTimer.current);
-    whenPressed(e.pointerType, () => { warmProfilePage(); warmProfileData(); });
+    whenPressed(e.pointerType, () => { warmProfilePage(); warmProfileData(readProfileOpen); });
   };
   const onWarmLeave = () => window.clearTimeout(warmTimer.current);
   useEffect(() => () => window.clearTimeout(warmTimer.current), []);

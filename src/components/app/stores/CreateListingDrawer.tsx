@@ -192,12 +192,12 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
               </Select>
             </div>
           </div>
-          <label className="flex items-center gap-3 cursor-pointer">
+          <label className="flex min-h-11 items-center justify-between gap-3 cursor-pointer">
+            <span className="text-sm text-zinc-300">{t('stores.podToggle')}</span>
             <Switch
               checked={isPod}
               onCheckedChange={v => { setIsPod(v); if (v) { setIsDigital(false); setCategory('merch'); } }}
             />
-            <Label className="text-zinc-300 cursor-pointer">{t('stores.podToggle')}</Label>
           </label>
           {isPod && (
             <div className="space-y-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
@@ -227,9 +227,9 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
             </div>
           )}
           {!isPod && (
-            <label className="flex items-center gap-3 cursor-pointer">
+            <label className="flex min-h-11 items-center justify-between gap-3 cursor-pointer">
+              <span className="text-sm text-zinc-300">{t('stores.digitalItem')}</span>
               <Switch checked={isDigital} onCheckedChange={setIsDigital} />
-              <Label className="text-zinc-300 cursor-pointer">{t('stores.digitalItem')}</Label>
             </label>
           )}
           {!isDigital && !isPod && (

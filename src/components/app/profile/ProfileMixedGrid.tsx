@@ -21,6 +21,7 @@ import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { warmPostPage } from '@/lib/preload-post-page';
 import { warmPostData } from '@/lib/post-warm';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
+import { hintedImageRatio } from '@/lib/image-size-hints';
 import { useTranslation } from 'react-i18next';
 import { openProfileEvent } from '@/lib/profile-event';
 import { useNavigate } from 'react-router-dom';
@@ -111,8 +112,11 @@ function tallImage(url: string | undefined): string | undefined {
 
 function tileImage(url: string | undefined): string | undefined {
   if (!url || typeof window === 'undefined') return url;
+  // An upright photo fills the tile at the tile's own width: half the file.
+  const shape = hintedImageRatio(url);
+  const room = shape ? Math.min(Math.max((shape * 4) / 3, 1), 1.4) : 1.4;
   // The grid is never wider than the profile column (~720px on desktop).
-  return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 3) * 1.4) });
+  return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 3) * room) });
 }
 
 /** Strip markdown-ish noise so a poster tile shows words, not syntax. */

@@ -597,8 +597,10 @@ export function useLeaveCommunity() {
 
 // ─── Pinned communities ─────────────────────────────────────────────────────
 
-export function usePinnedCommunities(walletAddress: string | null | undefined) {
-  return useQuery({
+export const usePinnedCommunities = (walletAddress: string | null | undefined) => useQuery(pinnedCommunitiesQuery(walletAddress));
+
+export function pinnedCommunitiesQuery(walletAddress: string | null | undefined) {
+  return {
     queryKey: ['communities', 'pinned', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return [];
@@ -613,7 +615,7 @@ export function usePinnedCommunities(walletAddress: string | null | undefined) {
     },
     enabled: !!walletAddress,
     staleTime: 60_000,
-  });
+  };
 }
 
 export function usePinCommunity() {

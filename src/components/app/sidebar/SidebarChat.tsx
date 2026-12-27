@@ -8,7 +8,7 @@ import { InPlaceEditField, editOnClick } from '@/components/app/chat/InPlaceEdit
 import { cn } from '@/lib/utils';
 import { useDraft } from '@/hooks/use-draft';
 import { followsNewest, useStickToBottom } from '@/hooks/use-stick-to-bottom';
-import { useState, useId, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import { lazy, Suspense, useState, useId, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { Loader2 } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -29,8 +29,8 @@ import { PastedGif } from '@/components/app/chat/PastedGif';
 import { pastedGif } from '@/lib/pasted-gif';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { useLiveChatRooms, useLiveChatMessages, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
-import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage } from '@/lib/api/dehub';
+import { useLiveChatRooms, useLiveChatMessages, useLiveChatPresence, useLiveChatRoomDetails, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
+import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage, banLiveChatUser, unbanLiveChatUser, pinLiveChatMessage, unpinLiveChatMessage, forwardPublicChatLine } from '@/lib/api/dehub';
 import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
@@ -81,6 +81,12 @@ import { usePublicChatDelete } from '@/components/app/chat/PublicChatDeleteDialo
 import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { stripBold } from '@/lib/bold-markup';
 import { personName } from '@/lib/person-name';
+import { canLinkMessage, copyChatMessageLink, copyLinkLabel } from '@/lib/chat-message-link';
+import { groupGiftId, lineWords } from '@/lib/group-gift';
+
+// Opened or drawn only when needed, so the panel stays light on Home.
+const GroupGiftCard = lazy(() => import('../chat/GroupGiftCard').then((m) => ({ default: m.GroupGiftCard })));
+const ForwardMessageDialog = lazy(() => import('../chat/ForwardMessageDialog').then((m) => ({ default: m.ForwardMessageDialog })));
 
 /**
  * A text message in the side panel, with the same cards every other chat
@@ -272,7 +278,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   const {
     messages, isLoading: messagesLoading, isSending, send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
-    staff, communityMute, toggleDownvote, isModerator, catchUp,
+    staff, communityMute, toggleDownvote, isModerator, isSuperModerator, catchUp,
     hasOlder, loadingOlder, loadOlder: loadOlderPage, signInWall,
   } = useLiveChatMessages(roomId, { pageSize: SIDE_CHAT_PAGE });
   const { onlineCount } = useLiveChatPresence(roomId);
@@ -302,7 +308,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const hiddenLines = useHiddenLines(walletAddress);
   const { requestDelete, dialog: deleteDialog } = usePublicChatDelete({
     account: walletAddress,
-    canDeleteAny: false,
+    canDeleteAny: isModerator,
     deleteForEveryone: deleteMessage,
   });
 
@@ -488,15 +494,66 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const menuMine = menuMsg && walletAddress
     ? Object.entries(menuMsg.reactions ?? {}).filter(([, who]) => who.some((a) => a.toLowerCase() === walletAddress.toLowerCase())).map(([emoji]) => emoji)
     : [];
+  // Moderators pin from here too, so they need to know what is pinned now.
+  const { room: roomDetails } = useLiveChatRoomDetails(isModerator ? roomId : null);
+  const [pinOverride, setPinOverride] = useState<string | null | undefined>(undefined);
+  const lastPin = (roomDetails?.pinnedMessages as unknown[] | undefined)?.slice(-1)[0] as { id?: string; _id?: string } | string | undefined;
+  const pinnedId = pinOverride !== undefined ? pinOverride : (typeof lastPin === 'string' ? lastPin : lastPin?.id || lastPin?._id || null);
+  const togglePin = async (id: string) => {
+    if (!roomId) return;
+    const unpin = pinnedId === id;
+    try {
+      await (unpin ? unpinLiveChatMessage(roomId, id) : pinLiveChatMessage(roomId, id));
+      setPinOverride(unpin ? null : id);
+      toast.success(unpin ? _copy('msgMenu.unpinned', { defaultValue: 'Message unpinned' }) : _copy('msgMenu.pinned', { defaultValue: 'Message pinned' }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : _copy('msgMenu.pinFailed', { defaultValue: 'Could not pin the message' }));
+    }
+  };
+  const setBanned = async (msg: SupabaseLiveChatMessage, banned: boolean) => {
+    if (!roomId || !msg.sender_address) return;
+    const value1 = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy('copy.b512d97e7cbf', { defaultValue: 'User' }));
+    try {
+      await (banned ? banLiveChatUser(roomId, msg.sender_address) : unbanLiveChatUser(roomId, msg.sender_address));
+      toast.success(banned
+        ? _copy('copy.40d34517b8a0', { defaultValue: '{{value1}} has been banned', value1 })
+        : _copy('copy.4715f5cd4252', { defaultValue: '{{value1}} has been unbanned', value1 }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : banned
+        ? _copy('copy.d0cae9640dc7', { defaultValue: "Couldn't ban user" })
+        : _copy('copy.29166786d637', { defaultValue: "Couldn't unban user" }));
+    }
+  };
+  // Forward a line to someone's DM: it lands there as a quote card.
+  const [forwardId, setForwardId] = useState<string | null>(null);
+  const forwardTo = (conversationId: string) => {
+    if (!forwardId) return;
+    forwardPublicChatLine(forwardId, conversationId).then(
+      () => toast.success(_copy('publicQuote.sent', { defaultValue: 'Forwarded' })),
+      (e: unknown) => toast.error(e instanceof Error && e.message ? e.message : _copy('copy.60761edbfeb6', { defaultValue: 'Could not forward the message.' })),
+    );
+  };
   const menuActions: MessageMenuAction[] = [];
   if (menuMsg) {
+    const saved = /^[0-9a-f]{24}$/i.test(menuMsg.id) && !menuMsg.send_state;
+    const assistant = isAssistantAddress(menuMsg.sender_address);
+    const words = lineWords(menuMsg.content).trim();
+    const pinned = pinnedId === menuMsg.id;
     const own = !!walletAddress && menuMsg.sender_address?.toLowerCase() === walletAddress.toLowerCase();
     if (isAuthenticated) menuActions.push({ key: 'reply', icon: menuIcons.reply, label: _copy('copy.c253f451bdd5', { defaultValue: 'Reply' }), onSelect: () => setReplyTo(menuMsg), hint: 'R' });
     if (own && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => startEdit(menuMsg.id), hint: 'E' });
-    if (menuMsg.content?.trim() && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
-      onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
+    if (isModerator && saved) menuActions.push({
+      key: 'pin', icon: pinned ? menuIcons.unpin : menuIcons.pin, hint: 'P',
+      label: pinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }),
+      onSelect: () => void togglePin(menuMsg.id),
     });
+    // Captions and gifts have words too; a GIF's content is only its address.
+    if (words && menuMsg.message_type !== 'gif') menuActions.push({
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
+      onSelect: () => { void navigator.clipboard?.writeText(words).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
+    });
+    if (roomId && canLinkMessage(menuMsg.id)) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L', onSelect: () => copyChatMessageLink({ kind: 'public', roomId }, menuMsg.id) });
+    if (isAuthenticated && saved) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), hint: 'F', onSelect: () => setForwardId(menuMsg.id) });
     if (menuMsg.content?.trim() && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push(
       sideTranslated
         ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: () => { setSideTranslated(false); setOriginalSignal((n) => n + 1); } }
@@ -507,13 +564,18 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? sideMediaUrl : null);
     if (saveGif) menuActions.push(saveGif);
     if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
-    if (!own && roomId === 'global' && !isAssistantAddress(menuMsg.sender_address) && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
+    if (!own && roomId === 'global' && !assistant && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
       key: 'downvote', divided: true, icon: menuIcons.downvote,
       label: menuMsg.downvoted ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' }) : _copy('publicChat.downvote', { defaultValue: 'Downvote' }),
       onSelect: () => (isAuthenticated ? toggleDownvote(menuMsg.id) : openLoginModal()),
     });
     if (own) menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
-    if (own) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => requestDelete(menuMsg.id, true) });
+    if (own || (isModerator && saved)) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => requestDelete(menuMsg.id, own) });
+    if (isModerator && saved && !own && !assistant) {
+      // Moderators can't ban each other: only a super moderator can.
+      if (isSuperModerator || !staff.includes((menuMsg.sender_address || '').toLowerCase())) menuActions.push({ key: 'ban', destructive: true, icon: menuIcons.ban, label: _copy('chatHold.ban', { defaultValue: 'Ban' }), onSelect: () => void setBanned(menuMsg, true) });
+      menuActions.push({ key: 'unban', icon: menuIcons.unban, label: _copy('chatHold.unban', { defaultValue: 'Unban' }), onSelect: () => void setBanned(menuMsg, false) });
+    }
   }
   const lineMenu = menuPoint.mounted && menuMsg ? (
     <MessageMenu
@@ -534,6 +596,11 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     <div data-sidebar-chat className="flex flex-col h-full pl-px">
       {lineMenu}
       {deleteDialog}
+      {forwardId && (
+        <Suspense fallback={null}>
+          <ForwardMessageDialog open onOpenChange={(open) => { if (!open) setForwardId(null); }} onSelect={forwardTo} />
+        </Suspense>
+      )}
       <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
       <div className="relative flex-1">
         <div
@@ -707,7 +774,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                     >
                       <CornerDownRight className="w-2.5 h-2.5" />
                       <span className="font-medium">{msg.reply_to.sender_name}</span>
-                      <span className="truncate max-w-[120px]">{stripBold(msg.reply_to.content)}</span>
+                      <span className="truncate max-w-[120px]">{stripBold(lineWords(msg.reply_to.content))}</span>
                     </button>
                   )}
                   <div className="relative flex items-start gap-2">
@@ -756,6 +823,10 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                         <div className="mt-1">
                           <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
                         </div>
+                      ) : groupGiftId(msg) ? (
+                        <Suspense fallback={<div aria-hidden className="mt-1 h-[184px] w-full animate-pulse rounded-2xl bg-white/[0.06]" />}>
+                          <GroupGiftCard compact id={groupGiftId(msg)!} communityId="global" walletAddress={walletAddress} canTake={isAuthenticated} />
+                        </Suspense>
                       ) : (
                         <SidebarMessageBody
                           content={msg.content}
@@ -813,7 +884,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
             <span className="text-[11px] font-medium text-white">
               {replyTo.sender_display_name || replyTo.sender_username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[11px] text-zinc-400 truncate">{lineWords(replyTo.content) || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button aria-label={_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })} onClick={() => setReplyTo(null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3 h-3" />

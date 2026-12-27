@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cdnImage, cdnImageSource, cdnImageSrcSet, isImageCopyUrl } from '../media-url';
 
@@ -39,6 +41,11 @@ describe('cdnImage picks a ready-made copy', () => {
   });
 });
 
+it('asks for the first picture in the same steps from the page file', () => {
+  const steps = (file: string, pattern: RegExp) => readFileSync(resolve(process.cwd(), file), 'utf8').match(pattern)?.[1];
+  expect(steps('index.html', /var ladder = \[([^\]]+)\]/)).toBe(steps('src/lib/media-url.ts', /WIDTH_LADDER = \[([^\]]+)\]/));
+});
+
 describe('picture sizes by screen width', () => {
   const load = async (wide: boolean, dpr: number) => {
     vi.resetModules();
@@ -61,6 +68,8 @@ describe('picture sizes by screen width', () => {
     expect(m.cdnImage(RAW, { width: m.deviceWidth(360) })).toBe(copy(800));
     expect(m.cdnImage(RAW, { width: m.deviceWidth(120) })).toBe(copy(400));
     expect(m.cdnImage(RAW, { width: m.deviceWidth(40) })).toBe(copy(160));
+    // 156 px: the copy of 160 is enough.
+    expect(m.cdnImage(RAW, { width: m.deviceWidth(52) })).toBe(copy(160));
   });
 
   it('keeps the original in a list that has no copy to offer', async () => {

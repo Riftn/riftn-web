@@ -565,7 +565,7 @@ export function ProfileHeader({
   );
 
   // Only ever on your own profile: nobody else can open your year.
-  const wrapName = apiProfile?.handle && apiProfile.handle !== '@unknown' ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
+  const wrapName = apiProfile?.handle ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
   const wrapUp = isViewingOwnProfile && wrapName && wrapUpInSeason() ? wrapUpPath(wrapName) : null;
 
   return (
@@ -588,11 +588,13 @@ export function ProfileHeader({
             alt={_copy("copy.fa8d84566676", { defaultValue: "Cover" })}
             className="w-full h-full object-cover"
             fetchPriority="high"
+            onLoad={(e) => e.currentTarget.parentElement!.style.setProperty('--profile-cover', `url("${e.currentTarget.currentSrc}")`)}
           />
           {/* Phone pull-to-refresh: the photo itself stretches up into the gap
-              and two blur panes deepen toward the top (profile-pull.css). */}
-          <span data-profile-cover-blur="soft" aria-hidden style={{ backgroundImage: `url("${coverSrc}")` }} />
-          <span data-profile-cover-blur="deep" aria-hidden style={{ backgroundImage: `url("${coverSrc}")` }} />
+              and two blur panes deepen toward the top (profile-pull.css). They
+              reuse the file the photo loaded. */}
+          <span data-profile-cover-blur="soft" aria-hidden />
+          <span data-profile-cover-blur="deep" aria-hidden />
           {savingImage === 'cover' && savingSpinner}
         </button>
       ))}

@@ -71,7 +71,7 @@ function drawNight(root: HTMLElement): void {
   if (readsEnglish() && matchMedia('(max-width: 767px)').matches) {
     const title = dark.appendChild(document.createElement('b'));
     title.textContent = 'Arcade';
-    title.style.cssText = "position:absolute;left:16px;top:calc(6px + env(safe-area-inset-top));font:600 18px/44px Manrope,'Manrope Fallback',sans-serif;color:#fff";
+    title.style.cssText = "position:absolute;left:62px;top:calc(6px + env(safe-area-inset-top));font:600 18px/44px Manrope,'Manrope Fallback',sans-serif;color:#fff";
   }
   root.appendChild(dark);
 }
@@ -82,8 +82,7 @@ function draw({ bones, size, shapes, opens, words: headings, picture, night }: P
   // No grey boot page any more means the app has drawn already.
   if (!root || !boot) return;
   if (night && likelyStreet()) {
-    // Beside a computer's side menu there is nothing yet.
-    if (size !== 'desktop') drawNight(root);
+    drawNight(root);
     return;
   }
   if (opens && signedIn) {

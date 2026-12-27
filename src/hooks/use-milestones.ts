@@ -67,8 +67,11 @@ export function earnedByRarity(milestones: Milestone[]): Milestone[] {
  * stands. Worked out on the server from stats it already keeps, and cached
  * there for a few minutes, so the app and web show the same badges.
  */
-export function useMilestones(address?: string | null, { refreshOnMount = false } = {}) {
-  return useQuery({
+export const useMilestones = (address?: string | null, { refreshOnMount = false } = {}) =>
+  useQuery({ ...milestonesQuery(address), refetchOnMount: refreshOnMount ? 'always' : true });
+
+export function milestonesQuery(address?: string | null) {
+  return {
     queryKey: ['profile-milestones', address?.toLowerCase()],
     queryFn: async (): Promise<Milestones | null> => {
       const token = getAuthToken();
@@ -82,9 +85,8 @@ export function useMilestones(address?: string | null, { refreshOnMount = false 
       return (json?.result ?? null) as Milestones | null;
     },
     enabled: !!address,
-    refetchOnMount: refreshOnMount ? 'always' : true,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     retry: 1,
-  });
+  };
 }

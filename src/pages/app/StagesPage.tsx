@@ -607,7 +607,7 @@ export default function StagesPage() {
 
   const recentRecordings = recentPastStages.length > 0 && (
     <div>
-      <div data-on-scene className="flex items-center justify-between px-1 mb-2">
+      <div data-scene-pane className="flex items-center justify-between px-1 mb-2">
         <h3 className={cn('text-white font-semibold text-sm', colourful && 'flex items-center gap-2')}>
           {colourful && <History size={17} className="shrink-0 text-violet-400" aria-hidden="true" />}
           {t('stages.pastStages')}

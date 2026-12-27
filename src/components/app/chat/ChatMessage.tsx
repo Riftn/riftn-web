@@ -35,7 +35,7 @@ import X from "@/components/ui/cut-icons/close";
 
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarCdnFallbackUrl, chatPhoto } from '@/lib/media-url';
 import { TranslatableText, renderTextWithLinks } from '../TranslatableText';
 import { ChatLinkPreviews } from './ChatLinkPreviews';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
@@ -759,10 +759,10 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
           <div className="mt-1">
             <PublicAttachment url={message.imageUrl}>
             <img
-              src={message.imageUrl}
+              src={chatPhoto(message.imageUrl)}
               alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
               className="max-w-xs max-h-64 rounded-lg object-cover cursor-zoom-in"
-              onClick={() => setViewingImage(message.imageUrl!)}
+              onClick={() => setViewingImage(chatPhoto(message.imageUrl!))}
             />
             </PublicAttachment>
             <FullscreenImageViewerLazy

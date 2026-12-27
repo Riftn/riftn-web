@@ -22,6 +22,9 @@ runs one job locally for a listen.
 """
 from __future__ import annotations
 
+import ctypes
+import fcntl
+import gc
 import hashlib
 import json
 import os
@@ -29,8 +32,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import traceback
+from contextlib import contextmanager
 from typing import Any
 
 import numpy as np
@@ -40,6 +45,8 @@ import torch
 
 SR = 24_000
 MODEL = "chatterbox-multilingual-v3"
+# Named in kept lines, so one read by another build is never joined to these.
+BUILD = "light-2"
 REF_TARGET_S = 20.0
 # Three seconds of the speaker is a rougher copy than twenty, but it is still
 # their pitch and tone. Below that the stock voice reads the lines.
@@ -48,6 +55,9 @@ REF_MIN_S = 3.0
 REF_LINE_S = 1.0
 REF_SHORT_LINE_S = 0.6
 MAX_STRETCH = 1.5
+# A translation is often longer than the original. It may run on into the
+# silence after its line this far before it has to be sped up.
+BORROW_S = 2.5
 # Every line lands at the same speech level, whatever the sample's own level.
 TARGET_RMS = 0.12
 # Longer text is read sentence by sentence: one long passage can run past what
@@ -62,6 +72,17 @@ MERGE_MAX_S = 9.0
 MERGE_MAX_CHARS = 240
 # Lines of a dub nobody came back for are cleared after this.
 KEEP_LINES_S = 7 * 24 * 60 * 60
+# A saved job is started again after a restart this many times. One that keeps
+# taking the worker down with it is reported as failed.
+MAX_RESUMES = 3
+# The site, its database and the lives share this machine. A dub stops while
+# other work fills the processors or memory runs short, but never for longer
+# than this at a stretch, and then it runs for a while before stopping again.
+HOST_WAIT_S = 10 * 60
+HOST_RUN_S = 2 * 60
+HOST_FREE_KB = 1_000_000
+# A stage replay lets every waiting video dub go first, up to this long.
+VIDEO_WAIT_S = 2 * 60 * 60
 
 LANGUAGES = {"ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh"}
 
@@ -71,18 +92,148 @@ _tts = None
 def tts():
     global _tts
     if _tts is None:
-        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-
         device = "cuda" if torch.cuda.is_available() else "cpu"
         print(f"loading {MODEL} on {device}")
         torch.set_num_threads(int(os.environ.get("DUB_CPU_THREADS", "2")))
-        _tts = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
-        if _tts.sr != SR:
-            raise RuntimeError(f"unexpected sample rate {_tts.sr}")
+        engine = load_engine(device)
+        if engine.sr != SR:
+            raise RuntimeError(f"unexpected sample rate {engine.sr}")
         # One line can take minutes on a CPU, so waiting between lines is not
         # enough. The model runs once for every sliver of speech: wait there.
-        _tts.t3.tfmr.register_forward_pre_hook(lambda *_: step_aside())
+        engine.t3.tfmr.register_forward_pre_hook(lambda *_: make_room())
+        engine.t3.inference = bounded(engine.t3.inference, engine.t3.hp.stop_speech_token)
+        _tts = engine
     return _tts
+
+
+def load_engine(device: str):
+    """Chatterbox, put together a part at a time. The stock loader holds two
+    copies of every part at once, over 7 GB, on a machine with 16."""
+    from chatterbox import mtl_tts
+    from chatterbox.models.s3gen import S3Gen
+    from huggingface_hub import hf_hub_download, snapshot_download
+    from safetensors.torch import load_file
+
+    weights = "t3_mtl23ls_v3.safetensors"
+    folder = snapshot_download(
+        mtl_tts.REPO_ID,
+        allow_patterns=[weights, "ve.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json"],
+    )
+
+    def part(name: str) -> str:
+        return os.path.join(folder, name)
+
+    t3 = mtl_tts.T3(mtl_tts.T3Config.multilingual())
+    t3.load_state_dict(load_file(part(weights)), assign=True)
+    t3.to(device).eval()
+    if device == "cpu":
+        # Its cache keeps some 40 MB for every new line length and never gives
+        # it back: over a gigabyte by the end of a long stage.
+        torch.backends.mkldnn.set_flags(False)
+        shrink(t3.tfmr)
+        give_back()
+
+    # The two-step sound decoder made for Chatterbox Turbo reads the same
+    # speech tokens. It is over four times faster than the ten-step one, with
+    # the same words and the same likeness to the speaker.
+    s3gen = S3Gen(meanflow=True)
+    decoder = hf_hub_download("ResembleAI/chatterbox-turbo", "s3gen_meanflow.safetensors")
+    s3gen.load_state_dict(load_file(decoder), assign=True)
+    s3gen.to(device).eval()
+
+    ve = mtl_tts.VoiceEncoder()
+    ve.load_state_dict(torch.load(part("ve.pt"), map_location="cpu", weights_only=True))
+    ve.to(device).eval()
+    tokenizer = mtl_tts.MTLTokenizer(part("grapheme_mtl_merged_expanded_v1.json"))
+    conds = mtl_tts.Conditionals.load(part("conds.pt"), map_location="cpu").to(device)
+    return mtl_tts.ChatterboxMultilingualTTS(t3, s3gen, ve, tokenizer, device, conds=conds)
+
+
+def shrink(model) -> None:
+    """Write the speech with weights stored in a quarter of the space. Most of
+    its time goes on fetching them from memory, so it is over twice as fast.
+
+    The text is still taken in at full precision. All its letters go through
+    at once and would share one rounding step, set by the largest of them:
+    that blurs the rest, and the voice slurs and slows down. Speech is written
+    one piece at a time, where rounding costs next to nothing. The full weights
+    stay in the model's file, read when needed, not in the worker's memory."""
+    from torch.ao.quantization import per_channel_dynamic_qconfig, quantize_dynamic
+
+    if "fbgemm" not in torch.backends.quantized.supported_engines:
+        return
+    torch.backends.quantized.engine = "fbgemm"
+
+    class Linear(torch.nn.Module):
+        def __init__(self, full):
+            super().__init__()
+            self.full = full
+            self.small = quantize_dynamic(torch.nn.Sequential(full), {torch.nn.Linear: per_channel_dynamic_qconfig})[0]
+
+        def forward(self, x):
+            return self.full(x) if x.shape[1] > 1 else self.small(x)
+
+    for name in [name for name, module in model.named_modules() if isinstance(module, torch.nn.Linear)]:
+        parent, _, leaf = name.rpartition(".")
+        setattr(model.get_submodule(parent), leaf, Linear(model.get_submodule(name)))
+
+
+# Fewest and most speech tokens the line being read can sensibly take.
+_token_range = (0, 1000)
+
+
+def token_range(text: str) -> tuple[int, int]:
+    """There are 25 speech tokens to a second. Around twice the usual reading
+    speed either way is still a person talking."""
+    digits = sum(c.isdigit() for c in text)
+    wide = sum(ord(c) >= 0x2E80 and c.isalnum() and not c.isdigit() for c in text)
+    other = sum(c.isalpha() for c in text) - wide
+    return int(wide * 1.3 + other * 0.6), min(1000, int(75 + wide * 8 + other * 4 + digits * 14))
+
+
+def bounded(read, stop: int):
+    """Now and then the model never finds the end of a line and babbles for
+    forty seconds, or stops after a syllable. Read the line again when that
+    happens: another try nearly always comes out right."""
+
+    def inference(**kwargs):
+        least, most = _token_range
+        best = None
+        for _ in range(3):
+            tokens = read(**{**kwargs, "max_new_tokens": most})
+            if int(tokens[0, -1]) != stop:
+                continue
+            if tokens.shape[1] >= least:
+                return tokens
+            if best is None or tokens.shape[1] > best.shape[1]:
+                best = tokens
+        if best is None:
+            raise RuntimeError("the line never ended")
+        return best
+
+    return inference
+
+
+def let_go() -> None:
+    """Hand the model's memory back once nothing is waiting to be read. It is
+    several GB, the site and its database share the machine, and loading it
+    again takes far less time than a dub."""
+    global _tts
+    if _tts is None:
+        return
+    _tts = None
+    _voices.clear()
+    give_back()
+
+
+def give_back() -> None:
+    # The model refers to itself, so it only goes when collected.
+    gc.collect()
+    try:
+        # Freed memory otherwise stays with this process.
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def sh(*cmd: str) -> None:
@@ -232,7 +383,7 @@ def line_path(text: str, ref: str | None, lang: str) -> str:
     if ref and ref not in _samples:
         with open(ref, "rb") as f:
             _samples[ref] = hashlib.sha256(f.read()).hexdigest()
-    key = json.dumps([MODEL, lang, _samples[ref] if ref else None, text])
+    key = json.dumps([MODEL, BUILD, lang, _samples[ref] if ref else None, text])
     return os.path.join(_lines_dir or "", hashlib.sha256(key.encode()).hexdigest() + ".npy")
 
 
@@ -271,9 +422,154 @@ def step_aside() -> None:
     makes room while a viewer's clip is being cut."""
 
 
-def synth(text: str, ref: str | None, lang: str) -> np.ndarray:
+_host = {"checked": 0.0, "resumed": 0.0}
+
+
+def host_busy() -> bool:
+    """Whether other work wants this machine. Unknown counts as no."""
+    try:
+        with open("/proc/meminfo") as f:
+            free = next(int(line.split()[1]) for line in f if line.startswith("MemAvailable"))
+        own = int(os.environ.get("DUB_CPU_THREADS", "2"))
+        return free < HOST_FREE_KB or os.getloadavg()[0] - own > (os.cpu_count() or 1)
+    except (OSError, StopIteration, ValueError):
+        return False
+
+
+def wait_for_host() -> None:
+    now = time.monotonic()
+    if now - _host["checked"] < 5 or now - _host["resumed"] < HOST_RUN_S:
+        return
+    _host["checked"] = now
+    if not host_busy():
+        return
+    print("the machine is busy, waiting")
+    while host_busy() and time.monotonic() - now < HOST_WAIT_S:
+        time.sleep(5)
+    _host["resumed"] = time.monotonic()
+
+
+def make_room() -> None:
     step_aside()
+    wait_for_host()
+
+
+# ───────────────────────────── one at a time ─────────────────────────────
+
+
+def cache_path(*names: str) -> str | None:
+    root = os.environ.get("XDG_CACHE_HOME")
+    return os.path.join(root, *names) if root else None
+
+
+@contextmanager
+def video_turn():
+    """Held by the video worker while it dubs. The kernel drops it with the
+    process, so a crash never leaves it behind."""
+    path = cache_path("video-dub.lock")
+    lock = None
+    try:
+        if path:
+            lock = open(path, "a")
+            fcntl.flock(lock, fcntl.LOCK_EX)
+    except OSError as e:
+        print(f"video turn not held: {type(e).__name__}")
+    try:
+        yield
+    finally:
+        if lock:
+            lock.close()
+
+
+_video = {"checked": 0.0}
+
+
+def let_videos_finish() -> None:
+    """The stage worker's wait. A viewer sits in front of a video; a stage
+    replay is an hour long and dubbed in the background."""
+    now = time.monotonic()
+    path = cache_path("video-dub.lock")
+    if not path or now - _video["checked"] < 5:
+        return
+    _video["checked"] = now
+    while time.monotonic() - now < VIDEO_WAIT_S:
+        try:
+            with open(path, "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            time.sleep(5)
+        except OSError:
+            return
+
+
+# ───────────────────────────── saved jobs ────────────────────────────────
+
+
+def job_file(queue: str, job: dict) -> str | None:
+    return cache_path("dub-jobs", queue, hashlib.sha256(str(job["dubId"]).encode()).hexdigest()[:32] + ".json")
+
+
+def save_job(queue: str, job: dict) -> None:
+    """Keep an accepted job until it is done. Every release restarts the
+    worker, and the jobs it held used to be lost with it for six hours. The
+    worker secret stays out of the file."""
+    path = job_file(queue, job)
+    if not path:
+        return
+    try:
+        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+        with open(path + ".part", "w") as f:
+            json.dump({k: v for k, v in job.items() if k != "secret"}, f)
+        os.replace(path + ".part", path)
+    except OSError as e:
+        print(f"job not kept: {type(e).__name__}")
+
+
+def drop_job(queue: str, job: dict) -> None:
+    path = job_file(queue, job)
+    try:
+        if path:
+            with open(path) as f:
+                # A newer attempt at the same dub may have taken its place.
+                if json.load(f).get("jobId") != job.get("jobId"):
+                    return
+            os.remove(path)
+    except (OSError, ValueError):
+        pass
+
+
+def saved_jobs(queue: str, secret: str) -> list[dict]:
+    """Jobs a restart cut off, oldest first."""
+    folder = cache_path("dub-jobs", queue)
+    jobs = []
+    for name in os.listdir(folder) if folder and os.path.isdir(folder) else []:
+        if not name.endswith(".json"):
+            continue
+        path = os.path.join(folder, name)
+        try:
+            with open(path) as f:
+                job = json.load(f)
+        except (OSError, ValueError):
+            continue
+        job["resumes"] = int(job.get("resumes") or 0) + 1
+        job["secret"] = secret
+        if job["resumes"] > MAX_RESUMES or time.time() - float(job.get("acceptedAt") or 0) > KEEP_LINES_S:
+            os.remove(path)
+            # The service is starting: it must not wait on a slow answer.
+            failed = {"ok": False, "error": "the worker kept stopping during this dub"}
+            threading.Thread(target=report, args=(job, failed), daemon=True).start()
+            continue
+        save_job(queue, job)
+        jobs.append(job)
+    return sorted(jobs, key=lambda job: float(job.get("acceptedAt") or 0))
+
+
+def synth(text: str, ref: str | None, lang: str) -> np.ndarray:
+    global _token_range
+    make_room()
     engine = tts()
+    _token_range = token_range(text)
     stock = engine.conds
     try:
         if ref:
@@ -359,8 +655,8 @@ def render(orig: np.ndarray, lines: list[dict], refs: dict[str, str | None], lan
         start = max(line["start"], cursor + 0.05)
         next_start = lines[i + 1]["start"] if i + 1 < len(lines) else len(orig) / SR
         # The slot is the line's own span plus whatever silence follows it,
-        # up to a second — a translation is often longer than the original.
-        allowed = max(0.6, (line["end"] - start) + min(1.0, max(0.0, next_start - line["end"])))
+        # up to BORROW_S.
+        allowed = max(0.6, (line["end"] - start) + min(BORROW_S, max(0.0, next_start - line["end"])))
         dur = len(wav) / SR
         if dur > allowed:
             factor = min(MAX_STRETCH, dur / allowed)

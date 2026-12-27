@@ -1,11 +1,10 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
 import { SEOHead } from '@/components/SEOHead';
 import { Rocket } from "lucide-react";
-import Plus from "@/components/ui/cut-icons/add";
 import Search from "@/components/ui/cut-icons/search";
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,10 +12,10 @@ import { useLaunchpadTokens, type LaunchpadFilter } from '@/hooks/use-launchpad-
 import { CoinCard } from '@/components/app/launchpad/CoinCard';
 import { LiveActivityTicker } from '@/components/app/launchpad/LiveActivityTicker';
 import { TrendingBar } from '@/components/app/launchpad/TrendingBar';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useRememberedCount } from '@/lib/remembered-shape';
-import { IslandAction, PageBody, PageEmpty, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageEmpty, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const FILTERS: { id: LaunchpadFilter; labelKey: string }[] = [
   { id: 'new', labelKey: 'launchpad.filterNew' },
@@ -32,7 +31,6 @@ export default function LaunchpadPage() {
   const [filter, setFilter] = useState<LaunchpadFilter>('new');
   const [search, setSearch] = useSurfaceDraft("pages/app/LaunchpadPage.tsx:search", '');
   const location = useLocation();
-  const navigate = useNavigate();
   const base = getLaunchpadBase(location.pathname);
   const { data: tokens = [], isLoading, isError, refetch } = useLaunchpadTokens(filter, walletAddress);
 
@@ -66,11 +64,6 @@ export default function LaunchpadPage() {
         icon={<Rocket className="h-6 w-6 text-white" />}
         title={t('launchpad.srHeading')}
         subtitle={t('launchpad.phaseBadge')}
-        actions={
-          <IslandAction label={t('launchpad.createCoin')} onClick={() => navigate(`${base}/create`)}>
-            <Plus className="h-[18px] w-[18px]" />
-          </IslandAction>
-        }
         tabs={
           <PageTabs
             value={filter}
@@ -89,7 +82,7 @@ export default function LaunchpadPage() {
 
       <PageBody className="max-w-7xl mx-auto">
       {/* Hero */}
-      <div data-kit-section className="bg-black/60 backdrop-blur-[24px] border border-white/10 p-5 md:p-7 flex flex-col md:flex-row md:items-center gap-4">
+      <PageSection as="div" className="flex flex-col md:flex-row md:items-center gap-4">
         <div className="flex-1 min-w-0">
           <h2 className="text-white text-2xl md:text-3xl font-bold">{t('launchpad.heroTitle')}</h2>
           <p className="text-white/60 text-sm mt-1">{t('launchpad.heroSubtitle')}</p>
@@ -97,32 +90,20 @@ export default function LaunchpadPage() {
         <Link to={`${base}/create`} data-kit-button="primary" className="self-start md:self-auto">
           {t('launchpad.createCoin')}
         </Link>
-      </div>
+      </PageSection>
 
-      {/* Trending bar */}
-      <div data-kit-section className="empty:hidden">
-        <TrendingBar />
-      </div>
+      <TrendingBar />
 
-      {/* Grid + ticker */}
-      <div data-scene-pane className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
-          {isLoading
-            ? placeholderCoins === 0
-              ? <Skeleton className="h-[92px] rounded-2xl border border-white/10" />
-              : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Array.from({ length: placeholderCoins }, (_, i) => (
-                  <Skeleton key={i} className="h-40 rounded-2xl border border-white/10" />
-                ))}
-              </div>
-            : isError
-              ? <PageSection><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
-              : filtered.length === 0
-                ? <PageEmpty icon="market" title={t('launchpad.noCoins')} />
-                : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {filtered.map(t => <CoinCard key={t.id} token={t} />)}
-                  </div>}
-        </div>
+      <div data-kit-flat-skip className="flex flex-col gap-3 lg:flex-row lg:items-start">
+        {isLoading
+          ? <PageSection as="div" className="min-w-0 flex-1"><PageRowsLoading rows={Math.max(1, placeholderCoins)} picture="h-14 w-14" label={t('common.loading')} /></PageSection>
+          : isError
+            ? <PageSection className="min-w-0 flex-1"><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
+            : filtered.length === 0
+              ? <PageEmpty className="min-w-0 flex-1" icon="market" title={t('launchpad.noCoins')} />
+              : <PageSection as="div" flush className="grid min-w-0 flex-1 grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-2 md:divide-y-0">
+                  {filtered.map(t => <CoinCard key={t.id} token={t} />)}
+                </PageSection>}
         <LiveActivityTicker />
       </div>
       </PageBody>

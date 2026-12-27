@@ -347,6 +347,11 @@ export type PreloadableLazy<T extends React.ComponentType<any>> = React.LazyExot
    * module; once it has resolved, rendering the component never suspends.
    */
   preload: () => Promise<{ default: T }>;
+  /**
+   * The same ahead of time, when nobody waits for it: a failure stays
+   * `quietly` and the real use asks again.
+   */
+  warm: () => Promise<void>;
 };
 
 export function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -406,5 +411,8 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
     return load();
   }) as PreloadableLazy<T>;
   component.preload = load;
+  component.warm = async () => {
+    if (!loaded && !inflight) loaded = await quietly(importFn);
+  };
   return component;
 }

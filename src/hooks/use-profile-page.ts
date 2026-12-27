@@ -45,8 +45,9 @@ import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { usePublicPlaylists } from '@/hooks/use-bookmark-folders';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { userProposalRepostsQuery, userRepostsQuery } from '@/lib/user-reposts';
 import { useRepostsTurn } from '@/hooks/use-reposts-turn';
-import { getUserComments, blockUser, unblockUser, getUserReposts, getUserProposalReposts, getNFTInfo } from '@/lib/api/dehub';
+import { getUserComments, blockUser, unblockUser } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { TabValue } from '@/components/app/profile/ProfileConstants';
@@ -281,54 +282,13 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   const repostsTurn = useRepostsTurn(apiProfile?.walletAddress, !!userContentData);
   const repostsEnabled = repostsTurn.ask;
 
-  // Fetch user reposts (and enrich quote posts with quoted post data)
-  // Capped at 5 concurrent getNFTInfo calls to avoid N+1 API floods
   const { data: repostsData, isFetched: repostsFetched } = useQuery({
-    queryKey: ['user-reposts', apiProfile?.walletAddress],
-    queryFn: async () => {
-      if (!apiProfile?.walletAddress) throw new Error('No address');
-      const res = await getUserReposts(apiProfile.walletAddress, 1, 50);
-      const items = res.result || [];
-      
-      // Separate items that need enrichment vs those that don't
-      const needsEnrich: { idx: number; item: any }[] = [];
-      const result = [...items];
-      
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.isQuotePost && item.quotedTokenId && !item.quotedPost) {
-          needsEnrich.push({ idx: i, item });
-        }
-      }
-      
-      // Process in batches of 5
-      const BATCH_SIZE = 5;
-      for (let b = 0; b < needsEnrich.length; b += BATCH_SIZE) {
-        const batch = needsEnrich.slice(b, b + BATCH_SIZE);
-        const settled = await Promise.allSettled(
-          batch.map(({ item }) => getNFTInfo(String(item.quotedTokenId)))
-        );
-        settled.forEach((outcome, i) => {
-          if (outcome.status === 'fulfilled' && outcome.value) {
-            result[batch[i].idx] = { ...batch[i].item, quotedPost: outcome.value };
-          }
-        });
-      }
-      
-      return result;
-    },
+    ...userRepostsQuery(apiProfile?.walletAddress ?? ''),
     enabled: repostsEnabled && !!apiProfile?.walletAddress,
-    staleTime: 2 * 60 * 1000,
   });
-
-  // Governance proposals this user reposted. They have no tokenId, so they come
-  // from their own endpoint and merge into "All" as proposal cards.
   const { data: proposalRepostsData, isFetched: proposalRepostsFetched } = useQuery({
-    queryKey: ['user-proposal-reposts', apiProfile?.walletAddress?.toLowerCase()],
-    queryFn: () => getUserProposalReposts(apiProfile!.walletAddress!, 1, 50),
+    ...userProposalRepostsQuery(apiProfile?.walletAddress ?? ''),
     enabled: repostsEnabled && !!apiProfile?.walletAddress,
-    staleTime: 2 * 60 * 1000,
-    retry: false,
   });
   const isLoadingContent = isLoadingPosts || repostsTurn.holdFor(repostsFetched && proposalRepostsFetched);
 

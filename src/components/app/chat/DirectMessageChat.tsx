@@ -107,7 +107,7 @@ import { getMediaUrl, forwardDmMessage, blockConversation, unblockConversation, 
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { apiCall, getAuthToken, DEHUB_API_BASE } from '@/lib/api/dehub/core';
-import { buildAvatarUrl } from '@/lib/media-url';
+import { buildAvatarUrl, chatPhoto } from '@/lib/media-url';
 import { BadgedName } from '@/components/app/BadgedName';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
@@ -1658,7 +1658,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                     {withUploadVeil(
                     <div className={photoGridClass} data-dm-album>
                       {plainPhotos.map(photo => {
-                        const url = getMediaUrl(photo.url) || photo.url;
+                        const url = chatPhoto(getMediaUrl(photo.url) || photo.url);
                         return <DmPhotoButton key={photo.url} src={url}
                           label={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                           onClick={(album) => openPlainPhoto(url, album)} />;
@@ -1768,10 +1768,10 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                     ) : (
                     <DmTimeLeft destruct={message.destruct}>
                       {withUploadVeil(<SettledImg
-                        src={getMediaUrl(primaryMediaUrl)!}
+                        src={chatPhoto(getMediaUrl(primaryMediaUrl)!)}
                         alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
                         className="max-w-full max-h-64 rounded-lg object-cover cursor-zoom-in"
-                        onClick={() => openPlainPhoto(getMediaUrl(primaryMediaUrl)!)}
+                        onClick={() => openPlainPhoto(chatPhoto(getMediaUrl(primaryMediaUrl)!))}
                       />)}
                     </DmTimeLeft>
                     )}

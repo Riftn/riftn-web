@@ -3,6 +3,7 @@ import { articleRestrictions } from '@/lib/article-translation';
  * Shared NFT → FeedItem mapper
  * Used by bookmarks, notifications, and anywhere we need to convert raw DeHubNFT to renderable feed cards.
  */
+import { shortWallet } from '@/lib/person-name';
 import { isReelVideo } from '@/lib/profile-reel';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { duetOfPost } from '@/lib/duet';
@@ -12,7 +13,6 @@ import { resolveDislikeCount, resolveLikeCount, resolveMyReaction, resolveReacti
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedPostAspect } from '@/lib/video-aspect';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { postVideoSet } from '@/features/post/lib/video-set';
 
 function detectPostType(nft: DeHubNFT): 'video' | 'image' | 'text' {
@@ -203,7 +203,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     shopListingCount: (nft as any).shopListingCount,
     author: {
       id: nft.minter,
-      name: nft.minterDisplayName || nft.minterUsername || nft.mintername || _translateCopy('copy.b764cdc0eab7', { defaultValue: 'Unknown' }),
+      name: nft.minterDisplayName || nft.minterUsername || nft.mintername || shortWallet(nft.minter),
       handle: nft.minterUsername || nft.mintername || nft.minter,
       avatarSeed: avatarUrl,
       verified: false,

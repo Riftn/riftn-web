@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { MAX_VIDEO_SET_EXTRAS, moveExtra, readClip, videoSetIds, type ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
 import { mp3Thumbnail } from '../lib/mp3Artwork';
+import { coverFromVideo } from '../lib/video-cover';
 import type { StudioEdits } from '../lib/studioPaint';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { draftIdentity } from '@/hooks/use-surface-draft';
@@ -19,6 +20,7 @@ import { DRAFTS_STORAGE_KEY, loadDraftsLocal, saveDraftsLocal, loadDraftsFromDb,
 import { toast } from 'sonner';
 import { QueryClientContext } from '@tanstack/react-query';
 import { APP_TOKENS_QUERY_KEY, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { saveRemixSettings, type RemixPolicy } from '@/lib/remix-links';
 import { buyTokensLabel, dhbText } from '@/lib/dhb-toast';
@@ -484,9 +486,16 @@ export function usePostForm(
     return () => { cancelled = true; };
   }, [effectiveShouldMint, chainId]);
 
-  const mintFeeLabel = mintFee?.chargeable && mintFee.amount > 0
-    ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}`
-    : null;
+  // Lives and videos also pay their first year of storage, in tokens.
+  const { quote: mintStorage } = useMintStorage(
+    liveMode ? 'live' : media.some(m => m.type === 'video') ? 'video' : null,
+    effectiveShouldMint && composerOpen && !isSolanaChain(chainId),
+  );
+
+  const mintFeeLabel = [
+    mintFee?.chargeable && mintFee.amount > 0 ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` : null,
+    mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(' + ') || null;
 
   /**
    * Today's free posting allowance, and what is left of it.
@@ -733,7 +742,7 @@ export function usePostForm(
     return true;
   }, [postFile, liveMode, articleMode, isQuoting, t]);
 
-  const processVideoFile = useCallback(async (file: File, replace = false) => {
+  const processVideoFile = useCallback(async (file: File, replace = false, append = hasVideo) => {
     if (refusedForFile()) return;
     // Can't add video if there are already images
     if (hasImage && !replace) {
@@ -742,7 +751,7 @@ export function usePostForm(
     }
 
     // A second, third or fourth video rides along as a carousel slide.
-    if (hasVideo && !replace) {
+    if (append && !replace) {
       if (liveMode || isQuoting || extraVideosRef.current.length >= MAX_VIDEO_SET_EXTRAS) {
         toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: MAX_VIDEO_SET_EXTRAS + 1 }));
         return;
@@ -816,35 +825,12 @@ export function usePostForm(
       let thumbnailBlob: Blob | undefined;
 
       try {
-        const seekTime = Math.min(1, duration * 0.1);
-
-        // Timeout for seek — mobile browsers sometimes never fire onseeked
-        await new Promise<void>((resolve) => {
-          const timeout = setTimeout(resolve, 5000); // resolve anyway after 5s
-          video.onseeked = () => { clearTimeout(timeout); resolve(); };
-          video.currentTime = seekTime;
-        });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 360;
-        const ctx = canvas.getContext('2d');
-
-        if (ctx && canvas.width > 0 && canvas.height > 0) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-          const blob = await new Promise<Blob | null>((resolve) => {
-            canvas.toBlob(resolve, 'image/jpeg', 0.85);
-          });
-
-          // Only store if blob is valid and non-empty
-          if (blob && blob.size > 0) {
-            thumbnailBlob = blob;
-            thumbnailUrl = URL.createObjectURL(blob);
-            console.log('[Video] Auto-generated thumbnail:', { width: canvas.width, height: canvas.height, size: blob.size });
-          } else {
-            console.warn('[Video] canvas.toBlob returned empty blob — skipping auto thumbnail');
-          }
+        const blob = await coverFromVideo(video);
+        if (blob) {
+          thumbnailBlob = blob;
+          thumbnailUrl = URL.createObjectURL(blob);
+        } else {
+          console.warn('[Video] No frame could be read — skipping auto thumbnail');
         }
       } catch (err) {
         console.warn('[Video] Failed to generate thumbnail:', err);
@@ -895,12 +881,24 @@ export function usePostForm(
     void processVideoFile(first.file);
   }, [hasVideo, extraVideos, processVideoFile]);
 
+  const processVideoFiles = useCallback(async (files: File[]) => {
+    const limit = liveMode || isQuoting ? 1 : MAX_VIDEO_SET_EXTRAS + 1;
+    const room = limit - (hasVideo ? 1 : 0) - extraVideosRef.current.length;
+    if (files.length > room) {
+      toast.error(_copy("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: limit }));
+      return;
+    }
+    const oversized = files.find(file => file.size > mediaUploadLimit);
+    if (oversized) return processVideoFile(oversized);
+    // The primary state won't re-render between files in a single selection.
+    await Promise.all(files.map((file, i) => processVideoFile(file, false, hasVideo || i > 0)));
+  }, [hasVideo, liveMode, isQuoting, mediaUploadLimit, processVideoFile]);
+
   const handleVideoSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    await processVideoFile(files[0]);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-  }, [processVideoFile]);
+    if (files.length) await processVideoFiles(files);
+  }, [processVideoFiles]);
 
   const removeMedia = useCallback((index: number) => {
     setMedia(prev => {
@@ -970,7 +968,7 @@ export function usePostForm(
     
     // Process based on what was dropped
     if (videoFiles.length > 0) {
-      processVideoFile(videoFiles[0]);
+      void processVideoFiles(videoFiles);
     } else if (imageFiles.length > 0) {
       processImageFiles(imageFiles);
     }
@@ -982,7 +980,7 @@ export function usePostForm(
     } else if (audioFiles.length > 0 && !hasVideo && !videoFiles.length) {
       processAudioFile(audioFiles[0]);
     }
-  }, [processVideoFile, processImageFiles, processAudioFile, hasImage, hasVideo]);
+  }, [processVideoFiles, processImageFiles, processAudioFile, hasImage, hasVideo]);
 
   const addAudioToMedia = useCallback((index: number, audio: AudioFile) => {
     setMedia(prev => prev.map((m, i) => 
@@ -1923,26 +1921,7 @@ export function usePostForm(
               video.onloadeddata = () => { clearTimeout(timeout); resolve(); };
               video.onerror = () => { clearTimeout(timeout); reject(new Error('Failed to load video')); };
             });
-            const seekTime = Math.min(1, (video.duration || 0) * 0.1);
-            video.currentTime = seekTime;
-            await new Promise<void>((resolve) => {
-              const timeout = setTimeout(resolve, 4000);
-              video.onseeked = () => { clearTimeout(timeout); resolve(); };
-            });
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 360;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const blob = await new Promise<Blob | null>((resolve) => {
-                canvas.toBlob(resolve, 'image/jpeg', 0.85);
-              });
-              if (blob && blob.size > 0) {
-                thumbnail = blob;
-                console.log('[Mint] Last-resort thumbnail generated:', blob.size);
-              }
-            }
+            thumbnail = await coverFromVideo(video) ?? undefined;
           } catch (err) {
             console.error('[Mint] Last-resort thumbnail generation failed:', err);
           }
@@ -2035,6 +2014,14 @@ export function usePostForm(
       const hashtagCategories = Array.from(extractedTags).map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       const mergedCategories = normalizeCategoryList([...baseCategories, ...hashtagCategories]);
 
+      // Music can be selected after the initial preview was generated.
+      if (hasVideo && thumbnailSource?.isAutoThumbnail &&
+          (thumbnailSource.isMusicVideo || mergedCategories.some(tag => tag.toLowerCase() === 'music'))) {
+        const first = await readClip(thumbnailSource.preview, true).catch(() => null);
+        if (first?.thumbnailBlob) thumbnail = first.thumbnailBlob;
+        if (first?.thumbnail) URL.revokeObjectURL(first.thumbnail);
+      }
+
       /**
        * Can this account actually pay for the mint?
        *
@@ -2047,6 +2034,17 @@ export function usePostForm(
       let feeForMint: MintFeeQuoteResponse | null = null;
       let mintingThisPost = effectiveShouldMint;
       let shortfall: MintFeeQuoteResponse | null = null;
+
+      // Too few tokens for the year of storage: stop here, before the upload,
+      // so the creator can top up or switch the mint off.
+      if (mintingThisPost && !postingOnSolana && mintStorage && !mintStorage.enough) {
+        toast.error(
+          t('mintStorage.costs', { defaultValue: 'Minting this costs {{amount}} tokens for 1 year of storage.', amount: mintStorage.tokens.toLocaleString() }),
+          { id: 'mint-progress' },
+        );
+        setIsPosting(false);
+        return;
+      }
 
       if (mintingThisPost && !postingOnSolana && isSmartWalletSession()) {
         feeForMint = mintFee ?? (await getMintFee(chainId));
@@ -2193,6 +2191,7 @@ export function usePostForm(
         thumbnail,
         minterAddress,
         mintOptOut: !mintingThisPost,
+        storageTokens: mintingThisPost ? mintStorage?.tokens : undefined,
         scheduledAt: !liveMode && scheduledDate ? scheduledDate.toISOString() : undefined,
         scheduledFor: liveMode === 'video' && scheduledDate ? scheduledDate.toISOString() : undefined,
         idempotencyKey: postAttemptRef.current.key,
@@ -3166,7 +3165,7 @@ export function usePostForm(
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
     showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
-    effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
+    effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
     isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
@@ -3350,6 +3349,7 @@ export function usePostForm(
       canPost,
       hasContent,
       mintFeeLabel,
+      mintPaysStorage: !!mintStorage,
       mintRequired,
       postQuota,
     },

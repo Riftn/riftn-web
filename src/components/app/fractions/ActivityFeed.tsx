@@ -113,7 +113,7 @@ function Avatar({ person }: { person: MarketActivityPerson }) {
 function ItemArt({ item }: { item: MarketActivityItem }) {
   if (!item.postId && !item.image) return <img src={coinArt} alt="" className="h-full w-full object-contain p-2.5" />;
   if (item.postId) return <FractionThumb tokenId={item.postId} imageUrl={item.image} title={item.name} width={120} className="h-full w-full" />;
-  return <NftArt src={item.image} alt={item.name || ''} className="h-full w-full object-cover" />;
+  return <NftArt width={deviceWidth(56)} src={item.image} alt={item.name || ''} className="h-full w-full object-cover" />;
 }
 
 export function ActivityRow({

@@ -194,11 +194,11 @@ function WhaleDecoyChat() {
       className="pointer-events-none absolute inset-0 select-none overflow-hidden px-4 py-3 blur-[6px]">
       {DECOY_ROWS.map((row, i) => (
         <div key={i} className="mb-4 flex gap-3">
-          <span className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-white/[0.14]" />
+          <span className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-white/[0.07]" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="h-3 rounded-full bg-white/30" style={{ width: `${row[0] * 2}px` }} />
+            <span className="h-3 rounded-full bg-white/[0.12]" style={{ width: `${row[0] * 2}px` }} />
             {row.slice(1).map((w, j) => (
-              <span key={j} className="h-3 rounded-full bg-white/[0.16]" style={{ width: `${w}%` }} />
+              <span key={j} className="h-3 rounded-full bg-white/[0.07]" style={{ width: `${w}%` }} />
             ))}
           </div>
         </div>
@@ -213,10 +213,10 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
   return (
     <div data-whale-locked className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
       <WhaleDecoyChat />
-      <div className="relative flex flex-col items-center gap-3 rounded-2xl border border-white/[0.1] bg-black/60 px-8 py-7 backdrop-blur-md">
+      <div className="relative flex flex-col items-center gap-3">
         <FlukeIcon className="h-14 w-14 text-white" />
         <p className="text-lg font-bold text-white">{whale.community?.name}</p>
-        <p className="text-sm text-zinc-400 tabular-nums">
+        <p className="text-sm text-zinc-300 tabular-nums">
           {memberCountLabel(t, count)}
         </p>
         <p data-holder-gate className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">

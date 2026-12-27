@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import Trash2 from '@/components/ui/cut-icons/delete';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { invalidateFractionQueries } from '@/hooks/use-fraction-marketplace';
@@ -62,15 +61,13 @@ export function BulkDeleteDrawer({ wallet, open, onOpenChange, positions, onDone
     <Drawer open={open} dismissible={!busy} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
       <DrawerContent column glass data-bulk-delete>
         <DrawerHeader className="text-left">
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Trash2 className="h-5 w-5 text-red-500" />{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}
-          </DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             {t('fractions.delManyBody', { n: formatCount(positions.length), defaultValue: 'Every fraction you hold of the selected posts ({{n}}) is destroyed. They stop earning, and nobody can bring them back.' })}
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex min-h-0 flex-col gap-3 px-4 pb-6">
-          <ul className="max-h-[36dvh] divide-y divide-white/10 overflow-y-auto rounded-xl border border-white/10 px-3 scrollbar-hide">
+          <ul className="max-h-[36dvh] divide-y divide-white/10 overflow-y-auto scrollbar-hide">
             {positions.map((p) => (
               <li key={cardKey(p)} className="flex min-h-14 items-center gap-3">
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white/5">

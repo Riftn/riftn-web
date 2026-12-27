@@ -90,12 +90,13 @@ export const PresetStrip = memo(function PresetStrip({ kind, activeId, onPick, a
       </div>
 
       {presets.length > 8 && <input
+        data-cr-field
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         aria-label={t('common.search')}
         placeholder={t('common.search')}
-        className="mb-2 h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.04] px-3 text-base text-white placeholder:text-white/60 focus-visible:outline-none sm:text-sm"
+        className="mb-2 placeholder:text-white/60"
       />}
       {!visiblePresets.length && <p role="status" className="py-3 text-sm text-white/65">{t('explorePage.noResults')}</p>}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

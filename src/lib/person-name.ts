@@ -66,6 +66,16 @@ export function personName(p: PersonLike | null | undefined, fallback?: string):
   );
 }
 
+/**
+ * A person's name while their profile may still be on its way: blank until it
+ * answers (never "Someone" first), then the name, or the short address of a
+ * wallet with no name at all.
+ */
+export function nameOrWait(p: PersonLike | null | undefined, address: string | null | undefined, waiting: boolean): string {
+  if (waiting && !hasPersonName(p)) return '\u00A0';
+  return personName(p, shortWallet(address));
+}
+
 /** Whether `personName` would find a real name (not the fallback). */
 export function hasPersonName(p: PersonLike | null | undefined): boolean {
   return personName(p, '') !== '';

@@ -111,6 +111,7 @@ import { useMatureWarning } from '@/lib/mature-warning-pref';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
+import { MatureAgeSheet } from '@/components/app/MatureAgeSheet';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
 import { ShieldAlert, Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
@@ -3512,7 +3513,8 @@ function SettingToggle({
 function MatureContentToggle() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuthContext();
-  const { showMatureContent, setShowMatureContent, isSaving } = useMatureContent();
+  const { showMatureContent, turnOffMatureContent, isSaving } = useMatureContent();
+  const [ageOpen, setAgeOpen] = useState(false);
   const [warnFirst, setWarnFirst] = useMatureWarning();
 
   return (
@@ -3526,9 +3528,11 @@ function MatureContentToggle() {
         'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
       )}
       defaultChecked={showMatureContent}
-      onCheckedChange={setShowMatureContent}
+      // The switch moves once the date of birth is confirmed, not on the tap that asks for it.
+      onCheckedChange={(on) => (on ? setAgeOpen(true) : turnOffMatureContent())}
       disabled={!isAuthenticated || isSaving}
     />
+    <MatureAgeSheet open={ageOpen} onOpenChange={setAgeOpen} />
     {/* Only means something once mature posts are let in. */}
     {isAuthenticated && showMatureContent && (
       <SettingToggle

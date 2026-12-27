@@ -26,7 +26,8 @@ import { ResetWalletSettings, type ResetWalletReadiness } from '@/components/app
 import PersonalKeys from '@/components/PersonalKeys';
 import ApproveConnection from '@/components/connect/ApproveConnection';
 import ApprovePayment from '@/components/connect/ApprovePayment';
-import LinkedApps from '@/components/connect/LinkedApps';
+import PlugIn from '@/components/connect/PlugIn';
+import WhatTheyDid from '@/components/connect/WhatTheyDid';
 import { PERMISSIONS, type PaymentRequest } from '@/lib/account-connector';
 import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicker, postBgHostProps, usePostBgHold } from '@/components/app/profile/PostBackground';
 import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/profile/ArticleTile';
@@ -151,6 +152,8 @@ import { RadioPlayerProvider } from '@/hooks/use-radio-player';
 import { useSpotifyPlayer } from '@/lib/spotify-player';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AvatarPromptSheet } from '@/components/app/AvatarPromptSheet';
+import { MatureAgeSheetView } from '@/components/app/MatureAgeSheet';
+import { birthFromIso } from '@/lib/birth-date';
 import { NonFollowerOfferSheet, type NonFollowerOfferStage } from '@/components/app/NonFollowerOfferSheet';
 import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/FollowAllOfferSheet';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
@@ -424,7 +427,7 @@ function McpKeysGallery() {
 const CONNECT_SCOPES = PERMISSIONS.map(({ scope }) => scope);
 const CONNECT_PAYMENT: PaymentRequest = { id: 'pay', app: 'Claude', what: 'Tip Luna Park', to: 'Luna Park', tokens: 25_000, status: 'needs_approval' };
 
-/** What an app asks for, what it may not pay by itself, and the list of linked apps. */
+/** What an app asks for, what it may not pay by itself, what apps did, and the line of connected apps. */
 function ConnectGallery() {
   return (
     <section data-connect-gallery className="mb-5 grid items-start gap-5 lg:grid-cols-2">
@@ -434,17 +437,18 @@ function ConnectGallery() {
         <ApprovePayment paymentId="gallery" preview={CONNECT_PAYMENT} />
         <ApprovePayment paymentId="gallery" preview={{ ...CONNECT_PAYMENT, status: 'done' }} />
       </div>
-      <LinkedApps preview={{
-        connections: [
+      <WhatTheyDid preview={[
+        { at: Date.UTC(2026, 10, 28, 9, 12), app: 'Claude', title: 'Post on Riftn', ok: true, url: 'https://riftn.com/app/post/1' },
+        { at: Date.UTC(2026, 10, 28, 9, 2), app: 'Claude', title: 'Comment on a post', ok: true, as: 'mybot' },
+        { at: Date.UTC(2026, 10, 27, 20, 30), app: 'ChatGPT', title: 'Edit your profile', ok: false },
+      ]} />
+      <div className="lg:col-span-2">
+        <PlugIn preview={[
           { id: 'a1', client_name: 'Claude', host: 'claude.ai', scopes: CONNECT_SCOPES, expires_at: Date.UTC(2026, 11, 28), used_at: Date.UTC(2026, 10, 28, 9, 12), daily_tokens: 5_000, spent_today: 1_250 },
-          { id: 'a2', client_name: 'ChatGPT', host: 'chatgpt.com', scopes: CONNECT_SCOPES.slice(0, 5), expires_at: Date.UTC(2026, 11, 20), used_at: Date.UTC(2026, 10, 20, 18, 40) },
-        ],
-        activity: [
-          { at: Date.UTC(2026, 10, 28, 9, 12), app: 'Claude', title: 'Post on Riftn', ok: true, url: 'https://riftn.com/app/post/1' },
-          { at: Date.UTC(2026, 10, 28, 9, 2), app: 'Claude', title: 'Comment on a post', ok: true, as: 'mybot' },
-          { at: Date.UTC(2026, 10, 27, 20, 30), app: 'ChatGPT', title: 'Edit your profile', ok: false },
-        ],
-      }} />
+          { id: 'a2', client_name: 'ChatGPT', host: 'chatgpt.com', chatgpt: true, scopes: CONNECT_SCOPES.slice(0, 5), expires_at: Date.UTC(2026, 11, 20), used_at: Date.UTC(2026, 10, 20, 18, 40) },
+          { id: 'a3', client_name: 'Night Owl Notes', host: 'nightowl.example', scopes: CONNECT_SCOPES.slice(0, 2), expires_at: Date.UTC(2026, 11, 12), used_at: Date.UTC(2026, 10, 12, 8, 5) },
+        ]} />
+      </div>
     </section>
   );
 }
@@ -2714,7 +2718,7 @@ function MintChainGallery() {
         <Button variant="glass" size="sm" data-open-mint-sheet="dehub" onClick={() => setOpen('dehub')}>Riftn wallet</Button>
         <Button variant="glass" size="sm" data-open-mint-sheet="own" onClick={() => setOpen('own')}>Own wallet</Button>
       </div>
-      <MintChainSheet editionOpen open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} defaultChainId={8453} sponsored={open === 'dehub'} homeAllowance={{ mintsPerDay: 3, homeMintsRemaining: 2 }} onConfirm={() => setOpen(null)} />
+      <MintChainSheet editionOpen open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} defaultChainId={8453} sponsored={open === 'dehub'} homeAllowance={{ mintsPerDay: 3, homeMintsRemaining: 2 }} storageTokens={224} onConfirm={() => setOpen(null)} />
     </section>
   );
 }
@@ -3333,6 +3337,18 @@ function MultiPostSheetGallery({ initiallyOpen, empty }: { initiallyOpen: boolea
   );
 }
 
+/** The date of birth step before mature content turns on. */
+function MatureAgeGallery({ initiallyOpen, saved }: { initiallyOpen: boolean; saved: string | null }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const [birth, setBirth] = useState(() => birthFromIso(saved));
+  return (
+    <section data-mature-age-gallery className="mb-5">
+      <Button onClick={() => setOpen(true)}>Mature content date of birth</Button>
+      <MatureAgeSheetView open={open} onOpenChange={setOpen} saved={birth} onConfirm={setBirth} onKeepOff={() => setOpen(false)} />
+    </section>
+  );
+}
+
 /** The "Add a profile photo" ask; saving here only waits, nothing uploads. */
 function AvatarPromptGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
   const [open, setOpen] = useState(initiallyOpen);
@@ -3627,6 +3643,7 @@ export default function StateGalleryPage() {
         {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
+        <MatureAgeGallery initiallyOpen={params.get('sheet') === 'mature-age'} saved={params.get('born')} />
 
         <NonFollowerOfferGallery
           initialStage={params.get('sheet') === 'non-followers'

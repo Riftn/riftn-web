@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ChevronRight } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { SEOHead } from '@/components/SEOHead';
 import AccountConnection from '@/components/AccountConnection';
@@ -48,7 +49,11 @@ export default function ConnectChatGPTPage() {
             <ChatGPTManualSteps />
             </PageSection>
 
-            <AccountConnection />
+            <PageSection className="mb-3">
+              <Link to="/connect" className="flex min-h-9 items-center gap-3 text-[15px] font-medium hover:opacity-80">
+                <span className="min-w-0 flex-1">{t('connectGuide.manageTitle', { defaultValue: 'Your linked apps' })}</span><ChevronRight className="size-4 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </PageSection>
 
             <PageSection className="mb-3">
               <h2 className="text-xl font-semibold">{t('copy.7887eb17f548', { defaultValue: 'Prompts to try' })}</h2>

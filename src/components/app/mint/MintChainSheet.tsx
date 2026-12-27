@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { useQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { Loader2 } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
@@ -14,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { MintHomeAllowance, MintHomeAllowanceLine } from './MintHomeAllowance';
 import type { PostQuotaStatus } from '@/lib/api/dehub';
 import type { EditionChoice } from '@/lib/api/dehub/content';
+import { useMintStorage } from '@/hooks/use-mint-storage';
 import { EditionOptions } from '@/components/app/collect/EditionOptions';
 
 /**
@@ -31,7 +33,12 @@ const tokens = (n: number, symbol: string) =>
 interface Cost {
   primary: string;
   secondary: string;
+  /** The bare amount taken from the wallet. */
+  amount?: string;
 }
+
+/** "≈ < $0.01" says it twice. */
+const once = (line: string) => line.replace(/≈\s*(?=<)/, '');
 
 /**
  * What the reader pays on one chain. A smart wallet session is sponsored, so
@@ -47,14 +54,15 @@ export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t:
     return {
       primary: tokens(quote.amount, quote.symbol),
       secondary: dollars
-        ? t('mintChain.feeIncludesGas', { defaultValue: '≈ {{usd}}, gas included', usd: dollars })
+        ? once(t('mintChain.feeIncludesGas', { defaultValue: '≈ {{usd}}, gas included', usd: dollars }))
         : t('mintChain.gasIncluded', { defaultValue: 'Gas included' }),
     };
   }
   const dollars = usd(quote.gasCostUsd);
   if (!dollars) return null;
   return {
-    primary: t('mintChain.gasOnly', { defaultValue: '≈ {{usd}} gas', usd: dollars }),
+    primary: once(t('mintChain.gasOnly', { defaultValue: '≈ {{usd}} gas', usd: dollars })),
+    amount: quote.gasCost != null && quote.gasSymbol ? tokens(quote.gasCost, quote.gasSymbol) : undefined,
     secondary: quote.gasCost != null && quote.gasSymbol
       ? t('mintChain.paidFromWallet', { defaultValue: '{{amount}} from your wallet', amount: tokens(quote.gasCost, quote.gasSymbol) })
       : t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' }),
@@ -81,6 +89,10 @@ interface MintChainSheetProps {
   title?: string;
   /** Not a post (NFT market Create): no home-feed mint allowance line. */
   hideAllowance?: boolean;
+  /** Lives and videos also pay their first year of storage. */
+  postType?: string;
+  /** Override for the state gallery; otherwise read from the server. */
+  storageTokens?: number;
   /** Only these chains (the NFT market trades on a few). */
   onlyChains?: readonly number[];
 }
@@ -90,8 +102,9 @@ interface MintChainSheetProps {
  * now. Prices come from GET /api/mint_fee, the same quote the mint charges, so
  * the number on the button is the number taken.
  */
-export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, editionOpen, title, hideAllowance, onlyChains }: MintChainSheetProps) {
+export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, editionOpen, title, hideAllowance, onlyChains, postType, storageTokens: storageOverride }: MintChainSheetProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const chains = onlyChains ? MINT_LATER_CHAINS.filter((c) => onlyChains.includes(c.id as number)) : MINT_LATER_CHAINS;
   const sponsored = sponsoredOverride ?? isSmartWalletSession();
   const fallback = chains.some((c) => c.id === defaultChainId)
@@ -113,6 +126,12 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
     })),
   });
 
+  const storage = useMintStorage(postType, open && storageOverride == null);
+  const storageTokens = storageOverride ?? storage.quote?.tokens;
+  const storagePrice = storageTokens ? t('mintStorage.tokens', { defaultValue: '{{amount}} tokens', amount: storageTokens.toLocaleString() }) : null;
+
+  const short = !!storage.quote && !storage.quote.enough;
+
   const selectedIndex = chains.findIndex((c) => c.id === selected);
   const selectedChain = chains[selectedIndex];
   const selectedQuote = quotes[selectedIndex]?.data;
@@ -123,7 +142,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
       <DrawerContent column glass className="border-t border-white/10" hideHandle data-mint-chain-sheet>
         <DrawerHeader className="border-b border-white/10 text-left">
           <DrawerTitle className="text-white">{title ?? t('mintChain.title', { defaultValue: 'Mint post' })}</DrawerTitle>
-          <p className="text-white/50 text-sm">{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>
+          <p className="text-white/50 text-sm">{sponsored ? '' : `${t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' })}. `}{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>
         </DrawerHeader>
         <div className="p-4 space-y-2" role="radiogroup" aria-label={t('mintChain.title', { defaultValue: 'Mint post' })}>
           {chains.map((chain, i) => {
@@ -151,7 +170,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
                   ) : cost ? (
                     <>
                       <span className="text-white text-sm font-semibold tabular-nums">{cost.primary}</span>
-                      <span className="text-white/50 text-xs tabular-nums">{cost.secondary}</span>
+                      <span className="text-white/50 text-xs tabular-nums">{cost.amount ?? cost.secondary}</span>
                     </>
                   ) : (
                     <span className="text-white/40 text-xs">{t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
@@ -163,6 +182,16 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
               </button>
             );
           })}
+          {(storagePrice || storage.failed) && (
+            <div className="space-y-1 px-4 py-1 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-white">{t('mintStorage.year', { defaultValue: 'Storage for 1 year' })}</span>
+                <span className="font-semibold tabular-nums text-white">{storagePrice ?? t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
+              </div>
+              <p className="text-xs leading-snug text-white/70">{t('mintStorage.terms', { defaultValue: 'After 1 year, you need Premium and a yearly storage fee to keep posting.' })}</p>
+              {short && <p className="text-white">{t('postFile.short', { defaultValue: "You don't have enough tokens for this yet." })}</p>}
+            </div>
+          )}
           {!hideEdition && open && (
             <EditionOptions
               value={edition.value}
@@ -180,13 +209,13 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
           )}
           <button
             type="button"
-            disabled={isMinting || (!hideEdition && !edition.valid)}
-            onClick={() => onConfirm(selected, hideEdition ? {} : edition.value)}
+            disabled={isMinting || storage.loading || (!short && !storage.failed && !hideEdition && !edition.valid)}
+            onClick={() => short ? navigate('/buy') : storage.failed ? storage.retry() : onConfirm(selected, { ...(hideEdition ? {} : edition.value), storageTokens })}
             className="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isMinting && <Loader2 className="w-4 h-4 animate-spin" />}
-            {selectedCost
-              ? t('mintChain.confirmWithCost', { defaultValue: 'Mint on {{chain}} · {{cost}}', chain: selectedChain?.name, cost: selectedCost.primary })
+            {short ? t('postComposer.getTokens') : storage.failed ? t('common.retry', { defaultValue: 'Retry' }) : selectedCost
+              ? t('mintChain.confirmWithCost', { defaultValue: 'Mint on {{chain}} · {{cost}}', chain: selectedChain?.name, cost: storagePrice && sponsored && !(selectedQuote?.chargeable && selectedQuote.amount > 0) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(' + ') })
               : t('mintChain.confirm', { defaultValue: 'Mint on {{chain}}', chain: selectedChain?.name })}
           </button>
         </div>

@@ -30,8 +30,8 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
-  const [items, setItems] = useState<FreeAsset[]>([]);
-  const [loading, setLoading] = useState(false);
+  /** Null while a search is on its way: "nothing found" is only said once we looked. */
+  const [items, setItems] = useState<FreeAsset[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [picking, setPicking] = useState<string | null>(null);
@@ -49,15 +49,14 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
   useEffect(() => {
     if (!open || !submitted) return;
     const controller = new AbortController();
-    setLoading(true);
+    setItems(null);
     setFailed(false);
     const results = forArticleCover
       ? searchFreeCoverPhotos(submitted, controller.signal, true)
       : searchFreeAssets({ kind: 'photo', query: submitted, signal: controller.signal }).then(result => result.items);
     results
       .then((photos) => { if (!controller.signal.aborted) setItems(photos); })
-      .catch(() => { if (!controller.signal.aborted) { setItems([]); setFailed(true); } })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [open, submitted, forArticleCover, attempt]);
 
@@ -118,10 +117,10 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
           </DrawerDescription>
         </form>
         <div className="min-h-[12rem] overflow-y-auto p-4">
-          {loading ? (
-            <PageTilesLoading tiles={12} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />
-          ) : failed ? (
+          {failed ? (
             <LoadFailed onRetry={() => setAttempt((n) => n + 1)} size="section" />
+          ) : !items ? (
+            <PageTilesLoading tiles={12} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />
           ) : items.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">{t('freeImages.empty', { defaultValue: 'No photos found. Try another word.' })}</p>
           ) : (

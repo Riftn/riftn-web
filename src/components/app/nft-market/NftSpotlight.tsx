@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { CHAIN_LABEL } from '@/lib/market/market-data';
+import { deviceWidth, fitImage, isMdUp } from '@/lib/media-url';
 
 export interface SpotlightItem {
   key: string;
@@ -42,7 +43,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
     <section data-nft-spotlight className="relative overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
       {/* Its own art, blurred, as the glow behind it. */}
       {item.image ? (
-        <img key={`glow-${item.key}`} src={item.image} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />
+        <img key={`glow-${item.key}`} src={fitImage(item.image, 60)} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />
       ) : null}
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(0,0,0,0.35)' }} />
       <div className="relative grid gap-0 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -52,7 +53,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
           className="group relative block aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4]"
           aria-label={item.name}
         >
-          <NftArt key={item.key} src={item.image} postTokenId={item.postTokenId} alt={item.name} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04] animate-in zoom-in-105 duration-700" />
+          <NftArt key={item.key} width={deviceWidth(isMdUp() ? 640 : 390)} src={item.image} postTokenId={item.postTokenId} alt={item.name} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04] animate-in zoom-in-105 duration-700" />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:hidden" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0))' }} />
         </button>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 sm:static sm:justify-center sm:gap-3 sm:p-7">

@@ -1,4 +1,5 @@
-import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, random, refused, stop, success, withNames } from './account-mcp-kit.js';
+import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, beyondChatGpt, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
+import { forEveryone } from './account-mcp-mature.js';
 import { tidy } from './account-mcp-shape.js';
 
 /** Runs one tool for one connection: permission, daily limits, agents, retries and clear answers. */
@@ -28,9 +29,7 @@ export function missingScope(name, args, scopes = []) {
 }
 /** The tools a connection is shown, in the order of the guide. */
 export function toolsFor({ grant, chatgpt, areas } = {}) {
-  return accountTools.filter(t => (!t.old || chatgpt || grant?.chatgpt) && (!areas || areas.includes(t.area) || t.name === 'dehub_features')
-    // ChatGPT apps may not sell digital services, so paying is not offered there.
-    && !((chatgpt || grant?.chatgpt) && SPENDING_SCOPES.includes(t.scope))
+  return accountTools.filter(t => offered(t, chatgpt || !!grant?.chatgpt) && (!areas || areas.includes(t.area) || t.name === 'riftn_features')
     // A key can't ask for more later, so it only sees what it may do.
     && !(grant?.key && t.scope && !grant.scopes.includes(t.scope)));
 }
@@ -38,7 +37,7 @@ function refusal(scope, ctx) {
   const what = ALLOW[scope];
   if (ctx.chatgpt && SPENDING_SCOPES.includes(scope)) return failure(`ChatGPT can't pay with Tokens. Do this on ${ORIGIN}.`);
   if (ctx.key) return failure(`This key may not ${what || 'do that'}. Make a new key at ${ORIGIN}/connect and switch that on.`);
-  return failure(what ? `Reconnect Riftn and allow this app to ${what}.` : 'Link your Riftn account to use this tool.', { connect_url: `${ORIGIN}/connect` });
+  return failure(what ? `This app may not ${what} yet. Switch it on at ${ORIGIN}/connect, or reconnect Riftn.` : 'Link your Riftn account to use this tool.', { connect_url: `${ORIGIN}/connect` });
 }
 
 /** Does something at most once per request_id, however often it is sent. */
@@ -93,6 +92,7 @@ export async function callAccountTool(name, input, ctx) {
   let parsed = t.schema.safeParse(known);
   if (!parsed.success && known && typeof known === 'object') parsed = t.schema.safeParse(retyped(known, parsed.error.issues));
   const args = parsed.data;
+  if (ctx.chatgpt && beyondChatGpt(t, args)) return failure(`This part is set on ${ORIGIN}.`);
   if (!parsed.success) {
     const issues = parsed.error.issues.map(({ path, message }) => ({ path, message }));
     return failure(`Invalid tool arguments. ${issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ')}`.slice(0, 600), { issues });
@@ -103,7 +103,8 @@ export async function callAccountTool(name, input, ctx) {
   let taken = false;
   const giveBack = async () => { if (taken) await ctx.op('unspend', slot).catch(() => {}); };
   try {
-    let run = { ...ctx, once: onceFor(ctx), confirm: confirmFor(ctx, name, args) };
+    const everyone = ctx.chatgpt && t.descriptor.annotations.readOnlyHint ? forEveryone(ctx.wallet) : undefined;
+    let run = { ...ctx, once: onceFor(ctx), confirm: confirmFor(ctx, name, args), everyone };
     if (args.as_agent) {
       // The server checks ownership and hands out a short session for that agent only.
       const agent = await ctx.op('agent', { name: args.as_agent.replace(/^@/, '') }), once = run.once;
@@ -116,7 +117,8 @@ export async function callAccountTool(name, input, ctx) {
     const output = await t.handler(rest, run);
     if (output.isError || !output.structuredContent) return output;
     const payload = as_agent ? { ...output.structuredContent, acting_as: { username: run.agentUsername } } : output.structuredContent;
-    const answer = success(t.descriptor.outputSchema ? payload : tidy(t.descriptor.annotations.readOnlyHint ? await withNames(run, payload) : payload));
+    const short = t.descriptor.outputSchema ? payload : tidy(t.descriptor.annotations.readOnlyHint ? await withNames({ ...run, everyone: undefined }, payload) : payload);
+    const answer = success(everyone?.left ? { ...short, left_out: `${everyone.left} not for all ages, shown on ${ORIGIN} only.` } : short);
     if (t.others) answer.content.push({ type: 'text', text: WRITTEN_BY_OTHERS });
     // Pictures and links a tool adds next to its answer.
     answer.content.push(...output.content.slice(1));
@@ -125,6 +127,8 @@ export async function callAccountTool(name, input, ctx) {
     if (error instanceof NeedsAnswer) { await giveBack(); throw error; }
     if (refused(error)) await giveBack();
     const timedOut = ['TimeoutError', 'AbortError'].includes(error.name);
+    // ChatGPT has no payment tools to be sent to.
+    if (ctx.chatgpt && /_payment\b/.test(error.message)) error.message = `${withoutPaying(error.message)} That part is done on ${ORIGIN}.`;
     return { ...failure(timedOut ? 'Riftn took too long to answer. Check whether it went through before trying again.' : error.message || 'Riftn could not complete this request.', error.details),
       // The Riftn session behind this connection has ended: ask the person to connect again.
       ...(error.status === 401 && !ctx.key ? { _meta: { 'mcp/www_authenticate': [challenge(t.scope, ctx.origin)] } } : {}) };

@@ -56,7 +56,7 @@ g[data-i]{cursor:pointer}
 @keyframes tin{from{opacity:0;transform:translateY(-6px)}}@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
 #log{color:var(--mute);font-size:12px;max-height:54px;overflow:auto;flex:none;padding:0 2px}
 /* side panel */
-aside{background:var(--panel);border:1px solid #173f4c;border-radius:16px;padding:14px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#2f6a7d transparent}
+aside{position:relative;display:flex;background:var(--panel);border:1px solid #173f4c;border-radius:16px;overflow:hidden;min-height:0}#panel{flex:1;min-width:0;--in:14px;padding:14px var(--in) 14px 14px}#panel:has(+.rail:not([hidden])){--in:24px}
 .phead{display:flex;align-items:center;gap:12px}.phead .sw{width:44px;height:44px;flex:none}.phead h2{margin:0;line-height:1.15}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:#0a2530;border:1px solid #1f4753;font-size:12px;font-weight:600;color:#d9ecec}
@@ -76,12 +76,22 @@ aside{background:var(--panel);border:1px solid #173f4c;border-radius:16px;paddin
 footer{padding-top:10px}#turn{color:var(--mute);font-size:14px}.foot{display:flex;gap:8px}
 #end,#next{min-height:44px;padding:10px 18px;font-size:15px}#next[hidden]{display:none}
 /* dialogs */
-dialog{color:inherit;background:var(--panel);border:1px solid #2f6a7d;border-radius:18px;width:min(520px,95vw);padding:22px;box-shadow:0 24px 80px #000a}
+dialog{color:inherit;background:var(--panel);border:1px solid #2f6a7d;border-radius:18px;width:min(520px,95vw);padding:0;box-shadow:0 24px 80px #000a}
 dialog::backdrop{background:#02101acc;backdrop-filter:blur(3px)}
 dialog[open]{animation:din .22s ease-out}@keyframes din{from{opacity:0;transform:translateY(10px)}}
-#dlg{max-height:96vh;overflow:auto;overscroll-behavior:contain}
+#dlg{max-height:96vh;overflow:hidden}#dlg[open]{display:flex}#dlgin{flex:1;min-width:0;--in:22px;padding:22px var(--in) 22px 22px}#dlgin:has(+.rail:not([hidden])){--in:30px}
+/* The scroll bar: the tide fills the groove and the crown rides on top of it. */
+.tide{outline:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.tide::-webkit-scrollbar{display:none}
+.rail{position:absolute;top:14px;bottom:14px;right:2px;width:24px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.rail[hidden]{display:none}.rail:active{cursor:grabbing}
+.rail::before,.rail i{content:"";position:absolute;left:9px;width:6px;border-radius:3px}
+.rail::before{top:0;bottom:0;background:#06202b;box-shadow:inset 0 0 0 1px #2c6474}
+.rail i{top:0;height:calc(var(--y,0px) + 13px);background:linear-gradient(#1d6f86,#50c9c0)}
+.rail b{position:absolute;top:0;left:2px;width:20px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--gold);color:#102a34;box-shadow:0 0 0 2px var(--panel);transform:translateY(var(--y,0px));transition:background .15s}
+.rail b svg{width:14px;height:12px}
+@media(hover:hover){.rail:hover b{background:#ffe0a0}}
+@media(pointer:coarse){.rail{pointer-events:none;width:16px;right:1px}.rail::before,.rail i{left:6px;width:4px;border-radius:2px}.rail b{left:1px;width:14px;height:20px;border-radius:5px}.rail i{height:calc(var(--y,0px) + 10px)}.rail b svg{width:10px;height:9px}}
 #dlg img{display:block;width:100%;height:auto;aspect-ratio:1024/1368;border-radius:12px;margin:12px 0}
-#dlg .hero{aspect-ratio:auto;height:150px;object-fit:cover;object-position:50% 38%;margin:-22px -22px 0;width:calc(100% + 44px);max-width:none;border-radius:17px 17px 0 0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+#dlg .hero{aspect-ratio:auto;height:150px;object-fit:cover;object-position:50% 38%;margin:-22px calc(0px - var(--in)) 0 -22px;width:calc(100% + 22px + var(--in));max-width:none;border-radius:17px 17px 0 0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .stitle{margin-top:-34px;position:relative}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{padding:10px 0}.seg .wide{grid-column:1/-1}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0b2a36}
@@ -109,11 +119,11 @@ details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:p
  main{display:flex;flex-direction:column;gap:8px}section{flex:1}
  .brand,#log,header .guide{display:none}header{padding-bottom:6px}#stand{justify-content:flex-start}
  nav{padding-bottom:6px;gap:8px}#status{flex-wrap:nowrap;min-width:0}.res.who{display:none}#round .bar{width:44px}.res{padding:5px 8px;font-size:13px}.seat{padding:5px 8px}
- aside{flex:none;max-height:36dvh;padding:10px 12px;border-radius:14px}body.tall aside{max-height:62dvh}
+ aside{flex:none;max-height:36dvh;border-radius:14px}#panel{--in:12px;padding:10px var(--in) 10px 12px}#panel:has(+.rail:not([hidden])){--in:20px}body.tall aside{max-height:62dvh}
  .phead .sw{width:36px;height:36px}h2{font-size:18px}
  .grip{display:block}
  footer{padding-top:8px}#turn{font-size:13px}#end,#next{padding:10px 14px}
- select,#mapname{font-size:16px}dialog{padding:16px}#dlg .hero{margin:-16px -16px 0;width:calc(100% + 32px);height:120px}
+ select,#mapname{font-size:16px}#dlgin{--in:16px;padding:16px var(--in) 16px 16px}#dlgin:has(+.rail:not([hidden])){--in:20px}#dlg .hero{margin:-16px calc(0px - var(--in)) 0 -16px;width:calc(100% + 16px + var(--in));height:120px}
  #tools4 button{padding:6px 8px;font-size:12px}
 }
 .grip{display:none;width:100%;padding:0 0 8px;background:none;border:0;border-radius:0}.grip::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#3d6c79;margin:auto}
@@ -137,9 +147,9 @@ details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:p
 </defs></svg>
 <header><div class="brand"><small><span class="guide">THE OUTER ISLES · </span>BY @ARNOUD</small><h1><svg viewBox="-13 -11 26 22" fill="currentColor"><path d="M-10 8H10L12-5 6 0 0-9-6 0-12-5Z"/></svg>Tide Crown</h1></div><div id="stand"></div><div class="top"><button id="leave" hidden onclick="leave()">Leave game</button><button class="guide" onclick="rules()">How to play</button><button onclick="setup()">Menu</button></div></header>
 <nav><div id="status"></div><div id="round"></div></nav>
-<main><section><div id="mapwrap"><div id="scroll"><svg id="map" viewBox="0 0 1125 592"></svg></div><div id="toasts" aria-live="polite"></div><div id="mapctl"><button onclick="zoom(1)" aria-label="Zoom in">+</button><button onclick="zoom(-1)" aria-label="Zoom out">−</button><button onclick="home()" aria-label="Go to your capital" id="homebtn"></button></div></div><div id="log"></div></section><aside id="panel"></aside></main>
+<main><section><div id="mapwrap"><div id="scroll"><svg id="map" viewBox="0 0 1125 592"></svg></div><div id="toasts" aria-live="polite"></div><div id="mapctl"><button onclick="zoom(1)" aria-label="Zoom in">+</button><button onclick="zoom(-1)" aria-label="Zoom out">−</button><button onclick="home()" aria-label="Go to your capital" id="homebtn"></button></div></div><div id="log"></div></section><aside><div id="panel" class="tide"></div></aside></main>
 <footer><div id="turn"></div><div class="foot"><button id="next" onclick="focusNext()"></button><button id="end" onclick="end()">End turn</button></div></footer>
-<dialog id="dlg"></dialog>
+<dialog id="dlg"><div id="dlgin" class="tide"></div></dialog>
 <script>
 const $=id=>document.getElementById(id),colors=['#50f3da','#ff8169','#ffda6d','#cf9cff','#9fcaff'],names=['Jade','Ember','Sun','Iris','Frost'],symbols={Knight:'♞',Settler:'♟',Ship:'⚓'},key='tideCrownIsles2'
 // Inside Riftn the game runs in a sandboxed frame with no storage of its own, so the page around it keeps the match and maps.
@@ -380,7 +390,7 @@ function end(force=false){
  if(S.over)results();else if(S.h>1)handoff()
 }
 function save(){keep({match:S,maps:kept.maps})}
-function modal(html,lock=false){let d=$('dlg');d.innerHTML=html;d.oncancel=e=>{if(lock)e.preventDefault()};if(!d.open)d.showModal()}
+function modal(html,lock=false){let d=$('dlg');$('dlgin').innerHTML=html;d.oncancel=e=>{if(lock)e.preventDefault()};if(!d.open)d.showModal();$('dlgin').scrollTop=0}
 function closeD(){$('dlg').close()}
 function handoff(){waiting=true;modal('<h2>Pass to '+names[S.a]+'</h2><p>Round '+S.r+' · shared screen</p><button class="primary" onclick="waiting=false;closeD()">Start turn</button>',true)}
 const grounds=['Sea','Meadow','Forest','Mountain','River']
@@ -446,7 +456,7 @@ function openEditor(kind){
  migrate(chart,chart.tiles);editing=true;history4=[];brush='Meadow'
  modal(`<div class="row"><div><small>WORLD BUILDER · ${mode==='local'?'PASS & PLAY':'SOLO · '+(n-1)+' AI'}</small><h2>Chart your realm</h2></div><button onclick="restoreDialog();setup()">Back</button></div>
  <div class="row"><div><button onclick="replaceChart('random')">↻ Random map</button> <button onclick="replaceChart('Sea')">All sea</button> <button onclick="replaceChart('Meadow')">All land</button></div><button id="undo4" onclick="undo4map()">Undo</button></div>
- <div id="tools4"></div><div style="overflow:auto;max-height:53vh;background:#175874;border-radius:10px"><svg id="chart4" viewBox="0 0 1125 592" style="min-width:730px;touch-action:pan-x pan-y"></svg></div>
+ <div id="tools4"></div><div style="overflow:auto;scrollbar-width:thin;scrollbar-color:#2f6a7d transparent;max-height:53vh;background:#175874;border-radius:10px"><svg id="chart4" viewBox="0 0 1125 592" style="min-width:730px;touch-action:pan-x pan-y"></svg></div>
  <p id="valid4" aria-live="polite"></p><div class="row"><input id="mapname" aria-label="Map name" placeholder="Name your map" maxlength="42"><button onclick="storeMap()">Save map</button><button class="primary" id="play4">Start match</button></div>
  <p class="muted" id="tip4">Tap a tile or drag with a mouse. Tap a shared land border with River to add or remove a segment. Paint wheat on land. Place fish on sea tiles next to land. Choose a kingdom to place or move its capital. Saves stay in this browser. Starting replaces your current match.</p>`)
  $('dlg').style.width='1190px';$('dlg').style.maxWidth='97vw'
@@ -718,6 +728,21 @@ function draw(){
 }
 $('homebtn').innerHTML=icon('Home')
 if(innerWidth<850)scale=1.05
+// The crown scroll bar on the side panel and the dialogs. The wheel, touch and keys still scroll natively.
+for(const box of document.querySelectorAll('.tide')){
+ const rail=document.createElement('div');rail.className='rail';rail.hidden=true;rail.setAttribute('aria-hidden','true')
+ rail.innerHTML='<i></i><b><svg viewBox="-13 -11 26 22" fill="currentColor"><path d="M-10 8H10L12-5 6 0 0-9-6 0-12-5Z"/></svg></b>';box.after(rail)
+ const knob=rail.lastChild,far=()=>box.scrollHeight-box.clientHeight,run=()=>rail.clientHeight-knob.offsetHeight
+ const place=()=>{rail.hidden=far()<2;if(!rail.hidden)rail.style.setProperty('--y',run()*Math.min(1,Math.max(0,box.scrollTop/far()))+'px')}
+ let grab=null
+ const pull=e=>{box.scrollTop=(e.clientY-rail.getBoundingClientRect().top-grab)/run()*far()}
+ rail.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const k=knob.getBoundingClientRect();grab=e.clientY>=k.top&&e.clientY<=k.bottom?e.clientY-k.top:k.height/2;rail.setPointerCapture(e.pointerId);pull(e)})
+ rail.addEventListener('pointermove',e=>{if(grab!==null)pull(e)})
+ rail.addEventListener('lostpointercapture',()=>{grab=null})
+ rail.addEventListener('wheel',e=>{e.preventDefault();box.scrollTop+=e.deltaY*(e.deltaMode===1?32:1)},{passive:false})
+ box.addEventListener('scroll',place,{passive:true})
+ new ResizeObserver(place).observe(box);new MutationObserver(place).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']})
+}
 // Drag the map with a mouse; touch scrolls it natively. Ctrl + wheel zooms.
 {const sc=$('scroll');let d=null,moved=false
  sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false}})

@@ -43,6 +43,14 @@ const opensApp = (link: string) => {
   return !!hit && !hit.exclude;
 };
 
+describe('openai-apps-challenge', () => {
+  it('answers with the token and nothing else', async () => {
+    const res = await serve('/.well-known/openai-apps-challenge');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/^[\w-]{43}$/);
+  });
+});
+
 describe('apple-app-site-association', () => {
   it('is served as JSON at both paths iOS asks for', async () => {
     for (const path of ['/.well-known/apple-app-site-association', '/apple-app-site-association']) {

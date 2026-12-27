@@ -31,7 +31,8 @@ export function FeatureRequestLinkEmbed({ featureRequestId, path, fallback = nul
   const navigate = useNavigate();
   const { data: feature, isLoading } = useFeatureRequest(featureRequestId);
 
-  if (isLoading) return <div className="mt-2 h-24 rounded-xl theme-skeleton animate-pulse" />;
+  // The height of the card with a title of one line, which most are.
+  if (isLoading) return <div className="mt-2 h-[132px] rounded-xl theme-skeleton animate-pulse" />;
   if (!feature) return <>{fallback}</>;
 
   const image = featureAttachments(feature).find((url) => !/\.(mp4|webm|mov)(\?|$)/i.test(url)) ?? null;

@@ -8,7 +8,7 @@ const BACKGROUND = readFileSync(resolve(__dirname, '../styles/glass.css'), 'utf8
 describe('ChatGPT account consent theme surface', () => {
   it('keeps consent text above the shared glass canvas on desktop and mobile', () => {
     expect(PAGE).toContain('data-glass-page data-theme-page-surface className="relative z-[1] min-h-screen');
-    expect(PAGE).toContain('<AccountConnection />');
+    expect(PAGE).toContain('<AccountConnection key={asked} />');
     expect(BACKGROUND).toContain('[data-glass-page]');
   });
 });

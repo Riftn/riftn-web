@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Megaphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { ShowEmpty, ShowHero, ShowLine, ShowShelf } from '@/components/app/page-kit/Showroom';
 import { AbTestCard } from '@/components/app/ads/AbTestCard';
@@ -116,7 +117,12 @@ export function AdsWelcome({ action }: { action: ReactNode }) {
       object="megaphone"
       title={t('ads.startTitle', 'Show your ad to people on Riftn')}
       body={t('ads.startBody', { defaultValue: 'Add a picture, add a link, choose a budget. {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}
-      action={action}
+      action={(
+        <span className="flex flex-wrap items-center gap-2">
+          {action}
+          <Link data-kit-button="quiet" to="/advertise">{t('ads.seePrices', 'See prices')}</Link>
+        </span>
+      )}
     />
   );
 }

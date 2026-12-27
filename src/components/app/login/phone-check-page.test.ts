@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const script = readFileSync('public/phone-check.js', 'utf8');
 type Options = Record<string, (value?: unknown) => void>;
 
-function open() {
+function open(search = '') {
   let options = {} as Options;
   const answers: string[] = [];
   const logs: string[] = [];
@@ -18,7 +18,7 @@ function open() {
     return Promise.resolve();
   };
   new Function('window', 'location', 'parent', 'fetch', script)(
-    page, { hash: '#0x4AAAAAAAtestkey', origin: 'https://riftn.com' }, page, send);
+    page, { hash: '#0x4AAAAAAAtestkey', search, origin: 'https://riftn.com' }, page, send);
   page.renderCheck();
   return { options: () => options, answers, logs };
 }
@@ -34,6 +34,12 @@ describe('phone check page', () => {
     vi.advanceTimersByTime(2000);
     expect(answers).toEqual(['']);
     expect(logs).toContain('phone check: stuck on verifying');
+  });
+
+  it('follows the light or dark look it is asked for', () => {
+    expect(open('?theme=light').options().theme).toBe('light');
+    expect(open('?theme=dark').options().theme).toBe('dark');
+    expect(open().options().theme).toBe('dark');
   });
 
   it('waits for a person to tick the box', () => {

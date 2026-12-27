@@ -69,7 +69,7 @@ const enough = (have, need) => {
 const maxTokens = z.number().int().min(0).describe('The most Tokens the person agreed to pay now, after seeing the price.');
 
 inArea('ads');
-tool('dehub_ads', 'See my ads', 'List the connected person\'s ads with their status, spend, views and clicks, plus the ads balance and Token balance.', {
+tool('riftn_ads', 'See my ads', 'List the connected person\'s ads with their status, spend, views and clicks, plus the ads balance and Token balance.', {
   limit: z.number().int().min(1).max(50).default(20),
 }, SCOPE.ads, async (a, ctx) => {
   const { db } = await riftnDb(ctx);
@@ -86,14 +86,14 @@ tool('dehub_ads', 'See my ads', 'List the connected person\'s ads with their sta
   })) });
 }, { read: true });
 
-tool('dehub_quote_ad', 'Price an ad', 'Work out what an ad costs in Tokens, how many views it buys and what has to be paid now. Charges nothing. Show this to the person before creating an ad.', budget, SCOPE.ads, async (a, ctx) => {
+tool('riftn_quote_ad', 'Price an ad', 'Work out what an ad costs in Tokens, how many views it buys and what has to be paid now. Charges nothing. Show this to the person before creating an ad.', budget, SCOPE.ads, async (a, ctx) => {
   const { db } = await riftnDb(ctx);
   const [balance, tokens] = await Promise.all([adsBalance(db), tokenBalance(ctx)]);
   return success({ ...plan(a, balance), your_tokens: tokens,
     sizes: 'Square 1080x1080 fits best everywhere. Tall 1080x1350, wide 1920x1080 and full height 1080x1920 also work. Keep words and logos away from the edges.' });
 }, { read: true });
 
-tool('dehub_create_ad', 'Create and pay for an ad', 'Make an ad from a picture, a video or one of the person\'s own posts, pay for it with their Tokens and send it for review. Quote first and get the person\'s agreement to the amount. It starts once Riftn has checked it. Only views use the money; the rest stays in the ads balance. Reuse request_id on retries.', {
+tool('riftn_create_ad', 'Create and pay for an ad', 'Make an ad from a picture, a video or one of the person\'s own posts, pay for it with their Tokens and send it for review. Quote first and get the person\'s agreement to the amount. It starts once Riftn has checked it. Only views use the money; the rest stays in the ads balance. Reuse request_id on retries.', {
   request_id: requestId, ...budget, max_tokens: maxTokens,
   post_id: z.string().regex(/^\d{1,15}$/).optional().describe('Turn this public post of theirs into the ad. It then opens the post unless link is set.'),
   media_url: media.optional().describe('A picture or video from the Creator library or a Riftn upload.'), media_type: z.enum(['image', 'video']).default('image'), thumbnail_url: media.optional(),
@@ -131,30 +131,30 @@ tool('dehub_create_ad', 'Create and pay for an ad', 'Make an ad from a picture, 
     throw error;
   }
   try { await db(`ad_campaigns?id=eq.${campaign.id}`, 'PATCH', { status: 'pending_review' }, 'return=minimal'); }
-  catch { return success({ ad_id: campaign.id, status: 'draft', tokens_paid: spent, url, message: 'Paid and saved, but not sent for review yet. Call dehub_set_ad_status with action submit. Do not pay again.' }); }
+  catch { return success({ ad_id: campaign.id, status: 'draft', tokens_paid: spent, url, message: 'Paid and saved, but not sent for review yet. Call riftn_set_ad_status with action submit. Do not pay again.' }); }
   return success({ ad_id: campaign.id, status: 'in review', tokens_paid: spent, ...(payment?.state === 'pending' ? { payment: 'finishing' } : {}), ...cost, url, message: 'It starts once Riftn has checked it. You get a message either way.' });
 }), { destructive: true, open: true });
 
-tool('dehub_set_ad_status', 'Pause, resume or send an ad', 'Pause a running ad, resume a paused one, or send a paid draft for review.', {
+tool('riftn_set_ad_status', 'Pause, resume or send an ad', 'Pause a running ad, resume a paused one, or send a paid draft for review.', {
   ad_id: uuid, action: z.enum(['pause', 'resume', 'submit']),
 }, SCOPE.ads, async (a, ctx) => {
   const { db } = await riftnDb(ctx);
   const [ad] = await db(`ad_campaigns?select=id,status,total_budget_usd,spent_usd&id=eq.${a.ad_id}`);
-  if (!ad) throw stop('No ad of yours has this ID. Read dehub_ads.');
+  if (!ad) throw stop('No ad of yours has this ID. Read riftn_ads.');
   const [from, to] = { pause: [['active'], 'paused'], resume: [['paused'], 'active'], submit: [['draft', 'rejected'], 'pending_review'] }[a.action];
   if (ad.status === to) return success({ ad_id: ad.id, status: to, changed: false });
   if (!from.includes(ad.status)) throw stop(`This ad is ${ad.status.replace('_', ' ')}, so you can't ${a.action} it.`);
   if (a.action !== 'pause') {
     const owed = toPay(ad.total_budget_usd - ad.spent_usd, await adsBalance(db));
-    if (owed) throw stop(`Your ads balance is short. Add ${(owed * TOKENS_PER_USD).toLocaleString('en-US')} Tokens with dehub_add_ads_balance first.`);
+    if (owed) throw stop(`Your ads balance is short. Add ${(owed * TOKENS_PER_USD).toLocaleString('en-US')} Tokens with riftn_add_ads_balance first.`);
   }
   // Matching the old status too means a change made meanwhile is never overwritten.
   const [changed] = await db(`ad_campaigns?id=eq.${ad.id}&status=eq.${ad.status}`, 'PATCH', { status: to });
-  if (!changed) throw stop('This ad changed just now. Read dehub_ads and try again.');
+  if (!changed) throw stop('This ad changed just now. Read riftn_ads and try again.');
   return success({ ad_id: ad.id, status: to, changed: true });
 }, { idempotent: true, open: true });
 
-tool('dehub_add_ads_balance', 'Add Tokens to my ads balance', 'Move Tokens into the ads balance so ads can keep running. 1,000 Tokens is 1 dollar of ads. Requires the person\'s agreement to the amount. Reuse request_id on retries.', {
+tool('riftn_add_ads_balance', 'Add Tokens to my ads balance', 'Move Tokens into the ads balance so ads can keep running. 1,000 Tokens is 1 dollar of ads. Requires the person\'s agreement to the amount. Reuse request_id on retries.', {
   request_id: requestId, tokens: z.number().int().min(MIN_PAY_USD * TOKENS_PER_USD).max(500_000).multipleOf(TOKENS_PER_USD),
 }, SCOPE.ads, async (a, ctx) => ctx.once('ads-balance', a.request_id, a, async () => {
   enough(await tokenBalance(ctx), a.tokens);

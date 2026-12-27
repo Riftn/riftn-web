@@ -16,6 +16,17 @@ export const can3D = () => {
   return able;
 };
 
+const MOVING = 'riftn.arcade.motion';
+/**
+ * Whether the street moves for somebody whose device asks for less motion. Many Windows computers have animations
+ * switched off for speed, and there the doors are half the fun, so it moves until they stop it. A phone stays still until asked.
+ */
+export const wantsMotion = () => {
+  try { const chosen = localStorage.getItem(MOVING); if (chosen) return chosen === '1'; } catch { /* a private window has no choice to remember */ }
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+};
+export const chooseMotion = (on: boolean) => { try { localStorage.setItem(MOVING, on ? '1' : '0'); } catch { /* a private window forgets it */ } };
+
 const SPOT = 'riftn.arcade.spot';
 /** The building this visitor stood at last. */
 export const remembered = () => { try { return sessionStorage.getItem(SPOT); } catch { return null; } };

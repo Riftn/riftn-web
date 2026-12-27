@@ -335,6 +335,10 @@ https://riftn.com/*
   Content-Type: application/json
   Cache-Control: public, max-age=300
 
+/.well-known/openai-apps-challenge
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
 /.well-known/webauthn
   Content-Type: application/json
   Cache-Control: public, max-age=300
@@ -367,6 +371,13 @@ https://riftn.com/*
   Cache-Control: public, max-age=31536000, immutable
 /year/midnight-video-1.m4a
   Cache-Control: public, max-age=31536000, immutable
+
+# HOME FOR CHRISTMAS. Plain modules and models, each one fetched from the opaque
+# frame, so the whole directory needs the header. Nothing is content-hashed.
+/home-for-christmas-game/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
 
 /tide-crown-game/*
   Access-Control-Allow-Origin: *
