@@ -29,6 +29,13 @@ export interface Providers {
 
 export interface SplitBudget { splits: number }
 
+/** The spoken lines and the write-up about them (summary, chapter titles) as
+ *  separate batches. Sent together, the summary was read out as the last
+ *  spoken lines of a dub. Blank lines are left out: they come back missing. */
+export function packTranscript(spoken: Item[], writeUp: Item[]): Item[][] {
+  return [spoken, writeUp].flatMap((items) => packItems(items.filter((item) => item.text.trim())));
+}
+
 export function packItems(items: Item[]): Item[][] {
   const packs: Item[][] = [];
   let cur: Item[] = [];
@@ -55,16 +62,41 @@ export function stripLineNumber(translated: string, index: number, source: strin
   return translated.slice(copied[0].length);
 }
 
-function readEntry(entry: unknown): { line: number; text: string } {
+function readEntry(entry: unknown): { line: number; text: string; from?: unknown } {
   if (typeof entry === 'string') {
     const numbered = entry.match(/^\s*\(?(\d{1,3})[.):]\s+([\s\S]*)$/);
     return numbered ? { line: Number(numbered[1]), text: numbered[2] } : { line: NaN, text: entry };
   }
-  const { line, text } = (entry ?? {}) as { line?: unknown; text?: unknown };
-  return { line: Number(line), text: typeof text === 'string' ? text : '' };
+  const { line, text, from } = (entry ?? {}) as { line?: unknown; text?: unknown; from?: unknown };
+  return { line: Number(line), text: typeof text === 'string' ? text : '', from };
 }
 
-/** The reply in input order, or null unless every line came back exactly once. */
+const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+function sharedStart(a: string, b: string): number {
+  let n = 0;
+  while (n < a.length && n < b.length && a[n] === b[n]) n++;
+  return n;
+}
+
+/** Shorter matches than this happen by chance. */
+const SAME_START_CHARS = 4;
+
+/** True when the original words quoted beside a translation open some other
+ *  line better than the one it was numbered for. A batch can come back with the
+ *  right count and every number present, and still sit one line off. */
+function quotesAnotherLine(from: unknown, index: number, starts: string[]): boolean {
+  if (typeof from !== 'string') return false;
+  const quoted = plain(from);
+  const own = sharedStart(quoted, starts[index]);
+  return starts.some((start) => {
+    const n = sharedStart(quoted, start);
+    return n >= SAME_START_CHARS && n > own;
+  });
+}
+
+/** The reply in input order, or null unless every line came back exactly once
+ *  and on its own number. */
 export function readReply(reply: unknown[] | null, items: Item[]): string[] | null {
   if (!Array.isArray(reply) || !reply.length) return null;
   if (items.length === 1) {
@@ -76,11 +108,13 @@ export function readReply(reply: unknown[] | null, items: Item[]): string[] | nu
     return whole ? [stripLineNumber(whole, 0, items[0].text)] : null;
   }
   if (reply.length !== items.length) return null;
+  const starts = items.map((item) => plain(item.text));
   const out: (string | undefined)[] = new Array(items.length).fill(undefined);
   for (const entry of reply) {
-    const { line, text } = readEntry(entry);
+    const { line, text, from } = readEntry(entry);
     if (!Number.isInteger(line) || line < 1 || line > items.length) return null;
     if (out[line - 1] !== undefined || !text.trim()) return null;
+    if (quotesAnotherLine(from, line - 1, starts)) return null;
     out[line - 1] = stripLineNumber(text, line - 1, items[line - 1].text);
   }
   return out as string[];
