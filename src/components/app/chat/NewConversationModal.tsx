@@ -582,12 +582,7 @@ export function NewConversationModal({
             <div className="max-h-80 overflow-y-auto -mx-2">
               {showSaved && <button type="button" className="w-full rounded-xl bg-white/5 px-4 py-3 text-left font-semibold text-white hover:bg-white/10"
                 onClick={() => { handleClose(); onSaved?.(); }}>{savedLabel}</button>}
-              {searchQuery.length < 2 ? (
-                <div className="text-center py-8 text-zinc-500">
-                  <Search className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                  <p>{_copy("copy.66708e5f5479", { defaultValue: "Enter at least 2 characters to search" })}</p>
-                </div>
-              ) : isSearching ? (
+              {searchQuery.length < 2 ? null : isSearching ? (
                 <PageRowsLoading rows={3} round className="py-3" />
               ) : searchFailed && !searchResults ? (
                 <LoadFailed onRetry={searchAgain} />

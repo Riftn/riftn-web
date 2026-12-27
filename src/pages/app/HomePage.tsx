@@ -78,12 +78,10 @@ import { touchedHere } from '@/lib/portal-touch';
 const loadLiveFeed   = () => import('@/components/app/feeds/LiveFeed').then(m => ({ default: m.LiveFeed }));
 const loadTextFeed   = () => import('@/components/app/feeds/TextFeed').then(m => ({ default: m.TextFeed }));
 const loadMusicFeed  = () => import('@/components/app/feeds/MusicFeed').then(m => ({ default: m.MusicFeed }));
-const loadPPVFeed    = () => import('@/components/app/feeds/PPVFeed').then(m => ({ default: m.PPVFeed }));
-const loadW2EFeed    = () => import('@/components/app/feeds/W2EFeed').then(m => ({ default: m.W2EFeed }));
 
 const feedLoaders: Record<string, () => Promise<unknown>> = {
   videos: VideosFeed.preload, images: ImagesFeed.preload, shorts: ShortsFeed.preload, text: loadTextFeed,
-  live: loadLiveFeed, music: loadMusicFeed, ppv: loadPPVFeed, w2e: loadW2EFeed,
+  live: loadLiveFeed, music: loadMusicFeed,
 };
 let warmingFeed: Promise<unknown> | undefined;
 function warmFeedOnIntent(tab: string, ready: boolean) {
@@ -111,8 +109,6 @@ const MemoImagesFeed  = memo(ImagesFeed);
 const MemoShortsFeed  = memo(ShortsFeed);
 const MemoLiveFeed    = memo(lazy(loadLiveFeed));
 const MemoMusicFeed   = memo(lazy(loadMusicFeed));
-const MemoPPVFeed     = memo(lazy(loadPPVFeed));
-const MemoW2EFeed     = memo(lazy(loadW2EFeed));
 
 // ============================================================================
 // CONSTANTS
@@ -1470,24 +1466,6 @@ export default function HomePage() {
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'music'}>
             <Suspense fallback={<TabFeedSkeleton tab="music" />}>
               <MemoMusicFeed showFilters={showMusicFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'music' ? searchQuery : ''} />
-            </Suspense>
-            </CachedPageActiveContext.Provider>
-          </div>
-        )}
-        {shouldMountFeed('ppv') && (
-          <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'ppv' ? 'block' : 'none' }}>
-            <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'ppv'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoPPVFeed />
-            </Suspense>
-            </CachedPageActiveContext.Provider>
-          </div>
-        )}
-        {shouldMountFeed('w2e') && (
-          <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'w2e' ? 'block' : 'none' }}>
-            <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'w2e'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoW2EFeed />
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>

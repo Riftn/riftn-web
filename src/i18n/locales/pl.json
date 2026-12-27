@@ -2113,7 +2113,6 @@
     "noImagesYet": "Brak zapisanych zdjęć",
     "noVideosYet": "Brak zapisanych filmów",
     "noTextYet": "Brak zapisanych postów tekstowych",
-    "reachedEnd": "Dotarłeś do końca swoich zakładek",
     "loginDescription": "Zaloguj się, aby przeglądać i zarządzać swoimi zakładkami.",
     "playlist": {
       "makePublic": "Publiczna lista odtwarzania",
@@ -2362,7 +2361,6 @@
     "loadingMore": "Ładowanie więcej...",
     "noMoreResults": "Brak dalszych wyników",
     "noResultsFor": "Brak wyników dla \"{{query}}\"",
-    "tryDifferent": "Spróbuj wyszukać coś innego",
     "tipRemoveAt": "Wskazówka: Usuń @ aby szukać treści zamiast dokładnych nazw użytkownika",
     "viewAllPeople": "Zobacz wszystkich {{count}} ludzi",
     "selectLabel": "Wybierz {{label}}",
@@ -2483,8 +2481,7 @@
     "statusCompleted": "Ukończona",
     "statusDeclined": "Odrzucona",
     "shipping": "W realizacji",
-    "noShippingYet": "Nic w toku",
-    "loadFailed": "Nie można załadować żądań"
+    "noShippingYet": "Nic w toku"
   },
   "auth": {
     "accountDeleted": "To konto zostało usunięte. Możesz zarejestrować się ponownie jako nowe konto.",
@@ -2754,7 +2751,6 @@
     "channelCount_other": "(kanały {{count}})",
     "noChannelsFound": "Nie znaleziono kanałów",
     "noChannelsAvailable": "Brak dostępnych kanałów",
-    "tryDifferentSearch": "Spróbuj innego terminu wyszukiwania.",
     "live": "NA ŻYWO",
     "geoBlocked": "Transmisja zablokowana geograficznie lub niedostępna",
     "retryCount_one": "Ponów próbę ({{count}} pozostało)",
@@ -3589,8 +3585,6 @@
     "content": "Treść",
     "uploadProcessing": "Przetwarzanie przesyłania",
     "processingDesc": "Twój post jest przetwarzany w zdecentralizowanych bazach danych.",
-    "processingNote": "Metadane są trwale przechowywane w sieci.",
-    "goBack": "Wróć",
     "streamInfo": "Informacje o transmisji",
     "currentlyLive": "Teraz na żywo",
     "streamOffline": "Transmisja offline",
@@ -4330,9 +4324,7 @@
       "all": "Cały okres"
     },
     "unavailable": {
-      "title": "Statystyki są teraz niedostępne",
-      "unconfigured": "Endpoint analityki nie dostał jeszcze tokenu API Cloudflare. Zamiast wymyślonej liczby nie pokazujemy nic.",
-      "error": "Nie udało się połączyć z API analityki Cloudflare. Zamiast pokazywać nieaktualną lub zmyśloną wartość, ta strona nie pokazuje nic, dopóki odczyt na żywo się nie powiedzie."
+      "title": "Statystyki są teraz niedostępne"
     },
     "tile": {
       "visitorsToday": "Odwiedzający dzisiaj",
@@ -12074,7 +12066,6 @@
     "noResultsFor": "Brak wyników dla \"{{query}}\"",
     "sectionsMatching_one": "Sekcja {{count}} pasująca do \"{{query}}\"",
     "sectionsMatching_other": "Sekcje {{count}} pasujące do \"{{query}}\"",
-    "noMatchingSections": "Nie znaleziono pasujących sekcji.",
     "proTips": "Wskazówki",
     "screenshotAlt": "Zrzut ekranu {{title}}",
     "sections": {
@@ -15614,7 +15605,6 @@
     "f6cbe2f0c1f8": "Opis (opcjonalnie)",
     "3fa5e6a21da9": "Czego dotyczy ta grupa?",
     "da637b8d68ec": "Wyszukaj użytkowników do dodania...",
-    "66708e5f5479": "Wprowadź co najmniej 2 znaki do wyszukania",
     "bf1e104fb3c8": "Nie znaleziono użytkowników",
     "2e6d79de50dc": "Spróbuj użyć innego wyszukiwania.",
     "def70944c9bb": "Trwa tworzenie...",
@@ -15885,13 +15875,8 @@
     "6ac749b31f9a": "Podcasty",
     "729584c56940": "Nie ma jeszcze podcastów",
     "f90c97109509": "Ekskluzywne treści premium od ulubionych twórców. Odblokuj, aby wyświetlić.",
-    "aa5e4b4c70f5": "Treść premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nie ma już krótkich filmów do załadowania",
     "0bdcc439bd5f": "Kategorie w czasie rzeczywistym",
-    "c0449d4a08d3": "Zarabiaj nagrodami za oglądanie treści i zaangażowanie się w twórców.",
-    "1cf705c930fa": "Zarabiaj oglądając #",
-    "8db30c32d66b": "Oglądaj, aby zarobić nagrody",
     "855ffa7d1809": "Kierowany",
     "d3a40ca1405a": "// typ =",
     "4f4628807a9c": "„witaj”",
@@ -16070,7 +16055,6 @@
     "06c31e423138": "Brak postów, komentarzy i odpowiedzi",
     "18cbb7d6aa86": "Pojawią się tutaj",
     "22b880b2bbf8": "Ładowanie planów...",
-    "e357d396871d": "Gwiazda",
     "ba89e1b6dd81": "Treść dla subskrybentów",
     "732f4d852708": "Utwórz swój pierwszy plan",
     "f04dca8697ae": "Twoje plany subskrypcji",
@@ -17172,7 +17156,6 @@
     "2c94a53da07c": "Buduj Riftn, rozmawiając z nim. Publikuj pomysły i zgłoszenia błędów jako prompty, głosuj na to, o co prosili inni, i śledź ich drogę od Kolejki do Wdrożenia.",
     "64ce9ca9f7d1": "Buduj: kształtuj Riftn, rozmawiając z nim",
     "5697d03daef4": "Funkcje",
-    "c46c50e9cf58": "Nie ma jeszcze żadnych funkcji",
     "b98adf20f5f3": "Portfel: Zarządzaj swoimi aktywami kryptograficznymi",
     "00787feeb046": "Wyświetlaj salda, wysyłaj i odbieraj tokeny oraz zarządzaj swoimi zasobami kryptowalut w wielu sieciach na Riftn.",
     "112e22b0fd15": "Riftn Wallet — Decentralizowana Media Społecznościowa, Niezależna od Cenzury & Wolność Słowa",
@@ -17482,7 +17465,6 @@
     "724e78a3254c": "Kopiuj link",
     "d8c1b1fc3a37": "Brak transmisji na żywo",
     "2df01a03ff43": "Brak dopasowań",
-    "4d765c1adda1": "Spróbuj dostosować filtry",
     "7179ea0035fc": "Wyczyść filtry",
     "989bd871eac5": "Kup tokeny",
     "1515cc6f1d25": "Ten odcinek jest obecnie w budowie.",

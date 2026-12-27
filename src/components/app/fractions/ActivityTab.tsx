@@ -10,10 +10,9 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MARKET_ACTIVITY_PAGE, useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow, ActivityRowSkeleton, type ActivityNftTarget } from './ActivityFeed';
-import { KitButton } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { MarketPulse } from './MarketPulse';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 export function ActivityTab({ onOpenNft, includePayments, only }: {
   onOpenNft?: (n: ActivityNftTarget) => void;
@@ -49,10 +48,7 @@ export function ActivityTab({ onOpenNft, includePayments, only }: {
           primaryAction={{ label: t('common.retry'), onClick: () => void feed.refetch(), loading: feed.isFetching }}
         />
       ) : events.length === 0 ? (
-        <div className="text-center py-16">
-          <ThemedIcon icon="fractions" alt="" className="h-14 w-14 object-contain mx-auto mb-3" />
-          <p className="text-white/40 text-sm">{t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })}</p>
-        </div>
+        <PageEmpty icon="fractions" title={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />
       ) : (
         <>
           <ul className="divide-y divide-white/[0.06]" data-activity-feed>

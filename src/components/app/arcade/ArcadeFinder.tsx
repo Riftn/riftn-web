@@ -1,5 +1,6 @@
 /** Search, filters and order for the Arcade's games: on the list, and in a window over the street. */
 import { useMemo, useState } from 'react';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -89,10 +90,7 @@ export function ArcadeFinderBar({ finder, places, focus, onEnter }: { finder: Fi
 export function NoGames({ finder }: { finder: Finder }) {
   const { t } = useTranslation();
   return (
-    <div role="status" className="flex flex-col items-center gap-4 py-10 text-center">
-      <p className="text-[15px] font-semibold text-white">{t('arcade.noGames', 'No games match')}</p>
-      <Button type="button" variant="secondary" className="min-h-11" onClick={finder.clear}>{t('arcade.clearFilters', 'Clear filters')}</Button>
-    </div>
+    <AppState icon="arcade" size="drawer" title={t('arcade.noGames', 'No games match')} primaryAction={{ label: t('arcade.clearFilters', 'Clear filters'), onClick: finder.clear }} />
   );
 }
 

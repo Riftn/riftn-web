@@ -2092,7 +2092,6 @@
     "noImagesYet": "Enweghị foto echekwara ma",
     "noVideosYet": "Enweghị vidiyo echekwara ma",
     "noTextYet": "Enweghị post ederede echekwara ma",
-    "reachedEnd": "Ị ruchapụla njedebe akara mpịnye gị",
     "loginDescription": "Banye iji hụ ma jikwaa akara mpịnye gị echekwara.",
     "playlist": {
       "makePublic": "Ndesịta egwu ọha",
@@ -2339,7 +2338,6 @@
     "loadingMore": "Na-ebugo ọzọ...",
     "noMoreResults": "Enweghị nsonaazụ ọzọ",
     "noResultsFor": "Enweghị nsonaazụ maka \"{{query}}\"",
-    "tryDifferent": "Nwaa ịchọ ihe ọzọ",
     "tipRemoveAt": "Ndụmọdụ: Wepụ @ iji chọọ ọdịnaya kama aha onye ọrụ",
     "viewAllPeople": "Lee ndị mmadụ {{count}} niile",
     "selectLabel": "Họrọ {{label}}",
@@ -2460,8 +2458,7 @@
     "statusCompleted": "Emechara",
     "statusDeclined": "Ajụla",
     "shipping": "Na-ewu",
-    "noShippingYet": "Ọ dịghị ihe na-aga n'ihu ugbu a",
-    "loadFailed": "Agaghị ebubata ihe ndị ahụ a chọrọ"
+    "noShippingYet": "Ọ dịghị ihe na-aga n'ihu ugbu a"
   },
   "auth": {
     "accountDeleted": "Ehichapụla akaụntụ a. Ị nwere ike idebanye aha ọzọ dị ka akaụntụ ọhụrụ.",
@@ -2731,7 +2728,6 @@
     "channelCount_other": "({{count}} ọwa)",
     "noChannelsFound": "Enweghị ụzọ mbata achọtara",
     "noChannelsAvailable": "Enweghị ụzọ mbata dị",
-    "tryDifferentSearch": "Gbalịa okwu ọchụchọ dị iche.",
     "live": "NA-EBI EBI",
     "geoBlocked": "Geo-blocked gụgharia ma ọ bụ enweghị ike ịnweta",
     "retryCount_one": "Gbalịa ọzọ ({{count}} left)",
@@ -3566,8 +3562,6 @@
     "content": "Ọdịnaya",
     "uploadProcessing": "Ntinye ntinye na-aga n'ihu",
     "processingDesc": "Gị post a na-ahazi na decentralized ọdụ data. Video ngbanwe na thumbnail ọgbọ nwere ike na-ewe a oge.",
-    "processingNote": "Gị post metadata na-adịgide adịgide echekwara na decentralized nchekwa data ma i nwere ike zoo ọdịnaya si faili ntanetịime n 'oge ọ bụla kwesịrị ị chọrọ.",
-    "goBack": "Laghachi",
     "streamInfo": "Ozi streaming",
     "currentlyLive": "Na-eme ugbu a",
     "streamOffline": "Stream anọghị",
@@ -4317,9 +4311,7 @@
       "all": "Oge Niile"
     },
     "unavailable": {
-      "title": "Ọnụọgụ Adịghị Ugbu A",
-      "unconfigured": "Enyebeghị endpoint analytics token API Cloudflare ya. Ọ dịghị ihe a na-egosi kama ọnụọgụ a chepụtara.",
-      "error": "Anyị enwetaghị ike iru Cloudflare's analytics API. Kama igosi ọnụọgụ ochie ma ọ bụ nke a chepụtara, peeji a agaghị egosi ihe ọ bụla ruo mgbe ọgụgụ ndụ ahụ gasịrị nke ọma."
+      "title": "Ọnụọgụ Adịghị Ugbu A"
     },
     "tile": {
       "visitorsToday": "Ndị Ọbịa Taa",
@@ -11996,7 +11988,6 @@
     "noResultsFor": "Enweghị nsonaazụ maka \"{{query}}\"",
     "sectionsMatching_one": "{{count}} ngalaba dabara na \"{{query}}\"",
     "sectionsMatching_other": "{{count}} ngalaba dabara na \"{{query}}\"",
-    "noMatchingSections": "Enweghị ngalaba dakọtara achọtara.",
     "proTips": "Ndụmọdụ Pro",
     "screenshotAlt": "{{title}} foto ihuenyo",
     "sections": {
@@ -15540,7 +15531,6 @@
     "f6cbe2f0c1f8": "Nkọwa (nhọrọ)",
     "3fa5e6a21da9": "Kedụ ihe ndị otu a na-ekwu maka ya?",
     "da637b8d68ec": "Ihe ọzọ bụ na, you can reach all these destinations by train…",
-    "66708e5f5479": "Tinye opekata mpe mkpụrụedemede 2 iji chọọ",
     "bf1e104fb3c8": "Enweghị ndịọrụ achọtara",
     "2e6d79de50dc": "Gbalịa a dị iche iche search.",
     "def70944c9bb": "Kewapụta...",
@@ -15811,13 +15801,8 @@
     "6ac749b31f9a": "Pọdkastị",
     "729584c56940": "Enweghị podcasts ka ọ dị ugbu a",
     "f90c97109509": "Ọdịnaya premium pụrụ iche site n'aka ndị na-emepụta ihe ị hụrụ n'anya. Mepụta iji lelee.",
-    "aa5e4b4c70f5": "Premium Content #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Enweghị shorts ọzọ iji loodu",
     "0bdcc439bd5f": "Live Categories",
-    "c0449d4a08d3": "Nweta gantị site n'ịnọ na-ekiri ọdịnaya na ịkwadebe ndị na-emepụta ihe.",
-    "1cf705c930fa": "Nweta site n'Ịnọ na-Ekiri #",
-    "8db30c32d66b": "Lelee iji nweta gantị",
     "855ffa7d1809": "Ntuziaka",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "welcome",
@@ -15996,7 +15981,6 @@
     "06c31e423138": "N'ime ihe ndị e bipụtara, ihe ndị e siri ike, na ihe ndị e siri ike",
     "18cbb7d6aa86": "Ga-ebute n'ọrụ a",
     "22b880b2bbf8": "Loading plans...",
-    "e357d396871d": "Kpakpando",
     "ba89e1b6dd81": "Onye na-eso Ọrụ",
     "732f4d852708": "Mepụta Atụmatụ Mbụ Gị",
     "f04dca8697ae": "Ihe ndị na-eso Ị",
@@ -17098,7 +17082,6 @@
     "2c94a53da07c": "Mepụta Riftn site n'ịgwa ya okwu. Postị echiche na akụkọ njehie dịka ajụjụ, họrọ ihe ndị ọzọ jụrụ, ma soro ha site na Queued ruo Shipped.",
     "64ce9ca9f7d1": "Mepụta: kee Riftn site n'ịgwa ya okwu",
     "5697d03daef4": "Atụmatụ",
-    "c46c50e9cf58": "No features yet",
     "b98adf20f5f3": "Obere akpa: Jikwaa gị kaadị akpan owo",
     "00787feeb046": "Lelee nguzozi, zipu ma nata akara, ma jikwaa akụ crypto gị gafee ọtụtụ agbụ na Riftn.",
     "112e22b0fd15": "Riftn obere akpa — Decentralized Social Media, Censorship eguzogide & nnwere onwe ikwu okwu",
@@ -17408,7 +17391,6 @@
     "724e78a3254c": "Detuo Link",
     "d8c1b1fc3a37": "Enweghị Live Streams",
     "2df01a03ff43": "Enweghị egwuregwu",
-    "4d765c1adda1": "Gbalịa ịgbanwe ihe nchọgharị gị",
     "7179ea0035fc": "Hichapụ ihe nchọgharị",
     "989bd871eac5": "Zụta Tokens",
     "1515cc6f1d25": "Ngalaba a nọ na-arụ ọrụ.",

@@ -1,4 +1,5 @@
 import { fetchStageRecordings, hasStageRecording, stageDuration } from '@/lib/stage-recordings';
+import { AppState } from '@/components/app/AppState';
 /**
  * PastStagesList — recorded (ended) stages with inline playback
  * =============================================================
@@ -12,7 +13,6 @@ import { fetchStageRecordings, hasStageRecording, stageDuration } from '@/lib/st
  * the page never has to open the modal to listen back.
  */
 
-import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
 import { useCallback, useState } from 'react';
@@ -51,7 +51,6 @@ import {
   useStagePlayback,
 } from '@/lib/stage-playback';
 import { myStagesKeys } from '@/hooks/use-my-stages';
-import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { toast } from 'sonner';
 import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
@@ -217,10 +216,7 @@ export function PastStagesList({
 
   if (pastStages.length === 0) {
     return (
-      <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-        <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50 object-contain" />
-        <p className="text-white font-medium">{emptyTitleText}</p>
-      </div>
+      <div data-empty-panes><AppState icon="stages" title={emptyTitleText} /></div>
     );
   }
 

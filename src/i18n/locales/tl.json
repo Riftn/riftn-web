@@ -2148,7 +2148,6 @@
     "noImagesYet": "Wala pang naka-save na larawan",
     "noVideosYet": "Wala pang naka-save na video",
     "noTextYet": "Wala pang naka-save na post na teksto",
-    "reachedEnd": "Narating mo na ang dulo ng iyong mga bookmark",
     "loginDescription": "Mag-log in para makita at mapamahalaan ang iyong mga naka-save na bookmark.",
     "playlist": {
       "makePublic": "Pampublikong playlist",
@@ -2400,7 +2399,6 @@
     "loadingMore": "Naglo-load pa...",
     "noMoreResults": "Wala nang mga resulta",
     "noResultsFor": "Walang nahanap na resulta para sa \"{{query}}\"",
-    "tryDifferent": "Subukang maghanap ng ibang bagay",
     "tipRemoveAt": "Tip: Alisin ang @ upang maghanap ng nilalaman imbes na eksaktong username",
     "viewAllPeople": "Tingnan lahat ng {{count}} tao",
     "selectLabel": "Pumili ng {{label}}",
@@ -2521,8 +2519,7 @@
     "statusCompleted": "Tapos na",
     "statusDeclined": "Tinanggihan",
     "shipping": "Ginagawa na",
-    "noShippingYet": "Walang kasalukuyang ginagawa",
-    "loadFailed": "Hindi ma - load ang mga kahilingan"
+    "noShippingYet": "Walang kasalukuyang ginagawa"
   },
   "auth": {
     "accountDeleted": "Nabura ang account na ito. Puwede kang mag-sign up ulit bilang bagong account.",
@@ -2792,7 +2789,6 @@
     "channelCount_other": "({{count}} channels)",
     "noChannelsFound": "Walang channels na nahanap",
     "noChannelsAvailable": "Walang available na channels",
-    "tryDifferentSearch": "Subukan ang ibang search term.",
     "live": "BUHAY",
     "geoBlocked": "Stream geo-blocked o unavailable",
     "retryCount_one": "Retry ({{count}} left)",
@@ -3627,8 +3623,6 @@
     "content": "Nilalaman",
     "uploadProcessing": "Pagproseso ng Upload",
     "processingDesc": "Pinoproseso ang iyong post sa mga desentralisadong database. Maaaring tumagal ng ilang sandali ang pag - encode ng video at pagbuo ng thumbnail.",
-    "processingNote": "Ang iyong post metadata ay permanenteng naka - imbak sa desentralisado database ngunit maaari mong itago ang nilalaman mula sa mga feed sa anumang oras dapat mong kailangan.",
-    "goBack": "Bumalik",
     "streamInfo": "Impormasyon ng Stream",
     "currentlyLive": "Kasalukuyang Live",
     "streamOffline": "Offline ang Stream",
@@ -4368,9 +4362,7 @@
       "all": "Buong panahon"
     },
     "unavailable": {
-      "title": "Hindi available ang istatistika ngayon",
-      "unconfigured": "Hindi pa nabibigyan ang analytics endpoint ng Cloudflare API token nito. Walang ipinapakita sa halip na gawa-gawang numero.",
-      "error": "Hindi namin naabot ang analytics API ng Cloudflare. Sa halip na magpakita ng luma o gawa-gawang numero, walang ipinapakita ang pahinang ito hangga't hindi nagtatagumpay ang live na pagbasa."
+      "title": "Hindi available ang istatistika ngayon"
     },
     "tile": {
       "visitorsToday": "Mga bisita ngayong araw",
@@ -12125,7 +12117,6 @@
     "noResultsFor": "Walang resulta para sa \"{{query}}\"",
     "sectionsMatching_one": "{{count}} seksyon na tumutugma sa \"{{query}}\"",
     "sectionsMatching_other": "{{count}} seksyon na tumutugma sa \"{{query}}\"",
-    "noMatchingSections": "Walang natagpuang tumutugmang seksyon.",
     "proTips": "Mga Pro Tip",
     "screenshotAlt": "{{title}} screenshot",
     "sections": {
@@ -15664,7 +15655,6 @@
     "f6cbe2f0c1f8": "Paglalarawan (opsyonal)",
     "3fa5e6a21da9": "Tungkol saan ang grupong ito?",
     "da637b8d68ec": "Maghanap ng mga user na idaragdag...",
-    "66708e5f5479": "Maglagay ng kahit man lang 2 karakter para maghanap",
     "bf1e104fb3c8": "Walang nahanap na user",
     "2e6d79de50dc": "Sumubok ng ibang paghahanap.",
     "def70944c9bb": "Gumagawa...",
@@ -15935,13 +15925,8 @@
     "6ac749b31f9a": "Mga Podcast",
     "729584c56940": "Walang mga podcast pa",
     "f90c97109509": "Ang mga eksklusibong premium na kontento mula sa iyong mga paboritong gumagawa. Lokalize para makita.",
-    "aa5e4b4c70f5": "Premium Content #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Walang mga shorts na kailangang iload",
     "0bdcc439bd5f": "Mga Kategorya ng Live",
-    "c0449d4a08d3": "Kumita ng mga parangal sa pamamagitan ng pagbabantay ng kontento at pag-uugnay sa mga gumagawa.",
-    "1cf705c930fa": "Kumita ng mga parangal sa pamamagitan ng Pagbabantay #",
-    "8db30c32d66b": "Tingnan upang kumita ng mga parangal",
     "855ffa7d1809": "Direktado",
     "d3a40ca1405a": "// uri =",
     "4f4628807a9c": "“welcome”",
@@ -16120,7 +16105,6 @@
     "06c31e423138": "Ang mga ito ay magpapakita dito",
     "18cbb7d6aa86": "Nag-e-load ng mga plano...",
     "22b880b2bbf8": "Bituin",
-    "e357d396871d": "Kontenido ng Subscriber",
     "ba89e1b6dd81": "Lumikha ng Unang Plano",
     "732f4d852708": "Ang mga plano ng pagpapakita",
     "f04dca8697ae": "Tingnan ang mga plano ng pagpapakita",
@@ -17222,7 +17206,6 @@
     "2c94a53da07c": "Bumuo ng Riftn sa pamamagitan ng pakikipag-usap dito. Mag-post ng mga ideya at ulat ng bug bilang mga prompt, bumoto sa mga hiniling ng iba, at subaybayan ang mga ito mula Queued hanggang Shipped.",
     "64ce9ca9f7d1": "Build: hubugin ang Riftn sa pamamagitan ng pakikipag-usap dito",
     "5697d03daef4": "Mga Feature",
-    "c46c50e9cf58": "Walang feature pa",
     "b98adf20f5f3": "Wallet: Pangasiwaan ang Mga Asset ng Crypto",
     "00787feeb046": "Tingnan ang mga balance, magpadala, at magtanggap ng mga token, at pangasiwaan ang mga asset ng crypto sa iba't ibang mga chain sa Riftn.",
     "112e22b0fd15": "Riftn Wallet — Decentralized Social Media, Resistent sa Censorship at Kalayaan ng Pag-uusap",
@@ -17532,7 +17515,6 @@
     "724e78a3254c": "Kopyahin ang Link",
     "d8c1b1fc3a37": "Walang Live Stream",
     "2df01a03ff43": "Walang mga tugma",
-    "4d765c1adda1": "Subukang isaayos ang iyong mga filter",
     "7179ea0035fc": "I - clear ang mga filter",
     "989bd871eac5": "Bumili ng mga Token",
     "1515cc6f1d25": "Ang seksyon na ito ay kasalukuyang nasa ilalim ng konstruksiyon.",

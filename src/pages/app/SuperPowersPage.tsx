@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { AppState } from '@/components/app/AppState';
 /**
  * SuperPowers
  * ===========
@@ -24,7 +25,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TEAM_UP_PARAM } from '@/lib/team-up-link';
 import { Clock } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
-import History from "@/components/ui/cut-icons/history";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 import X from "@/components/ui/cut-icons/close";
@@ -420,10 +420,7 @@ export default function SuperPowersPage() {
 
           <div className="max-h-[62vh] overflow-y-auto flex flex-col">
             {historyBookings.length === 0 ? (
-              <div className="px-5 py-8 flex flex-col items-center text-center gap-2">
-                <History className="w-6 h-6 text-zinc-500" aria-hidden="true" />
-                <p className="text-sm text-zinc-300">{_copy("copy.a7a3e94141c9", { defaultValue: "No past usage for this power yet." })}</p>
-              </div>
+              <AppState icon="superpowers" size="drawer" title={_copy("copy.a7a3e94141c9", { defaultValue: "No past usage for this power yet." })} />
             ) : (
               historyBookings.map(booking => {
                 const notificationPower = booking.power === 'signal_flare' || booking.power === 'harpoon';

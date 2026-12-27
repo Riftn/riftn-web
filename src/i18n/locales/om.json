@@ -2104,7 +2104,6 @@
     "noImagesYet": "Suuraaleen olkaa'aman hanga ammaatti hin jiran",
     "noVideosYet": "Viidiyoowwan olkaa'aman hanga ammaatti hin jiran",
     "noTextYet": "Maxxansaaleen barruu olkaa'aman hanga ammaatti hin jiran",
-    "reachedEnd": "Dhuma waraabiiwwan keessanii geesseetta",
     "loginDescription": "Waraabiiwwan kuufaman ilaaluuf bulchuuf seeni.",
     "playlist": {
       "makePublic": "Qophii ummataa",
@@ -2351,7 +2350,6 @@
     "loadingMore": "Dabaluuf kaasaa...",
     "noMoreResults": "Kana booda bu'aan hin jiru",
     "noResultsFor": "Bu'aan \"{{query}}\" jedhu hin argamne.",
-    "tryDifferent": "Waan biraa barbaaduu yaali",
     "tipRemoveAt": "Gorsa: Maqaa fayyadamaa sirrii osoo hin taane qabiyyee barbaaduuf @ haqi",
     "viewAllPeople": "Namoota {{count}} hunda ilaalaa",
     "selectLabel": "{{label}} filadhu.",
@@ -2472,8 +2470,7 @@
     "statusCompleted": "Xumure",
     "statusDeclined": "Ammaleffame",
     "shipping": "Ijaaramaa jira",
-    "noShippingYet": "Wanti hojjetamaa jiru hin jiru",
-    "loadFailed": "Gaaffii fe'uu hin dandeenye"
+    "noShippingYet": "Wanti hojjetamaa jiru hin jiru"
   },
   "auth": {
     "accountDeleted": "Herregni kun haqameera. Akka herrega haaraatti ammas galmaa'uu dandeessa.",
@@ -2743,7 +2740,6 @@
     "channelCount_other": "({{count}} chaanaalii)",
     "noChannelsFound": "Chaanaalii hin argamne",
     "noChannelsAvailable": "Chaanaaliin hin jiru",
-    "tryDifferentSearch": "Jecha barbaacha adda ta'e yaali.",
     "live": "KALLATTII",
     "geoBlocked": "Stream geo-blocked ykn hin argamne",
     "retryCount_one": "Irra deebi'ii yaali ({{count}} bitaa)",
@@ -3578,8 +3574,6 @@
     "content": "Qabiyyee",
     "uploadProcessing": "Karaa olkaa'uu",
     "processingDesc": "Barreeffamni keessan kuusaawwan deetaa giddugaleessa hin taane irratti adeemsifamaa jira. Video encoding fi dhaloonni suuraa xiqqaa yeroo muraasa fudhachuu danda'a.",
-    "processingNote": "Meetadaataan maxxansaa kee dhaabbataadhaan kuusdeetaa giddugaleessa hin taane irratti kuufameera garuu yoo barbaachise yeroo barbaaddetti qabiyyee nyaata irraa dhoksuu dandeessa.",
-    "goBack": "Deebi'i",
     "streamInfo": "Odeeffannoo yaa'ii",
     "currentlyLive": "Ammuma yaa'aa jira",
     "streamOffline": "Yaa'iin cufameera",
@@ -4319,9 +4313,7 @@
       "all": "Yeroo guutuu"
     },
     "unavailable": {
-      "title": "Istaatistiksiin amma hin argamu",
-      "unconfigured": "Endpointii xiinxalaatiif tokeeniin API Cloudflare ammayyuu hin kennamne. Lakkoofsa uumame mannaa homaa hin agarsiifamu.",
-      "error": "API xiinxala Cloudflare bira ga'uu hin dandeenye. Lakkoofsa dulloome ykn kan uumame agarsiisuu mannaa, fuulli kun hanga dubbisni kallattii milkaa'utti waanuma tokkollee hin agarsiisu."
+      "title": "Istaatistiksiin amma hin argamu"
     },
     "tile": {
       "visitorsToday": "Daawwattoota har'aa",
@@ -12006,7 +11998,6 @@
     "noResultsFor": "\"{{query}}\" jechuun bu'aa hin qabu.",
     "sectionsMatching_one": "{{count}} boqonnaan \"{{query}}\" jedhamu waliin wal fakkaatu",
     "sectionsMatching_other": "{{count}} kutaalee \"{{query}}\" waliin walsimsiisan.",
-    "noMatchingSections": "Kutaaleen walsimsiisan hin argamne.",
     "proTips": "Gorsa Pro",
     "screenshotAlt": "{{title}} suuraa iskiriinii",
     "sections": {
@@ -15546,7 +15537,6 @@
     "f6cbe2f0c1f8": "Ibsa (dirqama) .",
     "3fa5e6a21da9": "Garee kun maali?",
     "da637b8d68ec": "Fayyadamtoota barbaadi itti dabaluu...",
-    "66708e5f5479": "Arfiilee 2 xiqqaa ta'e galchi barbaaduu",
     "bf1e104fb3c8": "Fayyadamaan hin argamne",
     "2e6d79de50dc": "Barbaadii adda ta'e yaali.",
     "def70944c9bb": "Uumaa jira…",
@@ -15817,13 +15807,8 @@
     "6ac749b31f9a": "Poodkaastii",
     "729584c56940": "Amma podcast hin jiru",
     "f90c97109509": "Qabiyyee premium addaa uumamtoota jaallattan irraa. Ilaaluuf qulfii banaa.",
-    "aa5e4b4c70f5": "Qabiyyee Preemiyeemii # .",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Kana booda shorts fe'uuf hin jiru",
     "0bdcc439bd5f": "Ramaddiiwwan Kallattiin",
-    "c0449d4a08d3": "Qabiyyee ilaaluu fi uumamtoota waliin bobba'uudhaan badhaasa argadhu.",
-    "1cf705c930fa": "Gadii Barbaachisaa #",
-    "8db30c32d66b": "Badhaasa argachuuf daawwadhaa",
     "855ffa7d1809": "Dhukomsa",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "\"baga nagaan dhufte\"",
@@ -16002,7 +15987,6 @@
     "06c31e423138": "Qo'annoonni, yaadaafi deebiin hin jiran",
     "18cbb7d6aa86": "As irratti mul'atu",
     "22b880b2bbf8": "Loading plans...",
-    "e357d396871d": "Urjii",
     "ba89e1b6dd81": "Subscriber Content",
     "732f4d852708": "Qophii Keessan Jalqabaa Uumuu",
     "f04dca8697ae": "Karoorawwan Miseensummaa Kee",
@@ -17104,7 +17088,6 @@
     "2c94a53da07c": "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped.",
     "64ce9ca9f7d1": "Build: shape Riftn by talking to it",
     "5697d03daef4": "Amaloota",
-    "c46c50e9cf58": "Features hin jiru",
     "b98adf20f5f3": "Wallet: Crypto Assets Keessaa Bulchiisa",
     "00787feeb046": "Balances ilaalaa, tokens erga fi fuudha, fi crypto assets keessaa multiple chains irratti Riftn irratti bulchiisa.",
     "112e22b0fd15": "Riftn Wallet — Social Media Decentralised, Censorship Resistant & Freedom of Speech",
@@ -17414,7 +17397,6 @@
     "724e78a3254c": "Liinkii Waraabbii",
     "d8c1b1fc3a37": "Tamsaasa Kallattiin Hin Jiru",
     "2df01a03ff43": "Walsimuu hin argamne",
-    "4d765c1adda1": "Filters kee sirreessuu yaali",
     "7179ea0035fc": "Filter qulqulleessi",
     "989bd871eac5": "Tokens Bitadhaa",
     "1515cc6f1d25": "Kutaan kun yeroo ammaa hojii jira.",

@@ -1,4 +1,5 @@
 import { LiveDot } from '@/components/app/live/LiveDot';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Cinematic Live (System theme, phones)
@@ -25,7 +26,6 @@ import { LIVE_GAMES, streamMatchesGame } from '@/constants/live-games';
 import type { LiveStream } from '@/types/feed.types';
 import { useCompactLiveAspect } from '@/hooks/use-media-aspect';
 import type { TVChannel } from '@/lib/api/live-tv';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 function Avatar({ src, name, className }: { src?: string; name: string; className?: string }) {
   const [failed, setFailed] = useState(false);
@@ -215,11 +215,12 @@ export function CinematicLive({ streams, isLoading, tvChannels, emptyState, show
       ) : streams.length === 0 ? (
         emptyState
       ) : shown.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-          <ThemedIcon icon="live" alt="" className="h-14 w-14 object-contain" />
-          <p className="text-sm text-zinc-400">{_copy("copy.1de134eff461", { defaultValue: "No one is streaming " })}{game?.name}{_copy("copy.51599ee1733e", { defaultValue: " right now." })}</p>
-          <button onClick={() => setGameId(null)} data-cinematic-glass className="mt-1 h-9 rounded-[10px] px-4 text-sm font-semibold text-white">{_copy("copy.666703409dd4", { defaultValue: "See all streams" })}</button>
-        </div>
+        <AppState
+          icon="live"
+          size="drawer"
+          title={`${_copy("copy.1de134eff461", { defaultValue: "No one is streaming " })}${game?.name ?? ''}${_copy("copy.51599ee1733e", { defaultValue: " right now." })}`}
+          primaryAction={{ label: _copy("copy.666703409dd4", { defaultValue: "See all streams" }), onClick: () => setGameId(null) }}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 px-1.5">
           {shown.map((s) => (

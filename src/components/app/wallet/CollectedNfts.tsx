@@ -350,10 +350,11 @@ export default function CollectedNfts({ address, own, showSwitch, profileHint, q
           action={<KitButton variant="quiet" onClick={() => void q.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
         />
       ) : onHidden && !shown.length && !hasNextPage ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center">
-          <p className="text-sm text-zinc-300">{t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' })}</p>
-          <p className="mt-1 text-xs text-zinc-400">{t('fractions.noneHiddenNftHint', { defaultValue: 'NFTs you hide from this list wait here. You still own them.' })}</p>
-        </div>
+        <PageEmpty
+          icon="nfts"
+          title={t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' })}
+          body={t('fractions.noneHiddenNftHint', { defaultValue: 'NFTs you hide from this list wait here. You still own them.' })}
+        />
       ) : shown.length === 0 && selected.length > 0 ? null : shown.length === 0 ? (
         <PageEmpty
           icon="nfts"
@@ -363,7 +364,7 @@ export default function CollectedNfts({ address, own, showSwitch, profileHint, q
         />
       ) : (
         <div data-nft-grid className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-          {visible.map((n, i) => {
+          {visible.map((n) => {
             const id = assetId(n);
             const editable = editing && canEdit;
             const off = editable && hidden.has(id);
@@ -372,7 +373,6 @@ export default function CollectedNfts({ address, own, showSwitch, profileHint, q
             return (
             <div className="relative min-w-0" key={id}>
             <NftCard
-              index={i}
               name={label}
               collection={n.collectionName ?? COLLECTED_CHAIN_NAME[n.chainId]}
               image={n.image}

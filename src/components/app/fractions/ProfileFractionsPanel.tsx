@@ -17,6 +17,8 @@
  */
 
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -36,7 +38,6 @@ import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { CardActionsDrawer } from './CardActionsDrawer';
 import Send from '@/components/ui/cut-icons/send';
-import fractions3dIcon from '@/assets/icons/fractions-3d-icon.webp';
 
 interface ProfileFractionsPanelProps {
   profileAddress: string | undefined;
@@ -134,29 +135,20 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
 
   if (isError) {
     return (
-      <div className="text-center py-16 px-4">
-        <p className="text-white/60 text-sm">{t('fractions.loadFailed', { defaultValue: 'Could not load fractions' })}</p>
-        <Button variant="secondary" className="mt-4" onClick={() => refetch()}>
-          {t('common.retry', { defaultValue: 'Retry' })}
-        </Button>
-      </div>
+      <LoadFailed onRetry={refetch} size="section" />
     );
   }
 
   if (everything.length === 0) {
     return (
-      <div className="text-center py-16 px-4">
-        {isOwnProfile && <div className="mb-6 text-left"><CardTradesList preview={preview?.trades} /></div>}
-        <img src={fractions3dIcon} alt={t('fractions.title')} className="w-16 h-16 mx-auto mb-3 opacity-60" />
-        <p className="text-white/60 text-sm font-medium">{t('cards.emptyTitle', { defaultValue: 'No cards yet' })}</p>
-        {isOwnProfile && (
-          <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">{t('cards.emptyOwn', { defaultValue: 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.' })}</p>
-        )}
-        {isOwnProfile && (
-          <Button onClick={() => navigate('/app/fractions')} variant="secondary" className="mt-4">
-            {t('fractions.browseTheMarket')}
-          </Button>
-        )}
+      <div className="px-3" data-empty-panes>
+        {isOwnProfile && <div className="py-3"><CardTradesList preview={preview?.trades} /></div>}
+        <PageEmpty
+          icon="fractions"
+          title={t('cards.emptyTitle', { defaultValue: 'No cards yet' })}
+          body={isOwnProfile ? t('cards.emptyOwn', { defaultValue: 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.' }) : undefined}
+          action={isOwnProfile ? <KitButton onClick={() => navigate('/app/fractions')}>{t('fractions.browseTheMarket')}</KitButton> : undefined}
+        />
       </div>
     );
   }

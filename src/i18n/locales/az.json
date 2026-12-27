@@ -2094,7 +2094,6 @@
     "noImagesYet": "Hələ saxlanmış şəkil yoxdur",
     "noVideosYet": "Hələ saxlanmış video yoxdur",
     "noTextYet": "Hələ saxlanmış mətn paylaşımı yoxdur",
-    "reachedEnd": "Əlfəcinlərinizin sonuna çatdınız",
     "loginDescription": "Saxlanmış əlfəcinlərinizə baxmaq və idarə etmək üçün daxil olun.",
     "playlist": {
       "makePublic": "İctimai oyun siyahısı",
@@ -2341,7 +2340,6 @@
     "loadingMore": "Daha çox yüklənir...",
     "noMoreResults": "Daha çox nəticə yoxdur",
     "noResultsFor": "\"{{query}}\" üçün nəticə tapılmadı",
-    "tryDifferent": "Başqa bir şey axtarmağı cəhd edin",
     "tipRemoveAt": "İpucu: Dəqiq istifadəçi adları əvəzinə məzmun axtarmaq üçün @-ı silin",
     "viewAllPeople": "Bütün {{count}} insana bax",
     "selectLabel": "{{label}} seç",
@@ -2462,8 +2460,7 @@
     "statusCompleted": "Tamamlandı",
     "statusDeclined": "Rədd Edildi",
     "shipping": "Hazırlanır",
-    "noShippingYet": "Davam edən heç nə yoxdur",
-    "loadFailed": "Sorğuları yükləmək mümkün olmadı"
+    "noShippingYet": "Davam edən heç nə yoxdur"
   },
   "auth": {
     "accountDeleted": "Bu hesab silinib. Yeni hesab kimi yenidən qeydiyyatdan keçə bilərsiniz.",
@@ -2733,7 +2730,6 @@
     "channelCount_other": "({{count}} kanal)",
     "noChannelsFound": "Kanal tapılmadı",
     "noChannelsAvailable": "Heç bir kanal mövcud deyil",
-    "tryDifferentSearch": "Fərqli bir axtarış termini sınayın.",
     "live": "CANLI",
     "geoBlocked": "Coğrafi məhdudiyyətə məruz qalmış və ya mövcud olmayan axını",
     "retryCount_one": "Yenidən cəhd edin ({{count}} qalıb)",
@@ -3568,8 +3564,6 @@
     "content": "Məzmun",
     "uploadProcessing": "Yükləmə emalı",
     "processingDesc": "Paylaşım mərkəzsizləşdirilmiş verilənlər bazasında emal olunur.",
-    "processingNote": "Paylaşım metadata blokçeyndə daimi saxlanılır.",
-    "goBack": "Geri",
     "streamInfo": "Yayım məlumatı",
     "currentlyLive": "Canlı yayımda",
     "streamOffline": "Yayım oflayn",
@@ -4319,9 +4313,7 @@
       "all": "Bütün dövr"
     },
     "unavailable": {
-      "title": "Statistika hazırda əlçatan deyil",
-      "unconfigured": "Analitika son nöqtəsinə hələ Cloudflare API tokeni verilməyib. Uydurma rəqəm əvəzinə heç nə göstərilmir.",
-      "error": "Cloudflare-in analitika API-sinə çata bilmədik. Köhnə və ya uydurma rəqəm göstərmək əvəzinə, bu səhifə canlı oxu uğurlu olana qədər heç nə göstərmir."
+      "title": "Statistika hazırda əlçatan deyil"
     },
     "tile": {
       "visitorsToday": "Bugünkü ziyarətçilər",
@@ -11998,7 +11990,6 @@
     "noResultsFor": "\"{{query}}\" üçün nəticə yoxdur",
     "sectionsMatching_one": "\"{{query}}\" ilə uyğun gələn {{count}} bölmə",
     "sectionsMatching_other": "\"{{query}}\" ilə uyğun gələn {{count}} bölmə",
-    "noMatchingSections": "Uyğun bölmə tapılmadı.",
     "proTips": "Pro İpuçları",
     "screenshotAlt": "{{title}} ekran görüntüsü",
     "sections": {
@@ -15541,7 +15532,6 @@
     "f6cbe2f0c1f8": "Təsvir (qeyri-məcburi)",
     "3fa5e6a21da9": "Bu qrup nə haqqındadır?",
     "da637b8d68ec": "Əlavə etmək üçün istifadəçiləri axtarın...",
-    "66708e5f5479": "Axtarış etmək üçün ən azı 2 simvol daxil edin",
     "bf1e104fb3c8": "Heç bir istifadəçi tapılmadı",
     "2e6d79de50dc": "Başqa bir axtarışı sınayın.",
     "def70944c9bb": "Yaradılır...",
@@ -15812,13 +15802,8 @@
     "6ac749b31f9a": "Podcastlar",
     "729584c56940": "Hesabat yoxdur",
     "f90c97109509": "Məşhur yaradıcıların məcmuələrinə əksər məzmun. Əksərən görüntülə",
-    "aa5e4b4c70f5": "Premium Məzmun #",
-    "877db1b57c60": "Yüklənmək...",
     "5c36e9c0a6ae": "Kateqoriyalar yüklənməkdə...",
     "0bdcc439bd5f": "Yenə bir neçə qısa məzmun yüklənmək olar",
-    "c0449d4a08d3": "Canlı Kateqoriyalar",
-    "1cf705c930fa": "Yaratıcılar ilə əlaqə saxlamaqla və məzmunu izləməklə mükafat qazan.",
-    "8db30c32d66b": "Mükafat qazan # İzle",
     "855ffa7d1809": "Yönləndirilən",
     "d3a40ca1405a": "// tip =",
     "4f4628807a9c": "“qəbul”",
@@ -15997,7 +15982,6 @@
     "06c31e423138": "Heç bir post, koment və cavab yoxdur",
     "18cbb7d6aa86": "Onlar buradadır",
     "22b880b2bbf8": "Yüklənmə planları...",
-    "e357d396871d": "Qızıl",
     "ba89e1b6dd81": "Abunəçi Məzmunu",
     "732f4d852708": "Birincil planı yaradın",
     "f04dca8697ae": "Abunəçi planları",
@@ -17098,7 +17082,6 @@
     "2c94a53da07c": "Riftn ilə danışaraq onu qurun. Fikirləri və baq hesabatlarını sorğular kimi dərc edin, başqalarının istədiklərinə səs verin və onları Növbədə gözləyir vəziyyətindən Təhvil verilib vəziyyətinə qədər izləyin.",
     "64ce9ca9f7d1": "Qurun: Riftn ilə danışaraq onu formalaşdırın",
     "5697d03daef4": "Xüsusiyyətlər",
-    "c46c50e9cf58": "Hələ heç bir xüsusiyyət yoxdur",
     "b98adf20f5f3": "Pul kisəsi: Kriptovalyuta aktivlərinizi idarə edin",
     "00787feeb046": "Riftn-da bir neçə zəncir üzrə balanslara baxın, ayələr göndərin və qəbul edin və kriptovalyuta aktivlərinizi idarə edin.",
     "112e22b0fd15": "Riftn Wallet — Mərkəzləşmiş Sosial Media, Senzuraya Davamlı və Söz Azadlığı",
@@ -17408,7 +17391,6 @@
     "724e78a3254c": "Linki kopy",
     "d8c1b1fc3a37": "Canlı yayım yoxdur",
     "2df01a03ff43": "Uyğun gəlmir",
-    "4d765c1adda1": "Filtrlərinizi tənzimləməyə çalışın",
     "7179ea0035fc": "Filtrləri təmizlə",
     "989bd871eac5": "Token al",
     "1515cc6f1d25": "Bu bölmə hazırda təmir olunmaqdadır.",

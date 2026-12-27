@@ -2093,7 +2093,6 @@
     "noImagesYet": "Ingen gemte billeder endnu",
     "noVideosYet": "Ingen gemte videoer endnu",
     "noTextYet": "Ingen gemte tekstopslag endnu",
-    "reachedEnd": "Du har nået enden af bogmærkerne",
     "loginDescription": "Log ind for at se og administrere bogmærker.",
     "playlist": {
       "makePublic": "Offentlig afspilningsliste",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Indlæser...",
     "noMoreResults": "Ikke flere resultater",
     "noResultsFor": "Ingen resultater for \"{{query}}\"",
-    "tryDifferent": "Prøv en anden søgning",
     "tipRemoveAt": "Tip: Fjern @ for at søge efter indhold i stedet for brugernavn",
     "viewAllPeople": "Se alle {{count}} personer",
     "selectLabel": "Vælg {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Afsluttet",
     "statusDeclined": "Afvist",
     "shipping": "På vej",
-    "noShippingYet": "Intet i gang",
-    "loadFailed": "Kunne ikke indlæse anmodninger"
+    "noShippingYet": "Intet i gang"
   },
   "auth": {
     "accountDeleted": "Denne konto er slettet. Du kan tilmelde dig igen som en ny konto.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanaler)",
     "noChannelsFound": "Ingen kanaler fundet",
     "noChannelsAvailable": "Ingen kanaler tilgængelige",
-    "tryDifferentSearch": "Prøv et andet søgeord.",
     "live": "LIVE",
     "geoBlocked": "Stream geo-blokeret eller utilgængelig",
     "retryCount_one": "Prøv igen ({{count}} tilbage)",
@@ -3571,8 +3567,6 @@
     "content": "Indhold",
     "uploadProcessing": "Upload-behandling",
     "processingDesc": "Opslaget behandles i den decentraliserede database.",
-    "processingNote": "Opslagets metadata gemmes permanent på blockchain.",
-    "goBack": "Gå tilbage",
     "streamInfo": "Stream-info",
     "currentlyLive": "Live nu",
     "streamOffline": "Stream offline",
@@ -4322,9 +4316,7 @@
       "all": "Hele perioden"
     },
     "unavailable": {
-      "title": "Statistikken er ikke tilgængelig lige nu",
-      "unconfigured": "Analyse-endpointet har endnu ikke fået sin Cloudflare-API-token. Der vises ingenting i stedet for et opdigtet tal.",
-      "error": "Vi kunne ikke nå Cloudflares analyse-API. I stedet for at vise et forældet eller opdigtet tal viser denne side ingenting, før den direkte aflæsning lykkes."
+      "title": "Statistikken er ikke tilgængelig lige nu"
     },
     "tile": {
       "visitorsToday": "Besøgende i dag",
@@ -12001,7 +11993,6 @@
     "noResultsFor": "Ingen resultater for \"{{query}}\"",
     "sectionsMatching_one": "{{count}} sektion, der matcher \"{{query}}\"",
     "sectionsMatching_other": "{{count}} sektioner, der matcher \"{{query}}\"",
-    "noMatchingSections": "Ingen matchende sektioner fundet.",
     "proTips": "Pro Tips",
     "screenshotAlt": "{{title}} screenshot",
     "sections": {
@@ -15545,7 +15536,6 @@
     "f6cbe2f0c1f8": "Beskrivelse (valgfrit)",
     "3fa5e6a21da9": "Hvad handler denne gruppe om?",
     "da637b8d68ec": "Søg efter brugere for at tilføje...",
-    "66708e5f5479": "Indtast mindst 2 tegn for at søge",
     "bf1e104fb3c8": "Ingen brugere fundet",
     "2e6d79de50dc": "Prøv en anden søgning.",
     "def70944c9bb": "Opretter...",
@@ -15816,13 +15806,8 @@
     "6ac749b31f9a": "Podcaster",
     "729584c56940": "Ingen podcasts endnu",
     "f90c97109509": "Udelukket premium-indhold fra dine favorit-skabere. Åbn for at se.",
-    "aa5e4b4c70f5": "Premium Indhold #",
-    "877db1b57c60": "@skaber",
     "5c36e9c0a6ae": "Der er ikke flere shorts til at laste",
     "0bdcc439bd5f": "Live Kategorier",
-    "c0449d4a08d3": "Vind belønninger ved at se indhold og deltage med skabere.",
-    "1cf705c930fa": "Vind ved at se #",
-    "8db30c32d66b": "Se til at tjene belønninger",
     "855ffa7d1809": "Rettede",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "“velkommen”",
@@ -16001,7 +15986,6 @@
     "06c31e423138": "Ingen opslag, kommentarer eller svar endnu",
     "18cbb7d6aa86": "De vil vises her",
     "22b880b2bbf8": "Indlæser planer...",
-    "e357d396871d": "Stjerne",
     "ba89e1b6dd81": "Abonnentindhold",
     "732f4d852708": "Opret din første plan",
     "f04dca8697ae": "Dine abonnementsplaner",
@@ -17103,7 +17087,6 @@
     "2c94a53da07c": "Byg Riftn ved at tale med den. Slå ideer og fejlrapporter op som prompts, stem på, hvad andre har bedt om, og følg dem fra \"I kø\" til \"Udsendt\".",
     "64ce9ca9f7d1": "Byg: Form Riftn ved at tale med den",
     "5697d03daef4": "Funktioner",
-    "c46c50e9cf58": "Ingen features endnu",
     "b98adf20f5f3": "Wallet: Hanter din Krypto-aktiver",
     "00787feeb046": "Se balancer, send og modtage tokens, og hantere dine krypto-aktiver over flere kæder på Riftn.",
     "112e22b0fd15": "Riftn Wallet — Decentraliseret Social Medie, Censurfri & Frihed til Tale",
@@ -17413,7 +17396,6 @@
     "724e78a3254c": "Kopier Link",
     "d8c1b1fc3a37": "Ingen Live Streams",
     "2df01a03ff43": "Ingen matches",
-    "4d765c1adda1": "Prøv at justere dine filter",
     "7179ea0035fc": "Ryd filter",
     "989bd871eac5": "Køb Tokens",
     "1515cc6f1d25": "Dette afsnit er i øjeblikket under opbygning.",

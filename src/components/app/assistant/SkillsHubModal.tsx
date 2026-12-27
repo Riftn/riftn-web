@@ -1,4 +1,5 @@
 import { askConfirm } from '@/lib/ask';
+import { AppState } from '@/components/app/AppState';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -176,9 +177,12 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
               ) : isLoadingError ? (
                 <LoadFailed onRetry={refetch} size="section" />
               ) : filtered.length === 0 ? (
-                <div className="text-center py-12 text-white/50 text-sm">
-                  {t('skills.noneYet')} <button className="underline hover:text-white" onClick={() => setTab('create')}>{t('skills.createTheFirst')}</button>
-                </div>
+                <AppState
+                  icon="assistant"
+                  size="drawer"
+                  title={t('skills.noneYet')}
+                  primaryAction={{ label: t('skills.createTheFirst'), onClick: () => setTab('create') }}
+                />
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {filtered.map(s => (

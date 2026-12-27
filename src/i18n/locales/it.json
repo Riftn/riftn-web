@@ -2128,7 +2128,6 @@
     "noImagesYet": "Ancora nessuna immagine salvata",
     "noVideosYet": "Ancora nessun video salvato",
     "noTextYet": "Ancora nessun post di testo salvato",
-    "reachedEnd": "Hai raggiunto la fine dei tuoi segnalibri",
     "loginDescription": "Accedi per visualizzare e gestire i tuoi segnalibri salvati.",
     "playlist": {
       "makePublic": "Playlist pubblica",
@@ -2375,7 +2374,6 @@
     "loadingMore": "Caricamento...",
     "noMoreResults": "Nessun altro risultato",
     "noResultsFor": "Nessun risultato per \"{{query}}\"",
-    "tryDifferent": "Prova a cercare qualcos'altro",
     "tipRemoveAt": "Suggerimento: Rimuovi il @ per cercare contenuti invece di nomi utente esatti",
     "viewAllPeople": "Vedi tutte le {{count}} persone",
     "selectLabel": "Seleziona {{label}}",
@@ -2496,8 +2494,7 @@
     "statusCompleted": "Completata",
     "statusDeclined": "Rifiutata",
     "shipping": "In consegna",
-    "noShippingYet": "Niente in corso",
-    "loadFailed": "Impossibile caricare le richieste"
+    "noShippingYet": "Niente in corso"
   },
   "auth": {
     "accountDeleted": "Questo account è stato eliminato. Puoi registrarti di nuovo con un nuovo account.",
@@ -2767,7 +2764,6 @@
     "channelCount_other": "(canali {{count}})",
     "noChannelsFound": "Nessun canale trovato",
     "noChannelsAvailable": "Nessun canale disponibile",
-    "tryDifferentSearch": "Prova un termine di ricerca diverso.",
     "live": "IN DIRETTA",
     "geoBlocked": "Trasmissione geo-bloccata o non disponibile",
     "retryCount_one": "Riprova ({{count}} rimasti)",
@@ -3602,8 +3598,6 @@
     "content": "Contenuto",
     "uploadProcessing": "Elaborazione Caricamento",
     "processingDesc": "Il tuo post è in fase di elaborazione su database decentralizzati. La codifica video e la generazione delle miniature potrebbero richiedere un momento.",
-    "processingNote": "I metadati del tuo post sono memorizzati permanentemente on-chain, ma puoi nascondere i contenuti dai feed in qualsiasi momento.",
-    "goBack": "Torna Indietro",
     "streamInfo": "Info Stream",
     "currentlyLive": "In Diretta",
     "streamOffline": "Diretta offline",
@@ -4353,9 +4347,7 @@
       "all": "Tutto il periodo"
     },
     "unavailable": {
-      "title": "Le statistiche non sono disponibili al momento",
-      "unconfigured": "All'endpoint di analytics non è ancora stato dato il token API di Cloudflare. Non viene mostrato nulla invece di un numero inventato.",
-      "error": "Non siamo riusciti a raggiungere l'API di analytics di Cloudflare. Invece di mostrare una cifra vecchia o inventata, questa pagina non mostra nulla finché la lettura in diretta non riesce."
+      "title": "Le statistiche non sono disponibili al momento"
     },
     "tile": {
       "visitorsToday": "Visitatori oggi",
@@ -12034,7 +12026,6 @@
     "noResultsFor": "Nessun risultato per \"{{query}}\"",
     "sectionsMatching_one": "Sezione {{count}} corrispondente a \"{{query}}\"",
     "sectionsMatching_other": "Sezioni {{count}} corrispondenti a \"{{query}}\"",
-    "noMatchingSections": "Nessuna sezione corrispondente trovata.",
     "proTips": "Suggerimenti Pro",
     "screenshotAlt": "Screenshot {{title}}",
     "sections": {
@@ -15578,7 +15569,6 @@
     "f6cbe2f0c1f8": "Descrizione (facoltativa)",
     "3fa5e6a21da9": "Di cosa tratta questo gruppo?",
     "da637b8d68ec": "Cerca utenti da aggiungere...",
-    "66708e5f5479": "Inserisci almeno 2 caratteri per la ricerca",
     "bf1e104fb3c8": "Nessun utente trovato",
     "2e6d79de50dc": "Prova una ricerca diversa.",
     "def70944c9bb": "Creazione in corso...",
@@ -15849,13 +15839,8 @@
     "6ac749b31f9a": "Podcast",
     "729584c56940": "Nessun podcast ancora",
     "f90c97109509": "Contenuto premium esclusivo dai tuoi creator preferiti. Attiva per visualizzare.",
-    "aa5e4b4c70f5": "Contenuto premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nessun altro contenuto a breve",
     "0bdcc439bd5f": "Categorie in diretta",
-    "c0449d4a08d3": "Guadagna premi guardando contenuti e interagendo con i creator.",
-    "1cf705c930fa": "Guadagna guardando #",
-    "8db30c32d66b": "Guarda per guadagnare premi",
     "855ffa7d1809": "Diretto",
     "d3a40ca1405a": "// tipo =",
     "4f4628807a9c": "“welcome”",
@@ -16034,7 +16019,6 @@
     "06c31e423138": "Nessun post, commento o risposta ancora",
     "18cbb7d6aa86": "Appariranno qui",
     "22b880b2bbf8": "Caricamento piani...",
-    "e357d396871d": "Stella",
     "ba89e1b6dd81": "Contenuto dei sottoscrittori",
     "732f4d852708": "Crea il tuo primo piano",
     "f04dca8697ae": "I tuoi Piani di Sottoscrizione",
@@ -17136,7 +17120,6 @@
     "2c94a53da07c": "Costruisci Riftn parlando con esso. Pubblica idee e segnalazioni di bug come prompt, vota su ciò che gli altri hanno chiesto e segui il loro percorso da In Coda a Spedito.",
     "64ce9ca9f7d1": "Costruisci: forma Riftn parlando con esso",
     "5697d03daef4": "Caratteristiche",
-    "c46c50e9cf58": "Ancora nessuna funzionalità",
     "b98adf20f5f3": "Portafoglio: Gestisci i tuoi asset crittografici",
     "00787feeb046": "Visualizza i tuoi saldi, invia e ricevi token e gestisci i tuoi asset criptovaluta su più catene su Riftn.",
     "112e22b0fd15": "Portafoglio Riftn: social media decentralizzati, resistenza alla censura e libertà di parola",
@@ -17446,7 +17429,6 @@
     "724e78a3254c": "Copia link",
     "d8c1b1fc3a37": "Nessun flusso in diretta",
     "2df01a03ff43": "Nessun match",
-    "4d765c1adda1": "Regolare i filtri",
     "7179ea0035fc": "Pulisci filtri",
     "989bd871eac5": "Acquista Token",
     "1515cc6f1d25": "Questa sezione è attualmente in costruzione.",

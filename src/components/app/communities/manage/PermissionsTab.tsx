@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Timer } from 'lucide-react';
 import { toast } from 'sonner';
@@ -118,11 +119,13 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
 
   if (!canEdit) {
     return (
-      <p className="text-center text-zinc-500 text-sm py-8">
-        {t('communities.manage.permissionsNoAccess', {
+      <AppState
+        icon="lock"
+        size="drawer"
+        title={t('communities.manage.permissionsNoAccess', {
           defaultValue: 'You do not have permission to change these settings.',
         })}
-      </p>
+      />
     );
   }
 

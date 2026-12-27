@@ -2095,7 +2095,6 @@
     "noImagesYet": "Durung ana gambar sing disimpen",
     "noVideosYet": "Durung ana video sing disimpen",
     "noTextYet": "Durung ana kiriman teks sing disimpen",
-    "reachedEnd": "Kowe wis tekan pungkasane tetenger",
     "loginDescription": "Mlebu kanggo ndeleng lan ngatur tetenger.",
     "playlist": {
       "makePublic": "Dhaptar puter umum",
@@ -2342,7 +2341,6 @@
     "loadingMore": "Ngemot luwih akeh...",
     "noMoreResults": "Ora ana asil maneh",
     "noResultsFor": "Ora nemokake asil kanggo \"{{query}}\"",
-    "tryDifferent": "Coba goleki sing liya",
     "tipRemoveAt": "Tips: Busak @ kanggo nggoleki konten tinimbang jeneng pangguna",
     "viewAllPeople": "Deleng kabeh {{count}} wong",
     "selectLabel": "Pilih {{label}}",
@@ -2463,8 +2461,7 @@
     "statusCompleted": "Rampung",
     "statusDeclined": "Ditolak",
     "shipping": "Lagi digawe",
-    "noShippingYet": "Ora ana sing lagi digarap",
-    "loadFailed": "Gak bisa ngeloadin permintaan."
+    "noShippingYet": "Ora ana sing lagi digarap"
   },
   "auth": {
     "accountDeleted": "Akun iki wis dibusak. Sampeyan bisa ndhaftar maneh minangka akun anyar.",
@@ -2734,7 +2731,6 @@
     "channelCount_other": "({{count}} saluran)",
     "noChannelsFound": "Tidak ada saluran ditemukan",
     "noChannelsAvailable": "Tidak ada saluran tersedia",
-    "tryDifferentSearch": "Coba kata kunci pencarian yang berbeda.",
     "live": "LANGsung",
     "geoBlocked": "Mengalirkan yang diblokir geografis atau tidak tersedia",
     "retryCount_one": "Ulangi ({{count}} kali tersisa)",
@@ -3569,8 +3565,6 @@
     "content": "Konten",
     "uploadProcessing": "Unggahan Lagi Diproses",
     "processingDesc": "Postingan Anda sedang diproses di database desentralisasi. Pengkodean video dan pembuatan thumbnail mungkin memerlukan waktu sebentar.",
-    "processingNote": "Metadata postingan Anda disimpan secara permanen di database desentralisasi, tetapi Anda dapat menyembunyikan konten dari feed kapan saja jika diperlukan.",
-    "goBack": "Bali",
     "streamInfo": "Info Siaran",
     "currentlyLive": "Lagi Siaran Langsung",
     "streamOffline": "Siaran Mati",
@@ -4319,9 +4313,7 @@
       "all": "Kabeh wektu"
     },
     "unavailable": {
-      "title": "Statistik ora kasedhiya saiki",
-      "unconfigured": "Endpoint analitik durung diwenehi token API Cloudflare. Ora ana sing ditampilake tinimbang angka karangan.",
-      "error": "Kita ora bisa nggayuh API analitik Cloudflare. Tinimbang nampilake angka lawas utawa karangan, kaca iki ora nampilake apa-apa nganti maca langsung kasil."
+      "title": "Statistik ora kasedhiya saiki"
     },
     "tile": {
       "visitorsToday": "Tamu dina iki",
@@ -11999,7 +11991,6 @@
     "noResultsFor": "Ora ana asil kanggo \"{{query}}\"",
     "sectionsMatching_one": "Bagian {{count}} sing cocog karo \"{{query}}\"",
     "sectionsMatching_other": "Bagian {{count}} sing cocog karo \"{{query}}\"",
-    "noMatchingSections": "Ora ana bagean sing cocog.",
     "proTips": "Tips Pro",
     "screenshotAlt": "Screenshot {{title}}",
     "sections": {
@@ -15538,7 +15529,6 @@
     "f6cbe2f0c1f8": "Deskripsi (opsional)",
     "3fa5e6a21da9": "Kelompok ini tentang apa?",
     "da637b8d68ec": "Cari pengguna ke tambah...",
-    "66708e5f5479": "Masukin setidak-tidaknya 2 karakter buat cari",
     "bf1e104fb3c8": "Gak ada pengguna yang ketemu",
     "2e6d79de50dc": "Coba cari yang lain.",
     "def70944c9bb": "Sedang dibuat...",
@@ -15809,13 +15799,8 @@
     "6ac749b31f9a": "Pandangan Sinyal",
     "729584c56940": "Ora ana podcast apa-apa.",
     "f90c97109509": "Sajeron konten premium eksklusif saka wong paling apik. Buka kanggo diliwati.",
-    "aa5e4b4c70f5": "Konten Premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Ora ana panjang pakaian sing bisa diisi.",
     "0bdcc439bd5f": "Kategori Langsung",
-    "c0449d4a08d3": "Ngerti hadiah déning nonton konten lan nggih karo wong ngedolak.",
-    "1cf705c930fa": "Dapat diperoleh dengan Menonton #",
-    "8db30c32d66b": "Ngalik ngeliat gunae ngawin penghargaan",
     "855ffa7d1809": "Dituwuh",
     "d3a40ca1405a": "// tipe =",
     "4f4628807a9c": "“selamat datang”",
@@ -15994,7 +15979,6 @@
     "06c31e423138": "Gak ada postingan, komentar, atau balasan lanjut nyuwun.",
     "18cbb7d6aa86": "Kulah ngarani di sini",
     "22b880b2bbf8": "Ngajogokan rencana...",
-    "e357d396871d": "Bintang",
     "ba89e1b6dd81": "Konten Subscriber",
     "732f4d852708": "Gawe Rencana Pertamamu",
     "f04dca8697ae": "Kloé Plan Subskripsi Kowe",
@@ -17095,7 +17079,6 @@
     "2c94a53da07c": "Build Riftn kanthi ngobrol karo iku. Post ide lan laporan bug minangka prompt, pilih apa sing dikarepake wong liya, lan tindakake saka Queued nganti Shipped.",
     "64ce9ca9f7d1": "Build: bentuk Riftn kanthi ngobrol karo iku",
     "5697d03daef4": "Fitur-fitur",
-    "c46c50e9cf58": "Gak ada fitur lanpis.",
     "b98adf20f5f3": "Kantong: Kelola Aset Kripto Kamu",
     "00787feeb046": "Ngandika lan ngisoraké token, lan nglayani aset kripto ingkang bébas ing antaran jaringan Riftn.",
     "112e22b0fd15": "Riftn Wallet — Sosial Media Décentralisasi, Tahanensor lan Bebasé Rasa",
@@ -17405,7 +17388,6 @@
     "724e78a3254c": "Tutup Tautan",
     "d8c1b1fc3a37": "Gak ada Live Streaming",
     "2df01a03ff43": "Kacawe",
-    "4d765c1adda1": "Coba atura filtermu",
     "7179ea0035fc": "Klarisir filter",
     "989bd871eac5": "Kudu Tokén",
     "1515cc6f1d25": "Bagean iki lagi digawe.",

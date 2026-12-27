@@ -2131,7 +2131,6 @@
     "noImagesYet": "Belum ada gambar tersimpan",
     "noVideosYet": "Belum ada video tersimpan",
     "noTextYet": "Belum ada postingan teks tersimpan",
-    "reachedEnd": "Anda telah mencapai akhir markah Anda",
     "loginDescription": "Masuk untuk melihat dan mengelola markah tersimpan Anda.",
     "playlist": {
       "makePublic": "Daftar putar publik",
@@ -2378,7 +2377,6 @@
     "loadingMore": "Memuat lebih banyak...",
     "noMoreResults": "Tidak ada hasil lagi",
     "noResultsFor": "Tidak ada hasil untuk \"{{query}}\"",
-    "tryDifferent": "Coba cari yang lain",
     "tipRemoveAt": "Tips: Hapus @ untuk mencari konten alih-alih nama pengguna yang tepat",
     "viewAllPeople": "Lihat semua {{count}} orang",
     "selectLabel": "Pilih {{label}}",
@@ -2499,8 +2497,7 @@
     "statusCompleted": "Selesai",
     "statusDeclined": "Ditolak",
     "shipping": "Sedang dikerjakan",
-    "noShippingYet": "Tidak ada yang sedang dikerjakan",
-    "loadFailed": "Tidak dapat memuat permintaan"
+    "noShippingYet": "Tidak ada yang sedang dikerjakan"
   },
   "auth": {
     "accountDeleted": "Akun ini telah dihapus. Anda dapat mendaftar lagi sebagai akun baru.",
@@ -2770,7 +2767,6 @@
     "channelCount_other": "({{count}} kanal)",
     "noChannelsFound": "Kanal tidak ditemukan",
     "noChannelsAvailable": "Tidak ada kanal yang tersedia",
-    "tryDifferentSearch": "Coba kata pencarian lain.",
     "live": "LANGSUNG",
     "geoBlocked": "Siaran diblokir secara wilayah atau tidak tersedia",
     "retryCount_one": "Coba lagi (sisa {{count}})",
@@ -3605,8 +3601,6 @@
     "content": "Konten",
     "uploadProcessing": "Unggahan sedang diproses",
     "processingDesc": "Postingan Anda sedang diproses di database terdesentralisasi. Pengodean video dan pembuatan thumbnail mungkin memerlukan waktu sejenak.",
-    "processingNote": "Metadata postingan Anda disimpan secara permanen di database terdesentralisasi tetapi Anda dapat menyembunyikan konten dari linimasa kapan saja jika diperlukan.",
-    "goBack": "Kembali",
     "streamInfo": "Info siaran",
     "currentlyLive": "Sedang siaran langsung",
     "streamOffline": "Siaran berakhir",
@@ -4356,9 +4350,7 @@
       "all": "Sepanjang waktu"
     },
     "unavailable": {
-      "title": "Statistik sedang tidak tersedia",
-      "unconfigured": "Endpoint analitik belum diberi token API Cloudflare-nya. Tidak ada yang ditampilkan, alih-alih angka karangan.",
-      "error": "Kami tidak bisa menghubungi API analitik Cloudflare. Daripada menampilkan angka basi atau karangan, halaman ini tidak menampilkan apa pun sampai pembacaan langsung berhasil."
+      "title": "Statistik sedang tidak tersedia"
     },
     "tile": {
       "visitorsToday": "Pengunjung hari ini",
@@ -12035,7 +12027,6 @@
     "noResultsFor": "Tidak ada hasil untuk \"{{query}}\"",
     "sectionsMatching_one": "Bagian {{count}} yang cocok dengan \"{{query}}\"",
     "sectionsMatching_other": "Bagian {{count}} yang cocok dengan \"{{query}}\"",
-    "noMatchingSections": "Tidak ada bagian yang cocok ditemukan.",
     "proTips": "Tips Pro",
     "screenshotAlt": "{{title}} tangkapan layar",
     "sections": {
@@ -15579,7 +15570,6 @@
     "f6cbe2f0c1f8": "Deskripsi (opsional)",
     "3fa5e6a21da9": "Apa tentang grup ini?",
     "da637b8d68ec": "Cari pengguna untuk menambahkan...",
-    "66708e5f5479": "Masukkan setidaknya 2 karakter untuk mencari",
     "bf1e104fb3c8": "Tidak ada pengguna ditemukan",
     "2e6d79de50dc": "Coba cari dengan kata lain.",
     "def70944c9bb": "Membuat...",
@@ -15850,13 +15840,8 @@
     "6ac749b31f9a": "Podcast",
     "729584c56940": "Belum ada podcast",
     "f90c97109509": "Konten premium eksklusif dari kreator favorit Anda. Buka untuk melihat.",
-    "aa5e4b4c70f5": "Konten Premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Tidak ada lagi video pendek untuk dimuat",
     "0bdcc439bd5f": "Kategori Langsung",
-    "c0449d4a08d3": "Dapatkan hadiah dengan menonton konten dan berinteraksi dengan kreator.",
-    "1cf705c930fa": "Dapatkan Hadiah dengan Menonton #",
-    "8db30c32d66b": "Tonton untuk mendapatkan hadiah",
     "855ffa7d1809": "Direktur",
     "d3a40ca1405a": "// tipe =",
     "4f4628807a9c": "“selamat datang”",
@@ -16035,7 +16020,6 @@
     "06c31e423138": "Belum ada postingan, komentar, atau jawaban",
     "18cbb7d6aa86": "Mereka akan muncul di sini",
     "22b880b2bbf8": "Sedang memuat rencana...",
-    "e357d396871d": "Bintang",
     "ba89e1b6dd81": "Konten Pelanggan",
     "732f4d852708": "Buat Rencana Pertama Anda",
     "f04dca8697ae": "Rencana Subskripsi Anda",
@@ -17137,7 +17121,6 @@
     "2c94a53da07c": "Bangun Riftn dengan berbicara dengannya. Posting ide dan laporan bug sebagai prompt, pilih apa yang diminta orang lain, dan ikuti mereka dari Antri ke Dikirim.",
     "64ce9ca9f7d1": "Bangun: bentuk Riftn dengan berbicara dengannya",
     "5697d03daef4": "Fitur",
-    "c46c50e9cf58": "Belum ada fitur",
     "b98adf20f5f3": "Dompet: Kelola Aset Kripto Anda",
     "00787feeb046": "Lihat saldo, kirim dan terima token, dan kelola aset kripto Anda di beberapa rantai di Riftn.",
     "112e22b0fd15": "Dompet Riftn — Media Sosial Terdesentralisasi, Tahan Sensor & Kebebasan Berbicara",
@@ -17447,7 +17430,6 @@
     "724e78a3254c": "Salin Tautan",
     "d8c1b1fc3a37": "Tidak Ada Streaming Langsung",
     "2df01a03ff43": "Tidak ada yang cocok",
-    "4d765c1adda1": "Coba sesuaikan filter Anda",
     "7179ea0035fc": "Hapus filter",
     "989bd871eac5": "Beli Token",
     "1515cc6f1d25": "Bagian ini sedang dibangun.",

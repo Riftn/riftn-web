@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageEmpty } from '@/components/app/page-kit/PageKit';
 import { walledRow } from '@/components/ErrorBoundary';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -505,10 +506,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
         ) : isError ? (
           <LoadFailed onRetry={refetch} />
         ) : ordered.length === 0 ? (
-          <div className="py-10 text-center">
-            <ShoppingCart className="mx-auto h-6 w-6 text-zinc-600" />
-            <p className="mt-2 text-sm text-zinc-400">{_copy("copy.1f5440e72187", { defaultValue: "No proposals yet" })}</p>
-          </div>
+          <PageEmpty icon="dao" title={_copy("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />
         ) : (
           <div className="divide-y divide-white/10">
             {ordered.map((proposal) => (

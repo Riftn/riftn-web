@@ -2068,7 +2068,6 @@
     "noImagesYet": "No picture weh dem save dei yet",
     "noVideosYet": "No video weh dem save dei yet",
     "noTextYet": "No text post weh dem save dei yet",
-    "reachedEnd": "You don reach di end of your bookmarks",
     "loginDescription": "Log in for see and manage your saved bookmarks.",
     "playlist": {
       "makePublic": "Playlist fo ol pipul",
@@ -2315,7 +2314,6 @@
     "loadingMore": "E dey load more...",
     "noMoreResults": "No more result",
     "noResultsFor": "Nothing dey for \"{{query}}\"",
-    "tryDifferent": "Try search something else",
     "tipRemoveAt": "Tip: Remove di @ for search content instead of exact usernames",
     "viewAllPeople": "See all {{count}} people",
     "selectLabel": "Choose {{label}}",
@@ -2436,8 +2434,7 @@
     "statusCompleted": "E don finish",
     "statusDeclined": "Dem don refuse am",
     "shipping": "I di ship",
-    "noShippingYet": "Notin di hapen nau",
-    "loadFailed": "Couldn't load requests"
+    "noShippingYet": "Notin di hapen nau"
   },
   "auth": {
     "accountDeleted": "Dem don delete dis account. Yu fit sign up again as new account.",
@@ -2707,7 +2704,6 @@
     "channelCount_other": "({{count}} channels)",
     "noChannelsFound": "No channel find.",
     "noChannelsAvailable": "No channel available.",
-    "tryDifferentSearch": "Try different search term.",
     "live": "LIVE",
     "geoBlocked": "Stream block by geo or no available",
     "retryCount_one": "Retry ({{count}} left)",
@@ -3542,8 +3538,6 @@
     "content": "Tin dem",
     "uploadProcessing": "Upload dey process",
     "processingDesc": "Post you make go dey process on decentralized database. Video encoding and thumbnail generation go take time, no worry.",
-    "processingNote": "Yuo post metadata go save wey no dey central database, but yuo can hide content from feed any time yuo wan.",
-    "goBack": "Go back",
     "streamInfo": "Stream Info",
     "currentlyLive": "E dey Live naw",
     "streamOffline": "Stream no dey on",
@@ -4273,9 +4267,7 @@
       "all": "All time"
     },
     "unavailable": {
-      "title": "Stats no dei available rait nau",
-      "unconfigured": "Dem neva giv di analytics endpoint i Cloudflare API token yet. Notin di sho insted fo wan number weh dem mek-am op.",
-      "error": "Wi no fit rich Cloudflare i analytics API. Insted for sho wan stale or invented figure, dis page no di sho notin til di live read succeed."
+      "title": "Stats no dei available rait nau"
     },
     "tile": {
       "visitorsToday": "Visitor dem tudei",
@@ -11952,7 +11944,6 @@
     "noResultsFor": "No result fo \"{{query}}\"",
     "sectionsMatching_one": "{{count}} section matching \"{{query}}\"",
     "sectionsMatching_other": "{{count}} sections matching \"{{query}}\"",
-    "noMatchingSections": "No matchin section wey no dey.",
     "proTips": "Pro Tips",
     "screenshotAlt": "{{title}} screenshot",
     "sections": {
@@ -15490,7 +15481,6 @@
     "f6cbe2f0c1f8": "Description (if yu wan)",
     "3fa5e6a21da9": "Dis group dey about wetin dey happen for di world, wetin people dey talk, wetin dem dey do, and wetin dem dey feel.",
     "da637b8d68ec": "Sori, no be search users to add, be search users to add to di group.",
-    "66708e5f5479": "Sori, no character enter.",
     "bf1e104fb3c8": "No users dey",
     "2e6d79de50dc": "Sori, search no dey work.",
     "def70944c9bb": "Kreating...",
@@ -15761,13 +15751,8 @@
     "6ac749b31f9a": "Podkast",
     "729584c56940": "No podcast dey yet",
     "f90c97109509": "Konten premium ya papa, ya kweni. Kopa to unlock.",
-    "aa5e4b4c70f5": "Konten Premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "No more shorts fo load",
     "0bdcc439bd5f": "Liva Kategori",
-    "c0449d4a08d3": "Yua go earn reward dey watch kontent na engage wit kreator.",
-    "1cf705c930fa": "Yu go earn by watchin #",
-    "8db30c32d66b": "Watach to earn reward.",
     "855ffa7d1809": "Directed",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "“welcome”",
@@ -15946,7 +15931,6 @@
     "06c31e423138": "No post, comment, or reply yet",
     "18cbb7d6aa86": "Dem go dey here",
     "22b880b2bbf8": "Loading plan...",
-    "e357d396871d": "Sta",
     "ba89e1b6dd81": "Subscriber Content",
     "732f4d852708": "Create Yu First Plan",
     "f04dca8697ae": "Ya Subscription Plan dem",
@@ -17048,7 +17032,6 @@
     "2c94a53da07c": "Build Riftn by di tok wit am. Post ideas and bug reports as prompts, vote for wetin oda pipo ask for, and follow dem from Queued go reach Shipped.",
     "64ce9ca9f7d1": "Build: shape Riftn by di tok wit am",
     "5697d03daef4": "Feature dem",
-    "c46c50e9cf58": "No features yet",
     "b98adf20f5f3": "Wallet: Manage Ya Crypto Asset dem",
     "00787feeb046": "Wia balance yu dee, send & receive token, na manage crypto asset yu a different chain on Riftn.",
     "112e22b0fd15": "Riftn Wallet — Decentralised Social Media, Nobody Fit Censor & Freedom fo Talk",
@@ -17358,7 +17341,6 @@
     "724e78a3254c": "Copy link",
     "d8c1b1fc3a37": "No Live Streams",
     "2df01a03ff43": "No match",
-    "4d765c1adda1": "Try change ya filter dem",
     "7179ea0035fc": "Clear filter dem",
     "989bd871eac5": "Buy tokens",
     "1515cc6f1d25": "Dis section na go under construction yet.",

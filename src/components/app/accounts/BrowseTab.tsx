@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBrowseAccounts, type AccountSort } from '@/hooks/use-account-market';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -189,9 +189,7 @@ export function BrowseTab() {
       ) : isError && !data ? (
         <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
-        <div className="text-center py-12 text-sm text-zinc-500">
-          {t(debouncedSearch ? 'accounts.noSearchMatch' : 'accounts.noneForSale')}
-        </div>
+        <PageEmpty icon="accounts" title={t(debouncedSearch ? 'accounts.noSearchMatch' : 'accounts.noneForSale')} />
       ) : (
         <PageSection flush>
           <div className={`divide-y divide-white/10 ${isFetching ? "opacity-60" : ""}`}>

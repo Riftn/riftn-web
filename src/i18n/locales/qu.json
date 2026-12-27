@@ -2095,7 +2095,6 @@
     "noImagesYet": "Manaraq waqaychasqa siqi kanchu",
     "noVideosYet": "Manaraq waqaychasqa video kanchu",
     "noTextYet": "Manaraq waqaychasqa qillqa willakuy kanchu",
-    "reachedEnd": "Waqaychasqaykikunapa tukukuynin chayarqanki",
     "loginDescription": "Yaykuy waqaychasqa waqaychasqaykikunata qhawanaykipaq kamachiynaykipaq.",
     "playlist": {
       "makePublic": "Tupanachiykunaq listan",
@@ -2342,7 +2341,6 @@
     "loadingMore": "Astawanta chaskichkan...",
     "noMoreResults": "Mana astawanñachu",
     "noResultsFor": "Mana ima tarisqachu \"{{query}}\" nisqapaq",
-    "tryDifferent": "Hukta maskayta qallariy",
     "tipRemoveAt": "Yuyaychay: @ qichuy willakuyta maskanapaq",
     "viewAllPeople": "Llaparunata {{count}} qhaway",
     "selectLabel": "{{label}} akllay",
@@ -2463,8 +2461,7 @@
     "statusCompleted": "Tukusqa",
     "statusDeclined": "Manasqa",
     "shipping": "Ruwakuchkan",
-    "noShippingYet": "Manaraq imapas ruwakuchkanchu",
-    "loadFailed": "Mana mañakuykunata kargayta atirqanchu"
+    "noShippingYet": "Manaraq imapas ruwakuchkanchu"
   },
   "auth": {
     "accountDeleted": "Kay cuentaqa pichasqañam. Musuq cuenta hina hukmanta qillqakuyta atinki.",
@@ -2734,7 +2731,6 @@
     "channelCount_other": "({{count}} kanalkunapi)",
     "noChannelsFound": "Mana kanalkuna tarisqachu",
     "noChannelsAvailable": "Mana kanalkuna kanchu",
-    "tryDifferentSearch": "Huk maskana simita ruway.",
     "live": "KAWSAY",
     "geoBlocked": "Mayu geo-bloqueado utaq mana tarikuq",
     "retryCount_one": "Wakmanta kallpachakuy ({{count}} lluq'i)",
@@ -3599,8 +3595,6 @@
     "content": "Imakuna",
     "uploadProcessing": "Carga Procesamiento nisqa",
     "processingDesc": "Qillqasqaykiqa descentralizado bases de datos nisqapi ruwasqa kachkan. Video codificación chaymanta uchuy siq'ikuna paqarichiyqa huk ratuta hap'inman.",
-    "processingNote": "Post metadatosniyki wiñaypaq waqaychasqa kachkan descentralizado willaypa tiyapuyninpi ichaqa willayta mikhuykunamanta pakayta atikunki mayk'aqllapas sichus necesitanki.",
-    "goBack": "Kutiy",
     "streamInfo": "Stream Info nisqa",
     "currentlyLive": "Kunan pacha Kawsay",
     "streamOffline": "Stream Mana tinkisqa",
@@ -4340,9 +4334,7 @@
       "all": "Llapan pacha"
     },
     "unavailable": {
-      "title": "Yupaykuna kunanqa mana kanchu",
-      "unconfigured": "Analytics endpoint-manqa manaraq Cloudflare API token-ninta qusqachu. Llullakuq yupayta rikuchiymanta aswanqa, mana imatapas rikuchin.",
-      "error": "Cloudflare-pa analytics API-nman mana chayay atirqaykuchu. Mawka icha llullakuq yupayta rikuchiymanta aswanqa, kay p'anqaqa mana imatapas rikuchinchu, kawsaq ñawinchay allin kananankama."
+      "title": "Yupaykuna kunanqa mana kanchu"
     },
     "tile": {
       "visitorsToday": "Kunan punchaw watukuqkuna",
@@ -12019,7 +12011,6 @@
     "noResultsFor": "\"{{query}}\" nisqapaqqa manam tarisqachu.",
     "sectionsMatching_one": "{{count}} t'aqa \"{{query}}\" nisqawan tupaq.",
     "sectionsMatching_other": "{{count}} t'aqakuna \"{{query}}\" nisqawan tupaq.",
-    "noMatchingSections": "Mana tupaq t’aqakuna tarikunchu.",
     "proTips": "Pro Consejos",
     "screenshotAlt": "{{title}} pantalla hap'iy",
     "sections": {
@@ -15559,7 +15550,6 @@
     "f6cbe2f0c1f8": "Suti (manam reqtañachu)",
     "3fa5e6a21da9": "¿Imamantataq kay qutu?",
     "da637b8d68ec": "Ruwaqkunata maskay yapanaykipaq...",
-    "66708e5f5479": "2 qillqakunatapas maskanaykipaq qillqay",
     "bf1e104fb3c8": "Mana runakuna tarisqachu",
     "2e6d79de50dc": "Hukta maskay.",
     "def70944c9bb": "Kamaykuy...",
@@ -15830,13 +15820,8 @@
     "6ac749b31f9a": "Podcastkuna",
     "729584c56940": "Manaraq podcastkuna kanchu",
     "f90c97109509": "Munasqayki kamaqkunamanta sapanchasqa premium nisqa contenido. Qhawanaykipaq kichay.",
-    "aa5e4b4c70f5": "Premium Content #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Manaña cortocircuitos carganapaq",
     "0bdcc439bd5f": "Live Categories",
-    "c0449d4a08d3": "Premiokunata ganay contenidota qhawaspa chaymanta kamaqkunawan llamk'aspa.",
-    "1cf705c930fa": "Earn by Watching #",
-    "8db30c32d66b": "Rikuy hina saqiy allinchakuna",
     "855ffa7d1809": "Directed",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "welcome",
@@ -16015,7 +16000,6 @@
     "06c31e423138": "Mana imapas kachkanchu kunan",
     "18cbb7d6aa86": "Kaypi rikch'aykuykuchkan",
     "22b880b2bbf8": "Plankunata kargachkani...",
-    "e357d396871d": "Quyllur",
     "ba89e1b6dd81": "Suscriptor Liwru",
     "732f4d852708": "Ñawpaq kaqta ruway",
     "f04dca8697ae": "Qanpa Suscripción Plankunakuna",
@@ -17117,7 +17101,6 @@
     "2c94a53da07c": "Riftn nisqata rimaywan ruway. Yuyaykunata, pantaykunatapas mañakuy hina qillqay, wakpa mañakusqankutapas akllay, hinallataq \"Queued\" nisqamanta \"Shipped\" nisqakama qatiy.",
     "64ce9ca9f7d1": "Ruway: Riftn nisqata rimaywan kamay",
     "5697d03daef4": "Ruraykuna",
-    "c46c50e9cf58": "Mana feature kachu",
     "b98adf20f5f3": "Wallet: Rikuy Crypto Activo-ta",
     "00787feeb046": "Saldo rikuy, token-ta apachiy riciy, crypto activo-ta apachiy cadena marqu-pi Riftn-pi.",
     "112e22b0fd15": "Riftn Wallet — Desentralisadu Social Media, Censura mana kanchu & Rimay Libertad",
@@ -17427,7 +17410,6 @@
     "724e78a3254c": "Copia Enlace",
     "d8c1b1fc3a37": "Mana kachkanchu kuyuq rikch'akuna",
     "2df01a03ff43": "Mana tarisqachu",
-    "4d765c1adda1": "Intenta ajustar tus filtros",
     "7179ea0035fc": "Filtrokunata chuyanchay",
     "989bd871eac5": "Tokenkunata rantiy",
     "1515cc6f1d25": "Esta sección está actualmente en construcción.",

@@ -396,11 +396,10 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
         </button>
         {creations.isLoading && !preview
           ? Array.from({ length: 5 }, (_, i) => <span key={i} data-page-bento className="aspect-square animate-pulse rounded-xl bg-zinc-900" />)
-          : items.map((c, i) => (
+          : items.map((c) => (
             <div key={c.tokenId} data-nft-creation={c.minted ? 'minted' : c.minting ? 'minting' : 'pending'} className="min-w-0">
               <NftCard
                 compact
-                index={i}
                 name={c.name}
                 image={c.image}
                 chainId={c.chainId}

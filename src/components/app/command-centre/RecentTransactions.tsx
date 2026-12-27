@@ -346,9 +346,7 @@ export function RecentTransactions() {
           primaryAction={{ label: t('commandCentre.tryAgain'), onClick: retryFailed, loading: ppvFetching || tipsFetching }}
         />
       ) : recent.length === 0 ? (
-        <div className="text-center py-8 text-zinc-500 text-sm">
-          {t('commandCentre.noTransactionsYet')}
-        </div>
+        <AppState size="compact" title={t('commandCentre.noTransactionsYet')} />
       ) : (
         <div className={cn("space-y-0", dividerClass)}>
           {recent.map((tx) => {

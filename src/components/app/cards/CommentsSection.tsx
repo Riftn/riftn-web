@@ -1796,6 +1796,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     hasNextPage,
     isFetchingNextPage,
     isPlaceholderData,
+    refetch: refetchComments,
   } = useInfiniteQuery({
     // topTippedKey is in the key because it changes what the server returns.
     // It arrives one tick after the comments on a thread that has tipped
@@ -3475,7 +3476,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 <CommentsLoading />
               )
             ) : error ? (
-              <p className="text-zinc-500 text-sm py-6 text-center">{t('comments.loadFailed')}</p>
+              <LoadFailed onRetry={refetchComments} />
             ) : (
               <>
               {showTipWall ? (

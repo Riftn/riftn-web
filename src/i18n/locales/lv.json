@@ -2088,7 +2088,6 @@
     "noImagesYet": "Vēl nav saglabātu attēlu",
     "noVideosYet": "Vēl nav saglabātu video",
     "noTextYet": "Vēl nav saglabātu teksta ierakstu",
-    "reachedEnd": "Esat sasniedzis savu grāmatzīmju beigas",
     "loginDescription": "Piesakieties, lai skatītu un pārvaldītu saglabātās grāmatzīmes.",
     "playlist": {
       "makePublic": "Publisks atskaņošanas saraksts",
@@ -2335,7 +2334,6 @@
     "loadingMore": "Ielādē vairāk...",
     "noMoreResults": "Vairāk rezultātu nav",
     "noResultsFor": "Rezultāti \"{{query}}\" nav atrasti",
-    "tryDifferent": "Mēģiniet meklēt ko citu",
     "tipRemoveAt": "Padoms: Noņemiet @, lai meklētu saturu nevis precīzus lietotājvārdus",
     "viewAllPeople": "Skatīt visus {{count}} cilvēkus",
     "selectLabel": "Izvēlieties {{label}}",
@@ -2456,8 +2454,7 @@
     "statusCompleted": "Pabeigts",
     "statusDeclined": "Noraidīts",
     "shipping": "Top",
-    "noShippingYet": "Nekas nenotiek",
-    "loadFailed": "Nespēja ielādēt pieprasījumus"
+    "noShippingYet": "Nekas nenotiek"
   },
   "auth": {
     "accountDeleted": "Šis konts tika dzēsts. Varat atkal reģistrēties kā jauns konts.",
@@ -2727,7 +2724,6 @@
     "channelCount_other": "({{count}} kanāli)",
     "noChannelsFound": "Nav atrasti kanāli",
     "noChannelsAvailable": "Nav pieejami kanāli",
-    "tryDifferentSearch": "Mēģiniet izmantot citu meklēšanas terminu.",
     "live": "TIEŠRAIDE",
     "geoBlocked": "Straume ģeogrāfiski bloķēta vai nav pieejama",
     "retryCount_one": "Mēģināt vēlreiz (atlikušas {{count}})",
@@ -3562,8 +3558,6 @@
     "content": "Saturs",
     "uploadProcessing": "Augšupielādes apstrāde",
     "processingDesc": "Ieraksts tiek apstrādāts decentralizētajā datubāzē.",
-    "processingNote": "Ieraksta metadati tiek pastāvīgi saglabāti blokķēdē.",
-    "goBack": "Atpakaļ",
     "streamInfo": "Pārraides info",
     "currentlyLive": "Tiešraidē",
     "streamOffline": "Pārraide bezsaistē",
@@ -4303,9 +4297,7 @@
       "all": "Viss laiks"
     },
     "unavailable": {
-      "title": "Statistika pašlaik nav pieejama",
-      "unconfigured": "Analītikas galapunktam vēl nav piešķirta Cloudflare API pilnvara. Izdomāta skaitļa vietā netiek rādīts nekas.",
-      "error": "Neizdevās sasniegt Cloudflare analītikas API. Tā vietā, lai rādītu novecojušu vai izdomātu skaitli, šī lapa nerāda neko, kamēr tiešraides nolasīšana neizdodas."
+      "title": "Statistika pašlaik nav pieejama"
     },
     "tile": {
       "visitorsToday": "Apmeklētāji šodien",
@@ -11982,7 +11974,6 @@
     "noResultsFor": "Nav rezultātu priekš \"{{query}}\"",
     "sectionsMatching_one": "{{count}} sadaļa, kas atbilst \"{{query}}\"",
     "sectionsMatching_other": "{{count}} sadaļas, kas atbilst \"{{query}}\"",
-    "noMatchingSections": "Nav atrasta neviena atbilstoša sadaļa.",
     "proTips": "Pro padomi",
     "screenshotAlt": "{{title}} ekrāntvērums",
     "sections": {
@@ -15522,7 +15513,6 @@
     "f6cbe2f0c1f8": "Apraksts (neobligāti)",
     "3fa5e6a21da9": "Par ko ir šī grupa?",
     "da637b8d68ec": "Meklēt lietotājus, lai pievienotu...",
-    "66708e5f5479": "Ievadiet vismaz 2 rakstzīmes, lai meklētu",
     "bf1e104fb3c8": "Nav atrasts neviens lietotājs",
     "2e6d79de50dc": "Mēģiniet veikt citu meklēšanu.",
     "def70944c9bb": "Veido...",
@@ -15793,13 +15783,8 @@
     "6ac749b31f9a": "Aplādes",
     "729584c56940": "Pagaidām nav aplāžu",
     "f90c97109509": "Ekskluzīvs augstākās kvalitātes saturs no jūsu iecienītākajiem radītājiem. Atbloķējiet, lai skatītu.",
-    "aa5e4b4c70f5": "Priekšrocīgs saturis #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Vairs nav ielādējamu šortu",
     "0bdcc439bd5f": "Reāllaika kategorijas",
-    "c0449d4a08d3": "Nopelni atlīdzības, skatoties saturu un sadarbojoties ar radītājiem.",
-    "1cf705c930fa": "Nopelniet, skatoties #",
-    "8db30c32d66b": "Skatieties, lai nopelnītu atlīdzības",
     "855ffa7d1809": "Režisors",
     "d3a40ca1405a": "// tips",
     "4f4628807a9c": "“Laipni lūdzam”",
@@ -15978,7 +15963,6 @@
     "06c31e423138": "Nav publicāciju, komentāru vai atbildēm",
     "18cbb7d6aa86": "Tās parādīsies šeit",
     "22b880b2bbf8": "Ielādē plānos...",
-    "e357d396871d": "Zvaigzne",
     "ba89e1b6dd81": "Abonētāju saturis",
     "732f4d852708": "Izveidot pirmo plānu",
     "f04dca8697ae": "Jūsu Abonētāju plāni",
@@ -17080,7 +17064,6 @@
     "2c94a53da07c": "Izveido Riftn, ar to sarunājoties. Publicē idejas un kļūdu ziņojumus kā uzvednes, balso par to, ko lūguši citi, un seko tiem no rindas līdz izstrādei.",
     "64ce9ca9f7d1": "Izveidot: veido Riftn, ar to sarunājoties",
     "5697d03daef4": "Funkcijas",
-    "c46c50e9cf58": "Pagaidām nav funkciju",
     "b98adf20f5f3": "Maks: pārvaldiet savus kriptogrāfiskos materiālus",
     "00787feeb046": "Skatiet atlikumus, sūtiet un saņemiet marķierus un pārvaldiet savus kriptogrāfijas aktīvus vairākās Riftn ķēdēs.",
     "112e22b0fd15": "Riftn maks — decentralizēti sociālie mediji, izturība pret cenzūru un vārda brīvība",
@@ -17390,7 +17373,6 @@
     "724e78a3254c": "Kopēt saiti",
     "d8c1b1fc3a37": "Nav dzīvsūdzības ekrāna satura",
     "2df01a03ff43": "Nav spēļu rezultāti",
-    "4d765c1adda1": "Pārbaudi savus filtrus",
     "7179ea0035fc": "Izdzēli filtrus",
     "989bd871eac5": "Iepirk Tokenus",
     "1515cc6f1d25": "Šī sekcija ir tagad šķietni būvēta.",

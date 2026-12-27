@@ -2095,7 +2095,6 @@
     "noImagesYet": "Még nincsenek mentett képek",
     "noVideosYet": "Még nincsenek mentett videók",
     "noTextYet": "Még nincsenek mentett szöveges bejegyzések",
-    "reachedEnd": "Elérte a könyvjelzők végét",
     "loginDescription": "Jelentkezzen be könyvjelzői megtekintéséhez és kezeléséhez.",
     "playlist": {
       "makePublic": "Nyilvános lejátszási lista",
@@ -2342,7 +2341,6 @@
     "loadingMore": "Több betöltése...",
     "noMoreResults": "Nincs több találat",
     "noResultsFor": "Nincs találat: \"{{query}}\"",
-    "tryDifferent": "Próbáljon mást keresni",
     "tipRemoveAt": "Tipp: Távolítsa el a @-t tartalom kereséséhez felhasználónév helyett",
     "viewAllPeople": "Összes {{count}} ember megtekintése",
     "selectLabel": "{{label}} kiválasztása",
@@ -2463,8 +2461,7 @@
     "statusCompleted": "Kész",
     "statusDeclined": "Elutasítva",
     "shipping": "Készül",
-    "noShippingYet": "Semmi sincs folyamatban",
-    "loadFailed": "Nem sikerült betölteni a kéréseket"
+    "noShippingYet": "Semmi sincs folyamatban"
   },
   "auth": {
     "accountDeleted": "Ezt a fiókot törölték. Új fiókként újra regisztrálhatsz.",
@@ -2734,7 +2731,6 @@
     "channelCount_other": "({{count}} csatorna)",
     "noChannelsFound": "Nem találhatók csatornák",
     "noChannelsAvailable": "Nincsenek elérhető csatornák",
-    "tryDifferentSearch": "Próbálj meg más keresési kifejezést.",
     "live": "ÉLŐBEN",
     "geoBlocked": "Az adás geo-blokkolva vagy nem elérhető",
     "retryCount_one": "Újrapróbálkozás ({{count}} maradt)",
@@ -3573,8 +3569,6 @@
     "content": "Tartalom",
     "uploadProcessing": "Feltöltés feldolgozása",
     "processingDesc": "A bejegyzés feldolgozás alatt áll a decentralizált adatbázisban.",
-    "processingNote": "A bejegyzés metaadatai tartósan a blokkláncon tárolódnak.",
-    "goBack": "Vissza",
     "streamInfo": "Stream infó",
     "currentlyLive": "Élőben",
     "streamOffline": "Stream offline",
@@ -4324,9 +4318,7 @@
       "all": "Teljes időszak"
     },
     "unavailable": {
-      "title": "A statisztika most nem érhető el",
-      "unconfigured": "Az analitikai végpont még nem kapta meg a Cloudflare API-tokenjét. Kitalált szám helyett inkább semmit nem mutatunk.",
-      "error": "Nem értük el a Cloudflare analitikai API-ját. Ahelyett, hogy elavult vagy kitalált számot mutatna, ez az oldal semmit sem mutat, amíg az élő lekérés nem sikerül."
+      "title": "A statisztika most nem érhető el"
     },
     "tile": {
       "visitorsToday": "Mai látogatók",
@@ -12003,7 +11995,6 @@
     "noResultsFor": "Nincs találat a(z) \"{{query}}\" kifejezésre",
     "sectionsMatching_one": "{{count}} szekció a(z) \"{{query}}\" kifejezésre",
     "sectionsMatching_other": "{{count}} szekció a(z) \"{{query}}\" kifejezésre",
-    "noMatchingSections": "Nem található egyező szekció.",
     "proTips": "Pro Tippek",
     "screenshotAlt": "{{title}} képernyőkép",
     "sections": {
@@ -15547,7 +15538,6 @@
     "f6cbe2f0c1f8": "Leírás (nem kötelező)",
     "3fa5e6a21da9": "Miről szól ez a csoport?",
     "da637b8d68ec": "Felhasználók keresése hozzáadáshoz...",
-    "66708e5f5479": "Írjon be legalább 2 karaktert a kereséshez",
     "bf1e104fb3c8": "Nem található felhasználó",
     "2e6d79de50dc": "Próbálkozz másik kereséssel.",
     "def70944c9bb": "Létrehozás...",
@@ -15818,13 +15808,8 @@
     "6ac749b31f9a": "Közvetítések",
     "729584c56940": "Nincsenek még közvetítések",
     "f90c97109509": "Egyedülálló, prémium tartalom kedvenc készítőitől. Jelentkezzen be, hogy megtekintheti.",
-    "aa5e4b4c70f5": "Prémium tartalom #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nincs több rövidfilm a betöltéshez",
     "0bdcc439bd5f": "Egyenes adás kategóriák",
-    "c0449d4a08d3": "Jutalmat szerezhet, ha tartalomot néz és interakcióba lép a készítőkkel.",
-    "1cf705c930fa": "Jutalom a nézésért #",
-    "8db30c32d66b": "Nézd meg, hogy jutalmakat szerezz",
     "855ffa7d1809": "Irányított",
     "d3a40ca1405a": "// típus =",
     "4f4628807a9c": "„Üdvözöljük”",
@@ -16002,7 +15987,6 @@
     "06c31e423138": "Nincsenek posztok, kommentek, vagy válaszok még",
     "18cbb7d6aa86": "Itt jelennek meg",
     "22b880b2bbf8": "Töltés folyamatban...",
-    "e357d396871d": "Csillag",
     "ba89e1b6dd81": "Felhasználói tartalom",
     "732f4d852708": "Hozzon létre első tervet",
     "f04dca8697ae": "Felhasználói Tervjei",
@@ -17104,7 +17088,6 @@
     "2c94a53da07c": "Build Riftn beszélgetéssel. Küldj ötleteket és hibajelentéseket parancsként, szavazd meg, mit kértek mások, és kövesd őket a Sorban álló állapotból a Kiadott állapotba.",
     "64ce9ca9f7d1": "Build: formáld Riftn-t beszélgetéssel",
     "5697d03daef4": "Funkciók",
-    "c46c50e9cf58": "Még nincsenek funkciók",
     "b98adf20f5f3": "Pénztárca: Kezelje kriptovaluta eszközeit",
     "00787feeb046": "Tekintse meg az egyenlegeket, küldjön és fogadjon zsetonokat, és kezelje kripto-eszközeit több láncban a Riftnon.",
     "112e22b0fd15": "Riftn Wallet — decentralizált közösségi média, cenzúra ellenálló és szólásszabadság",
@@ -17414,7 +17397,6 @@
     "724e78a3254c": "Link másolása",
     "d8c1b1fc3a37": "Nincs élő közvetítés",
     "2df01a03ff43": "Nincs egyezés",
-    "4d765c1adda1": "Próbáld meg módosítani a szűrőket",
     "7179ea0035fc": "Szűrők törlése",
     "989bd871eac5": "Tokenvásárlás",
     "1515cc6f1d25": "Ez a szakasz jelenleg fejlesztés alatt áll.",

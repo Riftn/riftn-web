@@ -1,4 +1,5 @@
 import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
@@ -491,10 +492,7 @@ export function AudioSpacesModalBody() {
                 ) : liveSpaces.length === 0 && liveFailed ? (
                   <LoadFailed onRetry={refreshSpaces} size="drawer" />
                 ) : liveSpaces.length === 0 ? (
-                  <div className="text-center py-8 text-white/50">
-                    <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p className="text-white">{t('stages.noStages')}</p>
-                  </div>
+                  <AppState icon="stages" size="drawer" title={t('stages.noStages')} />
                 ) : (
                   <div className="space-y-2">
                     {liveSpaces.map((space) => (

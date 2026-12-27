@@ -23,7 +23,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
-import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -66,10 +66,11 @@ export function SellTab() {
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-12 space-y-3">
-        <p className="text-sm text-zinc-400">{t('accounts.signInToSell')}</p>
-        <Button onClick={() => openLoginModal()}>{t('accounts.signIn')}</Button>
-      </div>
+      <PageEmpty
+        icon="accounts"
+        title={t('accounts.signInToSell')}
+        action={<KitButton onClick={() => openLoginModal()}>{t('accounts.signIn')}</KitButton>}
+      />
     );
   }
 
@@ -165,7 +166,7 @@ export function SellTab() {
 
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-amber-100">
+          <p className="text-[11px] text-amber-200">
             {t('accounts.saleFinalWarning')}
           </p>
         </div>

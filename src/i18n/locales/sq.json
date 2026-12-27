@@ -2093,7 +2093,6 @@
     "noImagesYet": "Ende pa imazhe të ruajtura",
     "noVideosYet": "Ende pa video të ruajtura",
     "noTextYet": "Ende pa postime tekstuale të ruajtura",
-    "reachedEnd": "Keni arritur në fund të faqeshënuesve tuaj",
     "loginDescription": "Hyni për të parë dhe menaxhuar faqeshënuesit tuaj të ruajtur.",
     "playlist": {
       "makePublic": "Lista e luajtjes publike",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Po ngarkohen më shumë...",
     "noMoreResults": "Nuk ka më rezultate",
     "noResultsFor": "Nuk u gjetën rezultate për \"{{query}}\"",
-    "tryDifferent": "Provoni të kërkoni diçka tjetër",
     "tipRemoveAt": "Këshillë: Hiqni @ për të kërkuar përmbajtje në vend të emrave të saktë të përdoruesve",
     "viewAllPeople": "Shiko të gjithë {{count}} njerëzit",
     "selectLabel": "Zgjidh {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Përfunduar",
     "statusDeclined": "Refuzuar",
     "shipping": "Në ndërtim",
-    "noShippingYet": "Asgjë në punë",
-    "loadFailed": "Kërkesat nuk mund të ngarkoheshin"
+    "noShippingYet": "Asgjë në punë"
   },
   "auth": {
     "accountDeleted": "Kjo llogari u fshi. Mund të regjistrohesh sërish si llogari e re.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanalë)",
     "noChannelsFound": "Asnjë kanal nuk u gjet",
     "noChannelsAvailable": "Asnjë kanal nuk është disponueshëm",
-    "tryDifferentSearch": "Provo një term të ndryshëm të kërkimit.",
     "live": "DREJTPËRDREJT",
     "geoBlocked": "Transmetimi i blokuar gjeografikisht ose i pavlefshëm",
     "retryCount_one": "Përsëriti ({{count}} mbetur)",
@@ -3567,8 +3563,6 @@
     "content": "Përmbajtja",
     "uploadProcessing": "Përpunimi i ngarkimit",
     "processingDesc": "Postimi po përpunohet në bazën e decentralizuar të të dhënave.",
-    "processingNote": "Metadatat ruhen përgjithmonë në blockchain.",
-    "goBack": "Kthehu",
     "streamInfo": "Info e transmetimit",
     "currentlyLive": "Live tani",
     "streamOffline": "Transmetimi offline",
@@ -4308,9 +4302,7 @@
       "all": "Gjithë koha"
     },
     "unavailable": {
-      "title": "Statistikat nuk janë të disponueshme tani",
-      "unconfigured": "Pikëmbarimit analitik ende nuk i është dhënë shenja e API-t të Cloudflare. Nuk shfaqet asgjë në vend të një numri të sajuar.",
-      "error": "Nuk arritëm te API-ja analitike e Cloudflare. Në vend që të tregojë një shifër të vjetruar ose të sajuar, kjo faqe nuk tregon asgjë derisa leximi i drejtpërdrejtë të kalojë."
+      "title": "Statistikat nuk janë të disponueshme tani"
     },
     "tile": {
       "visitorsToday": "Vizitorë sot",
@@ -11987,7 +11979,6 @@
     "noResultsFor": "Asnjë rezultat për \"{{query}}\"",
     "sectionsMatching_one": "Seksioni {{count}} që përputhet me \"{{query}}\"",
     "sectionsMatching_other": "Seksionet {{count}} që përputhen me \"{{query}}\"",
-    "noMatchingSections": "Nuk u gjetën seksione përkatëse.",
     "proTips": "Këshilla Profesionale",
     "screenshotAlt": "Pamja e ekranit {{title}}",
     "sections": {
@@ -15527,7 +15518,6 @@
     "f6cbe2f0c1f8": "Përshkrimi (i përdhunueshëm)",
     "3fa5e6a21da9": "Çfarë është kjo grupe për?",
     "da637b8d68ec": "Kërko përdorues për të shtuar...",
-    "66708e5f5479": "Shkruaj të përditshme për të kërkuar",
     "bf1e104fb3c8": "Nuk u gjetën përdorues",
     "2e6d79de50dc": "Përpiqni një kërkesë tjetër.",
     "def70944c9bb": "Krijuam...",
@@ -15798,13 +15788,8 @@
     "6ac749b31f9a": "Podcastet",
     "729584c56940": "Asnjë podcast ende",
     "f90c97109509": "Kontenët premium ekskluzive nga krijuesit e tuaj të dashur. Deshironi të shihni?",
-    "aa5e4b4c70f5": "Kontenët premium #",
-    "877db1b57c60": "@krijuesi",
     "5c36e9c0a6ae": "Asnjë shkurtim tjetër për të ngarkuar",
     "0bdcc439bd5f": "Kategoritët në gjallë",
-    "c0449d4a08d3": "Merrni shpërblime duke shikuar konten dhe duke u angazhuar me krijuesit.",
-    "1cf705c930fa": "Merrni shpërblime duke shikuar #",
-    "8db30c32d66b": "Shikoni për të merrni shpërblime",
     "855ffa7d1809": "Direktuar",
     "d3a40ca1405a": "// tipi =",
     "4f4628807a9c": "“shpërblim”",
@@ -15983,7 +15968,6 @@
     "06c31e423138": "Nuk ka postime, komente apo përgjigje ende",
     "18cbb7d6aa86": "Do të shfaqen këtu",
     "22b880b2bbf8": "duke u ngarkuar planet...",
-    "e357d396871d": "Ndërro në një ylli",
     "ba89e1b6dd81": "Konteneti i abonentëve",
     "732f4d852708": "Krijo Planin e Parë të Subskriptës",
     "f04dca8697ae": "Planet e Subskriptës",
@@ -17085,7 +17069,6 @@
     "2c94a53da07c": "Ndërto Riftn duke biseduar me të. Posto ide dhe raportime për gabime si kërkesa, voto për atë që kanë kërkuar të tjerët dhe ndiqji ato nga \"Në pritje\" deri te \"Publikuar\".",
     "64ce9ca9f7d1": "Ndërto: formëso Riftn duke biseduar me të",
     "5697d03daef4": "Funksionet",
-    "c46c50e9cf58": "Nuk ka ende veçori",
     "b98adf20f5f3": "Portofoli: Menaxho Aktiva të Kriptokurritave",
     "00787feeb046": "Shfaq bilancet, dërgo dhe merr shenja dhe menaxho asetet e tua kripto nëpër zinxhirë të shumëfishtë në Riftn.",
     "112e22b0fd15": "Portofoli Riftn — Media sociale e decentralizuar, rezistente ndaj censurës dhe lirisë së fjalës",
@@ -17395,7 +17378,6 @@
     "724e78a3254c": "Lidhja e përkthimit",
     "d8c1b1fc3a37": "Nuk ka transmetime të drejtpërdrejta",
     "2df01a03ff43": "Nuk ka përputhje",
-    "4d765c1adda1": "Provo të rregullosh filtrat",
     "7179ea0035fc": "Pastro filtrat",
     "989bd871eac5": "Bli Shenja",
     "1515cc6f1d25": "Ky seksion është aktualisht në ndërtim e sipër.",

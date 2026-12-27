@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Support Ticket Drawer
@@ -334,7 +335,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 )}
 
                 {!isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0 && (
-                  <p className="text-sm text-white/40 text-center py-8">{t('support.noTickets')}</p>
+                  <AppState icon="assistant" size="drawer" title={t('support.noTickets')} />
                 )}
 
                 {openTickets.length > 0 && (

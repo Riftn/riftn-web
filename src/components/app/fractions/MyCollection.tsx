@@ -276,12 +276,11 @@ export function MyCollection({
             </ChipRow>
             {createdShown.length ? (
               <div className={GRID} data-my-collection-grid>
-                {createdShown.map((c, i) => (
+                {createdShown.map((c) => (
                   <div className="relative min-w-0" key={c.key}>
                     <NftCard
                       compact
                       menuRoom
-                      index={i}
                       name={c.name}
                       image={c.image}
                       postTokenId={c.tokenId}
@@ -314,10 +313,11 @@ export function MyCollection({
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center">
-                <p className="text-sm text-zinc-300">{createdHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}</p>
-                {createdHidden ? <p className="mt-1 text-xs text-zinc-400">{t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' })}</p> : null}
-              </div>
+              <PageEmpty
+                icon="fractions"
+                title={createdHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
+                body={createdHidden ? t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' }) : undefined}
+              />
             )}
           </div>
         ) : (
@@ -341,11 +341,10 @@ export function MyCollection({
               <section className="space-y-3">
                 <h2 className="text-sm font-medium text-white/60">{t('fractions.mineOnAuction', { defaultValue: 'On auction' })}</h2>
                 <div className={GRID} data-my-collection-grid>
-                  {liveAuctions.map((a, i) => (
+                  {liveAuctions.map((a) => (
                     <NftCard
                       key={a.id}
                       compact
-                      index={i}
                       name={a.nftName || `#${a.tokenId}`}
                       image={a.nftImage}
                       chainId={a.chainId}
@@ -360,11 +359,10 @@ export function MyCollection({
               <section className="space-y-3">
                 <h2 className="text-sm font-medium text-white/60">{t('fractions.mineNftListings', { defaultValue: 'NFTs listed' })}</h2>
                 <div className={GRID} data-my-collection-grid>
-                  {nftOrders.map((o, i) => (
+                  {nftOrders.map((o) => (
                     <NftCard
                       key={o.orderHash}
                       compact
-                      index={i}
                       name={o.nftName || `#${o.tokenId}`}
                       collection={o.collectionName}
                       image={o.nftImage}

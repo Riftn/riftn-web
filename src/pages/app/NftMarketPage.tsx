@@ -460,10 +460,9 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
   ) : null;
   const browseGrid = shownListings.length ? (
     <div data-nft-grid className={gridClass}>
-      {shownListings.map((o, i) => (
+      {shownListings.map((o) => (
         <NftCard
           key={o.orderHash}
-          index={i}
           name={titleOf(o.nftName, o.tokenId)}
           collection={creatorOf(o)}
           image={o.nftImage}
@@ -475,7 +474,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
       ))}
     </div>
   ) : book.search.trim() && !browse.isLoading ? (
-    <p className="py-10 text-center text-sm text-white/40">{t('fractions.noSearchMatch')}</p>
+    <PageEmpty icon="nfts" title={t('fractions.noSearchMatch')} />
   ) : null;
 
   const chainChips = <ChainChips chains={CHAIN_ORDER} labels={CHAIN_LABEL} value={chains} onChange={setChains} />;
@@ -608,11 +607,10 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                         <span className="text-[11.5px] text-zinc-500">{t('nftMarket.tapToOffer', { defaultValue: 'Tap one to make an offer' })}</span>
                       </div>
                       <div data-nft-grid className={gridClass}>
-                        {gridMints.map((n, i) => (
+                        {gridMints.map((n) => (
                           <NftCard
                             key={`${n.chainId}:${n.contract}:${n.tokenId}`}
                             compact
-                            index={i}
                             name={titleOf(n.name, n.tokenId)}
                             image={n.image}
                             chainId={n.chainId}
@@ -630,11 +628,10 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                         <button type="button" data-kit-chip onClick={() => setTab('rankings')}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</button>
                       </div>
                       <div data-nft-grid className={gridClass}>
-                        {openSea.data.map((l, i) => (
+                        {openSea.data.map((l) => (
                           <NftCard
                             key={l.orderHash}
                             compact
-                            index={i}
                             name={l.nftName || `${l.collectionName ?? ''} #${l.tokenId}`}
                             collection={l.collectionName}
                             image={l.nftImage}

@@ -10,6 +10,7 @@
  */
 
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
@@ -18,7 +19,6 @@ import { useMarketListings, useSellerStatsBatch, type MarketSort, type FractionL
 import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from './FractionListingCard';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort; search: string; chains: number[] }) {
@@ -61,17 +61,11 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
       ) : isError && !listings.length ? (
         <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
-        <div className="text-center py-16">
-          <ThemedIcon icon="fractions" alt="" className="h-14 w-14 object-contain mx-auto mb-3" />
-          <p className="text-white/40 text-sm">
-            {t(search ? 'fractions.noSearchMatch' : 'fractions.noneForSale')}
-          </p>
-          {!search && (
-            <p className="text-white/25 text-xs mt-1">
-              {t('fractions.startTheMarketHint')}
-            </p>
-          )}
-        </div>
+        <PageEmpty
+          icon="fractions"
+          title={t(search ? 'fractions.noSearchMatch' : 'fractions.noneForSale')}
+          body={search ? undefined : t('fractions.startTheMarketHint')}
+        />
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {listings.map((listing) => (

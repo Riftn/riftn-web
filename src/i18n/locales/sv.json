@@ -2113,7 +2113,6 @@
     "noImagesYet": "Inga sparade bilder ännu",
     "noVideosYet": "Inga sparade videor ännu",
     "noTextYet": "Inga sparade textinlägg ännu",
-    "reachedEnd": "Du har nått slutet av dina bokmärken",
     "loginDescription": "Logga in för att visa och hantera dina bokmärken.",
     "playlist": {
       "makePublic": "Offentlig spellista",
@@ -2360,7 +2359,6 @@
     "loadingMore": "Laddar fler...",
     "noMoreResults": "Inga fler resultat",
     "noResultsFor": "Inga resultat för \"{{query}}\"",
-    "tryDifferent": "Prova att söka efter något annat",
     "tipRemoveAt": "Tips: Ta bort @ för att söka efter innehåll istället för användarnamn",
     "viewAllPeople": "Se alla {{count}} personer",
     "selectLabel": "Välj {{label}}",
@@ -2481,8 +2479,7 @@
     "statusCompleted": "Slutförd",
     "statusDeclined": "Avvisad",
     "shipping": "Byggs nu",
-    "noShippingYet": "Inget pågår",
-    "loadFailed": "Det gick inte att läsa in förfrågningar"
+    "noShippingYet": "Inget pågår"
   },
   "auth": {
     "accountDeleted": "Det här kontot raderades. Du kan registrera dig igen som ett nytt konto.",
@@ -2752,7 +2749,6 @@
     "channelCount_other": "({{count}} kanaler)",
     "noChannelsFound": "Inga kanaler hittades",
     "noChannelsAvailable": "Inga kanaler tillgängliga",
-    "tryDifferentSearch": "Prova en annan sökterm.",
     "live": "LIVE",
     "geoBlocked": "Strömmen är geo-blockerad eller otillgänglig",
     "retryCount_one": "Försök igen ({{count}} kvar)",
@@ -3591,8 +3587,6 @@
     "content": "Innehåll",
     "uploadProcessing": "Uppladdningsbehandling",
     "processingDesc": "Din post bearbetas på decentraliserade databaser. Videokodning och miniatyrbildsgenerering kan ta ett ögonblick.",
-    "processingNote": "Din posts metadata är permanent lagrad på den decentraliserade databasen, men du kan dölja innehåll från flöden när som helst om du behöver det.",
-    "goBack": "Tillbaka",
     "streamInfo": "Streaminformation",
     "currentlyLive": "Sänds nu",
     "streamOffline": "Stream offline",
@@ -4332,9 +4326,7 @@
       "all": "Hela tiden"
     },
     "unavailable": {
-      "title": "Statistiken är inte tillgänglig just nu",
-      "unconfigured": "Analys-endpointen har ännu inte fått sin Cloudflare-API-token. Inget visas i stället för ett påhittat tal.",
-      "error": "Vi nådde inte Cloudflares analys-API. I stället för att visa en gammal eller påhittad siffra visar den här sidan ingenting förrän liveavläsningen lyckas."
+      "title": "Statistiken är inte tillgänglig just nu"
     },
     "tile": {
       "visitorsToday": "Besökare i dag",
@@ -12010,7 +12002,6 @@
     "noResultsFor": "Inga resultat för \"{{query}}\"",
     "sectionsMatching_one": "{{count}} avsnitt som matchar \"{{query}}\"",
     "sectionsMatching_other": "{{count}} avsnitt som matchar \"{{query}}\"",
-    "noMatchingSections": "Inga matchande avsnitt hittades.",
     "proTips": "Proffstips",
     "screenshotAlt": "{{title}} skärmdump",
     "sections": {
@@ -15550,7 +15541,6 @@
     "f6cbe2f0c1f8": "Beskrivning (valfritt)",
     "3fa5e6a21da9": "Vad handlar den här gruppen om?",
     "da637b8d68ec": "Sök användare för att lägga till...",
-    "66708e5f5479": "Ange minst 2 tecken för att söka",
     "bf1e104fb3c8": "Inga användare hittades",
     "2e6d79de50dc": "Prova en annan sökning.",
     "def70944c9bb": "Skapar...",
@@ -15821,13 +15811,8 @@
     "6ac749b31f9a": "Poddsändningar",
     "729584c56940": "Inga podcaster ännu",
     "f90c97109509": "Exklusivt premiuminnehåll från dina favoritkreatörer. Lås upp för att visa.",
-    "aa5e4b4c70f5": "Premiuminnehåll #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Inga fler shorts att ladda",
     "0bdcc439bd5f": "Live-kategorier",
-    "c0449d4a08d3": "Tjäna belöningar genom att titta på innehåll och interagera med kreatörer.",
-    "1cf705c930fa": "Tjäna pengar genom att titta på #",
-    "8db30c32d66b": "Titta för att få belöningar",
     "855ffa7d1809": "Riktad",
     "d3a40ca1405a": "// typ",
     "4f4628807a9c": "välkommen",
@@ -16006,7 +15991,6 @@
     "06c31e423138": "Inga inlägg, kommentarer eller svar än",
     "18cbb7d6aa86": "De kommer att visas här",
     "22b880b2bbf8": "Laddar planer...",
-    "e357d396871d": "Stjärna",
     "ba89e1b6dd81": "Innehåll för prenumeranter",
     "732f4d852708": "Skapa din första plan",
     "f04dca8697ae": "Dina prenumerationsplaner",
@@ -17108,7 +17092,6 @@
     "2c94a53da07c": "Bygg Riftn genom att prata med den. Publicera idéer och felrapporter som prompter, rösta på vad andra har efterfrågat och följ dem från Kö till Lanserat.",
     "64ce9ca9f7d1": "Bygg: forma Riftn genom att prata med den",
     "5697d03daef4": "Funktioner",
-    "c46c50e9cf58": "Inga funktioner än",
     "b98adf20f5f3": "Plånbok: Hantera Dina Kryptovalutor",
     "00787feeb046": "Se balanser, skicka och ta emot token och hantera dina kryptovalutor över flera nätverk på Riftn.",
     "112e22b0fd15": "Riftn-plånbok — Decentraliserad Social Medieplattform, Censurresistent & Frihetsutövning",
@@ -17418,7 +17401,6 @@
     "724e78a3254c": "Kopiera länk",
     "d8c1b1fc3a37": "Inga liveströmmar",
     "2df01a03ff43": "Inga matchningar",
-    "4d765c1adda1": "Prova att justera dina filter",
     "7179ea0035fc": "Rensa filter",
     "989bd871eac5": "Köp polletter",
     "1515cc6f1d25": "Denna sektion är för närvarande under uppbyggnad.",

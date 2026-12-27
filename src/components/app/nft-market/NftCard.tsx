@@ -86,7 +86,6 @@ export function NftCard({
   badge,
   ask,
   compact,
-  index = 0,
   selected,
   dimmed,
   menuRoom,
@@ -110,8 +109,6 @@ export function NftCard({
   badge?: string | null;
   /** Asking price on the art, when the card marks one of yours as for sale. */
   ask?: { amount: string; decimals: number; symbol: string } | null;
-  /** Position in its grid, for the staggered entrance. */
-  index?: number;
   onClick: () => void;
 }) {
   const label = name.trim() || '—';
@@ -123,8 +120,7 @@ export function NftCard({
       data-selected={selected ? 'true' : undefined}
       aria-pressed={selected === undefined ? undefined : selected}
       onClick={onClick}
-      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-900 text-left transition-[transform,box-shadow] duration-300 animate-in zoom-in-95 fill-mode-both hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] active:scale-[0.98]`}
-      style={{ animationDelay: `${Math.min(index, 18) * 35}ms` }}
+      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-900 text-left transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] active:scale-[0.98]`}
     >
       <div className="relative aspect-square w-full overflow-hidden">
         <NftArt src={image} postTokenId={postTokenId} alt={label} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.06]" />

@@ -1,4 +1,5 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
+import { AppState } from '@/components/app/AppState';
 import { personName, shortWallet } from '@/lib/person-name';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
@@ -23,7 +24,6 @@ import MicOff from "@/components/ui/cut-icons/mic-off";
 import ChevronRight from "@/components/ui/cut-icons/next";
 import Play from "@/components/ui/cut-icons/play";
 
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useNavigate } from 'react-router-dom';
 import { LiveFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { cn } from '@/lib/utils';
@@ -122,10 +122,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
 
   // Empty state component
   const EmptyState = () => isError ? <LoadFailed icon="live" size="section" onRetry={refetch} /> : (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      <ThemedIcon icon="live" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
-      <h3 className="text-white font-semibold text-lg">{_copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })}</h3>
-    </div>
+    <AppState icon="live" title={_copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })} />
   );
 
   const categoryItems = useMemo(() => [

@@ -2102,7 +2102,6 @@
     "noImagesYet": "Nog geen gestoorde beelde nie",
     "noVideosYet": "Nog geen gestoorde video's nie",
     "noTextYet": "Nog geen gestoorde teksplasings nie",
-    "reachedEnd": "Jy het die einde van jou boekmerke bereik",
     "loginDescription": "Meld aan om jou gestoorde boekmerke te sien en te bestuur.",
     "playlist": {
       "makePublic": "Publieke speellys",
@@ -2363,7 +2362,6 @@
     "loadingMore": "Meer laai...",
     "noMoreResults": "Geen verdere resultate",
     "noResultsFor": "Geen resultate gevind vir \"{{query}}\"",
-    "tryDifferent": "Probeer iets anders soek",
     "tipRemoveAt": "Wenk: Verwyder die @ om vir inhoud te soek in plaas van presiese gebruikersname",
     "viewAllPeople": "Bekyk al die {{count}} mense",
     "selectLabel": "Kies {{label}}",
@@ -2484,8 +2482,7 @@
     "statusCompleted": "Voltooid",
     "statusDeclined": "Geweier",
     "shipping": "Word gebou",
-    "noShippingYet": "Niks aan die gang nie",
-    "loadFailed": "Kon nie versoeke laai nie"
+    "noShippingYet": "Niks aan die gang nie"
   },
   "auth": {
     "accountDeleted": "Hierdie rekening is uitgevee. Jy kan weer as 'n nuwe rekening registreer.",
@@ -2761,7 +2758,6 @@
     "channelCount_other": "({{count}} kanale)",
     "noChannelsFound": "Geen kanale gevind nie",
     "noChannelsAvailable": "Geen kanale beskikbaar nie",
-    "tryDifferentSearch": "Probeer 'n ander soekterm.",
     "live": "LEWENDIG",
     "geoBlocked": "Stroom geo-geblokkeerd of onbeskikbaar",
     "retryCount_one": "Probeer weer ({{count}} oor)",
@@ -3600,8 +3596,6 @@
     "content": "Inhoud",
     "uploadProcessing": "Oplaai Verwerking",
     "processingDesc": "Jou berig word verwerk op dezentraliseerde databasse. Video-kodeer en miniatuurgenerasie kan ’n oomblik neem.",
-    "processingNote": "Jou berigmetage word permanent op die dezentraliseerde databasis opgeslaan, maar jy kan inhou van voedings verberg by enige tyd indien jy dit nodig het.",
-    "goBack": "Gaan Terug",
     "streamInfo": "Stroom Inligting",
     "currentlyLive": "Huidiglik Regstreeks",
     "streamOffline": "Stroom Vanlyn",
@@ -4351,9 +4345,7 @@
       "all": "Die hele tyd"
     },
     "unavailable": {
-      "title": "Statistiek is nou nie beskikbaar nie",
-      "unconfigured": "Die analise-eindpunt het nog nie sy Cloudflare-API-token gekry nie. Niks word gewys nie eerder as 'n versinde getal.",
-      "error": "Ons kon nie Cloudflare se analise-API bereik nie. In plaas daarvan om 'n verouderde of versinde syfer te wys, wys hierdie bladsy niks totdat die regstreekse lees slaag nie."
+      "title": "Statistiek is nou nie beskikbaar nie"
     },
     "tile": {
       "visitorsToday": "Besoekers vandag",
@@ -12081,7 +12073,6 @@
     "noResultsFor": "Geen resultate vir \"{{query}}\" nie",
     "sectionsMatching_one": "{{count}} afdeling wat ooreenstem met \"{{query}}\"",
     "sectionsMatching_other": "{{count}} afdelings wat ooreenstem met \"{{query}}\"",
-    "noMatchingSections": "Geen ooreenstemmende afdelings gevind nie.",
     "proTips": "Pro Wenke",
     "screenshotAlt": "{{title}} skermskoot",
     "sections": {
@@ -15625,7 +15616,6 @@
     "f6cbe2f0c1f8": "Beskrywing (opsioneel)",
     "3fa5e6a21da9": "Waaroor gaan hierdie groep?",
     "da637b8d68ec": "Soek gebruikers om by te voeg...",
-    "66708e5f5479": "Voer ten minste 2 karakters in om te soek",
     "bf1e104fb3c8": "Geen gebruikers gevind nie",
     "2e6d79de50dc": "Probeer 'n ander soek.",
     "def70944c9bb": "Skep tans...",
@@ -15896,13 +15886,8 @@
     "6ac749b31f9a": "Podsendings",
     "729584c56940": "Geen podcasts nog nie",
     "f90c97109509": "Eksklusiewe premie inhoud van jou gunsteling skeppers. Ontsluit om te sien.",
-    "aa5e4b4c70f5": "Premium inhoud #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Geen kortbroek meer om te laai nie",
     "0bdcc439bd5f": "Regstreekse Kategorieë",
-    "c0449d4a08d3": "Verdien belonings deur inhoud te kyk en met skeppers betrokke te raak.",
-    "1cf705c930fa": "Verdien deur te kyk #",
-    "8db30c32d66b": "Kyk om pryse te verdien",
     "855ffa7d1809": "Geregisseer",
     "d3a40ca1405a": "// tipe =",
     "4f4628807a9c": "welkom",
@@ -16081,7 +16066,6 @@
     "06c31e423138": "Geen posse, kommentare of antwoorde nog",
     "18cbb7d6aa86": "Hulle sal hier verskyn",
     "22b880b2bbf8": "Laaier...",
-    "e357d396871d": "Ster",
     "ba89e1b6dd81": "Abonnee-inhoud",
     "732f4d852708": "Maak Jou Eerste Plan",
     "f04dca8697ae": "Jou Abonnee-Plannings",
@@ -17183,7 +17167,6 @@
     "2c94a53da07c": "Bou Riftn deur met dit te praat. Plaas idees en foutverslae as versoeke, stem oor wat ander gevra het, en volg dit van \"In die ry\" tot \"Uitgestuur\".",
     "64ce9ca9f7d1": "Bou: vorm Riftn deur met dit te praat",
     "5697d03daef4": "Funksies",
-    "c46c50e9cf58": "Geen funksies nog",
     "b98adf20f5f3": "Beurs: Beheer Uw Kripto-Beleggings",
     "00787feeb046": "Sien balans, stuur en ontvang munis, en beheer u kripto-beleggings oor meerdere kettings op Riftn.",
     "112e22b0fd15": "Riftn Beurs — Gedeksende Sosiale Media, Sensuurvry & Vryheid van Meningsuitings",
@@ -17493,7 +17476,6 @@
     "724e78a3254c": "Kopie Skakel",
     "d8c1b1fc3a37": "Geen Lewe-Strieme",
     "2df01a03ff43": "Geen ooreenkomste",
-    "4d765c1adda1": "Probeer die filters aanpas",
     "7179ea0035fc": "Skakel filters uit",
     "989bd871eac5": "Koop Tokenne",
     "1515cc6f1d25": "Hierdie gedeelte is tans onder konstruksie.",

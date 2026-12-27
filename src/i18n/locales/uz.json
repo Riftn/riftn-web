@@ -2112,7 +2112,6 @@
     "noImagesYet": "Saqlangan rasmlar hali yo'q",
     "noVideosYet": "Saqlangan videolar hali yo'q",
     "noTextYet": "Saqlangan matnli postlar hali yo'q",
-    "reachedEnd": "Xatcho'plaringiz oxiriga yetdingiz",
     "loginDescription": "Saqlangan xatcho'plaringizni ko'rish va boshqarish uchun tizimga kiring.",
     "playlist": {
       "makePublic": "Ommaviy pleylist",
@@ -2359,7 +2358,6 @@
     "loadingMore": "Koʻproq yuklanmoqda...",
     "noMoreResults": "Boshqa natija yoʻq",
     "noResultsFor": "\"{{query}}\" uchun natija topilmadi",
-    "tryDifferent": "Boshqa qidiruv soʻzini sinab koʻring",
     "tipRemoveAt": "Maslahat: Kontent qidirish uchun @ belgisini olib tashlang",
     "viewAllPeople": "Barcha {{count}} odamni koʻrish",
     "selectLabel": "{{label}} tanlash",
@@ -2480,8 +2478,7 @@
     "statusCompleted": "Yakunlangan",
     "statusDeclined": "Rad etilgan",
     "shipping": "Qurilmoqda",
-    "noShippingYet": "Hech nima ustida ishlanmayapti",
-    "loadFailed": "So'rovlarni yuklab bo'lmadi"
+    "noShippingYet": "Hech nima ustida ishlanmayapti"
   },
   "auth": {
     "accountDeleted": "Bu hisob o'chirilgan. Yangi hisob sifatida qayta ro'yxatdan o'tishingiz mumkin.",
@@ -2751,7 +2748,6 @@
     "channelCount_other": "({{count}} kanallari)",
     "noChannelsFound": "Kanal topilmadi",
     "noChannelsAvailable": "Kanal mavjud emas",
-    "tryDifferentSearch": "Qidiruvi so'zini o'zgartiring.",
     "live": "ONALINE",
     "geoBlocked": "Translyatsiya bloklangan yoki mavjud emas",
     "retryCount_one": "Qayta urinib ko'ring ({{count}} qoldi)",
@@ -3586,8 +3582,6 @@
     "content": "Kontent",
     "uploadProcessing": "Yuklashni qayta ishlash",
     "processingDesc": "Sizning postingiz dezentralizatsiyalangan bazalarda muhokama qilinmoqda. Video kodlash va miniaturka yaratish bir oz vaqt talab qilishi mumkin.",
-    "processingNote": "Sizning postingiz metadatalari dezentralizatsiyalangan baza bilan doimiy saqlanadi, lekin ularni o'zgartirish yoki o'zgartirish uchun o'zgartirish mumkin.",
-    "goBack": "Orqaga",
     "streamInfo": "Oqim haqida ma'lumot",
     "currentlyLive": "Hozirda jonli",
     "streamOffline": "Oqim o'chiq",
@@ -4327,9 +4321,7 @@
       "all": "Butun davr"
     },
     "unavailable": {
-      "title": "Statistika hozir mavjud emas",
-      "unconfigured": "Tahlil oxirgi nuqtasiga hali Cloudflare API tokeni berilmagan. O'ylab topilgan raqam o'rniga hech nima ko'rsatilmaydi.",
-      "error": "Cloudflare tahlil API'siga ulana olmadik. Eskirgan yoki o'ylab topilgan raqam ko'rsatish o'rniga, bu sahifa jonli o'qish muvaffaqiyatli bo'lguncha hech nima ko'rsatmaydi."
+      "title": "Statistika hozir mavjud emas"
     },
     "tile": {
       "visitorsToday": "Bugungi tashrif buyuruvchilar",
@@ -12014,7 +12006,6 @@
     "noResultsFor": "\"{{query}}\" uchun natijalar yo'q",
     "sectionsMatching_one": "\"{{query}}\" bilan mos keladigan {{count}} bo'lim",
     "sectionsMatching_other": "\"{{query}}\" bilan mos keladigan {{count}} bo'limlar",
-    "noMatchingSections": "Mos keladigan bo'limlar topilmadi.",
     "proTips": "Pro maslahatlar",
     "screenshotAlt": "{{title}} skrinshot",
     "sections": {
@@ -15554,7 +15545,6 @@
     "f6cbe2f0c1f8": "Tavsif (ixtiyoriy)",
     "3fa5e6a21da9": "Bu guruh nima haqida?",
     "da637b8d68ec": "Qo'shish uchun foydalanuvchilarni qidiring...",
-    "66708e5f5479": "Qidiruv uchun kamida 2 ta belgi kiriting",
     "bf1e104fb3c8": "Hech qanday foydalanuvchi topilmadi",
     "2e6d79de50dc": "Boshqa qidiruvni sinab ko'ring.",
     "def70944c9bb": "Yaratish...",
@@ -15825,13 +15815,8 @@
     "6ac749b31f9a": "Podkastlar",
     "729584c56940": "Hali podkastlar yo'q",
     "f90c97109509": "Sevimli ijodkorlaringizdan eksklyuziv premium kontent. Ko'rish uchun qulfdan chiqaring.",
-    "aa5e4b4c70f5": "Premium kontent raqami",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Yuklash uchun boshqa shortilar yo'q",
     "0bdcc439bd5f": "Jonli toifalar",
-    "c0449d4a08d3": "Kontentni tomosha qilish va ijodkorlar bilan muloqot qilish orqali mukofotlarga ega bo'ling.",
-    "1cf705c930fa": "Kamayishni Ko'rish orqali Olish",
-    "8db30c32d66b": "Mukofot olish uchun tomosha qiling",
     "855ffa7d1809": "Rejissyor",
     "d3a40ca1405a": "// tip",
     "4f4628807a9c": "\"Xush kelibsiz\"",
@@ -16010,7 +15995,6 @@
     "06c31e423138": "Postlar, sharhlar va javoblar yo'q",
     "18cbb7d6aa86": "Ular shu yerda ko'rsatiladi",
     "22b880b2bbf8": "Yuklab olish...",
-    "e357d396871d": "Yulduz",
     "ba89e1b6dd81": "Abonat matnlari",
     "732f4d852708": "Birinchi plan yaratish",
     "f04dca8697ae": "Sizning Obuna Rejalariniz",
@@ -17112,7 +17096,6 @@
     "2c94a53da07c": "U bilan gaplashib Riftn'ni quring. G‘oyalar va xatoliklar haqidagi hisobotlarni so‘rov sifatida joylang, boshqalar nima so‘raganiga ovoz bering va ularni Navbatdagidan Tayyor holatiga o‘tishini kuzatib boring.",
     "64ce9ca9f7d1": "Qurish: u bilan gaplashib Riftn'ni shakllantiring",
     "5697d03daef4": "Xususiyatlar",
-    "c46c50e9cf58": "Hali xususiyatlar yo'q",
     "b98adf20f5f3": "Hamyon: Kripto Aktivlarini Boshqaring",
     "00787feeb046": "Balanslarni ko'ring, tokenlarni yuboring va qabul qiling, hamda Riftn da bir nechta zanjirlar bo'ylab kripto aktivlarini boshqaring.",
     "112e22b0fd15": "Riftn Hamyon — Markazsizlashtirilgan Ijtimoiy Media, Tsenzuraga Qarshi va Nutq Erkinligi",
@@ -17422,7 +17405,6 @@
     "724e78a3254c": "Havolani nusxalash",
     "d8c1b1fc3a37": "Jonli efirlar yo'q",
     "2df01a03ff43": "Mosliklar yo'q",
-    "4d765c1adda1": "Filtrlaringizni sozlab ko'ring",
     "7179ea0035fc": "Filtrlarni tozalash",
     "989bd871eac5": "Tokenlarni sotib oling",
     "1515cc6f1d25": "Ushbu bo'lim hozirda qurilish jarayonida.",

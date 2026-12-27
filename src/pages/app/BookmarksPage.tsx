@@ -382,12 +382,6 @@ export default function BookmarksPage() {
             {isFetchingNextPage && <FeedCardSkeletonList count={1} />}
           </div>
           
-          {/* End of list indicator */}
-          {!hasNextPage && bookmarks.length > 0 && (
-            <div className="py-8 text-center text-zinc-500 text-sm">
-              {t('bookmarks.reachedEnd')}
-            </div>
-          )}
         </div>
       )}
       </PageBody>

@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { AppState } from '@/components/app/AppState';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * GroupSettingsDrawer Component
@@ -432,7 +433,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
               </div>
             </div>
           ) : (
-            <p className="text-center text-zinc-500 text-sm py-8">{_copy("copy.c306f1b599ea", { defaultValue: "Group not found" })}</p>
+            <AppState icon="communities" size="drawer" title={_copy("copy.c306f1b599ea", { defaultValue: "Group not found" })} />
           )}
         </DrawerContent>
       </Drawer>

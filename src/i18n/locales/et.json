@@ -2093,7 +2093,6 @@
     "noImagesYet": "Salvestatud pilte veel pole",
     "noVideosYet": "Salvestatud videoid veel pole",
     "noTextYet": "Salvestatud tekstipostitusi veel pole",
-    "reachedEnd": "Oled jõudnud oma järjehoidjate lõppu",
     "loginDescription": "Logi sisse salvestatud järjehoidjate vaatamiseks ja haldamiseks.",
     "playlist": {
       "makePublic": "Avalik esitusloend",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Laaditakse rohkem...",
     "noMoreResults": "Rohkem tulemusi pole",
     "noResultsFor": "Tulemusi \"{{query}}\" kohta ei leitud",
-    "tryDifferent": "Proovi otsida midagi muud",
     "tipRemoveAt": "Vihje: Eemalda @, et otsida sisu täpsete kasutajanimede asemel",
     "viewAllPeople": "Vaata kõiki {{count}} inimest",
     "selectLabel": "Vali {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Lõpetatud",
     "statusDeclined": "Tagasi lükatud",
     "shipping": "Valmimas",
-    "noShippingYet": "Midagi pole töös",
-    "loadFailed": "Taotlusi ei saanud laadida"
+    "noShippingYet": "Midagi pole töös"
   },
   "auth": {
     "accountDeleted": "See konto kustutati. Saad uuesti registreeruda uue kontona.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanalit)",
     "noChannelsFound": "Kanaleid ei leitud",
     "noChannelsAvailable": "Kanaleid pole saadaval",
-    "tryDifferentSearch": "Proovi teist otsingutingimust.",
     "live": "OTSE",
     "geoBlocked": "Striim on geograafiliselt blokeeritud või pole saadaval",
     "retryCount_one": "Proovi uuesti ({{count}} jäänud)",
@@ -3567,8 +3563,6 @@
     "content": "Sisu",
     "uploadProcessing": "Üleslaadimise töötlemine",
     "processingDesc": "Postitust töödeldakse detsentraliseeritud andmebaasis.",
-    "processingNote": "Postituse metaandmed salvestatakse püsivalt plokiahelasse.",
-    "goBack": "Tagasi",
     "streamInfo": "Ülekande info",
     "currentlyLive": "Otse-eetris",
     "streamOffline": "Ülekanne pole saadaval",
@@ -4318,9 +4312,7 @@
       "all": "Kogu aeg"
     },
     "unavailable": {
-      "title": "Statistika pole praegu saadaval",
-      "unconfigured": "Analüütika lõpp-punkt pole veel oma Cloudflare'i API-luba saanud. Väljamõeldud numbri asemel ei näidata midagi.",
-      "error": "Me ei jõudnud Cloudflare'i analüütika API-ni. Selle asemel et näidata vananenud või välja mõeldud numbrit, ei näita see leht midagi, kuni otselugemine õnnestub."
+      "title": "Statistika pole praegu saadaval"
     },
     "tile": {
       "visitorsToday": "Külastajaid täna",
@@ -11997,7 +11989,6 @@
     "noResultsFor": "Tulemusi \"{{query}}\" ei leitud",
     "sectionsMatching_one": "{{count}} jaotis vastab \"{{query}}\"",
     "sectionsMatching_other": "{{count}} jaotist vastab \"{{query}}\"",
-    "noMatchingSections": "Sobivaid jaotisi ei leitud.",
     "proTips": "Profnõuanded",
     "screenshotAlt": "{{title}} ekraanipilt",
     "sections": {
@@ -15541,7 +15532,6 @@
     "f6cbe2f0c1f8": "Kirjeldus (valikuline)",
     "3fa5e6a21da9": "Millest see rühm räägib?",
     "da637b8d68ec": "Otsi kasutajaid, keda lisada...",
-    "66708e5f5479": "Otsimiseks sisesta vähemalt 2 tähemärki",
     "bf1e104fb3c8": "Kasutajaid ei leitud",
     "2e6d79de50dc": "Proovi teist otsingut.",
     "def70944c9bb": "Loomine...",
@@ -15812,13 +15802,8 @@
     "6ac749b31f9a": "Podkastid",
     "729584c56940": "Ei veel podkasteid",
     "f90c97109509": "Eksklusiivne premium sisu oma lemmiku looja poolt. Avatud vaadataks.",
-    "aa5e4b4c70f5": "Premium sisu #",
-    "877db1b57c60": "@loojad",
     "5c36e9c0a6ae": "Ei ole enam lühikesi sisu üle laadida",
     "0bdcc439bd5f": "Elusüsteemid",
-    "c0449d4a08d3": "Saavutage pingeid vaadates sisu ja tegevad loojadega.",
-    "1cf705c930fa": "Saavutage vaatamise kaudu #",
-    "8db30c32d66b": "Vaata, et saavutada pingeid",
     "855ffa7d1809": "Suunatud",
     "d3a40ca1405a": "// tüüp =",
     "4f4628807a9c": "“tervituseks”",
@@ -15997,7 +15982,6 @@
     "06c31e423138": "Postitusi, kommentaare ega vastuseid pole veel",
     "18cbb7d6aa86": "Need kuvatakse siin",
     "22b880b2bbf8": "Plaanide laadimine...",
-    "e357d396871d": "Tärn",
     "ba89e1b6dd81": "Tellija sisu",
     "732f4d852708": "Loo oma esimene plaan",
     "f04dca8697ae": "Sinu tellimisplaanid",
@@ -17099,7 +17083,6 @@
     "2c94a53da07c": "Ehitage Riftni sellega rääkides. Postitage ideid ja veateateid vihjetena, hääletage teiste soovide üle ja jälgige nende liikumist olekust „Järjekorras“ olekusse „Väljastatud“.",
     "64ce9ca9f7d1": "Ehita: kujunda Riftni, sellega rääkides",
     "5697d03daef4": "Omadused",
-    "c46c50e9cf58": "Funktsioone veel pole",
     "b98adf20f5f3": "Kriptovaluta: Halla oma kriptovaluutaasjat",
     "00787feeb046": "Vaata saldosid, saada ja võta vastu žetoone ning halda oma krüptovarasid mitmes Riftni ahelas.",
     "112e22b0fd15": "Riftni rahakott — detsentraliseeritud sotsiaalmeedia, tsensuurikindel ja sõnavabadus",
@@ -17409,7 +17392,6 @@
     "724e78a3254c": "Kopeeri link",
     "d8c1b1fc3a37": "Ei elusüdamisi",
     "2df01a03ff43": "Vasteid pole",
-    "4d765c1adda1": "Proovi filtreid kohandada",
     "7179ea0035fc": "Tühjenda filtrid",
     "989bd871eac5": "Osta žetoonid",
     "1515cc6f1d25": "See jaotis on praegu ehitamisel.",

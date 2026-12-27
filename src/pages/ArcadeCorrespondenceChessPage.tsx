@@ -9,6 +9,7 @@
  * sends the legal moves for whoever is on move, so this page only draws.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -204,7 +205,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [game]);
 
   if (error) {
-    return <p className="py-16 text-center text-sm text-zinc-400">{t('games.chess.notFound', { defaultValue: 'This game could not be found.' })}</p>;
+    return <div data-empty-panes><AppState icon="arcade" title={t('games.chess.notFound', { defaultValue: 'This game could not be found.' })} /></div>;
   }
   if (!game) return <GameLoading board="aspect-square" side />;
 

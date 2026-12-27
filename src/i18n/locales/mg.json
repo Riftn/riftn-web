@@ -2117,7 +2117,6 @@
     "noImagesYet": "Tsy misy sary voatahiry hatreto",
     "noVideosYet": "Tsy misy horonan-tsary voatahiry hatreto",
     "noTextYet": "Tsy misy lahatsoratra an-tsoratra voatahiry hatreto",
-    "reachedEnd": "Tatratra ny faran'ny marikinao",
     "loginDescription": "Midira mba hahitana sy hitantanana ny marikinao.",
     "playlist": {
       "makePublic": "Ny laharam-pehintaniny ary ny lah",
@@ -2364,7 +2363,6 @@
     "loadingMore": "Mampiditra betsaka kokoa...",
     "noMoreResults": "Tsy misy vokatra hafa intsony",
     "noResultsFor": "Tsy nahitana vokatra ho an'ny \"{{query}}\"",
-    "tryDifferent": "Andramo hikaroka zavatra hafa",
     "tipRemoveAt": "Torohevitra: Esory ny @ mba hikaroka atiny fa tsy anaram-pikambana marina",
     "viewAllPeople": "Jereo ny olona {{count}} rehetra",
     "selectLabel": "Safidio {{label}}",
@@ -2485,8 +2483,7 @@
     "statusCompleted": "Vita",
     "statusDeclined": "Nolavina",
     "shipping": "Amboarina",
-    "noShippingYet": "Tsy misy zavatra atao",
-    "loadFailed": "Tsy afaka nampakatra ny fangatahana"
+    "noShippingYet": "Tsy misy zavatra atao"
   },
   "auth": {
     "accountDeleted": "Voafafa ity kaonty ity. Afaka misoratra anarana indray ho kaonty vaovao ianao.",
@@ -2756,7 +2753,6 @@
     "channelCount_other": "({{count}} fantsona)",
     "noChannelsFound": "Tsy misy canal",
     "noChannelsAvailable": "Tsy misy canal",
-    "tryDifferentSearch": "Mitadiava teny fikarohana hafa.",
     "live": "Mivantana",
     "geoBlocked": "Rohy ara-jeografika na tsy misy",
     "retryCount_one": "Andramo indray ({{count}} left)",
@@ -3591,8 +3587,6 @@
     "content": "Atiny",
     "uploadProcessing": "Fanodinana Lahatsoratra",
     "processingDesc": "Ny lahatsoratrao dia ampiasaina amin'ny databases. Mety maka fotoana be ny fanafangoana lahatsary sy ny taranaka thumbnail.",
-    "processingNote": "Ny metadata alefanao dia voatahiry maharitra ao amin'ny tahiry décentralisées saingy afaka manafina ny votoaty amin'ny fotoana rehetra tokony ilainao ianao.",
-    "goBack": "Miverina",
     "streamInfo": "Fampahalalana momba ny Stream",
     "currentlyLive": "Mihazakazaka Amin'izao Fotoana Izao",
     "streamOffline": "Tapaka ny Stream",
@@ -4332,9 +4326,7 @@
       "all": "Fotoana rehetra"
     },
     "unavailable": {
-      "title": "Tsy misy antontan'isa amin'izao fotoana izao",
-      "unconfigured": "Mbola tsy nomena ny tokena API Cloudflare ny endpoint fanadihadiana. Tsy misy aseho fa tsy isa noforonina.",
-      "error": "Tsy afaka nahatratra ny API fanadihadiana an'ny Cloudflare izahay. Fa tsy maneho isa efa lany andro na noforonina, dia tsy maneho na inona na inona ity pejy ity mandra-pahombiazan'ny famakiana mivantana."
+      "title": "Tsy misy antontan'isa amin'izao fotoana izao"
     },
     "tile": {
       "visitorsToday": "Mpitsidika androany",
@@ -12010,7 +12002,6 @@
     "noResultsFor": "Tsy misy valiny ho an'ny \"{{query}}\"",
     "sectionsMatching_one": "Fizarana {{count}} mifanaraka amin'ny \"{{query}}\"",
     "sectionsMatching_other": "Fizarana {{count}} maro mifanaraka amin'ny \"{{query}}\"",
-    "noMatchingSections": "Tsy misy fizarana mifanaraka hita.",
     "proTips": "Torohevitra mahomby",
     "screenshotAlt": "Sary an-tsary {{title}}",
     "sections": {
@@ -15550,7 +15541,6 @@
     "f6cbe2f0c1f8": "Famaritana (tsy voatery)",
     "3fa5e6a21da9": "Inona ary no ambaran'ity vondrona ity?",
     "da637b8d68ec": "Randrianaivo Tolotra no tena anarako...",
-    "66708e5f5479": "Manorata tarehin-tsoratra 2 farafahakeliny hikaroka",
     "bf1e104fb3c8": "Tsy hita ny mpampiasa",
     "2e6d79de50dc": "Andao manandrana fikarohana hafa.",
     "def70944c9bb": "Mamorona...",
@@ -15821,13 +15811,8 @@
     "6ac749b31f9a": "Podcast",
     "729584c56940": "Mbola tsy misy podcast",
     "f90c97109509": "Tafiditra amin'ny votoaty sarobidy ankafizinao indrindra avy amin'ny mpamorona anao. Tohizo ny fijerena.",
-    "aa5e4b4c70f5": "Premium Content #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Tsy misy shorts tokony halaina intsony",
     "0bdcc439bd5f": "Live Categories",
-    "c0449d4a08d3": "Mahazo valisoa amin'ny alalan'ny fijerena ny votoatiny sy ny fandraisana anjara amin'ny mpamorona.",
-    "1cf705c930fa": "Earn by Watching #",
-    "8db30c32d66b": "Jereo ny hahazoana valisoa",
     "855ffa7d1809": "Directed",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "“welcome”",
@@ -16006,7 +15991,6 @@
     "06c31e423138": "Tsy misy posts, comments, na replies pa",
     "18cbb7d6aa86": "Hiseho eto izy ireo",
     "22b880b2bbf8": "Miloading ny plans...",
-    "e357d396871d": "Kintana",
     "ba89e1b6dd81": "Subscriber Content",
     "732f4d852708": "Lumikha ng Iyong Unang Plan",
     "f04dca8697ae": "Ang Iyong Subscription Plans",
@@ -17108,7 +17092,6 @@
     "2c94a53da07c": "Manangana ny Riftn amin'ny alalan'ny firesahana aminy. Alefaso ho bitsika ny hevitra sy ny tatitra momba ny bug, mifidy izay nangatahan'ny hafa, ary araho ny fizotrany manomboka amin'ny Filaharana ka hatramin'ny Vita.",
     "64ce9ca9f7d1": "Manangana: mamolavola ny Riftn amin'ny alalan'ny firesahana aminy",
     "5697d03daef4": "Fampiharana",
-    "c46c50e9cf58": "Tsy misy fampiharana pa",
     "b98adf20f5f3": "Wallet: Pamahalana ny Iyong Crypto Assets",
     "00787feeb046": "Jereo ny balansa, mandefa sy makatanteraka tokens, ary pamahalana ny iyong crypto assets amin'ny rindranasa marobe amin'ny Riftn.",
     "112e22b0fd15": "Riftn Wallet — Décentralisées Social Media, mahatohitra ny sivana & Fahalalahana miteny",
@@ -17418,7 +17401,6 @@
     "724e78a3254c": "Kopia ny Rohy",
     "d8c1b1fc3a37": "Tsy misy Live Streams",
     "2df01a03ff43": "Tsy misy mifanentana",
-    "4d765c1adda1": "Andao manitsitra ny ianao filters",
     "7179ea0035fc": "Foanana ny filters",
     "989bd871eac5": "Vidio Tokens",
     "1515cc6f1d25": "Ity fizarana ity dia eo am-pandrafitra.",

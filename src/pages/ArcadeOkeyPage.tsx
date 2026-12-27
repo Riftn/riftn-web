@@ -10,6 +10,7 @@
  * you lay them down. Nothing here moves money.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -148,7 +149,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
-  if (error && !table) return <p className="py-16 text-center text-sm text-zinc-400">{t('games.okey.notFound', { defaultValue: 'This table could not be found.' })}</p>;
+  if (error && !table) return <div data-empty-panes><AppState icon="arcade" title={t('games.okey.notFound', { defaultValue: 'This table could not be found.' })} /></div>;
   if (!table) return <GameLoading board="h-[420px]" />;
 
   const base = me ?? 0;

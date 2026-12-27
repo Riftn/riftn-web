@@ -1,9 +1,10 @@
 import { askConfirm } from '@/lib/ask';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { walledRow } from '@/components/ErrorBoundary';
 import { CharCount } from '@/components/ui/CharCount';
 import { followSelection } from '@/lib/immersive-rail';
-import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageIsland, PageTabs, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { ClientSource } from './ClientSource';
 import { BuildActivity } from './BuildActivity';
@@ -22,11 +23,11 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Feature cards use the same UI pattern as text posts (ActionBar + CommentsWrapper).
  */
 
-import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { lazy, startTransition, Suspense, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
-import type { MutableRefObject } from 'react';
+import type { MutableRefObject, ReactNode } from 'react';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
@@ -849,19 +850,11 @@ const FeatureCard = walledRow(function FeatureCard({
 // Submit Feature Drawer
 // ──────────────────────────────────────────────────
 function RequestLoadError({ retry }: { retry: () => void }) {
-  const { t } = useI18n();
-  return (
-    <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-      <h3 className="text-white font-semibold mb-1">{t('features.loadFailed', "Couldn't load requests")}</h3>
-      <Button
-        onClick={retry}
-        variant="glass"
-        className="mt-3"
-      >
-        {t('common.retry', 'Retry')}
-      </Button>
-    </div>
-  );
+  return <div data-empty-panes><LoadFailed icon="features" size="section" onRetry={retry} /></div>;
+}
+
+function RequestsEmpty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
+  return <div data-empty-panes><PageEmpty icon="features" title={title} body={body} action={action} /></div>;
 }
 
 function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted }: { receiveDraft: { current: ((value: string) => boolean) | null }; initialCategory?: FeatureCategory; focusRequest: number; onPosted: () => void }) {
@@ -1792,21 +1785,13 @@ function BuildBoard() {
       {savedOnly ? (
         <section data-build-saved aria-label={t('features.savedFilter')}>
           {savedIds.length === 0 ? (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
-              <h3 className="text-white font-semibold mb-1">{t('features.savedEmptyTitle')}</h3>
-              <p className="text-zinc-500 text-sm">{t('features.savedEmptyBody')}</p>
-            </div>
+            <RequestsEmpty title={t('features.savedEmptyTitle')} body={t('features.savedEmptyBody')} />
           ) : isLoadingSaved && visibleSaved.length === 0 ? (
             <FeatureSkeletons />
           ) : isSavedError && visibleSaved.length === 0 ? (
             <RequestLoadError retry={() => refetchSaved()} />
           ) : visibleSaved.length === 0 ? (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <h3 className="text-white font-semibold">
-                {search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches')}
-              </h3>
-            </div>
+            <RequestsEmpty title={search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches')} />
           ) : (
             <div className="space-y-3">
               {visibleSaved.map((feature) => (
@@ -1890,15 +1875,12 @@ function BuildBoard() {
               ))}
             </div>
           ) : (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
-              <h3 className="text-white font-semibold mb-1">
-                {search.trim()
+            <RequestsEmpty
+              title={search.trim()
                   ? t('follow.noMatches', { query: search.trim() })
                   : _copy("copy.78b3ae9561ee", { defaultValue: "Nothing ruled out" })}
-              </h3>
-              {!search.trim() && <p className="text-zinc-500 text-sm">{_copy("copy.89b4d1850766", { defaultValue: "Requests we can't build right now show here, with the reason." })}</p>}
-            </div>
+              body={search.trim() ? undefined : _copy("copy.89b4d1850766", { defaultValue: "Requests we can't build right now show here, with the reason." })}
+            />
           )}
         </>
       )}
@@ -1932,34 +1914,25 @@ function BuildBoard() {
               )}
             </div>
           ) : (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <div className="w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <BrandIcon src={featuresLightbulb} alt={_copy("copy.c46c50e9cf58", { defaultValue: "No features yet" })} className="w-16 h-16 object-contain opacity-40" />
-              </div>
-              <h3 className="text-white font-semibold mb-1">{isFiltering ? t('filters.noMatches') : t('features.noRequestsYet')}</h3>
-              {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
-              {isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
-                <div className="flex flex-wrap justify-center gap-2 mb-4">
-                  {inProgressCount > 0 && (
-                    <Button type="button" variant="outline" size="sm" onClick={() => openTab('shipping')}>
+            <RequestsEmpty
+              title={isFiltering ? t('filters.noMatches') : t('features.noRequestsYet')}
+              action={(
+                <div className="flex flex-wrap justify-center gap-2">
+                  {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
+                  {isFiltering && inProgressCount > 0 && (
+                    <KitButton variant="quiet" onClick={() => openTab('shipping')}>
                       {t('features.queued', 'Queued')} · {formatCount(inProgressCount)}
-                    </Button>
+                    </KitButton>
                   )}
-                  {shippedCount > 0 && (
-                    <Button type="button" variant="outline" size="sm" onClick={() => openTab('shipped')}>
+                  {isFiltering && shippedCount > 0 && (
+                    <KitButton variant="quiet" onClick={() => openTab('shipped')}>
                       {t('features.shipped')} · {formatCount(shippedCount)}
-                    </Button>
+                    </KitButton>
                   )}
+                  <KitButton onClick={handleSubmitClick}>{t('features.submitFeatureRequest')}</KitButton>
                 </div>
               )}
-              <Button
-                onClick={handleSubmitClick}
-                variant="glass"
-              >
-                <Plus className="w-4 h-4" />
-                {t('features.submitFeatureRequest')}
-              </Button>
-            </div>
+            />
           )}
         </>
       )}
@@ -1988,14 +1961,11 @@ function BuildBoard() {
               ))}
             </div>
           ) : (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
-              <h3 className="text-white font-semibold mb-1">
-                {isFiltering
+            <RequestsEmpty
+              title={isFiltering
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.optionsEmptyTitle')}
-              </h3>
-            </div>
+            />
           )}
         </>
       )}
@@ -2023,14 +1993,11 @@ function BuildBoard() {
               ))}
             </div>
           ) : (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
-              <h3 className="text-white font-semibold mb-1">
-                {isFiltering
+            <RequestsEmpty
+              title={isFiltering
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippingYet', 'Nothing in progress')}
-              </h3>
-            </div>
+            />
           )}
         </>
       )}
@@ -2066,14 +2033,11 @@ function BuildBoard() {
               ) : hasAllShipped ? null : isShippedLoadError ? <RequestLoadError retry={() => refetchShipped()} /> : <FeatureSkeletons />}
             </div>
           ) : (
-            <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
-              <ThemedIcon icon="features" alt="" className="w-16 h-16 object-contain mx-auto mb-4 opacity-65" />
-              <h3 className="text-white font-semibold mb-1">
-                {isFiltering
+            <RequestsEmpty
+              title={isFiltering
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippedYet')}
-              </h3>
-            </div>
+            />
           )}
         </>
       )}

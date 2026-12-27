@@ -9,7 +9,6 @@ import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { growingPage } from '@/lib/growing-page';
 import { joinNewest } from '@/lib/two-lists';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
-import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Repeat2 from "@/components/ui/cut-icons/repost";
@@ -91,10 +90,8 @@ const ScheduledTabPanel = lazy(() => import('@/components/app/profile/OwnerQueue
 import live3dIcon from '@/assets/icons/live-3d-icon.webp';
 import audio3dIcon from '@/assets/icons/audio-3d-icon.webp';
 import subs3dIcon from '@/assets/icons/subs-3d-icon.webp';
-import star3dIcon from '@/assets/icons/star-3d-icon.webp';
 import filmstrip3dIcon from '@/assets/icons/filmstrip-3d-icon.webp';
 import imageFrame3dIcon from '@/assets/icons/image-frame-3d-icon.webp';
-import lock3dIcon from '@/assets/lock-3d.webp';
 import home3dIcon from '@/assets/icons/home-3d-icon.webp';
 import comment3dIcon from '@/assets/icons/comment-3d-icon.webp';
 import { toStoryboard } from '@/lib/storyboard';
@@ -316,15 +313,13 @@ export function ProfileTabContent({
   // Private account gate - shown instead of all tabs
   if (isTargetPrivate && !isFollowing && !isViewingOwnProfile) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <BrandIcon src={lock3dIcon} alt={_copy("copy.c63eb6720c6e", { defaultValue: "Private" })} className="w-[80px] h-[80px] object-contain mb-4" />
-        <p className="text-white text-lg font-semibold">{_copy("copy.c3b243b8b3a6", { defaultValue: "This account is private" })}</p>
-        <p className="text-zinc-500 text-sm mt-1 max-w-xs">
-          {isPending 
-            ? _copy("copy.8361b8c143ec", { defaultValue: "Your follow request is pending approval." })
-            : _copy("copy.4dbc9f89189e", { defaultValue: "Follow this account to see their posts and content." })}
-        </p>
-      </div>
+      <AppState
+        icon="lock"
+        title={_copy("copy.c3b243b8b3a6", { defaultValue: "This account is private" })}
+        description={isPending
+          ? _copy("copy.8361b8c143ec", { defaultValue: "Your follow request is pending approval." })
+          : _copy("copy.4dbc9f89189e", { defaultValue: "Follow this account to see their posts and content." })}
+      />
     );
   }
   
@@ -850,15 +845,11 @@ function SubscribersTabPanel({
   
   if (isViewingOwnProfile && !hasPlans) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <BrandIcon src={star3dIcon} alt={_copy("copy.e357d396871d", { defaultValue: "Star" })} className="w-16 h-16 object-contain mb-4" />
-        <h3 className="text-white font-bold text-xl mb-3">{_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber content" })}</h3>
-        <Button
-          onClick={() => setCreatePlanModalOpen(true)}
-          className="rounded-xl bg-white/10 border border-white/[0.08] hover:bg-white/20 text-white font-semibold gap-2 backdrop-blur-md"
-        >
-          <Plus className="w-4 h-4" />{_copy("copy.732f4d852708", { defaultValue: "Create your first plan" })}</Button>
-      </div>
+      <AppState
+        icon="subscriptions"
+        title={_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber content" })}
+        primaryAction={{ label: _copy("copy.732f4d852708", { defaultValue: "Create your first plan" }), onClick: () => setCreatePlanModalOpen(true) }}
+      />
     );
   }
   

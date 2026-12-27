@@ -60,7 +60,7 @@ import { cn } from '@/lib/utils';
 import { ChartChange, CompareToggle, DateRangeInputs, TrendChart } from '@/components/app/charts/TrendChart';
 import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from '@/lib/chart-compare';
 import '@/styles/chat-tabs.css';
-import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, PageEmpty } from '@/components/app/page-kit/PageKit';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -1100,23 +1100,7 @@ export default function StatsPage() {
         )}
 
         {!isLoading && (isError || unavailable) && (
-          <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 px-4 py-8 text-center">
-            <Activity className="w-6 h-6 text-zinc-600 mx-auto mb-3" />
-            <p className="text-sm text-white font-medium">
-              {t('stats.unavailable.title', 'Stats are not available right now')}
-            </p>
-            <p className="text-xs text-zinc-500 mt-1 max-w-md mx-auto leading-relaxed">
-              {unavailable?.reason === 'unconfigured'
-                ? t(
-                    'stats.unavailable.unconfigured',
-                    'The analytics endpoint has not been given its Cloudflare API token yet. Nothing is shown rather than a made-up number.',
-                  )
-                : t(
-                    'stats.unavailable.error',
-                    'We could not reach Cloudflare’s analytics API. Rather than show a stale or invented figure, this page shows nothing until the live read succeeds.',
-                  )}
-            </p>
-          </div>
+          <PageEmpty icon="stats" title={t('stats.unavailable.title', 'Stats are not available right now')} />
         )}
 
         {show('traffic') && stats && view && (

@@ -2114,7 +2114,6 @@
     "noImagesYet": "Hakuna picha zilizohifadhiwa bado",
     "noVideosYet": "Hakuna video zilizohifadhiwa bado",
     "noTextYet": "Hakuna machapisho ya maandishi yaliyohifadhiwa bado",
-    "reachedEnd": "Umefika mwisho wa alamisho zako",
     "loginDescription": "Ingia ili kuona na kusimamia alamisho zako zilizohifadhiwa.",
     "playlist": {
       "makePublic": "Orodha ya kucheza ya umma",
@@ -2361,7 +2360,6 @@
     "loadingMore": "Inapakia zaidi...",
     "noMoreResults": "Hakuna matokeo zaidi",
     "noResultsFor": "Hakuna matokeo ya \"{{query}}\"",
-    "tryDifferent": "Jaribu kutafuta kitu kingine",
     "tipRemoveAt": "Kidokezo: Ondoa @ kutafuta maudhui badala ya jina la mtumiaji",
     "viewAllPeople": "Ona watu {{count}} wote",
     "selectLabel": "Chagua {{label}}",
@@ -2482,8 +2480,7 @@
     "statusCompleted": "Imekamilika",
     "statusDeclined": "Imekataliwa",
     "shipping": "Kinatengenezwa",
-    "noShippingYet": "Hakuna kinachoendelea",
-    "loadFailed": "Haikuweza kupakia maombi"
+    "noShippingYet": "Hakuna kinachoendelea"
   },
   "auth": {
     "accountDeleted": "Akaunti hii ilifutwa. Unaweza kujisajili tena kama akaunti mpya.",
@@ -2753,7 +2750,6 @@
     "channelCount_other": "({{count}} chaneli)",
     "noChannelsFound": "Hakuna chaneli zilizopatikana",
     "noChannelsAvailable": "Hakuna chaneli zinazopatikana",
-    "tryDifferentSearch": "Jaribu neno tofauti la utafutaji.",
     "live": "MOJA KWA MOJA",
     "geoBlocked": "Tiririsha kizuizi cha kijiografia au kisichopatikana",
     "retryCount_one": "Jaribu tena ({{count}} iliyobaki)",
@@ -3588,8 +3584,6 @@
     "content": "Maudhui",
     "uploadProcessing": "Usindikaji wa Upakiaji",
     "processingDesc": "Chachu yako inachakatwa kwenye hifadhidata zilizosambazwa. Uongofu wa video na kuzalisha picha ndogo zinaweza kuchukua muda.",
-    "processingNote": "Metadata ya chachu yako imehifadhiwa daima kwenye hifadhidata iliyosambazwa lakini unaweza kuficha maudhui kutoka kwa mhimili wakati wowote ikiwa unahitaji.",
-    "goBack": "Rudi",
     "streamInfo": "Taarifa za Kipindi",
     "currentlyLive": "Kinaishi Sasa",
     "streamOffline": "Kipindi Kimezimwa",
@@ -4329,9 +4323,7 @@
       "all": "Muda wote"
     },
     "unavailable": {
-      "title": "Takwimu hazipatikani kwa sasa",
-      "unconfigured": "Mwisho wa uchanganuzi bado haujapewa tokeni yake ya API ya Cloudflare. Hakuna kinachoonyeshwa badala ya namba ya kubuni.",
-      "error": "Hatukuweza kufikia API ya uchanganuzi ya Cloudflare. Badala ya kuonyesha takwimu kuukuu au ya kubuni, ukurasa huu hauonyeshi chochote hadi usomaji wa moja kwa moja ufaulu."
+      "title": "Takwimu hazipatikani kwa sasa"
     },
     "tile": {
       "visitorsToday": "Wageni leo",
@@ -12008,7 +12000,6 @@
     "noResultsFor": "Hakuna matokeo kwa ajili ya \"{{query}}\"",
     "sectionsMatching_one": "Sehemu {{count}} inayolingana na \"{{query}}\"",
     "sectionsMatching_other": "Sehemu {{count}} zinazolingana na \"{{query}}\"",
-    "noMatchingSections": "Hakuna sehemu zinazolingana zilizopatikana.",
     "proTips": "Vidokezo Bora",
     "screenshotAlt": "Picha ya skrini {{title}}",
     "sections": {
@@ -15548,7 +15539,6 @@
     "f6cbe2f0c1f8": "Maelezo (hiari)",
     "3fa5e6a21da9": "Kundi hili linahusu nini?",
     "da637b8d68ec": "Tafuta watumiaji ili kuweka...",
-    "66708e5f5479": "Weka angalau herufi 2 ili utafute",
     "bf1e104fb3c8": "Hakuna watumiaji waliopatikana",
     "2e6d79de50dc": "Jaribu utafutaji tofauti.",
     "def70944c9bb": "Inaunda...",
@@ -15819,13 +15809,8 @@
     "6ac749b31f9a": "Podikasti",
     "729584c56940": "Bado hakuna podikasti",
     "f90c97109509": "Maudhui ya kipekee ya starehe kutoka kwa wabunifu wako unaowapenda. Fungua ili uone.",
-    "aa5e4b4c70f5": "Maudhui ya Premium #",
-    "877db1b57c60": "@mwandishi",
     "5c36e9c0a6ae": "Hakuna video nyingine za kurudiwa",
     "0bdcc439bd5f": "Kategoria za Nyuma",
-    "c0449d4a08d3": "Pata faida kwa kusikiliza maudhui na kujihusisha na wakilishi.",
-    "1cf705c930fa": "Pata faida kwa kusikiliza #",
-    "8db30c32d66b": "Sikiliza ili kupata faida",
     "855ffa7d1809": "Imetolewa",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "“karibu”",
@@ -16004,7 +15989,6 @@
     "06c31e423138": "Hakuna machapisho, maoni, au majibu bado",
     "18cbb7d6aa86": "Itaonekana hapa",
     "22b880b2bbf8": "Uzito wa mpango...",
-    "e357d396871d": "Nyota",
     "ba89e1b6dd81": "Makusanyiko ya Abiria",
     "732f4d852708": "Unda Mpango wa Kwanza wako",
     "f04dca8697ae": "Mipango ya Abiria yako",
@@ -17106,7 +17090,6 @@
     "2c94a53da07c": "Jenga Riftn kwa kuzungumza naye. Wasilisha mawazo na ripoti za makosa kama maombi, kura juu ya kile ambacho wengine walitaka, na ufuate kutoka Queued hadi Shipped.",
     "64ce9ca9f7d1": "Jenga: sanidi Riftn kwa kuzungumza naye",
     "5697d03daef4": "Vipengele",
-    "c46c50e9cf58": "Hakuna kipengele bado",
     "b98adf20f5f3": "Wallet: Udhibiti ya Mipaka ya Kripto",
     "00787feeb046": "Onyesha mamlaka, kutoa na kupokea tokeni, na udhibiti mipaka ya kripto yako kwenye mifumo mingi ya Riftn.",
     "112e22b0fd15": "Riftn Wallet — Uandishi wa Kijamii Uwepo, Uwepo wa Kukataa & Uhuru wa Kusikiliza",
@@ -17416,7 +17399,6 @@
     "724e78a3254c": "Nakili Kiunganishi",
     "d8c1b1fc3a37": "Hakuna Mitiririko ya Moja kwa Moja",
     "2df01a03ff43": "Hakuna ushirikiano",
-    "4d765c1adda1": "Jaribu kurekebisha vichujio vyako",
     "7179ea0035fc": "Futa vichujio",
     "989bd871eac5": "Nunua tokeni",
     "1515cc6f1d25": "Sehemu hii inajengwa kwa sasa.",

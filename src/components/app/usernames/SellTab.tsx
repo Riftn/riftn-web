@@ -26,7 +26,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
-import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -82,10 +82,11 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-12 space-y-3">
-        <p className="text-sm text-zinc-400">{t('usernames.signInToSell')}</p>
-        <Button onClick={() => openLoginModal()}>{t('usernames.signIn')}</Button>
-      </div>
+      <PageEmpty
+        icon="usernames"
+        title={t('usernames.signInToSell')}
+        action={<KitButton onClick={() => openLoginModal()}>{t('usernames.signIn')}</KitButton>}
+      />
     );
   }
 
@@ -221,7 +222,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
 
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-amber-100">
+          <p className="text-[11px] text-amber-200">
             {t(fromVault ? 'usernames.saleFinalWarningHeld' : 'usernames.saleFinalWarning')}
           </p>
         </div>
@@ -246,7 +247,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
       </PageSection>
 
       {active && !active.live && !active.fromVault && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
           <Trans
             i18nKey="usernames.staleListingWarning"
             values={{ listed: active.username, current: mine.currentUsername }}

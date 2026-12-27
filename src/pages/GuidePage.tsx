@@ -1,4 +1,5 @@
 import englishSections from '@/data/guide-english-sections.json';
+import { PageEmpty, KitButton } from "@/components/app/page-kit/PageKit";
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -43,7 +44,6 @@ import screenshotGovernance from "@/assets/guide/governance.webp";
 import screenshotCommandCentre from "@/assets/guide/command-centre.webp";
 import screenshotTv from "@/assets/guide/tv.webp";
 import { SEOHead } from "@/components/SEOHead";
-import { ThemedIcon } from "@/components/app/war/WarHudIcon";
 import { useFeedSwallowClip } from "@/hooks/use-feed-swallow-clip";
 
 /* ------------------------------------------------------------------ */
@@ -456,16 +456,10 @@ const GuidePage: React.FC = () => {
             </div>
           )}
 
-          {/* Search results count */}
-          {isSearching && (
-            <div className="flex items-center gap-2 text-sm text-white/70 px-1">
+          {isSearching && filteredSections.length > 0 && (
+            <div data-scene-pane="bar" data-on-scene className="flex items-center gap-2 text-sm text-white/70">
               <Search className="w-3.5 h-3.5" />
-              <span>
-                {filteredSections.length === 0
-                  ? t("guide.noResultsFor", { query: debouncedQuery })
-                  : t("guide.sectionsMatching", { count: filteredSections.length, query: debouncedQuery })
-                }
-              </span>
+              <span>{t("guide.sectionsMatching", { count: filteredSections.length, query: debouncedQuery })}</span>
               <button
                 onClick={() => setSearchQuery.complete(searchQuery, "")}
                 className="ml-auto text-xs text-white/70 hover:text-white"
@@ -475,11 +469,13 @@ const GuidePage: React.FC = () => {
             </div>
           )}
 
-          {/* Empty state */}
           {isSearching && filteredSections.length === 0 && (
-            <div className="p-10 text-center">
-              <ThemedIcon icon="search" alt="" className="w-14 h-14 object-contain mx-auto mb-4 opacity-55" />
-              <p className="text-white/70 text-sm">{t("guide.noMatchingSections")}</p>
+            <div data-empty-panes>
+              <PageEmpty
+                icon="search"
+                title={t("guide.noResultsFor", { query: debouncedQuery })}
+                action={<KitButton variant="quiet" onClick={() => setSearchQuery.complete(searchQuery, "")}>{t("guide.clearSearch")}</KitButton>}
+              />
             </div>
           )}
 

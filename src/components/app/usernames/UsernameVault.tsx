@@ -26,6 +26,7 @@
  */
 
 import { useState } from 'react';
+import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Loader2, Tag } from "lucide-react";
@@ -69,10 +70,11 @@ export function UsernameVault({ onSell }: Props) {
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-12 space-y-3">
-        <p className="text-sm text-zinc-400">{t('usernames.signInToSeeVault')}</p>
-        <Button onClick={() => openLoginModal()}>{t('usernames.signIn')}</Button>
-      </div>
+      <PageEmpty
+        icon="usernames"
+        title={t('usernames.signInToSeeVault')}
+        action={<KitButton onClick={() => openLoginModal()}>{t('usernames.signIn')}</KitButton>}
+      />
     );
   }
 

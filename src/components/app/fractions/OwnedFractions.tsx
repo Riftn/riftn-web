@@ -16,7 +16,7 @@ import { Eye, EyeOff, ListChecks, Tag, X } from 'lucide-react';
 import Trash2 from '@/components/ui/cut-icons/delete';
 import Check from '@/components/ui/cut-icons/check';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
-import { PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageTabs, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { AskTag } from '@/components/app/market/AskTag';
 import { formatPrice } from '@/components/app/nft-market/NftCard';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -263,16 +263,11 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
           </div>
         </>
       ) : shown.length === 0 ? (
-        <div className="px-4 py-10 text-center" data-owned-empty={filter}>
-          <p className="text-sm text-zinc-300">
-            {inHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
-          </p>
-          {inHidden && (
-            <p className="mt-1 text-xs text-zinc-400">
-              {t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' })}
-            </p>
-          )}
-        </div>
+        <PageEmpty
+          icon="fractions"
+          title={inHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
+          body={inHidden ? t('fractions.ownNoneHiddenHint', { defaultValue: 'Posts you hide from this list wait here. They leave your profile too, and you still own them.' }) : undefined}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((position) => {

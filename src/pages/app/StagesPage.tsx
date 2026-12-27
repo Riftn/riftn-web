@@ -23,7 +23,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { IslandAction, KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageIsland, PageTabs, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { Clock, Loader2, BellRing, History, ChevronRight } from "lucide-react";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
@@ -574,13 +574,12 @@ export default function StagesPage() {
   const renderUpcoming = () => {
     if (scheduledSpaces.length === 0) {
       return (
-        <div data-page-bento data-kit-section className="bg-zinc-900 p-8 text-center">
-          <BrandIcon src={stagesMicIcon} alt="" className="w-14 h-14 mx-auto mb-4 opacity-60 object-contain" />
-          <h2 className="text-white font-semibold">{t('stages.nothingScheduled')}</h2>
-          <KitButton onClick={() => openModal('create')} className="mt-4 inline-flex items-center gap-2">
-            <CalendarDays className="w-4 h-4" />
-            {t('stages.scheduleAStage')}
-          </KitButton>
+        <div data-empty-panes>
+          <PageEmpty
+            icon="stages"
+            title={t('stages.nothingScheduled')}
+            action={<KitButton onClick={() => openModal('create')}>{t('stages.scheduleAStage')}</KitButton>}
+          />
         </div>
       );
     }
@@ -644,14 +643,13 @@ export default function StagesPage() {
       // worth listening to.
       return (
         <>
-          <div data-page-bento data-kit-section className="bg-zinc-900 p-8 text-center">
-            <BrandIcon src={stagesMicIcon} alt="" className="w-14 h-14 mx-auto mb-4 opacity-60 object-contain" />
-            <h2 className="text-white font-semibold">{t('stages.noLiveStages')}</h2>
-            <KitButton onClick={() => openModal('create')} className="mt-4 inline-flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              {t('stages.startAStageButton')}
-            </KitButton>
-          </div>
+          <div data-empty-panes>
+          <PageEmpty
+            icon="stages"
+            title={t('stages.noLiveStages')}
+            action={<KitButton onClick={() => openModal('create')}>{t('stages.startAStageButton')}</KitButton>}
+          />
+        </div>
 
           {recentRecordings}
         </>
