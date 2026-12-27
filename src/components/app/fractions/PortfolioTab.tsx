@@ -160,7 +160,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
       {/* Holdings */}
       {held && (
       <section className="space-y-3">
-        <div data-on-scene className="flex items-baseline justify-between">
+        <div data-on-scene data-scene-pane="bar" className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.yourFractions')}</h2>
           {totalHeld > 0 && (
             <span className="text-xs text-white/30">

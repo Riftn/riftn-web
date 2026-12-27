@@ -1,8 +1,9 @@
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
@@ -380,15 +381,7 @@ export default function ArcadeSpendPage() {
       <SEOHead title={t('games.spend.title') + ' | Riftn Arcade'} description={t('games.spend.cardBlurb')}
         url={baseUrl} image="https://riftn.com/og/arcade-spend.jpg" noindex={!!id} />
       <main className="mx-auto max-w-3xl space-y-4 px-4 pb-24 pt-6">
-        <div className="flex items-center gap-3">
-          <Link to={id ? SPEND_PATH : '/arcade'} className={quiet + ' grid min-w-11 place-items-center px-2'} aria-label={t('games.back')}>
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div>
-            <h1 className="text-xl font-bold">{t('games.spend.title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('games.spend.disclaimer')}</p>
-          </div>
-        </div>
+        <ArcadeHead back={id ? SPEND_PATH : '/arcade'} title={t('games.spend.title')} line={t('games.spend.disclaimer')} />
         {id && (
           <a className={quiet + ' hidden items-center [@media(pointer:coarse)]:inline-flex'} href={'dehub://' + linkTo(id).slice(1)}>
             {t('games.spend.openInApp')}

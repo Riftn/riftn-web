@@ -9,12 +9,13 @@
  * page keeps only your own rack order and the groups you are building before
  * you lay them down. Nothing here moves money.
  */
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bot, Layers, Lock, LogOut, Play, Plus, Share2, Users } from 'lucide-react';
+import { Bot, Layers, Lock, LogOut, Play, Plus, Share2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -510,14 +511,14 @@ function Lobby({ wallet }: { wallet: string | null }) {
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Users className="h-4 w-4" />{t('games.okey.newTable', { defaultValue: 'Open a table for friends' })}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
           <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
-          <button type="button" disabled={busy} onClick={() => void create(false)} className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void create(false)} className="min-h-11 rounded-[10px] bg-white px-3 text-sm font-semibold text-black disabled:opacity-50">
             {password.trim() ? t('games.okey.openLocked', { defaultValue: 'Open locked table' }) : t('games.okey.openTable', { defaultValue: 'Open table' })}
           </button>
         </div>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 data-on-scene className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
+        <h2 data-on-scene data-scene-pane="note" className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
         {isLoading ? <div data-scene-pane><PageRowsLoading rows={3} round className="py-2" /></div> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
         {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
@@ -561,19 +562,8 @@ export default function ArcadeOkeyPage() {
         }}
       />
       <div className="mx-auto max-w-3xl px-3 pb-24 pt-6 sm:px-4">
-        <div className="mb-4 flex items-center gap-3">
-          <Link
-            to={tableId ? '/arcade/okey' : '/arcade'}
-            aria-label={t('games.back', { defaultValue: 'Back' })}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-300 ring-1 ring-white/10 hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold text-white">{t('games.okey.title', { defaultValue: 'Okey 101' })}</h1>
-            <p className="text-xs text-zinc-500">{t('games.okey.intro', { defaultValue: 'Four seats, friends or bots. Just for fun, no money.' })}</p>
-          </div>
-        </div>
+        <ArcadeHead back={tableId ? '/arcade/okey' : '/arcade'} title={t('games.okey.title', { defaultValue: 'Okey 101' })}
+          line={t('games.okey.intro', { defaultValue: 'Four seats, friends or bots. Just for fun, no money.' })} />
         {tableId ? <TableView key={tableId} id={tableId} wallet={wallet} /> : <Lobby wallet={wallet} />}
       </div>
     </div>

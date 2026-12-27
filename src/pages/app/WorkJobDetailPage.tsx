@@ -376,7 +376,7 @@ export default function WorkJobDetailPage() {
         ))}
       </PageSection>}
 
-      {job.fund_tx_hash && <p className="px-1 text-[13px] text-white/60" data-on-scene>{t('work.integrity.reviewWindow')}</p>}
+      {job.fund_tx_hash && <p className="px-1 text-[13px] text-white/60" data-on-scene data-scene-pane="bar">{t('work.integrity.reviewWindow')}</p>}
       {/* Actions */}
       <div className="flex flex-wrap gap-2 empty:hidden">
         {isPoster && ['open','in_progress','expired'].includes(job.status) && (

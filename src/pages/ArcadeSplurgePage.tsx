@@ -1,5 +1,5 @@
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -34,14 +34,16 @@ function Splurge({ address, signIn }: { address: string | null; signIn: () => vo
 
   return (
     <>
-      <GlassFilterRow<SplurgeMode>
-        items={modes}
-        activeKey={game.mode}
-        onSelect={game.setMode}
-        borderRadius="12px"
-        className="-mx-2 mb-5 w-fit"
-        buttonClassName="min-h-11 min-w-20 rounded-xl text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
-      />
+      <div data-scene-pane="line" className="-mx-2 mb-4 w-fit">
+        <GlassFilterRow<SplurgeMode>
+          items={modes}
+          activeKey={game.mode}
+          onSelect={game.setMode}
+          borderRadius="12px"
+          className="w-fit"
+          buttonClassName="min-h-11 min-w-20 rounded-xl text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+        />
+      </div>
 
       <div className={cn('splurge-play', !crt && 'rounded-2xl bg-zinc-900 px-4')} data-mode={game.mode} data-kit-section={crt ? undefined : ''} data-keep-dark={crt || undefined}>
         <section className="splurge-round" aria-labelledby="splurge-budget">
@@ -111,7 +113,7 @@ function Splurge({ address, signIn }: { address: string | null; signIn: () => vo
       </div>
 
       {!address && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <div data-scene-pane className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span>{t('games.splurge.guest')}</span>
           <Button variant="secondary" size="lg" onClick={signIn}>{t('games.signIn')}</Button>
         </div>
@@ -130,14 +132,7 @@ export default function ArcadeSplurgePage() {
     <main data-glass-page data-theme-page-surface className="min-h-screen bg-background text-foreground">
       <SEOHead title={`${title} | Riftn Arcade`} description={t('games.splurge.cardBlurb')} url={PAGE_URL} image="https://riftn.com/og/arcade-splurge.jpg" />
       <div className="mx-auto max-w-[960px] px-4 pb-24 pt-6 sm:px-8">
-        <Button asChild variant="ghost" size="lg" className="-ms-4 px-4">
-          <Link to="/arcade">
-            <ThemedIcon icon="arcade" alt="" className="h-5 w-5 object-contain" />
-            {t('games.splurge.arcade')}
-          </Link>
-        </Button>
-        <h1 data-on-scene="" className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
-        <p data-on-scene="" className="mb-5 mt-1 text-sm text-foreground">{t('games.splurge.intro')}</p>
+        <ArcadeHead icon={<ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />} title={title} line={t('games.splurge.intro')} />
         {isLoading ? (
           <PageTilesLoading tiles={2} tile="h-56 rounded-2xl" onPage label={t('games.splurge.loading')} className="grid gap-3 sm:grid-cols-2" />
         ) : <Splurge key={address ?? 'guest'} address={address} signIn={() => void connect()} />}
