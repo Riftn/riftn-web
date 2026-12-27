@@ -2088,7 +2088,6 @@
     "noImagesYet": "Išsaugotų nuotraukų dar nėra",
     "noVideosYet": "Išsaugotų vaizdo įrašų dar nėra",
     "noTextYet": "Išsaugotų tekstinių įrašų dar nėra",
-    "reachedEnd": "Pasiekėte savo žymių pabaigą",
     "loginDescription": "Prisijunkite, kad peržiūrėtumėte ir tvarkytumėte išsaugotas žymes.",
     "playlist": {
       "makePublic": "Viešas grojaraštis",
@@ -2335,7 +2334,6 @@
     "loadingMore": "Kraunama daugiau...",
     "noMoreResults": "Daugiau rezultatų nėra",
     "noResultsFor": "Rezultatų \"{{query}}\" nerasta",
-    "tryDifferent": "Pabandykite ieškoti ko nors kito",
     "tipRemoveAt": "Patarimas: Pašalinkite @, kad ieškotumėte turinio vietoj tikslių naudotojų vardų",
     "viewAllPeople": "Žiūrėti visus {{count}} žmones",
     "selectLabel": "Pasirinkti {{label}}",
@@ -2456,8 +2454,7 @@
     "statusCompleted": "Užbaigta",
     "statusDeclined": "Atmesta",
     "shipping": "Kuriama",
-    "noShippingYet": "Nieko nevykdoma",
-    "loadFailed": "Nepavyko įkelti prašymų"
+    "noShippingYet": "Nieko nevykdoma"
   },
   "auth": {
     "accountDeleted": "Ši paskyra ištrinta. Galite vėl užsiregistruoti kaip nauja paskyra.",
@@ -2727,7 +2724,6 @@
     "channelCount_other": "({{count}} kanalai)",
     "noChannelsFound": "Kanalų nerasta",
     "noChannelsAvailable": "Kanalai neprieinami",
-    "tryDifferentSearch": "Išbandykite kitą paieškos terminą.",
     "live": "TIESIOGIAI",
     "geoBlocked": "Transliuokite geografinius apribojimus turinčius arba neprieinamus",
     "retryCount_one": "Bandyti dar kartą (likę {{count}})",
@@ -3562,8 +3558,6 @@
     "content": "Turinys",
     "uploadProcessing": "Įkėlimo apdorojimas",
     "processingDesc": "Įrašas apdorojamas decentralizuotoje duomenų bazėje.",
-    "processingNote": "Įrašo metaduomenys saugomi nuolat blokų grandinėje.",
-    "goBack": "Atgal",
     "streamInfo": "Transliacijos info",
     "currentlyLive": "Gyvai",
     "streamOffline": "Transliacija nepasiekiama",
@@ -4303,9 +4297,7 @@
       "all": "Visas laikas"
     },
     "unavailable": {
-      "title": "Statistika šiuo metu neprieinama",
-      "unconfigured": "Analitikos galiniam taškui dar nesuteiktas Cloudflare API prieigos raktas. Vietoj išgalvoto skaičiaus nerodoma nieko.",
-      "error": "Nepavyko pasiekti Cloudflare analitikos API. Užuot rodęs pasenusį ar išgalvotą skaičių, šis puslapis nerodo nieko, kol tiesioginis nuskaitymas nepavyks."
+      "title": "Statistika šiuo metu neprieinama"
     },
     "tile": {
       "visitorsToday": "Lankytojų šiandien",
@@ -11982,7 +11974,6 @@
     "noResultsFor": "Rezultatų pagal \"{{query}}\" nerasta",
     "sectionsMatching_one": "{{count}} skiltis, atitinkanti \"{{query}}\"",
     "sectionsMatching_other": "{{count}} skiltys, atitinkančios \"{{query}}\"",
-    "noMatchingSections": "Atitinkančių skiltelių nerasta.",
     "proTips": "Profesionalūs patarimai",
     "screenshotAlt": "{{title}} ekrano nuotrauka",
     "sections": {
@@ -15522,7 +15513,6 @@
     "f6cbe2f0c1f8": "Aprašymas (neprivaloma)",
     "3fa5e6a21da9": "Apie ką ši grupė?",
     "da637b8d68ec": "Ieškoti vartotojų pridėti...",
-    "66708e5f5479": "Įveskite bent 2 simbolius, kad ieškotumėte",
     "bf1e104fb3c8": "Nerastas vartotojas",
     "2e6d79de50dc": "Bandykite kitą ieškojimą.",
     "def70944c9bb": "Sukurkite...",
@@ -15793,13 +15783,8 @@
     "6ac749b31f9a": "Podcastai",
     "729584c56940": "Nėra podcastų dar",
     "f90c97109509": "Išskirtinis premium turinys iš jūsų mėgstamiausių kūrėjų. Atrakinti norėdami peržiūrėti.",
-    "aa5e4b4c70f5": "Premium turinys #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nėra daugiau trumpų vaizdo įrašų",
     "0bdcc439bd5f": "Tiesioginės kategorijos",
-    "c0449d4a08d3": "Uždirbkite atlygį žiūrėdami turinį ir bendradarbiaudami su kūrėjais.",
-    "1cf705c930fa": "Uždirbti žiūrint #",
-    "8db30c32d66b": "Žiūrėkite, kad uždirbti atlygį",
     "855ffa7d1809": "Nukreiptas",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "welcome",
@@ -15978,7 +15963,6 @@
     "06c31e423138": "Nėra įrašų, komentarų ar atsakymų",
     "18cbb7d6aa86": "Jie bus čia",
     "22b880b2bbf8": "Įkėlimas...",
-    "e357d396871d": "Žvaigždė",
     "ba89e1b6dd81": "Sutikėjas turinys",
     "732f4d852708": "Sukurkite Pirmąją Planą",
     "f04dca8697ae": "Jūsų Sutikėjų Planai",
@@ -17080,7 +17064,6 @@
     "2c94a53da07c": "Kurkite „Riftn“ su ja bendraudami. Skelbkite idėjas ir klaidų pranešimus kaip užklausas, balsuokite už kitų prašymus ir stebėkite jų eigą nuo „Laukia“ iki „Išleista“.",
     "64ce9ca9f7d1": "„Build“: formuokite „Riftn“ su ja bendraudami",
     "5697d03daef4": "Priemonės",
-    "c46c50e9cf58": "Šiandien nėra priemonių",
     "b98adf20f5f3": "Žetūnas: Valdykite Savo Kriptovaliutas",
     "00787feeb046": "Peržiūrėkite balansus, siųskite ir gausite tokenus, bei valdykite savo kriptovaliutų asmenis daugeliu tinklų Riftn.",
     "112e22b0fd15": "Riftn Žetūnas — Decentralizuota Socialinė Plataforma, Cenzūros Neprisijungęs & Laisvas Kalbas",
@@ -17390,7 +17373,6 @@
     "724e78a3254c": "Kopijuoti nuorodą",
     "d8c1b1fc3a37": "Tiesioginių srautų nėra",
     "2df01a03ff43": "Atitikmenų nėra",
-    "4d765c1adda1": "Pabandykite pakoreguoti filtrus",
     "7179ea0035fc": "Išvalyti filtrus",
     "989bd871eac5": "Akiuoti tokenai",
     "1515cc6f1d25": "Šis skyrius šiuo metu kuriamas.",

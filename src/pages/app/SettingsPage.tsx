@@ -1,10 +1,10 @@
 import { useWheelSideways } from '@/hooks/use-wheel-sideways';
+import { AppState } from '@/components/app/AppState';
 import { notificationKeys } from '@/hooks/use-notifications';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useRef, useEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
@@ -4164,10 +4164,7 @@ function AssetsSettings() {
             ].filter(Boolean).join(' · '),
           }))}
           empty={
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <ThemedIcon icon="fractions" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-              <p className="text-zinc-500">{t('settings.noFractions')}</p>
-            </div>
+            <AppState icon="fractions" size="drawer" title={t('settings.noFractions')} />
           }
         />
       </div>
@@ -4185,10 +4182,7 @@ function AssetsSettings() {
             label: `@${offer.username} · ${t(`usernames.offerStatus.${offer.status}`)}`,
           }))}
           empty={
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-              <p className="text-zinc-500">{t('settings.noOffers')}</p>
-            </div>
+            <AppState icon="usernames" size="drawer" title={t('settings.noOffers')} />
           }
         />
       </div>

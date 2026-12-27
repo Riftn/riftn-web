@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -211,14 +212,7 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
           {found.length === 0 && isLoadingError ? (
             <LoadFailed onRetry={refetch} />
           ) : found.length === 0 ? (
-            <div className="px-6 py-8 text-center">
-              {!isFetching && (
-                <>
-                  <h3 className="mb-1 text-sm font-semibold text-white">{t('tv.noChannelsFound')}</h3>
-                  <p className="text-sm text-zinc-400">{t('tv.tryDifferentSearch')}</p>
-                </>
-              )}
-            </div>
+            isFetching ? null : <AppState icon="tv" size="drawer" title={t('tv.noChannelsFound')} />
           ) : found.map((channel, i) => {
             const starred = starredIds.includes(channel.id);
             const playing = channel.id === currentId;

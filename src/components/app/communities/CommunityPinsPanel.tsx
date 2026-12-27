@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { Pin } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -72,9 +73,11 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
           {shown.length === 0 ? (
-            <p data-pins-empty className="py-8 text-center text-sm text-muted-foreground">
-              {items.length ? t('communities.chat.noPinMatches', { defaultValue: 'No pins match' }) : t('communities.chat.noPins', { defaultValue: 'Nothing pinned yet' })}
-            </p>
+            <AppState
+              icon="pinned"
+              size="drawer"
+              title={items.length ? t('communities.chat.noPinMatches', { defaultValue: 'No pins match' }) : t('communities.chat.noPins', { defaultValue: 'Nothing pinned yet' })}
+            />
           ) : shown.map((p) => (
             <button
               key={p.id}

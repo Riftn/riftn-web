@@ -1,4 +1,5 @@
 import { openOutside } from '@/lib/outside-links';
+import { AppState } from '@/components/app/AppState';
 import './notification-tabs.css';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
@@ -12,7 +13,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
@@ -3108,16 +3108,11 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
               ))}
             </div>
           ) : notifications.length === 0 && searchQuery ? (
-            <p data-notification-search-empty className="p-8 text-center text-sm text-zinc-500">
-              {t('notifications.searchEmpty', { defaultValue: 'No notifications match' })}
-            </p>
+            <AppState testId="notification-search-empty" icon="search" title={t('notifications.searchEmpty', { defaultValue: 'No notifications match' })} />
           ) : notifications.length === 0 && isError && !isRequestsTab ? (
             <LoadFailed onRetry={refetch} size="section" />
           ) : notifications.length === 0 ? (
-            <div className="p-8 flex flex-col items-center justify-center text-center">
-              <ThemedIcon icon="notifications" alt="" className="w-14 h-14 object-contain mb-4 opacity-70" />
-              <h3 className="text-white font-semibold text-lg mb-2">{t('notifications.noNotificationsYet')}</h3>
-            </div>
+            <AppState icon="notifications" title={t('notifications.noNotificationsYet')} />
           ) : (
             // Keyed by tab: switching tabs swaps the list at once, instead of
             // every row springing from its old place to its new one.

@@ -2090,7 +2090,6 @@
     "noImagesYet": "Babu hotunan da aka ajiye tukuna",
     "noVideosYet": "Babu bidiyon da aka ajiye tukuna",
     "noTextYet": "Babu rubutattun wallafe-wallafen da aka ajiye tukuna",
-    "reachedEnd": "Ka kai ƙarshen alamomin shafinka",
     "loginDescription": "Shiga don gani da sarrafa alamomin shafinka da aka ajiye.",
     "playlist": {
       "makePublic": "Jerin wasan kwaikwayo na jama'a",
@@ -2337,7 +2336,6 @@
     "loadingMore": "Ana ɗora ƙari...",
     "noMoreResults": "Babu ƙarin sakamako",
     "noResultsFor": "Babu sakamako na \"{{query}}\"",
-    "tryDifferent": "Gwada neman wani abu dabam",
     "tipRemoveAt": "Shawarar: Cire @ don neman abun ciki maimakon sunan mai amfani",
     "viewAllPeople": "Ga dukan mutane {{count}}",
     "selectLabel": "Zaɓi {{label}}",
@@ -2458,8 +2456,7 @@
     "statusCompleted": "An kammala",
     "statusDeclined": "An ƙi",
     "shipping": "Ana ginawa",
-    "noShippingYet": "Babu abin da ake yi",
-    "loadFailed": "Ba za a iya ɗora buƙatun ba"
+    "noShippingYet": "Babu abin da ake yi"
   },
   "auth": {
     "accountDeleted": "An share wannan asusun. Kana iya sake yin rajista a matsayin sabon asusu.",
@@ -2729,7 +2726,6 @@
     "channelCount_other": "({{count}} tashoshi)",
     "noChannelsFound": "Babu tashoshi da aka samo",
     "noChannelsAvailable": "Babu tashoshi da ake da su",
-    "tryDifferentSearch": "Gwada wani bincike kalma daban.",
     "live": "RAYE",
     "geoBlocked": "Stream geo-blocked ko ba shi da samuwa",
     "retryCount_one": "Retry ({{count}} hagu)",
@@ -3564,8 +3560,6 @@
     "content": "Abun ciki",
     "uploadProcessing": "Ana sarrafa lodi",
     "processingDesc": "Ana sarrafa bugu a cikin bayanan da ba na tsakiya ba.",
-    "processingNote": "Bayanan bugu ana adana su na dindindin a kan blockchain.",
-    "goBack": "Komawa",
     "streamInfo": "Bayanan watsa shirye-shirye",
     "currentlyLive": "Kai tsaye yanzu",
     "streamOffline": "Watsa shirye-shirye bai samuwa ba",
@@ -4315,9 +4309,7 @@
       "all": "Dukan lokacin"
     },
     "unavailable": {
-      "title": "Kididdiga ba ta samuwa yanzu",
-      "unconfigured": "Ba a ba wa ƙarshen binciken alamar API na Cloudflare ba tukuna. Ba a nuna komai maimakon lamba ƙirƙirarriya.",
-      "error": "Ba mu iya isa ga API ɗin binciken Cloudflare ba. Maimakon nuna lamba tsohuwa ko ƙirƙirarriya, wannan shafin ba ya nuna komai har sai karatun kai tsaye ya yi nasara."
+      "title": "Kididdiga ba ta samuwa yanzu"
     },
     "tile": {
       "visitorsToday": "Baƙi yau",
@@ -11994,7 +11986,6 @@
     "noResultsFor": "Babu sakamako don \"{{query}}\"",
     "sectionsMatching_one": "Sashi {{count}} yana dacewa da \"{{query}}\"",
     "sectionsMatching_other": "Sassa {{count}} suna dacewa da \"{{query}}\"",
-    "noMatchingSections": "Babu sassanni masu dacewa da aka samu.",
     "proTips": "Shawara ta Musamman",
     "screenshotAlt": "Hoto {{title}}",
     "sections": {
@@ -15538,7 +15529,6 @@
     "f6cbe2f0c1f8": "Bayanin (na zaɓi)",
     "3fa5e6a21da9": "Me wannan rukunin yake game da shi?",
     "da637b8d68ec": "Nemo masu amfani da za a ƙara...",
-    "66708e5f5479": "Shigar da aƙalla haruffa 2 don bincike",
     "bf1e104fb3c8": "Ba a sami masu amfani ba",
     "2e6d79de50dc": "Gwada wani binciken daban.",
     "def70944c9bb": "Ana ƙirƙirawa...",
@@ -15809,13 +15799,8 @@
     "6ac749b31f9a": "Fodkast",
     "729584c56940": "Babu fodkast tukuna",
     "f90c97109509": "Abubuwan da aka keɓance na musamman daga masu ƙirƙirar da kuka fi so. Buɗe don kallo.",
-    "aa5e4b4c70f5": "Abubuwan da aka keɓance #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Babu ƙarin gajerun bidiyo da za a ɗora",
     "0bdcc439bd5f": "Nau'ikan Rayayyu",
-    "c0449d4a08d3": "Sami lada ta hanyar kallon abubuwan da aka saka da kuma hulɗa da masu ƙirƙira.",
-    "1cf705c930fa": "Sami lada ta hanyar kallo #",
-    "8db30c32d66b": "Kalla don samun lada",
     "855ffa7d1809": "An jagoranta",
     "d3a40ca1405a": "// nau'in =",
     "4f4628807a9c": "“maraba”",
@@ -15994,7 +15979,6 @@
     "06c31e423138": "Babu wallafe-wallafe, sharhi, ko martani tukuna",
     "18cbb7d6aa86": "Za su bayyana a nan",
     "22b880b2bbf8": "Ana ɗora tsare-tsare...",
-    "e357d396871d": "Tauraro",
     "ba89e1b6dd81": "Abubuwan da Masu Biyan Kuɗi kawai za su gani",
     "732f4d852708": "Ƙirƙiri Tsarin Ka na Farko",
     "f04dca8697ae": "Tsare-tsaren Biyan Kuɗin Ka",
@@ -17096,7 +17080,6 @@
     "2c94a53da07c": "Build Riftn ta hanyar magana da shi. Rubuta ra'ayoyi da rahotannin kurakurai a matsayin tambayoyi, ka zaɓi abin da sauran suka nema, kuma ka bi su daga An Adana zuwa An Tura.",
     "64ce9ca9f7d1": "Build: tsara Riftn ta hanyar magana da shi",
     "5697d03daef4": "Siffofi",
-    "c46c50e9cf58": "Babu siffofi tukuna",
     "b98adf20f5f3": "Wallet: Gudanar da Kadarorin Crypto Ɗinka",
     "00787feeb046": "Duba ma'auni, aika da karɓar alamomi (tokens), da gudanar da kadarorin crypto ɗinka a kan sarƙoƙi da dama a Riftn.",
     "112e22b0fd15": "Riftn Wallet — Kafafen Sadarwa na Zamani da ba su da Tsakiya, Masu Tsayayya ga Takaita Magana & 'Yancin Faɗar Albarkacin Baki",
@@ -17406,7 +17389,6 @@
     "724e78a3254c": "Kwafi Link",
     "d8c1b1fc3a37": "Babu Watsa Shirye-shirye Kai Tsaye",
     "2df01a03ff43": "Babu sakamakon da ya dace",
-    "4d765c1adda1": "Gwada daidaita matattarar ka",
     "7179ea0035fc": "Share matattara",
     "989bd871eac5": "Sayi Alamu",
     "1515cc6f1d25": "Wannan sashen yana karkashin ginawa a halin yanzu.",

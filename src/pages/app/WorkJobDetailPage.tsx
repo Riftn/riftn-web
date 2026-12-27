@@ -199,7 +199,7 @@ export default function WorkJobDetailPage() {
       {isPoster && unpaid.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3">
           <Clock className="h-4 w-4 shrink-0 text-amber-300" />
-          <span className="text-sm text-amber-100">
+          <span className="text-sm text-amber-200">
             {t('work.awaitingPayment', { count: unpaid.length, amount: amount(owed, job.currency) })}
           </span>
         </div>
@@ -409,7 +409,7 @@ export default function WorkJobDetailPage() {
           <button
             disabled={!disputeReason.trim()}
             onClick={() => { disputeMutation.mutate({ job_id: job.id, onchain_job_id: job.onchain_job_id, reason: disputeReason.trim() }, { onSuccess: () => { if (setDisputeReason.complete(disputeReason, '')) setShowDispute(false); } }); }}
-            className="rounded-[10px] bg-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-100 disabled:opacity-45"
+            className="rounded-[10px] bg-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-200 disabled:opacity-45"
           >
             {t('work.submitDispute')}
           </button>
@@ -584,7 +584,7 @@ function SubmissionCard({
             <button
               onClick={async () => { try { await onReject(reason.trim()); if (setReason.complete(reason, '')) setRejecting(false); } catch { /* The mutation reports its error; retain the revision. */ } }}
               disabled={!reason.trim() || busy}
-              className="px-3 py-1.5 rounded-lg bg-red-500/30 text-red-100 text-xs font-semibold disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg bg-red-500/30 text-red-200 text-xs font-semibold disabled:opacity-40"
             >
               {t('work.confirmRejection')}
             </button>

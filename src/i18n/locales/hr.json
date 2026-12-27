@@ -2093,7 +2093,6 @@
     "noImagesYet": "Još nema spremljenih slika",
     "noVideosYet": "Još nema spremljenih videozapisa",
     "noTextYet": "Još nema spremljenih tekstualnih objava",
-    "reachedEnd": "Došli ste do kraja svojih oznaka",
     "loginDescription": "Prijavite se za pregled i upravljanje spremljenim oznakama.",
     "playlist": {
       "makePublic": "Javni popis za reprodukciju",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Učitavanje...",
     "noMoreResults": "Nema više rezultata",
     "noResultsFor": "Nema rezultata za \"{{query}}\"",
-    "tryDifferent": "Pokušajte pretražiti nešto drugo",
     "tipRemoveAt": "Savjet: Uklonite @ za pretraživanje sadržaja umjesto korisničkih imena",
     "viewAllPeople": "Prikaži svih {{count}} ljudi",
     "selectLabel": "Odaberite {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Dovršeno",
     "statusDeclined": "Odbijeno",
     "shipping": "U izradi",
-    "noShippingYet": "Ništa nije u izradi",
-    "loadFailed": "Učitavanje zahtjeva nije uspjelo"
+    "noShippingYet": "Ništa nije u izradi"
   },
   "auth": {
     "accountDeleted": "Ovaj račun je izbrisan. Možete se ponovno registrirati kao novi račun.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanala)",
     "noChannelsFound": "Nema pronađenih kanala",
     "noChannelsAvailable": "Nema dostupnih kanala",
-    "tryDifferentSearch": "Pokušajte s drugim pojmom za pretraživanje.",
     "live": "UŽIVO",
     "geoBlocked": "Strujanje je blokirano geografski ili nije dostupno",
     "retryCount_one": "Pokušaj ponovno ({{count}} preostalo)",
@@ -3567,8 +3563,6 @@
     "content": "Sadržaj",
     "uploadProcessing": "Obrada prijenosa",
     "processingDesc": "Objava se obrađuje u decentraliziranoj bazi podataka.",
-    "processingNote": "Metapodaci objave pohranjeni su trajno na blockchainu.",
-    "goBack": "Natrag",
     "streamInfo": "Info o streamu",
     "currentlyLive": "Uživo",
     "streamOffline": "Stream offline",
@@ -4318,9 +4312,7 @@
       "all": "Cijelo razdoblje"
     },
     "unavailable": {
-      "title": "Statistika trenutačno nije dostupna",
-      "unconfigured": "Analitičkoj krajnjoj točki još nije dan Cloudflare API token. Umjesto izmišljene brojke ne prikazuje se ništa.",
-      "error": "Nismo uspjeli doći do Cloudflareova analitičkog API-ja. Umjesto da prikaže zastarjelu ili izmišljenu brojku, ova stranica ne prikazuje ništa dok očitanje uživo ne uspije."
+      "title": "Statistika trenutačno nije dostupna"
     },
     "tile": {
       "visitorsToday": "Posjetitelji danas",
@@ -11997,7 +11989,6 @@
     "noResultsFor": "Nema rezultata za \"{{query}}\"",
     "sectionsMatching_one": "{{count}} odjeljak koji odgovara \"{{query}}\"",
     "sectionsMatching_other": "{{count}} odjeljaka koji odgovaraju \"{{query}}\"",
-    "noMatchingSections": "Nisu pronađeni odgovarajući odjeljci.",
     "proTips": "Pro Savjeti",
     "screenshotAlt": "{{title}} snimka zaslona",
     "sections": {
@@ -15541,7 +15532,6 @@
     "f6cbe2f0c1f8": "Opis (nije obavezno)",
     "3fa5e6a21da9": "O čemu se radi u ovoj grupi?",
     "da637b8d68ec": "Pretraži korisnike za dodavanje...",
-    "66708e5f5479": "Unesite najmanje 2 znaka za pretraživanje",
     "bf1e104fb3c8": "Nije pronađen nijedan korisnik",
     "2e6d79de50dc": "Pokušajte s drugim pretraživanjem.",
     "def70944c9bb": "Stvaranje...",
@@ -15812,13 +15802,8 @@
     "6ac749b31f9a": "Podcasti",
     "729584c56940": "Još nema podcasta",
     "f90c97109509": "Ekskluzivni premium sadržaji tvojih omiljenih kreatora. Otključajte za prikaz.",
-    "aa5e4b4c70f5": "Premium sadržaj #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nema više kratkih hlača za učitavanje",
     "0bdcc439bd5f": "Kategorije uživo",
-    "c0449d4a08d3": "Zaradije se nagrade dobivate gledajući sadržaj i uključujući se s stvarateljima.",
-    "1cf705c930fa": "Zarađuj gledajući #",
-    "8db30c32d66b": "Pogledaj i osvoji nagrade",
     "855ffa7d1809": "Usmjereno",
     "d3a40ca1405a": "// tip =",
     "4f4628807a9c": "„dobro došli”",
@@ -15997,7 +15982,6 @@
     "06c31e423138": "Još nema postova, komentara ili odgovora",
     "18cbb7d6aa86": "Pojavit će se ovdje",
     "22b880b2bbf8": "Učitavanje planova...",
-    "e357d396871d": "Zaključaj",
     "ba89e1b6dd81": "Sadržaj za pretplatnike",
     "732f4d852708": "Kreiraj Prvi Plan",
     "f04dca8697ae": "Vaši Planovi Pretplate",
@@ -17099,7 +17083,6 @@
     "2c94a53da07c": "Build Riftn razgovarajući s njim. Objavite ideje i izvješća o pogreškama kao upite, glasajte na ono što su drugi tražili, i pratite ih od Queue do Ship.",
     "64ce9ca9f7d1": "Build: oblikujte Riftn razgovarajući s njim",
     "5697d03daef4": "Funkcionalnosti",
-    "c46c50e9cf58": "Još nema funkcionalnosti",
     "b98adf20f5f3": "Novac: Upravljanje Vašim kriptovalutama",
     "00787feeb046": "Prikaži saldo, pošalji i primite tokenove i upravlja svojim kriptovalutama preko više lanaca na Riftn-u.",
     "112e22b0fd15": "Riftn Novac — Decentralizirani društveni mediji, otporni na cenzuru i sloboda govora",
@@ -17409,7 +17392,6 @@
     "724e78a3254c": "Kopiraj poveznicu",
     "d8c1b1fc3a37": "Nema prijenosa uživo",
     "2df01a03ff43": "Nema podudaranja",
-    "4d765c1adda1": "Pokušaj prilagoditi svoje filtre",
     "7179ea0035fc": "Očisti filtre",
     "989bd871eac5": "Kupi tokene",
     "1515cc6f1d25": "Ovaj odjeljak je trenutno u izradi.",

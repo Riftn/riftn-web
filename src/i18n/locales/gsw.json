@@ -2093,7 +2093,6 @@
     "noImagesYet": "No kei gspycherti Bilder",
     "noVideosYet": "No kei gspycherti Video",
     "noTextYet": "No kei gspycherti Text-Byyträg",
-    "reachedEnd": "Du hesch s Ändi vo dine Lesezeiche erreicht",
     "loginDescription": "Mäld di aa zum dini gspeicherte Lesezeiche z gsee und z verwaltä.",
     "playlist": {
       "makePublic": "Öffentlichi Playlist",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Am meh Lade...",
     "noMoreResults": "Kei witeri Resultät",
     "noResultsFor": "Kei Resultät gfunde für \"{{query}}\"",
-    "tryDifferent": "Probier öppis anders z sueche",
     "tipRemoveAt": "Tipp: Nimm s @ weg zum nach Inhalt statt exakte Benutzernäme z sueche",
     "viewAllPeople": "Alli {{count}} Lüt aazeige",
     "selectLabel": "{{label}} uswähle",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Abgschlosse",
     "statusDeclined": "Abglehnt",
     "shipping": "Am Uslifere",
-    "noShippingYet": "Nüt am Loufe",
-    "loadFailed": "Könnt nützli Vorgäng nüme läde."
+    "noShippingYet": "Nüt am Loufe"
   },
   "auth": {
     "accountDeleted": "Das Konto isch glöscht worde. Du chasch di als neus Konto wieder registriere.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} Kanälle)",
     "noChannelsFound": "Keini Kanäl gfunnä",
     "noChannelsAvailable": "Kei Kanälä verfügbar.",
-    "tryDifferentSearch": "Versuch’s mit einem andern Suchbegriff.",
     "live": "LIVE",
     "geoBlocked": "Stream geo-blockiert oder nicht verfügbar",
     "retryCount_one": "Retry ({{count}} Versuche übrig)",
@@ -3597,8 +3593,6 @@
     "content": "Inhalt",
     "uploadProcessing": "Upload-Verarbeitig",
     "processingDesc": "De Biitrag wird i de dezentrale Datebank verarbeitet.",
-    "processingNote": "D Metadate wärde permanent uf de Blockchain gspeicheret.",
-    "goBack": "Zrugg",
     "streamInfo": "Stream-Info",
     "currentlyLive": "Jetzt live",
     "streamOffline": "Stream offline",
@@ -4348,9 +4342,7 @@
       "all": "Sit Aafang"
     },
     "unavailable": {
-      "title": "Statistike sind grad nid verfüegbar",
-      "unconfigured": "De Analytics-Endpoint het no kes Cloudflare-API-Token übercho. Statt ere erfundene Zahl wird nüt zeigt.",
-      "error": "Mir hend Cloudflare's Analytics-API nid erreicht. Statt ere veralteti oder erfundeni Zahl zeigt die Syte nüt, bis s'live Läse klappt."
+      "title": "Statistike sind grad nid verfüegbar"
     },
     "tile": {
       "visitorsToday": "Bsucher hüt",
@@ -12027,7 +12019,6 @@
     "noResultsFor": "Keini Resultat für \"{{query}}\"",
     "sectionsMatching_one": "{{count}} Abschnitt passt zu \"{{query}}\"",
     "sectionsMatching_other": "{{count}} Abschnitte passe zu \"{{query}}\"",
-    "noMatchingSections": "Keini passende Abschnitte gfunde.",
     "proTips": "Profi-Tipps",
     "screenshotAlt": "{{title}} Screenshot",
     "sections": {
@@ -15569,7 +15560,6 @@
     "f6cbe2f0c1f8": "Beschreibung (optional)",
     "3fa5e6a21da9": "Was isch dä Gruppe über?",
     "da637b8d68ec": "Suche Nutzer hinzuzufügen...",
-    "66708e5f5479": "Erschliesset mindestens 2 Charaktere zum Suchen.",
     "bf1e104fb3c8": "Keini Benutzer gfunde.",
     "2e6d79de50dc": "Versuche e en anderi Suchi.",
     "def70944c9bb": "Erstell’...",
@@ -15840,13 +15830,8 @@
     "6ac749b31f9a": "Podcasts",
     "729584c56940": "Noch keine Podcasts",
     "f90c97109509": "Exklusive Premium-Inhalte von deinen Lieblingskreativen. Aktiviere, um anzusehen.",
-    "aa5e4b4c70f5": "Premium-Inhalt #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Keine weiteren Kurzfilme zum Laden",
     "0bdcc439bd5f": "Live Kategorien",
-    "c0449d4a08d3": "Erwirb Belohnungen, indem du Inhalte anschaust und dich mit Kreativen begeisterst.",
-    "1cf705c930fa": "Erwirb durchs Anschauen #",
-    "8db30c32d66b": "Anschauen, um Belohnungen zu erwirb",
     "855ffa7d1809": "Gesteuert",
     "d3a40ca1405a": "// Typ =",
     "4f4628807a9c": "“welcome”",
@@ -16025,7 +16010,6 @@
     "06c31e423138": "Noch keine Beiträge, Kommentare oder Antworten",
     "18cbb7d6aa86": "Sie erscheinen hier",
     "22b880b2bbf8": "Lade Pläne...",
-    "e357d396871d": "Stern",
     "ba89e1b6dd81": "Inhalte des Abonnenten",
     "732f4d852708": "Deini erti Plan schaffe.",
     "f04dca8697ae": "Dini Abo-Plän",
@@ -17126,7 +17110,6 @@
     "2c94a53da07c": "Build Riftn, indem du mit em redsch. Teil Idee und Bug-Report als Prompt, stimm ab, was anderi wölle, und verfolg sie vom Queued bis zum Shipped.",
     "64ce9ca9f7d1": "Build: Formi Riftn, indem du mit em redsch",
     "5697d03daef4": "Funktione",
-    "c46c50e9cf58": "Käne Fähigkeitä noch nit.",
     "b98adf20f5f3": "Wältli: Deiiniere Deiini Crypto-Währige",
     "00787feeb046": "Schaue über dein Gschäft, sende und empfange Token und verwalte dini Kryptowährungen über mehrere Chains uf em Riftn.",
     "112e22b0fd15": "Riftn Wallet — Dezentralisierte Soziale Medie, Zensurresistänt & Freiheit vo Schwiir",
@@ -17436,7 +17419,6 @@
     "724e78a3254c": "Link kopiere",
     "d8c1b1fc3a37": "Keini Live-Übertragungen",
     "2df01a03ff43": "Keini Üsere",
-    "4d765c1adda1": "Anpasse diini Filter.",
     "7179ea0035fc": "Klare Filtere",
     "989bd871eac5": "Kaufe Token",
     "1515cc6f1d25": "Dä Sektion isch im Bau.",

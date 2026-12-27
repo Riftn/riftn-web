@@ -2091,7 +2091,6 @@
     "noImagesYet": "Heniz ýatda saklanan surat ýok",
     "noVideosYet": "Heniz ýatda saklanan wideo ýok",
     "noTextYet": "Heniz ýatda saklanan tekst ýazgysy ýok",
-    "reachedEnd": "Bellikleriňiziň soňuna ýetdiňiz",
     "loginDescription": "Ýatda saklanan bellikleriňizi görmek we dolandyrmak üçin giriň.",
     "playlist": {
       "makePublic": "Halkara oýunlar listasy",
@@ -2338,7 +2337,6 @@
     "loadingMore": "Has köp ýüklenýär...",
     "noMoreResults": "Başga netije ýok",
     "noResultsFor": "\"{{query}}\" üçin netije tapylmady",
-    "tryDifferent": "Başga zat gözläň",
     "tipRemoveAt": "Maslahat: Mazmun gözlemek üçin @-ny aýyryň",
     "viewAllPeople": "Ähli {{count}} adamy görmek",
     "selectLabel": "{{label}} saýla",
@@ -2459,8 +2457,7 @@
     "statusCompleted": "Tamamlandy",
     "statusDeclined": "Ret edildi",
     "shipping": "Taýýarlanýar",
-    "noShippingYet": "Dowam edýän zat ýok",
-    "loadFailed": "Taleplerni yukarılamady"
+    "noShippingYet": "Dowam edýän zat ýok"
   },
   "auth": {
     "accountDeleted": "Bu hasap pozuldy. Täze hasap hökmünde gaýtadan hasaba alnyp bilersiňiz.",
@@ -2730,7 +2727,6 @@
     "channelCount_other": "({{count}} kanallar)",
     "noChannelsFound": "Hiç hili netije tapylmady",
     "noChannelsAvailable": "Kanallar ýok",
-    "tryDifferentSearch": "Başga bir arama sözüni synap görüň.",
     "live": "Ýaşaý",
     "geoBlocked": "Garawul diňi we Garawul diňi",
     "retryCount_one": "Gaýtadan synanyş ({{count}} galdy)",
@@ -3564,8 +3560,6 @@
     "content": "Mazmun",
     "uploadProcessing": "Ýüklenýän wideo",
     "processingDesc": "Siziň postyňyz merkezileşdirilen maglumat bazasynda işlenýär. Video kodlama we kiçijik nusga ýaradylmagy biraz wagt sarp edip biler.",
-    "processingNote": "Siziň post metadatalaryňyz hemişelik merkezileşdirilen maglumat bazasynda saklanýar, ýöne siz gerekli wagtyňyzda içgilerden içgilerini gizläp bilersiňiz.",
-    "goBack": "Yza",
     "streamInfo": "Stream maglumaty",
     "currentlyLive": "Şu wagt göni ýaýlymda",
     "streamOffline": "Stream ýapyk",
@@ -4305,9 +4299,7 @@
       "all": "Ähli döwür"
     },
     "unavailable": {
-      "title": "Statistika häzir elýeterli däl",
-      "unconfigured": "Analitika soňlanma nokadyna entek Cloudflare API bellikini berilmedi. Oýlanyp tapylan sanyň ýerine hiç zat görkezilmeýär.",
-      "error": "Cloudflare-yň analitika API-syna ýetip bolmady. Köne ýa-da oýlanyp tapylan san görkezmegiň ýerine, bu sahypa göni okama üstünlikli bolýança hiç zat görkezmeýär."
+      "title": "Statistika häzir elýeterli däl"
     },
     "tile": {
       "visitorsToday": "Şu günki myhmanlar",
@@ -11984,7 +11976,6 @@
     "noResultsFor": "\"{{query}}\" üçin netije ýok",
     "sectionsMatching_one": "\"{{query}}\" bilen gabat gelýän \"{{count}}\" bölüm",
     "sectionsMatching_other": "\"{{query}}\" bilen gabat gelýän \"{{count}}\" bölümler",
-    "noMatchingSections": "Gabat gelýän bölümler tapylmady.",
     "proTips": "Usyllar üçin maslahatlar",
     "screenshotAlt": "\"{{title}}\" suraty",
     "sections": {
@@ -15524,7 +15515,6 @@
     "f6cbe2f0c1f8": "Kalkülot (optional)",
     "3fa5e6a21da9": "Bu näme?",
     "da637b8d68ec": "Ulyjalar goşmak üçin barlaň...",
-    "66708e5f5479": "Ýadyňyzdamy? Ýadyňyzdamy?",
     "bf1e104fb3c8": "Hiç bir ulanmajy tapylmady",
     "2e6d79de50dc": "Başga bir gözleg geçiň.",
     "def70944c9bb": "Ýaradylyş...",
@@ -15795,13 +15785,8 @@
     "6ac749b31f9a": "Podkastlar",
     "729584c56940": "Podkastlar henizem tapylmady",
     "f90c97109509": "Siziň iň gowy görýän ýaradýanlaryňyzdan eksklüziv premium içgiler. Görmäge rugsat berilmeýär.",
-    "aa5e4b4c70f5": "Mundan başga-da,",
-    "877db1b57c60": "@Ýaradyjy",
     "5c36e9c0a6ae": "Indi ýüklemek üçin hiç hili gysgaçlyk ýok",
     "0bdcc439bd5f": "Kategoriýalar",
-    "c0449d4a08d3": "Mundan peýdalanyp, ýaradyjylar bilen gatnaşyp, sylag alyň.",
-    "1cf705c930fa": "Görüşme # Görüşme #",
-    "8db30c32d66b": "Öňki sylaglary almak üçin",
     "855ffa7d1809": "Ýolbaşçylyk",
     "d3a40ca1405a": "Şablony =",
     "4f4628807a9c": "Hoşgeldin",
@@ -15980,7 +15965,6 @@
     "06c31e423138": "Heniz goýlan zat, teswir ýa-da jogap ýok",
     "18cbb7d6aa86": "Olar şu ýerde görner",
     "22b880b2bbf8": "Meýilnamalar ýüklenýär...",
-    "e357d396871d": "Ýyldyz",
     "ba89e1b6dd81": "Ýazylyjy mazmuny",
     "732f4d852708": "Ilkinji meýilnamaňyzy dörediň",
     "f04dca8697ae": "Abonent meýilnamalaryňyz",
@@ -17082,7 +17066,6 @@
     "2c94a53da07c": "Onuň bilen gürleşip, Riftn-i gurnap başla. Pikirleriňizi we näsazlyk baradaky hasabatlaryňyzy sorag hökmünde ýerleşdiriň, başgalaryň haýyşlaryna ses beriň we olaryň \"Nobatda\" durşundan \"Taýýar\" bolýança yzarlaň.",
     "64ce9ca9f7d1": "Gurnamak: onuň bilen gürleşip, Riftn-i şekillendiriň",
     "5697d03daef4": "Funksiýalar",
-    "c46c50e9cf58": "Heniz hiç hili funksiýa ýok",
     "b98adf20f5f3": "Gapjyk: Kripto aktiwleriňizi dolandyryň",
     "00787feeb046": "Riftn-da balanslary görüň, tokenleri iberiň we kabul ediň, şeýle hem köp sanly zynjyrlar boýunça kripto aktiwleriňizi dolandyryň.",
     "112e22b0fd15": "Riftn gapjygy — Merkezi däl sosial media, senzura garşy durnukly we söz azatlygy",
@@ -17392,7 +17375,6 @@
     "724e78a3254c": "Baglaýyşy nusgala",
     "d8c1b1fc3a37": "Ýaşaýyş akmalary ýok",
     "2df01a03ff43": "Gaýtam, oýunlar ýok",
-    "4d765c1adda1": "Filtrleri üýtget",
     "7179ea0035fc": "Süzgüçleri Aç",
     "989bd871eac5": "Tokenler satyn alynýar",
     "1515cc6f1d25": "Häzir bu bölüm gurulýar.",

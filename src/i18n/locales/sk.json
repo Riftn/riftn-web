@@ -2131,7 +2131,6 @@
     "noImagesYet": "Zatiaľ žiadne uložené obrázky",
     "noVideosYet": "Zatiaľ žiadne uložené videá",
     "noTextYet": "Zatiaľ žiadne uložené textové príspevky",
-    "reachedEnd": "Dostali ste sa na koniec svojich záložiek",
     "loginDescription": "Prihláste sa na zobrazenie a správu uložených záložiek.",
     "playlist": {
       "makePublic": "Verejný zoznam skladieb",
@@ -2396,7 +2395,6 @@
     "loadingMore": "Načítava sa viac...",
     "noMoreResults": "Žiadne ďalšie výsledky",
     "noResultsFor": "Pre \"{{query}}\" sa nenašli žiadne výsledky",
-    "tryDifferent": "Skúste vyhľadať niečo iné",
     "tipRemoveAt": "Tip: Odstráňte @ a vyhľadajte obsah namiesto presných používateľských mien",
     "viewAllPeople": "Zobraziť všetkých {{count}} ľudí",
     "selectLabel": "Vybrať {{label}}",
@@ -2517,8 +2515,7 @@
     "statusCompleted": "Dokončené",
     "statusDeclined": "Zamietnuté",
     "shipping": "Vo výrobe",
-    "noShippingYet": "Nič sa nerobí",
-    "loadFailed": "Žiadosti sa nepodarilo načítať"
+    "noShippingYet": "Nič sa nerobí"
   },
   "auth": {
     "accountDeleted": "Tento účet bol zmazaný. Môžete sa znova zaregistrovať ako nový účet.",
@@ -2809,7 +2806,6 @@
     "channelCount_other": "({{count}} kanály)",
     "noChannelsFound": "Nenašli sa žiadne kanály",
     "noChannelsAvailable": "Neboli dostupné žiadne kanály",
-    "tryDifferentSearch": "Skúste iný vyhľadávací výraz.",
     "live": "Naživo",
     "geoBlocked": "Streamovanie geo-blokovaných alebo nedostupných kanálov",
     "retryCount_one": "Opakovať ({{count}} zostáva)",
@@ -3674,8 +3670,6 @@
     "content": "Obsah",
     "uploadProcessing": "Spracovanie nahrávania",
     "processingDesc": "Príspevok sa spracováva v decentralizovanej databáze.",
-    "processingNote": "Metadáta príspevku sú trvalo uložené na blockchaine.",
-    "goBack": "Späť",
     "streamInfo": "Info o streame",
     "currentlyLive": "Práve naživo",
     "streamOffline": "Stream offline",
@@ -4415,9 +4409,7 @@
       "all": "Celé obdobie"
     },
     "unavailable": {
-      "title": "Štatistiky teraz nie sú dostupné",
-      "unconfigured": "Analytický endpoint zatiaľ nedostal svoj API token Cloudflare. Namiesto vymysleného čísla sa nezobrazuje nič.",
-      "error": "Nepodarilo sa nám spojiť s analytickým API Cloudflare. Namiesto zastaraného alebo vymysleného čísla táto stránka neukáže nič, kým živé načítanie neprejde."
+      "title": "Štatistiky teraz nie sú dostupné"
     },
     "tile": {
       "visitorsToday": "Návštevníci dnes",
@@ -12097,7 +12089,6 @@
     "noResultsFor": "Žiadne výsledky pre „{{query}}“",
     "sectionsMatching_one": "Sekcia {{count}} zodpovedajúca „{{query}}“",
     "sectionsMatching_other": "Sekcie {{count}} zodpovedajúce „{{query}}“",
-    "noMatchingSections": "Nenašli sa žiadne zodpovedajúce sekcie.",
     "proTips": "Pro tipy",
     "screenshotAlt": "Snímka obrazovky {{title}}",
     "sections": {
@@ -15637,7 +15628,6 @@
     "f6cbe2f0c1f8": "Popis (nepovinné)",
     "3fa5e6a21da9": "O čom je táto skupina?",
     "da637b8d68ec": "Hľadať používateľov na pridanie...",
-    "66708e5f5479": "Zadajte aspoň 2 znaky na vyhľadávanie",
     "bf1e104fb3c8": "Nenašli sa žiadni používatelia",
     "2e6d79de50dc": "Skúste iné vyhľadávanie.",
     "def70944c9bb": "Vytvára sa...",
@@ -15908,13 +15898,8 @@
     "6ac749b31f9a": "Podcasty",
     "729584c56940": "Zatiaľ žiadne podcasty",
     "f90c97109509": "Exkluzívny prémiový obsah od vašich obľúbených tvorcov. Odomknite pre zobrazenie.",
-    "aa5e4b4c70f5": "Prémiový obsah č.",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Už žiadne šortky na načítanie",
     "0bdcc439bd5f": "Živé kategórie",
-    "c0449d4a08d3": "Získavajte odmeny sledovaním obsahu a zapájaním sa tvorcov.",
-    "1cf705c930fa": "Zarábajte sledovaním #",
-    "8db30c32d66b": "Sledujte a získajte odmeny",
     "855ffa7d1809": "Réžia",
     "d3a40ca1405a": "// typ =",
     "4f4628807a9c": "Vitajte",
@@ -16093,7 +16078,6 @@
     "06c31e423138": "Žiadne články, komentáre alebo odpovede",
     "18cbb7d6aa86": "Budú vystavené tu",
     "22b880b2bbf8": "Načítavanie plánu...",
-    "e357d396871d": "Nastavte hviezdičku",
     "ba89e1b6dd81": "Obsah pre prihlásene",
     "732f4d852708": "Vytvorte prvý plán",
     "f04dca8697ae": "Vaše plány na prihlásenie",
@@ -17195,7 +17179,6 @@
     "2c94a53da07c": "Buduj Riftn tým, že sa s ním budeš rozprávať. Pridávaj nápady a hlásenia chýb ako prompty, hlasuj za to, čo žiadajú ostatní, a sleduj ich cestu od Zaradených do fronty až po Hotové.",
     "64ce9ca9f7d1": "Build: formuj Riftn tým, že sa s ním budeš rozprávať",
     "5697d03daef4": "Vlastnosti",
-    "c46c50e9cf58": "Zatiaľ žiadne funkcie",
     "b98adf20f5f3": "Peňaženka: Spravujte svoje krypto aktíva",
     "00787feeb046": "Zobrazte zostatky, odosielajte a prijímajte tokeny a spravujte svoje krypto aktíva vo viacerých reťazcoch v službe Riftn.",
     "112e22b0fd15": "Peňaženka Riftn — Decentralizované sociálne médiá, odolnosť voči cenzúre a sloboda prejavu",
@@ -17505,7 +17488,6 @@
     "724e78a3254c": "Kopírovať odkaz",
     "d8c1b1fc3a37": "Žiadne živé prenosy",
     "2df01a03ff43": "Žiadne zápasy",
-    "4d765c1adda1": "Skúste upraviť filtre",
     "7179ea0035fc": "Zmazať filtre",
     "989bd871eac5": "Kúpiť Tokeny",
     "1515cc6f1d25": "Táto sekcia je aktuálne v prevádzke.",

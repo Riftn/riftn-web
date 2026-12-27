@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -84,9 +85,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
           ) : results.isLoadingError ? (
             <LoadFailed onRetry={results.refetch} size="section" />
           ) : !items.length ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              {t('bookmarks.playlist.noSongs', { defaultValue: 'No songs or music videos found.' })}
-            </p>
+            <AppState icon="audio" size="drawer" title={t('bookmarks.playlist.noSongs', { defaultValue: 'No songs or music videos found.' })} />
           ) : (
             <ul className="space-y-1">
               {items.map(item => {

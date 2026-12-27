@@ -2093,7 +2093,6 @@
     "noImagesYet": "Ei tallennettuja kuvia vielä",
     "noVideosYet": "Ei tallennettuja videoita vielä",
     "noTextYet": "Ei tallennettuja tekstijulkaisuja vielä",
-    "reachedEnd": "Olet saavuttanut kirjanmerkkiesi lopun",
     "loginDescription": "Kirjaudu sisään nähdäksesi ja hallinnoidaksesi tallennettuja kirjanmerkkejäsi.",
     "playlist": {
       "makePublic": "Julkinen soittolista",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Ladataan lisää...",
     "noMoreResults": "Ei enempää tuloksia",
     "noResultsFor": "Tuloksia ei löytynyt haulle \"{{query}}\"",
-    "tryDifferent": "Kokeile hakea jotain muuta",
     "tipRemoveAt": "Vihje: Poista @ etsiäksesi sisältöä tarkan käyttäjänimen sijaan",
     "viewAllPeople": "Näytä kaikki {{count}} henkilöä",
     "selectLabel": "Valitse {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Valmis",
     "statusDeclined": "Hylätty",
     "shipping": "Työn alla",
-    "noShippingYet": "Mitään ei ole työn alla",
-    "loadFailed": "Pyyntöjä ei voida ladata"
+    "noShippingYet": "Mitään ei ole työn alla"
   },
   "auth": {
     "accountDeleted": "Tämä tili on poistettu. Voit rekisteröityä uudelleen uutena tilinä.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanavaa)",
     "noChannelsFound": "Kanavia ei löytynyt",
     "noChannelsAvailable": "Kanavia ei ole saatavilla",
-    "tryDifferentSearch": "Kokeile eri hakusanaa.",
     "live": "LIVENÄ",
     "geoBlocked": "Suoratoisto on maantieteellisesti estetty tai ei saatavilla",
     "retryCount_one": "Yritä uudelleen ({{count}} jäljellä)",
@@ -3567,8 +3563,6 @@
     "content": "Sisältö",
     "uploadProcessing": "Latauksen käsittely",
     "processingDesc": "Julkaisua käsitellään hajautetussa tietokannassa.",
-    "processingNote": "Julkaisun metatiedot tallennetaan pysyvästi lohkoketjuun.",
-    "goBack": "Takaisin",
     "streamInfo": "Lähetyksen tiedot",
     "currentlyLive": "Livenä nyt",
     "streamOffline": "Lähetys offline",
@@ -4318,9 +4312,7 @@
       "all": "Koko aika"
     },
     "unavailable": {
-      "title": "Tilastot eivät ole juuri nyt saatavilla",
-      "unconfigured": "Analytiikkapäätepiste ei ole vielä saanut Cloudflaren API-tokeniaan. Mitään ei näytetä keksityn luvun sijaan.",
-      "error": "Emme saaneet yhteyttä Cloudflaren analytiikka-API:in. Sen sijaan että näyttäisi vanhentuneen tai keksityn luvun, tämä sivu ei näytä mitään ennen kuin livelukema onnistuu."
+      "title": "Tilastot eivät ole juuri nyt saatavilla"
     },
     "tile": {
       "visitorsToday": "Kävijöitä tänään",
@@ -11997,7 +11989,6 @@
     "noResultsFor": "Ei tuloksia haulle \"{{query}}\"",
     "sectionsMatching_one": "{{count}} osio, joka vastaa hakua \"{{query}}\"",
     "sectionsMatching_other": "{{count}} osiota, jotka vastaavat hakua \"{{query}}\"",
-    "noMatchingSections": "Ei vastaavia osioita löytynyt.",
     "proTips": "Pro-vinkit",
     "screenshotAlt": "{{title}} ruutukaappaus",
     "sections": {
@@ -15541,7 +15532,6 @@
     "f6cbe2f0c1f8": "Kuvaus (valinnainen)",
     "3fa5e6a21da9": "Mistä tässä ryhmässä on kyse?",
     "da637b8d68ec": "Hae lisättäviä käyttäjiä...",
-    "66708e5f5479": "Syötä vähintään 2 merkkiä hakeaksesi",
     "bf1e104fb3c8": "Käyttäjiä ei löytynyt",
     "2e6d79de50dc": "Kokeile toista hakua.",
     "def70944c9bb": "Luodaan...",
@@ -15812,13 +15802,8 @@
     "6ac749b31f9a": "Podcastit",
     "729584c56940": "Ei vielä podcasteja",
     "f90c97109509": "Ainoastaan luojien suosittua premium-sisältöä. Avaa nähdäksesi.",
-    "aa5e4b4c70f5": "Premium-sisältö #",
-    "877db1b57c60": "@luoja",
     "5c36e9c0a6ae": "Ei enää lyhytelokuvia ladata",
     "0bdcc439bd5f": "Live-luokat",
-    "c0449d4a08d3": "Palkitaan katselemalla sisältöä ja vuorovaikutuessa luojien kanssa.",
-    "1cf705c930fa": "Palkitaan katselemalla #",
-    "8db30c32d66b": "Katso palkitaaksesi palkintoja",
     "855ffa7d1809": "Ohjelma",
     "d3a40ca1405a": "// tyyppi =",
     "4f4628807a9c": "“tervetuloa”",
@@ -15996,7 +15981,6 @@
     "06c31e423138": "Ei vielä julkaisuja, kommentteja tai vastauksia",
     "18cbb7d6aa86": "Ne näkyvät täällä",
     "22b880b2bbf8": "Ladataan suunnitelmia...",
-    "e357d396871d": "Tähti",
     "ba89e1b6dd81": "Tilaajan sisältö",
     "732f4d852708": "Luo ensimmäinen tilauksesi",
     "f04dca8697ae": "Tilaussuunnitelmasi",
@@ -17097,7 +17081,6 @@
     "2c94a53da07c": "Rakenna Riftn keskustelemalla sen kanssa. Julkaise ideoita ja virheilmoituksia kehotteina, äänestä muiden toiveista ja seuraa niiden etenemistä jonossa olevasta vaiheesta toteutettuun vaiheeseen.",
     "64ce9ca9f7d1": "Rakenna: Muokkaa Riftniä keskustelemalla sen kanssa",
     "5697d03daef4": "Toiminnot",
-    "c46c50e9cf58": "Ei vielä toimintoja",
     "b98adf20f5f3": "Pankki: Hallitse Kryptorahoja",
     "00787feeb046": "Katsele saldoja, lähde ja vastaanota tokeneja ja hallitse kryptorahoja useilla ketjulla Riftnissa.",
     "112e22b0fd15": "Riftn Pankki — Keskusjärjestelmä, Sosiaalinen Media, Sensuurivastainen & Vapaus Sananvapaudesta",
@@ -17407,7 +17390,6 @@
     "724e78a3254c": "Kopioi linkki",
     "d8c1b1fc3a37": "Ei live-suoratoistoja",
     "2df01a03ff43": "Ei osumia",
-    "4d765c1adda1": "Kokeile suodattimien muokkaamista",
     "7179ea0035fc": "Tyhjennä suodattimet",
     "989bd871eac5": "Osta poletteja",
     "1515cc6f1d25": "Tämä osio on parhaillaan rakenteilla.",

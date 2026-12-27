@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { formatMessageTime } from '@/i18n/date-locale';
 /**
  * Scheduled messages for one direct chat: the strip above the composer that
@@ -28,7 +29,6 @@ import { onScheduledDmUpdate } from '@/lib/api/dehub/dm-socket';
 import { decryptFromPeer, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { messagesKeys } from '@/hooks/use-messages';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 export const scheduledDmKey = (dmId: string) => ['dm-scheduled', dmId] as const;
 
@@ -222,13 +222,12 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
             )}
 
             {!isLoading && items.length === 0 && (
-              <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-                <ThemedIcon icon="messages" alt="" className="h-14 w-14 object-contain" />
-                <p className="text-sm font-semibold text-white">{t('dmSchedule.emptyTitle', { defaultValue: 'Nothing scheduled' })}</p>
-                <p className="text-xs leading-relaxed text-white/60">
-                  {t('dmSchedule.emptyBody', { defaultValue: 'Write a message, then tap the clock to pick when it is sent.' })}
-                </p>
-              </div>
+              <AppState
+                icon="messages"
+                size="drawer"
+                title={t('dmSchedule.emptyTitle', { defaultValue: 'Nothing scheduled' })}
+                description={t('dmSchedule.emptyBody', { defaultValue: 'Write a message, then tap the clock to pick when it is sent.' })}
+              />
             )}
 
             {items.map(row => {

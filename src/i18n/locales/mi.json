@@ -2093,7 +2093,6 @@
     "noImagesYet": "Kāore anō he whakaahua kua tiakina",
     "noVideosYet": "Kāore anō he ataata kua tiakina",
     "noTextYet": "Kāore anō he pānui kupu kua tiakina",
-    "reachedEnd": "Kua tae koe ki te mutunga o ō tohuwāhi",
     "loginDescription": "Takiuru ki te tiro me te whakahaere i ngā tohuwāhi kua tiakina.",
     "playlist": {
       "makePublic": "Rārangi tākaro tūmatanui",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Uta ana anō...",
     "noMoreResults": "Kāore anō he hua",
     "noResultsFor": "Kāore i kitea he hua mō \"{{query}}\"",
-    "tryDifferent": "Whakamātauria he rapu kē",
     "tipRemoveAt": "Tohutohu: Tangohia te @ ki te rapu ihirangi, kaua ki ngā ingoa kaiwhakamahi tōtika",
     "viewAllPeople": "Tirohia ngā tāngata {{count}} katoa",
     "selectLabel": "Kōwhiria {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Kua oti",
     "statusDeclined": "Kua whakahēngia",
     "shipping": "Kei te hangaia",
-    "noShippingYet": "Kāore he mahi kei te haere",
-    "loadFailed": "Kāore i taea te uta i ngā tono"
+    "noShippingYet": "Kāore he mahi kei te haere"
   },
   "auth": {
     "accountDeleted": "Kua mukua tēnei pūkete. Ka taea e koe te rēhita anō hei pūkete hou.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} hongere)",
     "noChannelsFound": "Kaore he hongere i kitea",
     "noChannelsAvailable": "Kaore he hongere e waatea ana",
-    "tryDifferentSearch": "Whakamātauria he kupu rapu rerekē.",
     "live": "E ora ana",
     "geoBlocked": "Te whakawhiti i te geo-blocked, kaore ranei i te waatea",
     "retryCount_one": "Retry ({{count}} maui)",
@@ -3567,8 +3563,6 @@
     "content": "Ihirangi",
     "uploadProcessing": "Tukatuka Tukunga",
     "processingDesc": "Kei te tukatukahia to pou i runga i nga pātengi raraunga decentralized. Ka taea e te ataata encoding me te whakatupuranga thumbnail te tango i te wa.",
-    "processingNote": "Ko to metadata pou e mau tonu ana i runga i te pātengi raraunga decentralized engari ka taea e koe te huna i nga ihirangi mai i nga kai i nga wa katoa e hiahia ana koe.",
-    "goBack": "Hoki",
     "streamInfo": "Mōhiohio Rerenga",
     "currentlyLive": "Kei te Ora",
     "streamOffline": "Kua Tūwhera te Rerenga",
@@ -4308,9 +4302,7 @@
       "all": "Wā katoa"
     },
     "unavailable": {
-      "title": "Kāore ngā tatauranga e wātea ana i tēnei wā",
-      "unconfigured": "Kāore anō kia hoatu ki te pito wetewete tōna tohu API Cloudflare. Kāore he mea e whakaatuhia ana, hei whakakapi i tētahi tau pohewa.",
-      "error": "Kāore i taea e mātou te toro ki te API wetewete a Cloudflare. Hei whakakapi i te whakaatu i tētahi tau tawhito, tau pohewa rānei, kāore tēnei whārangi e whakaatu i tētahi mea kia angitu rā anō te pānui ora."
+      "title": "Kāore ngā tatauranga e wātea ana i tēnei wā"
     },
     "tile": {
       "visitorsToday": "Manuhiri i tēnei rā",
@@ -11987,7 +11979,6 @@
     "noResultsFor": "Karekau he hua mō \"{{query}}\"",
     "sectionsMatching_one": "{{count}} wāhanga e ōrite ana ki te \"{{query}}\"",
     "sectionsMatching_other": "{{count}} wāhanga e ōrite ana ki te \"{{query}}\"",
-    "noMatchingSections": "Karekau he wāhanga e ōrite ana.",
     "proTips": "Nga Tohu Tohunga",
     "screenshotAlt": "{{title}} whakaahua mata",
     "sections": {
@@ -15527,7 +15518,6 @@
     "f6cbe2f0c1f8": "Whakaahuatanga (kōwhiringa)",
     "3fa5e6a21da9": "He aha te mea e pā ana ki tenei rōpū?",
     "da637b8d68ec": "Rapu kaiwhakamahi ki te tāpiri...",
-    "66708e5f5479": "Whakauru i te iti rawa 2 ngā pūāhua ki te rapu",
     "bf1e104fb3c8": "Kaore he kaiwhakamahi i kitea",
     "2e6d79de50dc": "Whakamātauria tētahi atu rapu.",
     "def70944c9bb": "Te hanga...",
@@ -15798,13 +15788,8 @@
     "6ac749b31f9a": "Pōkawhiri",
     "729584c56940": "Kaore ano he podcast",
     "f90c97109509": "He ihirangi utu motuhake mai i o kaihanga tino pai. Whakatuwherahia ki te kite.",
-    "aa5e4b4c70f5": "Ngā ihirangi Premium #",
-    "877db1b57c60": "@kaihanga",
     "5c36e9c0a6ae": "Kaore he whitiki hei utaina",
     "0bdcc439bd5f": "Ngā Kāwai Ora",
-    "c0449d4a08d3": "Whiwhi i nga utu ma te matakitaki i nga ihirangi me te whakauru ki nga kaihanga.",
-    "1cf705c930fa": "Haere mai ki te mātakitaki #",
-    "8db30c32d66b": "Tirohia ki te whiwhi utu",
     "855ffa7d1809": "Whakamahere",
     "d3a40ca1405a": "// momo =",
     "4f4628807a9c": "Nau mai",
@@ -15983,7 +15968,6 @@
     "06c31e423138": "Kaore ano nga korero, nga korero, nga whakautu ranei",
     "18cbb7d6aa86": "Ka puta mai ratou i konei",
     "22b880b2bbf8": "Ko nga mahere uta...",
-    "e357d396871d": "Whetū",
     "ba89e1b6dd81": "Subscriber Content",
     "732f4d852708": "Hangaia tō mahere tuatahi",
     "f04dca8697ae": "Ō Mahere Ohaurunga",
@@ -17085,7 +17069,6 @@
     "2c94a53da07c": "Hanga i a Riftn mā te kōrero atu ki a ia. Tukuna ngā whakaaro me ngā pūrongo pepeke hei akiaki, pōti mō ngā mea i tonoa e ētahi atu, ā, whāia mai i te Rārangi ki te Tukuna.",
     "64ce9ca9f7d1": "Hanga: hanga i a Riftn mā te kōrero atu ki a ia",
     "5697d03daef4": "Ngā āhuatanga",
-    "c46c50e9cf58": "No features yet",
     "b98adf20f5f3": "Wallet: Whakahaerehia o Hoko Crypto",
     "00787feeb046": "He aha ngā ture, whakamahia, whakaputa, me whakahaere i ngā taonga kiriata ki ngā rārangi kaiwhakahaere e rua e whā.",
     "112e22b0fd15": "Riftn Wallet — Whakapapa Whakahaere, Kāhore Kōpūtanga, me Tino Mana Whakapau Wāhine",
@@ -17395,7 +17378,6 @@
     "724e78a3254c": "Kōpī Hononga",
     "d8c1b1fc3a37": "Kaore he Rauemi Ora",
     "2df01a03ff43": "Kaore he Ōrite",
-    "4d765c1adda1": "Ngana ki te whakatika i ou tātai",
     "7179ea0035fc": "Whakamutu ngā tātai",
     "989bd871eac5": "Hoko Tohu",
     "1515cc6f1d25": "Kei raro tēnei waahanga i te hanga.",

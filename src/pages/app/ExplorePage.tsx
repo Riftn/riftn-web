@@ -19,7 +19,7 @@ import { WhatsHappening } from '@/components/app/WhatsHappening';
 import { NewMembersBento } from '@/components/app/NewMembersBento';
 import { SearchPeopleCards } from '@/components/app/search/SearchPeopleCards';
 import { MobileWhoToFollowCarousel } from '@/components/app/mobile';
-import { PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, usePhonePill, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useTranslation } from 'react-i18next';
 import searchIcon from '@/assets/icons/search-icon.png';
@@ -1103,14 +1103,12 @@ export default function ExplorePage() {
 
                 {/* No Results */}
                 {canShowEmptySearch && !isWaitingForSearch && (
-                  <div className="text-center py-8">
-                    <p className="text-zinc-400">{t('explorePage.noResultsFor', { query: searchQuery })}</p>
-                    <p className="text-zinc-500 text-sm mt-1">{t('explorePage.tryDifferent')}</p>
-                    {isUsernameQuery && !authorSearch && (
-                      <p className="text-zinc-500 text-sm mt-2">
-                        {t('explorePage.tipRemoveAt')}
-                      </p>
-                    )}
+                  <div data-empty-panes>
+                    <PageEmpty
+                      icon="search"
+                      title={t('explorePage.noResultsFor', { query: searchQuery })}
+                      body={isUsernameQuery && !authorSearch ? t('explorePage.tipRemoveAt') : undefined}
+                    />
                   </div>
                 )}
               </div>

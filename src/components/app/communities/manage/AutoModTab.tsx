@@ -7,6 +7,7 @@
  */
 
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModerationPreview } from '@/lib/use-moderation-preview';
@@ -89,9 +90,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
   }
   if (error || !data) {
     return (
-      <p className="text-center text-zinc-500 text-sm py-8">
-        {t('communities.automod.noAccess', { defaultValue: 'Only the owner and admins can change these settings.' })}
-      </p>
+      <AppState icon="lock" size="drawer" title={t('communities.automod.noAccess', { defaultValue: 'Only the owner and admins can change these settings.' })} />
     );
   }
 

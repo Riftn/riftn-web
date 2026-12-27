@@ -14,6 +14,7 @@
  * Desktop keeps NewMessageSelector + NewConversationModal.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Bookmark } from 'lucide-react';
@@ -29,7 +30,6 @@ import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } f
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { personName, initialOf } from '@/lib/person-name';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
@@ -322,10 +322,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
               ) : searchFailed ? (
                 <LoadFailed onRetry={searchAgain} size="drawer" />
               ) : (
-                <div className="flex flex-col items-center gap-2 py-10 text-center">
-                  <ThemedIcon icon="accounts" alt="" className="h-14 w-14 object-contain" />
-                  <p className="text-sm text-zinc-300">{t('messages.newDrawer.noOne', { defaultValue: 'No one found' })}</p>
-                </div>
+                <AppState icon="accounts" size="drawer" title={t('messages.newDrawer.noOne', { defaultValue: 'No one found' })} />
               )
             ) : (
               <>

@@ -28,7 +28,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 
 import X from "@/components/ui/cut-icons/close";
 
-import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -55,10 +55,11 @@ export function OffersTab() {
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-12 space-y-3">
-        <p className="text-sm text-zinc-400">{t('usernames.signInForOffers')}</p>
-        <Button onClick={() => openLoginModal()}>{t('usernames.signIn')}</Button>
-      </div>
+      <PageEmpty
+        icon="usernames"
+        title={t('usernames.signInForOffers')}
+        action={<KitButton onClick={() => openLoginModal()}>{t('usernames.signIn')}</KitButton>}
+      />
     );
   }
 

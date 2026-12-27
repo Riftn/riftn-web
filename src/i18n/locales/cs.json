@@ -2113,7 +2113,6 @@
     "noImagesYet": "Zatím žádné uložené obrázky",
     "noVideosYet": "Zatím žádná uložená videa",
     "noTextYet": "Zatím žádné uložené textové příspěvky",
-    "reachedEnd": "Dosáhli jste konce záložek",
     "loginDescription": "Přihlaste se pro zobrazení a správu záložek.",
     "playlist": {
       "makePublic": "Veřejný seznam skladeb",
@@ -2360,7 +2359,6 @@
     "loadingMore": "Načítání dalších...",
     "noMoreResults": "Žádné další výsledky",
     "noResultsFor": "Žádné výsledky pro \"{{query}}\"",
-    "tryDifferent": "Zkuste hledat něco jiného",
     "tipRemoveAt": "Tip: Odstraňte @ pro hledání obsahu místo uživatelského jména",
     "viewAllPeople": "Zobrazit všech {{count}} lidí",
     "selectLabel": "Vyberte {{label}}",
@@ -2481,8 +2479,7 @@
     "statusCompleted": "Dokončeno",
     "statusDeclined": "Zamítnuto",
     "shipping": "Ve výrobě",
-    "noShippingYet": "Nic se nedělá",
-    "loadFailed": "Nelze načíst požadavky"
+    "noShippingYet": "Nic se nedělá"
   },
   "auth": {
     "accountDeleted": "Tento účet byl smazán. Můžete se znovu zaregistrovat jako nový účet.",
@@ -2752,7 +2749,6 @@
     "channelCount_other": "({{count}} kanály)",
     "noChannelsFound": "Nenalezeny žádné kanály",
     "noChannelsAvailable": "Nejsou dostupné žádné kanály",
-    "tryDifferentSearch": "Zkuste jiný vyhledávací termín.",
     "live": "ŽIVĚ",
     "geoBlocked": "Stream je geograficky blokován nebo není dostupný",
     "retryCount_one": "Opakovat ({{count}} zbývá)",
@@ -3591,8 +3587,6 @@
     "content": "Obsah",
     "uploadProcessing": "Zpracování nahrávky",
     "processingDesc": "Příspěvek se zpracovává v decentralizované databázi.",
-    "processingNote": "Metadata příspěvku jsou trvale uložena na blockchainu.",
-    "goBack": "Zpět",
     "streamInfo": "Info o streamu",
     "currentlyLive": "Právě živě",
     "streamOffline": "Stream offline",
@@ -4342,9 +4336,7 @@
       "all": "Celé období"
     },
     "unavailable": {
-      "title": "Statistiky teď nejsou k dispozici",
-      "unconfigured": "Analytický endpoint zatím nedostal svůj API token Cloudflare. Místo vymyšleného čísla se nezobrazuje nic.",
-      "error": "Nepodařilo se nám spojit s analytickým API Cloudflare. Místo zastaralého nebo vymyšleného čísla tato stránka neukáže nic, dokud živé načtení neprojde."
+      "title": "Statistiky teď nejsou k dispozici"
     },
     "tile": {
       "visitorsToday": "Návštěvníci dnes",
@@ -12021,7 +12013,6 @@
     "noResultsFor": "Žádné výsledky pro \"{{query}}\"",
     "sectionsMatching_one": "{{count}} sekce odpovídající \"{{query}}\"",
     "sectionsMatching_other": "{{count}} sekcí odpovídajících \"{{query}}\"",
-    "noMatchingSections": "Nebyly nalezeny žádné odpovídající sekce.",
     "proTips": "Pro tipy",
     "screenshotAlt": "{{title}} snímek obrazovky",
     "sections": {
@@ -15565,7 +15556,6 @@
     "f6cbe2f0c1f8": "Popis (nepovinné)",
     "3fa5e6a21da9": "O čem je tato skupina?",
     "da637b8d68ec": "Hledat uživatele k přidání...",
-    "66708e5f5479": "Pro vyhledávání zadejte alespoň 2 znaky",
     "bf1e104fb3c8": "Nebyli nalezeni žádní uživatelé",
     "2e6d79de50dc": "Zkus jiné vyhledávání.",
     "def70944c9bb": "Vytváření...",
@@ -15836,13 +15826,8 @@
     "6ac749b31f9a": "Podcasty",
     "729584c56940": "Žádné podcasty zatím",
     "f90c97109509": "Exkluzivní obsah od vašich oblíbených tvůrců. Zablokovat, aby se zobrazil.",
-    "aa5e4b4c70f5": "Premium obsah #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Žádné další krátké videa k načtení",
     "0bdcc439bd5f": "Živé kategorie",
-    "c0449d4a08d3": "Získejte odměny tím, že sledujete obsah a interagujete s tvůrci.",
-    "1cf705c930fa": "Odměny za sledování #",
-    "8db30c32d66b": "Zhlédněte, abyste získali odměny",
     "855ffa7d1809": "Směřováno",
     "d3a40ca1405a": "// typ =",
     "4f4628807a9c": "welcome",
@@ -16021,7 +16006,6 @@
     "06c31e423138": "Žádné příspěvky, komentáře nebo odpovědi ještě nejsou",
     "18cbb7d6aa86": "Budou zde vystaveny",
     "22b880b2bbf8": "Načítání plánů...",
-    "e357d396871d": "Nastavit hvězdu",
     "ba89e1b6dd81": "Obsah pro abonenty",
     "732f4d852708": "Vytvořit první plán",
     "f04dca8697ae": "Vaše plánovací plány",
@@ -17123,7 +17107,6 @@
     "2c94a53da07c": "Vytvořte Riftn tak, že s ním budete mluvit. Zveřejňujte nápady a hlášení chyb jako podněty, hlasujte o tom, o co požádali ostatní, a sledujte je od fáze Ve frontě až po Odesláno.",
     "64ce9ca9f7d1": "Tvoření: Formujte Riftn tím, že s ním budete mluvit",
     "5697d03daef4": "Funkce",
-    "c46c50e9cf58": "Žádné funkce zatím",
     "b98adf20f5f3": "Kryptoměnový portál: Spravujte své kryptoměny",
     "00787feeb046": "Zobrazte zůstatky, odeslat a přijmout tokeny a spravujte své kryptoměny na více řetězcích na Riftn.",
     "112e22b0fd15": "Kryptoměnový portál Riftn — Decentralizované sociální média, odolné proti cenzuře & svoboda projevu",
@@ -17433,7 +17416,6 @@
     "724e78a3254c": "Kopírovat odkaz",
     "d8c1b1fc3a37": "Žádné živé přenosy",
     "2df01a03ff43": "Žádné shody",
-    "4d765c1adda1": "Zkus upravit filtry",
     "7179ea0035fc": "Vymazat filtry",
     "989bd871eac5": "Koupit žetony",
     "1515cc6f1d25": "Tato sekce je v současné době ve výstavbě.",

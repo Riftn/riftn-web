@@ -257,11 +257,13 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
 
   if (!canInvite) {
     return (
-      <p className="text-center text-zinc-500 text-sm py-8">
-        {t('communities.manage.invites.noPermission', {
+      <AppState
+        icon="lock"
+        size="drawer"
+        title={t('communities.manage.invites.noPermission', {
           defaultValue: 'You do not have permission to manage invite links.',
         })}
-      </p>
+      />
     );
   }
 

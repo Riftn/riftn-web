@@ -2061,7 +2061,6 @@
     "noImagesYet": "You never save any picture yet",
     "noVideosYet": "You never save any video yet",
     "noTextYet": "You never save any text post yet",
-    "reachedEnd": "You don reach di end of your bookmarks",
     "loginDescription": "Log in make you fit see and manage your saved bookmarks.",
     "playlist": {
       "makePublic": "Public playlist",
@@ -2308,7 +2307,6 @@
     "loadingMore": "Dey load more...",
     "noMoreResults": "No more results again",
     "noResultsFor": "Nothing dey for \"{{query}}\"",
-    "tryDifferent": "Try search something else",
     "tipRemoveAt": "Tip: Comot di @ make you search content, no be exact username",
     "viewAllPeople": "See all {{count}} people",
     "selectLabel": "Pick {{label}}",
@@ -2429,8 +2427,7 @@
     "statusCompleted": "E don finish",
     "statusDeclined": "Dem no gree",
     "shipping": "Dey ship",
-    "noShippingYet": "Nothing dey happen now",
-    "loadFailed": "Couldn't load requests"
+    "noShippingYet": "Nothing dey happen now"
   },
   "auth": {
     "accountDeleted": "Dem don delete this account. You fit sign up again as new account.",
@@ -2700,7 +2697,6 @@
     "channelCount_other": "({{count}} channels)",
     "noChannelsFound": "No channels found",
     "noChannelsAvailable": "No channel dey",
-    "tryDifferentSearch": "Try another search word.",
     "live": "LIVE",
     "geoBlocked": "Dem block dis stream for your area or e no dey available",
     "retryCount_one": "Retry ({{count}} left)",
@@ -3535,8 +3531,6 @@
     "content": "Content",
     "uploadProcessing": "Upload dey process",
     "processingDesc": "We dey process your post for decentralized databases. Video encoding and thumbnail fit take small time.",
-    "processingNote": "Youse post metadata dey store permanent inside dis decentralize database, but you can hide content from feed any time if you need to.",
-    "goBack": "Go back",
     "streamInfo": "Stream Info",
     "currentlyLive": "E dey live now",
     "streamOffline": "Stream dey offline",
@@ -4264,9 +4258,7 @@
       "all": "All time"
     },
     "unavailable": {
-      "title": "Stats no dey available now",
-      "unconfigured": "Dem never give di analytics endpoint im Cloudflare API token. Nothing dey show instead of made-up number.",
-      "error": "We no fit reach Cloudflare analytics API. Instead of show stale or made-up figure, dis page no go show anything until di live read work."
+      "title": "Stats no dey available now"
     },
     "tile": {
       "visitorsToday": "Visitors today",
@@ -11943,7 +11935,6 @@
     "noResultsFor": "Nothing show for \"{{query}}\"",
     "sectionsMatching_one": "{{count}} section matching \"{{query}}\"",
     "sectionsMatching_other": "{{count}} sections matching \"{{query}}\"",
-    "noMatchingSections": "No matchin section dey find am.",
     "proTips": "Pro Tips",
     "screenshotAlt": "{{title}} screenshot",
     "sections": {
@@ -15481,7 +15472,6 @@
     "f6cbe2f0c1f8": "Description (if you want)",
     "3fa5e6a21da9": "Dis group na about wetin dey happen for di world of technology, computer, and internet.",
     "da637b8d68ec": "Search users to add...",
-    "66708e5f5479": "Waka search for at least two characters.",
     "bf1e104fb3c8": "No users dey",
     "2e6d79de50dc": "Try different search.",
     "def70944c9bb": "E dey create...",
@@ -15752,13 +15742,8 @@
     "6ac749b31f9a": "Podcasts",
     "729584c56940": "No podcast dey yet",
     "f90c97109509": "Special premium content from your favorite creators. Unlock am make you see.",
-    "aa5e4b4c70f5": "Premium Content #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "No more shorts to load",
     "0bdcc439bd5f": "Live Categories",
-    "c0449d4a08d3": "Earn rewards as you dey watch content and engage with creators.",
-    "1cf705c930fa": "Earn by Watching #",
-    "8db30c32d66b": "Watch make you earn rewards",
     "855ffa7d1809": "Directed",
     "d3a40ca1405a": "// type =",
     "4f4628807a9c": "“welcome”",
@@ -15937,7 +15922,6 @@
     "06c31e423138": "No post, comment, or reply yet.",
     "18cbb7d6aa86": "Dem go dey appear here",
     "22b880b2bbf8": "Loading plans...",
-    "e357d396871d": "Star",
     "ba89e1b6dd81": "Subscriber Content",
     "732f4d852708": "Make Your First Plan",
     "f04dca8697ae": "Your Subscription Plans",
@@ -17039,7 +17023,6 @@
     "2c94a53da07c": "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped.",
     "64ce9ca9f7d1": "Build: shape Riftn by talking to it",
     "5697d03daef4": "Features",
-    "c46c50e9cf58": "No features yet",
     "b98adf20f5f3": "Wallet: Manage Your Crypto Assets",
     "00787feeb046": "See your balance, send and receive tokens, and manage your crypto assets for plenty chains for Riftn.",
     "112e22b0fd15": "Riftn Wallet — Decentralised Social Media wey no dey gree censorship, Freedom of Speech",
@@ -17349,7 +17332,6 @@
     "724e78a3254c": "Copy Link",
     "d8c1b1fc3a37": "No Live Streams",
     "2df01a03ff43": "Nothing match",
-    "4d765c1adda1": "Try change your filters",
     "7179ea0035fc": "Clear filters",
     "989bd871eac5": "Buy tokens",
     "1515cc6f1d25": "We still dey build dis section.",

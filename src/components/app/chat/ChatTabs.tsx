@@ -465,7 +465,7 @@ export function ChatTabEmpty({ tab, onAdd }: { tab: ChatTabView; onAdd: () => vo
       <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.05] text-[24px] ring-1 ring-inset ring-white/10">{tab.emoji || '🗂️'}</div>
       <h3 className="text-[17px] font-bold text-white">{t('chatTabs.emptyTitle', '{{name}} is empty', { name: tab.name })}</h3>
       <p className="mx-auto mb-4 mt-1.5 max-w-[260px] text-[14px] leading-relaxed text-zinc-500">{t('chatTabs.emptyBody', 'Add chats here and they stay in All too.')}</p>
-      <button type="button" onClick={onAdd} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[14px] font-bold text-black"><Plus className="h-4 w-4" />{t('chatTabs.addChats', 'Add chats')}</button>
+      <KitButton onClick={onAdd}><Plus className="h-4 w-4" />{t('chatTabs.addChats', 'Add chats')}</KitButton>
     </div>
   );
 }

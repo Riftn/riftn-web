@@ -34,7 +34,7 @@ import { EditListingDrawer } from './EditListingDrawer';
 import { EditStoreDrawer } from './EditStoreDrawer';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ShowEmpty } from '@/components/app/page-kit/Showroom';
-import { PageSection, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
+import { PageSection, PageTabs, type PageTab, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
@@ -80,10 +80,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-16">
-        <p className="text-zinc-400 text-sm mb-4">{t('stores.signInToManage')}</p>
-        <Button onClick={() => openLoginModal()}>{t('stores.signIn')}</Button>
-      </div>
+      <PageEmpty
+        icon="stores"
+        title={t('stores.signInToManage')}
+        action={<KitButton onClick={() => openLoginModal()}>{t('stores.signIn')}</KitButton>}
+      />
     );
   }
 

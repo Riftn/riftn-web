@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 /**
  * Single Community Page
  * ======================
@@ -12,7 +13,6 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Users from "@/components/ui/cut-icons/communities";
 
 
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCommunity, useCommunityMembers, useIsCommunityMember, isMembershipLoading, useJoinCommunity, useLeaveCommunity } from '@/hooks/use-communities';
 import { useChatPrefs, isMuted } from '@/hooks/use-chat-prefs';
@@ -191,12 +191,13 @@ export default function CommunityPage() {
 
   if (!community) {
     return (
-      <div className="max-w-2xl mx-auto px-3 py-12 text-center">
+      <div data-empty-panes className="mx-auto max-w-2xl px-2 py-4">
         <SEOHead title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: t('communities.communityNotFound') })} description={t('communities.communityNotFound')} noindex />
-        <p className="text-zinc-500">{t('communities.communityNotFound')}</p>
-        <Button variant="outline" size="sm" className="mt-3 rounded-xl border-white/10 text-white" onClick={() => navigate('/app/communities')}>
-          {t('communities.backButton')}
-        </Button>
+        <PageEmpty
+          icon="communities"
+          title={t('communities.communityNotFound')}
+          action={<KitButton onClick={() => navigate('/app/communities')}>{t('communities.backButton')}</KitButton>}
+        />
       </div>
     );
   }

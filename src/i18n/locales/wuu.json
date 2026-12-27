@@ -2000,7 +2000,6 @@
     "noImagesYet": "还呒没保存个图片",
     "noVideosYet": "还呒没保存个视频",
     "noTextYet": "还呒没保存个文字帖子",
-    "reachedEnd": "侬已经看完所有书签了",
     "loginDescription": "登录来看搭管理侬个书签。",
     "playlist": {
       "makePublic": "公开歌单",
@@ -2247,7 +2246,6 @@
     "loadingMore": "加载更多中...",
     "noMoreResults": "呒没更多结果",
     "noResultsFor": "搜弗到「{{query}}」个结果",
-    "tryDifferent": "试下搜其他个",
     "tipRemoveAt": "提示：去掉 @ 来搜索内容而弗是用户名",
     "viewAllPeople": "看全部 {{count}} 位用户",
     "selectLabel": "选 {{label}}",
@@ -2368,8 +2366,7 @@
     "deviceInfo": "设备信息",
     "deviceInfoOwners": "只有看板所有者看得到",
     "deviceInfoNone": "此请求呒没设备信息",
-    "deviceInfoErrors": "最近的错误",
-    "loadFailed": "请求加载失败"
+    "deviceInfoErrors": "最近的错误"
   },
   "auth": {
     "loginRequired": "需要登录",
@@ -2639,7 +2636,6 @@
     "channelCount_other": "({{count}} 頻道)",
     "noChannelsFound": "未找到頻道",
     "noChannelsAvailable": "無可用頻道",
-    "tryDifferentSearch": "嘗試不同的搜尋詞。",
     "live": "直播",
     "geoBlocked": "直播地區封鎖或不可用的頻道",
     "retryCount_one": "重試 ({{count}} 次剩餘)",
@@ -3474,8 +3470,6 @@
     "content": "内容",
     "uploadProcessing": "上傳處理中...",
     "processingDesc": "你的文章正在以去中心化的資料庫處理中。影片編碼和封面圖生成可能需要一會兒。",
-    "processingNote": "您的帖子元數據永久存儲在去中心化數據庫中，但您可以在需要時隱藏內容於任何時間。",
-    "goBack": "返回",
     "streamInfo": "流信息",
     "currentlyLive": "目前直播",
     "streamOffline": "離線直播",
@@ -4205,9 +4199,7 @@
       "all": "全部时间"
     },
     "unavailable": {
-      "title": "统计数据暂时用勿了",
-      "unconfigured": "分析端点还呒没配置 Cloudflare API 令牌。与其编只数字出来，勿如啥全勿显示。",
-      "error": "阿拉连勿着 Cloudflare 个分析 API。与其显示过时或者编出来个数字，搿页勒实时读取成功之前啥全勿显示。"
+      "title": "统计数据暂时用勿了"
     },
     "tile": {
       "visitorsToday": "今朝访客",
@@ -11882,7 +11874,6 @@
     "noResultsFor": "未找到“{{query}}”的搜索结果",
     "sectionsMatching_one": "{{count}} 个与“{{query}}”匹配的版块",
     "sectionsMatching_other": "{{count}} 个与“{{query}}”匹配的版块",
-    "noMatchingSections": "未找到匹配的版块。",
     "proTips": "专业提示",
     "screenshotAlt": "{{title}} 张截图",
     "sections": {
@@ -15292,7 +15283,6 @@
     "f6cbe2f0c1f8": "描述 (可选)",
     "3fa5e6a21da9": "什麼是這個群組？",
     "da637b8d68ec": "查找用户添加...",
-    "66708e5f5479": "輸入至少 2 個字元進行搜尋",
     "bf1e104fb3c8": "搜弗到用户",
     "2e6d79de50dc": "嘗試不同的搜尋。",
     "def70944c9bb": "創造中...",
@@ -15559,12 +15549,8 @@
     "6ac749b31f9a": "播客",
     "729584c56940": "还没有播客",
     "f90c97109509": "您的最爱创作者的独家高级内容。解锁以查看。",
-    "aa5e4b4c70f5": "高級內容",
     "5c36e9c0a6ae": "没有更多的短片可加载",
     "0bdcc439bd5f": "直播分类",
-    "c0449d4a08d3": "通过观看内容和与创作者互动来赚取奖励。",
-    "1cf705c930fa": "通过观看赚取 #",
-    "8db30c32d66b": "看獎勵",
     "855ffa7d1809": "指導",
     "d3a40ca1405a": "// 类型 =",
     "4f4628807a9c": "歡迎",
@@ -15739,7 +15725,6 @@
     "06c31e423138": "尚無文章、評論或回覆",
     "18cbb7d6aa86": "他們會出現在這裡",
     "22b880b2bbf8": "正在載入計畫...",
-    "e357d396871d": "星標",
     "ba89e1b6dd81": "訂閱內容",
     "732f4d852708": "建立你的第一個計畫",
     "f04dca8697ae": "您的訂閱方案",
@@ -16927,7 +16912,6 @@
     "724e78a3254c": "复制链接",
     "d8c1b1fc3a37": "無直播",
     "2df01a03ff43": "搜弗到匹配",
-    "4d765c1adda1": "調整濾波器",
     "7179ea0035fc": "清除過濾器",
     "989bd871eac5": "購買代幣",
     "1515cc6f1d25": "此部分正在建設中。",
@@ -19307,7 +19291,6 @@
     "4603c6da1d5a": " 机器人",
     "3d6a41e54a82": "USDC · ",
     "1a64e8796b91": "ETH · ",
-    "877db1b57c60": "@creator",
     "fa9a1cd7ddb3": "// 收录于",
     "89272ebc9f3e": "足迹",
     "9b15afcf73c5": " · 通过 ",
@@ -19460,7 +19443,6 @@
     "5d2d9bc248a3": "通过搭讪来造 Riftn | Riftn",
     "2c94a53da07c": "通过搭讪来造 Riftn。发布想法搭仔故障报告作为提示词，投票决定别人要求个功能，并跟踪伊从“排队中”到“已上线”个过程。",
     "64ce9ca9f7d1": "造：通过搭讪来塑造 Riftn",
-    "c46c50e9cf58": "还呒没功能",
     "b98adf20f5f3": "钱包：管理侬的加密资产",
     "278632c72021": "术语表：图标、功能和 Web3 术语",
     "d337c11fa526": "治理：为社区提案投票",

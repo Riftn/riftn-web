@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ChevronDown, Loader2 } from 'lucide-react';
@@ -368,7 +369,7 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
         ) : songs.isLoadingError ? (
           <LoadFailed onRetry={songs.refetch} size="section" />
         ) : rows.length === 0 ? (
-          <p role="status" className="py-10 text-center text-sm text-zinc-400">{t('ringtone.noMusic', 'No songs found')}</p>
+          <AppState icon="audio" size="drawer" title={t('ringtone.noMusic', 'No songs found')} />
         ) : (
           <ul className="divide-y divide-white/10">
             {rows.map(song => {

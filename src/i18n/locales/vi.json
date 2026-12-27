@@ -2142,7 +2142,6 @@
     "noImagesYet": "Chưa có hình ảnh đã lưu",
     "noVideosYet": "Chưa có video đã lưu",
     "noTextYet": "Chưa có bài viết văn bản đã lưu",
-    "reachedEnd": "Bạn đã xem hết dấu trang của mình",
     "loginDescription": "Đăng nhập để xem và quản lý các dấu trang đã lưu.",
     "playlist": {
       "makePublic": "Danh sách phát công khai",
@@ -2389,7 +2388,6 @@
     "loadingMore": "Đang tải thêm...",
     "noMoreResults": "Không còn kết quả nào",
     "noResultsFor": "Không tìm thấy kết quả cho \"{{query}}\"",
-    "tryDifferent": "Hãy thử tìm kiếm điều gì khác",
     "tipRemoveAt": "Gợi ý: Loại bỏ ký tự @ để tìm kiếm nội dung thay vì tên người dùng chính xác",
     "viewAllPeople": "Xem tất cả {{count}} người dùng",
     "selectLabel": "Chọn {{label}}",
@@ -2510,8 +2508,7 @@
     "statusCompleted": "Hoàn thành",
     "statusDeclined": "Từ chối",
     "shipping": "Đang triển khai",
-    "noShippingYet": "Chưa có gì đang làm",
-    "loadFailed": "Không thể tải yêu cầu"
+    "noShippingYet": "Chưa có gì đang làm"
   },
   "auth": {
     "accountDeleted": "Tài khoản này đã bị xóa. Bạn có thể đăng ký lại như một tài khoản mới.",
@@ -2781,7 +2778,6 @@
     "channelCount_other": "({{count}} kênh)",
     "noChannelsFound": "Không tìm thấy kênh nào",
     "noChannelsAvailable": "Không có kênh nào có sẵn",
-    "tryDifferentSearch": "Hãy thử một thuật ngữ tìm kiếm khác.",
     "live": "TRỰC TIẾP",
     "geoBlocked": "Luồng bị chặn địa lý hoặc không có sẵn",
     "retryCount_one": "Thử lại ({{count}} còn lại)",
@@ -3616,8 +3612,6 @@
     "content": "Nội dung",
     "uploadProcessing": "Đang xử lý tệp tải lên",
     "processingDesc": "Bài đăng của bạn đang được xử lý trên cơ sở dữ liệu phi tập trung. Việc mã hóa video và tạo hình thu nhỏ có thể mất một lúc.",
-    "processingNote": "Siêu dữ liệu bài đăng của bạn được lưu trữ vĩnh viễn trên cơ sở dữ liệu phi tập trung nhưng bạn có thể ẩn nội dung khỏi nguồn cấp dữ liệu bất cứ lúc nào nếu cần.",
-    "goBack": "Quay lại",
     "streamInfo": "Thông tin buổi phát",
     "currentlyLive": "Đang phát trực tiếp",
     "streamOffline": "Buổi phát đã kết thúc",
@@ -4357,9 +4351,7 @@
       "all": "Toàn bộ thời gian"
     },
     "unavailable": {
-      "title": "Hiện chưa xem được thống kê",
-      "unconfigured": "Điểm cuối phân tích chưa được cấp token API Cloudflare. Không hiện gì còn hơn hiện một con số bịa.",
-      "error": "Chúng tôi không kết nối được với API phân tích của Cloudflare. Thay vì hiện một con số cũ hay bịa ra, trang này không hiện gì cho đến khi đọc trực tiếp thành công."
+      "title": "Hiện chưa xem được thống kê"
     },
     "tile": {
       "visitorsToday": "Khách truy cập hôm nay",
@@ -12108,7 +12100,6 @@
     "noResultsFor": "Không có kết quả nào cho \"{{query}}\"",
     "sectionsMatching_one": "{{count}} phần khớp với \"{{query}}\"",
     "sectionsMatching_other": "{{count}} phần khớp với \"{{query}}\"",
-    "noMatchingSections": "Không tìm thấy phần khớp nào.",
     "proTips": "Mẹo chuyên nghiệp",
     "screenshotAlt": "{{title}} ảnh chụp màn hình",
     "sections": {
@@ -15648,7 +15639,6 @@
     "f6cbe2f0c1f8": "Mô tả (không bắt buộc)",
     "3fa5e6a21da9": "Nhóm này nói về điều gì?",
     "da637b8d68ec": "Tìm kiếm người dùng để thêm...",
-    "66708e5f5479": "Nhập ít nhất 2 ký tự để tìm kiếm",
     "bf1e104fb3c8": "Không tìm thấy người dùng",
     "2e6d79de50dc": "Hãy thử tìm kiếm khác.",
     "def70944c9bb": "Đang tạo...",
@@ -15919,13 +15909,8 @@
     "6ac749b31f9a": "Podcast",
     "729584c56940": "Chưa có podcast nào",
     "f90c97109509": "Nội dung cao cấp độc quyền từ những người sáng tạo yêu thích của bạn. Mở khóa để xem.",
-    "aa5e4b4c70f5": "Nội dung cao cấp #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Không còn quần short để tải",
     "0bdcc439bd5f": "Danh mục trực tiếp",
-    "c0449d4a08d3": "Kiếm phần thưởng bằng cách xem nội dung và tương tác với người sáng tạo.",
-    "1cf705c930fa": "Kiếm tiền bằng cách xem #",
-    "8db30c32d66b": "Xem để nhận phần thưởng",
     "855ffa7d1809": "Được định hướng",
     "d3a40ca1405a": "// loại",
     "4f4628807a9c": "“Chào mừng”",
@@ -16104,7 +16089,6 @@
     "06c31e423138": "Chưa có bài đăng, bình luận hoặc trả lời nào",
     "18cbb7d6aa86": "Họ sẽ xuất hiện ở đây",
     "22b880b2bbf8": "Đang tải kế hoạch...",
-    "e357d396871d": "Đánh dấu sao",
     "ba89e1b6dd81": "Nội dung đăng ký",
     "732f4d852708": "Tạo kế hoạch đầu tiên của bạn",
     "f04dca8697ae": "Kế hoạch đăng ký của bạn",
@@ -17206,7 +17190,6 @@
     "2c94a53da07c": "Xây dựng Riftn bằng cách trò chuyện với nó. Đăng ý tưởng và báo cáo lỗi dưới dạng lời nhắc, bình chọn cho những gì người khác yêu cầu và theo dõi chúng từ Đang chờ xử lý đến Đã phát hành.",
     "64ce9ca9f7d1": "Xây dựng: định hình Riftn bằng cách trò chuyện với nó",
     "5697d03daef4": "Tính năng",
-    "c46c50e9cf58": "Chưa có tính năng nào",
     "b98adf20f5f3": "Ví: Quản lý tài sản tiền điện tử của bạn",
     "00787feeb046": "Xem số dư, gửi và nhận token, và quản lý tài sản tiền điện tử của bạn trên nhiều chuỗi trên Riftn.",
     "112e22b0fd15": "Ví Riftn — Mạng xã hội phi tập trung, chống kiểm duyệt và tự do ngôn luận",
@@ -17516,7 +17499,6 @@
     "724e78a3254c": "Sao chép liên kết",
     "d8c1b1fc3a37": "Không có Live Streams",
     "2df01a03ff43": "Không có kết quả",
-    "4d765c1adda1": "Thử điều chỉnh bộ lọc",
     "7179ea0035fc": "Xóa bộ lọc",
     "989bd871eac5": "Mua Token",
     "1515cc6f1d25": "Phần này đang được xây dựng.",

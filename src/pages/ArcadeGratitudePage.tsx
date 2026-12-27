@@ -13,6 +13,7 @@
  * The rules live in riftn-backend src/games/gratitude.service.ts.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -214,7 +215,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [id, queryClient, refetch, wallet]);
 
   if (error) {
-    return <p className="py-16 text-center text-sm text-zinc-400">{t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })}</p>;
+    return <div data-empty-panes><AppState icon="arcade" title={t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })} /></div>;
   }
   if (!game) return <GameLoading board="h-[560px]" side />;
 

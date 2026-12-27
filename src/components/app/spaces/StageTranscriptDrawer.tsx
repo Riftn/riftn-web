@@ -1,4 +1,5 @@
 import { personMenu } from '@/lib/item-menu';
+import { AppState } from '@/components/app/AppState';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * StageTranscriptDrawer — phase 2
@@ -651,10 +652,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
         <div className="flex-1 overflow-hidden p-4 pt-2 space-y-3">
           {!hasRecording ? (
-            <div className="flex flex-col items-center gap-3 py-12 text-center text-white/60">
-              <ThemedIcon icon="stages" alt="" className="h-14 w-14 object-contain" />
-              <p>{t('stages.noRecording')}</p>
-            </div>
+            <AppState icon="stages" size="drawer" title={t('stages.noRecording')} />
           ) : renamingFor ? (
             <form className="space-y-3 py-2" onSubmit={(e) => { e.preventDefault(); void runSaveRename(); }}>
               <p className="text-sm font-semibold text-white">{t('stages.renameSpeaker')}</p>

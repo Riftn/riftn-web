@@ -6,6 +6,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { AppState } from '@/components/app/AppState';
 import { personMenu } from '@/lib/item-menu';
 import { useState, useCallback, useEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -131,7 +132,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
         <div className="px-4 pb-6 overflow-y-auto max-h-[60vh] space-y-1">
           {attendees.length === 0 && !loading && failed && <LoadFailed onRetry={() => loadPage(0)} size="drawer" />}
           {attendees.length === 0 && !loading && !failed && (
-            <p className="text-center text-zinc-500 text-sm py-8">{t('events.noOneYet')}</p>
+            <AppState icon="events" size="drawer" title={t('events.noOneYet')} />
           )}
 
           {attendees.map((a) => {

@@ -100,11 +100,13 @@ export function RulesTab({ community, membership }: RulesTabProps) {
 
   if (!canEdit) {
     return (
-      <p className="text-center text-zinc-500 text-sm py-8">
-        {t('communities.manage.rulesNoAccess', {
+      <AppState
+        icon="lock"
+        size="drawer"
+        title={t('communities.manage.rulesNoAccess', {
           defaultValue: 'You do not have permission to edit the rules.',
         })}
-      </p>
+      />
     );
   }
 

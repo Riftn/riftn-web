@@ -2116,7 +2116,6 @@
     "noImagesYet": "暫無已儲存的圖片",
     "noVideosYet": "暫無已儲存的影片",
     "noTextYet": "暫無已儲存的文字貼文",
-    "reachedEnd": "已到達收藏末尾",
     "loginDescription": "登入以檢視和管理您的收藏。",
     "playlist": {
       "makePublic": "公開播放列表",
@@ -2363,7 +2362,6 @@
     "loadingMore": "載入更多...",
     "noMoreResults": "沒有更多結果",
     "noResultsFor": "未找到\"{{query}}\"的結果",
-    "tryDifferent": "嘗試搜尋其他內容",
     "tipRemoveAt": "提示：去掉@可以搜尋內容而非精確使用者名稱",
     "viewAllPeople": "檢視全部{{count}}位使用者",
     "selectLabel": "選擇{{label}}",
@@ -2484,8 +2482,7 @@
     "statusCompleted": "已完成",
     "statusDeclined": "已拒絕",
     "shipping": "開發中",
-    "noShippingYet": "暫無進行中的內容",
-    "loadFailed": "無法載入請求"
+    "noShippingYet": "暫無進行中的內容"
   },
   "auth": {
     "accountDeleted": "此賬戶已被刪除。您可以重新註冊為一個新賬戶。",
@@ -2755,7 +2752,6 @@
     "channelCount_other": "（{{count}} 個頻道）",
     "noChannelsFound": "未找到頻道",
     "noChannelsAvailable": "暫無可用頻道",
-    "tryDifferentSearch": "換個關鍵詞試試。",
     "live": "直播中",
     "geoBlocked": "該頻道受地區限制或暫不可用",
     "retryCount_one": "重試（還剩 {{count}} 次）",
@@ -3594,8 +3590,6 @@
     "content": "內容",
     "uploadProcessing": "上傳處理中",
     "processingDesc": "您的貼文正在去中心化資料庫中處理。",
-    "processingNote": "後設資料永久儲存在鏈上。",
-    "goBack": "返回",
     "streamInfo": "直播資訊",
     "currentlyLive": "正在直播",
     "streamOffline": "直播離線",
@@ -4335,9 +4329,7 @@
       "all": "全部時間"
     },
     "unavailable": {
-      "title": "統計資料當前不可用",
-      "unconfigured": "分析端點尚未配置 Cloudflare API 令牌。與其編造數字，不如什麼都不顯示。",
-      "error": "我們無法連線 Cloudflare 的分析 API。與其顯示過時或編造的數字，本頁面在即時讀取成功前不顯示任何內容。"
+      "title": "統計資料當前不可用"
     },
     "tile": {
       "visitorsToday": "今日訪客",
@@ -12024,7 +12016,6 @@
     "noResultsFor": "未找到“{{query}}”的搜尋結果",
     "sectionsMatching_one": "{{count}} 個匹配“{{query}}”的部分",
     "sectionsMatching_other": "{{count}} 個匹配“{{query}}”的部分",
-    "noMatchingSections": "未找到匹配的部分。",
     "proTips": "專業提示",
     "screenshotAlt": "{{title}} 張截圖",
     "sections": {
@@ -15564,7 +15555,6 @@
     "f6cbe2f0c1f8": "描述（可選）",
     "3fa5e6a21da9": "這個群組是什麼？",
     "da637b8d68ec": "搜尋使用者新增...",
-    "66708e5f5479": "輸入至少2個字元搜尋",
     "bf1e104fb3c8": "未找到使用者",
     "2e6d79de50dc": "嘗試不同的搜尋。",
     "def70944c9bb": "建立中...",
@@ -15835,13 +15825,8 @@
     "6ac749b31f9a": "播客",
     "729584c56940": "尚未上傳播客",
     "f90c97109509": "您的喜愛創作者的獨家高級內容。解鎖以檢視。",
-    "aa5e4b4c70f5": "高級內容 #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "沒有更多的短片可載入",
     "0bdcc439bd5f": "直播分類",
-    "c0449d4a08d3": "通過觀看內容並與創作者互動來賺取獎勵。",
-    "1cf705c930fa": "通過觀看賺取 #",
-    "8db30c32d66b": "觀看賺取獎勵",
     "855ffa7d1809": "導向",
     "d3a40ca1405a": "// 型別 =",
     "4f4628807a9c": "“歡迎”",
@@ -16020,7 +16005,6 @@
     "06c31e423138": "還沒有貼文、評論或回覆",
     "18cbb7d6aa86": "將出現在這裡",
     "22b880b2bbf8": "正在載入計劃...",
-    "e357d396871d": "星標",
     "ba89e1b6dd81": "訂閱內容",
     "732f4d852708": "建立您的第一份計劃",
     "f04dca8697ae": "您的訂閱計劃",
@@ -17122,7 +17106,6 @@
     "2c94a53da07c": "透過對話來建立 Riftn。以提示的形式發布點子與錯誤回報，針對他人的需求進行投票，並追蹤它們從「排隊中」到「已上線」的進度。",
     "64ce9ca9f7d1": "建立：透過對話來形塑 Riftn",
     "5697d03daef4": "功能",
-    "c46c50e9cf58": "尚無功能",
     "b98adf20f5f3": "錢包, 管理您的加密資產",
     "00787feeb046": "在Riftn上跨多個鏈檢視餘額、傳送和接收代幣以及管理您的加密資產。",
     "112e22b0fd15": "Riftn錢包—去中心化社交媒體、抗審查和言論自由",
@@ -17432,7 +17415,6 @@
     "724e78a3254c": "複製連結",
     "d8c1b1fc3a37": "無即時流",
     "2df01a03ff43": "無匹配項",
-    "4d765c1adda1": "請嘗試調整篩選條件",
     "7179ea0035fc": "清除篩選條件",
     "989bd871eac5": "購買代幣",
     "1515cc6f1d25": "此部分目前正在建設中。",

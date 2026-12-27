@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { AppState } from '@/components/app/AppState';
 import { askConfirm } from '@/lib/ask';
 import { jobErrorText } from '@/lib/creator/jobText';
 import { LibraryManager } from './LibraryManager';
@@ -14,7 +15,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { memo, Suspense, lazy, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
-import { AlertCircle, Box, Clapperboard, FileText, Film, ImageIcon, Loader2 } from "lucide-react";
+import { AlertCircle, Box, FileText, Film, ImageIcon, Loader2 } from "lucide-react";
 import Music2 from "@/components/ui/cut-icons/music";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Scissors from "@/components/ui/cut-icons/trim";
@@ -149,15 +150,9 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
       </p>
 
       {jobs.length === 0 && selectedFolderId && allJobs.length > 0 ? (
-        <div className="px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
-          <p className="mt-3 text-sm font-medium text-white/70">{t('creatorFlow.foldersNoItems')}</p>
-        </div>
+        <AppState icon="videos" size="drawer" title={t('creatorFlow.foldersNoItems')} />
       ) : jobs.length === 0 ? (
-        <div className="px-6 py-10 text-center">
-          <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
-          <p className="mt-3 text-sm font-medium text-white/70">{t('creator.nothingGeneratedYet')}</p>
-        </div>
+        <AppState icon="videos" size="drawer" title={t('creator.nothingGeneratedYet')} />
       ) : (
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {jobs.map((job) => (

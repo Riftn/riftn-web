@@ -22,6 +22,7 @@
  * to the ones that can actually be bought.
  */
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
@@ -123,9 +124,7 @@ export function SubscriberGateDrawer({
         // The gate is stamped by the server from the plan ids on the post, so
         // an empty list here means the creator deleted the plan after posting.
         // Saying so beats an empty sheet, which is what the old gate did.
-        <p className="text-center text-white/60 text-sm py-8">
-          {t('subscriptions.creatorNoPlans', { creator: creatorName })}
-        </p>
+        <AppState icon="subscriptions" size="drawer" title={t('subscriptions.creatorNoPlans', { creator: creatorName })} />
       )}
     </div>
   );

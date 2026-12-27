@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { UsernameExamples } from './UsernameExamples';
 import { useBrowseUsernames, type UsernameSort } from '@/hooks/use-username-market';
@@ -201,9 +201,7 @@ export function BrowseTab() {
       ) : isError && listings.length === 0 ? (
         <LoadFailed onRetry={query.refetch} size="section" />
       ) : listings.length === 0 ? (
-        <div className="text-center py-12 text-sm text-zinc-500">
-          {t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')}
-        </div>
+        <PageEmpty icon="usernames" title={t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')} />
       ) : (
         <PageSection flush>
           <div className={`divide-y divide-white/10 ${isFetching ? "opacity-60" : ""}`}>
@@ -257,9 +255,9 @@ function exactBanner(
   // than being handed three fragments in a fixed English order.
   if (exact.state === 'available') {
     return (
-      <div className={`${shell} border-emerald-500/30 bg-emerald-500/10`}>
-        <Tag className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-        <p className="text-emerald-100">
+      <div className={`${shell} border-white/10 bg-white/5`}>
+        <Tag className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+        <p className="text-zinc-300">
           <Trans
             i18nKey="usernames.exactAvailable"
             values={{ handle: exact.username }}

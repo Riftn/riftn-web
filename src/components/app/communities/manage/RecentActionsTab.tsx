@@ -366,11 +366,13 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
 
   if (!canRead) {
     return (
-      <p className="text-center text-zinc-500 text-sm py-12">
-        {t('communities.manage.recentActions.noAccess', {
+      <AppState
+        icon="lock"
+        size="drawer"
+        title={t('communities.manage.recentActions.noAccess', {
           defaultValue: 'You do not have permission to see recent actions.',
         })}
-      </p>
+      />
     );
   }
 

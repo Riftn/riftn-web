@@ -183,7 +183,7 @@ export default function StoreDetailPage() {
         ) : listingsFailed && !listings.length ? (
           <LoadFailed onRetry={refetchListings} size="section" />
         ) : listings.length === 0 ? (
-          <p className="text-center py-12 text-zinc-400 text-sm">{t('stores.noListingsYet')}</p>
+          <PageEmpty icon="stores" title={t('stores.noListingsYet')} />
         ) : categoryGroups.length > 1 ? (
           // Two or more categories: one row of cards for each.
           <>

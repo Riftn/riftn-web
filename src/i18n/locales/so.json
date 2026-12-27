@@ -2093,7 +2093,6 @@
     "noImagesYet": "Weli sawirro la keydiyay ma jiraan",
     "noVideosYet": "Weli fiidiyowyo la keydiyay ma jiraan",
     "noTextYet": "Weli qoraallo qoraal-kaliya ah oo la keydiyay ma jiraan",
-    "reachedEnd": "Waxaad gaadhay dhamaadka calaamadahaaga",
     "loginDescription": "Soo gal si aad u aragto oo aad u maamusho calaamadahaaga la keydiyay.",
     "playlist": {
       "makePublic": "Liiska Ciyaarta Dadweynaha",
@@ -2340,7 +2339,6 @@
     "loadingMore": "Wax kale waa la soo dejinayaa...",
     "noMoreResults": "Natiijo kale ma jirto",
     "noResultsFor": "\"{{query}}\" natiijo lama helin",
-    "tryDifferent": "Wax kale raadi",
     "tipRemoveAt": "Talo: Ka saar @-ka si aad u raadiso nuxurka halkii aad ka raadin lahayd magacyada isticmaalaha saxda ah",
     "viewAllPeople": "Arag dhammaan {{count}} dadka",
     "selectLabel": "Dooro {{label}}",
@@ -2461,8 +2459,7 @@
     "statusCompleted": "Waa La Dhammeeyay",
     "statusDeclined": "Waa La Diiday",
     "shipping": "Waa la dhisayaa",
-    "noShippingYet": "Waxba socda ma jiraan",
-    "loadFailed": "Ma buuxin karo codsiyada"
+    "noShippingYet": "Waxba socda ma jiraan"
   },
   "auth": {
     "accountDeleted": "Akoonkan waa la tirtiray. Waxaad mar kale isu diiwaangelin kartaa akoon cusub ahaan.",
@@ -2732,7 +2729,6 @@
     "channelCount_other": "({{count}} kanaalada)",
     "noChannelsFound": "Ma jiro kanaal la helay",
     "noChannelsAvailable": "Ma jiro kanaal la heli karo",
-    "tryDifferentSearch": "Isku day erayga raadinta kale.",
     "live": "Ku noolow",
     "geoBlocked": "Stream geo-blocked ama aan la heli karin",
     "retryCount_one": "Dib u noqosho ({{count}} bidix)",
@@ -3567,8 +3563,6 @@
     "content": "Nuxurka",
     "uploadProcessing": "D processing-ka soo rarista",
     "processingDesc": "Qoraalkaaga waxa lagu d processing-gareynayaa kayd-dhigyo la kala saaray. Koodhka muuqaalka iyo samaynta sawirka yar waxa laga yaabaa inay qaadato xoogaa.",
-    "processingNote": "Macluumaadka boostadaada waxaa si joogto ah loogu kaydiyaa kaydka xogta ee la qaybiyay laakiin waxaad ku qarin kartaa nuxurka quudinta wakhti kasta haddii aad u baahan tahay.",
-    "goBack": "Dib u noqo",
     "streamInfo": "Macluumaadka Stream",
     "currentlyLive": "Hada Live",
     "streamOffline": "Dhaqdhaqaaqa Wuu Xiran Yahay",
@@ -4308,9 +4302,7 @@
       "all": "Waqtiga oo dhan"
     },
     "unavailable": {
-      "title": "Tirakoobku hadda ma diyaar aha",
-      "unconfigured": "Dhamaadka falanqaynta weli lama siin calaamaddiisa API ee Cloudflare. Waxba lama tuso halkii tiro la abuuray.",
-      "error": "Ma aannaan gaari karin API-ga falanqaynta ee Cloudflare. Halkii aan tusi lahayn tiro duugoobay ama la abuuray, boggani waxba ma tuso ilaa akhriska tooska ah uu guulaysto."
+      "title": "Tirakoobku hadda ma diyaar aha"
     },
     "tile": {
       "visitorsToday": "Booqdayaasha maanta",
@@ -11987,7 +11979,6 @@
     "noResultsFor": "Ma jiraan natiijooyin la helay \"{{query}}\"",
     "sectionsMatching_one": "Qaybta {{count}} oo la mid ah \"{{query}}\"",
     "sectionsMatching_other": "Qaybaha {{count}} oo la mid ah \"{{query}}\"",
-    "noMatchingSections": "Ma jiraan qaybo la mid ah oo la helay.",
     "proTips": "Talooyin Xirfadeed",
     "screenshotAlt": "Shaashada {{title}}",
     "sections": {
@@ -15527,7 +15518,6 @@
     "f6cbe2f0c1f8": "Sharaxaad (ikhtiyaar)",
     "3fa5e6a21da9": "Kooxdani maxay ku saabsan tahay?",
     "da637b8d68ec": "Isticmaalayaasha raadinta si ay ugu daraan...",
-    "66708e5f5479": "Ku qor ugu yaraan 2 xaraf si aad u raadiso",
     "bf1e104fb3c8": "Ma jiro isticmaaleyaal la helay",
     "2e6d79de50dc": "Isku day raadinta kale.",
     "def70944c9bb": "Abuuritaanka...",
@@ -15798,13 +15788,8 @@
     "6ac749b31f9a": "Podcast-yada",
     "729584c56940": "Podcast-yo weli ma jiraan",
     "f90c97109509": "Nuxurka qaaliga ah ee gaarka ah ee ka imanaya abuurayaasha aad jeceshahay. Fur si aad u aragto.",
-    "aa5e4b4c70f5": "Nuxurka Premium #",
-    "877db1b57c60": "@abuuraha",
     "5c36e9c0a6ae": "Ma jiraan muuqaallo gaagaaban oo kale oo la soo rarayo",
     "0bdcc439bd5f": "Qaybaha Tooska ah",
-    "c0449d4a08d3": "Ku kasbo abaalmarino adiga oo daawanaya nuxurka oo la falgalaya abuurayaasha.",
-    "1cf705c930fa": "Ku kasbo daawashada #",
-    "8db30c32d66b": "Daawo si aad u kasbato abaalmarino",
     "855ffa7d1809": "Loo jiheeyay",
     "d3a40ca1405a": "// nooca =",
     "4f4628807a9c": "“soo dhawayn”",
@@ -15983,7 +15968,6 @@
     "06c31e423138": "No posts, comments, ama jawaabaha weli",
     "18cbb7d6aa86": "Halkan ayay ka soo muuqan doonaan.",
     "22b880b2bbf8": "Qorshayaasha Loading...",
-    "e357d396871d": "Xiddig",
     "ba89e1b6dd81": "Mawduuca Subscriber",
     "732f4d852708": "Abuur Qorshahaaga Koowaad",
     "f04dca8697ae": "Qorshayaashaada Isqorista",
@@ -17085,7 +17069,6 @@
     "2c94a53da07c": "Dhiso Riftn adigoo la hadlaya. Qor fikradaha iyo warbixinnada cilad-saarista sida tilmaamo, codso waxa dadka kale ay codsadeen, oo raac iyaga laga bilaabo Sugitaanka ilaa La soo daabacay.",
     "64ce9ca9f7d1": "Dhiso: qaabee Riftn adigoo la hadlaya",
     "5697d03daef4": "Muuqaallada",
-    "c46c50e9cf58": "Ma jiraan muuqaallo weli",
     "b98adf20f5f3": "Boorsada: Maamul Hantidaada Crypto",
     "00787feeb046": "Eeg hadhaaga, dir oo hel calaamado (tokens), oo maamul hantidaada crypto ee silsilado badan oo ku yaal Riftn.",
     "112e22b0fd15": "Boorsada Riftn — Warbaahin Bulsho oo Baahsan, oo ka hortagta faafreebka & Xorriyadda Hadalka",
@@ -17395,7 +17378,6 @@
     "724e78a3254c": "Nuqul ka samee xiriiriyaha",
     "d8c1b1fc3a37": "Ma jiraan baahinno toos ah",
     "2df01a03ff43": "Ma jiraan natiijooyin",
-    "4d765c1adda1": "Isku day inaad hagaajiso miirayaashaada",
     "7179ea0035fc": "Nadiifi miirayaasha",
     "989bd871eac5": "Iibso Astaamo (Tokens)",
     "1515cc6f1d25": "Qaybtan hadda waa mid la dhisayo.",

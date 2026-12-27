@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * CampaignDetail
@@ -108,7 +109,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
       isLoading
         ? <PageRowsLoading rows={5} className="py-3" />
         : isError ? <LoadFailed onRetry={refetch} size="section" />
-        : <p className="py-16 text-center text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
+        : <PageEmpty icon="ads" title={t('ads.campaignNotFound')} />
     );
   }
 

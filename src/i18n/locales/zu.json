@@ -2095,7 +2095,6 @@
     "noImagesYet": "Azikho izithombe ezigciniwe okwamanje",
     "noVideosYet": "Awekho amavidiyo agciniwe okwamanje",
     "noTextYet": "Akukho okuthunyelwe kombhalo okugciniwe okwamanje",
-    "reachedEnd": "Usufike ekugcineni kwamabhukimakhi akho",
     "loginDescription": "Ngena ukubona nokuphatha amabhukimakhi akho agciniwe.",
     "playlist": {
       "makePublic": "Uhlu lwadlalwayo lomphakathi",
@@ -2342,7 +2341,6 @@
     "loadingMore": "Ilayisha okwengeziwe...",
     "noMoreResults": "Akusekho imiphumela",
     "noResultsFor": "Awekho imiphumela ka-\"{{query}}\"",
-    "tryDifferent": "Zama ukusesha okunye",
     "tipRemoveAt": "Icebiso: Susa @ ukusesha okuqukethwe kunokuba igama lomsebenzisi",
     "viewAllPeople": "Bona bonke abantu abangu-{{count}}",
     "selectLabel": "Khetha {{label}}",
@@ -2463,8 +2461,7 @@
     "statusCompleted": "Kuqediwe",
     "statusDeclined": "Kwenqatshiwe",
     "shipping": "Kuyakhiwa",
-    "noShippingYet": "Akukho okuqhubekayo",
-    "loadFailed": "Ayikwazanga ukuloada izicelo"
+    "noShippingYet": "Akukho okuqhubekayo"
   },
   "auth": {
     "accountDeleted": "Le akhawunti isusiwe. Ungabhalisa futhi njenge-akhawunti entsha.",
@@ -2734,7 +2731,6 @@
     "channelCount_other": "({{count}} channels)",
     "noChannelsFound": "Azikho iziteshi ezitholakele",
     "noChannelsAvailable": "Azikho iziteshi ezitholakalayo",
-    "tryDifferentSearch": "Zama igama lokusesha elihlukile.",
     "live": "BUKHOMA",
     "geoBlocked": "Stream geo-blocked noma ayitholakali",
     "retryCount_one": "Zama futhi ({{count}} left)",
@@ -3599,8 +3595,6 @@
     "content": "Okuqukethwe",
     "uploadProcessing": "Ukucubungula kokuthunyelwe",
     "processingDesc": "Iphosti yakho iyaphroseswa kumadathabheyisi ahlukene. Ukufaka ikhodi yevidiyo nokukhiqizwa kwezithonjana kungathatha isikhashana.",
-    "processingNote": "Imethadatha yakho yephosti igcinwa unomphela kudathabheyisi ehlukanisiwe kodwa ungafihla okuqukethwe kokuphakelayo nganoma yisiphi isikhathi uma kudingeka.",
-    "goBack": "Buyela",
     "streamInfo": "Ulwazi lwesakhiwo",
     "currentlyLive": "Njengamanje bukhoma",
     "streamOffline": "Isakhiwo sivaliwe",
@@ -4340,9 +4334,7 @@
       "all": "Isikhathi sonke"
     },
     "unavailable": {
-      "title": "Izibalo azitholakali okwamanje",
-      "unconfigured": "Indawo yokugcina yokuhlaziya ayikanikwa ithokheni yayo ye-Cloudflare API. Akukho okuboniswayo esikhundleni senani eliqanjiwe.",
-      "error": "Asikwazanga ukufinyelela i-API yokuhlaziya ye-Cloudflare. Kunokuba ibonise inani elidala noma eliqanjiwe, leli khasi alibonisi lutho kuze kuphumelele ukufunda bukhoma."
+      "title": "Izibalo azitholakali okwamanje"
     },
     "tile": {
       "visitorsToday": "Izivakashi namuhla",
@@ -12019,7 +12011,6 @@
     "noResultsFor": "Ayikho imiphumela ye-\"{{query}}\"",
     "sectionsMatching_one": "Isigaba esingu-{{count}} esifanayo ne-\"{{query}}\"",
     "sectionsMatching_other": "Izigaba ezingama-{{count}} ezifanayo ne-\"{{query}}\"",
-    "noMatchingSections": "Azikho izigaba ezifanayo ezitholakele.",
     "proTips": "Amathiphu Ochwepheshe",
     "screenshotAlt": "Isithombe-skrini esingu-{{title}}",
     "sections": {
@@ -15559,7 +15550,6 @@
     "f6cbe2f0c1f8": "Incazelo (akuphoqelekile)",
     "3fa5e6a21da9": "Limayelana nani leli qembu?",
     "da637b8d68ec": "Sesha abasebenzisi ukuze ufake...",
-    "66708e5f5479": "Faka okungenani izinhlamvu ezingu-2 ukuze useshe",
     "bf1e104fb3c8": "Abekho abasebenzisi abatholakele",
     "2e6d79de50dc": "Zama ukusesha okuhlukile.",
     "def70944c9bb": "Ukwakha...",
@@ -15830,13 +15820,8 @@
     "6ac749b31f9a": "Ama-podcast",
     "729584c56940": "Awekho ama-podcast okwamanje",
     "f90c97109509": "Okusunguliwe okukhethekile kwe-premium okuvela kubasunguli bakho obathandayo. Vula ukuze ubuke.",
-    "aa5e4b4c70f5": "Okuqukethwe Kwe-Premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Azisekho izikhindi zokulayisha",
     "0bdcc439bd5f": "Izigaba Ezibukhoma",
-    "c0449d4a08d3": "Thola imiklomelo ngokubuka okusunguliwe nokuzibandakanya nabasunguli.",
-    "1cf705c930fa": "Thola iholo ngokubuka #",
-    "8db30c32d66b": "Buka ukuze uthole imivuzo",
     "855ffa7d1809": "Kuqondiswe",
     "d3a40ca1405a": "// iphinde",
     "4f4628807a9c": "“Wamukelekile”",
@@ -16015,7 +16000,6 @@
     "06c31e423138": "Ayikho iziposti, iziphawulo, noma izimpendulo okwamanje",
     "18cbb7d6aa86": "Zizobonakala lapha",
     "22b880b2bbf8": "Imilayelo yokulayisha...",
-    "e357d396871d": "Inkanyezi",
     "ba89e1b6dd81": "Okuqukethwe Kwabalanganiswa",
     "732f4d852708": "Dala Uhlelo Lwakho Lokuqala",
     "f04dca8697ae": "Izinhlelo Zakho Zokubhalisa",
@@ -17117,7 +17101,6 @@
     "2c94a53da07c": "Yakha iRiftn ngokukhuluma nayo. Thumela imibono nezibiko zephutha njengemiyalelo, khetha okunye abantu abaceli, bese uwulandela kusuka kuQueued kuya kuShipped.",
     "64ce9ca9f7d1": "Yakha: hlela iRiftn ngokukhuluma nayo",
     "5697d03daef4": "Izici",
-    "c46c50e9cf58": "Azikho izici okwamanje",
     "b98adf20f5f3": "Wallet: Phatha Izimpahla Zakho Zokucwaninga",
     "00787feeb046": "Buka isilinganiso, thumela futhi wamukele ama-token, futhi phatha izimpahla zakho zokucwaninga ezinezinketho eziningi ku-Riftn.",
     "112e22b0fd15": "I-Riftn Wallet — Izinkundla Zokuxhumana Ezisezingeni Eliphansi, Umphikisi Wokulawulwa Nokukhululeka Kokukhuluma",
@@ -17427,7 +17410,6 @@
     "724e78a3254c": "Kopisha Ilink",
     "d8c1b1fc3a37": "Awekho Live Streams",
     "2df01a03ff43": "Awekho ukulingana",
-    "4d765c1adda1": "Zama ukulungisa izihluzo zakho",
     "7179ea0035fc": "Sula izihluzo",
     "989bd871eac5": "Thenga Tokens",
     "1515cc6f1d25": "Lesi siqephu siyaphansi kwesakhiwo.",

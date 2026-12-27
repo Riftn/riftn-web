@@ -2112,7 +2112,6 @@
     "noImagesYet": "Nicio imagine salvată încă",
     "noVideosYet": "Niciun videoclip salvat încă",
     "noTextYet": "Nicio postare text salvată încă",
-    "reachedEnd": "Ai ajuns la finalul marcajelor tale",
     "loginDescription": "Autentifică-te pentru a-ți vedea și gestiona marcajele salvate.",
     "playlist": {
       "makePublic": "Listă de redare publică",
@@ -2359,7 +2358,6 @@
     "loadingMore": "Se încarcă mai multe...",
     "noMoreResults": "Nu mai există rezultate",
     "noResultsFor": "Nu s-au găsit rezultate pentru „{{query}}”",
-    "tryDifferent": "Încearcă să cauți altceva",
     "tipRemoveAt": "Sfat: eliminați @ pentru a căuta conținut în loc de nume de utilizator exacte",
     "viewAllPeople": "Afișează toate persoanele din {{count}}",
     "selectLabel": "Selectează {{label}}",
@@ -2480,8 +2478,7 @@
     "statusCompleted": "Finalizat",
     "statusDeclined": "Refuzat",
     "shipping": "În lucru",
-    "noShippingYet": "Nimic în lucru",
-    "loadFailed": "Nu s-au putut încărca cererile"
+    "noShippingYet": "Nimic în lucru"
   },
   "auth": {
     "accountDeleted": "Acest cont a fost șters. Te poți înscrie din nou cu un cont nou.",
@@ -2751,7 +2748,6 @@
     "channelCount_other": "({{count}} canale)",
     "noChannelsFound": "Nu s-au găsit canale",
     "noChannelsAvailable": "Niciun canal disponibil",
-    "tryDifferentSearch": "Încearcă un alt termen de căutare.",
     "live": "LIVE",
     "geoBlocked": "Transmisie blocată geografic sau indisponibilă",
     "retryCount_one": "Reîncearcă ({{count}} rămas)",
@@ -3586,8 +3582,6 @@
     "content": "Cuprins",
     "uploadProcessing": "Procesare încărcare",
     "processingDesc": "Postarea ta este procesată pe baze de date descentralizate. Codarea video și generarea miniaturilor pot dura un moment.",
-    "processingNote": "Metadatele postării tale sunt stocate permanent pe baza de date descentralizată, dar poți ascunde conținutul din feeduri oricând dacă este necesar.",
-    "goBack": "Înapoi",
     "streamInfo": "Informații flux",
     "currentlyLive": "În direct",
     "streamOffline": "Flux offline",
@@ -4326,9 +4320,7 @@
       "all": "Toată perioada"
     },
     "unavailable": {
-      "title": "Statisticile nu sunt disponibile acum",
-      "unconfigured": "Endpointului de analiză nu i s-a dat încă tokenul API Cloudflare. Nu se afișează nimic în locul unui număr inventat.",
-      "error": "Nu am putut contacta API-ul de analiză Cloudflare. În loc să arate o cifră veche sau inventată, pagina nu arată nimic până când citirea live reușește."
+      "title": "Statisticile nu sunt disponibile acum"
     },
     "tile": {
       "visitorsToday": "Vizitatori azi",
@@ -12010,7 +12002,6 @@
     "noResultsFor": "Niciun rezultat pentru „{{query}}”",
     "sectionsMatching_one": "Secțiunea {{count}} care se potrivește cu „{{query}}”",
     "sectionsMatching_other": "Secțiunile {{count}} care se potrivesc cu „{{query}}”",
-    "noMatchingSections": "Nu au fost găsite secțiuni potrivite.",
     "proTips": "Sfaturi Pro",
     "screenshotAlt": "Captură de ecran {{title}}",
     "sections": {
@@ -15550,7 +15541,6 @@
     "f6cbe2f0c1f8": "Descriere (opțional)",
     "3fa5e6a21da9": "Despre ce este acest grup?",
     "da637b8d68ec": "Căutați utilizatori pentru a adăuga...",
-    "66708e5f5479": "Introduceți cel puțin 2 caractere pentru a căuta",
     "bf1e104fb3c8": "Niciun utilizator găsit",
     "2e6d79de50dc": "Încercați o căutare diferită.",
     "def70944c9bb": "Crearea...",
@@ -15821,13 +15811,8 @@
     "6ac749b31f9a": "Podcast-uri",
     "729584c56940": "Nu există podcast-uri încă",
     "f90c97109509": "Conținut premium exclusiv de la creatorii preferați. Dezblocați pentru a viziona.",
-    "aa5e4b4c70f5": "Conținut premium #",
-    "877db1b57c60": "@creator",
     "5c36e9c0a6ae": "Nu mai există scurte secvențe de încărcat",
     "0bdcc439bd5f": "Categorii Live",
-    "c0449d4a08d3": "Câștigă premii prin vizionarea conținutului și prin interacțiunea cu creatorii.",
-    "1cf705c930fa": "Câștigă prin vizionare #",
-    "8db30c32d66b": "Vizionați pentru a câștiga premii",
     "855ffa7d1809": "Direcționat",
     "d3a40ca1405a": "// tip =",
     "4f4628807a9c": "“welcome”",
@@ -16006,7 +15991,6 @@
     "06c31e423138": "Nu există postări, comentarii sau răspunsuri încă",
     "18cbb7d6aa86": "Acestea vor apare aici",
     "22b880b2bbf8": "Se încarcă planurile...",
-    "e357d396871d": "Stea",
     "ba89e1b6dd81": "Conținutul abonat",
     "732f4d852708": "Creați primul plan",
     "f04dca8697ae": "Planurile de abonament",
@@ -17108,7 +17092,6 @@
     "2c94a53da07c": "Construiește Riftn vorbind cu el. Postează idei și rapoarte de bug-uri sub formă de prompturi, votează ce au cerut alții și urmărește-le parcursul de la În așteptare la Lansat.",
     "64ce9ca9f7d1": "Construiește: modelează Riftn vorbind cu el",
     "5697d03daef4": "Caracteristici",
-    "c46c50e9cf58": "Încă nu există caracteristici",
     "b98adf20f5f3": "Portofel: Gestionează-ți activele crypto",
     "00787feeb046": "Vizualizați soldurile, trimiteți și primiți token-uri și gestionați activele criptografice în mai multe lanțuri pe Riftn.",
     "112e22b0fd15": "Portofel Riftn — rețele sociale descentralizate, rezistență la cenzură și libertate de exprimare",
@@ -17418,7 +17401,6 @@
     "724e78a3254c": "Copiază Legătura",
     "d8c1b1fc3a37": "Nu există fluxuri live",
     "2df01a03ff43": "Nu există match-uri",
-    "4d765c1adda1": "Încercați să ajustați filtrele",
     "7179ea0035fc": "Ștergeți filtrele",
     "989bd871eac5": "Cumpărați Token-uri",
     "1515cc6f1d25": "Această secțiune este în prezent în construcție.",

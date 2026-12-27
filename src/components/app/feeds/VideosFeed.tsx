@@ -10,7 +10,6 @@ import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { scrollDocumentTo } from '@/lib/document-scroll';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -33,7 +32,6 @@ import { useNavigate } from 'react-router-dom';
 import Play from "@/components/ui/cut-icons/play";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { VideosFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
@@ -776,15 +774,11 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
 
   // Filtered empty state (when filters return no results but API has data)
   const FilteredEmptyState = () => (
-    <div className="flex flex-col items-center justify-center py-12 text-center">
-      <ThemedIcon icon="search" alt="" className="w-12 h-12 object-contain mb-3 opacity-65" />
-      <h3 className="text-white font-semibold mb-1"><TranslationText name="copy.2df01a03ff43" fallback={"No matches"} /></h3>
-      <p className="text-zinc-400 text-sm mb-3"><TranslationText name="copy.4d765c1adda1" fallback={"Try adjusting your filters"} /></p>
-      <button 
-        onClick={clearFilters}
-        className="text-sm text-white/70 hover:text-white underline"
-      ><TranslationText name="copy.7179ea0035fc" fallback={"Clear filters"} /></button>
-    </div>
+    <AppState
+      icon="search"
+      title={_translateCopy("copy.2df01a03ff43", { defaultValue: "No matches" })}
+      primaryAction={{ label: _translateCopy("copy.7179ea0035fc", { defaultValue: "Clear filters" }), onClick: clearFilters }}
+    />
   );
 
   const { isAutoRetrying } = useAutoRetryFeed({

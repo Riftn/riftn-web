@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { AppState } from '@/components/app/AppState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -125,9 +126,7 @@ export function SkillsLibrary() {
       ) : isError && !skills.length ? (
         <LoadFailed onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
-        <div className="p-10 text-center text-zinc-500 text-sm">
-          {query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')}
-        </div>
+        <AppState icon="assistant" title={query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map((s) => (

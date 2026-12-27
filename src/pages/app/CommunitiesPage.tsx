@@ -7,7 +7,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Shows user's communities first (owned at top), then all communities sorted by member count.
  */
 
-import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Star } from 'lucide-react';
@@ -17,7 +17,7 @@ import Search from "@/components/ui/cut-icons/search";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import Trending from "@/components/ui/cut-icons/trending";
 
-import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { CleanWords } from '@/components/app/clean/CleanKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserCommunities, useDiscoverCommunities, useCommunityActivityScores } from '@/hooks/use-communities';
@@ -327,10 +327,7 @@ export default function CommunitiesPage() {
           ) : filteredMine.length === 0 && (allFailed || mineFailed) ? (
             <LoadFailed onRetry={() => { void refetchAll(); if (mineFailed) void refetchMine(); }} size="section" />
           ) : filteredMine.length === 0 ? (
-            <div className="text-center py-12">
-              <ThemedIcon icon="communities" alt="" className="w-14 h-14 object-contain mx-auto mb-3 opacity-65" />
-              <p className="text-zinc-500 text-sm">{t('communities.noCommunities')}</p>
-            </div>
+            <PageEmpty icon="communities" title={t('communities.noCommunities')} />
           ) : null}
         </div>
       )}

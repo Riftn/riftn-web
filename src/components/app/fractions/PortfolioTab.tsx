@@ -16,7 +16,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { HandCoins } from "lucide-react";
-import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
 import { PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
@@ -117,10 +116,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
 
   if (!isAuthenticated) {
     return (
-      <div className="text-center py-16">
-        <Wallet className="w-10 h-10 text-white/15 mx-auto mb-3" />
-        <p className="text-white/40 text-sm">{t('fractions.signInToSee')}</p>
-      </div>
+      <PageEmpty icon="fractions" title={t('fractions.signInToSee')} />
     );
   }
 

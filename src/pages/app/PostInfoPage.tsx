@@ -25,7 +25,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 
-import { PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageIsland, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 
@@ -369,34 +369,8 @@ export default function PostInfoPage() {
     return (
       <div data-glass-page className="min-h-screen bg-black">
         <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
-        
-        <div className="flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto mt-16">
-          {/* Animated processing indicator */}
-          <div className="relative mb-6">
-            <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-white/15 to-white/5 flex items-center justify-center">
-              <Loader2 className="w-10 h-10 text-white animate-spin" />
-            </div>
-            <div className="absolute inset-0 rounded-xl bg-white/10 animate-ping" />
-          </div>
-          
-          <h2 className="text-xl font-semibold text-white mb-3">
-            {t('postInfo.uploadProcessing')}
-          </h2>
-          
-          <p className="text-white/60 text-sm leading-relaxed mb-4">
-            {t('postInfo.processingDesc')}
-          </p>
-          
-          <p className="text-white/40 text-xs leading-relaxed">
-            {t('postInfo.processingNote')}
-          </p>
-          
-          <button
-            data-swipe-back onClick={() => navigate(-1)}
-            className="mt-8 px-6 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-sm font-medium transition-colors"
-          >
-            {t('postInfo.goBack')}
-          </button>
+        <div data-empty-panes className="p-3">
+          <PageEmpty icon="posts" title={t('postInfo.uploadProcessing')} body={t('postInfo.processingDesc')} />
         </div>
       </div>
     );
