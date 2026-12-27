@@ -8,6 +8,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
 import { getPremiumAmong } from '@/lib/api/dehub/premium';
 import { getAccountSummariesByUsernames } from '@/lib/api/dehub/users';
+import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { PREMIUM_TICK_SVG } from '@/lib/name-badge-layout';
 import { getBadgeUrl, parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
@@ -74,6 +75,9 @@ const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.7, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
 };
 
+/** The games whose maker can ask tokens for a start. */
+export const PRICED = ['okey', 'gratitude', 'spend', 'chestard'];
+
 export interface ArcadeMaker {
   name: string;
   /** Without the @. Riftn accounts and outside makers both have one. */
@@ -97,6 +101,10 @@ export interface ArcadePlace {
   focus?: readonly [number, number];
   end?: boolean;
   maker: ArcadeMaker;
+  /** "Created by", over the maker. */
+  by: string;
+  /** "Price: Free", or what a game costs. Missing while that is not known. */
+  price?: string;
   manualHref?: string;
   onlineHref?: string;
   slowHref?: string;
@@ -128,6 +136,15 @@ export function useArcadePlaces(wallet: string | null) {
 
   const places = useMemo(() => {
     const made: ArcadePlace[] = [];
+    const by = t('arcade.createdBy', 'Created by');
+    const priceOf = (slug: string) => {
+      const known = listings.data?.prices;
+      if (PRICED.includes(slug) && !known) return undefined;
+      const rule = known?.[slug];
+      if (!rule?.price) return t('arcade.price', { defaultValue: 'Price: {{price}}', price: t('arcade.priceFree', 'Free') });
+      const tokens = t('arcade.priceTokens', { defaultValue: '{{amount}} tokens', amount: rule.price.toLocaleString() });
+      return t('arcade.price', { defaultValue: 'Price: {{price}}', price: rule.mode === 'daily' && rule.free ? t('arcade.priceAfterFree', { defaultValue: '{{free}} free a day, then {{tokens}}', free: formatCount(rule.free), tokens }) : tokens });
+    };
     for (const group of GROUPS) {
       const username = group.username ?? (group.id === 'riftn' ? 'riftn' : undefined);
       const person = username ? people.find((one) => one.username?.toLowerCase() === username) : undefined;
@@ -148,17 +165,17 @@ export function useArcadePlaces(wallet: string | null) {
         if (game === SQUARE) {
           if (!kids) made.push({
             id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
-            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker,
+            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, price: priceOf(SQUARE.slug),
           });
         } else if ('listingSlug' in game) {
           const editable = Boolean(listings.data?.editable.includes(game.listingSlug)), hidden = Boolean(listings.data?.hidden.includes(game.listingSlug));
           if (listings.data && (!hidden || editable)) made.push({
             id: game.listingSlug, title: t(game.titleKey, { defaultValue: game.title }), line: t(game.blurbKey, { defaultValue: game.blurb }),
-            action: t('arcade.play', 'Play'), href: game.href, art: game.art, maker, listing: { slug: game.listingSlug, hidden, editable },
+            action: t('arcade.play', 'Play'), href: game.href, art: game.art, maker, by, price: priceOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
           });
         } else if ('tagline' in game) {
           made.push({
-            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], maker,
+            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], maker, by, price: priceOf(game.slug),
             manualHref: game.manual ? `/arcade/${game.slug}?manual=1` : undefined, onlineHref: game.onlineHref, slowHref: game.slowHref,
           });
         }

@@ -49,25 +49,15 @@ export function facade(canvas: HTMLCanvasElement, { width, height, sill, screen:
   // Shop front.
   x.fillStyle = '#0a0a0e';
   x.fillRect(middle - (wide / 2 + 0.14) * p, up(2.8), (wide + 0.28) * p, 2.8 * p);
-  const left = middle + (hole.x - hole.width / 2) * p, edge = 0.09 * p;
-  x.fillStyle = see(tint, 0.9);
-  x.fillRect(left - edge, up(hole.height) - edge, hole.width * p + edge * 2, hole.height * p + edge);
-  x.clearRect(left, up(hole.height), hole.width * p, hole.height * p);
-}
-
-/** What stands at the back of the hall behind the door: the game itself. */
-export function doorway(canvas: HTMLCanvasElement, art: HTMLCanvasElement | null, tint: Tint) {
-  const x = pen(canvas, 256, 304);
-  x.fillStyle = see(tint, 1);
-  x.fillRect(0, 0, 256, 304);
-  if (art) {
-    const part = art.height * 256 / 304;
-    x.drawImage(art, (art.width - part) / 2, 0, part, art.height, 0, 0, 256, 304);
-  }
-  const shade = x.createLinearGradient(0, 0, 0, 304);
-  shade.addColorStop(0, 'rgba(0,0,0,.35)'); shade.addColorStop(0.3, 'rgba(0,0,0,0)'); shade.addColorStop(0.75, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.45)');
-  x.fillStyle = shade;
-  x.fillRect(0, 0, 256, 304);
+  // An arch, a little wider than the opening: the portal's stones cover the cut.
+  const half = (hole.width / 2 + 0.12) * p, at = middle + hole.x * p, spring = up(hole.height - hole.width / 2);
+  x.globalCompositeOperation = 'destination-out';
+  x.beginPath();
+  x.moveTo(at - half, canvas.height); x.lineTo(at - half, spring);
+  x.arc(at, spring, half, Math.PI, 0);
+  x.lineTo(at + half, canvas.height);
+  x.fill();
+  x.globalCompositeOperation = 'source-over';
 }
 
 const FACE = 'Manrope, sans-serif';
@@ -87,9 +77,9 @@ export function title(canvas: HTMLCanvasElement, words: string, tint: Tint) {
   x.fillText(words, 512, 67);
 }
 
-/** Who made it, the way a post says it: picture, name, badge, handle. */
-export function sign(canvas: HTMLCanvasElement, { name, handle }: { name: string; handle?: string }, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
-  const scale = 112, x = pen(canvas, 6.8 * scale, 2.1 * scale), side = 1.4 * scale, top = (canvas.height - side) / 2;
+/** Who made it, the way a post says it: picture, name, badge, handle. What it costs goes under that. */
+export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, price }: { maker: { name: string; handle?: string }; by: string; price?: string }, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
+  const scale = 112, x = pen(canvas, 6.8 * scale, 2.6 * scale), side = 1.24 * scale, top = 0.64 * scale;
   x.fillStyle = '#0a0a0e';
   x.fillRect(0, 0, canvas.width, canvas.height);
   x.save();
@@ -110,7 +100,7 @@ export function sign(canvas: HTMLCanvasElement, { name, handle }: { name: string
   }
   x.restore();
 
-  const left = 0.14 * scale + side + 0.32 * scale, letters = 0.62 * scale, baseline = handle ? top + 0.62 * scale : canvas.height / 2 + letters * 0.35;
+  const left = 0.14 * scale + side + 0.32 * scale, letters = 0.62 * scale, baseline = handle ? top + 0.56 * scale : top + side / 2 + letters * 0.35;
   const room = canvas.width - left - 0.1 * scale - (badge ? letters * 1.25 : 0);
   const fits = (words: string, most: number) => {
     let cut = words;
@@ -119,6 +109,15 @@ export function sign(canvas: HTMLCanvasElement, { name, handle }: { name: string
   };
   x.textAlign = 'left';
   x.textBaseline = 'alphabetic';
+  x.fillStyle = 'rgba(255,255,255,.8)';
+  x.font = `500 ${0.36 * scale}px ${FACE}`;
+  x.fillText(fits(by, canvas.width - 0.3 * scale), 0.14 * scale, 0.44 * scale);
+  if (price) {
+    x.fillStyle = '#fff';
+    let size = 0.4 * scale;
+    do x.font = `600 ${size}px ${FACE}`; while (x.measureText(price).width > canvas.width - 0.3 * scale && (size -= 2) > 0.28 * scale);
+    x.fillText(fits(price, canvas.width - 0.3 * scale), 0.14 * scale, top + side + 0.52 * scale);
+  }
   x.fillStyle = '#fff';
   // A long name is written a little smaller before it is cut short.
   let size = letters;
@@ -132,17 +131,8 @@ export function sign(canvas: HTMLCanvasElement, { name, handle }: { name: string
   if (handle) {
     x.font = `400 ${0.46 * scale}px ${FACE}`;
     x.fillStyle = 'rgba(255,255,255,.86)';
-    x.fillText(fits(`@${handle}`, canvas.width - left - 0.1 * scale), left, baseline + 0.62 * scale);
+    x.fillText(fits(`@${handle}`, canvas.width - left - 0.1 * scale), left, baseline + 0.58 * scale);
   }
-}
-
-/** The hall behind a door, from the street to its far end, where the light comes from. */
-export function passage() {
-  const canvas = document.createElement('canvas'), x = pen(canvas, 128, 4), light = x.createLinearGradient(0, 0, 128, 0);
-  light.addColorStop(0, '#2c2c2c'); light.addColorStop(0.55, '#7a7a7a'); light.addColorStop(1, '#fff');
-  x.fillStyle = light;
-  x.fillRect(0, 0, 128, 4);
-  return canvas;
 }
 
 /** A soft round light. */

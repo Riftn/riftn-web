@@ -8,7 +8,7 @@
  * answered yet.
  */
 import { useSyncExternalStore } from 'react';
-import { personName } from '@/lib/person-name';
+import { personName, shortWallet } from '@/lib/person-name';
 
 export interface CoAuthorUser {
   address: string;
@@ -115,7 +115,7 @@ export function useCoAuthors(tokenId?: string | number | null): CoAuthorState {
 
 /** The name a byline shows for one person. */
 export function coAuthorName(user: CoAuthorUser): string {
-  return personName(user);
+  return personName(user, shortWallet(user.address));
 }
 
 /** Ask for the co-author sheet of a post; the host mounted once in App opens it. */

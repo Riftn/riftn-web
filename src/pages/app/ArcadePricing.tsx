@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRICED } from '@/components/app/arcade/arcade-places';
 import { playQuote, savePlayPrice, type PlayRule } from '@/lib/api/dehub/games';
 
 export function ArcadePricing({ slug }: { slug: string }) {
@@ -8,7 +9,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
   const [free, setFree] = useState('');
   const [price, setPrice] = useState('');
   const [message, setMessage] = useState('');
-  if (!['okey', 'gratitude', 'spend', 'chestard'].includes(slug)) return null;
+  if (!PRICED.includes(slug)) return null;
 
   async function change(save: boolean) {
     if (busy) return;

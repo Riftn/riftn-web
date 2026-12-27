@@ -18,6 +18,7 @@ import { profilePath } from '@/lib/profile-path';
 import { StreetStill } from './ArcadeNight';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { remember, remembered, streetStill } from './arcade-view';
+import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
 
@@ -70,8 +71,10 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
     else if (username) navigate(profilePath(username));
     else if (profileUrl) window.open(profileUrl, '_blank', 'noopener,noreferrer');
   };
-  const act = useRef({ go, visit });
-  act.current = { go, visit };
+  // The app opens the game on its own screen, over this one.
+  const arrive = (picture: HTMLCanvasElement) => { if (!open) carry(picture); };
+  const act = useRef({ go, visit, arrive });
+  act.current = { go, visit, arrive };
 
   useEffect(() => {
     const turned = () => setNarrow(window.innerWidth / window.innerHeight < 0.85);
@@ -90,7 +93,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === remembered()), still, {
           at: (index) => { setAt(index); if (index !== null && index >= 0) remember(now()[index]?.id ?? ''); },
-          enter: (index) => act.current.go(now()[index]),
+          enter: (index, picture) => { if (picture) act.current.arrive(picture); act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: () => { setReady(true); latest.current.onReady?.(); },
           failed: () => {
@@ -192,7 +195,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
       <footer data-shown={at !== null && ready ? '' : undefined}>
         {place ? (
           <p aria-live="polite">
-            <span className="sr-only">{`${place.title}, ${place.maker.name}. `}</span>
+            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
             {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
           </p>
         ) : (

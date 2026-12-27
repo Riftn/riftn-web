@@ -436,8 +436,6 @@ export function PostBgPicker({ open, current: profileCurrent, name, handle, avat
   };
   const canSave = !saving && !(sel === POST_BG_PHOTO_ID && !photoSrc);
 
-  const kindLabel = (b: PostBg) => (b.kind === 'moving' ? t('postBg.moving', 'Moving') : b.kind === 'photo' ? t('postBg.yours', 'Yours') : t('postBg.still', 'Still'));
-
   const tile = (b: PostBg | null) => {
     const shown = b && b.kind === 'photo' ? (photoSrc ? { ...b, image: photoSrc } : null) : b && colorsById[b.id] ? withPostBgColors(b, colorsById[b.id]) : b;
     return (
@@ -512,7 +510,6 @@ export function PostBgPicker({ open, current: profileCurrent, name, handle, avat
 
         <div className="pbg-picker-name" aria-live="polite">
           <b>{bg ? t(`postBg.names.${bg.id}`, bg.name) : followsProfile ? t('postBg.sameAsProfile', 'Profile') : t('postBg.none', 'None')}</b>
-          <span>{bg ? kindLabel(bg) : followsProfile ? t('postBg.sameAsProfileSub', 'Same as your profile') : t('postBg.plain', 'Plain posts')}</span>
         </div>
 
         <div className="pbg-colors">
@@ -569,8 +566,8 @@ export function PostBgPicker({ open, current: profileCurrent, name, handle, avat
 
         <div className="pbg-chips" role="group" aria-label={t('postBg.jump', 'Jump to')}>
           <button type="button" className="pbg-chip" aria-pressed={sel === POST_BG_PHOTO_ID} onClick={() => jump(POST_BG_PHOTO_ID)}>{t('postBg.yours', 'Yours')}</button>
-          <button type="button" className="pbg-chip" aria-pressed={!!bg && bg.kind === 'moving'} onClick={() => jump(MOVING[0].id)}>{t('postBg.moving', 'Moving')} · {MOVING.length}</button>
-          <button type="button" className="pbg-chip" aria-pressed={!!bg && bg.kind === 'still'} onClick={() => jump(STILL[0].id)}>{t('postBg.still', 'Still')} · {STILL.length}</button>
+          <button type="button" className="pbg-chip" aria-pressed={!!bg && bg.kind === 'moving'} onClick={() => jump(MOVING[0].id)}>{t('postBg.moving', 'Moving')}</button>
+          <button type="button" className="pbg-chip" aria-pressed={!!bg && bg.kind === 'still'} onClick={() => jump(STILL[0].id)}>{t('postBg.still', 'Still')}</button>
         </div>
 
         <div className="pbg-strip" ref={stripRef} role="radiogroup" aria-label={t('postBg.title', 'Post background')} onScroll={onScroll}>
@@ -581,7 +578,6 @@ export function PostBgPicker({ open, current: profileCurrent, name, handle, avat
           <span className="pbg-strip-divider" aria-hidden />
           {STILL.map(tile)}
         </div>
-        <p className="pbg-picker-hint">{t('postBg.hint2', 'Swipe to try each one, tap a colour to change it. Only you can change this.')}</p>
       </div>
     </div>
     </ProfilePostBgArtContext.Provider>,
