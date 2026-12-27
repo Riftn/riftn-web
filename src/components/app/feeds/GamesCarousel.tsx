@@ -1,20 +1,21 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Gamepad2, Play } from 'lucide-react';
 import { useArcadePlaces } from '../arcade/arcade-places';
 
 export default function GamesCarousel() {
+  const headingId = useId();
   const { t } = useTranslation();
   const rail = useRef<HTMLDivElement>(null);
   const { places } = useArcadePlaces(null);
   const games = places.filter(place => !place.listing?.hidden);
   if (!games.length) return null;
   return (
-    <section aria-label={t('arcade.games', 'Games')} className="min-w-0">
+    <section aria-labelledby={headingId} className="min-w-0">
       <div className="mb-3 flex items-center gap-2">
         <Gamepad2 aria-hidden size={22} />
-        <h3 className="text-lg font-bold">{t('arcade.games', 'Games')}</h3>
+        <h3 id={headingId} className="text-lg font-bold" translate="no">Riftn Games</h3>
         <Link to="/arcade" className="ms-auto px-2 text-sm font-medium hover:underline">{t('arcade.viewAll', 'View arcade')}</Link>
         {[-1, 1].map(step => (
           <button key={step} type="button" className="grid size-9 place-items-center rounded-full bg-current/5 hover:bg-white/15"
