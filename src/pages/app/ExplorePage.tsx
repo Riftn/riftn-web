@@ -938,7 +938,7 @@ export default function ExplorePage() {
 
       {/* Content */}
       <PageBody>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {isSearching ? (
             <motion.div
               key="search-results"

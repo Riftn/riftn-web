@@ -8,7 +8,6 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useState, useEffect, useRef } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { motion } from 'framer-motion';
 import { formatUnits, parseUnits } from 'ethers';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiCall } from '@/lib/api/dehub/core';
@@ -839,10 +838,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       <div data-kit-flat-skip className={cn("grid gap-3 sm:gap-4", !withdrawalsOnly && userStaked > 0 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
         {/* Keep the receipt controls available for deposits started before the switch. */}
         {(!withdrawalsOnly || (pendingStake && pendingStake.wallet.toLowerCase() === currentWallet)) && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
+        <div
           data-kit-section
           className="bg-zinc-900 p-4"
         >
@@ -918,15 +914,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             </button>
           </div>
           </>}
-        </motion.div>
+        </div>
         )}
 
         {/* Unstake — only visible when user has staked balance */}
         {userStaked > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
             data-kit-section
             className="bg-zinc-900 p-4"
           >
@@ -983,16 +976,13 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                 </p>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
 
       {/* User Balance Row — Staked + Unstaked + Rewards + Claim */}
       {userData && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <div
           data-kit-section
           className="grid grid-cols-2 gap-x-3 gap-y-4 bg-zinc-900 p-4 sm:grid-cols-4"
         >
@@ -1032,15 +1022,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
               {t('staking.claim')}
             </span>
           </LiquidGlassBubble>
-        </motion.div>
+        </div>
       )}
 
       {/* Deposit History Panel */}
       {showDeposits && userData && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
+        <div
           data-kit-section
           className="overflow-hidden bg-zinc-900"
         >
@@ -1115,15 +1102,12 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
               })}
             </div>
           )}
-        </motion.div>
+        </div>
       )}
 
       {/* Withdrawals History Panel */}
       {showWithdrawals && userData && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
+        <div
           data-kit-section
           className="overflow-hidden bg-zinc-900"
         >
@@ -1171,7 +1155,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
               })}
             </div>
           )}
-        </motion.div>
+        </div>
       )}
 
 
