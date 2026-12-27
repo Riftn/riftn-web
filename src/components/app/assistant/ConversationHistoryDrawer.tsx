@@ -629,7 +629,6 @@ export function ConversationHistoryDrawer({
               <AppState
                 icon="assistant"
                 title={_copy("copy.0d60084f056e", { defaultValue: "No conversations yet" })}
-                description={_copy("copy.89b532bf8e17", { defaultValue: "Start chatting to save a conversation." })}
                 size="drawer"
               />
             ) : (

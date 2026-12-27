@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { downloadFreeAsset, searchFreeAssets, searchFreeCoverPhotos, type FreeAsset } from '@/lib/editor/freeAssets';
 import { cn } from '@/lib/utils';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { AppState } from '@/components/app/AppState';
 
 interface FreeImagesSheetProps {
   open: boolean;
@@ -122,7 +123,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
           ) : !items ? (
             <PageTilesLoading tiles={12} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />
           ) : items.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">{t('freeImages.empty', { defaultValue: 'No photos found. Try another word.' })}</p>
+            <AppState icon="images" title={t('freeImages.empty', { defaultValue: 'No photos found' })} size="drawer" />
           ) : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {items.map((asset) => (

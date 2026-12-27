@@ -3664,7 +3664,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   <AppState
                     icon={searchQuery ? 'search' : 'posts'}
                     title={searchQuery ? t('comments.searchEmptyTitle') : t('comments.emptySearchTabTitle')}
-                    description={searchQuery ? t('comments.searchEmptyBody') : undefined}
                     kind={searchQuery ? 'search-empty' : 'empty'}
                     size={emptySize}
                   />

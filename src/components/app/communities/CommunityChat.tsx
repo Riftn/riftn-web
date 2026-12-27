@@ -1460,7 +1460,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               <AppState
                 icon="search"
                 title={_copy("copy.bf3cda441288", { defaultValue: "No matching messages" })}
-                description={_copy("copy.c3de7ea4ce48", { defaultValue: "No messages match \"{{value1}}\".", value1: searchQuery })}
                 kind="search-empty"
                 size="compact"
                 className="h-full"

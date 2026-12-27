@@ -323,7 +323,6 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
               <AppState
                 icon="accounts"
                 title={t('communities.manage.noAdminsTitle', { defaultValue: 'No administrators yet' })}
-                description={t('communities.manage.noAdmins', { defaultValue: 'Promote a member to help you moderate.' })}
                 size="compact"
               />
             )

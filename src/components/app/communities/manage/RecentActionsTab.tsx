@@ -437,9 +437,6 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
             title={filter === 'all'
               ? t('communities.manage.recentActions.emptyTitle', { defaultValue: 'No recent actions' })
               : t('communities.manage.recentActions.emptyFilter', { defaultValue: 'No actions of this kind yet.' })}
-            description={filter === 'all'
-              ? t('communities.manage.recentActions.empty', { defaultValue: 'Moderation actions will show up as they happen.' })
-              : undefined}
             kind={filter === 'all' ? 'empty' : 'search-empty'}
             size="section"
           />

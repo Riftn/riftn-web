@@ -3741,7 +3741,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         <AppState
           icon="search"
           title={_copy("copy.bf3cda441288", { defaultValue: "No matching messages" })}
-          description={_copy("copy.c3de7ea4ce48", { defaultValue: "No messages match \"{{value1}}\".", value1: searchQuery })}
           kind="search-empty"
           size="compact"
           className="h-full"
@@ -4242,7 +4241,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           )}
 
           {hasHistory && messages.length === 0 && !feeRequired && (
-            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.e65ae0cd6a5a", { defaultValue: "Say hello to start the conversation." })} size="section" className="h-full" />
+            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
           )}
 
           {threadRows}

@@ -387,7 +387,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
       ) : search.failed ? (
         <LoadFailed onRetry={search.retry} className="h-full" />
       ) : nothing ? (
-        <AppState icon="search" title={_copy('publicChat.noResults', { defaultValue: 'No messages found' })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" className="h-full" />
+        <AppState icon="search" title={_copy('publicChat.noResults', { defaultValue: 'No messages found' })} kind="search-empty" size="compact" className="h-full" />
       ) : (
         <>
           {!person && search.people.length ? (

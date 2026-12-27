@@ -1195,7 +1195,6 @@ export default function ExplorePage() {
                   <AppState
                     icon="search"
                     title={_copy("copy.9b5b63048faa", { defaultValue: "No content found in this category" })}
-                    description={_copy("copy.cc4d2b473cad", { defaultValue: "Try another category or check back later." })}
                     kind="search-empty"
                     size="section"
                   />
@@ -1238,7 +1237,6 @@ export default function ExplorePage() {
                     <AppState
                       icon="search"
                       title={_copy("copy.9b5b63048faa", { defaultValue: "No content found in this category" })}
-                      description={_copy("copy.cc4d2b473cad", { defaultValue: "Try another category or check back later." })}
                       kind="search-empty"
                       size="section"
                     />

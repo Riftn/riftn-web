@@ -167,7 +167,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
       </AnimatePresence>
 
       {!loading && query.length >= 2 && results.length === 0 && (
-        <AppState icon="search" title={_copy("copy.6cd980a3f9e2", { defaultValue: "No tokens found" })} description={_copy("copy.b8c0275bd491", { defaultValue: "No tokens match \"{{value1}}\".", value1: query })} kind="search-empty" size="compact" />
+        <AppState icon="search" title={_copy("copy.6cd980a3f9e2", { defaultValue: "No tokens found" })} kind="search-empty" size="compact" />
       )}
     </div>
   );

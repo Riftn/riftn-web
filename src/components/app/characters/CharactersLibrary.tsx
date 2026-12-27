@@ -123,7 +123,6 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
           title={query
             ? _copy("copy.5ce6ec90ac07", { defaultValue: "No characters match your search" })
             : filter === 'mine' ? _copy("copy.cc52c8c41b88", { defaultValue: "No characters yet" }) : _copy("copy.4572ea7d20e3", { defaultValue: "No public characters yet" })}
-          description={query ? _copy("copy.aae7b50a919a", { defaultValue: "Try a different name or description." }) : filter === 'mine' ? _copy("copy.d9a8544a6162", { defaultValue: "Create a character to get started." }) : undefined}
           kind={query ? 'search-empty' : 'empty'}
           size="section"
           primaryAction={filter === 'mine' && !query ? { label: _copy("copy.4708d98a07eb", { defaultValue: "New character" }), onClick: create } : undefined}

@@ -220,7 +220,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
               })}
             </div>
           ) : (
-            <AppState icon="bookmarks" title={_copy("copy.8a66376ee6fc", { defaultValue: "No folders yet" })} description={_copy("copy.40952f27a655", { defaultValue: "Create one below to organize this post." })} size="drawer" />
+            <AppState icon="bookmarks" title={_copy("copy.8a66376ee6fc", { defaultValue: "No folders yet" })} size="drawer" />
           )}
         </div>
 

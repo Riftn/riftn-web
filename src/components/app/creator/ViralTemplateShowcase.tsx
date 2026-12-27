@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Play, Search } from 'lucide-react';
 import { VIRAL_TEMPLATES, TEMPLATE_FEATURED_IDS, type ViralTemplate } from '@/lib/creator/viralTemplates';
+import { AppState } from '@/components/app/AppState';
 
 const CATEGORIES = ['all', 'effects', 'characters', 'dance', 'sports', 'products', 'seasonal'] as const;
 
@@ -70,7 +71,7 @@ export function ViralTemplateShowcase({ onPick }: { onPick: (effect: ViralTempla
           <div><h3 className="text-sm font-semibold">{effect.name}</h3><p className="mt-1 text-xs text-white/45">{t(`viralTemplates.${effect.category}`)} · {t('viralTemplates.previewUnavailable')}</p></div>
           <button type="button" onClick={() => choose(effect)} aria-label={t('viralTemplates.useNamed', { name: effect.name })} className="min-h-11 shrink-0 px-2 text-sm font-semibold underline underline-offset-4">{t('viralTemplates.use')}</button>
         </div>)}</div>
-        {results.length === 0 && <p className="py-6 text-white/60">{t('viralTemplates.empty')}</p>}
+        {results.length === 0 && <AppState icon="search" title={t('viralTemplates.empty')} size="section" />}
         {results.length > limit && <button type="button" onClick={() => setLimit(limit + 24)} className="mt-5 min-h-11 rounded-[10px] border border-white/20 px-6 text-sm font-semibold">{t('viralTemplates.more')}</button>}
       </div>}
   </section>;
