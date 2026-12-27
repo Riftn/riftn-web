@@ -207,7 +207,9 @@ describe('profile wallet', () => {
 describe('wiring', () => {
   it('feeds the section pages, the music page, the post page and the profile page', () => {
     expect(WORKER).toContain('await sectionLiveHtml(sectionKey, heldFeedRows)');
-    expect(WORKER).toContain("await sectionLiveHtml('music', heldFeedRows)");
+    expect(WORKER).toContain("const [tracks, upcoming] = await Promise.all([");
+    expect(WORKER).toContain("sectionLiveHtml('music', heldFeedRows)");
+    expect(WORKER).toContain("injectBeforeCta(html, tracks + entityLinks('Upcoming events', events, upcoming))");
     expect(WORKER).toContain('postListHtml(\'Recent posts\', rows || []');
     expect(WORKER).toContain('commentsHtml(threadRecord, nodes)');
   });
