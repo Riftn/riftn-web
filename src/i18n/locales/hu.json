@@ -2642,7 +2642,6 @@
     "joined": "Csatlakozott",
     "reach": {
       "total": "Teljes elérés",
-      "breakdownTitle": "Honnan származik ez a hatókör?",
       "dehubFollowers": "Riftn követők",
       "verified": "A közösségi adatok az alkotó által összekapcsolt fiókokból származnak.",
       "selfReported": "A közösségi követők számát az alkotó adja meg."

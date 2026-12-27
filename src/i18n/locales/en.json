@@ -4840,7 +4840,6 @@
     "joined": "Joined",
     "reach": {
       "total": "Total reach",
-      "breakdownTitle": "Where this reach comes from",
       "dehubFollowers": "Riftn followers",
       "verified": "Social counts come from accounts the creator connected.",
       "selfReported": "Social follower counts are entered by the creator."
