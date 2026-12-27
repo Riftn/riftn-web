@@ -587,7 +587,7 @@ export function NewConversationModal({
               ) : searchFailed && !searchResults ? (
                 <LoadFailed onRetry={searchAgain} />
               ) : !showSaved && searchResults?.items?.length === 0 ? (
-                <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} description={_copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." })} kind="search-empty" size="compact" />
+                <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} kind="search-empty" size="compact" />
               ) : (
                 <div className="space-y-1 px-2">
                   {searchResults?.items?.filter(user => !showSaved || user.address?.toLowerCase() !== myAddress?.toLowerCase()).map((user) => (

@@ -331,7 +331,6 @@ export function BookmarkFoldersPanel() {
           <AppState
             icon="bookmarks"
             title={_copy("copy.8a66376ee6fc", { defaultValue: "No folders yet" })}
-            description={_copy("copy.dae053ec2a82", { defaultValue: "Create a folder here or file a saved post into one." })}
             size="section"
           />
         ) : (

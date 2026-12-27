@@ -396,7 +396,6 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           <AppState
             icon="messages"
             title={t('communities.manage.invites.emptyTitle', { defaultValue: 'No invite links yet' })}
-            description={t('communities.manage.invites.empty', { defaultValue: 'Create one to invite people directly.' })}
             size="section"
           />
         ) : (

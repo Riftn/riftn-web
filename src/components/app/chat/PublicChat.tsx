@@ -1278,7 +1278,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => refetchRooms(), icon: <RefreshCw /> }}
             />
           ) : !roomsLoading && rooms.length === 0 ? (
-            <AppState icon="messages" title={_copy("copy.979975195132", { defaultValue: "No chat rooms available" })} description={_copy("copy.4449e5c90870", { defaultValue: "Check back later or create a room." })} size="section" className="h-full" />
+            <AppState icon="messages" title={_copy("copy.979975195132", { defaultValue: "No chat rooms available" })} size="section" className="h-full" />
           ) : isLoading ? (
             <ChatLinesLoading />
           ) : historyError && apiMessages.length === 0 ? (

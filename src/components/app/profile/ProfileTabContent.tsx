@@ -103,7 +103,6 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 /** Empty-state copy when the channel toolbar's sort/search is what emptied the tab. */
 const NO_MATCHES_COPY = {
   get title() { return _translateCopy("copy.965b516df3ba", { defaultValue: "Nothing matches" }); },
-  get subtitle() { return _translateCopy("copy.6144d0791f06", { defaultValue: "Try a different search, or clear it to see everything" }); },
 } as const;
 
 // Height estimates for off-screen cards so content-visibility can reserve
@@ -898,7 +897,6 @@ function SubscribersTabPanel({
       <AppState
         icon="subscriptions"
         title={_copy("copy.d1dc938ce4f1", { defaultValue: "No subscription plans" })}
-        description={_copy("copy.440d013a091e", { defaultValue: "{{value1}} hasn't set up any plans yet.", value1: profile?.name || _copy("copy.7387ffb8ad51", { defaultValue: "This creator" }) })}
         size="section"
       />
     );
@@ -1071,8 +1069,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
     return (
       <AppState
         icon="bookmarks"
-        title={t('profile.tabs.playlists')}
-        description={t('bookmarks.playlist.emptyVisitor')}
+        title={t('bookmarks.playlist.emptyVisitor')}
         size="section"
       />
     );
@@ -1228,9 +1225,9 @@ function PlaylistPostsPanel({
         <PageRowsLoading rows={5} className="py-3" />
       ) : query.isLoadingError ? (
         // A 404 here means the owner made it private again after the link was shared.
-        <AppState icon="bookmarks" title={name || t('profile.tabs.playlists')} description={t('bookmarks.playlist.unavailable')} size="section" />
+        <AppState icon="bookmarks" title={t('bookmarks.playlist.unavailable')} size="section" />
       ) : items.length === 0 ? (
-        <AppState icon="bookmarks" title={name} description={t('bookmarks.playlist.noPosts')} size="section" />
+        <AppState icon="bookmarks" title={t('bookmarks.playlist.noPosts')} size="section" />
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
@@ -1309,7 +1306,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
       <AppState
         icon="posts"
         title={(kind === 'likes' ? t('profile.likedPosts.emptyTitle') : t('profile.dislikes.emptyTitle'))}
-        description={isOwnProfile ? (kind === 'likes' ? t('profile.likedPosts.emptyOwn') : t('profile.dislikes.emptyOwn')) : (kind === 'likes' ? t('profile.likedPosts.emptyOther') : t('profile.dislikes.emptyOther'))}
+        description={isOwnProfile ? (kind === 'likes' ? t('profile.likedPosts.emptyOwn') : t('profile.dislikes.emptyOwn')) : undefined}
         size="section"
       />
     );

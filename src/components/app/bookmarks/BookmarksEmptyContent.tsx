@@ -28,7 +28,6 @@ export function BookmarksEmptyContent({ activeTab, searchQuery }: Props) {
     <AppState
       icon={searchQuery ? 'search' : config.icon}
       title={searchQuery ? t('bookmarks.noMatchingBookmarks') : t(config.titleKey)}
-      description={searchQuery ? t('bookmarks.noMatchSearch', { query: searchQuery }) : undefined}
       kind={searchQuery ? 'search-empty' : 'empty'}
       size="page"
     />

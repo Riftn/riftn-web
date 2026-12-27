@@ -1288,7 +1288,7 @@ export function PostAccessToggles({
                   </button>
                 )}
                 {filteredCategories.length === 0 && !categorySearch.trim() ? (
-                  <AppState icon="search" title={_copy("copy.8b22abcaae1f", { defaultValue: "No categories found" })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" />
+                  <AppState icon="search" title={_copy("copy.8b22abcaae1f", { defaultValue: "No categories found" })} kind="search-empty" size="compact" />
                 ) : (
                 shownCategories.map((cat) => (
                   <button

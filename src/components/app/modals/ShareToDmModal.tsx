@@ -464,7 +464,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
             {convosFailed && !conversations.length && !search.trim() ? (
               <LoadFailed onRetry={refetchConvos} size="drawer" />
             ) : !convosLoading && !isSearchingUsers && !hasResults && (
-              <AppState icon={search.trim() ? 'search' : 'messages'} title={search.trim() ? _copy("copy.ea574034aa5a", { defaultValue: "No people found" }) : _copy("copy.0d60084f056e", { defaultValue: "No conversations yet" })} description={search.trim() ? _copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." }) : _copy("copy.47ca5ef7eac6", { defaultValue: "Search for someone above to start a conversation." })} kind={search.trim() ? 'search-empty' : 'empty'} size="compact" />
+              <AppState icon={search.trim() ? 'search' : 'messages'} title={search.trim() ? _copy("copy.ea574034aa5a", { defaultValue: "No people found" }) : _copy("copy.0d60084f056e", { defaultValue: "No conversations yet" })} kind={search.trim() ? 'search-empty' : 'empty'} size="compact" />
             )}
           </div>
         </div>

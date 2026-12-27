@@ -81,7 +81,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
         <h3 className="font-bold">{openInbox ? t('ads.responseLatest', { defaultValue: 'Latest feedback' }) : t('ads.responseResponses', { defaultValue: 'Responses' })}</h3>
         {openInbox && <button className="text-sm font-semibold" type="button" onClick={openInbox}>{t('ads.responseView', { defaultValue: 'View all' })} <OutArrow /></button>}
       </div>
-      {!notes.length && <p className="text-sm text-muted-foreground">{t('ads.responseEmpty', { defaultValue: 'No feedback yet. Responses from sponsored ads will appear here.' })}</p>}
+      {!notes.length && <p className="text-sm text-muted-foreground">{t('ads.responseEmpty', { defaultValue: 'No feedback yet' })}</p>}
       {(openInbox ? notes.slice(0, 2) : notes).map(n => <article key={n.id} className="flex gap-3 border-t border-foreground/10 pt-3">
         <MessageCircle size={17} className="mt-1 shrink-0"/>
         <div className="min-w-0 flex-1 break-words">

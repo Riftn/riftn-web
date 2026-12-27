@@ -153,7 +153,6 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
           <AppState
             icon={isSearching ? 'search' : 'audio'}
             title={isSearching ? _copy("copy.e24b2ca5b6c2", { defaultValue: "No stations found" }) : _copy("copy.a2dbdf6b214a", { defaultValue: "No stations available" })}
-            description={isSearching ? _copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." }) : _copy("copy.8e859a0daaec", { defaultValue: "Try selecting a different genre." })}
             kind={isSearching ? 'search-empty' : 'empty'}
             size="section"
           />

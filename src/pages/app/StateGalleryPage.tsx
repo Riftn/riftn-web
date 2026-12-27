@@ -3888,7 +3888,6 @@ export default function StateGalleryPage() {
             <AppState
               icon="search"
               title={_copy("copy.7d7e36058609", { defaultValue: "No results found" })}
-              description={_copy("copy.6a4877d51d2d", { defaultValue: "Try a different search or remove a filter." })}
               kind="search-empty"
               size="section"
             />

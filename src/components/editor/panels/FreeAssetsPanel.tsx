@@ -377,7 +377,6 @@ export function FreeAssetsPanel() {
           <AppState
             icon="search"
             title={_copy("copy.6b7ba43f75e5", { defaultValue: "No matching assets" })}
-            description={_copy("copy.6d48f83a9539", { defaultValue: "Try a broader search or another format." })}
             kind="search-empty"
             size="compact"
           />

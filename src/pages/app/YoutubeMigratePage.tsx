@@ -761,7 +761,7 @@ export default function YoutubeMigratePage() {
 
         {stage === 'listing' && videos.length === 0 && (
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-            <AppState icon="videos" title={t('migrate.noUploadsTitle')} description={t('migrate.noUploadsBody')} size="section" />
+            <AppState icon="videos" title={t('migrate.noUploadsTitle')} size="section" />
           </section>
         )}
 

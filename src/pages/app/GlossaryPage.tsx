@@ -321,7 +321,6 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
     <AppState
       icon="search"
       title={_copy("copy.71d37c72e19b", { defaultValue: "No results for \"{{value1}}\"", value1: searchQuery })}
-      description={_copy("copy.ce18e358bf01", { defaultValue: "Try a different term." })}
       kind="search-empty"
       size="section"
     />

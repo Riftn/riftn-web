@@ -129,7 +129,7 @@ export default function CompanyCareersPage() {
                 </ul>
               </PageSection>
             ) : (
-              <ShowEmpty small object="suitcase" title={t('careers.noJobs', 'No open jobs right now')} body={t('careers.noJobsBody', 'Check back soon.')} />
+              <ShowEmpty small object="suitcase" title={t('careers.noJobs', 'No open jobs right now')} />
             )}
           </>
         )}

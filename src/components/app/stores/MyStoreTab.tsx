@@ -206,7 +206,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       )}
       {subTab === 'listings' && (
         storeListings.length === 0 ? (
-          <ShowEmpty small object="gift" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} body={_copy("copy.791685ccbc92", { defaultValue: "Create your first listing to start selling." })} />
+          <ShowEmpty small object="gift" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} />
         ) : (
           <PageSection flush>
             {storeListings.map((l: any) => (
