@@ -296,7 +296,7 @@ export default function CommunitiesPage() {
           ))}
         </div>
       ) : (
-        <div>
+        <div className="space-y-2">
           {isAuthenticated && filteredMine.length > 0 && (
             <div data-community-directory className="space-y-2">
               {filteredMine.map(community => (
@@ -310,10 +310,6 @@ export default function CommunitiesPage() {
                 />
               ))}
             </div>
-          )}
-
-          {isAuthenticated && filteredMine.length > 0 && filteredOthers.length > 0 && (
-            <div className="my-6 border-t border-white/[0.06]" />
           )}
 
           {filteredOthers.length > 0 ? (

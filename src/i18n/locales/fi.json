@@ -2640,7 +2640,6 @@
     "joined": "Liittynyt",
     "reach": {
       "total": "Kokonaisulottuvuus",
-      "breakdownTitle": "Mistä tämä REACH-järjestelmä on peräisin",
       "dehubFollowers": "Riftn-seuraajat",
       "verified": "Sosiaaliset laskelmat tulevat tekijän yhdistämistä tileistä.",
       "selfReported": "Tekijä syöttää sosiaalisen seuraajamäärän."
