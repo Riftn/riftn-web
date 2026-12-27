@@ -1619,18 +1619,18 @@ const MARKETING_PAGES = {
   },
   'arcade/claude-of-duty': {
     title: 'Riftoff | Riftn Arcade',
-    description: 'Play Riftoff on Riftn, a browser first-person shooter that ships no art at all and generates every mesh, texture and sound on your machine. Free, no install.',
-    heading: 'Riftoff: A Browser FPS With No Assets',
-    ...arcadeGameLd('/arcade/riftoff.webp'),
-    bodyHtml: `<p>A first-person shooter that ships no art at all: every mesh, texture and sound is generated in JavaScript on your machine while the level loads.</p>
+    description: 'Play Riftoff free in your browser: a fast first-person shooter with five solo modes, a boss fight and online rooms for eight players. No install.',
+    heading: 'Riftoff: A Free Browser Shooter in a Broken Neon City',
+    ...arcadeGameLd('/arcade/riftoff-2.webp'),
+    bodyHtml: `<p>A fast first-person shooter in a city torn open by a rift. Five solo modes, a boss, five guns, rift grenades and online rooms for eight players.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
 <h2>Controls</h2>
 <ul>
 <li>Move with W, A, S, D or the arrow keys. Look and shoot with the mouse.</li>
-<li>Space jumps, Shift sprints, C crouches and Z goes prone.</li>
-<li>R reloads, G throws a grenade, V is melee, and Q and E lean.</li>
-<li>1, 2 or Tab swap weapons. T is the flashlight. Escape pauses.</li>
-<li>On a phone, move with the on-screen stick and drag to look around.</li>
+<li>Space jumps, Shift sprints and C crouches. Press C while you sprint to slide.</li>
+<li>E dashes, G throws a rift grenade, V is melee and R reloads.</li>
+<li>1, 2 or Tab swap guns. F starts Overdrive when it is charged. Escape pauses.</li>
+<li>On a phone, move with the stick on the left, drag to look around and tap the buttons on the right.</li>
 </ul>
 <p><a href="${APP_URL}/arcade/claude-of-duty">Play Riftoff</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
