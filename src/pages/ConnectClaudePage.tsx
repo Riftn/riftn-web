@@ -97,6 +97,7 @@ export default function ConnectClaudePage() {
         <Link
           to="/app"
           data-on-scene=""
+          data-scene-pane="note"
           className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80"
         >
           <ArrowLeft className="h-4 w-4" />{_copy("copy.2e69c1cda2b3", { defaultValue: "Back to Riftn" })}</Link>
@@ -147,7 +148,7 @@ export default function ConnectClaudePage() {
           </div>
         </PageSection>
 
-        <Link to="/connect/chatgpt" data-on-scene="" className="inline-flex min-h-11 items-center text-sm text-white underline hover:opacity-80">
+        <Link to="/connect/chatgpt" data-on-scene="" data-scene-pane="note" className="inline-flex min-h-11 items-center text-sm text-white underline hover:opacity-80">
           {_copy("copy.dae9ea33bcbd", { defaultValue: "Prefer ChatGPT? Open the ChatGPT guide" })}
         </Link>
       </div>

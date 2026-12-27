@@ -244,7 +244,7 @@ export function EarnTab({ onMake, preview }: { onMake: () => void; preview?: { o
   return (
     <div data-earn-tab className="mx-auto w-full max-w-[640px]">
       {openItems.length ? (
-        <div data-on-scene className="mb-4 flex items-center gap-3 px-1">
+        <div data-on-scene data-scene-pane="bar" className="mb-4 flex items-center gap-3 px-1">
           <p className="min-w-0 flex-1 text-[13px] leading-snug text-white/60">
             {t('earnNft.intro', { defaultValue: 'Join a group, like a post or buy a product, then claim the NFT free. We pay the fee.' })}
           </p>

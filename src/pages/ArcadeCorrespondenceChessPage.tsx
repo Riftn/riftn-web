@@ -8,12 +8,13 @@
  * The server keeps the rules (riftn-backend src/games/chess.service.ts) and
  * sends the legal moves for whoever is on move, so this page only draws.
  */
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Cpu, Crown, Flag, Handshake, ListChecks, Loader2, Share2, Swords } from 'lucide-react';
+import { Check, Cpu, Crown, Flag, Handshake, ListChecks, Loader2, Share2, Swords } from 'lucide-react';
 import { toast } from 'sonner';
 import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
@@ -575,18 +576,7 @@ export default function ArcadeCorrespondenceChessPage() {
         }}
       />
       <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
-        <div className="mb-5 flex items-center gap-3">
-          <Link
-            to={gameId ? '/arcade/correspondence-chess' : '/arcade'}
-            aria-label={t('games.back', { defaultValue: 'Back' })}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-300 ring-1 ring-white/10 hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-lg font-bold text-white"><Crown className="h-5 w-5" />{title}</h1>
-          </div>
-        </div>
+        <ArcadeHead back={gameId ? '/arcade/correspondence-chess' : '/arcade'} icon={<Crown className="h-5 w-5 shrink-0" />} title={title} />
         {gameId ? (
           <GameView id={gameId} wallet={wallet} />
         ) : wallet ? (

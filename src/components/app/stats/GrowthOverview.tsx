@@ -122,20 +122,21 @@ function MissionCard({ mission, order, label, period, formatDate }: {
         </p>
       )}
 
-      <ol className="mt-3 flex flex-wrap gap-1 sm:gap-1.5">
+      {/* One line of equal steps on phones: a wrapped row left its last step alone underneath. */}
+      <ol className="mt-3 flex gap-1 sm:flex-wrap sm:gap-1.5">
         {mission.steps.map((step, index) => {
           const open = !mission.done && index === mission.stage - 1;
           return (
             <li key={step.target} aria-current={open ? 'step' : undefined}
               className={cn(
-                'inline-flex h-7 items-center gap-1 rounded-lg border px-1.5 text-xs tabular-nums sm:px-2',
+                'flex h-7 flex-1 items-center justify-center gap-1 rounded-lg border text-xs tabular-nums sm:flex-none sm:px-2',
                 step.reached
                   ? 'border-transparent bg-[color-mix(in_srgb,currentColor_8%,transparent)] text-white'
                   : open
                     ? 'border-[color-mix(in_srgb,currentColor_45%,transparent)] font-semibold text-white'
                     : 'border-[color-mix(in_srgb,currentColor_25%,transparent)] text-zinc-500',
               )}>
-              {step.reached && <Check aria-hidden className="h-3 w-3 shrink-0" />}
+              {step.reached && <Check aria-hidden className="hidden h-3 w-3 shrink-0 sm:block" />}
               {formatCount(step.target)}
               {step.reached && <span className="sr-only"> {t('statsGrowth.reached')}</span>}
             </li>

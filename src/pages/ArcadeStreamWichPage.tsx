@@ -15,12 +15,13 @@
  * The page wears the skin you picked in every Riftn theme, so its colours are
  * set inline from `streamwich-skins`.
  */
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Camera, Clapperboard, Lightbulb, Loader2, Mic, Palette, Radio, Send, Users, Zap } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Camera, Clapperboard, Lightbulb, Loader2, Mic, Palette, Radio, Send, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
@@ -479,16 +480,9 @@ export default function ArcadeStreamWichPage() {
         }}
       />
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
-        <div className="mb-4 flex items-center gap-3">
-          <Link to="/arcade" aria-label={t('games.back', { defaultValue: 'Back' })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-300 ring-1 ring-white/10 hover:text-white">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-bold text-white">{title}</h1>
-          </div>
+        <ArcadeHead icon={<ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />} title={title}>
           <ArcadeShareMenu slug="streamwich" title={title} />
-        </div>
+        </ArcadeHead>
 
         {isLoading && wallet ? (
           <GameLoading />

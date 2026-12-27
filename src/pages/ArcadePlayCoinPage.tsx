@@ -13,13 +13,14 @@
  * Look: a dark cabinet lit in the coin's own colours (from its generated
  * picture), the same in every theme, like every Arcade game.
  */
+import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Atom, Bot, Cpu, Disc3, Drill, Flame, Hourglass, Infinity as InfinityIcon, Loader2, Moon, Orbit, Pickaxe, Send, Server, Sun, Truck, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Atom, Bot, Cpu, Disc3, Drill, Flame, Hourglass, Infinity as InfinityIcon, Loader2, Moon, Orbit, Pickaxe, Send, Server, Sun, Truck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
@@ -429,27 +430,18 @@ export default function ArcadePlayCoinPage() {
         url={pageUrl}
       />
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
-        <div className="mb-4 flex items-center gap-3">
-          <Link
-            to="/app/playcoins"
-            aria-label={t('games.back', { defaultValue: 'Back' })}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-300 ring-1 ring-white/10 hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          {coin ? <img src={playCoinArtUrl(coin.art)} alt="" className="h-9 w-9 shrink-0 object-contain" /> : null}
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold text-white">{title}</h1>
-            {coin ? (
-              <p className="truncate text-xs text-zinc-400">
-                {t('games.playcoins.madeBy', { defaultValue: 'Made by {{name}}', name: nameOf(coin.creator) })}
-                {' · '}
-                {t('games.playcoins.holders', { defaultValue: '{{formattedCount}} holders', count: coin.holders, formattedCount: num(coin.holders) })}
-              </p>
-            ) : null}
-          </div>
+        <ArcadeHead
+          back="/app/playcoins"
+          icon={coin ? <img src={playCoinArtUrl(coin.art)} alt="" className="h-9 w-9 shrink-0 object-contain" /> : null}
+          title={title}
+          line={coin ? <span className="block truncate">
+            {t('games.playcoins.madeBy', { defaultValue: 'Made by {{name}}', name: nameOf(coin.creator) })}
+            {' · '}
+            {t('games.playcoins.holders', { defaultValue: '{{formattedCount}} holders', count: coin.holders, formattedCount: num(coin.holders) })}
+          </span> : null}
+        >
           {coin ? <ArcadeShareMenu slug={`playcoins/${coin.symbol}`} title={title} /> : null}
-        </div>
+        </ArcadeHead>
 
         {isLoading ? (
           <GameLoading />

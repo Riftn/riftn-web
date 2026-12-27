@@ -69,10 +69,10 @@ export default function ConnectPage() {
       <main className="mx-auto max-w-5xl px-4 pb-12 pt-5 lg:pt-12">
         {asked ? <AccountConnection key={asked} /> : (
           <>
-            <Link to="/" data-on-scene="" className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
+            <Link to="/" data-on-scene="" data-scene-pane="note" className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
               <ArrowLeft className="size-4" />{t('copy.76900f1bfd16', { defaultValue: 'Back' })}
             </Link>
-            <h1 data-on-scene="" className="text-[34px] font-semibold leading-[1.08] tracking-tight lg:text-[52px]">{t('plugIn.title', { defaultValue: 'Plug Riftn into your AI' })}</h1>
+            <h1 data-on-scene="" data-scene-pane="bar" className="text-[34px] font-semibold leading-[1.08] tracking-tight lg:text-[52px]">{t('plugIn.title', { defaultValue: 'Plug Riftn into your AI' })}</h1>
             <div className="mt-6 lg:mt-9"><PlugIn key={who} /></div>
 
             <PageSection className="mt-3 lg:mt-5">

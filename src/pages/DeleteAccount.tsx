@@ -94,7 +94,7 @@ export default function DeleteAccount() {
           without its own head the tab kept the previous route's title. */}
       <SEOHead title={`${t('accountDeletion.title')} | Riftn`} description={t('accountDeletion.warning')} noindex />
       <div className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
-        <Link to={isBanned ? '/app/wallet' : '/app/settings'} data-on-scene="" className="inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
+        <Link to={isBanned ? '/app/wallet' : '/app/settings'} data-on-scene="" data-scene-pane="note" className="inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
           <ArrowLeft className="size-4" />
           {isBanned ? t('wallet.title') : t('accountDeletion.back')}
         </Link>

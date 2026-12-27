@@ -30,7 +30,7 @@ export default function ConnectChatGPTPage() {
           <AccountConnection key={asked} />
         ) : (
           <>
-            <Link to="/app" data-on-scene="" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
+            <Link to="/app" data-on-scene="" data-scene-pane="note" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
               <ArrowLeft className="size-4" />
               {t('copy.2e69c1cda2b3', { defaultValue: 'Back to Riftn' })}
             </Link>
