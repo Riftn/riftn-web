@@ -297,7 +297,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         vec2 forward = ray/distanceToEye;
         vec2 across = vec2(-forward.y,forward.x);
         strip = vec2(position.x*2.,uv.y);
-        paving = source + forward*strip.y*min(48.,distanceToEye*.93) + across*strip.x*1.35;
+        paving = source + forward*strip.y*min(90.,distanceToEye*.97) + across*strip.x*1.35;
         hue = instanceColor;
         gl_Position = projectionMatrix*viewMatrix*vec4(paving.x,.026,paving.y,1.);
       }`,
@@ -319,7 +319,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         float beam = exp(-x*6.)+.28*exp(-x*2.9);
         float grout = smoothstep(.01,.05,fract(tile.y))*smoothstep(.01,.04,fract(tile.x));
         float light = beam*grout*(.08+patchLight)*(ripple*.9+grain*.55);
-        light *= smoothstep(0.,.1,strip.y)*(1.-smoothstep(.52,1.,strip.y));
+        light *= smoothstep(0.,.08,strip.y)*(1.-smoothstep(.79,1.,strip.y));
         gl_FragColor = vec4(hue*1.25,light);
         #include <colorspace_fragment>
       }`,
@@ -357,6 +357,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       new THREE.Vector3((index % 2 ? 1 : -1) * (WALL / 2 - .14), cabinetSill + wide + 2.69, .43)
     );
     const perRow = 23, count = perRow * pairs.length;
+    let active = 0;
     const bronze = keep(new THREE.MeshBasicMaterial({ color: 0x99552b, fog: false }));
     const mount = keep(new THREE.InstancedMesh(keep(new THREE.TorusGeometry(.117,.037,8,20)), bronze, pairs.length * 2));
     const sockets = keep(new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(.036,.073,.18,12)), bronze, count));
@@ -371,7 +372,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     pairs.forEach((index,row) => {
       const left = corner(index), right = corner(index + 1);
       const middle = left.clone().lerp(right,.5);
-      middle.y -= row === 0 ? 2.14 : row === 1 ? 1.94 : 1.32;
+      middle.y -= row === 0 ? 2.14 : row === 1 ? 3.28 : 1.32;
       const cable = new THREE.QuadraticBezierCurve3(left,middle,right);
       mount.setMatrixAt(row*2,matrix.makeTranslation(left.x,left.y,left.z));
       mount.setMatrixAt(row*2+1,matrix.makeTranslation(right.x,right.y,right.z));
@@ -383,7 +384,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       }
       tube.dispose();
       for (let i=0;i<perRow;i++) {
-        const point = cable.getPointAt((i+1)/(perRow+1)), id = row*perRow+i;
+        // Keep the tower dial and crest visible through the rear strands.
+        if (square >= 0 && row > 0 && Math.abs(i-11) <= (row === 1 ? 1 : 2)) continue;
+        const point = cable.getPointAt((i+1)/(perRow+1)), id = active++;
         sockets.setMatrixAt(id, matrix.makeTranslation(point.x,point.y-.09,point.z));
         matrix.makeTranslation(point.x,point.y-.25,point.z);
         bulbs.setMatrixAt(id,matrix);
@@ -392,6 +395,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     });
     const wire = keep(new THREE.BufferGeometry());
     wire.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));
+    halos.count = bulbs.count = sockets.count = active;
     halos.renderOrder = 3;
     scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
   }
