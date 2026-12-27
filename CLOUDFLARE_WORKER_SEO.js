@@ -1,4 +1,5 @@
 import { guideCompanions, guidesInTopic } from './src/components/blog/guide-companions.js';
+import { discoveryLinks, languageLinks, publicArchive } from './server/public-archives.js';
 import { sectionGuidesHtml } from './server/section-guides.js';
 import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
@@ -4567,6 +4568,15 @@ const RIFTN_CAREERS = {
   ],
 };
 
+function entityLinks(heading, definition, rows) {
+  const links = (rows || []).map(row => {
+    const target = definition.entry(row);
+    if (!target || !row.title) return '';
+    return `<li><a data-creator-copy href="${escHtml(target.loc)}">${escHtml(truncate(row.title, 90))}</a></li>`;
+  }).join('');
+  return links ? `<section class="dh-list"><h2>${escHtml(heading)}</h2><ul>${links}</ul></section>` : '';
+}
+
 function buildStoreHtml(store) {
   const canonicalUrl = `${APP_URL}/stores/${store.id}`;
   const name = store.name || 'Store';
@@ -6425,6 +6435,11 @@ async function dehubProfileSitemap(page, limit) {
   }
 }
 
+function profileListed(key, row, routes = PROFILE_SITEMAP_SKIP) {
+  // A stale row still resolves to 404. A refreshed account is eligible again.
+  return couldBeProfileSegment(key, routes) && !(key === 'bravemercury_6eb0' && row.lastmod === '2026-11-05');
+}
+
 /**
  * A page of profile rows as sitemap XML.
  *
@@ -6453,10 +6468,7 @@ export function profileSitemapXml(profiles, systemRoutes) {
     const username = typeof p?.username === 'string' ? p.username.trim().replace(/^@+/, '') : '';
     if (!username) continue;
     const key = username.toLowerCase();
-    if (seen.has(key) || !couldBeProfileSegment(key, systemRoutes)) continue;
-    // The account lookup and public page both return 404 for this stale
-    // sitemap row. A refreshed profile should be eligible immediately.
-    if (key === 'bravemercury_6eb0' && p.lastmod === '2026-11-05') continue;
+    if (seen.has(key) || !profileListed(key, p, systemRoutes)) continue;
     seen.add(key);
     // Anything not an exact YYYY-MM-DD is dropped rather than passed through:
     // a malformed lastmod invalidates the whole file for some parsers, and the
@@ -7805,10 +7817,10 @@ const ENTITY_SITEMAPS = {
   events: [{
     // Upcoming or still running. A past event is a dead listing even while
     // its page stays up.
-    query: () => {
+    query: (directory = false) => {
       const now = new Date().toISOString();
       return `community_events?is_private=eq.false&or=${encodeURIComponent(`(starts_at.gte."${now}",ends_at.gte."${now}")`)}`
-        + '&select=event_number,cover_image_url,created_at&order=starts_at.asc&limit=5000';
+        + `&select=event_number,${directory ? 'title' : 'cover_image_url,created_at'}&order=starts_at.asc&limit=${directory ? 30 : 5000}`;
     },
     entry: (e) => ({ loc: `${APP_URL}/app/events/${e.event_number}`, lastmod: e.created_at, changefreq: 'daily', priority: '0.5', image: absolutize(e.cover_image_url) }),
   }],
@@ -7850,6 +7862,12 @@ const ENTITY_SITEMAPS = {
  * what the sitemap would, by the same rule.
  */
 const DIRECTORY_LISTS = {
+  governance: {
+    heading: 'Community proposals',
+    query: 'governance_proposals?select=id,proposal_number,title,description&order=created_at.desc&limit=100',
+    kind: 'proposals',
+    limit: 60,
+  },
   build: {
     heading: 'Recent requests',
     query: 'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,vote_count,comment_count&order=created_at.desc&limit=300',
@@ -8683,6 +8701,9 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  if (url.origin === APP_URL && pathname.startsWith('/explore/archive/') && ['GET', 'HEAD'].includes(request.method)) {
+    return publicArchive(url, request.method, profileListed);
+  }
   let replyPreview = null;
   // Detail and remix pages use numeric IDs, even when shared from a readable post URL.
   const child = pathname.match(/^\/(?:app\/)?post\/([a-z0-9-]+)\/(info|duets|reactions)\/?$/i);
@@ -8838,8 +8859,14 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
     }
     if (resp.status === 200 && !url.searchParams.has('feature')) {
-      const guides = sectionGuidesHtml(route, requestedLocale(url), await seoI18nTable(env, request.url));
-      if (guides) html = html.replace(/<\/(main|body)>/i, match => guides + match);
+      const table = await seoI18nTable(env, request.url);
+      const lang = requestedLocale(url);
+      const guides = sectionGuidesHtml(route, lang, table);
+      const languages = catalogPage && !NOINDEX_META.test(html)
+        ? servedLocales(route, table).filter(code => !table[route][code].readerOnly)
+        : [];
+      const links = guides + discoveryLinks(route) + languageLinks(route, languages, lang);
+      if (links) html = html.replace(/<\/(main|body)>/i, match => links + match);
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
       if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) {
@@ -10405,7 +10432,12 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
     if (sectionKey === 'music') {
-      html = injectBeforeCta(html, await sectionLiveHtml('music', heldFeedRows));
+      const events = ENTITY_SITEMAPS.events[0];
+      const [tracks, upcoming] = await Promise.all([
+        sectionLiveHtml('music', heldFeedRows),
+        supabaseRows(events.query(true)),
+      ]);
+      html = injectBeforeCta(html, tracks + entityLinks('Upcoming events', events, upcoming));
     }
     // The localised variant when ?hl= names a language this page is served
     // in, otherwise the English page with its hreflang cluster (see
@@ -10470,7 +10502,13 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       `stores?id=eq.${encodeURIComponent(storeMatch[1])}&is_active=eq.true&select=id,name,description,banner_url,avatar_url&limit=1`,
     );
     if (store) {
-      return guard(new Response(buildStoreHtml(store), { status: 200, headers: blogHeaders }));
+      const products = ENTITY_SITEMAPS.stores[1];
+      const rows = await supabaseRows(
+        `store_listings?store_id=eq.${encodeURIComponent(storeMatch[1])}&status=eq.active` +
+        '&select=id,store_id,title,description,status,images&order=created_at.desc&limit=60',
+      );
+      const listings = entityLinks('Products', products, rows?.filter(row => row.store_id === store.id));
+      return guard(new Response(injectBeforeCta(buildStoreHtml(store), listings), { status: 200, headers: blogHeaders }));
     }
     return entityMiss(store);
   }
