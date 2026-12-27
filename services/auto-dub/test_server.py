@@ -1,6 +1,7 @@
 """The dub line: a few jobs wait inside the worker, the rest are turned away."""
 import os
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -79,9 +80,7 @@ class DubLineTests(unittest.TestCase):
 
     def test_the_voice_model_makes_room_in_the_middle_of_a_line(self):
         engine = MagicMock(sr=server.dubs.SR)
-        voice = MagicMock()
-        voice.ChatterboxMultilingualTTS.from_pretrained.return_value = engine
-        with patch.dict(sys.modules, {'chatterbox': MagicMock(), 'chatterbox.mtl_tts': voice}), patch.object(server.dubs, '_tts', None):
+        with patch.object(server.dubs, 'load_engine', return_value=engine), patch.object(server.dubs, '_tts', None):
             server.dubs.tts()
         hook = engine.t3.tfmr.register_forward_pre_hook.call_args.args[0]
         with patch.object(server.dubs, 'step_aside') as step_aside:
@@ -99,6 +98,23 @@ class DubLineTests(unittest.TestCase):
                     server.run({})
             server.hold(-waiting)
             self.assertEqual(let_go.call_count, calls)
+        self.assertEqual(server.held, 0)
+
+    def test_a_restart_carries_on_with_the_dubs_it_cut_off(self):
+        job = {'jobId': 'one', **JOB}
+        with tempfile.TemporaryDirectory() as cache, patch.dict(os.environ, {'DUB_WORKER_SECRET': 'secret', 'XDG_CACHE_HOME': cache}):
+            with patch.object(server, 'start'):
+                response = TestClient(server.app).post('/jobs', json={'input': job}, headers={'Authorization': 'Bearer secret'})
+            server.slots.release()
+            self.assertEqual(response.status_code, 202)
+            seen = []
+            with patch.object(server, 'handler', side_effect=lambda event: seen.append(event['input'])):
+                with TestClient(server.app):
+                    server.executor.submit(lambda: None).result(5)
+                self.assertEqual([(j['jobId'], j['secret']) for j in seen], [('one', 'secret')])
+                with TestClient(server.app):
+                    server.executor.submit(lambda: None).result(5)
+            self.assertEqual(len(seen), 1)
         self.assertEqual(server.held, 0)
 
     def test_letting_go_drops_the_model(self):

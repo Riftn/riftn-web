@@ -18,6 +18,7 @@ import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { profilePath } from '@/lib/profile-path';
 import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import { ArcadeLeaderboard } from './ArcadeLeaderboard';
+import { ArcadeFinderBar, NoGames, useArcadeFinder } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
 
 /** The games that are a competition, in registry order. */
@@ -142,15 +143,19 @@ function BuilderShelf() {
 
 export default function ArcadeList({ places, pending, failed, wallet }: { places: ArcadePlace[]; pending: boolean; failed: boolean; wallet: string | null }) {
   const { t } = useTranslation();
+  const finder = useArcadeFinder(places);
   const [board, setBoard] = useState(RANKED_GAMES[0]?.slug ?? '');
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
   if (pending) return <PageBusy />;
   return (
     <div className="space-y-8">
       {failed && <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>}
-      <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-        {places.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
-      </ul>
+      <ArcadeFinderBar finder={finder} places={places} />
+      {finder.found.length ? (
+        <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+          {finder.found.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
+        </ul>
+      ) : <NoGames finder={finder} />}
       <BuilderShelf />
 
       {RANKED_GAMES.length > 0 ? (

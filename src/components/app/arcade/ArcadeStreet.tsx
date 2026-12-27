@@ -11,10 +11,12 @@ import Fullscreen from '@/components/ui/cut-icons/fullscreen';
 import Home from '@/components/ui/cut-icons/home';
 import Next from '@/components/ui/cut-icons/next';
 import Play from '@/components/ui/cut-icons/play';
+import Search from '@/components/ui/cut-icons/search';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { remember, remembered, streetStill } from './arcade-view';
@@ -49,6 +51,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   const still = Boolean(useReducedMotion());
   const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
   const [ready, setReady] = useState(false);
+  const [finding, setFinding] = useState(false);
   const [at, setAt] = useState<number | null>(null);
   const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight < 0.85);
   // A phone may take the graphics card away from a page in the background: the street is built again on the way back.
@@ -184,7 +187,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
         {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}
         <h1>{t('arcade.title')}</h1>
-        <button type="button" data-street-word onClick={onList}>{t('arcade.allGames', 'All games')}</button>
+        <button type="button" data-street-word data-search onClick={() => setFinding(true)} aria-label={t('arcade.find', 'Find a game')}><Search aria-hidden /><span>{t('arcade.find', 'Find a game')}</span></button>
         {children}
         {!open && document.fullscreenEnabled && (
           <button type="button" data-street-icon data-full onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)} aria-label={full ? t('calls.roomExitFullScreen', 'Exit full screen') : t('calls.roomFullScreen', 'Full screen')}>
@@ -224,6 +227,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
           <button type="button" data-street-icon disabled={shown >= places.length - 1} onClick={() => street.current?.step(1)} aria-label={t('arcade.nextGame', 'Next game')}><Next /></button>
         </div>
       </footer>
+      <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
     </section>,
     document.body,
   );
