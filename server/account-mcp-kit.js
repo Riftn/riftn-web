@@ -110,11 +110,12 @@ export async function verifySession(token, fetcher = fetch) {
 }
 export async function api(ctx, path, method = 'GET', body, headers = {}) {
   const form = body instanceof FormData || body instanceof ReadableStream;
-  return readJson(await ctx.fetch(`${API}${path}`, { method,
+  const data = await readJson(await ctx.fetch(`${API}${path}`, { method,
     headers: { ...(ctx.token ? { Authorization: `Bearer ${ctx.token}` } : {}), ...(body && !form ? { 'Content-Type': 'application/json' } : {}), ...headers },
     body: form ? body : body ? JSON.stringify(body) : undefined, ...(body instanceof ReadableStream ? { duplex: 'half' } : {}),
     redirect: 'manual', signal: AbortSignal.timeout(form ? 120000 : 25000),
   }));
+  return ctx.everyone ? ctx.everyone(data) : data;
 }
 /** A read that anyone may do, but that uses the connected person when there is one. */
 export const query = values => new URLSearchParams(Object.entries(values).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => [k, String(v)]));

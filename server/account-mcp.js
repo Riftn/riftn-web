@@ -48,6 +48,8 @@ for (const [name, title, shape] of [
   ['riftn_search', 'Search posts and people', { query: text(200), type: z.enum(['all','posts','users']).default('all'), limit }],
   ['riftn_profile', 'Look up a public profile', { user: text(100) }],
 ]) tool(name, title, `${title}. Public information; no account linking required.`, shape, null, async (args, ctx) => {
+  // The public server doesn't say how a post is rated.
+  if (ctx.everyone && args.token_id) await api({ ...ctx, token: '' }, `/nft_info/${args.token_id}`).catch(error => { if (error.adult) throw error; });
   const response = await ctx.fetch(`${EDGE}/dehub-mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: name.replace('riftn_', 'dehub_'), arguments: args.user ? { ...args, user: nameIn(args.user) } : args } }) });
   if (!response.ok) throw new Error(`Public Riftn lookup returned HTTP ${response.status}.`);
@@ -55,11 +57,11 @@ for (const [name, title, shape] of [
   const frame = raw.startsWith('{') ? raw : raw.split(/\r?\n/).filter(line => line.startsWith('data:')).at(-1)?.slice(5).trim();
   const result = JSON.parse(frame || '{}');
   if (result.error || !result.result) throw new Error('Public Riftn lookup failed.');
-  const found = result.result.structuredContent;
+  const found = ctx.everyone ? ctx.everyone(result.result.structuredContent) : result.result.structuredContent;
   if (result.result.isError && JSON.stringify(result.result).includes('(404)')) throw stop(args.user ? `No Riftn account called ${nameIn(args.user)}.` : 'No post with that number. It may have been deleted.');
   if (found?.profile) found.profile = publicProfile(found.profile);
   if (found?.users) found.users = found.users.map(publicProfile);
-  return result.result;
+  return { ...result.result, structuredContent: found };
 }, { open: true, read: true, others: true });
 
 tool('riftn_my_feed', 'Read my Riftn feed', 'Browse the signed-in Riftn feed. Use following_only for the accounts and tags the connected person follows.', {
@@ -280,7 +282,8 @@ tool('riftn_comment', 'Comment or reply', 'Publish a comment or threaded reply a
 }), { open: true, agents: true, cap: 'comment' });
 inArea('people');
 const setTag = (ctx, value, follow) => { const tag = value.replace(/^#/, '').toLowerCase(); return follow ? api(ctx, '/followed-tags', 'POST', { tag }) : api(ctx, `/followed-tags/${enc(tag)}`, 'DELETE'); };
-const hashtag = z.string().trim().regex(/^#?[\p{L}\p{M}\p{N}_]{1,64}$/u);
+// Checked here and not in the listed pattern: apps read those with engines that refuse \p{L}, and drop the whole server.
+const hashtag = z.string().trim().max(65).refine(tag => /^#?[\p{L}\p{M}\p{N}_]{1,64}$/u.test(tag), 'Use letters, numbers and _ in a hashtag.');
 const closeFriends = async ctx => unwrap(await api(ctx, '/stories/close-friends')).friends || [];
 tool('riftn_follow', 'Follow a person or hashtag, or sort followers', 'Follow or unfollow a person or a hashtag, remove someone from the followers (they are not told), or put someone on or take them off the close friends list for moments. Checks how it is now before changing it.', {
   person: who.optional(), hashtag: hashtag.optional(), action: z.enum(['follow', 'unfollow', 'remove_follower', 'add_close_friend', 'remove_close_friend']),

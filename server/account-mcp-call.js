@@ -1,4 +1,5 @@
 import { DAILY_LIMITS, ORIGIN, PRICE_INPUTS, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
+import { forEveryone } from './account-mcp-mature.js';
 import { tidy } from './account-mcp-shape.js';
 
 /** Runs one tool for one connection: permission, daily limits, agents, retries and clear answers. */
@@ -102,7 +103,8 @@ export async function callAccountTool(name, input, ctx) {
   let taken = false;
   const giveBack = async () => { if (taken) await ctx.op('unspend', slot).catch(() => {}); };
   try {
-    let run = { ...ctx, once: onceFor(ctx), confirm: confirmFor(ctx, name, args) };
+    const everyone = ctx.chatgpt && t.descriptor.annotations.readOnlyHint ? forEveryone(ctx.wallet) : undefined;
+    let run = { ...ctx, once: onceFor(ctx), confirm: confirmFor(ctx, name, args), everyone };
     if (args.as_agent) {
       // The server checks ownership and hands out a short session for that agent only.
       const agent = await ctx.op('agent', { name: args.as_agent.replace(/^@/, '') }), once = run.once;
@@ -115,7 +117,8 @@ export async function callAccountTool(name, input, ctx) {
     const output = await t.handler(rest, run);
     if (output.isError || !output.structuredContent) return output;
     const payload = as_agent ? { ...output.structuredContent, acting_as: { username: run.agentUsername } } : output.structuredContent;
-    const answer = success(t.descriptor.outputSchema ? payload : tidy(t.descriptor.annotations.readOnlyHint ? await withNames(run, payload) : payload));
+    const short = t.descriptor.outputSchema ? payload : tidy(t.descriptor.annotations.readOnlyHint ? await withNames({ ...run, everyone: undefined }, payload) : payload);
+    const answer = success(everyone?.left ? { ...short, left_out: `${everyone.left} not for all ages, shown on ${ORIGIN} only.` } : short);
     if (t.others) answer.content.push({ type: 'text', text: WRITTEN_BY_OTHERS });
     // Pictures and links a tool adds next to its answer.
     answer.content.push(...output.content.slice(1));

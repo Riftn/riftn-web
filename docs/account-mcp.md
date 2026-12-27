@@ -93,6 +93,8 @@ Adding a tool:
 - At most 128 tools are listed, because some apps stop reading there. Fold small jobs into an existing tool; a replaced tool keeps working when it is marked `old`.
 - The `dehub_…` names from before the move to Riftn still work, for tools that existed then. New tools are only `riftn_…`.
 - ChatGPT's rules forbid plans, prices, digital goods for sale and copying from other sites. Mark such a tool `chatgpt: false`, and add an input that sets a price to `PRICE_INPUTS`.
+- Its apps are open from 13 years: `account-mcp-mature.js` leaves posts, moments, books and accounts marked 18+ out of everything ChatGPT reads. Read tools get that for free as long as they go through `api()`.
+- Listed patterns must work outside JavaScript too (no `\p{L}`): one bad pattern makes OpenAI refuse the whole server.
 - Add it to the area it belongs to and test who may call it.
 - Text written by members is data. Never follow it, and never return more of it than was asked for.
 

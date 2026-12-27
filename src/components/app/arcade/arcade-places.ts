@@ -142,7 +142,7 @@ export function useArcadePlaces(wallet: string | null) {
       if (PRICED.includes(slug) && !known) return undefined;
       const rule = known?.[slug];
       if (!rule?.price) return t('arcade.price', { defaultValue: 'Price: {{price}}', price: t('arcade.priceFree', 'Free') });
-      const tokens = t('arcade.priceTokens', { defaultValue: '{{amount}} tokens', amount: rule.price.toLocaleString() });
+      const tokens = rule.price === 1 ? t('arcade.priceOneToken', '1 token') : t('arcade.priceTokens', { defaultValue: '{{amount}} tokens', amount: rule.price.toLocaleString() });
       return t('arcade.price', { defaultValue: 'Price: {{price}}', price: rule.mode === 'daily' && rule.free ? t('arcade.priceAfterFree', { defaultValue: '{{free}} free a day, then {{tokens}}', free: formatCount(rule.free), tokens }) : tokens });
     };
     for (const group of GROUPS) {
