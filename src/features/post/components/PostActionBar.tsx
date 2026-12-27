@@ -520,7 +520,7 @@ export function PostActionBar({
   const fileInputs = (
       <>
         <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
-        <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
+        <input ref={videoInputRef} type="file" accept="video/*" multiple={!isLive && !quoteMode} onChange={onVideoSelect} className="hidden" />
         <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
         <input
           ref={attachmentInputRef}

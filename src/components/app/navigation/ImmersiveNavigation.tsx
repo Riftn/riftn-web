@@ -20,6 +20,7 @@ import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+import { COMPACT_KEY, compactGuide, readCompact } from '@/lib/immersive-guide';
 
 const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
   '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
@@ -42,14 +43,6 @@ function readPins(key: string): string[] {
   return initialPaths;
 }
 
-/** Whether the menu was left folded or open; null until someone picks. */
-const COMPACT_KEY = 'immersive.desktop.compact';
-function readCompact(): boolean | null {
-  try {
-    const saved = localStorage.getItem(COMPACT_KEY);
-    return saved === null ? null : saved === 'true';
-  } catch { return null; }
-}
 
 export function ImmersiveNavigation(props: Props) {
   const { walletAddress } = useAuth();
@@ -75,7 +68,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const ownChannel = isAuthenticated && isOwnProfilePath(pathname);
   const currentPath = home ? '/app' : ownChannel ? '/profile' : path;
   const parent = ownChannel ? '/app' : immersiveDestination(pathname)?.parent;
-  const collapsed = compact ?? (narrow || (path === '/messages' && new URLSearchParams(search).has('chat')));
+  const collapsed = compactGuide(compact, narrow, path, search);
   const allowed = canManageAgents(walletAddress);
   const items = filterNavItems(directory, '', t, allowed);
   const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
@@ -135,6 +128,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     const count = item.label === 'Messages' ? messages : item.label === 'Notifications' ? unread : 0;
     return <Link key={item.path} to={item.path} aria-label={label(item)}
       aria-current={rail && active === item ? 'page' : undefined}
+      data-im-badge={rail && count > 0 ? '' : undefined}
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         dialog.current?.close();

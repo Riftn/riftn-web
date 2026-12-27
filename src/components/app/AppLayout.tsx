@@ -152,6 +152,7 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { useFeedWide, ImmersiveDesktopContext, ImmersiveTabletContext, useWidthColumns, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
+import { compactGuide, readCompact } from '@/lib/immersive-guide';
 import { ImmersiveSearchProvider } from './navigation/ImmersiveSearch';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { useQueryClient } from '@tanstack/react-query';
@@ -285,6 +286,13 @@ function RetainedPostOverlay({ entry }: { entry: RetainedPostEntry }) {
   </>;
 }
 
+// Reserve the same space as the saved guide before its lazy chunk arrives.
+function ImmersiveGuideSpace() {
+  const { pathname, search } = useLocation();
+  const compact = compactGuide(readCompact(), window.innerWidth < 1312, immersivePath(pathname), search);
+  return <div aria-hidden="true" className={compact ? 'w-[72px] shrink-0' : 'w-[240px] shrink-0'} />;
+}
+
 // Menu visibility is local to the sidebar. Keep its urgent updates out of
 // the layout that owns the active route, retained pages and post overlays.
 const SidebarHost = React.memo(function SidebarHost() {
@@ -301,7 +309,8 @@ const SidebarHost = React.memo(function SidebarHost() {
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
       supportsPhoneWelcome(theme) && themeChoice !== 'colourful') return header;
-  const fallback = desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
+  const fallback = desktop && theme === 'immersive' ? <ImmersiveGuideSpace /> :
+    desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
     ? <div aria-hidden="true" className={isCollapsed ? 'w-[68px] shrink-0' : 'w-[231px] shrink-0'} />
     : header;
   return <Suspense fallback={fallback}><AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} /></Suspense>;
