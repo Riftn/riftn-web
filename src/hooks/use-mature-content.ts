@@ -23,6 +23,9 @@ import { updateProfile } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDeHubProfile, type ProfileData } from '@/hooks/use-dehub-profile';
 
+/** The server knows the date of birth and still wants to see an adult (components/app/age-check). */
+export const needsAgeCheck = (error: unknown) => (error as { code?: string } | null)?.code === 'MATURE_AGE_CHECK_NEEDED';
+
 export function useMatureContent() {
   const { t: _copy } = _useCopy();
   const { walletAddress, isAuthenticated } = useAuth();
@@ -49,7 +52,7 @@ export function useMatureContent() {
       queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
       queryClient.invalidateQueries({ queryKey: ['story-shelf'] });
     },
-    onError: () => toast.error(_copy("copy.e0a91d4247fc", { defaultValue: "Could not save that. Try again." })),
+    onError: (error) => !needsAgeCheck(error) && toast.error(_copy("copy.e0a91d4247fc", { defaultValue: "Could not save that. Try again." })),
   });
 
   /** Turning it on needs a date of birth: open MatureAgeSheet instead. */

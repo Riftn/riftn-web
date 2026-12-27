@@ -2396,6 +2396,8 @@ export const fr = {
     dataCollection: 'Collecte et stockage des données',
     whatWeDontCollect: 'Ce que nous ne collectons pas :',
     dontCollectItem1: "Informations d'identification personnelle",
+    collectAgeCheck: "Une vérification d'âge, uniquement si vous activez le contenu pour adultes. Trois photos de votre caméra sont lues par notre estimateur d'âge, hébergé chez Cloudflare, et ne sont pas enregistrées. Si vous envoyez plutôt une pièce d'identité avec photo, elle est chiffrée, vue uniquement par des responsables de l'équipe, puis supprimée dès leur décision ou après 30 jours. Nous gardons seulement si vous avez réussi ou non.",
+    dontCollectIdDocs: "Pièces d'identité, sauf si vous choisissez d'en envoyer une pour la vérification d'âge. Personne n'en a besoin pour utiliser Riftn.",
     dontCollectItem2: 'Adresses email ou informations de contact',
     dontCollectItem3: 'Historique de navigation ou données comportementales',
     dontCollectItem4: 'Données de localisation',

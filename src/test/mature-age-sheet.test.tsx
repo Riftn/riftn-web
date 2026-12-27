@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
   turnOff: vi.fn(),
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
-vi.mock('@/hooks/use-mature-content', () => ({
+vi.mock('@/components/app/age-check/AgeCheckSteps', () => ({ default: ({ onPassed }: { onPassed: () => void }) => <button onClick={onPassed}>face ok</button> }));
+vi.mock('@/hooks/use-mature-content', async (original) => ({
+  needsAgeCheck: (await original<typeof import('@/hooks/use-mature-content')>()).needsAgeCheck,
   useMatureContent: () => ({ turnOnMatureContent: mocks.turnOn, turnOffMatureContent: mocks.turnOff, isSaving: false }),
 }));
 vi.mock('@/contexts/UserPreferencesContext', async () => {
@@ -67,6 +69,21 @@ it('confirms the date given at sign-up instead of asking again', async () => {
   fireEvent.click(confirm());
   await waitFor(() => expect(mocks.turnOn).toHaveBeenCalledWith('1988-02-03'));
   expect(mocks.push).not.toHaveBeenCalled();
+});
+
+it('asks for the age check when the server wants one, then turns it on', async () => {
+  mocks.saved = '1988-02-03';
+  mocks.turnOn.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'MATURE_AGE_CHECK_NEEDED' }));
+  const onOpenChange = vi.fn();
+  render(<MatureAgeSheet open onOpenChange={onOpenChange} />);
+  await screen.findByText(/1988/);
+  fireEvent.click(confirm());
+  const passed = await screen.findByText('face ok');
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Show mature content' })).toBeNull();
+  fireEvent.click(passed);
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  expect(mocks.turnOn).toHaveBeenCalledTimes(2);
 });
 
 it('lets someone who had it on keep it off', () => {

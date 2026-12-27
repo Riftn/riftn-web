@@ -2625,6 +2625,8 @@ export const en = {
     doCollectItem8: 'Which pages are visited and how people move between them, so we can see what works. Your own visits to your affiliate pages are not counted.',
     whatWeDontCollect: 'What we don\'t collect:',
     dontCollectItem1: 'Identity documents: there is no KYC to use Riftn',
+    collectAgeCheck: "An age check, only if you turn on mature content. Three photos from your camera are read by our age estimator, which runs on Cloudflare, and are not saved. If you send a photo ID instead, it is encrypted, seen only by senior staff, and deleted once they decide or after 30 days. We keep only whether you passed.",
+    dontCollectIdDocs: "Identity documents, unless you choose to send one for the age check. Nobody needs one to use Riftn.",
     dontCollectItem2: 'Contact details you did not give us: we do not buy, scrape or import address books',
     dontCollectItem3: 'Your browsing outside Riftn, or any cross-site tracking',
     dontCollectItem4: 'Precise location data',
