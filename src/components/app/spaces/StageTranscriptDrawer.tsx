@@ -59,12 +59,11 @@ import { formatTimestamp, formatTxt, formatSrt, downloadFile } from '@/lib/trans
 import { useAuth } from '@/contexts/AuthContext';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useStagePlayback, seekStageRecordingToTime } from '@/lib/stage-playback';
-import { useStageRecordingLanguage, setStageRecordingLanguage } from '@/lib/stage-recording-language';
+import { StageRecordingLanguage } from '../stages/StageRecordingLanguage';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { StageRecordingPlayer } from '../stages/StageRecordingPlayer';
-import { primeSpeech } from '@/hooks/dub-preference';
 import { usePendingAction } from '@/hooks/use-pending-action';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
@@ -297,8 +296,9 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   const [requesting, setRequesting] = useState(false);
   const [search, setSearch] = useSurfaceDraft("components/app/spaces/StageTranscriptDrawer.tsx:search", '');
-  const { language } = useStageRecordingLanguage(space?.id);
-  const setLanguage = (value: string) => { if (space) setStageRecordingLanguage(space.id, value); };
+  const [reading, setReading] = useState<{ id: string; language: string }>();
+  const language = reading && reading.id === space?.id ? reading.language : 'original';
+  const setLanguage = (value: string) => { if (space) setReading({ id: space.id, language: value }); };
 
   const [renamingFor, setRenamingFor] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useSurfaceDraft("components/app/spaces/StageTranscriptDrawer.tsx:renameValue", '');
@@ -694,6 +694,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
               {/* Inline player */}
               <StageRecordingPlayer spaceId={space.id} recordingUrl={space.recording_url} title={space.title} startedAt={space.started_at} endedAt={space.ended_at} />
 
+              {space.recording_url && <StageRecordingLanguage space={space} />}
+
               {/* AI Summary + chapters */}
               {(summary || chapters.length > 0 || transcript.summary_status === 'processing') && (
                 <div className="space-y-2">
@@ -738,7 +740,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                     className="pl-8 h-8 text-xs bg-white/5 border-white/10 text-white placeholder:text-white/40 rounded-lg"
                   />
                 </div>
-                <Select value={language} onValueChange={(value) => { primeSpeech(); setLanguage(value); }}>
+                <Select value={language} onValueChange={setLanguage}>
                   <SelectTrigger className="h-8 text-xs bg-white/5 border-white/10 text-white rounded-lg w-auto min-w-[120px] gap-1.5">
                     <Globe2 className="w-3.5 h-3.5 opacity-70" />
                     <SelectValue />

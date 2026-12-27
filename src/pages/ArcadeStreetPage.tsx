@@ -30,8 +30,7 @@ export default function ArcadeStreetPage() {
   if (pending || !able) return <div className="fixed inset-0 bg-[#070912]" />;
   return (
     <ArcadeStreet
-      // The native bridge only accepts game slugs installed in the app.
-      places={places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id))}
+      places={places.filter((place) => !place.listing?.hidden && !without.includes(place.id))}
       onList={() => say('arcade:list')}
       onFailed={() => say('arcade:list')}
       onBack={() => say('arcade:back')}
