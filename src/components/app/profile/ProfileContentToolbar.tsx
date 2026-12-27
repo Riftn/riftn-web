@@ -240,7 +240,7 @@ export function ProfileContentToolbar({
             transition={{ duration: 0.16, ease: 'easeOut' }}
           >
             {isMobile ? (
-              <div data-profile-quiet-row className="flex h-9 items-center gap-1">
+              <div data-profile-quiet-row data-scene-pane="line" className="flex h-9 items-center gap-1">
                 {showViewToggle && <ProfileViewToggle />}
                 <Popover open={isSortOpen} onOpenChange={setIsSortOpen}>
                   <PopoverTrigger asChild>
@@ -328,7 +328,7 @@ export function ProfileContentToolbar({
                 </button>
               </div>
             ) : (
-            <div data-profile-quiet-row data-profile-quiet-desktop className="-mx-1 flex h-9 min-w-0 items-center justify-start gap-1 overflow-x-auto scrollbar-hide whitespace-nowrap">
+            <div data-profile-quiet-row data-profile-quiet-desktop data-scene-pane="line" className="-mx-1 flex h-9 min-w-0 items-center justify-start gap-1 overflow-x-auto scrollbar-hide whitespace-nowrap">
 <button
 type="button"
 data-profile-quiet-icon
