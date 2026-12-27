@@ -1,4 +1,4 @@
-import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { PostStatsLoading } from './PostStatsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Full post stats on Post Info, creator only. Every number that can be told
@@ -289,11 +289,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
   const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
   const best = useQuery({ queryKey: ['post-stats-best-times'], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === 'all' || part === 'audience' });
 
-  if (isLoading) {
-    return (
-      <PageTilesLoading className="grid grid-cols-2 gap-2" tile="h-20 rounded-xl" />
-    );
-  }
+  if (isLoading) return <PostStatsLoading />;
   if (isError || !data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;
