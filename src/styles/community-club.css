@@ -1,0 +1,50 @@
+/* Community page, Club layout (CommunityPage [data-community-club]).
+   Chat lines read like a feed, not boxes: photo, name + time, then the words,
+   edge to edge with no bubble, on every theme except Colourful (which keeps
+   its own dressed bubbles). Only this page: the same chat inside Messages
+   keeps the bubble look from chat-bubble-look.css. */
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-cc-msg] {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 16px;
+}
+@media (min-width: 1024px) {
+  html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-cc-msg] {
+    padding: 6px 20px;
+  }
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-cc-msg] > button:first-child > span {
+  width: 36px;
+  height: 36px;
+  border-radius: 20%;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-cc-msg] > button:first-child > span * {
+  border-radius: inherit;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-dm-bubble] {
+  flex: 1 1 auto;
+  max-width: none;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #f4f4f5 !important;
+}
+html:is([data-theme='light'], [data-system-tone='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-dm-bubble] {
+  color: #0b0b0c !important;
+}
+/* Name 14px bold, time 12px muted: the line's heading. */
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-dm-bubble] > span:first-of-type button.text-xs {
+  font-size: 14px;
+  font-weight: 700;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-community-club] [data-dm-bubble] > span:first-of-type > span.text-\[11px\] {
+  font-size: 12px;
+  opacity: 0.75;
+}
+/* The scrolling list fades in under the pinned row instead of a hard cut. */
+[data-community-club] [data-community-chat-viewport] > .chat-text-zone {
+  mask-image: linear-gradient(180deg, transparent 0, #000 24px);
+}
