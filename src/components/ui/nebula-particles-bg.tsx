@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+const NEAREST_SPECK = 2;
+
 /**
  * Lightweight nebula particle background for the 404 page.
  * Renders slowly rotating white square particles — no globe, no easter eggs.
@@ -15,7 +17,9 @@ export function NebulaParticlesBg() {
 
     // Scene
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 100);
+    // The camera floats inside the cloud: a speck right in front of it was drawn as a
+    // grey square the size of a button. Specks nearer than this are left out.
+    const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, NEAREST_SPECK, 100);
     camera.position.z = 5;
 
     let renderer: THREE.WebGLRenderer;

@@ -2,7 +2,7 @@
   "chatBubble": {
     "title": "Midabka xumbada",
     "allTitle": "Midabka xumbada dhammaan sheekooyinka",
-    "resetTheme": "Dib ugu celi midabka caadiga ah ee mawduuca"
+    "resetTheme": "Naafo"
   },
   "composerKit": {
     "discardMoment": "Sheekadan ma la tuuraa?",
@@ -756,7 +756,7 @@
     "community": "Waxbarashada ugu yaraan."
   },
   "viralTemplates": {
-    "title": "Raadi daqiiqaddaada soo socota ee fayraska.",
+    "title": "Saamaynta",
     "intro": "Fiiri tusaale. dooro saamayn ama dabeecad. Ku dar sawirkaaga oo ka dhig mid adiga kuu gaar ah.",
     "browse": "Eeg dhammaan {{count}} qaab",
     "featured": "Dib ugu noqo Muuqaalka",
@@ -1353,7 +1353,7 @@
     "smsUnlockAction": "Fur ogeysiisyada qoraalka",
     "smsManage": "Maamul amaahdaada iyo lambarkaaga",
     "smsUnlockPrice": "{{dhb}} calaamadood (${{usd}}) ayaa fura fariimaha waxayna noqotaa dheelitirkaaga koowaad.",
-    "smsUnlockExplainer": "Waxba ma dhamaato. amaahda waxaa lagu bixiyaa hal fariin hal mar, oo kaliya ogeysiisyada aad horey u beddeshay.",
+    "smsUnlockExplainer": "Waxba ma dhamaato.",
     "smsPricesHeading": "Waxa fariintu ku kacayso",
     "smsPricePerMessage": "{{dhb}} calaamadood (${{usd}})",
     "smsBand": {
@@ -2185,11 +2185,11 @@
       "chatTwoNamed": "{{name}} iyo {{second}} ayaa fariimo ku soo diray “{{community}}”",
       "chatMany": "{{name}} + {{others}} kale ayaa fariimo soo diray",
       "chatManyNamed": "{{name}} + {{others}} kale ayaa fariimo ku soo diray “{{community}}”",
-      "joinedNamed": "{{name}} ku biiray “{{community}}@”",
+      "joinedNamed": "{{name}} ku biiray “{{community}}”",
       "requested": "{{name}} waxaa laga codsaday inuu ku biiro bulshadaada",
       "requestedNamed": "{{name}} waxaa laga codsaday inuu ku biiro “{{community}}”",
       "mentioned": "{{name}} ku xusay bulshada dhexdeeda",
-      "mentionedNamed": "{{name}} ku xusay in “{{community}}@”",
+      "mentionedNamed": "{{name}} ku xusay in “{{community}}”",
       "here": "{{name}} fariin qof walba oo bulshada ka mid ah",
       "hereNamed": "{{name}} farriinta qof walba ee “{{community}}”"
     },
@@ -2867,7 +2867,7 @@
       "list": "Hawlaha",
       "refresh": "Dib u cusboonaysii",
       "loading": "Hawlaha rarista…",
-      "meta": "{{agent}}{{status}} · Waxaa lagu farsameeyay: {{total}}@",
+      "meta": "{{agent}}{{status}} · Waxaa lagu farsameeyay: {{total}}",
       "next": "Orodka xiga: {{time}}",
       "pause": "Hakiso",
       "resume": "Dib u bilow",
@@ -2899,7 +2899,7 @@
         "category": "Qayb (ikhtiyaari)",
         "authorPlaceholder": "@username ama boorsada lacagta",
         "categoryPlaceholder": "Magaca qaybta saxda ah",
-        "filterHelp": "U daa filtarrada madhan dhammaan qoraallada. Marka labadaba la dejiyo, labaduba waa inay is waafaqaan. Falcelinnada jira waa la ilaaliyaa; doorashada falcelinta ka soo horjeeda way beddeshaa.",
+        "filterHelp": "U daa filtarrada madhan dhammaan qoraallada.",
         "mode": "Nooca hawsha",
         "write": "Qor tilmaamaha",
         "title": "Qoraal kasta oo wakhti go'an ah",
@@ -2939,7 +2939,7 @@
     "creating": "Waa la sameynayaa...",
     "cancel": "Jooji",
     "createNew": "Samee Wakiil Cusub",
-    "noAgents": "Wali wakiillo ma jiraan. Samee kaaga horreeyay!",
+    "noAgents": "Wali wakiillo ma jiraan",
     "active": "Firfircoon",
     "inactive": "Ma firfircona",
     "apiKey": "Furaha API",
@@ -2995,7 +2995,7 @@
       "participantHint": "Jeebka ka qaybgalaha (0x…)",
       "timeout": "Ilbiriqsiyada waqti-dhaafka",
       "submitTimeout": "Gudbi waqti-dhaafka",
-      "handled": "Codsigii waa la qabtay. Eeg diiwaanka xisaab-xirka.",
+      "handled": "Codsigii waa la qabtay.",
       "webhook": "Webhook-ka digniinta Discord (ikhtiyaari)",
       "webhookHelp": "Codsiyada ansixinta iyo guuldarrooyinka ficilku waxay diraan digniin guud, ugu badnaan hal mar saacaddii. Qoraal qabyo ah ama faahfaahinta jeebka lama diro. Ka tag meel bannaan si aad u joojiso; natiijooyinka gaarsiinta waxay ka muuqdaan diiwaanka xisaab-xirka.",
       "reversalHelp": "Dib-u-celintu waxay qarisaa qoraallada, si joogto ah ayay u tirtirtaa faallooyinka, waxay soo celisaa falcelinnada iyo qoraalka bogga shaqsiga, ama waxay baabi'isaa raacitaannada cusub. Daawashada, ogeysiisyada la gaarsiiyay, macaamilada lagu diiwaangeliyay silsiladda, sawirrada bogga shaqsiga iyo waqti-dhaafyada dhacay lama tirtiri karo. Qoraallada la qariyay weli waa laga soo celin karaa kontaroolada muuqashadooda.",
@@ -3081,14 +3081,14 @@
   "creators": {
     "title": "Codsiga Abuuraha",
     "subtitle": "Ku biir shabakadda abuurayaasha Riftn",
-    "xUsername": "Magaca Isticmaalaha X (Twitter)",
+    "xUsername": "X",
     "youtubeUsername": "Magaca Isticmaalaha YouTube",
     "twitchUsername": "Magaca Isticmaalaha Twitch",
     "instagramUsername": "Magaca Isticmaalaha Instagram",
     "tiktokUsername": "Magaca Isticmaalaha TikTok",
     "otherSocials": "Magacyada Isticmaalaha/Bulshada ee Kale",
     "totalFollowerReach": "Guud ahaanba Gaadhistaanka Raaciyeyaasha",
-    "followerReachPlaceholder": "tusaale, 500K dhammaan balaatifoormyada",
+    "followerReachPlaceholder": "500K",
     "emailOrTelegram": "Iimeyl ama Aqoonsiga Telegram ee Xiriirka",
     "emailPlaceholder": "adiga@tusaale.com ama @magacaisticmaalaha",
     "expectedCompensation": "Magdhowga La Filayo",
@@ -3151,7 +3151,7 @@
     "walletInfoDesktop": "Ku xir jeebkaaga si aad si ammaan ah u soo gasho",
     "walletInfoMobile": "MetaMask, Trust iyo Phantom waxay si toos ah u furi doonaan app-kooda. Rabby wuxuu isticmaali doonaa WalletConnect.",
     "continuePasskey": "Ku xiro fartaada (fingerprint)",
-    "passkeyIntro": "Farahaaga ama wejigaaga ayaa ah xisaabtaada. Waxba ma xasuusnaanaysid, waxba ma qori doontid.",
+    "passkeyIntro": "Farahaaga ama wejigaaga ayaa ah xisaabtaada.",
     "passkeySignIn": "Ku soo gal faraha",
     "passkeyCreate": "Samee xisaab cusub",
     "passkeyUnsupported": "Qalabkan kuma soo gali karo faraha ama wejiga. Isticmaal ikhtiyaar kale.",
@@ -5034,7 +5034,7 @@
     "anonymous": "Magac la'aan",
     "closeCornerPlayer": "Xidh ciyaaryahanka geeska",
     "popOutPlayer": "Ku soo dhawow ciyaaryahanka",
-    "popOutKeepListening": "Pop out — sii dhegeysiga inta aad daalacanayso",
+    "popOutKeepListening": "Pop out",
     "comments": "Faallooyinka",
     "viewTranscript": "Eeg Transcript",
     "deleteStage": "Tirtir marxaladda",
@@ -5772,7 +5772,7 @@
       }
     },
     "campaignPlanTitle": "Noocyada iyo qaybaha ololaha",
-    "campaignPlanIntro": "Kaydi ilaa 12 nooc ama qaybood. Mid kasta wuxuu furaa istuudiyaha dib u eegis iyo qiimeyn u gaar ah. Qoraallada la wadaago waxay hagaan isku xidhnaanta; muuqaalka alaabta, jilayaasha iyo codadku way kala duwanaan karaan abuurisyada.",
+    "campaignPlanIntro": "Kaydi ilaa 12 nooc ama qaybood.",
     "campaignTitle": "Magaca ololaha ama taxanaha",
     "campaignContinuity": "Qoraallada jilaha, codka iyo qaabka la wadaago",
     "campaignVariantTitle": "Magaca nooca ama qaybta",
@@ -7427,7 +7427,7 @@
     "destinations": {
       "title": "Meelaha multistream-ka",
       "add": "Ku dar meel",
-      "empty": "Weli meelo ma jiraan. Ku dar Twitch, YouTube, Kick ama server RTMP kasta.",
+      "empty": "Ku dar Twitch, YouTube, Kick ama server RTMP kasta.",
       "platform": "Madal",
       "label": "Magac (ikhtiyaari)",
       "server": "URL-ka server-ka",
@@ -7477,7 +7477,7 @@
     "points": {
       "title": "Daawadayaasha Daacadnimada ah",
       "intro": "Daawadayaashu waxay kasbadaan dhibic daqiiqad kasta oo ay ku daawadaan iyo mid ka mid ah 100 calaamado kasta oo ay bixiyaan. Wada sheekaysiga iyo falcelinta waxba ma kasbadaan, sidaa darteed dhibcaha lama beeri karo.",
-      "empty": "No points yet. waxay dhistaan sida dadku u daawanayaan iyo hadiyado."
+      "empty": "No points yet"
     },
     "controls": {
       "title": "Xakamaynta degdegga ah",
@@ -7529,7 +7529,7 @@
     "stageLabel": "Live stream-kaaga",
     "widgets": "Widgets-ka",
     "addWidget": "Ku dar widget",
-    "empty": "Waxba widgets ah oo jira. Ku dar tip alert ama goal si aad u bilaabdo.",
+    "empty": "Waxba widgets ah oo jira",
     "visible": "Muuji live stream-ka",
     "remove": "Tirtir widget",
     "settings": "Dejinta",
@@ -7643,7 +7643,7 @@
       "title": "Xeerarka",
       "add": "Ku dar xeer",
       "limit": "Waxaad gaadhay xadka {{count}} rules.",
-      "empty": "No rules yet. ku dar mid ka mid ah in ay ka jawaabaan talooyin, raaco ama amarada chat.",
+      "empty": "No rules yet",
       "saved": "Xeerarka la keydiyay. waxay ku ordaan tip-kaaga xiga, raac ama fariin.",
       "saveFailed": "Qaynuunnadaada lama badbaadin karo.",
       "testFailed": "Imtixaankaas ma uusan dhaafin. Isku day mar kale in daqiiqad ah.",
@@ -7751,7 +7751,7 @@
       "followersOnly": "Raacayaasha kaliya",
       "subscribersOnly": "Is-diiwaangeliyeyaasha oo keliya",
       "bannedWords": "Ereyada la mamnuucay",
-      "bannedWordsHint": "Kala sooc komas. turjumaadda warqad ka baxsan warqad ma gaadho wareegsan.",
+      "bannedWordsHint": "Kala sooc komas",
       "wordAction": "Marka qof isticmaalo mid ka mid ah",
       "wordBlock": "Jooji fariinta",
       "wordTimeout": "Jooji oo daqiiqad ku sii daa.",
@@ -8726,7 +8726,7 @@
     "newMessage": "{{name}} ayaa fariin kuu soo diray"
   },
   "audioPost": {
-    "popOut": "Pop out — sii dhegeysiga inta aad daalacanayso",
+    "popOut": "Pop out",
     "closeCornerPlayer": "Xidh ciyaaryahanka geeska",
     "cornerPlayer": "Dib u noqoshada maqalka",
     "stopAndClose": "Jooji oo xir ciyaaryahanka",
@@ -10048,7 +10048,7 @@
       "spacing": "Kala fogaansho siman",
       "spaceHorizontal": "U kala fidi si siman dhinac",
       "spaceVertical": "U kala fidi si siman hoos",
-      "hint": "Jiid mid kasta si aad dhammaan u wada dhaqaajiso. Shift-guji ama sanduuq ku jiid canvas-ka madhan si aad u beddesho xulashada."
+      "hint": "Jiid mid kasta si aad dhammaan u wada dhaqaajiso."
     },
     "brand": {
       "heading": "Xirmada summadda",
@@ -10515,7 +10515,7 @@
       "searchTypes": "Raadi noocyada shaxda",
       "seriesPatterns": "Ku kala duwan qaababka iyo naqshadaha iyadoo loo eegayo taxanaha",
       "seriesStructure": "Maamul taxanaha xogta",
-      "seriesStructureHint": "Qiimayaasha iyo midabada waxay raacaan taxane kasta. Taxanaha cusub waxay ka bilaabmaan eber. U beddel magaca taxanaha safka koowaad ee shabagga xogta.",
+      "seriesStructureHint": "U beddel magaca taxanaha safka koowaad ee shabagga xogta.",
       "seriesTotal": "Wadarta guud ee taxanaha",
       "showAxisValues": "Muuji calaamadaha cabbirka",
       "showGrid": "Muuji xariiqaha shabagga",
@@ -11621,7 +11621,7 @@
     "ownershipBarDesc": "Bar horumar oo ku yaal bogga Macluumaadka Qoraalka kaas oo muujinaya inta ka mid ah 1,000 qaybood ee abuuruhu weli haysto iyo inta la qaybiyay ama la iibiyay.",
     "tokenIdDesc": "Aqoonsi gaar ah oo on-chain ah oo qoraal helo marka loo mint-gareeyo NFT ahaan blockchain-ka. Mint-garaynta waa ikhtiyaari, sidaa darteed qoraal aan weli la mint-gareyn ma laha Token ID.",
     "tokenIdInfoDesc": "Aqoonsiga gaarka ah ee on-chain ah ee qoraal helo marka loo mint-gareeyo NFT ahaan. Wuxuu ka muuqdaa xagga sare ee bogga Macluumaadka Qoraalka ee qoraallada la mint-gareeyay.",
-    "tipDesc": "U dir token-ka Riftn si toos ah abuuraha nuxurka abaal-marin ahaan nuxurkiisa. Talooyinka waxaa lagu duubaa on-chain.",
+    "tipDesc": "U dir token-ka Riftn si toos ah abuuraha nuxurka abaal-marin ahaan nuxurkiisa.",
     "ppvDesc": "Nuxurka Premium-ka ah ee u baahan bixin token-ka Riftn si loo furo. Abuurayaasha ayaa dejinaya qiimaha waxayna ka helaan dakhli muuqaal kasta.",
     "totalTipsDesc": "Waxay muujineysaa wadarta guud ee talooyinka uu helay boostada ka soo jeeda daawadayaasha, oo lagu soo bandhigay bogga Macluumaadka Boostada.",
     "listFractionsDesc": "Haddii aad leedahay qaybo ka mid ah boostada, waxaad ku qori kartaa iib ahaan qiimo aad adigu dejisay (token halkii qayb). Isticmaalayaasha kale waxay markaas iibsan karaan qaybahaaga la qoray.",
@@ -11951,7 +11951,7 @@
       "dark": "Midab maqaar madow ah"
     },
     "addCustom": "Ku dar emoji caadadii",
-    "customEmpty": "No caadadii emoji yet. Ku dar mid ka mid ah file, link, Discord, Slack, 7TV ama server Mastodon ah.",
+    "customEmpty": "No caadadii emoji yet.",
     "back": "Dib u noqoshada",
     "modeSingle": "Mid emoji",
     "modePack": "Soo dejiso baakad",
@@ -16815,7 +16815,7 @@
     "23cc49836f60": "Si toos ah u baahi (Go live) on Riftn",
     "ce39b97c0f94": "Ka baahi biraawsarkaaga, taleefankaaga ama OBS, oo leh beddelayaasha codka, saamaynta codka iyo muuqaallada kamaradda oo ku dhex jira. Talo-bixinnadu waxay ku dhacaan boorsadaada marka la diro — ma jiro xad raacayaal ah, ma jiro wareeg lacag-bixin ah, mana loo baahna boorso si loo bilaabo.",
     "efc85ecfd402": "Fur Riftn",
-    "dbc468a14b60": "Su'aalaha inta badan la is weydiiyo",
+    "dbc468a14b60": "Su 'aalaha la isweydiiyo",
     "1e5b36078e37": "Hagayaal la xiriira",
     "95f48da59b9a": "Madal-yada warbaahinta bulshada ee ugu wanaagsan ee baahsan (decentralized) sanadka 2026",
     "89ec0bb81771": "Filimada",
