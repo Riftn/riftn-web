@@ -162,10 +162,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const pool = board(WALL * 1.25, 7, light, 0, 0.04, 3.5);
     pool.rotation.x = -Math.PI / 2;
     const way = board(DOOR.width, DOOR.height, unseen, hole.x, DOOR.height / 2, 0.4);
-    const mark = (mesh: THREE.Object3D, part: string) => { mesh.userData = { index, part }; };
+    const mark = (mesh: THREE.Object3D, part: string) => { Object.assign(mesh.userData, { index, part }); };
     mark(face, 'wall'); mark(screen, 'wall'); mark(letters, 'wall'); mark(maker, 'maker'); mark(way, 'door');
     step.userData.floor = pool.userData.floor = way.userData.floor = true;
     group.add(face, block, board(SCREEN + 0.28, wide + 0.28, frame, 0, sill + wide / 2, 0.09), screen, letters, roof.group, maker, portal.group, step, pool, way);
+    // The casing, roof lettering and portal trim belong to the same storefront.
+    group.traverse((part) => {
+      if (part instanceof THREE.Mesh && !part.userData.floor && !part.userData.part) mark(part, 'wall');
+    });
 
     const colour = () => {
       const [r, g, b] = tint, base = new THREE.Color(`rgb(${r},${g},${b})`);
@@ -176,7 +180,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     colour();
 
     if (place.end) {
-      group.position.set(0, 0, -(rows - 1) * GAP - 22);
+      group.position.set(0, 0, -(rows - 1) * GAP - 30);
       group.scale.setScalar(narrow ? 0.94 : 1.7);
     } else {
       const way_ = index % 2 ? 1 : -1;
@@ -186,10 +190,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     street.add(group);
     group.updateMatrixWorld();
 
-    const size = group.scale.x, off = (narrow ? 17.5 : 13.4) * size;
+    const size = group.scale.x;
+    // Keep the eye on the street side of the opposite row, even in portrait.
+    const off = place.end ? (narrow ? 18 : 14) : Math.min(13.4, (2 * side - 2) / Math.sin(TURN));
     return {
       group, light: carpet, portal, poster, map: shown.map!, hole: hole.x,
-      stand: group.localToWorld(new THREE.Vector3(0, 0, off / size)).setY(narrow ? 2.7 : 2.7 * Math.sqrt(size)),
+      stand: group.localToWorld(new THREE.Vector3(0, 2.7, off)),
       look: group.localToWorld(new THREE.Vector3(0, narrow ? 5 : 5.7, 0)),
       door: group.localToWorld(new THREE.Vector3(hole.x, 1.5, 0)),
       paint: (next) => {
@@ -229,6 +235,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
 
   const buildings = places.map(raise);
+  const square = places.findIndex((place) => place.end);
 
   // The wet street: the same buildings upside down under a ground that lets some of them through.
   const mirror = street.clone(true);
@@ -289,8 +296,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   /** The street takes over, from where you stand. */
   const guided = (index: number) => {
-    if (!own) return;
     own = false; here = goal = index; speed = long = 0;
+    lean.x = lean.y = lean.toX = lean.toY = 0;
     const far = camera.position.distanceTo(spot(index).stand);
     glide = still ? null : { from: camera.position.clone(), facing: camera.quaternion.clone(), since: performance.now(), ms: Math.min(2200, 500 + far * 45) };
     dirty = true;
@@ -304,6 +311,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     came.set(x, me.at.y, z);
     me.at.x = Math.max(-side - 3, Math.min(side + 3, me.at.x));
     me.at.z = Math.min(mouth.stand.z + 3, me.at.z);
+    if (square >= 0) me.at.z = Math.max(buildings[square].group.position.z + 0.5, me.at.z);
     for (let index = 0; index < buildings.length; index++) {
       const { group, hole } = buildings[index], edge = WALL / 2 + 0.6;
       probe.copy(me.at); group.worldToLocal(probe);
@@ -372,7 +380,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (into) {
       const t = smooth(0, 1, (now - into.since) / REACH), door = buildings[into.index].door;
       eye.lerp(door, t * 0.985);
-      aim.lerp(down.copy(door).add(down.copy(door).sub(buildings[into.index].stand).setY(0).normalize().multiplyScalar(3)).setY(1.5), t);
+      const { group } = buildings[into.index];
+      aim.lerp(down.set(0, 0, -3).applyQuaternion(group.quaternion).add(door), t);
     }
     camera.position.copy(eye);
     camera.lookAt(aim);
@@ -393,6 +402,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    if (square >= 0) {
+      const { group, stand } = buildings[square];
+      const distance = Math.max(narrow ? 18 : 14, 6 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)));
+      stand.z = group.position.z + distance * group.scale.z;
+    }
     // Leave room for the words along the bottom.
     camera.setViewOffset(width, height, 0, height * (narrow ? 0.1 : 0.03), width, height);
     camera.updateProjectionMatrix();
@@ -481,7 +495,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const clamp = (value: number) => Math.min(last, Math.max(-1, value));
   const walkTo = (index: number) => { if (into) return; if (own) guided(clamp(index)); else goal = clamp(index); };
   const enter = (index: number) => {
-    if (into || !buildings[index]) return;
+    if (into || glide || !buildings[index]) return;
     if (still) { left = index; tell.enter(index); return; }
     if (own ? index !== told : Math.abs(here - index) > 0.6) { walkTo(index); return; }
     if (!own) goal = index;
@@ -509,11 +523,18 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const box = canvas.getBoundingClientRect();
     point.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     ray.setFromCamera(point, camera);
-    // The door is a plane nobody sees, so it is asked for by itself.
+    // Ignore reflections and pools of light. The road takes you to the nearest row.
     for (const hit of ray.intersectObjects(street.children, true)) {
       const { index, part } = hit.object.userData as { index?: number; part?: string };
       if (index !== undefined && part) return { index, part };
-      if (!hit.object.userData.floor) return null;
+    }
+    const groundHit = ray.intersectObject(floor, false)[0];
+    if (groundHit && rows && Math.abs(groundHit.point.x) < side) {
+      const { x, z } = groundHit.point;
+      if (square >= 0 && z < -(rows - 1) * GAP - GAP / 2) return { index: square, part: 'road' };
+      const row = Math.max(0, Math.min(rows - 1, Math.round(-z / GAP)));
+      const index = row * 2 + (x > 0 ? 1 : 0);
+      return { index: buildings[index] && index !== square ? index : row * 2, part: 'road' };
     }
     return null;
   };
@@ -521,8 +542,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const press = (event: PointerEvent) => {
     if (into || finger || event.button) return;
     const look = event.pointerType === 'mouse';
-    if (!look) guided(Math.max(-1, told ?? Math.round(here)));
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, goal: Math.round(goal), moved: false, last: 0, when: event.timeStamp, rush: 0, look };
+    const base = own ? told ?? Math.round(here) : Math.round(goal);
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, goal: base, moved: false, last: 0, when: event.timeStamp, rush: 0, look };
     canvas.setPointerCapture(event.pointerId);
   };
   const brighten = (index: number) => {
@@ -556,6 +577,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       dirty = true;
       return;
     }
+    if (own) guided(finger.goal);
     const gone = Math.abs(y) >= Math.abs(x) ? y / (host.clientHeight * 0.36) : x / (host.clientWidth * 0.6);
     const took = Math.max(1, event.timeStamp - finger.when);
     finger.rush = finger.rush * 0.4 + (gone - finger.last) / took * 0.6;
@@ -576,7 +598,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
     const hit = under(event);
     if (!hit) return;
-    if (own ? hit.part !== 'door' || hit.index !== told : hit.index !== Math.round(here) || Math.abs(here - hit.index) > 0.3) walkTo(hit.index);
+    if (glide && hit.index === goal) return;
+    if (hit.part === 'road' || glide || hit.index !== told || (own && hit.part !== 'door')) guided(hit.index);
     else if (hit.part === 'maker') tell.maker(hit.index);
     else enter(hit.index);
   };
