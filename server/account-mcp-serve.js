@@ -132,10 +132,12 @@ export async function serveMcp(request, { state, fetcher, ip, areas, later = wor
   return reply(output);
 }
 /** ChatGPT reads the permission from two places; every other app would only read it as noise. */
-function describe({ descriptor }, chatgpt) {
+function describe({ descriptor, chatgpt: only }, chatgpt) {
   if (chatgpt) {
     const { properties, ...schema } = descriptor.inputSchema;
-    return { ...descriptor, description: withoutPaying(descriptor.description), inputSchema: { ...schema, properties: Object.fromEntries(Object.entries(properties).filter(([key]) => !PRICE_INPUTS.includes(key))) } };
+    return { ...descriptor, description: withoutPaying(descriptor.description), inputSchema: { ...schema, properties: Object.fromEntries(Object.entries(properties)
+      .filter(([key]) => !PRICE_INPUTS.includes(key) && only[key] !== null)
+      .map(([key, input]) => [key, only[key] ? { ...input, enum: only[key] } : input])) } };
   }
   const { securitySchemes, _meta: { securitySchemes: _, 'openai/profile': __, ...meta }, ...rest } = descriptor;
   return Object.keys(meta).length ? { ...rest, _meta: meta } : rest;

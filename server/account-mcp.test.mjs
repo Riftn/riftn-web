@@ -640,11 +640,25 @@ test('listed patterns work in every regular expression engine', async () => {
     JSON.stringify(result.tools, (key, value) => { if (key === 'pattern') assert.doesNotMatch(String(value), /\\[pPku]\{|\(\?<|&&|--/); return value; });
   }
 });
+test('a book written from ChatGPT is free to read and never 18+', async () => {
+  const f = fixture(() => Response.json({ result: { id: jobId, title: 'Tide', slug: 'tide' } })), sent = () => f.calls.filter(c => c.url.endsWith('/books'));
+  const input = async agent => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'User-Agent': agent }))).json()).result.tools.find(t => t.name === 'riftn_write_book').inputSchema.properties;
+  const theirs = await input('openai-mcp/1.0.0'), others = await input('other/1.0');
+  assert.deepEqual(theirs.age.enum, ['all', 'teen']);
+  assert.equal(theirs.kind, undefined);
+  assert.deepEqual(others.age.enum, ['all', 'teen', '18']);
+  assert.ok(others.kind);
+  const linked = await connect(f), write = async args => (await (await rpc(f, 'riftn_write_book', args, linked.access_token)).json()).result;
+  for (const refused of [{ age: '18' }, { kind: 'book' }]) assert.match((await write({ request_id: crypto.randomUUID(), title: 'Tide', ...refused })).content[0].text, /set on https:\/\/riftn\.com/);
+  assert.equal(sent().length, 0);
+  assert.equal((await write({ request_id: crypto.randomUUID(), title: 'Tide', age: 'teen' })).isError, undefined);
+  assert.equal(JSON.parse(sent().at(-1).init.body).mode, 'free');
+});
 test('ChatGPT is offered nothing that sells digital things or copies from other sites', async () => {
   const f = fixture(), ask = async (method, params = {}) => (await (await f.service.fetch(req('/mcp', 'POST', { jsonrpc: '2.0', id: 1, method, params }, { 'User-Agent': 'openai-mcp/1.0.0' }))).json()).result;
   const { tools } = await ask('tools/list'), names = tools.map(t => t.name);
   assert.ok(tools.length <= 128, `${tools.length} tools`);
-  for (const name of ['riftn_memberships', 'riftn_market', 'riftn_shop', 'riftn_sell_item', 'riftn_import_post', 'riftn_prepare_payment', 'riftn_create_ad']) assert.ok(!names.includes(name), name);
+  for (const name of ['riftn_memberships', 'riftn_market', 'riftn_shop', 'riftn_sell_item', 'riftn_import_post', 'riftn_prepare_payment', 'riftn_create_ad', 'riftn_set_agent_welcome']) assert.ok(!names.includes(name), name);
   // No replaced tools, and no pointers to tools that are not there.
   assert.ok(!names.includes('riftn_edit_comment'));
   const { instructions } = await ask('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'x', version: '1' } });

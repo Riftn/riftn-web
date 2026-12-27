@@ -45,6 +45,9 @@ export function isChatGpt(redirect) {
 }
 /** Inputs that put a price on something. ChatGPT apps may not sell digital things, so they are left out there. */
 export const PRICE_INPUTS = ['price_tokens', 'entry_tokens', 'ticket_tokens', 'chapter_tokens', 'book_tokens', 'free_chapters', 'free_after_days', 'members_only'];
+/** Whether these arguments use an input, or a value, that ChatGPT's version of the tool leaves out. */
+export const beyondChatGpt = (t, args) => PRICE_INPUTS.some(key => args?.[key])
+  || Object.entries(t.chatgpt || {}).some(([key, values]) => args?.[key] !== undefined && !values?.includes(args[key]));
 /** The same text without the sentences about paying. The first sentence always stays. */
 export const withoutPaying = text => text.split(/(?<=[.!?]) (?=[A-Z0-9])/).filter((sentence, i) => !i || !/_payment\b|\b(in|1,000) Tokens\b|\b(entry|ticket) price\b/.test(sentence)).join(' ');
 /** Whether an app is told about a tool. One that was folded into another still answers, but is no longer listed. */
@@ -301,7 +304,8 @@ export const inArea = name => { if (!AREAS[name]) throw new Error(`Unknown area 
  * other people, `agents` lets it run as one of the person's agents, `aliases`
  * maps input names from older versions. An `old` tool was folded into another one: it
  * still answers, but is not listed. `chatgpt: false` keeps a tool out of ChatGPT, whose
- * rules forbid plans, digital goods for sale and copying from other sites.
+ * rules forbid plans, digital goods for sale and copying from other sites. `chatgpt: { input: [values] }`
+ * leaves only those values there, and `{ input: null }` leaves the input out.
  */
 export function tool(name, title, description, shape, scope, handler, { destructive = false, open = false, read = false, idempotent = false, profile = false, agents = false, cap = null, others = false, aliases, old = false, chatgpt = true } = {}) {
   const schema = z.object(agents ? { ...shape, as_agent: asAgent } : shape).strict();

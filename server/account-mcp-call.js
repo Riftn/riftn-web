@@ -1,4 +1,4 @@
-import { DAILY_LIMITS, ORIGIN, PRICE_INPUTS, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
+import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, beyondChatGpt, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
 import { forEveryone } from './account-mcp-mature.js';
 import { tidy } from './account-mcp-shape.js';
 
@@ -92,7 +92,7 @@ export async function callAccountTool(name, input, ctx) {
   let parsed = t.schema.safeParse(known);
   if (!parsed.success && known && typeof known === 'object') parsed = t.schema.safeParse(retyped(known, parsed.error.issues));
   const args = parsed.data;
-  if (ctx.chatgpt && PRICE_INPUTS.some(key => args?.[key])) return failure(`Set who pays and how much on ${ORIGIN}.`);
+  if (ctx.chatgpt && beyondChatGpt(t, args)) return failure(`This part is set on ${ORIGIN}.`);
   if (!parsed.success) {
     const issues = parsed.error.issues.map(({ path, message }) => ({ path, message }));
     return failure(`Invalid tool arguments. ${issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ')}`.slice(0, 600), { issues });
