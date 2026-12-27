@@ -4,7 +4,7 @@ import * as W from './world.js';
 import { Stage } from './stage.js';
 const COL = [[1, .10, .035], [.08, .80, .16], [1, .58, .12], [.12, .32, 1], [1, .80, .45]];
 export function roofs(G) {
-  const S = new Stage(G), M = G.M, g = rng(88); S.name = 'The rooftops'; S.tw = []; S.v = 33; S.v1 = 37; S.music = 'run'; S.fog = [.030, .046, .100]; S.fogM = [.070, .112, .215]; S.fogD = .0030; S.moon = [.86, .30, .33]; S.moonK = 1; S.wind = [-7, 3, 0]; S.warm = [.060, .030, .008]; S.warmD = [1, 0, -.15]; S.half = () => 3.3; S.shSize = 20; S.haz = ['box']; S.wait = 66;
+  const S = new Stage(G), M = G.M, g = rng(88); S.name = 'The rooftops'; S.tw = []; S.v = 33; S.v1 = 37; S.music = 'run'; S.fog = [.030, .046, .100]; S.fogM = [.070, .112, .215]; S.fogD = .0030; S.moon = [.86, .30, .33]; S.moonK = 1; S.wind = [-7, 3, 0]; S.warm = [.060, .030, .008]; S.warmD = [1, 0, -.15]; S.half = () => 3.3; S.shSize = 20; S.haz = ['box'];
   // the way: ridge after ridge, a little up, a little down
   const pts = []; for (let i = 0; i <= 26; i++) pts.push([i * 44 - 30, 34 * Math.sin(i * .36) + 6 * Math.sin(i * .9), 66 + 5 * Math.sin(i * .74) + 3 * Math.sin(i * 1.57)]); const tr = S.track = new W.Track(pts); S.len = tr.len; S.end = 1062;
   S.gaps = [[104, 119], [214, 230], [322, 338], [438, 455], [560, 577], [676, 693], [788, 806], [900, 918], [996, 1012]]; const R = []; { let a = -26; for (const c of S.gaps.concat([[S.end + 6]])) { R.push({ a, b: c[0], w: 30 + 6 * g(), c: [[.15, .036, .022, .12], [.30, .24, .15, .12], [.10, .14, .17, .12], [.26, .10, .05, .12], [.33, .31, .27, .12]][R.length % 5] }); a = c[1]; } }

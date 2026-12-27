@@ -4,7 +4,9 @@
  */
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { EyeOff } from 'lucide-react';
+import { EyeOff, Play } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PetEvolution } from './PetEvolution';
 import type { StreamPet } from '@/lib/api/dehub/stream-pet';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
@@ -43,6 +45,20 @@ export function petPostLine(t: (k: string, o?: Record<string, unknown>) => strin
 export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPet; own?: boolean; className?: string; onHide?: () => void }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  const [playing, setPlaying] = useState(false);
+  const previous = useRef(pet);
+  const stop = useCallback(() => setPlaying(false), []);
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = pet;
+    if (last.owner !== pet.owner || last.hatchedAt !== pet.hatchedAt) stop();
+    else if (own && !reduceMotion && pet.stageIndex > last.stageIndex) setPlaying(true);
+  }, [pet, own, reduceMotion, stop]);
+  useEffect(() => {
+    if (!playing) return;
+    const timeout = window.setTimeout(stop, 12000);
+    return () => window.clearTimeout(timeout);
+  }, [playing, pet.stage, stop]);
   const percent = Math.round(pet.progress * 100);
   const toNext = pet.nextStageFood == null ? 0 : Math.max(0, pet.nextStageFood - pet.food);
   const nextStage = pet.nextStageFood == null ? null : ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'][pet.stageIndex + 1];
@@ -57,7 +73,12 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
       className={cn('relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4', className)}
     >
       <div className="relative flex items-center gap-4">
-        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive title={pet.name} />
+        <button type="button" className="relative shrink-0" disabled={pet.stage === 'egg'}
+          aria-label={pet.name + ' · ' + t(`streamPet.stage.${pet.stage}`)}
+          aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+          <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive title={pet.name} />
+          {pet.stage !== 'egg' && <Play aria-hidden className="absolute bottom-0 right-0 size-6 rounded-full bg-black/70 p-1 text-white" />}
+        </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-base font-semibold text-white">{pet.name}</span>
@@ -107,6 +128,11 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
           )}
         </div>
       </div>
+      {playing && pet.stage !== 'egg' && (
+        <div className="relative mx-auto mt-3 aspect-[480/387] w-full max-w-sm overflow-hidden rounded-xl">
+          <PetEvolution key={pet.stage} pet={pet} stage={pet.stage} onEnd={stop} />
+        </div>
+      )}
       {nextStage && (
         <>
           <div
