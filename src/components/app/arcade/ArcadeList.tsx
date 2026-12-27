@@ -59,7 +59,8 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   );
   return (
     <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
-      <Link to={place.href} className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+      <Link to={place.href} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
+        className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
         <span className="block aspect-video overflow-hidden rounded-lg bg-black">
           <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
             className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />

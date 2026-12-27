@@ -67,7 +67,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
 
   const go = (place: ArcadePlace, href = place.href) => {
     remember(place.id);
-    if (open) open('game', place, href);
+    if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
+    else if (open) open('game', place, href);
     else navigate(href, { state: { from: 'arcade' } });
   };
   const visit = (place: ArcadePlace) => {

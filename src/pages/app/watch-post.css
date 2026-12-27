@@ -158,6 +158,37 @@
     clip-path: inset(-100vh 0 0 round 0 0 var(--watch-picture-radius, 0px) var(--watch-picture-radius, 0px));
   }
 
+  /* The full row needs 312px, more than a tall clip is wide. Tighten it, then
+     drop loop and picture in picture, so fullscreen always stays on the picture. */
+  html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip] {
+    container: watch-strip / inline-size;
+  }
+
+  @container watch-strip (max-width: 319px) {
+    html[data-theme] body [data-watch-aspect] [data-video-control-strip] [data-video-button-row] {
+      gap: 0;
+      padding-inline: 4px;
+    }
+
+    html[data-theme] body [data-watch-aspect] [data-video-control-strip] :is([data-video-transport], [data-video-inline-tools]) {
+      gap: 0;
+    }
+
+    [data-watch-aspect] [data-video-button-row] :is([data-video-transport] > button:not([data-video-time]), [data-volume-hover] > button, [data-video-inline-tools] > button, [data-video-caption-slot], [data-video-caption-slot] button) {
+      width: 30px;
+    }
+
+    [data-watch-aspect] [data-video-button-row] [data-video-inline-tools] > [data-video-speed] {
+      width: 36px;
+    }
+  }
+
+  @container watch-strip (max-width: 263px) {
+    [data-watch-aspect] [data-video-inline-tools] > :is([data-video-loop], [data-video-pip]) {
+      display: none;
+    }
+  }
+
   html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip][data-strip-idle]:not(#_):not(#_) {
     opacity: 0;
     pointer-events: none;
