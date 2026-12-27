@@ -4,6 +4,29 @@ import { resolve } from 'node:path';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 
 import { compactGuide } from '../lib/immersive-guide';
+import { freshThemeVisit, guestThemePreview } from '../lib/guest-theme-preview';
+
+it('leaves existing choices alone even after logout clears the active theme', () => {
+  expect(freshThemeVisit(() => null)).toBe(true);
+  for (const [key, value] of [
+    ['dehub.theme', 'glass'], ['dehub.defaultTheme', 'winter'], ['dehub.defaultTheme', 'system'],
+    ['dehub.prefs.lastWallet', 'stored'], ['dehub.winterNotice', '1'],
+  ]) expect(freshThemeVisit(name => name === key ? value : null)).toBe(false);
+  expect(freshThemeVisit(() => { throw new Error('Storage unavailable'); })).toBe(false);
+});
+
+it('applies Immersive only to an explicit guest link and preserves profile previews', () => {
+  const search = '?tab=posts&previewTheme=immersive';
+  for (const path of ['/app', '/docs/overview', '/app/explore', '/app/settings', '/alex']) {
+    expect(guestThemePreview(path, search, false, false)).toBe('immersive');
+    expect(guestThemePreview(path, search, true, false)).toBeUndefined();
+    expect(guestThemePreview(path, search, false, true)).toBeUndefined();
+    expect(guestThemePreview(path, '', false, false)).toBeUndefined();
+  }
+  expect(guestThemePreview('/alex', '?previewTheme=scroller', false, false)).toBe('scroller');
+  expect(guestThemePreview('/app', '?previewTheme=scroller', false, false)).toBeUndefined();
+  expect(guestThemePreview('/alex', '?previewTheme=unknown', false, false)).toBeUndefined();
+});
 
 const source = (name: string) => readFileSync(resolve(__dirname, '..', name), 'utf8');
 

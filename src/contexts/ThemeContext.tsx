@@ -175,7 +175,8 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
       window.removeEventListener('focus', recheck);
     };
   }, [halloween]);
-  const baseTheme = preview ?? (halloween ? HALLOWEEN_THEME : savedTheme);
+  const [pickedHere, setPickedHere] = useState(false);
+  const baseTheme = (!pickedHere && preview) || (halloween ? HALLOWEEN_THEME : savedTheme);
 
   // What paints the app: the chosen look, or its dark twin while a live room is open.
   const theme = darkHolds > 0 ? DARK_TWIN[baseTheme] ?? baseTheme : baseTheme;
@@ -257,7 +258,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
   const setTheme = useCallback((value: string) => {
     // A pick during Halloween means they want their own look back today.
     if (isHalloweenDay()) writeHalloweenOptOut();
-    const change = () => { setHalloween(false); setThemeState(value); };
+    const change = () => { setPickedHere(true); setHalloween(false); setThemeState(value); };
     if (value === shownTheme.current && !isSwitchingTheme()) change();
     else void switchBehindCurtain(i18next.t('copy.dc380888c4e2', { defaultValue: 'Loading' }), () => loadThemeCss(themeCssKey(value)), change);
     savePickedTheme(value);
