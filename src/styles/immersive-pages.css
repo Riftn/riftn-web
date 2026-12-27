@@ -235,49 +235,53 @@
       background: #161616 !important;
       border-color: var(--im-line) !important;
     }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-top] > h1 {
-      position: static; width: auto; height: auto; clip: auto; clip-path: none;
-      margin: 6px 2px 14px !important; font-size: 24px !important; font-weight: 700;
-      line-height: 1.2; letter-spacing: -.025em; color: var(--im-white, #fff);
-    }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-search-pill] {
-      background: var(--inbox-control) !important;
-      border-radius: 24px !important;
+    html[data-theme="immersive"] [data-fsc-search-pill] {
+      background: transparent !important;
       border: none !important;
       box-shadow: none !important;
-    }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-search-pill]:focus-within {
-      outline: 2px solid currentColor; outline-offset: 2px;
     }
     html[data-theme="immersive"] [data-fsc-search-pill] > [data-nav-glass-backdrop],
     [data-immersive-page] [data-fsc-home] { display: none !important; }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-list] [data-chat-list-row] {
-      border-radius: 16px !important;
-      padding: 12px !important;
+    html[data-theme="immersive"] [data-fsc-list] [data-chat-list-row] {
+      border-radius: 12px !important;
       border: none !important;
       box-shadow: none !important;
       background: transparent !important;
-      min-height: 72px;
+      min-height: 68px;
     }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-list] [data-chat-list-row]:hover {
-      background: var(--inbox-control) !important;
+    html[data-theme="immersive"] [data-fsc-list] [data-chat-list-row]:hover {
+      background: #232323 !important;
     }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-list] [data-chat-list-row]:is([data-selected], [data-bulk-checked=true]) {
-      background: var(--inbox-selected) !important;
+    html[data-theme="immersive"] [data-fsc-list] [data-chat-list-row][data-selected] {
+      background: #333 !important;
     }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-chat] [data-chat-header] {
-      background: var(--inbox-panel) !important;
-      border: none !important; box-shadow: none !important;
-      padding: 12px 18px !important;
+    /* Keep the same row geometry and leave selected, hover and bulk states in charge. */
+    html[data-theme="immersive"] [data-im-inbox] [data-fsc-list] {
+      & :is([data-public-chat-row], [data-chat-row][data-pinned] [data-chat-list-row]):not(:hover, :focus-visible, [data-selected], [data-bulk-checked]) {
+        background: color-mix(in srgb, var(--im-white) 5%, transparent) !important;
+      }
+      & [data-public-chat-row] > [data-keep-dark] {
+        border-radius: 50% !important;
+        background: #050505 !important;
+      }
+      & [data-public-chat-row] > [data-keep-dark] img {
+        width: 28px; height: 28px;
+      }
+      & [data-chat-row][data-pinned] [data-chat-row-pinned] {
+        box-sizing: border-box;
+        width: 20px; height: 20px; padding: 3px !important;
+        border-radius: 50%;
+        color: var(--im-white) !important;
+        background: color-mix(in srgb, var(--im-white) 12%, transparent) !important;
+      }
+      & [data-chat-row][data-pinned] [data-group-chat-row] > div:first-of-type {
+        border-radius: 14px !important;
+      }
     }
-    html[data-theme="immersive"] [data-im-inbox] [data-chat-bar-a] {
-      border-radius: 22px !important; background: var(--inbox-control) !important;
-      border: none !important; box-shadow: none !important;
-    }
-    html[data-theme="immersive"] [data-im-inbox] [data-fsc-empty] > button {
-      margin-top: 20px !important; padding: 12px 22px !important; border-radius: 999px;
-      background: var(--im-white, #fff) !important; color: var(--im-canvas, #111) !important;
-      font-weight: 600; font-size: 14px;
+    html[data-theme="immersive"] [data-fsc-chat] [data-chat-header] {
+      background: var(--im-surface) !important;
+      border-bottom: 1px solid var(--im-line) !important;
+      padding: 14px 20px !important;
     }
     html[data-theme="immersive"] [data-fsc-empty] > span {
       background: var(--im-chip) !important;

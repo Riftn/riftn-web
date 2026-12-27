@@ -222,27 +222,15 @@
     [data-im-layout=player] [data-immersive-page] video { max-height: calc(100dvh - 120px); object-fit: contain; }
     [data-im-layout=reel] [data-immersive-page] video { max-height: calc(100dvh - 72px); object-fit: contain; }
 
-    /* Both desktop inbox routes share the same list and conversation. */
+    /* Messages = a smaller /chat: list left, open chat in the free space. */
     html[data-theme=immersive] [data-im-inbox] {
-      --inbox-panel: #181818;
-      --inbox-control: #252525;
-      --inbox-selected: #353535;
-      height: calc(100dvh - 56px) !important; margin: 0 !important;
-      padding: 12px 16px 16px 0 !important; gap: 16px; box-sizing: border-box;
-      display: flex; border: none !important; overflow: hidden;
-    }
-    html[data-theme=immersive][data-system-tone=light]:not([data-im-standalone]) [data-im-inbox] {
-      --inbox-panel: var(--sl-card, #fff);
-      --inbox-control: var(--kit-chip-bg, #f3f3f3);
-      --inbox-selected: #e6e6e8;
-    }
-    html[data-theme=immersive] [data-im-inbox] > :is([data-fsc-list], [data-fsc-chat]) {
-      background: var(--inbox-panel) !important; border-radius: 22px !important;
-      border: none !important; box-shadow: none !important; overflow: hidden;
+      height: calc(100dvh - 68px) !important; margin: 12px 0 0 !important;
+      display: flex; border-radius: 0 !important; border: none !important; overflow: hidden;
     }
     html[data-theme=immersive] [data-im-inbox] > [data-fsc-list] {
-      height: 100%; width: clamp(316px, 26vw, 396px) !important; flex: none;
-      display: flex; flex-direction: column; padding: 0 6px 6px !important;
+      height: 100%; width: clamp(320px, 28vw, 400px) !important; flex: none; padding-right: 12px;
+      background: transparent !important; display: flex; flex-direction: column;
+      border: none !important; border-right: 1px solid var(--im-line) !important;
     }
     [data-im-inbox] > [data-fsc-chat] { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
     [data-im-thread] { position: relative; min-height: 0; flex: 1; display: flex; flex-direction: column; }
@@ -254,7 +242,7 @@
     }
     [data-im-chat-empty] [data-fsc-empty] > p:first-of-type { font-size: 17px; font-weight: 600; color: var(--im-white, #fff); }
     [data-im-chat-empty] [data-fsc-empty] > p:last-of-type { font-size: 14px; color: #a1a1aa; }
-    html[data-theme=immersive][data-im-standalone=inbox] [data-im-inbox] { height: 100dvh !important; padding: 16px !important; }
+    html[data-im-standalone=inbox] [data-im-inbox] { height: 100dvh !important; padding-inline: 24px; margin: 0 !important; }
     html[data-im-standalone] { background: #0f0f0f !important; color-scheme: dark; }
     html[data-im-standalone] :is([data-docs-header],[data-docs-sidebar]) { background: #111 !important; box-shadow: none !important; }
     html[data-im-standalone] [data-docs-header] { display: block !important; }

@@ -19,10 +19,16 @@ describe('Immersive desktop paths', () => {
     expect(source('styles/immersive-responsive.css')).not.toContain('0 -7px 0 -6px');
   });
 
-  it('shares the new conversation action across the desktop inbox surfaces', () => {
+  it('targets Public Chat and pinned direct and group rows inside the desktop inbox', () => {
     const messages = source('pages/app/MessagesPage.tsx');
-    expect(messages).toMatch(/data-im-chat-empty>[\s\S]*?<button type="button" onClick=\{openNewMessage\}/);
-    expect(source('styles/immersive-shell.css')).toContain('[data-im-inbox] > :is([data-fsc-list], [data-fsc-chat])');
+    const css = source('styles/immersive-pages.css');
+    expect(messages).toContain('data-public-chat-row');
+    expect(messages).toContain('data-pinned={roomPinnedAt(chat)');
+    expect(messages).toContain('data-pinned={pinnedAt(conv)');
+    expect(css).toContain('[data-im-inbox] [data-fsc-list]');
+    expect(css).toContain('[data-public-chat-row] > [data-keep-dark]');
+    expect(css).toContain('[data-chat-row][data-pinned] [data-chat-row-pinned]');
+    expect(css).toContain('[data-chat-row][data-pinned] [data-group-chat-row]');
   });
 
   it.each(['/', '/app', '/app/', '/auth/confirm', '/overlay/key', '/app/state-gallery', '/r/code/video/42'])(
