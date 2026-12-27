@@ -102,6 +102,7 @@ import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 
 import { formatCount } from '@/lib/format-count';
+import ChevronRight from '@/components/ui/cut-icons/next';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -131,6 +132,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
   /** Drawn as the phone pill's own line: no box, no leading icon. */
   bare?: boolean;
 }) {
+  const { t } = useTranslation();
   const [local, setLocal] = useSurfaceDraft("src/pages/app/ExplorePage.tsx:local", value);
   const lastPushedRef = useRef(value);
 
@@ -154,6 +156,18 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
     onSubmit();
   };
 
+  // Text in the box: the X empties it, back to Explore.
+  const clear = local ? (
+    <button
+      type="button"
+      aria-label={t('common.clear')}
+      onClick={() => push('')}
+      className="flex h-9 w-9 shrink-0 items-center justify-center text-zinc-400 hover:text-white"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  ) : null;
+
   if (bare) {
     return (
       <div data-explore-pill-search className="flex min-w-0 flex-1 items-center">
@@ -169,7 +183,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
           aria-label={placeholder}
           className="h-9 min-w-0 flex-1 bg-transparent px-1 text-[15px] text-white outline-none placeholder:text-zinc-500"
         />
-        <div className="flex shrink-0 items-center pr-1">{trailing}</div>
+        <div className="flex shrink-0 items-center pr-1">{clear}{trailing}</div>
       </div>
     );
   }
@@ -187,11 +201,11 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
         aria-label={placeholder}
         className={cn(
           'w-full pl-12 h-[48px] text-ellipsis bg-zinc-800 border-zinc-700 rounded-xl text-white placeholder:text-zinc-500 text-sm sm:text-base',
-          trailing ? 'pr-12' : 'pr-4',
+          trailing ? (local ? 'pr-20' : 'pr-12') : (local ? 'pr-12' : 'pr-4'),
         )}
       />
       <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center">
-        {/* No clear button: the keyboard's own clear does the job. */}
+        {clear}
         {trailing}
       </div>
     </div>
@@ -947,26 +961,9 @@ export default function ExplorePage() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-2"
             >
-              {/* Search Results Header */}
               <div data-page-bento={scrollerWall ? undefined : true} className={scrollerWall ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-white break-all">
-                      {t('explorePage.resultsFor', { query: searchQuery })}
-                    </h2>
-                    {!showLoading && searchResults.total > 0 && (
-                      <p className="text-zinc-500 text-sm mt-1">
-                        {t('explorePage.resultsFound', { count: formatCount(searchResults.total) } as Record<string, string>)}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="text-zinc-400 hover:text-white transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+                {/* The box above already shows the words searched for. */}
+                <h2 className="sr-only">{t('explorePage.resultsFor', { query: searchQuery })}</h2>
 
                 {/* Contract address resolving indicator */}
                 {!isDebouncingSearch && isResolvingContract && (
@@ -1019,22 +1016,28 @@ export default function ExplorePage() {
                 {/* People Results */}
                 {showResults && (activeTab === 'all' || activeTab === 'people') && searchResults.users.length > 0 && (
                   <div className="mb-6">
-                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 mb-3'}>
-                      {t('explorePage.people')} ({searchResults.users.length}{activeTab === 'people' && hasNextPage ? '+' : ''})
-                    </h3>
+                    {activeTab === 'all' && (
+                      <header className="mb-3 flex items-center gap-2.5">
+                        <ThemedIcon icon="accounts" className="h-6 w-6 shrink-0 object-contain" />
+                        <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{t('explorePage.people')}</h3>
+                        {searchResults.users.length > 10 && (
+                          <button
+                            type="button"
+                            data-explore-list-action
+                            onClick={() => setActiveTab('people')}
+                            className="-my-2 -mr-1 flex shrink-0 items-center gap-0.5 px-1 py-2 text-[13px] font-medium text-zinc-400 hover:text-white"
+                          >
+                            {t('stages.seeAll')}
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </header>
+                    )}
                     <SearchPeopleCards
                       users={peopleShown}
                       layout={activeTab === 'people' ? 'grid' : 'row'}
                       onProfileClick={handlePeopleCardClick}
                     />
-                    {activeTab === 'all' && searchResults.users.length > 10 && (
-                      <button
-                        onClick={() => setActiveTab('people')}
-                        className="text-white text-sm mt-3 hover:underline"
-                      >
-                        {t('explorePage.viewAllPeople', { count: searchResults.users.length })}
-                      </button>
-                    )}
                     {activeTab === 'people' && (
                       <div ref={loadMoreRef} className="min-h-10">
                         {isFetchingNextPage && (
@@ -1048,10 +1051,6 @@ export default function ExplorePage() {
                 {/* Content Results - Using Feed Cards */}
                 {showResults && activeTab !== 'people' && mappedFeedItems.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 mb-3'}>
-                      {activeTab === 'all' ? t('explorePage.content') : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} ({mappedFeedItems.length}{hasNextPage ? '+' : ''})
-                    </h3>
-                    
                     {/* Feed Cards */}
                     {scrollerWall ? <ScrollerTiles items={mappedFeedItems} /> : <div className="space-y-4">
                       {mappedFeedItems.map((feedItem, index) => {
@@ -1081,9 +1080,6 @@ export default function ExplorePage() {
                     <div ref={loadMoreRef} className="min-h-10">
                       {isFetchingNextPage && (
                         <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
-                      )}
-                      {!hasNextPage && !video.notice && mappedFeedItems.length > 0 && (
-                        <p className="py-2 text-center text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                       )}
                     </div>
                   </div>
@@ -1256,9 +1252,6 @@ export default function ExplorePage() {
                       <div ref={categoryLoaderRef} className="min-h-10">
                         {categoryBrowseFeed.isFetchingNextPage && (
                           <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
-                        )}
-                        {!categoryBrowseFeed.hasNextPage && categoryFeedItems.length > 0 && (
-                          <p className="py-2 text-center text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                         )}
                       </div>
                     </div>

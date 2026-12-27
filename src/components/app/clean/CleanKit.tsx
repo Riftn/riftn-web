@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { usePhonePill } from '@/components/app/page-kit/PageKit';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 
 import { formatCount } from '@/lib/format-count';
 
@@ -46,7 +47,7 @@ export function CleanWords<T extends string>({
 }) {
   return (
     <div data-clean-words data-fade-edges className={cn(size === 'md' && 'border-b border-zinc-800/60', className)}>
-      <div className={cn('flex overflow-x-auto px-1 scrollbar-hide', size === 'md' ? 'gap-5' : 'gap-4')} role="tablist">
+      <FadeRow className={cn('flex overflow-x-auto px-1 scrollbar-hide', size === 'md' ? 'gap-5' : 'gap-4')} role="tablist">
         {items.map((item) => {
           const active = item.id === value;
           return (
@@ -83,7 +84,7 @@ export function CleanWords<T extends string>({
             </button>
           );
         })}
-      </div>
+      </FadeRow>
     </div>
   );
 }

@@ -29,6 +29,7 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { TabBeam } from '@/components/app/page-kit/TabBeam';
@@ -632,7 +633,7 @@ function DefaultTabs<T extends string>({
     );
   }
   return (
-    <div
+    <FadeRow
       ref={scrollRef}
       role="tablist"
       data-kit-tabs
@@ -677,7 +678,7 @@ function DefaultTabs<T extends string>({
           </Fragment>
         );
       })}
-    </div>
+    </FadeRow>
   );
 }
 

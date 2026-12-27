@@ -6,6 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { getStreamBot } from '@/lib/api/dehub/livechat';
 
 export function StreamBotCommands({
@@ -29,7 +30,7 @@ export function StreamBotCommands({
   });
   if (!data?.commandButtons || !data.commands.length) return null;
   return (
-    <div
+    <FadeRow
       role="toolbar"
       aria-label={t('liveStudio.bot.commandsLabel')}
       className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -49,6 +50,6 @@ export function StreamBotCommands({
           {c.command}
         </button>
       ))}
-    </div>
+    </FadeRow>
   );
 }

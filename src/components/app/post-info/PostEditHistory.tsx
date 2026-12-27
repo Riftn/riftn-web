@@ -17,6 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { getPostEditHistory, type PostVersion } from '@/lib/api/dehub';
 import { formatPostAge, formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { diffWords } from '@/lib/post-edit-diff';
+import { FadeRow } from '@/components/ui/fade-row';
 
 function Marked({ before, after }: { before: string; after: string }) {
   const parts = useMemo(() => diffWords(before, after), [before, after]);
@@ -57,7 +58,7 @@ export function PostEditHistoryViewer({ versions }: { versions: PostVersion[] })
 
   return (
     <div data-post-edit-viewer>
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      <FadeRow className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
         {versions.map((item, i) => (
           <button
             key={i}
@@ -75,7 +76,7 @@ export function PostEditHistoryViewer({ versions }: { versions: PostVersion[] })
             {versionLabel(t, item, i)}
           </button>
         ))}
-      </div>
+      </FadeRow>
 
       <div className="mt-3 min-h-[140px] border-t border-white/10 pt-3">
         {when && <p className="mb-2 text-xs text-white/60">{when}</p>}

@@ -23,6 +23,7 @@ import { fetchChatMedia, type ChatMediaItem, type ChatMediaKind } from '@/lib/co
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHIP = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors';
@@ -109,7 +110,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
           <MediaViewer item={viewing} chat={byId.get(viewing.communityId)} onGoTo={() => goTo(viewing)} />
         ) : (
           <>
-            <div data-no-swipe className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            <FadeRow data-no-swipe className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
               <button
                 aria-pressed={picked === null}
                 type="button"
@@ -134,7 +135,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                   <span className="truncate">{c.name}</span>
                 </button>
               ))}
-            </div>
+            </FadeRow>
             <div className="px-4 pb-3">
               <PageTabs tabs={tabs} value={kind} onChange={setKind} size="sm" />
             </div>

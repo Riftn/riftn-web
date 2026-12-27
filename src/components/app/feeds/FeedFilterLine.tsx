@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bookmark, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { FEED_FILTER_LINE_SAVE_EVENT, MAX_PRESET_NAME } from '@/lib/feed-presets';
 
 export interface FeedFilterLineItem {
@@ -261,7 +262,7 @@ export function FeedPresetsRow({
           </button>
         )}
       </div>
-      <div className="-mr-4 flex gap-1.5 overflow-x-auto pr-4 scrollbar-hide">
+      <FadeRow className="-mr-4 flex gap-1.5 overflow-x-auto pr-4 scrollbar-hide">
         {presets.map((p) => {
           const active = p.name === activeName;
           return (
@@ -316,7 +317,7 @@ export function FeedPresetsRow({
             {t('feedFilters.saveCurrent', '+ Save current')}
           </button>
         ))}
-      </div>
+      </FadeRow>
     </div>
   );
 }

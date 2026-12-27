@@ -13,6 +13,7 @@ import { RecentTransactions } from '@/components/app/command-centre/RecentTransa
 import { SubscriptionsSummary } from '@/components/app/command-centre/SubscriptionsSummary';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { QrCode, ArrowDownToLine, Loader2, ShoppingCart, ChartNoAxesColumn, CreditCard, Globe, ArrowDownUp } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
@@ -947,7 +948,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
           </DrawerHeader>
           <div className="space-y-4">
             {/* Chain selector for import */}
-            <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 scrollbar-hide">
+            <FadeRow className="-mx-5 flex gap-1.5 overflow-x-auto px-5 scrollbar-hide">
               {CHAIN_OPTIONS.map(chain => (
                 <button
                   key={chain.id}
@@ -961,7 +962,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                   {chain.name}
                 </button>
               ))}
-            </div>
+            </FadeRow>
 
             <div className="space-y-2">
               <label className="text-sm text-zinc-400">{isSolana ? _copy("copy.15e17712534d", { defaultValue: "Token mint address" }) : t('wallet.tokenContractAddress')}</label>

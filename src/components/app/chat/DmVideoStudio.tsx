@@ -11,6 +11,7 @@ import { VIDEO_CROP_RATIOS, cropRatioValue, dragCropRect, fitCropRect, isFullCro
 import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { formatAttachmentSize } from '@/lib/attachments';
 import {
   cleanVideoOptions,
@@ -581,7 +582,7 @@ export function DmMediaStudio({
 
         {/* Everything going out together; + adds more. */}
         {(items.length > 1 || onAddMore) && (
-        <div className="flex items-center gap-2 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
+        <FadeRow className="flex items-center gap-2 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
           {items.map((it, i) => (
             <button
               key={it.id}
@@ -608,12 +609,12 @@ export function DmMediaStudio({
             <Plus className="h-5 w-5" />
           </button>
           )}
-        </div>
+        </FadeRow>
         )}
 
         <div className="flex flex-col gap-3 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           {tabs.length > 0 && <>
-          <div role="tablist" className={cn('flex border-b border-white/10 [scrollbar-width:none]', tabs.length > 6 ? 'gap-1 overflow-x-auto' : 'justify-around')}>
+          <FadeRow role="tablist" className={cn('flex border-b border-white/10 [scrollbar-width:none]', tabs.length > 6 ? 'gap-1 overflow-x-auto' : 'justify-around')}>
             {!isVideo && onEditPhoto && item && !/gif/i.test(item.file.type) && (
               <button
                 type="button"
@@ -638,7 +639,7 @@ export function DmMediaStudio({
                 {label}
               </button>
             ))}
-          </div>
+          </FadeRow>
 
           <div className="flex min-h-[72px] flex-col justify-center gap-1.5">
             {(tab === 'trim' || tab === 'cover') && (
@@ -782,7 +783,7 @@ export function DmMediaStudio({
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+                    <FadeRow className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
                       {VIDEO_TEXT_STYLES.map((st: VideoTextStyle) => (
                         <button
                           key={st}
@@ -795,7 +796,7 @@ export function DmMediaStudio({
                           {{ clean: _copy('dmVideo.textClean', { defaultValue: 'Clean' }), bold: _copy('dmVideo.textBold', { defaultValue: 'Bold' }), serif: _copy('dmVideo.textSerif', { defaultValue: 'Serif' }), mono: _copy('dmVideo.textMono', { defaultValue: 'Mono' }) }[st]}
                         </button>
                       ))}
-                    </div>
+                    </FadeRow>
                     <div className="flex items-center gap-2">
                       <div className="flex shrink-0 gap-1.5">
                         {VIDEO_TEXT_COLORS.map((c) => (
@@ -839,7 +840,7 @@ export function DmMediaStudio({
             )}
             {tab === 'crop' && (
               <div className="flex items-center gap-2">
-                <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+                <FadeRow className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
                   {VIDEO_CROP_RATIOS.map((r) => {
                     const on = cropRatio === r.id;
                     return (
@@ -857,7 +858,7 @@ export function DmMediaStudio({
                       </button>
                     );
                   })}
-                </div>
+                </FadeRow>
                 <button
                   type="button"
                   onClick={rotateCrop}
@@ -990,7 +991,7 @@ export function DmMediaStudio({
                   />
                   <button type="button" onClick={() => onItemChange(active, { adjust: { ...adjust, [adjustKey]: 0 } })} className="w-8 text-right tabular-nums text-white">{adjust[adjustKey]}</button>
                 </label>
-                <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+                <FadeRow className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {ADJUST_ORDER.map((k) => (
                     <button
                       key={k}
@@ -1003,7 +1004,7 @@ export function DmMediaStudio({
                       {adjust[k] !== 0 && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-sky-400" />}
                     </button>
                   ))}
-                </div>
+                </FadeRow>
               </div>
             )}
             {tab === 'expire' && postTimer && (

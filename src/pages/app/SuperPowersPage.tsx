@@ -37,6 +37,7 @@ import { BadgeProgress } from '@/components/app/BadgeProgress';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { useCleanPhone } from '@/components/app/clean/CleanKit';
 import { SuperPowersOrbit, type OrbitPower } from '@/components/app/superpowers/SuperPowersOrbit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -355,7 +356,7 @@ export default function SuperPowersPage() {
               ))}
             </div>
           ) : (
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            <FadeRow className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
               {ladderTiers.map((tier, index) => {
                 const isMine = index === myTierIndex;
                 const above = myTierIndex >= 0 && index > myTierIndex;
@@ -383,7 +384,7 @@ export default function SuperPowersPage() {
                   </div>
                 );
               })}
-            </div>
+            </FadeRow>
           )}
 
           {/* The honest sentence, once, where the numbers are. */}

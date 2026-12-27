@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { AtSign, ChevronLeft, ChevronRight, Crop, DollarSign, Eraser, FlipHorizontal2, Loader2, Palette, Pencil, RotateCw, SlidersHorizontal, Smile, Trash2, Type, Undo2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { FadeRow } from '@/components/ui/fade-row';
 import { ADJUST_RANGES, STUDIO_LOOKS, type StudioAdjustKey } from '../lib/studioColor';
 import {
   RATIOS,
@@ -722,7 +723,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scrollbar-hide">
+              <FadeRow className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scrollbar-hide">
                 {(lockRatio ? [] : RATIOS).map((r) => (
                   <Chip
                     key={r.id}
@@ -731,7 +732,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                     label={r.id === 'original' ? _copy('copy.studio.ratioOriginal', { defaultValue: 'Original' }) : r.id === 'free' ? _copy('copy.studio.ratioFree', { defaultValue: 'Free' }) : r.label}
                   />
                 ))}
-              </div>
+              </FadeRow>
               <ToolButton onClick={rotate} label={_copy('copy.studio.rotate', { defaultValue: 'Rotate' })}>
                 <RotateCw className="h-4 w-4" />
               </ToolButton>
@@ -749,7 +750,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
               <Slider value={edits.strength} min={0} max={100} label={_copy('copy.studio.strength', { defaultValue: 'Strength' })} onChange={(v) => setEdits((e) => ({ ...e, strength: v }))} />
               <span className="w-9 shrink-0 text-right text-xs tabular-nums text-white/70">{edits.strength}</span>
             </div>
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            <FadeRow className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
               {pic
                 ? STUDIO_LOOKS.map((l) => {
                     const on = edits.lookId === l.id;
@@ -765,7 +766,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                     );
                   })
                 : null}
-            </div>
+            </FadeRow>
           </div>
         ) : null}
 
@@ -803,11 +804,11 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                 {edits.adjust[adjustKey]}
               </button>
             </div>
-            <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            <FadeRow className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
               {ADJUST_ORDER.map((k) => (
                 <Chip key={k} label={adjustLabel(k)} on={adjustKey === k} dot={edits.adjust[k] !== 0} onClick={() => setAdjustKey(k)} />
               ))}
-            </div>
+            </FadeRow>
           </div>
         ) : null}
 
@@ -848,7 +849,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
             </div>
 
             {tool === 'sticker' ? (
-              <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
+              <FadeRow className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
                 <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '@', true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white">
                   <AtSign className="h-3.5 w-3.5" />{_copy('copy.studio.mention', { defaultValue: 'Mention' })}
                 </button>
@@ -869,11 +870,11 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                     {em}
                   </button>
                 ))}
-              </div>
+              </FadeRow>
             ) : null}
 
             {!brushTool ? (
-              <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 scrollbar-hide">
+              <FadeRow className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 scrollbar-hide">
                 {FONTS.map((f) => (
                   <button
                     key={f.id}
@@ -894,7 +895,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                 >
                   {_copy('copy.studio.textBg', { defaultValue: 'Background' })}
                 </button>
-              </div>
+              </FadeRow>
             ) : null}
 
             {tool === 'erase' ? (

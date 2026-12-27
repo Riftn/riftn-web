@@ -14,6 +14,7 @@ import X from "@/components/ui/cut-icons/close";
 
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { FadeRow } from '@/components/ui/fade-row';
 import { AppState } from "@/components/app/AppState";
 import { useEditorStore } from "@/store/editorStore";
 import { useEditorQuota } from "@/hooks/use-editor-quota";
@@ -309,7 +310,7 @@ export function FreeAssetsPanel() {
           ) : null}
         </div>
 
-        <div className="-mx-1 mt-2 flex gap-0.5 overflow-x-auto px-1 pb-0.5 scrollbar-none" role="tablist" aria-label={_copy("copy.06f2146bb117", { defaultValue: "Asset type" })}>
+        <FadeRow className="-mx-1 mt-2 flex gap-0.5 overflow-x-auto px-1 pb-0.5 scrollbar-none" role="tablist" aria-label={_copy("copy.06f2146bb117", { defaultValue: "Asset type" })}>
           {KINDS.map((item) => {
             const Icon = item.icon;
             const active = item.id === kind;
@@ -329,7 +330,7 @@ export function FreeAssetsPanel() {
               </button>
             );
           })}
-        </div>
+        </FadeRow>
 
         {!isAudio ? (
           <div className="mt-2 flex items-center gap-1" aria-label={_copy("copy.e3d11242200f", { defaultValue: "Orientation" })}>
