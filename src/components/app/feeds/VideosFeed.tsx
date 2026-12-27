@@ -45,7 +45,15 @@ import { FilterReset } from './FilterReset';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ShortsReel } from '@/components/app/cards/ShortsReel';
-import { uniqueShortsCreators } from '@/lib/shorts-rotation';
+import { SHORTS_BATCH_SIZE, uniqueShortsCreators } from '@/lib/shorts-rotation';
+import { immersiveShelves } from '@/lib/feed-carousel-layout';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
+import { DiscoveryShelf } from './DiscoveryShelf';
+import { RadioCarouselSection } from './RadioCarouselSection';
+import { getCuratedCarouselStations } from '@/lib/api/radio-browser';
+import { LiveReel } from '@/components/app/cards/LiveReel';
+import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import '@/components/app/feeds/feed-view.css';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
@@ -474,10 +482,15 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const tablet = useImmersiveTablet();
-  const immersive = useImmersiveDesktop() ?? tablet;
+  const immersiveDesktop = useImmersiveDesktop();
+  const immersive = immersiveDesktop ?? tablet;
   // List rows hold several videos: shelves wait for the end of a row.
   const listCols = useListColumns();
   const rowEnd = (after: number) => viewMode === 'list' && listCols > 1 ? Math.ceil(after / listCols) * listCols : after;
+  const kids = useKidsModeLock();
+  const { shortsEnabled } = useShortsEnabled();
+  const immersiveRows = !!immersiveDesktop && viewMode === 'list' && !kids;
+  const shortsAfter = rowEnd(SHORTS_INSERT_AFTER);
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -617,7 +630,8 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
 
   // Fetch shorts for the carousel using unified feed (same approach as HomeFeed)
   const scrollFeed = useUnifiedFeed({
-    limit: 10,
+    limit: immersiveRows ? 50 : 10,
+    enabled: !immersiveRows || shortsEnabled,
     postType: 'video',
     sortBy: 'createdAt',
     sortOrder: 'desc',
@@ -755,8 +769,32 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
         isDisliked: (item as any).isDisliked ?? voteType === 'against',
       };
     };
-    return { shorts: uniqueShortsCreators(nonPPV).slice(0, 10).map(toShort), shortsPool: nonPPV.map(toShort) };
+    return { shorts: uniqueShortsCreators(nonPPV).slice(0, SHORTS_BATCH_SIZE).map(toShort), shortsPool: nonPPV.map(toShort) };
   }, [scrollFeed.data, publicPost]);
+
+  const wideRows = immersiveRows ? Math.floor(videos.length / listCols) : 0;
+  const batches = useMemo(() => {
+    if (!wideRows || !shortsEnabled) return [];
+    const clips = [...new Map(shortsPool.map(clip => [clip.id, clip])).values()];
+    const rows: ShortVideo[][] = [];
+    for (let i = 0; i < clips.length; i += SHORTS_BATCH_SIZE) {
+      rows.push(uniqueShortsCreators(clips.slice(i, i + SHORTS_BATCH_SIZE)));
+    }
+    return rows;
+  }, [shortsPool, wideRows, shortsEnabled]);
+  const { data: live } = useDeHubLive({ ...DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, enabled: wideRows >= 3 });
+  const streams = useMemo(() => (live?.pages.flatMap(page => page.data || []) ?? [])
+    .filter(publicPost).slice(0, 10).map((stream, index) => mapApiLiveStreamToLocal(stream, index)), [live, publicPost]);
+  const { data: stations = [] } = useQuery({
+    queryKey: ['radio-stations-curated'],
+    queryFn: () => getCuratedCarouselStations(),
+    staleTime: 60 * 60 * 1000,
+    enabled: wideRows >= 5,
+  });
+  const { hasNextPage: moreClips, isFetching: fetchingClips, isError: clipsFailed, fetchNextPage: fetchClips } = scrollFeed;
+  useEffect(() => {
+    if (shortsEnabled && wideRows > batches.length && moreClips && !fetchingClips && !clipsFailed) void fetchClips();
+  }, [wideRows, shortsEnabled, batches.length, moreClips, fetchingClips, clipsFailed, fetchClips]);
 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;
@@ -911,8 +949,8 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                   // List cells carry no post frame (canvas themes get a pane in feed-view.css).
                   data-feed-item={viewMode === 'list' ? undefined : true}
                   data-feed-list-item={viewMode === 'list' ? '' : undefined}
-                  data-feed-before-shorts={index === SHORTS_INSERT_AFTER - 1 && shorts.length > 0 ? '' : undefined}
-                  data-feed-after-shorts={index === SHORTS_INSERT_AFTER && shorts.length > 0 ? '' : undefined}
+                  data-feed-before-shorts={!immersiveRows && index === shortsAfter - 1 && shorts.length > 0 ? '' : undefined}
+                  data-feed-after-shorts={!immersiveRows && index === shortsAfter && shorts.length > 0 ? '' : undefined}
                   data-cinematic={viewMode === 'list' ? undefined : 'video'}
                   data-cinematic-first={index === 0 && viewMode !== 'list' ? '' : undefined}
                   className={viewMode === 'list' ? undefined : "rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"}
@@ -929,6 +967,30 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                 </WindowedFeedItem>
               );
               
+              if (immersiveRows) {
+                if ((index + 1) % listCols !== 0) return elements;
+                const row = (index + 1) / listCols;
+                for (const kind of immersiveShelves(row)) {
+                  if (kind === 'suggestions' && !isAuthenticated) continue;
+                  if (kind === 'radio' && !stations.length) continue;
+                  const batch = batches[row - 1] ?? [];
+                  if (kind === 'shorts' && (!shortsEnabled || !batch.length)) continue;
+                  elements.push(
+                    <WindowedFeedItem className="col-span-full min-w-0" key={`${kind}-${row}`} estimatedHeight={kind === 'shorts' ? 324 : 240}>
+                      <Suspense fallback={null}>
+                        {kind === 'shorts' ? <ShortsReel shorts={batch} pool={shortsPool}
+                          onLoadMore={() => { if (moreClips && !fetchingClips) void fetchClips(); }}
+                          hasMore={!!moreClips} isLoadingMore={scrollFeed.isFetchingNextPage} />
+                          : kind === 'live' ? (streams.length ? <LiveReel streams={streams} /> : <LiveCategoriesCarousel />)
+                          : kind === 'radio' ? <RadioCarouselSection stations={stations} />
+                          : <DiscoveryShelf kind={kind} />}
+                      </Suspense>
+                    </WindowedFeedItem>,
+                  );
+                }
+                return elements;
+              }
+
               // Insert live categories carousel after 6 posts (index 5, since 0-indexed)
               if (index === rowEnd(LIVE_CATEGORIES_INSERT_AFTER) - 1) {
                 elements.push(
@@ -938,8 +1000,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                 );
               }
               
-              // Insert shorts carousel after 10 posts (index 9)
-              if (index === rowEnd(SHORTS_INSERT_AFTER) - 1 && shorts.length > 0) {
+              if (index === shortsAfter - 1 && shorts.length > 0) {
                 elements.push(<div key="shorts-carousel" className={cn((isCollapsed || viewMode === 'list') && "col-span-full")}><ShortsReel shorts={shorts} pool={shortsPool}
                   onLoadMore={() => { if (!scrollFeed.isFetching) void scrollFeed.fetchNextPage(); }}
                   hasMore={!!scrollFeed.hasNextPage} isLoadingMore={scrollFeed.isFetchingNextPage} /></div>);

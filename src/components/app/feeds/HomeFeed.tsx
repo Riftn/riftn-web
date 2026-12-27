@@ -50,7 +50,8 @@ import { flattenFeedPages } from '@/lib/feed-pages';
 import { usePrefetchLinkPreviews } from '@/hooks/use-prefetch-link-previews';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { shortsBatchCount } from '@/lib/shorts-rotation';
-import { homeReelBatchIndex, homeSuggestedAfter } from '@/lib/feed-carousel-layout';
+import { homeReelBatchIndex, homeSuggestedAfter, immersiveShelves } from '@/lib/feed-carousel-layout';
+import { DiscoveryShelf } from './DiscoveryShelf';
 import { useShortsRotation, type ShortsHistoryStore } from '@/hooks/use-shorts-rotation';
 
 const homeDateLabelKeys = {
@@ -65,9 +66,7 @@ const shortsHistoryStore: ShortsHistoryStore = {
   read: async key => localStorage.getItem(key),
   write: async (key, value) => { localStorage.setItem(key, value); },
 };
-import Radio from "@/components/ui/cut-icons/live";
 
-import ChevronRight from "@/components/ui/cut-icons/next";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
@@ -142,7 +141,7 @@ import { useBoostQueue } from '@/hooks/use-superpowers';
 import { useBoostCheck, useBoostHold, useLateBoost, useSteadyBoost } from '@/hooks/use-boost-hold';
 import { useFirstPostsMemory } from '@/hooks/use-first-posts-memory';
 import type { DeHubCategory } from '@/lib/api/dehub';
-import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
+import { getCuratedCarouselStations } from '@/lib/api/radio-browser';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
@@ -150,7 +149,7 @@ import { useHideWatched, useWatchedVideoIds } from '@/hooks/use-watched-videos';
 import { useFollowGroupList } from '@/lib/follow-groups';
 import { AD_INTERVALS, useAdLoad } from '@/lib/ad-load';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
-import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
+import { RadioCarouselSection } from './RadioCarouselSection';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { HomeShortcuts } from '../navigation/HomeShortcuts';
 import { StoryShelf } from '@/components/app/stories/StoryShelf';
@@ -169,7 +168,6 @@ import type { FeedFilterLineItem } from './FeedFilterLine';
 const FeedPresetsRow = lazy(() => import('./FeedFilterLine').then((m) => ({ default: m.FeedPresetsRow })));
 // Home "Moderate" (after Echo): Decentralized Moderation in place of the post list.
 const ModerateFeed = lazy(() => import('@/components/app/moderation/ModerationHub').then((m) => ({ default: m.ModerateFeed })));
-const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationCard').then((m) => ({ default: m.RadioStationCard })));
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
 const NewMembersCarousel = lazy(() => import('@/components/app/NewMembersCarousel').then((m) => ({ default: m.NewMembersCarousel })));
 const LeaderboardCarousel = lazy(() => import('@/components/app/feeds/LeaderboardCarousel'));
@@ -178,7 +176,7 @@ const FeedListCard = lazy(() => import('./FeedListCard').then((m) => ({ default:
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
 import './feed-view.css';
 import { FeedViewFilterRow } from './FeedViewFilterRow';
-import { useFeedViewMode, useListColumns } from '@/lib/feed-view-mode';
+import { useFeedViewMode, useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 import type { MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import {
   FEED_PRESETS_CHANGED_EVENT,
@@ -469,40 +467,6 @@ function OpeningReelPlaceholder({ onNear }: { onNear: () => void }) {
   return <div ref={slot}><ShortsReelPlaceholder /></div>;
 }
 
-// Keep a stable component type across feed updates.
-function RadioCarouselSection({ stations, loading }: { stations: RadioStation[]; loading?: boolean }) {
-  const navigate = useNavigate();
-  const { t } = useI18n();
-  if (stations.length === 0 && !loading) return null;
-
-  return (
-    <div data-glass-stack className="bg-black/50 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/[0.12] rounded-xl p-3">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="font-bold text-white flex items-center gap-2">
-          <Radio className="w-5 h-5" />
-          {t('feed.radioStations')}
-          <span className="text-zinc-500 font-normal text-sm">(50K)</span>
-        </h3>
-        <button
-          onClick={() => navigate('/app/music?tab=radio')}
-          className="text-zinc-400 text-sm hover:text-white flex items-center gap-1"
-        >
-          {t('feed.seeAll')} <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-      <SwipeableCarousel className="flex gap-3 overflow-x-auto scrollbar-hide pr-8">
-        {stations.length === 0 && [0, 1, 2].map(seat => (
-          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[92px] sm:h-[104px] rounded-2xl bg-white/5 border border-white/10" />
-        ))}
-        {stations.slice(0, 10).map((station) => (
-          <div key={station.stationuuid} className="flex-shrink-0 w-[280px]">
-            <RadioStationCard station={station} />
-          </div>
-        ))}
-      </SwipeableCarousel>
-    </div>
-  );
-}
 
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
@@ -729,6 +693,7 @@ export function HomeFeed(props: HomeFeedProps) {
 function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost, momentsAbove }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
+  const immersiveDesktop = useImmersiveDesktop();
   const listCols = useListColumns();
   const { t: _copy, i18n } = _useCopy();
   const navigate = useNavigate();
@@ -1812,8 +1777,11 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return placeQueuedBoosts(organic, queuedBoostItems, morePosts);
   }, [itemsWithAds, boostedIds, queuedBoostItems, morePosts]);
 
+  const immersiveRows = !!immersiveDesktop && viewMode === 'list' && queryPostType === 'video' && !isKidsMode;
   const shortsCount = shortsEnabled && !isKidsMode
-    ? shortsBatchCount(items.filter(item => item.type !== 'ad').length) : 0;
+    ? immersiveRows ? Math.floor((items.length + (pinnedItem ? 1 : 0)) / listCols)
+      : shortsBatchCount(items.filter(item => item.type !== 'ad').length)
+    : 0;
   const shortsExhausted = (!scrollFeed.hasNextPage || scrollFeed.isError)
     && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError);
   const shortsRotation = useShortsRotation(
@@ -2278,14 +2246,14 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     let cells = pinnedInList ? 1 : 0;
     listedItems.forEach((item, index) => {
       cells++;
-      if (item.type === 'ad') return;
-      posts++;
+      if (item.type === 'ad' && !immersiveRows) return;
+      if (item.type !== 'ad') posts++;
       if (rowUnit > 1 && cells % rowUnit !== 0) return;
-      const slot = rowUnit > 1 ? cells / rowUnit : posts;
+      const slot = immersiveRows || rowUnit > 1 ? cells / rowUnit : posts;
       const inserts: ReactElement[] = [];
-      const batchIndex = homeReelBatchIndex(slot, colCount, Math.ceil(organicCount / rowUnit));
+      const batchIndex = immersiveRows ? slot - 1 : homeReelBatchIndex(slot, colCount, Math.ceil(organicCount / rowUnit));
       const batch = batchIndex >= 0 ? shortsBatches[batchIndex] : undefined;
-      const hasShorts = !!batch?.length && !isKidsMode;
+      const hasShorts = !!batch?.length && !isKidsMode && shortsEnabled;
       if (!isKidsMode) {
         if (hasShorts) inserts.push(
           <div key={`shorts-${shortsRotation.generation}-${batchIndex}`} data-shorts-after-post={posts}>
@@ -2304,6 +2272,24 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         else if (batchIndex > 0 && batchIndex < shortsCount && !shortsExhausted && colCount <= 1 && viewMode !== 'list') inserts.push(
           <div key={`shorts-${shortsRotation.generation}-${batchIndex}`} data-shorts-after-post={posts}><ShortsReelPlaceholder /></div>,
         );
+        if (immersiveRows) {
+          const reel = inserts.pop();
+          for (const kind of immersiveShelves(slot)) {
+            if (kind === 'shorts') {
+              if (reel) inserts.push(reel);
+              continue;
+            }
+            if (kind === 'live') {
+              if (liveNowStreams.length) inserts.push(<LiveReel key={`live-now-${slot}`} streams={liveNowStreams} />);
+            } else if (kind === 'radio') {
+              if (radioStations.length || (!radioFetched && !radioFailed)) inserts.push(
+                <RadioCarouselSection key={`radio-${slot}`} stations={radioStations} loading={!radioFetched} />,
+              );
+            } else if (kind !== 'suggestions' || isAuthenticated) {
+              inserts.push(<DiscoveryShelf key={`${kind}-${slot}`} kind={kind} />);
+            }
+          }
+        } else {
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
         // Its place is held from the start: the stations are only asked for once
@@ -2317,6 +2303,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         );
         if (slot === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
         if (slot === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);
+        }
       }
       if (inserts.length) {
         segments.push({ items: listedItems.slice(start, index + 1), start, inserts, shorts: hasShorts });
