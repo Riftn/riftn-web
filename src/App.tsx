@@ -8,6 +8,7 @@ import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
+import { MatureAgePrompt } from "@/components/app/MatureAgePrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
 import { FollowAllOffer } from "@/components/app/FollowAllOffer";
 import { WinterDefaultToast } from "@/components/app/winter/WinterDefaultToast";
@@ -1593,6 +1594,7 @@ const App = () => (
                               {/* Asks accounts with no profile picture to add one,
                                   a few times at most. Same provider requirement. */}
                               <AvatarPrompt />
+                              <MatureAgePrompt />
                               <NonFollowerOffer />
                               <FollowAllOffer />
 

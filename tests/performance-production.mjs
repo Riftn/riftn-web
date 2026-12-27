@@ -144,6 +144,11 @@ try {
   for (const theme of ['scroller', 'immersive']) {
     const context = await browser.newContext({
       viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale: 'en-GB',
+      // Start with an explicit System preference. A new guest defaults to Winter.
+      storageState: { cookies: [], origins: [{ origin: 'https://riftn.com', localStorage: [
+        { name: 'dehub.theme', value: 'system' },
+        { name: 'dehub.defaultTheme', value: 'system' },
+      ] }] },
     });
     try {
       const page = await context.newPage();
@@ -190,7 +195,9 @@ try {
           }
         }
       }
-      if (await page.evaluate(() => localStorage.getItem('dehub.theme') !== 'system')) {
+      // Guest hydration clears the account override. The device default must survive.
+      if (await page.evaluate(() => localStorage.getItem('dehub.defaultTheme') !== 'system' ||
+          (localStorage.getItem('dehub.theme') ?? 'system') !== 'system')) {
         throw new Error('Public profile preview changed the guest preference');
       }
     } finally {
