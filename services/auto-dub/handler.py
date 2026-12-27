@@ -22,6 +22,8 @@ runs one job locally for a listen.
 """
 from __future__ import annotations
 
+import ctypes
+import gc
 import hashlib
 import json
 import os
@@ -83,6 +85,24 @@ def tts():
         # enough. The model runs once for every sliver of speech: wait there.
         _tts.t3.tfmr.register_forward_pre_hook(lambda *_: step_aside())
     return _tts
+
+
+def let_go() -> None:
+    """Hand the model's memory back once nothing is waiting to be read. It is
+    several GB, the site and its database share the machine, and loading it
+    again takes far less time than a dub."""
+    global _tts
+    if _tts is None:
+        return
+    _tts = None
+    _voices.clear()
+    # The model refers to itself, so it only goes when collected.
+    gc.collect()
+    try:
+        # Freed memory otherwise stays with this process.
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def sh(*cmd: str) -> None:

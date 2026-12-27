@@ -100,7 +100,12 @@ def run(job):
         handler({"input": job})
     finally:
         hold(-1)
-        slots.release()
+        try:
+            # The next dub in line reuses the model.
+            if held == 0:
+                dubs.let_go()
+        finally:
+            slots.release()
 
 
 def run_live_clip(job):

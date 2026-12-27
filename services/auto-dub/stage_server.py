@@ -40,8 +40,11 @@ def convert(body: dict, authorization: str = Header(default='')):
 
 def run(job):
     try:
-        from handler import handler
-        handler({'input': job})
+        import handler as dubs
+        try:
+            dubs.handler({'input': job})
+        finally:
+            dubs.let_go()
     finally:
         slots.release()
 

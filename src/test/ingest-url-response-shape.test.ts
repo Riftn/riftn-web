@@ -18,8 +18,8 @@ vi.mock('@/lib/api/dehub/core', () => ({ apiCall: mocks.apiCall, authedUpload: v
 
 import { getStreamIngestUrl, getStreamKey } from '@/lib/api/dehub/livestream';
 
-const KEY = '0168e7fa02d484a36e7de7ded2ea96cb8aa6c1f5688546d3';
-const URL = `rtmp://live.dehub.io/ba0ca5a1c22a8f4a98d8b4fe-rtmp?user=dehub&pass=${KEY}`;
+const KEY = '0'.repeat(48);
+const URL = `rtmp://live.dehub.io/aaaaaaaaaaaaaaaaaaaaaaaa-rtmp?user=dehub&pass=${KEY}`;
 
 beforeEach(() => {
   mocks.apiCall.mockReset();
