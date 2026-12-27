@@ -25,3 +25,11 @@ it('has a phone-sized copy (640 px wide) of every picture that lies with the gam
     if (small) expect(existsSync(`public${small}`), small).toBe(true);
   }
 });
+
+it('lists Frostline with its creator and keeps the existing games internal', async () => {
+  const games = await street();
+  expect(games.filter(game => game.external)).toEqual([expect.objectContaining({
+    id: 'frostline', href: 'https://frostline-tatry.onrender.com/', art: '/arcade/frostline.jpg',
+    maker: expect.objectContaining({ username: 'mimiking' }),
+  })]);
+});
