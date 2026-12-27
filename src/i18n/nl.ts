@@ -2377,6 +2377,8 @@ export const nl = {
     doCollectItem6: 'Diagnostiek wanneer iets kapot gaat, zodat het gerepareerd kan worden.',
     whatWeDontCollect: 'Wat we niet verzamelen:',
     dontCollectItem1: 'Identiteitsdocumenten — er is geen KYC om Riftn te gebruiken',
+    collectAgeCheck: "Een leeftijdscheck, alleen als je volwassen inhoud aanzet. Onze leeftijdsschatter, die op Cloudflare draait, leest drie foto's van je camera en bewaart ze niet. Stuur je liever een identiteitsbewijs met foto, dan wordt dat versleuteld, alleen gezien door leidinggevende medewerkers en verwijderd zodra zij beslissen of na 30 dagen. We bewaren alleen of je geslaagd bent.",
+    dontCollectIdDocs: "Identiteitsdocumenten, tenzij je er zelf een stuurt voor de leeftijdscheck. Niemand heeft er een nodig om Riftn te gebruiken.",
     dontCollectItem2: 'Contactgegevens die u ons niet heeft gegeven: wij kopen, schrapen of importeren geen adresboeken',
     dontCollectItem3: 'Uw browsen buiten Riftn of cross-site tracking',
     dontCollectItem4: 'Nauwkeurige locatiegegevens',

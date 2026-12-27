@@ -153,6 +153,7 @@ import { useSpotifyPlayer } from '@/lib/spotify-player';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AvatarPromptSheet } from '@/components/app/AvatarPromptSheet';
 import { MatureAgeSheetView } from '@/components/app/MatureAgeSheet';
+import { AgeCheckSteps } from '@/components/app/age-check/AgeCheckSteps';
 import { birthFromIso } from '@/lib/birth-date';
 import { NonFollowerOfferSheet, type NonFollowerOfferStage } from '@/components/app/NonFollowerOfferSheet';
 import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/FollowAllOfferSheet';
@@ -3337,14 +3338,15 @@ function MultiPostSheetGallery({ initiallyOpen, empty }: { initiallyOpen: boolea
   );
 }
 
-/** The date of birth step before mature content turns on. */
-function MatureAgeGallery({ initiallyOpen, saved }: { initiallyOpen: boolean; saved: string | null }) {
+/** The date of birth step before mature content turns on, and the age check that follows it. */
+function MatureAgeGallery({ initiallyOpen, saved, check }: { initiallyOpen: boolean; saved: string | null; check: boolean }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [birth, setBirth] = useState(() => birthFromIso(saved));
   return (
     <section data-mature-age-gallery className="mb-5">
       <Button onClick={() => setOpen(true)}>Mature content date of birth</Button>
-      <MatureAgeSheetView open={open} onOpenChange={setOpen} saved={birth} onConfirm={setBirth} onKeepOff={() => setOpen(false)} />
+      <MatureAgeSheetView open={open} onOpenChange={setOpen} saved={birth} onConfirm={setBirth} onKeepOff={() => setOpen(false)}
+        ageCheck={check && <AgeCheckSteps onPassed={() => setOpen(false)} onClose={() => setOpen(false)} />} />
     </section>
   );
 }
@@ -3643,7 +3645,7 @@ export default function StateGalleryPage() {
         {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
-        <MatureAgeGallery initiallyOpen={params.get('sheet') === 'mature-age'} saved={params.get('born')} />
+        <MatureAgeGallery initiallyOpen={params.get('sheet') === 'mature-age' || params.get('sheet') === 'age-check'} saved={params.get('born')} check={params.get('sheet') === 'age-check'} />
 
         <NonFollowerOfferGallery
           initialStage={params.get('sheet') === 'non-followers'

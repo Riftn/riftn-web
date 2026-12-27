@@ -41,11 +41,11 @@ const PrivacyPolicy = () => {
       <Section title={t('privacyPolicy.dataCollection')}>
         <div className="space-y-3">
           <h3 className="font-semibold text-foreground">{t('privacyPolicy.whatWeDoCollect')}</h3>
-          <ItemList items={Array.from({ length: 8 }, (_, i) => t(`privacyPolicy.doCollectItem${i + 1}`))} />
+          <ItemList items={[...Array.from({ length: 8 }, (_, i) => t(`privacyPolicy.doCollectItem${i + 1}`)), t('privacyPolicy.collectAgeCheck')]} />
         </div>
         <div className="space-y-3">
           <h3 className="font-semibold text-foreground">{t('privacyPolicy.whatWeDontCollect')}</h3>
-          <ItemList items={Array.from({ length: 6 }, (_, i) => t(`privacyPolicy.dontCollectItem${i + 1}`))} />
+          <ItemList items={[t('privacyPolicy.dontCollectIdDocs'), ...Array.from({ length: 5 }, (_, i) => t(`privacyPolicy.dontCollectItem${i + 2}`))]} />
         </div>
         <div className="space-y-3">
           <h3 className="font-semibold text-foreground">{t('privacyPolicy.blockchainData')}</h3>
