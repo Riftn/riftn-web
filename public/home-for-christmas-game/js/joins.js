@@ -9,10 +9,12 @@ export const JOIN = [
   { a: 1090, b: 12, run: 1, dz: (A, B) => A.top(1090, 0) - B.top(12, 0) },
   // out over the water she has been following down, and on to the ice
   { a: 1472, b: -30, to: 26, up: 1.5, v: 40, dz: (A, B, pa) => A.lakeZ - pa.z, az: .3 },
-  // the lake spills over the edge of the mountain
-  { go: 1064, a: 1074, b: -34, to: 36, up: 5, dz: (A, B) => -6 - B.top(-34, 0), make(J, G, add) {      // the shore gathers itself up into the shoulders she runs out between
-      const { A, B, N } = J, c = A.track.w(J.a, 0, 0), T = A.track.t(J.a), L = A.track.l(J.a); T.z = 0; T.normalize(); const top = x => { const w = B.track.w(J.b, x, B.H(J.b, x)).applyMatrix4(N); return w; };
-      const M = new THREE.Mesh(cloth((u, v) => { const x = Math.sign(v - .5) * 330 * Math.pow(Math.abs(v * 2 - 1), 1.7), w = top(x), e = Math.max(0, w.z), len = clamp(8 + e * 2.1, 8, 80), q = 1 - u, z = lerp(w.z, -1.6, smooth(0, 1, q)) + 1.1 * W.vn(x * .06, q * 3 + 5) * Math.sin(Math.PI * q) * Math.min(1, e * .2); return new V3(w.x, w.y, 0).addScaledVector(T, -q * len + .15).setZ(z); }, 16, 130), G.M.snow2 || G.M.snow); M.frustumCulled = false; add(M); } },
+  // over the last of the ice and in at the gate, without a stop
+  { a: 1062, b: 0, run: 1 },
+  // out through the great window, with the mountain straight down in front of her
+  { go: 1092, a: 1106, b: -34, to: 36, up: 5, dz: (A, B) => -7 - B.top(-34, 0), make(J, G, add) {      // the shoulder the palace stands on
+      const { A, B, N } = J, T = A.track.t(J.a); T.z = 0; T.normalize(); const z0 = A.track.w(J.a, 0, 0).z;
+      const M = new THREE.Mesh(cloth((u, v) => { const x = Math.sign(v - .5) * 330 * Math.pow(Math.abs(v * 2 - 1), 1.7), w = B.track.w(J.b, x, B.H(J.b, x)).applyMatrix4(N), q = 1 - u, ax = Math.abs(x), hi = lerp(z0 - 3.2, w.z + 26, smooth(16, 90, ax)), z = lerp(w.z, hi, smooth(0, 1, q)) + 1.4 * W.vn(x * .06, q * 3 + 5) * Math.sin(Math.PI * q); return new V3(w.x, w.y, 0).addScaledVector(T, -q * lerp(3.5, 34, smooth(52, 90, ax)) + .15).setZ(z); }, 16, 130), G.M.snow2 || G.M.snow); M.frustumCulled = false; add(M); } },
   // off the last cliff and down on to the road
   { go: 1090, a: 1104.6, b: -78, to: 40, up: 8, dz: -44 },
   // the road runs above the village: over the bank and on to the first roof

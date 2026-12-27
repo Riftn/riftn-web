@@ -152,7 +152,7 @@ export function SignInMethods() {
                 {t('settings.cancel')}
               </Button>
             </div>
-            {phoneCheck.widget && <div className="w-full">{phoneCheck.widget}</div>}
+            {phoneCheck.widget && <div className="-ms-8 w-[calc(100%+2rem)] sm:ms-0 sm:w-full sm:max-w-sm">{phoneCheck.widget}</div>}
           </form>
         )}
       </div>
