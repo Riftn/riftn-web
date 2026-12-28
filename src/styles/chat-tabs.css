@@ -196,3 +196,9 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   border-bottom: 0;
   border-radius: 12px;
 }
+/* Full screen chat on the open themes has no pane around the list: the status
+   faces start in line with the chat photos below them. */
+html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']) [data-fullscreen-chat] [data-status-row] {
+  margin-inline: 0;
+  padding-inline: 6px;
+}

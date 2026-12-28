@@ -146,7 +146,7 @@ export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: b
       <SortWords value={sort} onChange={setSort} />
       {loading ? (
         <div className="space-y-3 py-2" aria-busy="true">
-          {[0, 1].map((i) => <div key={i} className="aspect-video w-full animate-pulse rounded-2xl bg-zinc-800/60" />)}
+          {[0, 1].map((i) => <div key={i} className="aspect-video w-full rounded-2xl theme-skeleton" />)}
         </div>
       ) : feed.isLoadingError && rows.length === 0 ? (
         <LoadFailed onRetry={feed.refetch} />

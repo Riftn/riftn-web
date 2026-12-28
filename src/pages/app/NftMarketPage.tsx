@@ -596,7 +596,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
               {browseTop}
               {browse.isLoading && showcase.isLoading ? (
                 <div className={gridClass}>
-                  {Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-xl bg-white/5" />)}
+                  {Array.from({ length: 8 }).map((_, i) => <div key={i} className="theme-skeleton aspect-square rounded-xl" />)}
                 </div>
               ) : (
                 <>

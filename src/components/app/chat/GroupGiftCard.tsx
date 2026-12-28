@@ -36,7 +36,7 @@ export function GroupGiftCard({ id, communityId, walletAddress, canTake, compact
     refetchInterval: query => ((query.state.data as GroupGift | null | undefined)?.open ? 10_000 : false),
     retry: 1,
   });
-  if (isLoading) return <div aria-hidden className={`mt-1 w-[270px] max-w-full animate-pulse rounded-2xl bg-white/[0.06] ${compact ? 'h-[184px]' : 'h-[272px]'}`} />;
+  if (isLoading) return <div aria-hidden className={`mt-1 w-[270px] max-w-full rounded-2xl theme-skeleton ${compact ? 'h-[184px]' : 'h-[272px]'}`} />;
   // A line can only wear a gift that was sent to its own group.
   if (!gift || gift.communityId !== communityId) return null;
 

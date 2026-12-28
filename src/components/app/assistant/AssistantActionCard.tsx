@@ -189,7 +189,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
     return <div className="mt-2 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white/60">{error}</div>;
   }
   if (!action) {
-    return <div className="mt-2 h-24 rounded-xl border border-white/10 bg-white/5 animate-pulse" aria-busy="true" />;
+    return <div className="mt-2 h-24 rounded-xl theme-skeleton" aria-busy="true" />;
   }
 
   const { kind, status, preview, result } = action;

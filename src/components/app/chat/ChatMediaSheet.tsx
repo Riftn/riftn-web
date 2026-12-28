@@ -142,7 +142,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
               {loading ? (
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-                  {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-lg bg-white/[0.06]" />)}
+                  {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-square rounded-lg theme-skeleton" />)}
                 </div>
               ) : memberships.isLoadingError || media.isLoadingError ? (
                 <LoadFailed onRetry={() => (memberships.isLoadingError ? memberships.refetch() : media.refetch())} size="drawer" />

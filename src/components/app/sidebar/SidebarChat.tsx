@@ -824,7 +824,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
                         </div>
                       ) : groupGiftId(msg) ? (
-                        <Suspense fallback={<div aria-hidden className="mt-1 h-[184px] w-full animate-pulse rounded-2xl bg-white/[0.06]" />}>
+                        <Suspense fallback={<div aria-hidden className="mt-1 h-[184px] w-full rounded-2xl theme-skeleton" />}>
                           <GroupGiftCard compact id={groupGiftId(msg)!} communityId="global" walletAddress={walletAddress} canTake={isAuthenticated} />
                         </Suspense>
                       ) : (

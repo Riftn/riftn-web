@@ -47,13 +47,13 @@ export function EnsCardBody({ name, close }: { name: string; close?: () => void 
     return (
       <div className="flex flex-col gap-3" aria-busy="true" data-ens-card="loading">
         <div className="flex items-center gap-3">
-          <span className="h-14 w-14 shrink-0 animate-pulse rounded-[11px] bg-white/10" />
+          <span className="h-14 w-14 shrink-0 rounded-[11px] theme-skeleton" />
           <div className="flex flex-col gap-2">
             <span className="text-lg font-bold text-white">{name}</span>
-            <span className="h-3 w-24 animate-pulse rounded bg-white/10" />
+            <span className="h-3 w-24 rounded theme-skeleton" />
           </div>
         </div>
-        <span className="h-3 w-full animate-pulse rounded bg-white/10" />
+        <span className="h-3 w-full rounded theme-skeleton" />
         <span className="sr-only">{t('ensCard.loading', { defaultValue: 'Looking up {{name}}', name })}</span>
       </div>
     );

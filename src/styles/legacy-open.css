@@ -126,7 +126,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & .show-words > [data-kit-button] { padding-inline: 0; }
   & .show-page .careers-note[data-kit-section] { padding-bottom: 14px !important; }
 
-  & .show-hero { background: #000; }
+  & .show-hero:not([data-waiting]) { background: #000; }
 
   /* An NFT card is its picture with the words under it, on one edge. */
   & [data-main-panel] [data-nft-card] > .p-2\.5 { padding-inline: 0; }

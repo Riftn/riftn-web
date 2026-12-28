@@ -396,7 +396,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
           <span className="text-[12px] font-semibold">{t('nftCreate.newNft', { defaultValue: 'New NFT' })}</span>
         </button>
         {creations.isLoading && !preview
-          ? Array.from({ length: 5 }, (_, i) => <span key={i} data-page-bento className="aspect-square animate-pulse rounded-xl bg-zinc-900" />)
+          ? Array.from({ length: 5 }, (_, i) => <span key={i} className="aspect-square rounded-xl theme-skeleton" />)
           : items.map((c) => (
             <div key={c.tokenId} data-nft-creation={c.minted ? 'minted' : c.minting ? 'minting' : 'pending'} className="min-w-0">
               <NftCard
@@ -806,7 +806,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                       <img src={c.icon} alt="" className="h-6 w-6 shrink-0 rounded-md object-cover" />
                       <span className="shrink-0 text-sm font-medium text-white">{c.name}</span>
                       {q?.isLoading && !preview ? (
-                        <span className="ml-auto h-4 w-14 animate-pulse rounded bg-white/10" />
+                        <span className="ml-auto h-4 w-14 rounded theme-skeleton" />
                       ) : (
                         <span className="min-w-0 flex-1 truncate text-right text-xs tabular-nums text-white/80">{rowCost ? rowCost.secondary : t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
                       )}

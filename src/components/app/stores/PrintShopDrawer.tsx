@@ -242,7 +242,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
       <h3 className="text-sm font-semibold text-white">{t(shopText(provider, 'products'), { shop })}</h3>
       {isPending ? (
         <ul className="space-y-3" aria-hidden>
-          {[0, 1, 2].map((i) => <li key={i} className="h-14 rounded-lg bg-white/5 animate-pulse" />)}
+          {[0, 1, 2].map((i) => <li key={i} className="h-14 rounded-lg theme-skeleton" />)}
         </ul>
       ) : isLoadingError ? (
         <LoadFailed size="drawer" onRetry={refetch} busy={isFetching} />
