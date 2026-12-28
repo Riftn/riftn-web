@@ -157,7 +157,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
       </div>
 
       {recording ? (
-        <p className="rounded-md border border-red-400/20 bg-red-500/[0.06] px-2 py-1.5 text-[10px] leading-snug text-red-100/80">{t("editor.motion.recordHint")}</p>
+        <p className="text-xs leading-snug text-white/70">{t("editor.motion.recordHint")}</p>
       ) : !animated ? (
         <p className="text-[11px] leading-snug text-white/45">{t("editor.motion.hint")}</p>
       ) : null}

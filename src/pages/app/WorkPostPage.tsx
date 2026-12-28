@@ -14,6 +14,7 @@ import type { WorkJobType, WorkCurrency, WorkPlatform } from '@/features/work/ty
 import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
+import { StatusNote } from '@/components/app/StatusNote';
 
 const TYPE_OPTIONS: Array<{ id: WorkJobType; labelKey: string; descKey: string; icon: ThemeIconKey; unitKey: string }> = [
   { id: 'shill', labelKey: 'work.typeShill', descKey: 'work.typeShillDesc', icon: 'messages', unitKey: 'work.unitComment' },
@@ -227,9 +228,7 @@ export default function WorkPostPage() {
                 <span>{t('work.integrity.totalBudget')}</span>
                 <span className="text-white font-semibold tabular-nums">{total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}</span>
               </div>
-              <div className="text-[11px] text-amber-200/80 mt-2">
-                {t('work.integrity.reputationNotice')}
-              </div>
+              <StatusNote className="mt-2">{t('work.integrity.reputationNotice')}</StatusNote>
             </div>
 
             <div className="flex gap-2">

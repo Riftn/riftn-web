@@ -39,7 +39,7 @@ export function useAccountsMarket() {
   const [tab, setTab] = useState<AccountsTab>(() => (params.get('sub') === 'sell' ? 'sell' : 'browse'));
   const tabs: PageTab<AccountsTab>[] = [
     { id: 'browse', label: t('accounts.tabBrowse'), icon: 'search' },
-    { id: 'sell', label: t('accounts.tabSell'), icon: 'accounts' },
+    { id: 'sell', label: t('accounts.tabSell'), icon: 'stores' },
   ];
   return { tab, setTab, tabs };
 }

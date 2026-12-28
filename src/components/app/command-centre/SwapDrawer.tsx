@@ -23,6 +23,7 @@ import {
   getNativeBalance,
 } from '@/lib/contracts/uniswap-swap';
 import { formatUnits, parseUnits } from 'ethers';
+import { StatusNote } from '@/components/app/StatusNote';
 
 interface SwapDrawerProps {
   open: boolean;
@@ -180,12 +181,10 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
                   </span>
                 </div>
                 {quoteEth === null && !quoteLoading && dhbAmount && parseFloat(dhbAmount) > 0 && (
-                  <p className="text-xs text-amber-400/80 flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" />{_copy("copy.47ed81f6f350", { defaultValue: " No liquidity or quote unavailable" })}</p>
+                  <StatusNote>{_copy("copy.47ed81f6f350", { defaultValue: " No liquidity or quote unavailable" })}</StatusNote>
                 )}
                 {insufficientBalance && (
-                  <p className="text-xs text-red-400/80 flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" />{_copy("copy.b43176b40de4", { defaultValue: " Insufficient ETH balance" })}</p>
+                  <StatusNote tone="error">{_copy("copy.b43176b40de4", { defaultValue: " Insufficient ETH balance" })}</StatusNote>
                 )}
               </div>
 

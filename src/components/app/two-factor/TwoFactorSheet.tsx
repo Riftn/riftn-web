@@ -171,9 +171,7 @@ export function TwoFactorSheet({
         <div className="mx-auto w-full max-w-[420px] overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           {step === 'intro' && (
             <div className="flex flex-col items-center gap-5">
-              <div className="grid size-20 place-items-center rounded-2xl border border-white/10 bg-white/[0.06]">
-                <ThemedIcon icon="lock" className="size-12 object-contain" />
-              </div>
+              <ThemedIcon icon="lock" className="size-16 object-contain" />
               <p className="max-w-[34ch] text-center text-sm text-white/60">
                 {t('twoFactor.introBody', 'After you sign in, Riftn asks for a code from an app on your phone. Someone with your password, email or wallet still can’t get in.')}
               </p>
@@ -288,9 +286,7 @@ export function TwoFactorSheet({
           {step === 'manage' && (
             <div className="flex flex-col gap-2">
               <div className="mb-3 flex items-center gap-3">
-                <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.06]">
-                  <ThemedIcon icon="lock" className="size-7 object-contain" />
-                </div>
+                <ThemedIcon icon="lock" className="size-8 shrink-0 object-contain" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 font-medium text-white">
                     {t('twoFactor.statusOn', 'On')}

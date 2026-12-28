@@ -8,7 +8,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity } from "lucide-react";
+import { CreditCard, Loader2, Zap, CheckCircle2, XCircle, TrendingUp, Activity } from "lucide-react";
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
@@ -45,6 +45,7 @@ import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusNote } from '@/components/app/StatusNote';
 const MIN_DHB_PURCHASE_USD = 1;
 const PRESET_AMOUNTS = [MIN_DHB_PURCHASE_USD, 10, 25, 50, 100, 500];
 
@@ -500,19 +501,13 @@ function BuyCoinsCheckout() {
           </div>
 
           {effectiveAmount < MIN_DHB_PURCHASE_USD && effectiveAmount > 0 && (
-            <p className="text-amber-400 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
-              {t('buyCoins.minDhbPurchase')}
-            </p>
+            <StatusNote>{t('buyCoins.minDhbPurchase')}</StatusNote>
           )}
           {!DHB_SALES_PAUSED && paymentMethod === 'card' &&
             availableSupply !== undefined &&
             availableSupply !== Infinity &&
             Math.floor(estimatedTokens) > availableSupply && (
-            <p className="text-red-400 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
-              {t('buyCoins.supplyWarning', { supply: availableSupply!.toLocaleString(), symbol: displaySymbol })}
-            </p>
+            <StatusNote tone="error">{t('buyCoins.supplyWarning', { supply: availableSupply!.toLocaleString(), symbol: displaySymbol })}</StatusNote>
           )}
         </div>
 
@@ -707,7 +702,7 @@ function BuyCoinsCheckout() {
             )}
             {purchaseStatus === 'expired' && (
               <>
-                <XCircle className="w-10 h-10 text-amber-400 mx-auto" />
+                <XCircle className="w-8 h-8 text-white mx-auto" />
                 <h3 className="text-white font-semibold text-lg">{_copy("copy.f61de761d956", { defaultValue: "Checkout expired" })}</h3>
                 <p className="text-sm text-zinc-400">{_copy("copy.02eeddf22117", { defaultValue: "No payment was completed. Start a new checkout when you are ready." })}</p>
                 <Button variant="glass" className="mt-2" onClick={() => setPurchaseStatus('idle')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>

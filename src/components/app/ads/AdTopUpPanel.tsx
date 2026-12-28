@@ -33,7 +33,7 @@ import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import { toast } from 'sonner';
@@ -55,6 +55,7 @@ import { DHB_TOKEN, toWei, getChainConfig, BASE_CHAIN_ID, BNB_CHAIN_ID } from '@
 import type { ChainId } from '@/components/app/ChainSelector';
 import { formatCompact } from '@/lib/ads/povr';
 import { cn } from '@/lib/utils';
+import { StatusNote } from '@/components/app/StatusNote';
 
 // Same treasury the AI credits / paywalls pay into (see ads-topup edge fn).
 const ADS_TREASURY = '0xbf3039b0bb672b268e8384e30d81b1e6a8a43b2c';
@@ -274,10 +275,7 @@ function ChainTopUpPanel({
             </div>
           ) : priceError || !dhbPrice ? (
             <div className="flex flex-col items-stretch gap-3">
-              <div className="flex items-center gap-2 text-yellow-500 text-xs">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{t('ads.livePriceUnavailable')}</span>
-              </div>
+              <StatusNote>{t('ads.livePriceUnavailable')}</StatusNote>
               <Button size="sm" variant="glass" className="w-full" onClick={() => refetchQuote()}>{t('ads.retry')}</Button>
             </div>
           ) : (

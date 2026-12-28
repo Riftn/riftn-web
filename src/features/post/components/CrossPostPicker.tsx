@@ -96,7 +96,7 @@ export function CrossPostPicker() {
           <button
             type="button"
             onClick={openSettings}
-            className="rounded-lg border border-dashed border-white/20 px-2.5 py-1 text-xs text-white/60 hover:border-white/40"
+            className="px-1.5 py-1 text-xs font-medium text-white/80 hover:text-white"
           >
             {t('multiPost.manage')}
           </button>

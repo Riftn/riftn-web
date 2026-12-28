@@ -109,11 +109,8 @@ export function FullScreenChatShell({
           <div data-chat-wallpaper className="flex h-full items-center justify-center">
             {/* The 2D line icon, like the rest of the full-screen chat. */}
             <div data-fsc-empty className="flex max-w-xs flex-col items-center text-center">
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.06] text-zinc-300">
-                <MessagesIcon className="h-7 w-7" />
-              </span>
+              <MessagesIcon className="mb-3 h-8 w-8 text-zinc-300" />
               <p className="text-[17px] font-semibold text-white">{_copy('fullscreenChat.pickTitle', { defaultValue: 'Pick a chat' })}</p>
-              <p className="mt-1 text-sm text-zinc-400">{_copy('fullscreenChat.pickBody', { defaultValue: 'Choose a conversation on the left, or start a new one.' })}</p>
             </div>
           </div>
         )}

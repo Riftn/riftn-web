@@ -32,7 +32,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
 function Line({ name, note, amount, off, onClick }: { name: ReactNode; note: string; amount: number; off?: boolean; onClick?: () => void }) {
   const inside = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white"><Wallet className="size-4" /></span>
+      <Wallet className="size-5 shrink-0 text-white" />
       <span className="min-w-0 flex-1 text-start">
         <span className="block truncate text-sm font-medium text-white">{name}</span>
         <span className="block text-xs leading-[18px] text-white/70">{note}</span>

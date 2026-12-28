@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { AppState } from '@/components/app/AppState';
 import { personName, shortWallet } from '@/lib/person-name';
@@ -172,9 +173,9 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
           <div data-scene-pane data-live-row className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-bold text-white flex items-center gap-2">
-                {shownStreams.some(s => s.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}{game ? game.name : _copy("copy.bfd297afbf9e", { defaultValue: "Streams" })}</h2>
+                {shownStreams.some(s => s.isLive) && <LiveDot className="size-2" />}{game ? game.name : _copy("copy.bfd297afbf9e", { defaultValue: "Streams" })}</h2>
               {game && (
-                <button onClick={() => setSelectedCategory(null)} className="text-red-400 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}</button>
+                <button onClick={() => setSelectedCategory(null)} className="text-zinc-300 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}</button>
               )}
             </div>
 
@@ -326,7 +327,7 @@ function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
                     )}
                   </button>
                 ) : (
-                  <div className="shrink-0 w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center">
+                  <div className="shrink-0 w-9 h-9 flex items-center justify-center">
                     <MicOff className="w-4 h-4 text-white/20" />
                   </div>
                 )}

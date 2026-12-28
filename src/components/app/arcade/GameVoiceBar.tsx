@@ -13,6 +13,7 @@ import MicOff from '@/components/ui/cut-icons/mic-off';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 import { gameVoice, type VoicePerson } from '@/lib/game-voice/game-voice';
+import { StatusNote } from '@/components/app/StatusNote';
 
 /** A press longer than this is push-to-talk; shorter is a tap that toggles the mic. */
 const HOLD_MS = 280;
@@ -235,7 +236,7 @@ export function GameVoiceBar({ className, onSignIn }: { className?: string; onSi
         >
           <p className="text-[14px] font-semibold text-white">{t('arcade.voice.people', { defaultValue: 'Voice chat' })}</p>
           <p className="mt-0.5 text-[12px] leading-snug text-white/70">{ready ? modeLine : note}</p>
-          {ready && note ? <p className="mt-1 text-[12px] leading-snug text-amber-300">{note}</p> : null}
+          {ready && note ? <StatusNote className="mt-1">{note}</StatusNote> : null}
           {ready ? (
             v.people.length ? (
               <ul className="mt-2 max-h-[44vh] overflow-y-auto">

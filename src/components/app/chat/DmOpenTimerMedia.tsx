@@ -158,7 +158,7 @@ function RecipientTile({
         className="flex min-w-[200px] items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-3 text-left transition-colors hover:bg-white/[0.1]"
         data-dm-open-timer={replayTile ? 'replay' : 'closed'}
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center text-white">
           {phase === 'starting' ? <Loader2 className="h-5 w-5 animate-spin" /> : replayTile ? <RotateCcw className="h-5 w-5" /> : <KindIcon className="h-5 w-5" />}
         </span>
         <span className="min-w-0">

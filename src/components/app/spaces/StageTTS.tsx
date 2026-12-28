@@ -356,10 +356,8 @@ export function StageTTS() {
             size="icon"
             title={isListening ? t('stages.stopListening') : t('stages.dictateText')}
             className={cn(
-              'rounded-xl border-0 shrink-0',
-              isListening
-                ? 'bg-red-500/80 hover:bg-red-500 text-white animate-pulse'
-                : 'bg-white/10 hover:bg-white/20 text-white',
+              'rounded-xl border-0 shrink-0 bg-white/10 hover:bg-white/20',
+              isListening ? 'text-red-400' : 'text-white',
             )}
           >
             {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}

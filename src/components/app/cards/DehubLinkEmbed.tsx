@@ -105,9 +105,7 @@ export function DehubLinkFallback({ link }: { link: DehubLinkMatch }) {
       data-no-navigate
       className="w-full flex items-center gap-2.5 px-3 py-2.5 mt-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-colors text-left"
     >
-      <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center flex-shrink-0">
-        <Link2 className="w-4 h-4 text-zinc-500" />
-      </div>
+      <Link2 className="w-5 h-5 shrink-0 text-white" />
       <div className="min-w-0">
         <p className="text-sm font-medium text-white truncate">{viewLabel}</p>
         <p className="text-xs text-zinc-500 truncate">riftn.com{link.path}</p>

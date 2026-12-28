@@ -314,7 +314,6 @@ const ModerationPage = React.lazy(() => import("./pages/app/ModerationPage"));
 const JackpotPage = React.lazy(() => import("./pages/app/JackpotPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
-const MobilePreview = React.lazy(() => import("./pages/MobilePreview"));
 const GuidePage = lazyWithRetry(() => import("./pages/GuidePage"));
 const BestDecentralizedStreaming = React.lazy(() => import("./pages/BestDecentralizedStreaming"));
 const ComparePage = lazyWithRetry(() => import("./pages/app/ComparePage"));
@@ -898,7 +897,7 @@ function OpenApp() {
               the other routes on each auth update. Use the transition's
               location so a retained page keeps its own route tree. */}
           {loc.pathname !== '/' && <>
-          <Route path="/mobile-preview" element={<MobilePreview />} />
+          <Route path="/mobile-preview" element={<Navigate to="/download" replace />} />
         <Route path="/desktop-logo-preview" element={<Suspense fallback={<PageLoader />}><DesktopWordmarkPreview /></Suspense>} />
           <Route path="/guide" element={<HeldPage><GuidePage /></HeldPage>} />
           {/* Hand-built static guide pages — higher route rank than the

@@ -323,7 +323,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                   </>
                 ) : (
                   <>
-                    <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-white/[0.06] ring-1 ring-white/[0.06] flex items-center justify-center">
+                    <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">
                       {PageIcon ? <PageIcon className="w-5 h-5 text-white/80" /> : <Link2 className="w-5 h-5 text-white/60" />}
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Skeleton } from '@/components/ui/skeleton';
+import { StatusNote } from '@/components/app/StatusNote';
 
 /**
  * What a paid job costs and what you hold, each amount once. A row keeps its
@@ -48,7 +49,7 @@ export function JobCostRows({ cost, usd, detail, held, missing, pricing, reading
       {missing && !pricing && !reading ? (
         <p className="py-2.5 text-sm text-red-400">{t('tokenPaywall.notEnoughNeedMore', { amount: missing })}</p>
       ) : null}
-      {error && !pricing ? <p className="py-2.5 text-xs text-yellow-500">{error}</p> : null}
+      {error && !pricing ? <StatusNote className="py-2.5">{error}</StatusNote> : null}
     </div>
   );
 }

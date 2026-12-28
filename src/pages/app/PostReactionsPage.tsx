@@ -5,7 +5,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Radio } from 'lucide-react';
+import { LiveTileBadge } from '@/components/app/cards/LiveReel';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
@@ -35,10 +35,7 @@ function ReactionRow({ link }: { link: RemixLink }) {
         <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-white/5">
           {thumb && <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />}
           {live && link.active && (
-            <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-              <Radio className="h-3 w-3" aria-hidden="true" />
-              {t('reactions.liveNow', 'Live')}
-            </span>
+            <LiveTileBadge isLive className="absolute left-1.5 top-1.5" />
           )}
         </div>
         <div className="min-w-0 flex-1">

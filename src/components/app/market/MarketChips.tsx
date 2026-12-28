@@ -5,7 +5,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 
-/** One filter chip on the Market page: white when picked, a quiet key when not. */
+/** One filter chip on the Market page: the theme's own chosen key when picked, a quiet one when not. */
 export function MarketChip({ on, dot, count: total, onClick, label, children }: {
   on: boolean;
   /** A small colour dot in front of the label. */
@@ -20,7 +20,6 @@ export function MarketChip({ on, dot, count: total, onClick, label, children }: 
     <button
       type="button"
       data-market-chip
-      data-keep-white={on || undefined}
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}

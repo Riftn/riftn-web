@@ -43,6 +43,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { previewImport, type ImportPreview } from '@/lib/api/dehub/youtube-import';
 import type { MediaKind } from '@/lib/converter-sources';
+import { StatusNote } from '@/components/app/StatusNote';
 
 export interface ImportDetails {
   name: string;
@@ -190,7 +191,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
               cannot be imported at all, and finding that out after queueing is
               a wasted trip. */}
           {preview?.isLive && (
-            <p className="text-xs text-amber-400">{t('converter.reviewLiveWarning')}</p>
+            <StatusNote>{t('converter.reviewLiveWarning')}</StatusNote>
           )}
         </div>
 

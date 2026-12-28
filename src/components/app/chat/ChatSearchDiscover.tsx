@@ -177,9 +177,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
           { icon: Share, label: _copy('chatSearch.invite', { defaultValue: 'Invite' }), onClick: () => navigate('/app/affiliate') },
         ].map(({ icon: Icon, label, onClick }) => (
           <button key={label} type="button" onClick={onClick} className={`${GLASS} p-3 text-left transition-colors hover:bg-white/[0.08]`}>
-            <span className="mb-2.5 flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.07]">
-              <Icon className="h-4 w-4 text-white" />
-            </span>
+            <Icon className="mb-2 h-5 w-5 text-white" />
             <span className="block truncate text-[13px] font-bold text-white">{label}</span>
           </button>
         ))}
@@ -190,9 +188,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
         onClick={() => navigate(exploreSearchHref(q))}
         className={`${GLASS} mt-3 flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-white/[0.08]`}
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.06]">
-          <Search className="h-4 w-4 text-white" />
-        </span>
+        <Search className="h-5 w-5 shrink-0 text-white" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-bold text-white">
             {_copy('chatSearch.searchAll', { defaultValue: 'Search all of Riftn for "{{q}}"', q })}

@@ -201,14 +201,11 @@ export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
       ) : liveSpaces.length === 0 ? (
         <button
           onClick={onOpenStages}
-          className="w-full flex items-center gap-3 p-4 bg-zinc-800/60 border border-dashed border-white/10 rounded-2xl hover:border-white/20 hover:bg-zinc-800/80 transition-all group"
+          className="w-full flex items-center gap-3 p-4 bg-zinc-800/60 border border-white/10 rounded-2xl hover:bg-zinc-800/80 transition-colors"
         >
-          <div className="w-12 h-12 rounded-xl bg-zinc-700/60 flex items-center justify-center group-hover:bg-zinc-700 transition-colors">
-            <Plus className="w-5 h-5 text-zinc-400 group-hover:text-white transition-colors" />
-          </div>
+          <Plus className="w-6 h-6 shrink-0 text-white" />
           <div className="text-left">
             <p className="text-white text-sm font-medium">{_copy("copy.3b59e95daada", { defaultValue: "No live stages right now" })}</p>
-            <p className="text-zinc-500 text-xs">{_copy("copy.c88e9158a85f", { defaultValue: "Start a stage and go live with your audience" })}</p>
           </div>
         </button>
       ) : (

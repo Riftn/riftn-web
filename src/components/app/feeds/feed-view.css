@@ -92,7 +92,7 @@ html[data-theme='hazy'] [data-feed-list-card] { --fvl-poster: rgba(255, 255, 255
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.fvl-chip--live { background: #e5163f; letter-spacing: 0.02em; }
+.fvl-chip--live { letter-spacing: 0.02em; }
 .fvl-chip-icon { width: 12px; height: 12px; flex-shrink: 0; }
 
 .fvl-body { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }

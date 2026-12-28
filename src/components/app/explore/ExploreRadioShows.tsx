@@ -10,6 +10,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { LiveRipple } from '@/components/app/LiveRipple';
 import { useStage, useLiveSpaces, useScheduledSpaces } from '@/contexts/StageContext';
@@ -83,14 +84,12 @@ export function ExploreRadioShows({ boxed = false }: { boxed?: boolean }) {
                   : when ? ` · ${when}` : ''}
               </span>
             </span>
-            <span
-              className={cn(
-                'shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold',
-                row.live ? 'bg-red-500 text-white' : 'bg-white/10 text-zinc-300',
-              )}
-            >
-              {row.live ? t('stages.radioShow.onAir') : t('stages.radioShow.soon')}
-            </span>
+            {row.live && (
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-white">
+                <LiveDot />
+                {t('stages.radioShow.onAir')}
+              </span>
+            )}
           </button>
         );
       })}

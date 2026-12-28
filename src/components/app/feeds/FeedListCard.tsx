@@ -12,6 +12,7 @@
  */
 
 import { memo, type MouseEvent as ReactMouseEvent } from 'react';
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { initialOf } from '@/lib/person-name';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -231,7 +232,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         <span data-on-media className="fvl-chips">
           {face.locked && <span className="fvl-chip"><Lock className="fvl-chip-icon" strokeWidth={2.2} /></span>}
           {face.live ? (
-            <span className="fvl-chip fvl-chip--live">{t('feedView.live', 'LIVE')}</span>
+            <span className="fvl-chip fvl-chip--live"><LiveDot className="size-[0.5em]" />{t('feedView.live', 'LIVE')}</span>
           ) : face.audio ? (
             <span className="fvl-chip"><Music className="fvl-chip-icon" />{face.duration}</span>
           ) : face.photos ? (

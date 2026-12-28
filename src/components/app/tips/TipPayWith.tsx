@@ -40,6 +40,7 @@ import btcLogo from '@/assets/btc-logo.png';
 import baseLogo from '@/assets/icons/base-logo.png';
 import arcLogo from '@/assets/icons/arc-logo.png';
 import robinhoodLogo from '@/assets/icons/robinhood-chain-logo.svg';
+import { StatusNote } from '@/components/app/StatusNote';
 
 export const TIP_CHAIN_NAMES: Record<number, string> = {
   [BASE_CHAIN_ID]: 'Base',
@@ -236,7 +237,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
               {t('tip.payQuoting', 'Getting the best price…')}
             </span>
           ) : planError ? (
-            <span className="text-amber-300/90">{fundingErrorText(t, planError)}</span>
+            <StatusNote>{fundingErrorText(t, planError)}</StatusNote>
           ) : payAmount && plan && plan.kind !== 'none' ? (
             <span className="text-white/70">
               {t('tip.payQuote', '≈ {{amount}} {{symbol}} on {{chain}}', {

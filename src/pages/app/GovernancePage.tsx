@@ -460,15 +460,17 @@ function SubmitProposalDrawer({
                 </button>
               </div>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => fileInputRef.current?.click()}
+                loading={uploading}
                 disabled={uploading}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-700 py-3 text-xs text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"
+                className="w-full"
               >
-                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                <Plus className="w-4 h-4" />
                 {t('governance.addMedia', 'Add image or video')}
-              </button>
+              </Button>
             )}
           </div>
 

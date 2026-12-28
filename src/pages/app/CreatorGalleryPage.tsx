@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronLeft, ChevronRight, Bookmark, Download, Maximize, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Bookmark, Download, Maximize } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { CardHeader } from '@/components/app/cards/CardHeader';
@@ -65,7 +65,7 @@ export default function CreatorGalleryPage() {
           <button data-gallery-icon disabled={prevDisabled} onClick={() => move(-1)} aria-label={t('common.previous', { defaultValue: 'Previous' })}><ChevronLeft /></button>
           <button data-gallery-icon disabled={nextDisabled} onClick={() => move(1)} aria-label={t('common.next', { defaultValue: 'Next' })}><ChevronRight /></button>
         </>}
-        {!id && <Link data-gallery-pill to="/creator" className="mr-1"><Sparkles />{t('creator.gallery.create', { defaultValue: 'Create' })}</Link>}
+        {!id && <Link data-gallery-pill to="/creator" className="mr-1">{t('creator.gallery.create', { defaultValue: 'Create' })}</Link>}
       </div>
     </header>
     {!id ? <div className="mx-auto max-w-[1800px]"><GenerationMosaic hideHeading /></div>

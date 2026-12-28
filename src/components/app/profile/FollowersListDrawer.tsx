@@ -1236,8 +1236,8 @@ export function FollowersListDrawer({
                 onClick={() => { setActiveListId(group.id); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
                 className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.07] text-white">
-                  {group.id === FAVORITES_GROUP_ID ? <LikeIcon className="h-[18px] w-[18px]" /> : <SaveIcon className="h-[18px] w-[18px]" />}
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-white">
+                  {group.id === FAVORITES_GROUP_ID ? <LikeIcon className="h-5 w-5" /> : <SaveIcon className="h-5 w-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold leading-5 text-white">{listName(group)}</span>

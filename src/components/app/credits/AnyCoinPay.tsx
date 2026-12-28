@@ -8,6 +8,7 @@ import { ArrowLeft, Check, Copy, Loader2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 // Context, not useAuth: the state gallery shows this sheet with no AuthProvider.
 import { AuthContext } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { estimateMinutes, formatPaymentAmount, paymentChainName } from '@/lib/crypto-purchase';
 import {
@@ -39,7 +40,7 @@ function AnyCoinIcon({ symbol, size = 32 }: { symbol: string; size?: number }) {
   const hue = [...symbol].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-full text-[11px] font-extrabold text-white"
+      className="grid shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white"
       style={{ width: size, height: size, background: `hsl(${hue} 45% 32%)` }}
     >
       {symbol.slice(0, 3)}
@@ -174,11 +175,11 @@ export default function AnyCoinPay({
         type="button"
         onClick={back}
         aria-label={t('anyCoin.back', { defaultValue: 'Back' })}
-        className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08] text-white hover:bg-white/[0.14]"
+        className="-ml-2 grid h-9 w-9 place-items-center rounded-lg text-white"
       >
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <h3 className="text-[17px] font-extrabold text-white">{title}</h3>
+      <h3 className="text-[17px] font-semibold text-white">{title}</h3>
     </div>
   );
 
@@ -204,12 +205,12 @@ export default function AnyCoinPay({
           t('anyCoin.sendTitle', { defaultValue: 'Send {{symbol}}', symbol: intent.originSymbol }),
           () => { setIntent(null); if (!picked) onBack(); },
         )}
-        <div className="flex gap-3 rounded-[18px] bg-white/[0.06] p-3">
+        <div className="flex gap-3">
           <Qr value={intent.depositAddress} />
           <div className="min-w-0 flex-1">
             <p className="text-[12px] text-zinc-400">{t('anyCoin.exactAmount', { defaultValue: 'Send exactly' })}</p>
             <button type="button" onClick={() => copy(intent.amountInFormatted)} className="flex items-center gap-1.5 text-left">
-              <span className="text-[22px] font-extrabold leading-tight text-white tabular-nums">{formatPaymentAmount(intent.amountInFormatted)}</span>
+              <span className="text-[22px] font-semibold leading-tight text-white tabular-nums">{formatPaymentAmount(intent.amountInFormatted)}</span>
               <Copy className="h-3.5 w-3.5 text-zinc-400" />
             </button>
             <p className="text-[13px] font-bold text-white">
@@ -223,7 +224,7 @@ export default function AnyCoinPay({
           <button
             type="button"
             onClick={() => copy(intent.depositAddress)}
-            className="flex w-full items-center gap-2 rounded-[14px] bg-white/[0.06] px-3 py-2.5 text-left font-mono text-[12px] text-white hover:bg-white/[0.1]"
+            className="flex w-full items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-left font-mono text-[12px] text-white hover:bg-white/[0.1]"
           >
             <span className="min-w-0 flex-1 break-all">{intent.depositAddress}</span>
             <Copy className="h-4 w-4 shrink-0 text-zinc-400" />
@@ -236,7 +237,7 @@ export default function AnyCoinPay({
             </button>
           </StatusNote>
         )}
-        <div className={cn('flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-semibold', failed ? 'bg-red-500/10 text-red-300' : 'bg-white/[0.06] text-white')}>
+        <div className={cn('flex items-center gap-2 text-[13px] font-semibold', failed ? 'text-red-300' : 'text-white')}>
           {intent.credited ? <Check className="h-4 w-4 text-emerald-400" /> : !failed && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}
           <span aria-live="polite">{status}</span>
         </div>
@@ -258,29 +259,29 @@ export default function AnyCoinPay({
     return (
       <div className="mt-1 flex flex-col gap-3">
         {header(t('anyCoin.payTitle', { defaultValue: 'Pay with {{symbol}}', symbol: picked.symbol }), () => setPicked(null))}
-        <div className="flex items-center gap-3 rounded-[18px] bg-white/[0.06] px-3 py-3">
+        <div className="flex items-center gap-3 py-1">
           <AnyCoinIcon symbol={picked.symbol} size={36} />
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-extrabold text-white">{picked.symbol} <span className="text-[12px] font-semibold text-zinc-400">{paymentChainName(picked.blockchain)}</span></p>
+            <p className="text-[15px] font-semibold text-white">{picked.symbol} <span className="text-[12px] font-semibold text-zinc-400">{paymentChainName(picked.blockchain)}</span></p>
             <p className="text-[12px] text-zinc-400">{t('anyCoin.covers', { defaultValue: 'Covers ${{usd}}', usd: (quote?.usd || usd).toFixed(2) })}</p>
           </div>
           <div className="text-right">
             {quoteQuery.isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
             ) : quote?.amountInFormatted ? (
-              <span className="text-[16px] font-extrabold text-white tabular-nums">≈ {formatPaymentAmount(quote.amountInFormatted)}</span>
+              <span className="text-[16px] font-semibold text-white tabular-nums">≈ {formatPaymentAmount(quote.amountInFormatted)}</span>
             ) : (
               <span className="text-[12px] text-zinc-400">—</span>
             )}
           </div>
         </div>
         {quote?.raisedToMinimum && (
-          <p className="text-[12px] text-amber-200">
+          <StatusNote>
             {t('anyCoin.minimum', { defaultValue: '{{symbol}} payments start at ${{usd}}. The extra stays in your Studio balance.', symbol: picked.symbol, usd: quote.usd.toFixed(2) })}
-          </p>
+          </StatusNote>
         )}
         {quoteQuery.isError && (
-          <p className="text-[12px] text-red-300">{(quoteQuery.error as Error)?.message || t('anyCoin.quoteFailed', { defaultValue: 'Could not price this coin right now.' })}</p>
+          <StatusNote tone="error" role="alert">{(quoteQuery.error as Error)?.message || t('anyCoin.quoteFailed', { defaultValue: 'Could not price this coin right now.' })}</StatusNote>
         )}
         <label className="block">
           <span className="text-[12px] text-zinc-400">
@@ -292,22 +293,16 @@ export default function AnyCoinPay({
             spellCheck={false}
             autoCapitalize="off"
             placeholder={t('anyCoin.refundPlaceholder', { defaultValue: 'Paste an address you own' })}
-            className="mt-1 h-11 w-full rounded-[14px] border border-white/10 bg-white/[0.06] px-3 font-mono text-[13px] text-white outline-none placeholder:font-sans placeholder:text-zinc-500"
+            className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-white/[0.06] px-3 font-mono text-[13px] text-white outline-none placeholder:font-sans placeholder:text-zinc-500"
           />
           <span className="mt-1 block text-[11px] text-zinc-500">
             {t('anyCoin.refundHint', { defaultValue: 'Only used if the payment can’t go through. Use your own wallet, not an exchange.' })}
           </span>
         </label>
-        {error && <p role="alert" className="text-[12px] text-red-300">{error}</p>}
-        <button
-          type="button"
-          onClick={open}
-          disabled={opening || needsRefund || !quote?.amountInFormatted}
-          className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-black transition-opacity disabled:opacity-50"
-        >
-          {opening && <Loader2 className="h-4 w-4 animate-spin" />}
+        {error && <StatusNote tone="error" role="alert">{error}</StatusNote>}
+        <Button type="button" size="lg" className="w-full" onClick={open} loading={opening} disabled={needsRefund || !quote?.amountInFormatted}>
           {t('anyCoin.getAddress', { defaultValue: 'Get payment address' })}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -316,7 +311,7 @@ export default function AnyCoinPay({
   return (
     <div className="mt-1 flex flex-col gap-3">
       {header(t('anyCoin.title', { defaultValue: 'Any other coin' }), onBack)}
-      <label className="flex h-11 items-center gap-2 rounded-[14px] border border-white/10 bg-white/[0.06] px-3">
+      <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3">
         <Search className="h-4 w-4 text-zinc-400" />
         <input
           value={search}
@@ -326,9 +321,9 @@ export default function AnyCoinPay({
           className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-zinc-500"
         />
       </label>
-      <div className="flex max-h-[44vh] flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
+      <div className="flex flex-col divide-y divide-white/10">
         {!preview && coinsQuery.isLoading ? (
-          <PageRowsLoading rows={6} round className="gap-6 px-3 py-2.5" />
+          <PageRowsLoading rows={6} round className="gap-6 py-2.5" />
         ) : coinsQuery.isError && !preview ? (
           <p className="py-6 text-center text-sm text-zinc-400">{t('anyCoin.loadFailed', { defaultValue: 'Could not load coins. Try again shortly.' })}</p>
         ) : rows.length === 0 ? (
@@ -339,11 +334,11 @@ export default function AnyCoinPay({
               key={coinKey(coin)}
               type="button"
               onClick={() => setPicked(coin)}
-              className="flex items-center gap-3 rounded-[18px] bg-white/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.1]"
+              className="flex min-h-14 items-center gap-3 py-2.5 text-left"
             >
               <AnyCoinIcon symbol={coin.symbol} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-extrabold text-white">{coin.symbol}</span>
+                <span className="block text-[15px] font-semibold text-white">{coin.symbol}</span>
                 <span className="block text-[12px] text-zinc-400">{paymentChainName(coin.blockchain)}</span>
               </span>
               {coin.price != null && coin.price > 0 && (

@@ -527,9 +527,7 @@ function ActingView({ overview }: { overview: TeamOverview }) {
             const on = perms?.[perm] === true;
             return (
               <li key={perm} data-team-can={perm} className="flex items-center gap-3 py-2">
-                <span className={cn('flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full', on ? 'bg-white/[0.12] text-white' : 'text-zinc-500')}>
-                  {on ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-                </span>
+                {on ? <Check className="h-4 w-4 shrink-0 text-white" /> : <X className="h-4 w-4 shrink-0 text-zinc-500" />}
                 <span className={cn('text-sm', on ? 'text-white' : 'text-zinc-400')}>{teamPermCopy(t, perm).title}</span>
               </li>
             );

@@ -102,7 +102,7 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
           {exactTokens(item.amount, locale)} <span className="text-[12px] font-medium text-zinc-400">{tokenLabel()}</span>
         </p>
         <p className="text-[12px] leading-[18px] text-zinc-400">
-          <span className={`font-semibold ${item.paid ? '' : 'text-amber-300'}`}>
+          <span className={item.paid ? undefined : 'font-semibold text-white'}>
             {item.paid
               ? t('fractionEarnings.statusPaid', { defaultValue: 'Paid' })
               : t('fractionEarnings.statusOwed', { defaultValue: 'Owed' })}

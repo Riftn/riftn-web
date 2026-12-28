@@ -589,7 +589,7 @@ const FeatureCard = walledRow(function FeatureCard({
 
       {/* Private: only the poster and the team see it until the poster makes it public. */}
       {feature.is_private && (
-        <div data-private-request className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
+        <div data-private-request className="mb-2 flex flex-wrap items-center gap-2">
           <PrivateIcon className="h-4 w-4 shrink-0 text-zinc-300" />
           <p className="min-w-0 flex-1 text-xs text-zinc-300">
             {isAuthor
@@ -611,7 +611,7 @@ const FeatureCard = walledRow(function FeatureCard({
 
       {/* Owner's Not feasible reason, optional */}
       {reasonDraft !== null && (
-        <div className="mb-3 p-3 rounded-lg border border-white/10 bg-white/[0.04] space-y-2">
+        <div className="mb-3 space-y-2">
           <label htmlFor={`not-feasible-${feature.id}`} className="text-zinc-400 text-xs block">{_copy("copy.0a54f1d10336", { defaultValue: "Why is this not feasible? (optional)" })}</label>
           <Input
             id={`not-feasible-${feature.id}`}

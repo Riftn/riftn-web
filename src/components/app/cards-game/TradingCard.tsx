@@ -86,7 +86,7 @@ export const TradingCard = memo(function TradingCard({
               ))}
             </span>
           )}
-          {rarityLabel(t, rarity)}
+          <span data-trading-card-rarity>{rarityLabel(t, rarity)}</span>
         </span>
         )}
         {count !== undefined && (

@@ -509,7 +509,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
         ) : (
           <p className="text-white font-semibold text-sm">{t('fractions.freeBadge')}</p>
         )}
-        <p className={settled ? 'text-[11px] text-emerald-300/80' : trade.status === 'overdue' ? 'text-[11px] text-red-300/80' : 'text-[11px] text-amber-300/80'}>
+        <p className={trade.status === 'overdue' && !settled ? 'text-[11px] text-red-300' : 'text-[11px] text-white/60'}>
           {settled ? t('fractions.statusSettled') : trade.status === 'overdue' ? t('fractions.statusOverdue', 'Late') : t('fractions.statusInProgress', 'In progress')}
         </p>
       </div>

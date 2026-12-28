@@ -412,11 +412,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
       {step === 'sent' && receipt && (
         <motion.div className="space-y-4 py-2 text-center" initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-          <motion.div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-emerald-400/25 bg-emerald-400/15 text-emerald-300"
-            initial={reducedMotion ? false : { scale: 0.68 }} animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 290, damping: 34 }}>
-            <Check className="h-8 w-8" aria-hidden="true" />
-          </motion.div>
+          <Check className="mx-auto h-8 w-8 text-white" aria-hidden="true" />
           <div role="status">
             <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(receipt.amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 text-sm text-zinc-400">{t('appTokens.sent', { amount: fmt(receipt.amount), name: personName(receipt.to) })}</p>

@@ -11,6 +11,7 @@ import { dehubLinkFor, parseDehubLink } from '@/lib/dehub-links';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { buildFeedImageUrls } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { StatusNote } from '@/components/app/StatusNote';
 import {
   BroadcastRefused,
   broadcastText,
@@ -228,8 +229,8 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
               {t('network.broadcast.peopleSelected', { count: people.length })}
               {duplicates > 0 && <> · {t('network.broadcast.duplicates', { count: duplicates })}</>}
             </p>
-            {tooMany && <p role="alert" className="text-[13px] text-amber-300">{t('network.broadcast.tooMany', { count: LIST_PER_SEND })}</p>}
-            {refusal && <p role="alert" className="text-[13px] text-amber-300">{refusal}</p>}
+            {tooMany && <StatusNote role="alert">{t('network.broadcast.tooMany', { count: LIST_PER_SEND })}</StatusNote>}
+            {refusal && <StatusNote role="alert">{refusal}</StatusNote>}
           </>
         )}
 
@@ -258,10 +259,10 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
               <p role="status" className="flex items-center gap-2 text-[13px] text-white">
                 <Check className="h-4 w-4" />
                 {t('network.broadcast.doneSummary', { count: sent })}
-                {failed > 0 && <span className="text-amber-300">· {t('network.broadcast.doneFailed', { count: failed })}</span>}
+                {failed > 0 && <span className="text-red-300">· {t('network.broadcast.doneFailed', { count: failed })}</span>}
               </p>
             )}
-            {refusal && <p role="alert" className="text-[13px] text-amber-300">{refusal}</p>}
+            {refusal && <StatusNote role="alert">{refusal}</StatusNote>}
           </div>
         )}
     </PanelSheet>

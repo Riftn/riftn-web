@@ -234,9 +234,8 @@ function LiveCategoriesCarousel() {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-bold text-white flex items-center gap-2">
-          <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />{_copy("copy.0bdcc439bd5f", { defaultValue: "Live categories" })}</h3>
-        <button onClick={() => openLiveTab(null)} className="text-red-400 text-sm hover:underline flex items-center gap-1">{_copy("copy.14c21c5e3ffe", { defaultValue: "See all " })}<ChevronRight className="w-4 h-4" />
+        <h3 className="font-bold text-white flex items-center gap-2">{_copy("copy.0bdcc439bd5f", { defaultValue: "Live categories" })}</h3>
+        <button onClick={() => openLiveTab(null)} className="text-zinc-300 text-sm hover:underline flex items-center gap-1">{_copy("copy.14c21c5e3ffe", { defaultValue: "See all " })}<ChevronRight className="w-4 h-4" />
         </button>
       </div>
       <div className="relative">

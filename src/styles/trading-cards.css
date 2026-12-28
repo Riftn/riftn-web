@@ -28,12 +28,17 @@
 html:is([data-theme='system'], [data-theme='minimal'], :not([data-theme])) [data-trading-card][data-rarity='legendary'] {
   --card-edge: rgb(255 255 255 / 0.92);
 }
-html:is([data-theme='system-light'], [data-theme='light']) [data-trading-card] { --card-edge: rgb(11 11 13 / 0.12); }
-html:is([data-theme='system-light'], [data-theme='light']) [data-trading-card][data-rarity='rare'] { --card-edge: rgb(11 11 13 / 0.35); }
-html:is([data-theme='system-light'], [data-theme='light']) [data-trading-card][data-rarity='legendary'] { --card-edge: rgb(11 11 13 / 0.9); }
+html:is([data-system-tone='light'], [data-theme='light']):not(#_) [data-trading-card] { --card-edge: rgb(11 11 13 / 0.12); }
+html:is([data-system-tone='light'], [data-theme='light']):not(#_) [data-trading-card][data-rarity='rare'] { --card-edge: rgb(11 11 13 / 0.35); }
+html:is([data-system-tone='light'], [data-theme='light']):not(#_) [data-trading-card][data-rarity='legendary'] { --card-edge: rgb(11 11 13 / 0.9); }
 [data-trading-card][data-selected='true'] {
   --card-edge: var(--tint-accent, #fff);
   --card-edge-width: 3px;
 }
 html:is([data-theme='system'], [data-theme='minimal'], :not([data-theme])) [data-trading-card][data-selected='true'] { --card-edge: #fff; }
-html:is([data-theme='system-light'], [data-theme='light']) [data-trading-card][data-selected='true'] { --card-edge: #111114; }
+html:is([data-system-tone='light'], [data-theme='light']):not(#_) [data-trading-card][data-selected='true'] { --card-edge: #111114; }
+/* Three cards in a row on a phone have no room for the word: the dots say it. */
+[data-trading-card] { container-type: inline-size; }
+@container (max-width: 149px) {
+  [data-trading-card-rarity] { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+}
