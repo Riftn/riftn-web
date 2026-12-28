@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { KitButton } from '@/components/app/page-kit/PageKit';
@@ -18,40 +17,86 @@ const refused = (err: Error) => { toast.error(err.message); };
 export function GpuMachines({ machines }: { machines: GpuMachine[] }) {
   // What is on, and the last one that is off so its files can still be fetched.
   const shown = [...machines.filter(isLive), ...machines.filter((m) => !isLive(m)).slice(0, 1)];
-  return <ul className="divide-y divide-white/10">{shown.map((m) => <li key={m.id} className="py-4 first:pt-0 last:pb-0"><Machine machine={m} /></li>)}</ul>;
+  return <ul className="divide-y divide-white/10">{shown.map((m) => <li key={m.id} className="py-5 first:pt-0 last:pb-0"><Machine machine={m} /></li>)}</ul>;
 }
 
 function Machine({ machine: m }: { machine: GpuMachine }) {
   const tx = useGpuText();
-  const { i18n } = useTranslation();
   const stop = useGpuAction(stopGpu), extend = useGpuAction((id: string) => extendGpu(id, 1));
   const { data: jobs } = useGpuJobs(m);
   const on = m.state === 'starting' || m.state === 'ready';
-  const time = new Date(m.endsAt).toLocaleTimeString(i18n.language.replace('_', '-'), { hour: 'numeric', minute: '2-digit' });
   return (
     <article className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-[15px] font-semibold text-white">{m.gpu.replace(/_/g, ' ')}{m.unrealVersion ? ` · Unreal ${m.unrealVersion}` : ''}</h3>
-          <p className="text-[13px] opacity-80">{[tx('soFar', { cost: m.costSoFarUsd.toFixed(2) }), on && tx('until', { time }), m.networkName].filter(Boolean).join(' · ')}</p>
+      {on ? (
+        <div className="flex items-center gap-4">
+          <TimeLeft machine={m} />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-[18px] font-bold leading-tight text-white">{m.gpu.replace(/_/g, ' ')}</h3>
+            <p className="mt-0.5 truncate text-[13px] opacity-80">{[m.unrealVersion && `Unreal ${m.unrealVersion}`, tx(m.state), m.networkName].filter(Boolean).join(' · ')}</p>
+            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              <Figure label={tx('spentSoFar')}>${m.costSoFarUsd.toFixed(2)}</Figure>
+              <Figure label={tx('anHour')}>${m.pricePerHour.toFixed(2)}</Figure>
+            </dl>
+          </div>
         </div>
-        <span className="shrink-0 text-[13px] font-semibold text-white">{tx(m.state)}</span>
-      </div>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-[15px] font-semibold text-white">{m.gpu.replace(/_/g, ' ')}{m.unrealVersion ? ` · Unreal ${m.unrealVersion}` : ''}</h3>
+            <p className="truncate text-[13px] opacity-80">{[tx('soFar', { cost: m.costSoFarUsd.toFixed(2) }), m.networkName].join(' · ')}</p>
+          </div>
+          <span className="shrink-0 text-[13px] font-semibold text-white">{tx(m.state)}</span>
+        </div>
+      )}
       {m.note && <p className="text-[13px] leading-snug opacity-80 [overflow-wrap:anywhere]">{m.note}</p>}
       {m.state === 'starting' && m.kind === 'unreal' && <p className="text-[13px] leading-snug opacity-80">{tx('loadingUnreal')}</p>}
       {on && <Work machine={m} />}
       {!!jobs?.length && <ul className="divide-y divide-white/10">{jobs.slice(0, 6).map((job) => <li key={job.id}><Job job={job} /></li>)}</ul>}
       {on && (
         <div className="flex flex-wrap gap-2">
-          <KitButton variant="quiet" disabled={stop.isPending} onClick={async () => {
-            if (await askConfirm(tx('stopAsk'), { action: tx('stop'), body: tx('stopBody'), danger: true })) stop.mutate(m.id, { onError: refused });
-          }}>{tx('stop')}</KitButton>
           <KitButton variant="quiet" disabled={extend.isPending} onClick={async () => {
             if (await askConfirm(tx('addAsk', { price: m.pricePerHour.toFixed(2) }), { action: tx('addHour') })) extend.mutate(m.id, { onError: refused });
           }}>{tx('addHour')}</KitButton>
+          <KitButton variant="quiet" disabled={stop.isPending} onClick={async () => {
+            if (await askConfirm(tx('stopAsk'), { action: tx('stop'), body: tx('stopBody'), danger: true })) stop.mutate(m.id, { onError: refused });
+          }}>{tx('stop')}</KitButton>
         </div>
       )}
     </article>
+  );
+}
+
+const Figure = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="flex flex-col-reverse">
+    <dt className="text-[12px] opacity-80">{label}</dt>
+    <dd className="text-[16px] font-bold leading-tight tabular-nums text-white">{children}</dd>
+  </div>
+);
+
+const ROUND = 2 * Math.PI * 42;
+
+/** The rented time as a ring that empties. */
+function TimeLeft({ machine: m }: { machine: GpuMachine }) {
+  const tx = useGpuText();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const end = new Date(m.endsAt).getTime(), whole = end - new Date(m.startedAt).getTime();
+  const left = Math.max(0, end - now), minutes = Math.ceil(left / 60_000);
+  const part = whole > 0 ? Math.min(1, left / whole) : 0;
+  return (
+    <div role="timer" className="relative h-24 w-24 shrink-0 text-white">
+      <svg viewBox="0 0 96 96" className="h-full w-full -rotate-90" aria-hidden>
+        <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" strokeWidth="7" opacity=".16" />
+        {part > 0 && <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${part * ROUND} ${ROUND}`} />}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-[19px] font-bold leading-none tabular-nums">{Math.floor(minutes / 60)}:{String(minutes % 60).padStart(2, '0')}</span>
+        <span className="mt-1 text-[12px] leading-none opacity-80">{tx('left')}</span>
+      </div>
+    </div>
   );
 }
 

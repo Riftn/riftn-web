@@ -14,7 +14,7 @@ import { IslandAction, PageBody, PageIsland, PageRowsLoading, PageSection } from
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Share from '@/components/ui/cut-icons/share';
 import { useAuth } from '@/contexts/AuthContext';
-import { useGpuLinks, useGpuMachines, useGpuText } from '@/hooks/use-gpu';
+import { isLive, useGpuLinks, useGpuMachines, useGpuText } from '@/hooks/use-gpu';
 
 const PAGE_URL = 'https://riftn.com/gpu';
 const OG_IMAGE = 'https://riftn.com/og/gpu.jpg';
@@ -25,6 +25,14 @@ export default function GpuPage() {
   const signedIn = isAuthenticated && !!walletAddress;
   const links = useGpuLinks(), machines = useGpuMachines();
   const newcomer = !signedIn || (!!links.data && !links.data.some((l) => l.connected));
+
+  const live = machines.data?.filter(isLive).length ?? 0;
+  // Someone new connects first. After that the accounts are only looked at now and then.
+  const accounts = signedIn && (
+    <PageSection title={tx('connectTitle')}>
+      {links.data ? <GpuAccounts links={links.data} /> : links.isLoadingError ? <LoadFailed onRetry={links.refetch} busy={links.isFetching} /> : <PageRowsLoading rows={1} />}
+    </PageSection>
+  );
 
   const share = () => {
     if (navigator.share) return void navigator.share({ url: PAGE_URL, title: tx('metaTitle') }).catch(() => undefined);
@@ -42,24 +50,26 @@ export default function GpuPage() {
         actions={<IslandAction label={tx('share')} onClick={share}><Share className="h-4 w-4" /></IslandAction>}
       />
       <PageBody measure className="mx-auto">
-        <PageSection>
-          <div className="flex items-start gap-3">
-            <ThemedIcon icon="gpu" alt="" className="h-14 w-14 shrink-0 object-contain" />
-            <div className="min-w-0">
-              <h1 className="text-[22px] font-bold leading-tight text-white">{tx('heading')}</h1>
-              <p className="mt-1.5 text-[14px] leading-snug opacity-80">{tx('intro')}</p>
+        {!live && (
+          <PageSection>
+            <div className="flex items-start gap-3">
+              <ThemedIcon icon="gpu" alt="" className="h-14 w-14 shrink-0 object-contain" />
+              <div className="min-w-0">
+                <h1 className="text-[22px] font-bold leading-tight text-white">{tx('heading')}</h1>
+                <p className="mt-1.5 text-[14px] leading-snug opacity-80">{tx('intro')}</p>
+              </div>
             </div>
-          </div>
-          {!signedIn && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" data-kit-button="primary" onClick={() => openLoginModal({ intent: 'signup', path: '/gpu' })}>{tx('signUp')}</button>
-              <button type="button" data-kit-button="quiet" onClick={() => openLoginModal({ intent: 'login', path: '/gpu' })}>{tx('signIn')}</button>
-            </div>
-          )}
-        </PageSection>
+            {!signedIn && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" data-kit-button="primary" onClick={() => openLoginModal({ intent: 'signup', path: '/gpu' })}>{tx('signUp')}</button>
+                <button type="button" data-kit-button="quiet" onClick={() => openLoginModal({ intent: 'login', path: '/gpu' })}>{tx('signIn')}</button>
+              </div>
+            )}
+          </PageSection>
+        )}
 
         {!!machines.data?.length && (
-          <PageSection id="gpu-machines" title={tx('machinesTitle')}><GpuMachines machines={machines.data} /></PageSection>
+          <PageSection id="gpu-machines" title={tx(live > 1 ? 'machinesTitle' : 'machineTitle')}><GpuMachines machines={machines.data} /></PageSection>
         )}
 
         {newcomer && (
@@ -78,12 +88,9 @@ export default function GpuPage() {
           </PageSection>
         )}
 
-        {signedIn && (
-          <PageSection title={tx('connectTitle')}>
-            {links.data ? <GpuAccounts links={links.data} /> : links.isLoadingError ? <LoadFailed onRetry={links.refetch} busy={links.isFetching} /> : <PageRowsLoading rows={4} />}
-          </PageSection>
-        )}
-        {signedIn && links.data && <PageSection title={tx('rentTitle')}><GpuRent links={links.data} /></PageSection>}
+        {newcomer && accounts}
+        {signedIn && links.data && <PageSection title={tx(live ? 'moreTitle' : 'rentTitle')}><GpuRent links={links.data} /></PageSection>}
+        {!newcomer && accounts}
 
         <PageSection title={tx('aiTitle')}>
           <p className="text-[13px] leading-snug opacity-80">{tx('aiBody')}</p>
