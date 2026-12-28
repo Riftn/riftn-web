@@ -7,7 +7,7 @@ import { SavedMessagesView } from '../SavedMessages';
 const { saved } = vi.hoisted(() => ({ saved: { isSuccess: true } as Record<string, unknown> }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/components/app/war/WarHudIcon', () => ({ ThemedIcon: () => null }));
-vi.mock('../SavedMessageLine', () => ({ SavedMessageLine: ({ item }: { item: { messageId: string } }) => <p>{item.messageId}</p> }));
+vi.mock('../SavedMessageLine', () => ({ useSavedGist: () => ({ text: '' }), SavedMessageLine: ({ item }: { item: { messageId: string } }) => <p>{item.messageId}</p> }));
 vi.mock('../SavedFolderPicker', () => ({ SavedFolderPickList: () => null }));
 vi.mock('@/lib/api/dehub/saved-messages', () => ({
   MAX_SAVED_FOLDER_NAME: 64,

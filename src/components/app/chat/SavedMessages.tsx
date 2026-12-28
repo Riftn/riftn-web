@@ -16,7 +16,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SavedFolderPickList } from '@/components/app/chat/SavedFolderPicker';
-import { SavedMessageLine } from '@/components/app/chat/SavedMessageLine';
+import { SavedMessageLine, useSavedGist } from '@/components/app/chat/SavedMessageLine';
 import {
   MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, pinSavedMessage, putSavedFolders,
   savedFoldersKey, sendToSaved, setSavedMessage, useSavedFolders, useSavedMessages,
@@ -47,7 +47,7 @@ export function SavedMessagesChip({ onOpen }: { onOpen: () => void }) {
 
 /**
  * Saved messages as its own chat page: full height like an open chat, a
- * header with back, folder tiles (A to Z, pinned folders first) on the top
+ * header with back, folder lines (A to Z, pinned folders first) on the top
  * level, pinned messages, then each saved line as the chat shows it.
  */
 export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialText = '' }: {
@@ -225,13 +225,9 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
     </DropdownMenu>
   );
 
-  const tiles = (group: SavedFolder[]) => (
-    <div data-saved-folder-grid data-keep-bento className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-      {group.map(f => (
-        <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
-      ))}
-    </div>
-  );
+  const rows = (group: SavedFolder[]) => group.map(f => (
+    <FolderRow key={f.id} address={address} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} menu={folderMenu(f)} />
+  ));
 
   const back = () => { if (folderId) { setFolderId(null); setNaming(null); } else onBack(); };
   const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
@@ -285,20 +281,16 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
               {!!pinnedFolders.length && (
                 <div>
                   <h3 className={SECTION}><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinnedFolders', { defaultValue: 'Pinned folders' })}</h3>
-                  {tiles(pinnedFolders)}
+                  {rows(pinnedFolders)}
                 </div>
               )}
               <div>
                 <h3 className={SECTION}><Folder className="h-3.5 w-3.5" />{t('savedFolders.folders', { defaultValue: 'Folders' })}</h3>
-                <div data-saved-folder-grid data-keep-bento className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-                  {otherFolders.map(f => (
-                    <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
-                  ))}
-                  <button type="button" data-saved-folder-new onClick={() => { setNaming('new'); setName(''); }}
-                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 p-2 text-[12px] font-medium text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white">
-                    <FolderPlus className="h-5 w-5" />{t('savedFolders.newFolder', { defaultValue: 'New folder' })}
-                  </button>
-                </div>
+                <button type="button" data-saved-folder-new onClick={() => { setNaming('new'); setName(''); }}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-1 text-start text-[14px] font-semibold text-white [@media(hover:hover)]:hover:bg-white/[0.06]">
+                  <span className="flex w-12 shrink-0 justify-center"><FolderPlus className="h-5 w-5" /></span>{t('savedFolders.newFolder', { defaultValue: 'New folder' })}
+                </button>
+                {rows(otherFolders)}
               </div>
             </section>
           )}
@@ -361,30 +353,30 @@ function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string;
   );
 }
 
-/** A folder as a small rounded tile: icon, name, how many messages; ⋯ or right-click for its menu. */
-function FolderTile({ folder, count, onOpen, actions }: { folder: SavedFolder; count: number; onOpen: () => void; actions: SavedMenuAction[] }) {
+/** A folder on its own line: its newest picture (or a folder icon), name, the last thing saved and how many; ⋯ or right-click for its menu. */
+function FolderRow({ address, folder, count, onOpen, actions, menu }: { address: string; folder: SavedFolder; count: number; onOpen: () => void; actions: SavedMenuAction[]; menu: ReactNode }) {
   const { t } = useTranslation();
+  // The same list the folder shows once opened, so opening it is instant.
+  const page = useSavedMessages(address, count > 0, folder.id).data?.pages[0];
+  const { image, text } = useSavedGist(page?.items[0] ?? page?.pinned?.[0]);
+  const [broken, setBroken] = useState<string>();
   return (
     <SavedContextMenu actions={actions}>
-      <div data-saved-folder className="relative">
-        <button type="button" onClick={onOpen}
-          className="flex aspect-square w-full flex-col justify-between rounded-xl border border-white/[0.16] bg-white/[0.06] p-2.5 text-left [@media(hover:hover)]:hover:bg-white/[0.1]">
-          <Folder className="h-5 w-5 text-zinc-300" />
-          <span className="min-w-0">
-            <span className="line-clamp-2 break-words text-[13px] font-semibold leading-tight text-white">{folder.name}</span>
-            <span className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-400"><Bookmark className="h-3 w-3" />{formatCount(count)}</span>
+      <div data-saved-folder className="flex items-center border-b border-white/[0.08]">
+        <button type="button" onClick={onOpen} className="flex min-h-[68px] min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-2 text-start [@media(hover:hover)]:hover:bg-white/[0.06]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white/[0.08] text-zinc-300">
+            {image && image !== broken ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setBroken(image)} /> : <Folder className="h-5 w-5" />}
           </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <span className="truncate text-[14px] font-semibold text-white">{folder.name}</span>
+              {folder.pinned && <Pin data-saved-folder-pinned className="h-3 w-3 shrink-0 text-zinc-400" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
+            </span>
+            {!!text && <span dir="auto" className="mt-0.5 block truncate text-[13px] text-zinc-400">{text}</span>}
+          </span>
+          <span className="shrink-0 text-[13px] text-zinc-400">{formatCount(count)}</span>
         </button>
-        {folder.pinned && <Pin data-saved-folder-pinned className="pointer-events-none absolute left-9 top-3 h-3 w-3 text-zinc-400" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <button type="button" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white"
-              aria-label={t('savedFolders.options', { defaultValue: 'Folder options' })}>
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" data-glass-menu>{savedDropdownItems(actions)}</DropdownMenuContent>
-        </DropdownMenu>
+        {menu}
       </div>
     </SavedContextMenu>
   );
