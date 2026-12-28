@@ -59,6 +59,11 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
   const [cover, setCover] = useState<File | null>(null);
   const [capturing, setCapturing] = useState(false);
   const chartopia = game.slug === 'trenchstar';
+  // Phones: top corner, clear of the thumbsticks along the bottom. Riftoff keeps
+  // health in the first corner and pause in the second, so it sits mid-edge there.
+  const spot = game.slug === 'claude-of-duty'
+    ? cn('top-1/3', desktop ? 'left-4' : 'left-3')
+    : desktop ? 'bottom-4 left-4' : 'right-3 top-3';
   const start = async () => {
     if (!walletAddress) {
       startOpening(() => openLoginModal({ path: `/arcade/${game.slug}` }));
@@ -91,8 +96,7 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
           onClick={start}
           className={cn(
             'absolute z-30 flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
-            // Phones: top corner, clear of the thumbsticks along the bottom.
-            desktop ? 'bottom-4 left-4' : 'right-3 top-3',
+            spot,
           )}
         >
           <LiveIcon className={cn('h-4 w-4 shrink-0', (capturing || opening) && 'animate-pulse')} />
@@ -101,7 +105,7 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
       ) : null}
       {mounted ? (
         <Suspense fallback={open ? (
-          <span role="status" className={cn('absolute z-30 rounded-[10px] bg-black/70 px-3 py-2 text-white', desktop ? 'bottom-4 left-4' : 'right-3 top-3')}>
+          <span role="status" className={cn('absolute z-30 rounded-[10px] bg-black/70 px-3 py-2 text-white', spot)}>
             {t('arcade.goLive.button', { defaultValue: 'Go live' })}…
           </span>
         ) : null}>
