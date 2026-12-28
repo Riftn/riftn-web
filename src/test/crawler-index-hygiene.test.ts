@@ -303,6 +303,40 @@ describe('entity misses', () => {
   });
 });
 
+describe('posts with little to say', () => {
+  const page = `<!DOCTYPE html><html lang="en"><head><title>gm by mal | Riftn</title>
+<link rel="canonical" href="https://riftn.com/app/post/123"><meta property="og:title" content="gm">
+<meta property="og:image" content="https://riftn.com/a.jpg"></head><body><main><h1>gm</h1></main></body></html>`;
+  const post = (record: Record<string, unknown> | null) => {
+    upstream = (u) => {
+      if (u.pathname.endsWith('/ssr-seo')) return new Response(page, { headers: { 'Content-Type': 'text/html' } });
+      if (u.pathname === '/api/nft_info/123') return record ? Response.json({ result: { tokenId: 123, ...record } }) : new Response('', { status: 500 });
+      return undefined;
+    };
+  };
+  const NOINDEX = '<meta name="robots" content="noindex, follow">';
+
+  it('stay open to readers with their share card, and out of search', async () => {
+    post({ name: 'gm', description: 'have a good one', commentCount: 2 });
+    const res = await get('/app/post/123');
+    expect(res.status).toBe(200);
+    expect(res.body).toContain(NOINDEX);
+    expect((await get('/app/post/123', FACEBOOK)).body).toContain('property="og:title"');
+  });
+
+  it('are the only ones: a paragraph, or three comments, belongs in search', async () => {
+    for (const record of [{ name: 'gm', description: 'One long walk through the city. '.repeat(9) }, { name: 'gm', commentCount: 3 }]) {
+      post(record);
+      expect((await get('/app/post/123')).body).not.toContain('noindex');
+    }
+  });
+
+  it('are not guessed at when the post could not be read', async () => {
+    post(null);
+    expect((await get('/app/post/123')).body).not.toContain('noindex');
+  });
+});
+
 describe('proxied render failures', () => {
   it('503s a search engine when the ssr function errors', async () => {
     upstream = (u) => (u.pathname.endsWith('/ssr-seo') ? new Response('err', { status: 502 }) : undefined);

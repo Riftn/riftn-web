@@ -67,20 +67,15 @@ export const SEO_I18N_ROUTES = {
 export const SEO_I18N_LOCALES = ['ar', 'es', 'fr', 'nl', 'tr'];
 
 /**
- * Company news from before this date keeps its translations for readers but
- * stops offering them to search engines: 95 old updates in five languages were
- * a fifth of the sitemap and earned no clicks. A translation people did see in
- * search is listed in news-translations-in-search.json and stays.
+ * Translated guides are for readers only: 709 of them earned no Google click
+ * in the eight weeks to 2026-12-27, while translated product pages did. They
+ * open and link as before, with a noindex, and leave the sitemap and hreflang
+ * to the English guide.
  */
-export const NEWS_READER_ONLY_BEFORE = '2026-01-01';
-
-/** Marks the translations of old company news as pages for readers only. */
-export function markReaderOnly(table, posts, inSearch) {
-  for (const { slug, publishedAt } of posts) {
-    if (!publishedAt || publishedAt >= NEWS_READER_ONLY_BEFORE) continue;
-    for (const [lang, page] of Object.entries(table[`/guides/${slug}`] || {})) {
-      if (lang !== 'en' && !inSearch[slug]?.includes(lang)) page.readerOnly = true;
-    }
+export function markReaderOnly(table) {
+  for (const [route, langs] of Object.entries(table)) {
+    if (!route.startsWith('/guides/')) continue;
+    for (const [lang, page] of Object.entries(langs)) if (lang !== 'en') page.readerOnly = true;
   }
   return table;
 }
@@ -116,7 +111,7 @@ export function buildSeoI18n(localesDir, copyDir = join(HERE, 'seo-i18n-copy')) 
   }
   const root = resolve(localesDir, '../../..');
   Object.assign(out, buildPublicLocales(root).table);
-  markReaderOnly(out, readJson(join(root, 'public/blog-manifest.json')), readJson(join(HERE, 'news-translations-in-search.json')));
+  markReaderOnly(out);
   return Object.fromEntries(
     Object.keys(out)
       .sort()

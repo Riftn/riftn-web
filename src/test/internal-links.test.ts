@@ -1,8 +1,7 @@
 /**
  * How the crawler pages link to each other: every page reaches the main
  * guides, section pages reach the guides on their topic and the pages members
- * made in them, and no link lands on a redirect, a duplicate or a page kept
- * out of search.
+ * made in them, and no link lands on a redirect or a duplicate.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -98,7 +97,7 @@ describe('the Build archive', () => {
     expect(pagesIn(spanish)).toEqual([1, 2, 3]);
   });
 
-  it('lists the requests search may show, and the other pages', async () => {
+  it('lists the requests with something to say, and the other pages', async () => {
     const html = await crawl('/build?page=2', [
       request('a1', { vote_count: 3 }),
       request('b2', { description: 'thin' }),
@@ -121,16 +120,23 @@ describe('the Build archive', () => {
     }
   });
 
-  it('has no page past the last, and none with nothing to list in search', () => {
+  it('has no page past the last', () => {
     expect(buildArchiveHtml(4, { rows: [], total: 501 })).toBeNull();
-    expect(buildArchiveHtml(1, { rows: [request('b2', { description: 'thin' })], total: 1 })).toContain('content="noindex, follow"');
+  });
+
+  it('keeps requests and their lists readable, but out of search', async () => {
+    for (const path of ['/build?page=1', '/build?feature=dd815b2b-1f62']) {
+      const html = await crawl(path, [request('dd815b2b-1f62', { author_username: 'mal' })]);
+      expect(html, path).toContain('content="noindex, follow"');
+      expect(html, path).toContain('build?feature=dd815b2b-1f62');
+    }
+    expect(await crawl('/build')).not.toContain('noindex');
   });
 });
 
 describe('the post archive', () => {
-  const text = 'A caption long enough to be a page of its own in search results, with something to say.';
   /** Newest first, as the API answers. */
-  const posts = Array.from({ length: 260 }, (_, i) => ({ tokenId: 900 - i, slug: `night-walk-${900 - i}`, createdAt: '2026-12-20T10:00:00Z', textLength: text.length }));
+  const posts = Array.from({ length: 260 }, (_, i) => ({ tokenId: 900 - i, slug: `night-walk-${900 - i}`, createdAt: '2026-12-20T10:00:00Z', textLength: 240 }));
   async function explore(path: string, rows: unknown[] = posts) {
     vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
     vi.stubGlobal('fetch', async (input: string) => new Response(JSON.stringify(
@@ -146,6 +152,7 @@ describe('the post archive', () => {
     expect([...listed(first), ...listed(second)]).toEqual(posts.map(post => post.slug));
     expect(first).toContain('<link rel="canonical" href="https://riftn.com/explore?page=1">');
     expect(first).not.toContain('hreflang=');
+    expect(first).toContain('content="noindex, follow"');
     expect(navOf(await (await explore('/explore?hl=es')).text(), 'All posts')).toContain('href="https://riftn.com/explore?page=2"');
   });
 
@@ -183,11 +190,12 @@ describe('guides', () => {
     for (const { slug } of old) expect(guideCompanions(slug, published).map(post => post.slug)).toContain('first-user-built-social-network');
   });
 
-  it('leave translations kept out of search out of the translated lists', async () => {
+  it('leave old company news out of the translated lists', async () => {
+    const old = new Set(posts.filter(post => post.publishedAt < '2026-01-01').map(post => post.slug));
     for (const html of [navOf(await crawl(`/guides/riftn-acquires-fansite?hl=es`), 'More from the Riftn blog'), (await crawl('/docs/blog?hl=es'))]) {
       const linked = [...html.matchAll(/riftn\.com\/guides\/([a-z0-9-]+)\?hl=es"/g)].map(match => match[1]);
       expect(linked.length).toBeGreaterThan(3);
-      expect(linked.filter(slug => table['/guides/' + slug]?.es?.readerOnly)).toEqual([]);
+      expect(linked.filter(slug => old.has(slug))).toEqual([]);
     }
   });
 

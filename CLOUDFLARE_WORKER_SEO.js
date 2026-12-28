@@ -921,12 +921,14 @@ function relatedPostsHtml(manifest, currentSlug, limit = 5) {
   return list('More from the Riftn blog', 'More from the Riftn Blog', others) + list('More on this topic', 'More on this topic', topic);
 }
 
-/** The posts a page in this language lists. Old company news keeps its
- *  translations for readers but out of search, so a translated page spends its
- *  links on the ones search engines may show. */
-function listedPosts(manifest, lang, table) {
+/** Company news from before this date is left out of translated lists. */
+const TRANSLATED_NEWS_FROM = '2026-01-01';
+
+/** The posts a page in this language lists: a translated page spends its links
+ *  on current guides, not on old company news. */
+function listedPosts(manifest, lang) {
   if (!lang || lang === 'en') return manifest;
-  return new Map([...manifest].filter(([slug]) => !table[`/guides/${slug}`]?.[lang]?.readerOnly));
+  return new Map([...manifest].filter(([, post]) => !(post.publishedAt < TRANSLATED_NEWS_FROM)));
 }
 
 /**
@@ -3395,7 +3397,7 @@ function localizePage(html, route, hl, table) {
   const langs = servedLocales(route, table);
   if (!langs.length) return html;
   const row = hl && langs.includes(hl) ? table[route][hl] : null;
-  // An old news translation stays readable but is not offered to search.
+  // A translated guide stays readable but is not offered to search.
   if (row?.readerOnly) {
     html = html
       .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '')
@@ -5628,9 +5630,9 @@ function buildFeatureRequestHtml(feature, replies = []) {
     ...preview,
     image,
     ogType: 'article',
-    // A declined report is a dead end, same treatment as a sold listing or a
-    // finished bounty: shareable by whoever holds the link, not crawlable.
-    noindex: !featureIsIndexable(feature),
+    // Shareable by whoever holds the link, not a search result: see the
+    // features entry of ENTITY_SITEMAPS.
+    noindex: true,
     heading: name,
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/build">Build</a>`,
     bodyHtml: `<p>${escHtml(description)}</p>
@@ -6567,17 +6569,26 @@ const POST_SITEMAP_MAX_FEED_PAGES = 200;
  * that will not be indexed and puts a site-wide thin-content signal on the ones
  * that would be.
  *
- * So: 40 characters of real text (roughly a sentence) in the title or body, or
- * a real conversation on the page. Comments count because the crawler HTML
+ * The first bar was 40 characters, roughly a sentence. It let 3,253 posts
+ * through, they earned 19 clicks in the eight weeks to 2026-12-27, and Google
+ * dropped most of them that Christmas along with some of our best pages. So:
+ * 200 characters of real text (a short paragraph) in the title or body, or a
+ * real conversation on the page. Comments count because the crawler HTML
  * carries them — they are the page's substance when the caption is not.
  *
- * This removes URLs from the sitemap; it does not deindex anything. A post that
- * is already indexed stays indexed, and one linked from a profile or feed page
- * is still reachable. The sitemap is a recommendation, and it is worth more
- * when every URL in it can carry a result.
+ * A post under the bar opens, links and shares as before. It is left out of
+ * the sitemap and its page says noindex, by this one rule.
  */
-const POST_SITEMAP_MIN_TEXT = 40;
-const POST_SITEMAP_MIN_COMMENTS = 3;
+const POST_SEARCH_MIN_TEXT = 200;
+const POST_SEARCH_MIN_COMMENTS = 3;
+
+export function postHasSubstance(post) {
+  // /api/sitemap/posts sends the count, not the text.
+  const text = Number.isFinite(post.textLength)
+    ? post.textLength
+    : `${post.name || ''} ${post.description || ''} ${post.articleBody || ''}`.replace(/[^\p{L}\p{N}]/gu, '').length;
+  return text >= POST_SEARCH_MIN_TEXT || Number(post.commentCount) >= POST_SEARCH_MIN_COMMENTS;
+}
 
 export function postQualifiesForSitemap(post) {
   if (!publicThreadAllowed(post)) return false;
@@ -6591,12 +6602,7 @@ export function postQualifiesForSitemap(post) {
   // sampled `signed` posts answer 200 at /app/post/<tokenId>. Rejecting them
   // would drop a quarter of the corpus for a distinction the page does not
   // make.
-  // /api/sitemap/posts sends the count, not the text.
-  const text = Number.isFinite(post.textLength)
-    ? post.textLength
-    : `${post.name || ''} ${post.description || ''}`.replace(/[^\p{L}\p{N}]/gu, '').length;
-  if (text >= POST_SITEMAP_MIN_TEXT) return true;
-  return Number(post.commentCount) >= POST_SITEMAP_MIN_COMMENTS;
+  return postHasSubstance(post);
 }
 
 /**
@@ -7897,16 +7903,12 @@ const ENTITY_SITEMAPS = {
       : null),
   }],
   features: [{
-    // A request earns its own entry by being a page somebody would want to
-    // land on: a proper write-up, or one other people have voted on or
-    // discussed. The sentence-of-text bar let through 786 of them, most a line
-    // or two that nobody had answered, and that many thin pages weigh on how
-    // the rest of the site is judged. The pages themselves still resolve.
-    query: () => 'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,image_url,vote_count,comment_count,updated_at&order=created_at.asc,id.asc',
-    entry: (f) => {
-      if (!featureIsIndexable(f)) return null;
-      return { loc: `${APP_URL}/build?feature=${f.id}`, lastmod: f.updated_at, changefreq: 'weekly', priority: '0.4', image: absolutizeImage(f.image_url) };
-    },
+    // Requests open and link as before, but none is offered to search: 1,166
+    // of them earned no click and 56 views in the eight weeks to 2026-12-27,
+    // and that many short pages weigh on how the rest of the site is judged.
+    // The entry stays for the lists on Build, which show the same requests.
+    offered: false,
+    entry: (f) => (featureIsIndexable(f) ? { loc: `${APP_URL}/build?feature=${f.id}` } : null),
   }],
 };
 
@@ -8004,7 +8006,7 @@ export function buildArchiveHtml(page, { rows, total }) {
     description,
     heading: `All Build requests, page ${page} of ${pages}`,
     jsonLdType: 'CollectionPage',
-    noindex: !items.length,
+    noindex: true,
     cta: 'Open Build on Riftn',
     bodyHtml: `<p>${escHtml(description)} See <a href="${APP_URL}/build">Build</a> for the newest requests and the most wanted ones.</p>
 <section class="dh-list"><ul>${items.join('')}</ul></section>
@@ -8062,6 +8064,7 @@ export function postArchiveHtml(page, all) {
     description,
     heading: `All public posts, page ${page} of ${pages}`,
     jsonLdType: 'CollectionPage',
+    noindex: true,
     cta: 'Open Explore on Riftn',
     bodyHtml: `<p>${escHtml(description)} See <a href="${APP_URL}/explore">Explore</a> for the latest.</p>
 <section class="dh-list"><ul>${rows.map((row) => `<li><a href="${escHtml(row.url)}">${escHtml(truncate(row.title, 90))}</a> · ${row.day}</li>`).join('')}</ul></section>
@@ -8102,7 +8105,7 @@ export function entitySitemapXml(kind, partRows) {
 /** An entity sitemap, or null when any of its selects failed — never a partial one. */
 async function buildEntitySitemap(kind) {
   const parts = ENTITY_SITEMAPS[kind];
-  const partRows = await Promise.all(parts.map((p) => supabaseAllRows(p.query())));
+  const partRows = await Promise.all(parts.map((p) => (p.offered === false ? [] : supabaseAllRows(p.query()))));
   if (partRows.some((rows) => rows === null)) return null;
   return sitemapResponse(entitySitemapXml(kind, partRows));
 }
@@ -8868,6 +8871,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     return publicArchive(url, request.method, profileListed);
   }
   let replyPreview = null;
+  let thinPost = false;
   // Detail and remix pages use numeric IDs, even when shared from a readable post URL.
   const child = pathname.match(/^\/(?:app\/)?post\/([a-z0-9-]+)\/(info|duets|reactions)\/?$/i);
   if (child && articleSlugOf('/app/post/' + child[1]) && ['GET', 'HEAD'].includes(request.method)) {
@@ -8990,6 +8994,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
           !/<meta\b[^>]*\bcontent=["'][^"']*(?:noai|noimageai)/i.test(html)) {
         pageHeaders.set('Content-Signal', 'search=yes, ai-input=yes, ai-train=yes');
       }
+      // After the share cards above, which a withheld page does without.
+      if (thinPost) html = noindexPage(html);
     }
     // The translated TV pages also carry the original download in their
     // saved HTML. Resolve both the page link and structured data here.
@@ -10351,7 +10357,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (cleanPath === '/docs/blog') {
     const manifest = await getBlogManifest(request, env);
     if (manifest.size) {
-      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      const listed = listedPosts(manifest, requestedLocale(url));
       return guard(new Response(buildBlogIndexHtml(listed), { status: 200, headers: blogHeaders }));
     }
     return guardNext();
@@ -10391,7 +10397,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (post) {
       const canonical = `${APP_URL}/guides/${encodeURIComponent(slug)}`;
       const content = await getBlogContent(request, env, slug);
-      const listed = listedPosts(manifest, requestedLocale(url), await seoI18nTable(env, request.url));
+      const listed = listedPosts(manifest, requestedLocale(url));
       return guard(new Response(buildBlogHtml(post, canonical, content && content.html, manifest, content && content.wordCount, listed), {
         status: 200,
         headers: blogHeaders,
@@ -10581,9 +10587,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
         ]);
         return guard(new Response(injectBeforeCta(buildFeatureRequestHtml(feature, replies || []), earlier), {
           status: 200,
-          headers: !featureIsIndexable(feature)
-            ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
-            : blogHeaders,
+          headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
         }));
       }
       return entityMiss(feature);
@@ -11320,6 +11324,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
           (thread?.hasMore ? '<a href="' + postUrl + '?replies=' + (page + 1) + '">Next replies</a>' : '') +
           postListHtml(who ? `More from ${who}` : 'More from this creator', others, { author: false }),
       );
+      thinPost = readable && !browserPublicDocument && !postHasSubstance(record);
     } else if (proxiedHandle) {
       // The account record is the authority on the wallet and the post count;
       // the avatar URL is only a fallback for the wallet (a profile with no

@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker, {
+  directoryListHtml,
   entitySitemapXml,
   postSitemapXml,
   profileSitemapXml,
@@ -25,6 +26,11 @@ function parses(xml: string) {
   expect(doc.getElementsByTagName('parsererror').length, xml.slice(0, 300)).toBe(0);
   return doc;
 }
+const sitemap = (kind: string) => worker.fetch(
+  new Request(`https://riftn.com/sitemap-${kind}.xml`, { headers: { 'User-Agent': 'Googlebot' } }),
+  { ASSETS: { fetch: async () => new Response('', { status: 404 }) } },
+  { waitUntil() {} },
+);
 const TEXT = 'A community for people who film long walks through cities at night, with tips on gear.';
 
 describe('entity sitemaps', () => {
@@ -97,14 +103,17 @@ describe('entity sitemaps', () => {
     expect(WORKER).toContain('creator_flows?is_public=eq.true');
   });
 
-  it('proposals and feature requests: a sentence of text, and never a declined request', () => {
+  it('proposals: a sentence of text', () => {
     const proposals = entitySitemapXml('proposals', [[
       { id: 'p1', title: 'Fund a creator grant', description: TEXT, updated_at: '2026-09-01' },
       { id: 'p2', title: 'hi', description: '' },
     ]]);
     parses(proposals);
     expect(locs(proposals)).toEqual(['https://riftn.com/app/governance/p1']);
-    const features = entitySitemapXml('features', [[
+  });
+
+  it('requests: Build lists the ones with something to say, never a declined one', () => {
+    const listed = directoryListHtml('build', [
       { id: 'f1', title: 'Dark mode for Stages', description: TEXT, status: 'open', vote_count: 3, comment_count: 2, updated_at: '2026-09-01' },
       { id: 'f2', title: 'Dark mode for Stages', description: TEXT, status: 'declined', vote_count: 9, comment_count: 9 },
       { id: 'f3', title: 'bug', description: 'broken', status: 'open', vote_count: 9, comment_count: 9 },
@@ -113,12 +122,19 @@ describe('entity sitemaps', () => {
       { id: 'f5', title: 'Dark mode for Stages', description: TEXT, status: 'open', comment_count: 2 },
       // A full write-up stands on its own.
       { id: 'f6', title: 'Dark mode for Stages', description: TEXT.repeat(5), status: 'open' },
-    ]]);
-    parses(features);
-    expect(locs(features)).toEqual([
-      'https://riftn.com/build?feature=f1',
-      'https://riftn.com/build?feature=f6',
     ]);
+    expect([...listed.matchAll(/build\?feature=(\w+)"/g)].map((m) => m[1])).toEqual(['f1', 'f6']);
+  });
+
+  it('requests: none is offered to search', async () => {
+    const fetched = vi.fn();
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
+    vi.stubGlobal('fetch', fetched);
+    const response = await sitemap('features');
+    vi.unstubAllGlobals();
+    expect(response.status).toBe(200);
+    expect(locs(await response.text())).toEqual([]);
+    expect(fetched).not.toHaveBeenCalled();
   });
 
   it('is a valid, empty urlset when a table has no rows', () => {
@@ -135,7 +151,7 @@ describe('entity sitemaps', () => {
 });
 
 describe('a table with more rows than the database sends at once', () => {
-  const rows = Array.from({ length: 2350 }, (_, i) => ({ id: `r${i}`, title: `Request ${i}`, description: TEXT.repeat(5), status: 'open', updated_at: '2026-12-01' }));
+  const rows = Array.from({ length: 2350 }, (_, i) => ({ id: `flow${1000 + i}`, updated_at: '2026-12-01' }));
   /** PostgREST: 1,000 rows at most, and the full count when it is asked for. */
   function database(failAt = -1) {
     vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
@@ -147,7 +163,7 @@ describe('a table with more rows than the database sends at once', () => {
       return new Response(JSON.stringify(page), { headers: { 'Content-Range': `${from}-${from + page.length - 1}/${rows.length}` } });
     });
   }
-  const read = () => worker.fetch(new Request('https://riftn.com/sitemap-features.xml', { headers: { 'User-Agent': 'Googlebot' } }), { ASSETS: { fetch: async () => new Response('', { status: 404 }) } }, { waitUntil() {} });
+  const read = () => sitemap('flows');
   afterEach(() => vi.unstubAllGlobals());
 
   it('lists every row, once', async () => {
@@ -155,7 +171,7 @@ describe('a table with more rows than the database sends at once', () => {
     const listed = locs(await (await read()).text());
     expect(listed).toHaveLength(rows.length);
     expect(new Set(listed).size).toBe(rows.length);
-    expect(listed.at(-1)).toBe('https://riftn.com/build?feature=r2349');
+    expect(listed.at(-1)).toBe('https://riftn.com/creator/flow/flow3349');
   });
 
   it('is never sent with a part missing', async () => {
@@ -190,7 +206,7 @@ describe('the sitemap index', () => {
 });
 
 describe('post and profile rows', () => {
-  const text = 'A long enough caption to clear the sitemap quality bar easily.';
+  const text = 'A long enough caption to clear the sitemap quality bar easily. '.repeat(4).trim();
 
   it.each([
     ['streams/video/773', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/773.mp4'],
