@@ -1,0 +1,48 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { expect, it, vi } from 'vitest';
+import ArcadeList from '@/components/app/arcade/ArcadeList';
+import ArcadeStreet from '@/components/app/arcade/ArcadeStreet';
+import { useArcadePlaces } from '@/components/app/arcade/arcade-places';
+import type { StreetEvents } from '@/components/app/arcade/street/world';
+
+vi.mock('@/lib/api/dehub/games', () => ({ getArcadeListings: async () => ({ hidden: [], editable: [] }), setArcadeListing: vi.fn() }));
+vi.mock('@/lib/api/dehub/users', () => ({ getAccountSummariesByUsernames: async () => [] }));
+vi.mock('@/lib/builder/arcade', () => ({ fetchArcadeBuilds: async () => [] }));
+vi.mock('@/hooks/use-wallet-profiles', () => ({ useWalletProfiles: () => ({}) }));
+vi.mock('@/components/app/arcade/ArcadeLeaderboard', () => ({ ArcadeLeaderboard: () => null }));
+vi.mock('@/components/app/arcade/street/world', () => ({
+  openStreet: (_host: unknown, _places: unknown, _start: number, _still: boolean, events: StreetEvents) => {
+    events.at(0);
+    events.ready();
+    return { enter: () => events.enter(0), close: vi.fn(), repaint: vi.fn(), hold: vi.fn() };
+  },
+}));
+
+function Views() {
+  const { places, pending } = useArcadePlaces(null);
+  if (pending) return null;
+  const games = places.filter(place => place.id === 'frostline');
+  return <>
+    <ArcadeList places={games} pending={false} failed={false} wallet={null} />
+    <ArcadeStreet places={games} onList={vi.fn()} onHome={vi.fn()} onFailed={vi.fn()} />
+  </>;
+}
+
+it('opens Frostline in a separate tab from the list and the street', async () => {
+  const url = 'https://frostline-tatry.onrender.com/';
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  try {
+    const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views /></QueryClientProvider></MemoryRouter>);
+    await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
+    const link = container.querySelector('[data-game-card] a');
+    expect(link?.getAttribute('href')).toBe(url);
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    fireEvent.click(document.querySelector('[data-street-play]')!);
+    expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+  } finally {
+    open.mockRestore();
+  }
+});
