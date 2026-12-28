@@ -69,6 +69,13 @@ describe('sources', () => {
     expect(describeRect(placeSource('center', 'large', 1))).toEqual({ position: 'center', size: 'large' });
   });
 
+  it('keeps an upright clip whole and still calls it large', () => {
+    const rect = placeSource('center', 'large', 9 / 16, 16 / 9);
+    expect(rect.h).toBeCloseTo(0.9);
+    expect((rect.w / rect.h) * (16 / 9)).toBeCloseTo(9 / 16);
+    expect(describeRect(rect)).toEqual({ position: 'center', size: 'large' });
+  });
+
   it('a square source stays square on a 16:9 frame', () => {
     const rect = placeSource('top-left', 'small', 1, 16 / 9);
     expect(rect.w * 16).toBeCloseTo(rect.h * 9, 5);

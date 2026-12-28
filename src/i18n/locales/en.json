@@ -370,6 +370,9 @@
   },
   "ensCard": {"loading": "Looking up {{name}}", "notFound": "This name is not set up yet.", "copied": "Address copied", "copyAddress": "Copy address", "onRiftn": "On Riftn", "viewProfile": "View profile", "openEns": "Open on ENS", "chipLabel": "{{name}}, show details"},
   "postFile": {
+    "asPhoto": "Added as a photo",
+    "asVideo": "Added as a video",
+    "sellInstead": "Sell as a file",
     "tile": "File",
     "option": "File, free or for sale",
     "change": "Change the file",

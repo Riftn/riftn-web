@@ -217,6 +217,22 @@ export function ScenesPanel({
 
 /* ───────────────────────── Sources ───────────────────────── */
 
+/** A clip's own shape, so an upright one is not cut down to a wide strip. */
+function clipAspect(file: File): Promise<number> {
+  return new Promise((resolve) => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const done = () => {
+      URL.revokeObjectURL(url);
+      resolve(video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9);
+    };
+    video.preload = 'metadata';
+    video.onloadedmetadata = done;
+    video.onerror = done;
+    video.src = url;
+  });
+}
+
 export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources: StudioSources; frameAspect: number; streamTokenId?: string }) {
   const { t } = useTranslation();
   const [reactLink, setReactLink] = useState<string | null>(null);
@@ -271,7 +287,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
         id: newSourceId(),
         kind: 'video',
         name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || t('studioDeck.sources.clip'),
-        rect: placeSource('center', 'large', 16 / 9, frameAspect),
+        rect: placeSource('center', 'large', await clipAspect(file), frameAspect),
         shape: 'rounded',
         visible: true,
         withSound: true,
@@ -394,8 +410,8 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
             <MonitorPlay className="mr-1 inline h-3.5 w-3.5" />
             {t('studioDeck.sources.addReaction', 'React to a video')}
           </button>
-          <input ref={imageRef} type="file" accept="image/*" hidden onChange={(e) => void addImage(e.target.files?.[0])} />
-          <input ref={clipRef} type="file" accept="video/*" hidden onChange={(e) => void addClip(e.target.files?.[0])} />
+          <input ref={imageRef} type="file" accept="image/*" hidden onChange={(e) => { void addImage(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={clipRef} type="file" accept="video/*" hidden onChange={(e) => { void addClip(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
         {reactLink !== null && (
           <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); void addReaction(); }}>
@@ -463,8 +479,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                       value={c.deviceId ?? ''}
                       onChange={(e) => {
                         const device = cameras.find((d) => d.deviceId === e.target.value);
-                        sources.remove(c.id);
-                        void addCamera(device);
+                        if (device) void sources.switchCamera(c.id, device.deviceId, device.label.slice(0, 40) || t('studioDeck.sources.camera'));
                       }}
                     >
                       {cameras.map((d, i) => (

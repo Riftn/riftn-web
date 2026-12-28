@@ -370,6 +370,9 @@
   },
   "ensCard": {"loading": "{{name}} opzoeken", "notFound": "Deze naam is nog niet ingesteld.", "copied": "Adres gekopieerd", "copyAddress": "Adres kopiëren", "onRiftn": "Op Riftn", "viewProfile": "Profiel bekijken", "openEns": "Openen op ENS", "chipLabel": "{{name}}, details tonen"},
   "postFile": {
+    "asPhoto": "Toegevoegd als foto",
+    "asVideo": "Toegevoegd als video",
+    "sellInstead": "Verkopen als bestand",
     "tile": "Bestand",
     "option": "Bestand, gratis of te koop",
     "change": "Bestand wijzigen",
