@@ -29,6 +29,8 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   @media (min-width: 1024px) {
     /* Beside the side panels a page's rows stand 12 in, so its title does too. */
     & [data-kit-island] { padding-inline: 12px !important; }
+    /* The back arrow has no box to stand in, so the arrow itself starts the line. */
+    & [data-kit-island] [data-swipe-back][data-kit-square] { margin-inline-start: -9px; }
     & [data-stats-sections]:not(#_) { padding-inline: 0; }
     & [data-requests-page] > [data-feed-nav-outer] > [data-page-bento] { padding-inline: 0 !important; }
     & [data-build-tabs] { margin-inline-start: -6px; }

@@ -30,7 +30,7 @@ function CoinCard({
       className="group flex shrink-0 items-center gap-2 py-1.5 pr-4 transition-opacity [@media(hover:hover)]:hover:opacity-80"
     >
       <span className="w-4 text-[11px] tabular-nums text-white/50">{i + 1}</span>
-      <div className="h-7 w-7 rounded-lg overflow-hidden border border-white/10 bg-white/5 shrink-0">
+      <div className="h-7 w-7 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
         {t.image_url ? (
           <img
             src={t.image_url}

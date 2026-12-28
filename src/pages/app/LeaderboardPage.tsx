@@ -707,7 +707,7 @@ export default function LeaderboardPage() {
               const profileHref = entry.username ? profilePath(entry.username) : null;
               const displayName = getDisplayName(entry);
               const rowClass = cn(
-                phone ? "flex items-center gap-2 px-1 py-3.5" : "grid grid-cols-12 gap-2 sm:gap-4 px-4 sm:px-6 py-4 transition-colors items-center",
+                phone ? "flex items-center gap-2 px-1 py-3.5 [html[data-theme=system]_&]:px-0" : "grid grid-cols-12 gap-2 sm:gap-4 px-4 sm:px-6 py-4 transition-colors items-center",
                 profileHref && "cursor-pointer",
                 profileHref && (isLightTheme ? "hover:bg-zinc-100" : "hover:bg-zinc-800/50"),
                 FOCUS_RING,
