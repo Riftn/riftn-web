@@ -1,0 +1,46 @@
+/*
+ * The main button on Legacy, dark and light: one solid key, the same white on
+ * black (ink on white) a chosen button has, on pages and in pop-ups alike.
+ * It is the one thing a page or a pop-up is there for. Buttons beside it stay
+ * quiet: another variant, or `quiet` where the picture themes should go on
+ * drawing both the same. The feed, the menus and buttons on a
+ * photo keep their own look, and so does every other theme.
+ */
+/* The key beside it: one soft fill. On dark pages it is its words (legacy-open.css). */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_) [data-theme-button][data-quiet-button]:is([data-button-variant='default'], [data-button-variant='glass']):not([aria-pressed], [data-keep-dark], [data-on-media], :where([data-feed-item], [data-on-media], [data-keep-dark]) *) {
+  border-color: transparent;
+  background: var(--kit-chip-bg);
+  box-shadow: inset 0 0 0 1px var(--kit-hairline);
+}
+
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  :is(
+    [data-theme-button]:is([data-button-variant='default'], [data-button-variant='glass']),
+    [data-kit-button='primary'],
+    [data-im-button='primary'],
+    [data-confirm-button],
+    [data-main-button] > [data-theme-control-surface],
+    :is(button, a).bg-white.text-black
+  ):not(
+    [data-quiet-button], [data-quiet-button] *, [data-settings-button], [data-follow-btn], [data-network-follow], [aria-pressed], [role='tab'], [role='radio'], [role='switch'], [role='option'],
+    [data-keep-dark], [data-keep-white], [data-on-media],
+    :where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-bottom-nav], [data-feed-nav], [data-on-media], [data-keep-dark], [role='menu'], [role='listbox']) *
+  ) {
+  border-color: transparent !important;
+  background: var(--kit-primary-bg) !important;
+  box-shadow: none !important;
+  color: var(--kit-primary-ink) !important;
+  /* A fill or a gloss that runs over the key while it works. */
+  --control-ink: var(--kit-primary-ink);
+  --tint-accent: var(--kit-primary-ink);
+  text-shadow: none;
+  backdrop-filter: none !important;
+
+  &::before, &::after { background: none; }
+  &[data-kit-button], &[data-im-button] { padding-inline: 1.1rem; }
+  &[data-theme-control-surface] { margin-inline-end: 0; padding-inline: 16px; }
+  & :is(span, svg, svg *, [data-theme-control-label]):not([data-keep-ink], [data-keep-ink] *) { color: inherit !important; }
+  @media (hover: hover) {
+    &:hover:not(:disabled) { opacity: 0.88; }
+  }
+}
