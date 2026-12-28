@@ -151,7 +151,7 @@ export function EditPostImages({ tokenId, disabled, onBusyChange }: {
       void add(files);
     }} />
     <button type="button" disabled={busy || disabled || imageLimit === null || images.length >= imageLimit}
-      onClick={() => addInput.current?.click()} className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white disabled:opacity-50">
+      onClick={() => addInput.current?.click()} className="rounded-[10px] border border-white/10 bg-white/5 px-4 py-2 text-sm text-white disabled:opacity-50 font-semibold">
       {busy && position.current === -1 ? _copy("copy.8a4d34ae97e4", { defaultValue: "Adding images…" }) : imageLimit !== null && images.length >= imageLimit ? _copy("copy.3c4add40558c", { defaultValue: "Badge image limit reached" }) : _copy("copy.89a8ac2bfcee", { defaultValue: "Add images" })}
     </button>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif" className="hidden" onChange={event => {

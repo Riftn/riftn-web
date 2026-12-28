@@ -216,7 +216,7 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
             <button
               onClick={onStart}
               disabled={isBusy}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium transition-colors disabled:opacity-60"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] bg-white text-black hover:bg-white/90 text-sm font-semibold transition-colors disabled:opacity-60"
             >
               {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}
               {t('stages.startNow')}
@@ -224,7 +224,7 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
             <button
               onClick={onCancel}
               disabled={isBusy}
-              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white text-sm transition-colors disabled:opacity-60"
+              className="px-3 py-2 rounded-[10px] bg-white/10 hover:bg-white/20 text-white/70 hover:text-white text-sm transition-colors disabled:opacity-60"
             >
               {t('stages.cancel')}
             </button>

@@ -245,7 +245,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
           variant="ghost"
           onClick={() => setDeleteOpen(true)}
           disabled={deleteMutation.isPending}
-          className="mt-2.5 rounded-xl h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
+          className="mt-2.5 h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
         >
           {deleteMutation.isPending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -309,7 +309,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
               variant="ghost"
               onClick={handleTransfer}
               disabled={!nameMatches(transferConfirm) || transferMutation.isPending}
-              className="rounded-xl h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
+              className="h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
             >
               {transferMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {t('communities.manage.transferConfirmAction', {
@@ -373,7 +373,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
               variant="ghost"
               onClick={handleDelete}
               disabled={!nameMatches(deleteConfirm) || deleteMutation.isPending}
-              className="rounded-xl h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
+              className="h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08] gap-1.5"
             >
               {deleteMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {t('communities.manage.deleteConfirmAction', {

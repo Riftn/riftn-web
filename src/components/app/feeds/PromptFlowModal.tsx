@@ -216,7 +216,7 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
               );
             })}
           </div>
-          <Button size="lg" className="mt-2 w-full rounded-[10px]" onClick={handleSave}>
+          <Button size="lg" className="mt-2 w-full" onClick={handleSave}>
             {t('prompt.save', 'Save')}
           </Button>
         </div>

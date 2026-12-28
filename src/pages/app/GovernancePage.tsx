@@ -477,7 +477,7 @@ function SubmitProposalDrawer({
             onClick={handleSubmit}
             disabled={submitMutation.isPending || uploading}
             variant="glass"
-            className="w-full rounded-xl font-semibold"
+            className="w-full"
           >
             {submitMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />

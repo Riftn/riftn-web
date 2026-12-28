@@ -172,7 +172,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
         <p className="text-sm text-white/60">
           {t('stages.voiceSetupFailedBody')}
         </p>
-        <Button variant="ghost" onClick={onCancel} className="w-full text-white/60 hover:text-white hover:bg-white/10 rounded-xl">
+        <Button variant="ghost" onClick={onCancel} className="w-full text-white/60 hover:text-white hover:bg-white/10">
           <ChevronLeft className="w-4 h-4 mr-1" />
           {t('stages.back')}
         </Button>
@@ -232,7 +232,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
                 onClick={recording ? stopRecording : startRecording}
                 disabled={submitting}
                 className={cn(
-                  'flex-1 rounded-xl border-0',
+                  'flex-1 border-0',
                   recording ? 'bg-white/20 hover:bg-white/25 text-white' : 'bg-white/10 hover:bg-white/20 text-white',
                 )}
               >
@@ -251,7 +251,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
                 variant="ghost"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={recording || submitting}
-                className="text-white/60 hover:text-white hover:bg-white/10 rounded-xl"
+                className="text-white/60 hover:text-white hover:bg-white/10"
               >
                 <Upload className="w-4 h-4" />
               </Button>
@@ -287,7 +287,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
       <Button
         onClick={handleSubmit}
         disabled={!canSubmit}
-        className="w-full bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl"
+        className="w-full bg-white/10 hover:bg-white/20 text-white border-0"
       >
         {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />}
         {submitting
@@ -312,7 +312,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
         variant="ghost"
         onClick={onCancel}
         disabled={submitting}
-        className="w-full text-white/60 hover:text-white hover:bg-white/10 rounded-xl"
+        className="w-full text-white/60 hover:text-white hover:bg-white/10"
       >
         <ChevronLeft className="w-4 h-4 mr-1" />
         {t('stages.notNowStockVoice')}

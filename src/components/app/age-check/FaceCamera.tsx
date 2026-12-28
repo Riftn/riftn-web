@@ -221,7 +221,7 @@ export function FaceCamera({ begin, onDone, onTrouble }: FaceCameraProps) {
         {advice === 'tip' && step > 0 && step < 3 && <p className="face-camera-line text-sm text-muted-foreground">{t('ageCheck.moveTip', 'Hold it a little longer')}</p>}
       </div>
       {stuck && step === 0 && (
-        <Button size="lg" className="w-full rounded-[10px]" onClick={() => { byHand.current = true; }}>{t('ageCheck.takeNow', 'Take the photo now')}</Button>
+        <Button size="lg" className="w-full" onClick={() => { byHand.current = true; }}>{t('ageCheck.takeNow', 'Take the photo now')}</Button>
       )}
     </div>
   );

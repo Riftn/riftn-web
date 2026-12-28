@@ -352,7 +352,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
         <Button
           onClick={handleBiometricCreate}
           disabled={busy}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy
             ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.b403bf9c1175", { defaultValue: " Signing you in…" })}</span>
@@ -369,7 +369,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
         <Button
           onClick={handlePasswordNext}
           disabled={busy || !password || !confirm}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy
             ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.b403bf9c1175", { defaultValue: " Signing you in…" })}</span>

@@ -331,7 +331,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                         size="sm"
                         onClick={() => (tokenPay.on && walletAddress ? setPayOpen(true) : payGateFee())}
                         disabled={isPaying || checkingPayment || Boolean(isPrivateBlocked && walletAddress)}
-                        className="rounded-xl gap-1.5"
+                        className="gap-1.5"
                       >
                         {isPaying ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -371,7 +371,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                         variant="outline"
                         onClick={handleRequestAccess}
                         disabled={toggleRsvp.isPending}
-                        className="rounded-xl gap-1.5 border-white/10 text-zinc-300"
+                        className="gap-1.5 border-white/10 text-zinc-300"
                       >
                         <Clock className="w-3.5 h-3.5" />
                         {t('events.pending')}
@@ -384,7 +384,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                         size="sm"
                         onClick={handleRequestAccess}
                         disabled={toggleRsvp.isPending}
-                        className="rounded-xl gap-1.5"
+                        className="gap-1.5"
                       >
                         {t('events.requestAccess')}
                       </Button>

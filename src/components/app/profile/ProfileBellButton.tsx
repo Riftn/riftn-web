@@ -57,7 +57,7 @@ export function ProfileBellButton({ address, name }: { address: string; name?: s
         <Button
           size="sm"
           variant="glass"
-          className="rounded-xl px-2.5"
+          className="px-2.5"
           data-profile-bell={bell}
           aria-label={t('profile.bell.label', 'Post notifications')}
           disabled={save.isPending}

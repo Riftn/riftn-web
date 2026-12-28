@@ -187,7 +187,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
             <Button
               onClick={save}
               disabled={!valid || setGate.isPending}
-              className="w-full h-9 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium"
+              className="w-full h-9 bg-white text-black hover:bg-white/90 text-sm"
             >
               {setGate.isPending && <Loader2 className="w-4 h-4 animate-spin mr-1.5" />}
               {t('communities.holderGate.save', { defaultValue: 'Save holder rule' })}

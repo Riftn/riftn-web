@@ -152,7 +152,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
                   onOpenChange(false);
                   openPostInfo(navigate, tokenId);
                 }}
-                className="h-11 rounded-xl bg-white text-black font-semibold text-sm"
+                className="h-11 rounded-[10px] bg-white text-black font-semibold text-sm"
               >
                 {t('postStats.seeAll', 'See all stats')}
               </button>

@@ -287,7 +287,7 @@ export function SoundboardPanel({
       size="sm"
       onClick={stopSound}
       aria-label={t('stages.stopSound')}
-      className="h-9 gap-1.5 rounded-lg bg-white/10 px-2.5 text-xs text-white hover:bg-white/15"
+      className="h-9 gap-1.5 bg-white/10 px-2.5 text-xs text-white hover:bg-white/15"
     >
       <Square className="h-3 w-3 fill-current" />
       {t('stages.stop')}
@@ -297,7 +297,7 @@ export function SoundboardPanel({
       variant="ghost"
       size="sm"
       onClick={() => setShowCustom(!showCustom)}
-      className="h-9 rounded-lg px-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+      className="h-9 px-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
     >
       {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My sounds" })}
     </Button>

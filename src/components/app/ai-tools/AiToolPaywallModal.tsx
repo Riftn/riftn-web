@@ -232,7 +232,7 @@ export function AiToolPaywallModal({
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           <Button
             variant="glass"
-            className="flex-1 font-medium"
+            className="flex-1"
             onClick={() => handlePayAndExecute()}
             disabled={loading || isQuoting || isWalletLoading || isProcessing || isPaying}
           >

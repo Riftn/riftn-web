@@ -194,14 +194,14 @@ export function ScheduleStagePanel({
               () => toast.error(t('stages.couldNotCopyLink')),
             );
           }}
-          className="w-full text-white/60 hover:text-white hover:bg-white/10 rounded-xl"
+          className="w-full text-white/60 hover:text-white hover:bg-white/10"
         >
           <Copy className="w-4 h-4 mr-2" />{_copy("copy.dbf362d4f210", { defaultValue: "Copy link" })}</Button>
 
         <Button
           variant="ghost"
           onClick={onDone}
-          className="w-full text-white/40 hover:text-white hover:bg-white/10 rounded-xl"
+          className="w-full text-white/40 hover:text-white hover:bg-white/10"
         >{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</Button>
       </div>
     );

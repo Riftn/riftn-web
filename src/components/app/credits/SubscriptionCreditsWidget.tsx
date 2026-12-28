@@ -81,7 +81,7 @@ function UsageCard({ usage, onOpenWallet, onTopUp }: { usage: Usage; onOpenWalle
       <button
         type="button"
         onClick={onTopUp}
-        className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-xl bg-white text-black hover:bg-white/90 py-1.5 text-xs font-semibold transition-colors"
+        className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-lg bg-white text-black hover:bg-white/90 py-1.5 text-xs font-semibold transition-colors"
       >
         <Plus className="w-3.5 h-3.5" />
         {t('credits.topUp')}

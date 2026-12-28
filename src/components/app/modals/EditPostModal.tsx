@@ -560,7 +560,7 @@ export function EditPostModal({
             quiet
             onClick={handleAddCategory}
             disabled={!categoryInput.trim() || categories.length >= 5}
-            className="bg-white/10 text-white hover:bg-white/20 rounded-xl"
+            className="bg-white/10 text-white hover:bg-white/20"
             size="sm"
           >{_copy("copy.9fd728c66c9a", { defaultValue: "Add" })}</Button>
         </div>

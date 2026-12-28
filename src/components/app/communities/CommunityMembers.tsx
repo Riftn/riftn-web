@@ -155,7 +155,7 @@ export function CommunityMembers({ members, loading, onRetry, community, members
             size="sm"
             variant="ghost"
             onClick={onManage}
-            className="rounded-xl h-9 px-3 gap-1.5 bg-white/10 border border-white/20 text-white hover:bg-white/15 flex-shrink-0"
+            className="h-9 px-3 gap-1.5 bg-white/10 border border-white/20 text-white hover:bg-white/15 flex-shrink-0"
           >
             <Settings2 className="w-3.5 h-3.5" />
             {t('communities.manageButton', { defaultValue: 'Manage' })}
@@ -203,7 +203,7 @@ export function CommunityMembers({ members, loading, onRetry, community, members
           <Button
             variant="ghost"
             onClick={showMore}
-            className="w-full rounded-xl h-9 text-zinc-400 hover:text-white border border-white/[0.08]"
+            className="w-full h-9 text-zinc-400 hover:text-white border border-white/[0.08]"
           >
             {t('communities.showMore', { defaultValue: 'Show more' })}
           </Button>

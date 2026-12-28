@@ -48,7 +48,7 @@ export function LoginImportWalletStep({ busy, onImport }: {
         className="min-h-28 bg-white/10 border-white/10 text-white rounded-xl"
       />
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <Button type="submit" disabled={disabled || !secret.trim()} className="w-full h-12 rounded-xl">
+      <Button type="submit" disabled={disabled || !secret.trim()} className="w-full h-12">
         {disabled ? t('loginModal.signingIn', 'Signing you in…') : t('copy.a865110e919b')}
       </Button>
     </form>

@@ -242,7 +242,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
         )}
 
         <Button
-          className="mt-5 h-12 rounded-xl w-full"
+          className="mt-5 h-12 w-full"
           disabled={!to || sending || loadingBalance || sendable < 1 || quantity < 1 || quantity > sendable}
           onClick={send}
         >

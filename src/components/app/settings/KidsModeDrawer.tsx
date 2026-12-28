@@ -171,7 +171,7 @@ export function KidsModeDrawer({ open, onOpenChange, mode, onSubmit, busy }: Kid
             type="button"
             onClick={submit}
             disabled={pin.length < PIN_MIN || busy}
-            className="w-full max-w-[260px] h-11 rounded-xl bg-white text-black font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+            className="w-full max-w-[260px] h-11 rounded-[10px] bg-white text-sm text-black font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
           >
             {mode === 'disable'
               ? t('settings.kidsModeTurnOff', 'Turn Kids Mode off')

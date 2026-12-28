@@ -158,7 +158,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
                     variant="ghost"
                     onClick={() => moveRule(index, -1)}
                     disabled={index === 0 || isSaving}
-                    className="h-9 w-9 p-0 rounded-xl text-zinc-400 border border-white/[0.08]"
+                    className="h-9 w-9 p-0 text-zinc-400 border border-white/[0.08]"
                     title={t('communities.manage.moveUp', { defaultValue: 'Move up' })}
                     aria-label={t('communities.manage.moveUp', { defaultValue: 'Move up' })}
                   >
@@ -169,7 +169,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
                     variant="ghost"
                     onClick={() => moveRule(index, 1)}
                     disabled={index === rules.length - 1 || isSaving}
-                    className="h-9 w-9 p-0 rounded-xl text-zinc-400 border border-white/[0.08]"
+                    className="h-9 w-9 p-0 text-zinc-400 border border-white/[0.08]"
                     title={t('communities.manage.moveDown', { defaultValue: 'Move down' })}
                     aria-label={t('communities.manage.moveDown', { defaultValue: 'Move down' })}
                   >
@@ -180,7 +180,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
                     variant="ghost"
                     onClick={() => removeRule(index)}
                     disabled={isSaving}
-                    className="h-9 w-9 p-0 rounded-xl text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
+                    className="h-9 w-9 p-0 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
                     title={t('communities.manage.removeRule', { defaultValue: 'Remove rule' })}
                     aria-label={t('communities.manage.removeRule', { defaultValue: 'Remove rule' })}
                   >
@@ -198,7 +198,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
             variant="ghost"
             onClick={addRule}
             disabled={rules.length >= MAX_RULES || isSaving}
-            className="rounded-xl h-9 px-3 text-zinc-300 hover:bg-white/[0.06] border border-white/[0.08] gap-1.5"
+            className="h-9 px-3 text-zinc-300 hover:bg-white/[0.06] border border-white/[0.08] gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             {t('communities.manage.addRule', { defaultValue: 'Add rule' })}
@@ -208,7 +208,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
             data-primary-cta
             onClick={handleSave}
             disabled={!isDirty || isSaving}
-            className="rounded-xl h-9 px-3 bg-white text-black hover:bg-white/90 gap-1.5"
+            className="h-9 px-3 bg-white text-black hover:bg-white/90 gap-1.5"
           >
             {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {t('communities.manage.saveRules', { defaultValue: 'Save rules' })}

@@ -235,7 +235,7 @@ function MemberCard({ member, onSaved }: { member: TeamMemberRow; onSaved: (next
                 <Button type="button" variant="secondary" className={SETTINGS_CONTROL_CLASS} disabled={busy} onClick={() => setConfirmRemove(false)}>
                   {t('common.cancel', 'Cancel')}
                 </Button>
-                <Button type="button" variant="destructive" className="h-9 rounded-xl" disabled={busy} onClick={() => void remove()}>
+                <Button type="button" variant="destructive" className="h-9" disabled={busy} onClick={() => void remove()}>
                   {t('teamAccess.removeConfirm', 'Remove now')}
                 </Button>
               </>
@@ -426,7 +426,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
                       onClick={() => void run(draft.id, () => declineTeamDraft(draft.id), t('teamAccess.draftDeclined', 'Draft turned down'))}>
                       {t('teamAccess.decline', 'Decline')}
                     </Button>
-                    <Button type="button" className="h-9 rounded-xl" disabled={!!busy} loading={busy === draft.id}
+                    <Button type="button" className="h-9" disabled={!!busy} loading={busy === draft.id}
                       onClick={() => void run(draft.id, () => publishTeamDraft(draft.id), t('teamAccess.draftPosted', 'Posted'))}>
                       {t('teamAccess.approvePost', 'Approve and post')}
                     </Button>
@@ -618,7 +618,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
                     <Button type="button" variant="secondary" className={SETTINGS_CONTROL_CLASS} disabled={busy === invite.owner.address} onClick={() => void respond(invite.owner.address, false)}>
                       {t('teamAccess.decline', 'Decline')}
                     </Button>
-                    <Button type="button" className="h-9 rounded-xl" disabled={busy === invite.owner.address} onClick={() => void respond(invite.owner.address, true)}>
+                    <Button type="button" className="h-9" disabled={busy === invite.owner.address} onClick={() => void respond(invite.owner.address, true)}>
                       {t('teamAccess.accept', 'Accept')}
                     </Button>
                   </div>
@@ -652,7 +652,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
                     <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void leave(team.owner.address); }}>
                       {t('teamAccess.leave', 'Leave')}
                     </Button>
-                    <Button type="button" className="h-9 rounded-xl" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void open(team.owner.address); }}>
+                    <Button type="button" className="h-9" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void open(team.owner.address); }}>
                       {t('teamAccess.open', 'Open')}
                     </Button>
                   </div>

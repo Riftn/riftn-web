@@ -765,7 +765,7 @@ export function AudioSpacesModalBody() {
                   <Button
                     variant="ghost"
                     onClick={() => setView('browse')}
-                    className="w-full text-white/60 hover:text-white hover:bg-white/10 rounded-xl"
+                    className="w-full text-white/60 hover:text-white hover:bg-white/10"
                   >
                     <ChevronLeft className="w-4 h-4 mr-1" />
                     {t('stages.back')}
@@ -858,7 +858,7 @@ export function AudioSpacesModalBody() {
               <Button
                 variant="ghost"
                 onClick={() => setView('browse')}
-                className="w-full text-white/60 hover:text-white hover:bg-white/10 rounded-xl"
+                className="w-full text-white/60 hover:text-white hover:bg-white/10"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</Button>
               </>
@@ -1241,7 +1241,7 @@ export function AudioSpacesModalBody() {
                 size="lg"
                 // Destructive variant, not red classes: see the mute key.
                 variant="destructive"
-                className="rounded-[10px] h-11 px-4 gap-2 font-bold shadow-none"
+                className="h-11 px-4 gap-2 font-bold shadow-none"
               >
                 <X className="w-4 h-4" />
                 {myRole === 'host' ? t('stages.endStage') : t('stages.leaveStage')}
@@ -1564,8 +1564,8 @@ function HandRequestItem({
         <span className="text-sm text-white truncate">{request.username || t('stages.anonymous')}</span>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <Button onClick={onDecline} size="sm" variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10 border-0 rounded-xl">{_copy("copy.a2d285b35287", { defaultValue: "Decline" })}</Button>
-        <Button onClick={onApprove} size="sm" className="bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl">{_copy("copy.6007acbe30b2", { defaultValue: "Approve" })}</Button>
+        <Button onClick={onDecline} size="sm" variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10 border-0">{_copy("copy.a2d285b35287", { defaultValue: "Decline" })}</Button>
+        <Button onClick={onApprove} size="sm" className="bg-white/10 hover:bg-white/20 text-white border-0">{_copy("copy.6007acbe30b2", { defaultValue: "Approve" })}</Button>
       </div>
     </div>
   );

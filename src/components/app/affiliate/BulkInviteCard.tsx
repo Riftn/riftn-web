@@ -169,11 +169,11 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" className="h-[42px] rounded-[10px]" onClick={() => setShowPreview((v) => !v)}>
+              <Button variant="secondary" className="h-[42px]" onClick={() => setShowPreview((v) => !v)}>
                 {showPreview ? t("affiliateInvite.hidePreview") : t("affiliateInvite.preview")}
               </Button>
               <Button
-                className="h-[42px] rounded-[10px]"
+                className="h-[42px]"
                 onClick={() => void send()}
                 loading={sending}
                 disabled={!count || tooMany || overToday}

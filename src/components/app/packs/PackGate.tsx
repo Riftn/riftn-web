@@ -53,7 +53,7 @@ export function PackLocked({ compact }: { compact?: boolean }) {
       <p className="text-sm font-medium text-white">{t('creatorPacks.lockedTitle')}</p>
       <p className="text-xs text-zinc-400 max-w-xs leading-snug">{t('creatorPacks.lockedBody')}</p>
       <div className="flex gap-2 mt-1">
-        <Link to="/stake" className="h-8 px-3 rounded-md bg-white text-black text-xs font-medium flex items-center">
+        <Link to="/stake" className="h-8 px-3 rounded-lg bg-white text-black text-xs font-semibold flex items-center">
           {t('creatorPacks.getBadge')}
         </Link>
         <Link to="/packs" className="h-8 px-3 rounded-md border border-white/15 text-xs text-white flex items-center">

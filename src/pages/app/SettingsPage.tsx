@@ -2405,7 +2405,7 @@ function PrivacySettings() {
               onClick={handleAcceptAllAndGoPublic}
               loading={goPublicBusy === 'accept'}
               disabled={!!goPublicBusy}
-              className="h-11 w-full font-semibold"
+              className="h-11 w-full"
             >{_copy("copy.49a212b67b4d", { defaultValue: "Accept all & go public" })}</Button>
             <Button
               type="button"

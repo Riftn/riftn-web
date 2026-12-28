@@ -150,7 +150,7 @@ export default function WorkDisputesPage() {
                   resolution_notes: v.notes,
                   pay_worker: false,
                 })}
-                className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-[10px] bg-white text-black text-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
               >
 
                 {t('work.resolve')}

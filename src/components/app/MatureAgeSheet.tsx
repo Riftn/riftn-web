@@ -139,11 +139,11 @@ export function MatureAgeSheetView({ open, onOpenChange, saved, busy = false, on
       )}
       <div className="flex w-full flex-col gap-2">
         {!underAge && (
-          <Button size="lg" className="w-full rounded-[10px]" loading={busy} disabled={!birth || busy} onClick={() => birth && onConfirm(birth)}>
+          <Button size="lg" className="w-full" loading={busy} disabled={!birth || busy} onClick={() => birth && onConfirm(birth)}>
             {t('matureAge.confirm', 'Show mature content')}
           </Button>
         )}
-        <Button variant="ghost" className="w-full rounded-[10px]" disabled={busy} onClick={onKeepOff}>
+        <Button variant="ghost" className="w-full" disabled={busy} onClick={onKeepOff}>
           {underAge ? t('common.close', 'Close') : t('matureAge.keepOff', 'Keep it off')}
         </Button>
       </div>

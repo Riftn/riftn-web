@@ -836,7 +836,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-2">
             <Button
               onClick={() => handleQuoteAsPost(quoteFor.seg, quoteFor.text)}
-              className="rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-[24px] shadow-lg"
+              className="bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-[24px] shadow-lg"
             >
               <Quote className="w-4 h-4 mr-2" />
               {t('stages.quoteAsPost')}

@@ -317,7 +317,7 @@ export function BookmarkFoldersPanel() {
             variant="ghost"
             disabled={!newFolderName.trim() || isCreating}
             onClick={() => { createFolder({ name: newFolderName.trim() }, { onSuccess: () => setNewFolderName.complete(newFolderName, '') }); }}
-            className="h-9 shrink-0 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-40"
+            className="h-9 shrink-0 bg-white/10 text-white hover:bg-white/20 disabled:opacity-40"
           >
             {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : _copy("copy.4759498ac2a7", { defaultValue: "Create" })}
           </Button>

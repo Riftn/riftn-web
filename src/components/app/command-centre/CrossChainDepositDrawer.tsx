@@ -420,7 +420,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
 
               <Button
                 variant="glass"
-                className="w-full rounded-xl"
+                className="w-full"
                 disabled={!quote || quoteLoading || !refundAddress}
                 onClick={handleProceedToDeposit}
               >
@@ -443,7 +443,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                 {walletChainId && walletAddress && (
                   <Button
                     variant="glass"
-                    className="w-full rounded-xl"
+                    className="w-full"
                     disabled={walletSending}
                     onClick={() => void handleWalletSend()}
                   >
@@ -453,7 +453,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                 )}
                 <Button
                   variant="glass"
-                  className="w-full rounded-xl"
+                  className="w-full"
                   onClick={handleCopyAddress}
                 >
                   {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
@@ -498,7 +498,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   {t('commandCentre.viewOnBaseScan')} <ExternalLink className="w-3 h-3" />
                 </button>
               )}
-              <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => onOpenChange(false)}>
+              <Button variant="glass" className="w-full mt-2" onClick={() => onOpenChange(false)}>
                 {t('commandCentre.done')}
               </Button>
             </div>
@@ -509,7 +509,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
             <div className="flex flex-col items-center gap-3 py-6">
               <AlertTriangle className="h-8 w-8 text-red-300" />
               <p className="text-sm text-white text-center max-w-[260px]">{errorMsg}</p>
-              <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('chains')}>
+              <Button variant="glass" className="w-full mt-2" onClick={() => setStep('chains')}>
                 {t('commandCentre.tryAgain')}
               </Button>
             </div>

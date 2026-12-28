@@ -127,7 +127,7 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
                 <Button
                   onClick={handleExport}
                   disabled={busy || !password}
-                  className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+                  className="w-full h-12 bg-white hover:bg-white/90 text-black"
                 >
                   {busy ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.ffa6d46b9ed4", { defaultValue: " Decrypting…" })}</span> : _copy("copy.2c44bdeaa37c", { defaultValue: "Show backup" })}
                 </Button>
@@ -138,8 +138,8 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
                   disabled={busy}
                   variant={hasPassword ? 'outline' : 'default'}
                   className={hasPassword
-                    ? 'w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl border-white/10'
-                    : 'w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl'}
+                    ? 'w-full h-12 bg-transparent hover:bg-white/5 text-white border-white/10'
+                    : 'w-full h-12 bg-white hover:bg-white/90 text-black'}
                 >
                   {busy && !hasPassword
                     ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.ffa6d46b9ed4", { defaultValue: " Decrypting…" })}</span>
@@ -199,7 +199,7 @@ export function WalletRecoveryTools() {
         description={backedUpAt
           ? `${t('walletBackup.backedUpOn', { date: shortDay(backedUpAt) })}. ${t('walletBackup.backupDescription')}`
           : t('walletBackup.backupDescription')}
-        action={<Button variant="outline" size="sm" className="rounded-xl" onClick={() => setExportOpen(true)}>{_copy("copy.0054e707d5a9", { defaultValue: "Back up" })}</Button>}
+        action={<Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>{_copy("copy.0054e707d5a9", { defaultValue: "Back up" })}</Button>}
       />
       <BackUpWalletDialog open={exportOpen} onOpenChange={setExportOpen} onBackedUp={loadBackupStatus} />
     </>

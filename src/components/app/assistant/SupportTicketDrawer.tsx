@@ -306,7 +306,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-white text-black py-2.5 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-[10px] bg-white text-black py-2.5 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {file.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   {file.isPending ? t('support.submitting') : t('support.submit')}
@@ -317,7 +317,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 <button
                   type="button"
                   onClick={() => setComposing(true)}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-white text-black py-2.5 text-sm font-medium"
+                  className="w-full flex items-center justify-center gap-2 rounded-[10px] bg-white text-black py-2.5 text-sm font-semibold"
                 >
                   <Plus className="w-4 h-4" />
                   {t('support.newTicket')}

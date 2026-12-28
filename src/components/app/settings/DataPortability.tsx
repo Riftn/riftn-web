@@ -171,7 +171,7 @@ export function DataPortability() {
             size="sm"
             disabled={isExporting || !address}
             onClick={handleExport}
-            className="rounded-xl"
+           
           >
             {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : t('settings.download')}
           </Button>
@@ -202,7 +202,7 @@ export function DataPortability() {
               size="sm"
               disabled={isPlanning || isApplying}
               onClick={() => fileRef.current?.click()}
-              className="rounded-xl"
+             
             >
               {isPlanning ? <Loader2 className="w-4 h-4 animate-spin" /> : t('settings.chooseFile', 'Choose file')}
             </Button>

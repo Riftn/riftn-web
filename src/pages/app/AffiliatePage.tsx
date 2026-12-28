@@ -323,10 +323,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   </div>
                   <p className="break-all text-center text-sm font-medium text-white/70">riftn.com/r/{stats.code}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <Button variant="secondary" className="h-12 rounded-xl px-2" onClick={() => void copy(shareUrl, _copy("copy.bd769dab6c4d", { defaultValue: "Invite link copied" }))}>
+                    <Button variant="secondary" className="h-12 px-2" onClick={() => void copy(shareUrl, _copy("copy.bd769dab6c4d", { defaultValue: "Invite link copied" }))}>
                       <Copy className="mr-2 h-4 w-4" />{_copy("affiliateGuide.copy", { defaultValue: "Copy link" })}
                     </Button>
-                    <Button className="h-12 rounded-xl px-2" onClick={nativeShare}>
+                    <Button className="h-12 px-2" onClick={nativeShare}>
                       <Share2 className="mr-2 h-4 w-4" />{_copy("copy.29887a5ff984", { defaultValue: "Share" })}
                     </Button>
                   </div>

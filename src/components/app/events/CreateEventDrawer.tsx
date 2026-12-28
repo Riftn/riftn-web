@@ -340,7 +340,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
           <Button
             onClick={handleSubmit}
             disabled={!isValid || createEvent.isPending || uploading}
-            className="w-full rounded-xl"
+            className="w-full"
           >
             {(createEvent.isPending || uploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             {t('events.createEvent')}

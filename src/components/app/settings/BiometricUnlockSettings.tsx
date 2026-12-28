@@ -110,7 +110,7 @@ function EnrollDialog({
                   if (!wallet?.payload) throw new Error(_copy("copy.ce09a52308c0", { defaultValue: "No wallet password is set for this account." }));
                   return decryptString(wallet.payload, password);
                 })}
-                className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+                className="w-full h-12 bg-white hover:bg-white/90 text-black"
               >
                 {busy
                   ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.70b1154c072a", { defaultValue: " Setting up…" })}</span>
@@ -123,7 +123,7 @@ function EnrollDialog({
               <Button
                 disabled={busy}
                 onClick={() => enroll(() => unlockWithBiometrics(userId, protection.wraps))}
-                className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+                className="w-full h-12 bg-white hover:bg-white/90 text-black"
               >
                 {busy
                   ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.70b1154c072a", { defaultValue: " Setting up…" })}</span>
@@ -219,7 +219,7 @@ function AddPasswordBackupDialog({
           <Button
             onClick={handleAdd}
             disabled={busy || !password || !confirm}
-            className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+            className="w-full h-12 bg-white hover:bg-white/90 text-black"
           >
             {busy
               ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.7e20d23ed3ee", { defaultValue: " Saving…" })}</span>
@@ -300,7 +300,7 @@ export function BiometricUnlockSettings() {
         <Button
           variant="outline"
           size="sm"
-          className="rounded-xl shrink-0"
+          className="shrink-0"
           onClick={() => { setLoading(true); void refresh(); }}
         >{_copy("copy.942087cc2d41", { defaultValue: "Retry" })}</Button>
       </div>
@@ -326,7 +326,7 @@ export function BiometricUnlockSettings() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl shrink-0"
+              className="shrink-0"
               onClick={() => setEnrollOpen(true)}
             >{_copy("copy.419d18afe2d3", { defaultValue: "Add device" })}</Button>
           ) : undefined}
@@ -397,7 +397,7 @@ export function BiometricUnlockSettings() {
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-xl w-full"
+                className="w-full"
                 onClick={() => setBackupOpen(true)}
               >{_copy("copy.9fd728c66c9a", { defaultValue: "Add" })}</Button>
             )}

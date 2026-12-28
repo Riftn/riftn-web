@@ -242,14 +242,14 @@ export function SwapToTokenDrawer({
               </p>
               {canShareToFeed && (
                 <Button
-                  className="mt-2 rounded-xl bg-white text-black hover:bg-white/90 border-0"
+                  className="mt-2 bg-white text-black hover:bg-white/90 border-0"
                   onClick={handleShareToFeed}
                 >
                   <Send className="w-4 h-4 mr-2" />
                   {t('buyCoins.shareToFeed')}
                 </Button>
               )}
-              <Button variant="glass" className="mt-2 rounded-xl" onClick={() => handleClose(false)}>
+              <Button variant="glass" className="mt-2" onClick={() => handleClose(false)}>
                 {t('commandCentre.done')}
               </Button>
             </div>
@@ -341,7 +341,7 @@ export function SwapToTokenDrawer({
                 variant="glass"
                 onClick={handleSwap}
                 disabled={!amountInWithSlippage || !!insufficientBalance || swapping || quoting || !amount}
-                className="w-full rounded-xl h-12 text-sm font-semibold"
+                className="w-full h-12 text-sm"
               >
                 {swapping ? (
                   <><Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.35acb68b0b2f", { defaultValue: " Swapping…" })}</>

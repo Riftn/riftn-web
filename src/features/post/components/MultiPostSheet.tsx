@@ -179,7 +179,7 @@ export function MultiPostSheetView({
                   type="button"
                   onClick={() => onBuy(credits)}
                   disabled={buying}
-                  className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/20 disabled:opacity-50"
+                  className="rounded-[10px] border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/20 disabled:opacity-50"
                 >
                   {buying ? t('multiPost.buying') : t('multiPost.buy')}
                 </button>
@@ -196,7 +196,7 @@ export function MultiPostSheetView({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-black transition-colors hover:bg-zinc-200"
+            className="h-11 w-full rounded-[10px] bg-white text-sm font-semibold text-black transition-colors hover:bg-zinc-200"
           >
             {t('common.done')}
           </button>

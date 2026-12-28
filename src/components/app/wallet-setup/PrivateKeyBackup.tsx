@@ -23,11 +23,11 @@ export function PrivateKeyBackup({ privateKey, hasPhrase, onFinished }: {
       <Button
         variant="outline"
         onClick={async () => { await copyThenClear(privateKey); toast.success(t('common.copied', 'Copied')); }}
-        className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl border-white/10"
+        className="w-full h-12 bg-transparent hover:bg-white/5 text-white border-white/10"
       >
         <Copy className="w-4 h-4 mr-2" /> {t('settings.exportPkCopy', 'Copy private key')}
       </Button>
-      <Button onClick={onFinished} className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl">
+      <Button onClick={onFinished} className="w-full h-12 bg-white hover:bg-white/90 text-black">
         {t('common.done', 'Done')}
       </Button>
     </div>

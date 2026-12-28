@@ -372,7 +372,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={confirm}
             disabled={busy}
-            className="flex-1 h-9 rounded-lg bg-white text-black text-sm font-medium disabled:opacity-60"
+            className="flex-1 h-9 rounded-[10px] bg-white text-black text-sm font-semibold disabled:opacity-60"
           >
             {confirmLabel}
           </button>
@@ -380,7 +380,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={cancel}
             disabled={busy}
-            className="h-9 px-4 rounded-lg border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
+            className="h-9 px-4 rounded-[10px] border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
           >
             {t('assistantCards.cancel', { defaultValue: 'Not now' })}
           </button>

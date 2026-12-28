@@ -141,7 +141,7 @@ export function LinkedWalletsSettings({ preview }: { preview?: LinkedWalletsPrev
         <p dir="ltr" className="break-all rounded-xl border border-white/10 bg-white/[0.06] p-3 font-mono text-xs leading-relaxed text-white">{picked.wallet}</p>
         <p className="text-sm leading-relaxed text-white/70">{t('linkedWallets.unlinkBody', 'It stops counting right away. To use it on another profile you’ll wait {{days}} days.', { days: data.cooldownDays })}</p>
         {errorLine}
-        <Button type="button" variant="destructive" disabled={busy} className="h-12 w-full rounded-xl font-semibold" onClick={() => void act(async () => { keep(await removeLinkedWallet(picked.wallet)); go('home'); })}>{spinner}{t('coldWallet.unlink', 'Unlink')}</Button>
+        <Button type="button" variant="destructive" disabled={busy} className="h-12 w-full" onClick={() => void act(async () => { keep(await removeLinkedWallet(picked.wallet)); go('home'); })}>{spinner}{t('coldWallet.unlink', 'Unlink')}</Button>
         {back}
       </>
     );

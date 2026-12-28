@@ -119,7 +119,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
         <p className="text-white text-sm font-medium">{t('resetWallet.doneTitle', 'Your account is on its new wallet')}</p>
         <p className="text-white/60 text-xs leading-relaxed">{t('resetWallet.doneBody', 'Your username, posts and followers came with it. The old wallet can no longer sign in. Back up the new wallet now from Back up wallet just below.')}</p>
         {walletAddress && <p className="text-white/40 text-xs font-mono break-all">{walletAddress}</p>}
-        <Button onClick={() => close(false)} className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl">
+        <Button onClick={() => close(false)} className="w-full h-12 bg-white hover:bg-white/90 text-black">
           {t('resetWallet.close', 'Done')}
         </Button>
       </div>
@@ -137,7 +137,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
         </ol>
         <Button
           onClick={() => { close(false); document.querySelector('[data-setting-anchor="sign-in"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >{t('resetWallet.goToSignIn', 'Add a sign-in email')}</Button>
       </div>
     );
@@ -151,7 +151,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
         </p>
         <Button
           onClick={() => { close(false); void auth?.disconnect(); }}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >{t('resetWallet.logOut', 'Log out')}</Button>
       </div>
     );
@@ -197,7 +197,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
         <Button
           type="submit"
           disabled={busy || !password || !confirm || !acknowledged || (needsTwoFactor && !twoFactorCode.trim())}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy
             ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{t('resetWallet.working', 'Moving your account…')}</span>
@@ -228,7 +228,7 @@ export function ResetWalletSettings({ preview }: { preview?: Readiness | 'done' 
         icon={<RefreshCw />}
         title={t('resetWallet.title', 'Reset wallet')}
         description={t('resetWallet.rowDesc', 'Lost your wallet, or someone else has its key? Move your account to a new wallet. Your username, posts and followers come with you.')}
-        action={<Button variant="outline" size="sm" className="rounded-xl" onClick={() => setOpen(true)}>{t('resetWallet.rowButton', 'Reset')}</Button>}
+        action={<Button variant="outline" size="sm" onClick={() => setOpen(true)}>{t('resetWallet.rowButton', 'Reset')}</Button>}
       />
       <ResetWalletDrawer open={open} onOpenChange={setOpen} preview={preview} />
     </>

@@ -915,7 +915,7 @@ export function DmMediaStudio({
                 <button
                   type="button"
                   onClick={() => set({ rotate: nextQuarterTurn(options.rotate) || undefined })}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white py-2 text-xs font-bold text-black"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-2 text-xs font-semibold text-black"
                 >
                   <RotateCw className="h-4 w-4" /> {_copy('dmVideo.rotate90', { defaultValue: 'Rotate 90°' })}
                 </button>
@@ -1134,7 +1134,7 @@ export function DmMediaStudio({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-bold text-black transition-opacity active:opacity-80"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-semibold text-black transition-opacity active:opacity-80"
           >
             <Check className="h-4 w-4" />
             {confirmLabel ?? _copy('dmVideo.confirm', { defaultValue: 'Confirm' })}

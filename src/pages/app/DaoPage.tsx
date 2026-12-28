@@ -217,7 +217,7 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
             onClick={handleSend}
             disabled={isPending || !valid || (!short && !ready)}
             variant="glass"
-            className="w-full rounded-xl font-semibold"
+            className="w-full"
           >
             {isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -331,14 +331,14 @@ export default function DaoPage() {
                   <div className="text-2xl font-bold text-white tabular-nums">{formatShare(ownRow.share)}</div>
                   <div className="text-sm text-zinc-400">{t('dao.yourContribution', { amount: formatDhb(ownRow.amount) })}</div>
                 </div>
-                <Button onClick={handleContribute} variant="glass" size="sm" className="rounded-xl">
+                <Button onClick={handleContribute} variant="glass" size="sm">
                   {t('dao.addMore')}
                 </Button>
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm text-zinc-400">{t('dao.noContributionYet')}</p>
-                <Button onClick={handleContribute} variant="glass" size="sm" className="rounded-xl shrink-0">
+                <Button onClick={handleContribute} variant="glass" size="sm" className="shrink-0">
                   {t('dao.contribute')}
                 </Button>
               </div>

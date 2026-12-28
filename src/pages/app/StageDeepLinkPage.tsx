@@ -404,7 +404,7 @@ export default function StageDeepLinkPage() {
                     }
                   }}
                   disabled={starting}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium transition-colors disabled:opacity-60"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-white text-black hover:bg-white/90 text-sm font-semibold transition-colors disabled:opacity-60"
                 >
                   {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}{_copy("copy.9ff3a615582e", { defaultValue: "Start now" })}</button>
               ) : isAuthenticated ? (
@@ -420,7 +420,7 @@ export default function StageDeepLinkPage() {
               ) : (
                 <button
                   onClick={() => openLoginModal()}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-white text-black hover:bg-white/90 text-sm font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 rounded-[10px] bg-white text-black hover:bg-white/90 text-sm font-semibold transition-colors"
                 >
                   {t('stages.logInToGetNotified')}
                 </button>
@@ -429,7 +429,7 @@ export default function StageDeepLinkPage() {
                 onClick={() => downloadStageIcs(stage)}
                 title={t('stages.addToCalendar')}
                 aria-label={t('stages.addToCalendar')}
-                className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+                className="px-3 py-2.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
               >
                 <CalendarPlus className="w-4 h-4" />
               </button>
@@ -437,7 +437,7 @@ export default function StageDeepLinkPage() {
                 onClick={() => setShareOpen(true)}
                 title={t('stages.shareStage')}
                 aria-label={t('stages.shareStage')}
-                className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+                className="px-3 py-2.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
               >
                 <Share2 className="w-4 h-4" />
               </button>

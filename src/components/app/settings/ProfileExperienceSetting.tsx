@@ -335,11 +335,11 @@ export function ExperienceFormSheet({
           <div className="flex items-center gap-3">
             <ExperienceLogo logo={logoShown} company={draft.company} className="h-14 w-14 rounded-[10px]" />
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="secondary" className="h-10 rounded-[10px]" onClick={() => fileRef.current?.click()}>
+              <Button type="button" variant="secondary" className="h-10" onClick={() => fileRef.current?.click()}>
                 {logoShown ? t('experience.changeLogo', { defaultValue: 'Change logo' }) : t('experience.addLogo', { defaultValue: 'Add logo' })}
               </Button>
               {logoShown && (
-                <Button type="button" variant="ghost" className="h-10 rounded-[10px] text-zinc-300" onClick={() => set({ logo: null, logoFile: null, logoPreview: null })}>
+                <Button type="button" variant="ghost" className="h-10 text-zinc-300" onClick={() => set({ logo: null, logoFile: null, logoPreview: null })}>
                   {t('experience.removeLogo', { defaultValue: 'Remove' })}
                 </Button>
               )}
@@ -398,11 +398,11 @@ export function ExperienceFormSheet({
           </p>
           <div className="flex gap-2 pt-1">
             {onRemove && (
-              <Button type="button" variant="destructive" className="h-[42px] flex-1 rounded-[10px]" disabled={busy} onClick={onRemove}>
+              <Button type="button" variant="destructive" className="h-[42px] flex-1" disabled={busy} onClick={onRemove}>
                 {t('experience.remove', { defaultValue: 'Remove job' })}
               </Button>
             )}
-            <Button type="button" className="h-[42px] flex-1 rounded-[10px]" loading={uploading} onClick={close}>
+            <Button type="button" className="h-[42px] flex-1" loading={uploading} onClick={close}>
               {t('autoSave.done', { defaultValue: 'Done' })}
             </Button>
           </div>

@@ -658,7 +658,7 @@ export function ProfileHeader({
                       variant="glass"
                       size="sm"
                       data-profile-wrap-up
-                      className="rounded-xl gap-2 max-[374px]:px-2.5 max-[374px]:gap-1.5"
+                      className="gap-2 max-[374px]:px-2.5 max-[374px]:gap-1.5"
                       onClick={() => navigate(wrapUp)}
                     >
                       <Trophy className="w-4 h-4" />{t('year.profileButton', { year: WRAP_YEAR, defaultValue: '{{year}} wrap up' })}</Button>
@@ -668,7 +668,7 @@ export function ProfileHeader({
                     variant="glass"
                     size="sm"
                     data-profile-edit
-                    className="rounded-xl gap-2"
+                    className="gap-2"
                     aria-label={_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" })}
                     onClick={() => navigate('/app/settings?highlight=display-name')}
                   >
@@ -678,7 +678,7 @@ export function ProfileHeader({
                 <Button 
                   size="sm" 
                   variant="outline"
-                  className="rounded-xl border-red-500/50 text-red-400 gap-2 cursor-default"
+                  className="border-red-500/50 text-red-400 gap-2 cursor-default"
                   disabled
                 >
                   <Ban className="w-4 h-4" />{_copy("copy.18f2a0947f9d", { defaultValue: "Blocked" })}</Button>
@@ -707,7 +707,7 @@ export function ProfileHeader({
                     <Button 
                       size="sm" 
                       variant="outline"
-                      className="rounded-xl gap-2 cursor-default"
+                      className="gap-2 cursor-default"
                       disabled
                     >
                       <Star className="w-4 h-4" />{_copy("copy.25c4797cdc7f", { defaultValue: "Subscribed" })}</Button>

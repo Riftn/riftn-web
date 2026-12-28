@@ -243,7 +243,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
       {isOwner && planKey && (
         <Button
           variant="outline"
-          className="w-full mb-2 rounded-xl border-white/20 text-white hover:bg-white/10 gap-2"
+          className="w-full mb-2 border-white/20 text-white hover:bg-white/10 gap-2"
           disabled={makeGroup.isPending}
           onClick={() => (group ? openGroup(group.slug) : handleMakeGroup())}
           data-subscriber-group-button={group ? 'open' : 'make'}
@@ -255,7 +255,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
       {isOwner && (
         <Button
           variant="outline"
-          className="w-full mb-2 rounded-xl border-white/20 text-white hover:bg-white/10 gap-2"
+          className="w-full mb-2 border-white/20 text-white hover:bg-white/10 gap-2"
           disabled={pinMutation.isPending || (!plan.isPinned && (!published || !isBuyable))}
           onClick={() => pinMutation.mutate({ planId: String(plan.id || plan._id), data: { isPinned: !plan.isPinned } })}
         >
@@ -273,8 +273,8 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
             variant={isBuyable ? 'outline' : 'default'}
             className={
               isBuyable
-                ? 'flex-1 rounded-xl border-white/20 text-white hover:bg-white/10'
-                : 'flex-1 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold'
+                ? 'flex-1 border-white/20 text-white hover:bg-white/10'
+                : 'flex-1 bg-white/10 border border-white/20 hover:bg-white/20 text-white'
             }
           >
             {t(isBuyable ? 'subscriptions.editPlan' : 'subscriptions.startAgain')}
@@ -283,7 +283,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
             <Button
               onClick={() => publishMutation.mutate(plan)}
               disabled={publishMutation.isPending}
-              className="flex-1 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1.5"
+              className="flex-1 bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1.5"
             >
               {publishMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -300,7 +300,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
         <div className="flex flex-col gap-2">
           <Button
             disabled
-            className="w-full rounded-xl bg-white/10 text-zinc-400 cursor-not-allowed"
+            className="w-full bg-white/10 text-zinc-400 cursor-not-allowed"
           >
             <Check className="w-4 h-4 mr-2" />
             {t('subscriptions.subscribed')}
@@ -308,7 +308,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
           {group && (
             <Button
               variant="outline"
-              className="w-full rounded-xl border-white/20 text-white hover:bg-white/10 gap-2"
+              className="w-full border-white/20 text-white hover:bg-white/10 gap-2"
               onClick={() => openGroup(group.slug)}
               data-subscriber-group-button="open"
             >
@@ -329,7 +329,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
           <AlertDialogTrigger asChild>
             <Button
               disabled={busy || !published || !isBuyable || tokenPay.unavailable}
-              className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold disabled:opacity-40"
+              className="w-full bg-white/10 border border-white/20 hover:bg-white/20 text-white disabled:opacity-40"
             >
               {busy ? (
                 <>
@@ -412,7 +412,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
             </div>
             )}
             {tokenPay.on && !tokenPay.short && (
-              <Button variant="ghost" className="w-full rounded-xl text-zinc-300 hover:text-white hover:bg-white/10" onClick={buyTokens}>
+              <Button variant="ghost" className="w-full text-zinc-300 hover:text-white hover:bg-white/10" onClick={buyTokens}>
                 {t('agents.fee.otherCurrencies')}
               </Button>
             )}

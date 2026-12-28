@@ -264,7 +264,7 @@ function EnsHandleSettingsInner() {
               <Button
                 size="sm"
                 disabled={busy}
-                className="rounded-xl"
+               
                 onClick={startChallenge}
               >
                 {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : t('settings.ensContinue', 'Continue')}
@@ -290,7 +290,7 @@ function EnsHandleSettingsInner() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {holderIsConnected && (
-                  <Button size="sm" disabled={busy} className="rounded-xl" onClick={signHere}>
+                  <Button size="sm" disabled={busy} onClick={signHere}>
                     {busy ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (

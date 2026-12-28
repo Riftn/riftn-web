@@ -235,7 +235,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             type="button"
             disabled={busy || !target.ready || !name || (!file && !source)}
             onClick={submitSingle}
-            className="h-8 rounded-md bg-white text-black font-medium disabled:opacity-40 flex items-center justify-center"
+            className="h-8 rounded-lg bg-white text-black font-semibold disabled:opacity-40 flex items-center justify-center"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('emojiPicker.add')}
           </button>
@@ -253,7 +253,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             type="button"
             disabled={busy || !target.ready || !pack.trim()}
             onClick={submitPack}
-            className="h-8 rounded-md bg-white text-black font-medium disabled:opacity-40 flex items-center justify-center"
+            className="h-8 rounded-lg bg-white text-black font-semibold disabled:opacity-40 flex items-center justify-center"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('emojiPicker.importPack')}
           </button>

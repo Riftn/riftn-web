@@ -169,7 +169,7 @@ export function EmailSignInSettings() {
                 <Button
                   variant="ghost"
                   disabled={busy}
-                  className="h-10 shrink-0 rounded-xl px-3 text-zinc-400 hover:text-white"
+                  className="h-10 shrink-0 px-3 text-zinc-400 hover:text-white"
                   onClick={() => {
                     setAwaitingCode(false);
                     setCode('');

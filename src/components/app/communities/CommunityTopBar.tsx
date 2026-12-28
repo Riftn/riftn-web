@@ -167,7 +167,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           disabled={isPending}
           onClick={onJoinLeave}
           data-community-join
-          className="h-9 shrink-0 gap-1.5 rounded-[10px] bg-white px-4 font-semibold text-black hover:bg-white/90"
+          className="h-9 shrink-0 gap-1.5 bg-white px-4 text-black hover:bg-white/90"
         >
           <LogIn className="h-4 w-4" />
           {t('communities.join')}
@@ -187,7 +187,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           variant="ghost"
           disabled={isPending}
           onClick={onJoinLeave}
-          className="h-9 shrink-0 gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.06] px-3 text-white"
+          className="h-9 shrink-0 gap-1.5 border border-white/[0.12] bg-white/[0.06] px-3 text-white"
         >
           <X className="h-3.5 w-3.5" />
           {t('communities.requested')}

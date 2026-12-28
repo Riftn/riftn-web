@@ -178,7 +178,7 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
                   type="button"
                   disabled={saving}
                   onClick={saveText}
-                  className="mt-2 px-4 py-2 rounded-lg bg-white text-black text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+                  className="mt-2 px-4 py-2 rounded-[10px] bg-white text-black text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
                 >
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   {t('collect.saveNote', { defaultValue: 'Save note' })}

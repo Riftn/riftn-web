@@ -163,14 +163,14 @@ export function AgeCheckSteps({ initial, onPassed, onClose }: AgeCheckStepsProps
     case 'down':
       return (
         <Panel text={t('ageCheck.down', 'The age check is not available right now. Try again soon.')}>
-          <Button size="lg" className="w-full rounded-[10px]" onClick={load}>{t('ageCheck.tryAgain', 'Try again')}</Button>
+          <Button size="lg" className="w-full" onClick={load}>{t('ageCheck.tryAgain', 'Try again')}</Button>
         </Panel>
       );
     case 'camera':
       return (
         <Panel>
           <FaceCamera begin={begin} onDone={photos => void check(photos)} onTrouble={trouble => setStep({ at: 'trouble', trouble })} />
-          <Button variant="ghost" className="w-full rounded-[10px]" onClick={() => toId()}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
+          <Button variant="ghost" className="w-full" onClick={() => toId()}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
         </Panel>
       );
     case 'trouble':
@@ -178,8 +178,8 @@ export function AgeCheckSteps({ initial, onPassed, onClose }: AgeCheckStepsProps
     case 'review':
       return (
         <Panel title={t('ageCheck.reviewTitle', 'We are checking your ID')} text={t('ageCheck.reviewText', 'You will get a notification when it is done. Your photos are deleted right after.')}>
-          <Button size="lg" className="w-full rounded-[10px]" onClick={onClose}>{t('ageCheck.ok', 'OK')}</Button>
-          <Button variant="ghost" className="w-full rounded-[10px]" loading={busy} onClick={() => {
+          <Button size="lg" className="w-full" onClick={onClose}>{t('ageCheck.ok', 'OK')}</Button>
+          <Button variant="ghost" className="w-full" loading={busy} onClick={() => {
             setBusy(true);
             withdrawAgeId().then(show, () => setStep({ at: 'down' })).finally(() => setBusy(false));
           }}>{t('ageCheck.withdraw', 'Take back my ID')}</Button>
@@ -194,11 +194,11 @@ export function AgeCheckSteps({ initial, onPassed, onClose }: AgeCheckStepsProps
           text={step.note ? undefined : t('ageCheck.intro', 'Look at the camera and make two small moves. A computer guesses your age from your face, which takes about ten seconds.')}
           note={step.note}
         >
-          <Button size="lg" className="w-full rounded-[10px]" onClick={toFace}>
+          <Button size="lg" className="w-full" onClick={toFace}>
             <Camera />
             {step.note ? t('ageCheck.tryAgain', 'Try again') : t('ageCheck.start', 'Agree and start')}
           </Button>
-          <Button variant="ghost" className="w-full rounded-[10px]" onClick={() => toId()}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
+          <Button variant="ghost" className="w-full" onClick={() => toId()}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
           {step.note && face.left < 5 && <Small>{t('ageCheck.triesLeft', { defaultValue: 'Tries left today: {{left}}', left: face.left })}</Small>}
           <Small>{t('ageCheck.facePrivacy', 'Your photos are used for this check only and are never saved. We keep just the answer.')}</Small>
         </Panel>
@@ -256,8 +256,8 @@ function CameraHelp({ trouble, onRetry, onId }: { trouble: CameraTrouble; onRetr
   }[trouble];
   return (
     <Panel title={title} text={text}>
-      <Button size="lg" className="w-full rounded-[10px]" onClick={onRetry}><Camera />{t('ageCheck.tryAgain', 'Try again')}</Button>
-      <Button variant="ghost" className="w-full rounded-[10px]" onClick={onId}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
+      <Button size="lg" className="w-full" onClick={onRetry}><Camera />{t('ageCheck.tryAgain', 'Try again')}</Button>
+      <Button variant="ghost" className="w-full" onClick={onId}>{t('ageCheck.useId', 'Use a photo ID instead')}</Button>
     </Panel>
   );
 }
@@ -325,8 +325,8 @@ function IdStep({ note, onSent, onFace }: { note?: string; onSent: (s: AgeCheckS
         <PhotoTile label={t('ageCheck.idFront', 'Photo of your ID')} file={front} facing="environment" disabled={sending} onPick={pick(setFront)} />
         <PhotoTile label={t('ageCheck.idSelfie', 'Selfie taken now')} file={selfie} facing="user" disabled={sending} onPick={pick(setSelfie)} />
       </div>
-      <Button size="lg" className="w-full rounded-[10px]" loading={sending} disabled={!front || !selfie} onClick={() => void send()}>{t('ageCheck.idSend', 'Agree and send')}</Button>
-      {onFace && <Button variant="ghost" className="w-full rounded-[10px]" disabled={sending} onClick={onFace}>{t('ageCheck.useFace', 'Use the face check instead')}</Button>}
+      <Button size="lg" className="w-full" loading={sending} disabled={!front || !selfie} onClick={() => void send()}>{t('ageCheck.idSend', 'Agree and send')}</Button>
+      {onFace && <Button variant="ghost" className="w-full" disabled={sending} onClick={onFace}>{t('ageCheck.useFace', 'Use the face check instead')}</Button>}
       <Small>{t('ageCheck.idPrivacy', 'Both photos are locked away, seen only by senior staff, and deleted once they decide.')}</Small>
     </Panel>
   );

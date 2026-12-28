@@ -85,7 +85,7 @@ export function BuilderWorkshop({ project: first, onChanged, onManage, children 
   return (
     <div data-builder-workshop className="flex h-full flex-col lg:flex-row">
       <aside className={cn('hidden w-56 shrink-0 flex-col gap-1 overflow-y-auto border-r border-white/10 p-3', !full && 'lg:flex')}>
-        <Button asChild variant="secondary" className="mb-2 h-10 rounded-lg">
+        <Button asChild variant="secondary" className="mb-2 h-10">
           <Link to="/builder"><Plus className="h-4 w-4" />{t('builder.newApp')}</Link>
         </Button>
         {mine?.projects.map((app) => (
@@ -120,7 +120,7 @@ export function BuilderWorkshop({ project: first, onChanged, onManage, children 
                 >
                   {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
                 </Button>
-                <Button variant="secondary" onClick={onManage} className="h-9 rounded-lg px-3 text-[14px]">{t('builder.manage.open')}</Button>
+                <Button variant="secondary" onClick={onManage} className="h-9 px-3 text-[14px]">{t('builder.manage.open')}</Button>
               </>
             )}
           </header>

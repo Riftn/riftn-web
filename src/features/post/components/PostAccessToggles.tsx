@@ -1454,14 +1454,14 @@ export function PostAccessToggles({
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
-            <Button variant="glass" onClick={cancelPpv} className="flex-1 rounded-xl min-h-[48px] touch-manipulation">
+            <Button variant="glass" onClick={cancelPpv} className="flex-1 min-h-[48px] touch-manipulation">
               {t('drawers.cancel')}
             </Button>
             <Button 
               onClick={confirmPpv} 
               disabled={!tempPpvAmount.trim() || previewInvalid}
               variant="glass"
-              className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check className="w-4 h-4 mr-2" />
               {t('drawers.confirm')}
@@ -1602,14 +1602,14 @@ export function PostAccessToggles({
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
-            <Button variant="glass" onClick={cancelBounty} className="flex-1 rounded-xl min-h-[48px] touch-manipulation">
+            <Button variant="glass" onClick={cancelBounty} className="flex-1 min-h-[48px] touch-manipulation">
               {t('drawers.cancel')}
             </Button>
             <Button 
               onClick={confirmBounty} 
               disabled={!validBounty}
               variant="glass"
-              className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check className="w-4 h-4 mr-2" />
               {t('drawers.confirm')}
@@ -1768,14 +1768,14 @@ export function PostAccessToggles({
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
-            <Button variant="glass" onClick={cancelToken} className="flex-1 rounded-xl min-h-[48px] touch-manipulation">
+            <Button variant="glass" onClick={cancelToken} className="flex-1 min-h-[48px] touch-manipulation">
               {t('drawers.cancel')}
             </Button>
             <Button 
               onClick={confirmToken} 
               disabled={gateKind === 'nft' ? !nftPicked?.ref || !nftPicked.minted : !tempTokenAmount.trim()}
               variant="glass"
-              className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check className="w-4 h-4 mr-2" />
               {t('drawers.confirm')}

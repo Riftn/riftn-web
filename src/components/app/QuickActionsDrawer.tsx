@@ -86,7 +86,7 @@ export default function QuickActionsDrawer({ context, initialReport, onClose }: 
             <input type="file" accept="image/*" className="sr-only" onChange={event => { const file = event.target.files?.[0]; if (file && file.type.startsWith('image/') && file.size <= 20 * 1024 * 1024) { setScreenshot(file); setError(false); } else if (file) setError(true); event.target.value = ''; }} />
           </label>}
         </div>
-        <Button size="lg" className="w-full rounded-[10px]" onClick={send} loading={submit.isPending} disabled={!message.trim() || capturing || submit.isPending}>{t(isAuthenticated ? 'quickActions.send' : 'quickActions.signIn')}</Button>
+        <Button size="lg" className="w-full" onClick={send} loading={submit.isPending} disabled={!message.trim() || capturing || submit.isPending}>{t(isAuthenticated ? 'quickActions.send' : 'quickActions.signIn')}</Button>
       </div>}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{t('quickActions.failed')}</p>}
     </DrawerContent>

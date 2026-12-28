@@ -2909,7 +2909,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-6 text-center text-white">
             <div className="max-w-xs">
               <p className="text-sm break-words">This video connects directly to {new URL(externalUrl).hostname}. The provider can see your IP address.</p>
-              <button type="button" className="mt-4 rounded-lg bg-white px-5 py-2 text-sm font-semibold text-black"
+              <button type="button" className="mt-4 rounded-[10px] bg-white px-5 py-2 text-sm font-semibold text-black"
                 onClick={event => { event.stopPropagation(); setTrustedUrl(externalUrl); }}>Watch stream</button>
             </div>
           </div>

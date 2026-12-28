@@ -522,7 +522,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               onClick={confirm}
               disabled={uploading}
               aria-busy={uploading || undefined}
-              className="h-12 w-full rounded-[10px] bg-white text-base font-semibold text-black transition-opacity hover:opacity-90"
+              className="h-12 w-full rounded-[10px] bg-white text-sm font-semibold text-black transition-opacity hover:opacity-90"
             >
               {uploading ? t('profileSong.uploading', 'Uploading song…') : _copy("copy.0418db35eb35", { defaultValue: "Use this sound" })}
             </button>

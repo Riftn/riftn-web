@@ -447,7 +447,7 @@ export function Model3dPaywallModal({
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           <Button
             variant="glass"
-            className="flex-1 font-medium h-10"
+            className="flex-1 h-10"
             onClick={() => handlePayAndGenerate()}
             disabled={loading || isQuoting || isWalletLoading || isGenerating || isPaying}
           >

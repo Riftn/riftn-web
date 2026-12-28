@@ -199,7 +199,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
               variant="ghost"
               onClick={() => onOpenChange(false)}
               disabled={isPending}
-              className="rounded-xl h-9 px-3 text-zinc-400 hover:text-white"
+              className="h-9 px-3 text-zinc-400 hover:text-white"
             >
               {t('communities.manage.cancel', { defaultValue: 'Cancel' })}
             </Button>
@@ -208,7 +208,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
               variant="ghost"
               onClick={handleConfirm}
               disabled={isPending}
-              className="rounded-xl h-9 px-3 gap-1.5 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
+              className="h-9 px-3 gap-1.5 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
             >
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isBan
