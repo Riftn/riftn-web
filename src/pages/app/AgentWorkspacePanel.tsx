@@ -95,7 +95,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
   const changePrompt = (text: string) => { setPrompt(text); setTemplateId(null); setRequestId(crypto.randomUUID()); preview.reset(); run.reset(); template.reset(); };
   const receipts = overview.data?.receipts.filter(receipt => (filter === 'all' || receipt.status === filter) && (!selected || receipt.agent_id === selected)) ?? [];
   if (overview.isPending) return <PageSection flush><PageRowsLoading rows={4} className="px-4 py-3" /></PageSection>;
-  return <section data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white">
+  return <section data-kit-section className="space-y-5 rounded-xl bg-zinc-900 p-4 text-white">
     <h2 className="text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')}</h2>
     {facts.length > 0 && <p className="text-sm text-white/70">{facts.map(([key, count]) => `${t(`agents.workspace.count.${key}`, key)}: ${formatCount(count)}`).join(' · ')}</p>}
     {overview.data?.alerts.length ? <details open className="space-y-2 border-t border-white/10 pt-1"><summary className="flex cursor-pointer items-center justify-between gap-3 py-3 font-medium text-white">{t('agents.workspace.alerts', 'Needs attention')} ({overview.data.alerts.length})</summary>{overview.data.alerts.map(alert => <p key={alert.id} role="alert" className="py-1 text-sm">{alert.message}</p>)}</details> : null}

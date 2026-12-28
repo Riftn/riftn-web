@@ -36,7 +36,7 @@ import { notificationHasRequestCard, requestCardQueries } from '@/lib/notificati
 import { useBoostHold } from '@/hooks/use-boost-hold';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Handshake, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -466,7 +466,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'reposts', icon: Repeat2 },
   { value: 'features', icon: Lightbulb },
   { value: 'communities', icon: UsersRound },
-  { value: 'subscriptions', icon: Users },
+  { value: 'subscriptions', icon: Star },
   { value: 'tips', icon: Gem },
   { value: 'livestreams', icon: Zap },
   { value: 'nfts', icon: Fractions },
@@ -607,7 +607,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <Repeat2 className="w-4 h-4 text-white/70" />;
     case 'subscription':
     case 'ppv_purchase':
-      return <Users className="w-4 h-4 text-white/70" />;
+      return <Star className="w-4 h-4 text-white/70" />;
     case 'following':
     case 'follow_request':
     case 'follow_request_accepted':
@@ -2859,7 +2859,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           { icon: <MessageSquareText />, title: t('notifications.comments'), toggle: prefToggle('comments') },
           { icon: <Users />, title: t('notifications.follows'), toggle: prefToggle('newFollowers') },
           { icon: <Coins />, title: t('notifications.tips'), toggle: prefToggle('tips') },
-          { icon: <Handshake />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
+          { icon: <Star />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
           { icon: <Radio />, title: t('notifications.livestreams'), toggle: prefToggle('livestreamStart') },
           {
             icon: <Lightbulb />,

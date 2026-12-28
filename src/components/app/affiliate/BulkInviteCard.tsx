@@ -96,7 +96,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
   const skippedCount = result?.skipped.length ?? 0;
 
   return (
-    <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+    <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
       <CardContent data-card-body className="space-y-4 p-4">
         <div>
           <h2 className="text-lg font-semibold text-white">{t("affiliateInvite.title")}</h2>

@@ -7776,7 +7776,6 @@
     "removeReminder": "Remove reminder",
     "remindMe": "Remind me when it starts",
     "shareStage": "Share stage",
-    "hostedBy": "Hosted by",
     "inTime": "· in {{time}}",
     "startNow": "Start now",
     "cancel": "Cancel",
@@ -20470,7 +20469,6 @@
     "ed0b7f073c24": "This post is still being minted. Try again in a minute.",
     "0a78f0f5908f": "Post not found",
     "cc0a24992143": "This post may have been removed or the link is incorrect.",
-    "ea6c575a126d": "Hosted by @",
     "9ff3a615582e": "Start now",
     "28348a7f1d16": "Aired ",
     "eb04b4470ed5": " ago",
@@ -26240,6 +26238,8 @@
     "endBeforeStart": "The end date is before the start date"
   },
   "cards": {
+    "sortRarest": "Rarest",
+    "sortNewest": "Newest",
     "hiddenListFull": "Your hidden list is full. Bring some posts back first.",
     "tab": "Cards",
     "rarityNew": "Not out yet",
@@ -26803,7 +26803,7 @@
     "descriptionPlaceholder": "What is it about?",
     "draft": "Draft",
     "draftToast": "Saved as a draft",
-    "dropHint": "EPUB, DOCX, Markdown or text",
+    "dropHint": "EPUB, DOCX, Markdown or text. Start each chapter with “Chapter 1” or a heading.",
     "dropLine": "Chapter {{n}} loses {{pct}}% of readers.",
     "dropManuscript": "Choose your manuscript",
     "earlyAccess": "Early access",

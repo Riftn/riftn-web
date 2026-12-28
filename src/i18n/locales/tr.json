@@ -7780,7 +7780,6 @@
     "removeReminder": "Hatırlatmayı kaldır",
     "remindMe": "Başlayınca bana hatırlat",
     "shareStage": "Sesli odayı paylaş",
-    "hostedBy": "Sunan",
     "inTime": "· {{time}} içinde",
     "startNow": "Şimdi başlat",
     "cancel": "İptal",
@@ -20479,7 +20478,6 @@
     "ed0b7f073c24": "Bu gönderi hâlâ mint ediliyor. Bir dakika sonra tekrar dene.",
     "0a78f0f5908f": "Gönderi Bulunamadı",
     "cc0a24992143": "Bu gönderi silinmiş olabilir veya bağlantı yanlış olabilir.",
-    "ea6c575a126d": "Ev sahibi: @",
     "9ff3a615582e": "Şimdi başlat",
     "28348a7f1d16": "Yayınlandı ",
     "eb04b4470ed5": " önce",
@@ -26276,6 +26274,8 @@
     "endBeforeStart": "Bitiş tarihi başlangıçtan önce"
   },
   "cards": {
+    "sortRarest": "En nadir",
+    "sortNewest": "En yeni",
     "hiddenListFull": "Gizli listen dolu. Önce bazı gönderileri geri getir.",
     "tab": "Kartlar",
     "rarityNew": "Henüz dolaşımda değil",
@@ -26839,7 +26839,7 @@
     "descriptionPlaceholder": "Ne anlatıyor?",
     "draft": "Taslak",
     "draftToast": "Taslak olarak kaydedildi",
-    "dropHint": "EPUB, DOCX, Markdown veya metin",
+    "dropHint": "EPUB, DOCX, Markdown veya metin. Her bölüme “Bölüm 1” ya da bir başlıkla başlayın.",
     "dropLine": "{{n}}. bölüm okurların %{{pct}}’ini kaybediyor.",
     "dropManuscript": "Taslağını seç",
     "earlyAccess": "Erken erişim",

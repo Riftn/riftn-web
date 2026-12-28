@@ -131,7 +131,7 @@ export default function ArcadeSplurgePage() {
   return (
     <main data-glass-page data-theme-page-surface className="min-h-screen bg-background text-foreground">
       <SEOHead title={`${title} | Riftn Arcade`} description={t('games.splurge.cardBlurb')} url={PAGE_URL} image="https://riftn.com/og/arcade-splurge.jpg" />
-      <div className="mx-auto max-w-[960px] px-4 pb-24 pt-6 sm:px-8">
+      <div data-edge-sections className="mx-auto max-w-[960px] px-4 pb-24 pt-6 sm:px-8">
         <ArcadeHead icon={<ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />} title={title} line={t('games.splurge.intro')} />
         {isLoading ? (
           <PageTilesLoading tiles={2} tile="h-56 rounded-2xl" onPage label={t('games.splurge.loading')} className="grid gap-3 sm:grid-cols-2" />

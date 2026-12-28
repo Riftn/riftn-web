@@ -336,7 +336,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           </InvitePanel>
           <AffiliateGuideCard autoOpen={guideRequested} />
 
-          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+          <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
             <CardContent data-card-body className="space-y-5 p-4">
               {stats?.code && (
                 <>
@@ -416,7 +416,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             loading={loading}
           />
 
-          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+          <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
             <CardContent data-card-body className="space-y-5 p-4">
               <div>
                 <h2 id="invite-editor" className="scroll-mt-24 text-lg font-semibold text-white">{t('affiliateLanding.title')}</h2>
@@ -663,7 +663,7 @@ function AffiliatesList({
   const hydrating = list.length === 0 && (loading || activeCount > 0);
 
   return (
-    <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+    <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
       <CardContent data-card-body className="space-y-4 p-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>

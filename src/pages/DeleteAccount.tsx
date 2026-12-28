@@ -93,14 +93,14 @@ export default function DeleteAccount() {
       {/* A utility page: the worker already answers it noindex for every UA;
           without its own head the tab kept the previous route's title. */}
       <SEOHead title={`${t('accountDeletion.title')} | Riftn`} description={t('accountDeletion.warning')} noindex />
-      <div className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
+      <div data-edge-sections className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
         <Link to={isBanned ? '/app/wallet' : '/app/settings'} data-on-scene="" data-scene-pane="note" className="inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
           <ArrowLeft className="size-4" />
           {isBanned ? t('wallet.title') : t('accountDeletion.back')}
         </Link>
 
         {!accepted && !isBanned && (
-          <section data-page-bento id="deactivate" className="space-y-4 rounded-2xl bg-zinc-900 p-5 sm:p-6">
+          <section data-page-bento data-kit-section id="deactivate" className="space-y-4 rounded-xl bg-zinc-900 p-4 sm:p-6">
             <div className="flex items-center gap-3">
               <Pause className="size-5 shrink-0 text-white" />
               <h2 className="text-lg font-semibold text-white">
@@ -152,7 +152,7 @@ export default function DeleteAccount() {
         )}
 
         {!paused && (
-        <section data-page-bento id="delete" className="space-y-5 rounded-2xl bg-zinc-900 p-5 sm:p-6">
+        <section data-page-bento data-kit-section id="delete" className="space-y-5 rounded-xl bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <Trash2 className="size-5 shrink-0 text-red-500" />
             <h1 className="text-lg font-semibold text-white">

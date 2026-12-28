@@ -91,7 +91,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
       {!['completed', 'cancelled'].includes(task.status) && <Button size="sm" variant="ghost" disabled={control.isPending} onClick={() => control.mutate({ id: task.id, operation: 'cancel' })}>{t('agents.tasks.cancelTask')}</Button>}</div>
     <TaskHistory task={task} wallet={wallet} />
   </article>;
-  return <section id="agent-task-controls" data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl">
+  return <section id="agent-task-controls" data-kit-section className="space-y-5 rounded-xl bg-zinc-900 p-4 text-white">
     <h2 className="text-lg font-semibold text-white">{t('agents.tasks.title')}</h2>
     {active.length ? <>
       {team && active.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label={t('agents.tasks.mode')}>

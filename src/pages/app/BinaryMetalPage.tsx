@@ -384,7 +384,7 @@ export default function BinaryMetalPage() {
         }
       />
       <PageBody>
-        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div data-kit-flat-skip className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div className="flex min-w-0 flex-col gap-3">
             <PageSection>
               <label htmlFor="bm-text" className="text-[15px] font-semibold text-white">

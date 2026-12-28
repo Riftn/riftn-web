@@ -272,7 +272,6 @@ export function LiveNowRow({ items, onOpen, onSeeAll }: { items: LiveNowItem[]; 
           <div className="flex items-baseline gap-1 min-w-0 text-[11.5px] text-white/60 whitespace-nowrap overflow-hidden">
             {single ? (
               <>
-                {single.kind === 'stage' && <span className="shrink-0">{t('stages.hostedBy', { defaultValue: 'Hosted by' })}</span>}
                 <NameWithBadge item={single} className="text-white/85 font-medium" />
                 {single.displayName && <span className="truncate min-w-0 text-white/50">{handleOf(single)}</span>}
               </>
@@ -371,7 +370,6 @@ export function LiveNowList({ items, onOpen }: { items: LiveNowItem[]; onOpen: (
           <div className="flex-1 min-w-0 text-left">
             <p className="text-[13px] font-medium text-white/90 truncate">{item.title}</p>
             <div className="flex items-baseline gap-1 min-w-0 text-[11px] text-white/50 whitespace-nowrap overflow-hidden">
-              {item.kind === 'stage' && <span className="shrink-0">{t('stages.hostedBy', { defaultValue: 'Hosted by' })}</span>}
               <NameWithBadge item={item} className="text-white/75" />
               {item.displayName && <span className="truncate min-w-0">{handleOf(item)}</span>}
             </div>
