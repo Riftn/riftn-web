@@ -11,7 +11,7 @@ import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
-import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
+import { fractionSaleContent, groupedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -425,8 +425,8 @@ export function bundleNotifications(notifications: DeHubNotification[]): Bundled
       }
       // A person's likes over a day can already arrive as one row listing
       // several posts; it counts for all of them.
-      const postCount = group.reduce((sum, g) => sum + likedPostCount(g as any), 0);
-      if (group.length > 1 || postCount > 1) {
+      const postCount = groupedPostCount(group);
+      if (postCount > 1) {
         group.forEach(g => consumed.add(g.id));
         bundles.push({
           primary: group[0],

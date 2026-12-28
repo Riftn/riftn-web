@@ -44,7 +44,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { recordPublicChatUnread } from '@/hooks/use-public-chat-unread';
+import { publicChatUnread, recordPublicChatUnread } from '@/hooks/use-public-chat-unread';
 import {
   getStoredEnabled,
   useBrowserNotifications,
@@ -248,6 +248,7 @@ export function usePublicChatAlerts() {
     let unsubscribe: (() => void) | null = null;
     let unsubscribeJoined: (() => void) | null = null;
     let stopReactions: (() => void) | undefined;
+    let stopDeletes: (() => void) | undefined;
     let leave: (() => void) | null = null;
 
     const me = walletAddress?.toLowerCase() || '';
@@ -278,15 +279,17 @@ export function usePublicChatAlerts() {
         const offDelete = socket.onMessageDeleted(roomId, ({ messageId }) => index.forget(messageId));
         stopReactions = () => { offUpdate(); offDelete(); };
       }
+      stopDeletes = socket.onMessageDeleted(roomId, ({ messageId }) => publicChatUnread.forget(me, messageId));
       const track = (raw: unknown) => {
         const msg = socketMsgToLocal(raw, roomId!);
         if (!msg) return null;
         index?.observe(msg.id, msg.sender_address, msg.reactions, msg.isDeleted);
+        if (msg.isDeleted) publicChatUnread.forget(me, msg.id);
         const added = recordPublicChatUnread(me, {
           id: msg.id,
           createdAt: msg.created_at,
           sender: msg.sender_address || '',
-          excluded: isAssistantAddress(msg.sender_address || '') || msg.message_type === 'system',
+          excluded: !!msg.isDeleted || isAssistantAddress(msg.sender_address || '') || msg.message_type === 'system',
         });
         return added ? msg : null;
       };
@@ -346,6 +349,7 @@ export function usePublicChatAlerts() {
     return () => {
       cancelled = true;
       stopReactions?.();
+      stopDeletes?.();
       unsubscribe?.();
       unsubscribeJoined?.();
       leave?.();

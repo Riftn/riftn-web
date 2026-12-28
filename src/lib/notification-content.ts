@@ -214,3 +214,12 @@ export function likedPostCount(item: { aggregatedCount?: number; metadata?: { li
   const listed = item.metadata?.likedPosts;
   return Array.isArray(listed) && listed.length ? Math.max(item.aggregatedCount ?? listed.length, listed.length) : 1;
 }
+
+/** Different posts behind several rows of one person: two comments on one post are one post. */
+export function groupedPostCount(rows: (Parameters<typeof likedPostTokenIds>[0] & Parameters<typeof likedPostCount>[0])[]): number {
+  const posts = new Set(rows.flatMap(likedPostTokenIds));
+  const pastTheList = rows.reduce((sum, row) => sum + Math.max(0, likedPostCount(row) - Math.max(1, likedPostTokenIds(row).length)), 0);
+  // A row that names no post can't be matched to another one, so it counts for itself.
+  const unnamed = rows.filter((row) => !likedPostTokenIds(row).length).length;
+  return posts.size + pastTheList + unnamed;
+}
