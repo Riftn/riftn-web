@@ -36,7 +36,7 @@ export function explode(fx, o) {
   s.sizeCurve = 0.3;
   s.life = 0.085;
   s.drag = 5;
-  s.r0 = 1; s.g0 = 0.95; s.b0 = 0.85; s.i0 = 85;
+  s.r0 = 1; s.g0 = 0.95; s.b0 = 0.85; s.i0 = 26;
   s.r1 = 1; s.g1 = 0.42; s.b1 = 0.1; s.i1 = 0;
   s.alphaCurve = 0.5;
   s.soft = 0.5;
@@ -54,7 +54,7 @@ export function explode(fx, o) {
     s.vx = V.x * sp; s.vy = V.y * sp + 1.4; s.vz = V.z * sp;
     s.tile = P.FIRE;
     s.size0 = R * rng.range(0.18, 0.34);
-    s.size1 = R * rng.range(0.7, 1.15);
+    s.size1 = R * rng.range(0.45, 0.85);
     s.sizeCurve = 0.34; // most of the expansion happens immediately
     s.life = rng.range(0.3, 0.62);
     s.delay = rng.range(0, 0.06);
@@ -62,8 +62,8 @@ export function explode(fx, o) {
     s.gravity = 2.2; // buoyant
     s.rot = rng.float() * TWO_PI;
     s.spin = rng.signed() * 2.2;
-    s.r0 = 1; s.g0 = rng.range(0.7, 0.92); s.b0 = rng.range(0.4, 0.62);
-    s.i0 = rng.range(7, 17);
+    s.r0 = 1; s.g0 = rng.range(0.5, 0.74); s.b0 = rng.range(0.16, 0.34);
+    s.i0 = rng.range(2.6, 6);
     s.r1 = 1; s.g1 = 0.22; s.b1 = 0.04; s.i1 = 0.3;
     s.alphaCurve = 0.55;
     s.soft = 0.6;
@@ -108,7 +108,7 @@ export function explode(fx, o) {
   s.sizeCurve = 0.42;
   s.life = 0.2;
   s.drag = 6;
-  s.r0 = 1; s.g0 = 0.9; s.b0 = 0.78; s.i0 = 3.2;
+  s.r0 = 1; s.g0 = 0.9; s.b0 = 0.78; s.i0 = 0.7;
   s.r1 = 1; s.g1 = 0.6; s.b1 = 0.3; s.i1 = 0;
   s.alphaCurve = 1.1;
   s.soft = 1.2;
@@ -202,7 +202,7 @@ export function explode(fx, o) {
 
   // ---- light + ground scorch ---------------------------------------------
   if (fx.lights) {
-    fx.lights.flash(px, py + R * 0.15, pz, 1, 0.72, 0.4, 420 * (R / 4), 0.45, 8, R * 8, 4);
+    fx.lights.flash(px, py + R * 0.15, pz, 1, 0.72, 0.4, 190 * (R / 4), 0.45, 8, R * 8, 4);
   }
   fx.scorch(px, py, pz, R);
   return true;

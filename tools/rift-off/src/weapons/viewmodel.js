@@ -182,10 +182,10 @@ export class Viewmodel {
     }
     const ring = mergeAll(ringArcs);
     this._reticleGeo = [core, halo, rim, ring];
-    this.dotCore = new THREE.Mesh(core, mats.reticle(0xff5a24, 5));
-    this.dotHalo = new THREE.Mesh(halo, mats.reticle(0xff5a24, 1.2));
+    this.dotCore = new THREE.Mesh(core, mats.reticle(0xff7a1f, 4));
+    this.dotHalo = new THREE.Mesh(halo, mats.reticle(0xff7a1f, 1.2));
     this.dotRim = new THREE.Mesh(rim, mats.reticleOutline(0.85));
-    this.dotRing = new THREE.Mesh(ring, mats.reticle(0xff5a24, 3));
+    this.dotRing = new THREE.Mesh(ring, mats.reticle(0xff7a1f, 2.2));
     this.dotHalo.renderOrder = 19;
     this.dotRim.renderOrder = 20;
     this.dotRing.renderOrder = 20;
@@ -275,6 +275,12 @@ export class Viewmodel {
   /* ====================================================================== */
   /*  construction                                                          */
   /* ====================================================================== */
+
+  /** Call once every gun is in: the arms are fitted to each of them first. */
+  weldArms() {
+    this.armL.weld();
+    this.armR.weld();
+  }
 
   /**
    * Turn a model description (body + moving assemblies + nodes) into meshes.
@@ -848,6 +854,13 @@ export class Viewmodel {
         w.model.nodes.slideRest.pos[1] + w.slideTravel.y * boltOff,
         w.model.nodes.slideRest.pos[2] + w.slideTravel.z * boltOff
       );
+    }
+    if (p.drawn) {
+      // A bow: string and arrow go with the shot and are back for the next one.
+      const set = this.boltHold < 0.5 && this.boltCycle < 0.3;
+      p.drawn.visible = set;
+      p.arrow.visible = set;
+      p.loose.visible = !set;
     }
     if (p.charging) {
       const pull = res.active ? res.parts.charge : 0;

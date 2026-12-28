@@ -31,14 +31,14 @@ export const GRADE_PRESETS = {
     slope: [1.0, 0.995, 0.985],
     offset: [-0.004, -0.002, 0.004],
     power: [1.0, 1.005, 1.02],
-    shadowTint: [-0.001, 0.006, 0.022],
+    shadowTint: [0.002, 0.008, 0.008],
     highlightTint: [0.030, 0.014, -0.006],
     // Display-space saturation. It has to be well over unity because AgX's
     // inset/outset pair is a *desaturating* transform by construction and the
     // shoulder takes another chunk out of anything bright: measured on the
     // 16:30 frame the zenith came out of the tone map at B-R = +15 code values
     // for a sky whose scene radiance is 3:1 blue over red.
-    saturation: 1.20,
+    saturation: 1.26,
     // Global contrast, as a power about a pivot.
     //
     // The pivot is the CODE VALUE that must not move, and it has to sit at

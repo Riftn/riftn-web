@@ -438,7 +438,7 @@ export class PlayerSystem {
     this.rig.addTrauma(clamp01(falloff * 1.4));
     this.health.addSuppression(HEALTH.suppression.perExplosion * falloff);
     if (clear && falloff > 0.02) {
-      // Your own rift grenade throws you about more than it hurts.
+      // Your own bomb throws you about more than it hurts.
       this.applyDamage((e.damage ?? 90) * falloff * (e.byPlayer ? 0.18 : 1), e.position, { type: 'explosion' });
     }
   }

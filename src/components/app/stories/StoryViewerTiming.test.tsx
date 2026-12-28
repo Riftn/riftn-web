@@ -137,7 +137,7 @@ it('tracks existing Moments per author when advancing, rewinding and switching c
 
 it.each([false, true])('keeps private replies and comments separate (docked=%s)', async (docked) => {
   auth.isAuthenticated = true;
-  vi.stubGlobal('matchMedia', () => ({ matches: docked }));
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: docked && query.includes('min-width'), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.mocked(sendStoryReply).mockResolvedValue('sent');
   vi.mocked(getStoryComments).mockResolvedValue({ comments: [], commentCount: 0, allowComments: true, next: null });
   vi.mocked(addStoryComment).mockResolvedValue({

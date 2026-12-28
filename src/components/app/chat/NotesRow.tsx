@@ -8,6 +8,7 @@
  * person's photo or a colour they picked, tap or swipe through everyone's,
  * reply or heart at the bottom.
  */
+import { MessageField } from '@/components/ui/growing-field';
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -454,12 +455,14 @@ function NotePage({ entry, onSend, onTyping }: { entry: NoteEntry; onSend: (text
           ) : null}
         />
       </div>
-      <form data-note-reply className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
-        <input
+      <form data-note-reply className="flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
+        <MessageField
           data-note-reply-input
           data-note-glass
           value={text}
-          onChange={e => setText(e.target.value)}
+          onValue={setText}
+          onSend={send}
+          growClassName="h-auto min-h-12 py-[11px] leading-6"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           maxLength={1000}

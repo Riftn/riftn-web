@@ -161,7 +161,7 @@ export class FxSystem {
     };
     this._off = [];
     on('bullet:impact', (e) => this.onImpact(e));
-    on('bullet:tracer', (e) => !e.beam && this.tracer(e.from, e.to, e.speed, e.color));
+    on('bullet:tracer', (e) => !e.arrow && this.tracer(e.from, e.to, e.speed, e.color));
     on('weapon:fire', (e) => this.onWeaponFire(e));
     on('explosion', (e) => this.explosion(e));
     on('actor:death', (e) => this.onActorDeath(e));
@@ -309,14 +309,14 @@ export class FxSystem {
 
   /** `weapon:fire` — set `e.fx === false` to suppress and drive FX yourself. */
   onWeaponFire(e) {
-    if (!e || e.fx === false || !e.origin || !e.dir) return;
+    if (!e || e.fx === false || !e.origin || !e.dir || e.weapon?.arrow) return;
     this.now = this.ctx.time.elapsed;
     this._camPos.setFromMatrixPosition(this.ctx.camera.matrixWorld);
     const firstPerson = this._camPos.distanceToSquared(e.origin) < 2.25;
     this.muzzleFlash({
       position: e.origin,
       direction: e.dir,
-      weapon: e.weapon,
+      weapon: e.weapon?.suppressed ? 'suppressed' : e.weapon,
       view: firstPerson,
       intensity: e.intensity,
       light: e.light,
@@ -567,6 +567,10 @@ export class FxSystem {
     if (!e?.point) return;
     this.now = this.ctx.time.elapsed;
     const rng = this.rng;
+    if (e.actor?.machine) {
+      this._machineDown(e.actor, e.point);
+      return;
+    }
     // a heavier burst of mist than a body shot, plus spatter on the ground
     this._n.set(0, 1, 0);
     for (let i = 0; i < Math.round(8 * this.pScale) + 3; i++) {
@@ -606,6 +610,76 @@ export class FxSystem {
           maxAngle: 80,
         });
       }
+    }
+  }
+
+  /** A machine giving out: showers of sparks, and smoke from where it was hit. */
+  /** A puff of dirt and torn leaves off the ground, for whatever lands on it. */
+  dust(x, y, z, size = 1) {
+    const rng = this.rng;
+    this.now = this.ctx.time.elapsed;
+    const n = Math.round((5 + 7 * size) * this.pScale) + 2;
+    for (let i = 0; i < n; i++) {
+      const s = resetSpawn();
+      const a = rng.float() * 6.283;
+      const v = rng.range(0.5, 1.7) * size;
+      s.x = x + Math.cos(a) * 0.3 * size;
+      s.y = y + 0.08;
+      s.z = z + Math.sin(a) * 0.3 * size;
+      s.vx = Math.cos(a) * v;
+      s.vy = rng.range(0.25, 1.1) * size;
+      s.vz = Math.sin(a) * v;
+      s.tile = P.SMOKE_A;
+      s.size0 = rng.range(0.1, 0.25) * size;
+      s.size1 = rng.range(0.5, 1.1) * size;
+      s.sizeCurve = 0.5;
+      s.life = rng.range(0.7, 1.7);
+      s.drag = 2.4;
+      s.gravity = -0.25;
+      s.rot = rng.float() * 6.283;
+      s.r0 = 0.2; s.g0 = 0.17; s.b0 = 0.11;
+      s.r1 = 0.3; s.g1 = 0.27; s.b1 = 0.2;
+      s.alpha = rng.range(0.16, 0.36);
+      s.alphaCurve = 1.4;
+      s.soft = 0.4;
+      s.seed = rng.float();
+      this.emitLit(s);
+    }
+  }
+
+  _machineDown(actor, point) {
+    const rng = this.rng;
+    const from = this._tmpA;
+    for (const name of ['Lens', 'Waist', 'Cell']) {
+      actor.animator.bonePos(name, from);
+      this._n.set(rng.signed(), 0.9, rng.signed()).normalize();
+      this._d2.copy(this._n).negate();
+      spawnImpact(this, from, this._n, this._d2, 'metal', 1.7);
+    }
+    const n = Math.round(12 * this.pScale) + 5;
+    for (let i = 0; i < n; i++) {
+      const s = resetSpawn();
+      s.x = point.x + rng.signed() * 0.25;
+      s.y = point.y + rng.signed() * 0.2;
+      s.z = point.z + rng.signed() * 0.25;
+      s.vx = rng.signed() * 0.7;
+      s.vy = rng.range(0.4, 1.8);
+      s.vz = rng.signed() * 0.7;
+      s.tile = P.SMOKE_A;
+      s.size0 = rng.range(0.14, 0.3);
+      s.size1 = rng.range(0.7, 1.5);
+      s.sizeCurve = 0.5;
+      s.life = rng.range(1.1, 2.6);
+      s.drag = 1.6;
+      s.gravity = 0.25;
+      s.rot = rng.float() * 6.283;
+      s.r0 = 0.07; s.g0 = 0.066; s.b0 = 0.06;
+      s.r1 = 0.16; s.g1 = 0.155; s.b1 = 0.145;
+      s.alpha = rng.range(0.25, 0.5);
+      s.alphaCurve = 1.4;
+      s.soft = 0.4;
+      s.seed = rng.float();
+      this.emitLit(s);
     }
   }
 

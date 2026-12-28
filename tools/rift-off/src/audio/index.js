@@ -11,7 +11,7 @@
  *   audio.start()                      force-start (returns Promise<boolean>)
  *   audio.deafness                     0..1 concussion; UI/post may read this
  *   audio.play(kind, position, opts)   one-shot; position null = head-locked
- *   audio.event(name, position)        a sound from rift.js, null = in your head
+ *   audio.event(name, position)        a sound from cues.js, null = in your head
  *   audio.music('menu' | 'fight')      the soundtrack
  *   audio.ui(kind)                     'hitmarker'|'headshot'|'kill'|'damage'
  *   audio.setMasterVolume(v)  audio.setBusVolume(bus, v)
@@ -30,7 +30,7 @@ import { NoiseBank, SPEED_OF_SOUND, clamp, gain as mkGain } from './dsp.js';
 import { Mixer } from './mixer.js';
 import { SpatialField } from './spatial.js';
 import { Ambience } from './ambience.js';
-import { riftSound, isRift } from './rift.js';
+import { cueSound, isCue } from './cues.js';
 import { Music } from './music.js';
 import { WEAPON_PROFILES, resolveProfile, weaponShot, bulletWhizz, dryFire } from './weapons.js';
 import {
@@ -240,11 +240,12 @@ export class AudioSystem {
       this.mixer.update(dt);
       this.field.update(dt);
       this.deafness = this.mixer.deafness;
+      this.ambience.night = (ctx.peek('sky')?.mood?.stars ?? 0) > 0.5;
       this.ambience.update(dt);
       const game = ctx.peek('game');
       const player = ctx.peek('player');
       if (player?.health) this._health = player.health.dead ? 100 : (player.health.value / player.health.max) * 100;
-      this.score.update(ctx.time.scale === 0 ? 0 : clamp((game?.alive ?? 3) * 0.12 + (game?.combo ?? 0) * 0.12 + (game?.overdrive > 0 ? 0.5 : 0), 0, 1));
+      this.score.update(ctx.time.scale === 0 ? 0 : this._heat(game));
 
       /* ---- head-locked voice teardown ---------------------------- */
       const now = actx.currentTime;
@@ -349,7 +350,7 @@ export class AudioSystem {
       case 'cloth': return cloth(actx, bank, rng, { when, level: o.level });
       case 'heartbeat': return heartbeat(actx, bank, rng, { when, level: o.level });
       default:
-        if (isRift(kind)) return riftSound(actx, rng, kind, { when, level: o.level });
+        if (isCue(kind)) return cueSound(actx, rng, kind, { when, level: o.level });
         return uiSound(actx, bank, rng, kind, { when, level: o.level });
     }
   }
@@ -481,9 +482,9 @@ export class AudioSystem {
     return this._playAt('impact', position.x, position.y, position.z, { surface, energy }, 'foley', 0.55);
   }
 
-  /** One of the sounds in rift.js, at a place or in your head. */
+  /** One of the sounds in cues.js, at a place or in your head. */
   event(name, position) {
-    if (!this.running || !isRift(name)) return false;
+    if (!this.running || !isCue(name)) return false;
     if (isVec(position)) return this._playAt(name, position.x, position.y, position.z, { gain: 2.2 }, 'weapons', 0.8);
     return this._playDry(name, {}, 'ui', 0.2);
   }
@@ -514,6 +515,8 @@ export class AudioSystem {
     on('player:footstep', (p) => this._onFootstep(p));
     on('player:land', (p) => this._onLand(p));
     on('player:state', (p) => this._onPlayerState(p));
+    on('agent:step', (p) => this._onMachineStep(p));
+    on('agent:spotted', (p) => this.event('growl', p.position));
     on('actor:death', (p) => this._onDeath(p));
     on('ui:setting', (p) => {
       if (p?.key === 'sound') this._volume = p.value;
@@ -535,7 +538,7 @@ export class AudioSystem {
     const name = typeof w === 'string' ? w : (w?.audio ?? w?.id ?? w?.name ?? w?.kind);
     let profile = resolveProfile(name);
     const gun = (typeof w === 'object' ? w?.id : p.unit?.gun) ?? 'rifle';
-    const zap = isRift(`zap_${gun}`) ? `zap_${gun}` : 'zap_rifle';
+    if (typeof w !== 'object') profile = resolveProfile({ rail: 'sniper', smg: 'smg', shotgun: 'shotgun' }[gun] ?? 'ak');
     if (w && typeof w === 'object' && w.suppressed) profile = WEAPON_PROFILES.suppressed;
 
     if (p.empty) {
@@ -555,13 +558,13 @@ export class AudioSystem {
       // indoors, a long crack down the street.
       const echo = 0.35 + this._space.tight * 0.5 + this._space.street * 0.9 +
         this._space.tunnel * 1.0 + this._space.room * 0.75;
-      this._playDry('shot', { profile, firstPerson: true }, 'weapons', echo * 0.6);
-      this._playDry(zap, { level: 0.75 }, 'weapons', echo * 0.4);
-      this.mixer.duck(0.4, 0.08);
+      if (w?.arrow) this._playDry('string', { level: 0.9 }, 'weapons', echo * 0.3);
+      else {
+        this._playDry('shot', { profile, firstPerson: true }, 'weapons', echo * 0.6);
+        this.mixer.duck(w?.suppressed ? 0.1 : 0.4, 0.08);
+      }
     } else {
-
-      // Theirs are all bolt and no powder, which also tells them from yours.
-      if (dist < 90) this._playAt(zap, x, y, z, { gain: 2 }, 'weapons', 0.7);
+      this._playAt('shot', x, y, z, { profile, gain: 0.8 }, 'weapons', 0.75);
       this.mixer.duck(clamp(0.5 - dist * 0.004, 0.12, 0.5), 0.08);
     }
   }
@@ -641,6 +644,24 @@ export class AudioSystem {
       surface: p?.surface ?? 'concrete', gait,
       level: p?.level ?? (dist < 2 ? 0.72 : 1),
     }, 'foley', 0.4);
+  }
+
+  /** Heavier machines shake the ground, small ones only rustle. */
+  _onMachineStep(p) {
+    if (!this.running || this._budget.step++ > 3) return;
+    const at = p.position;
+    const w = p.agent?.def.build?.weight ?? 1;
+    if (this.field.distanceTo(at.x, at.y, at.z) > 14 + w * 14) return;
+    const run = p.speed > 3 ? 1.3 : 1;
+    this._playAt(w > 1.4 ? 'step_heavy' : 'step_light', at.x, at.y, at.z, { gain: (w > 1.4 ? 1.1 + w * 0.35 : 0.9 + w * 0.4) * run }, 'foley', 0.45);
+  }
+
+  /** 0..1: nothing knows about you, or everything does. */
+  _heat(game) {
+    if (!game?.mode) return 0;
+    let k = 0;
+    for (const a of this.ctx.peek('ai')?.agents ?? []) if (a.alive) k += a.hasTarget ? 0.3 : a.awareness * 0.12;
+    return clamp(k + (game.combo ?? 0) * 0.08 + (game.adrenaline > 0 ? 0.4 : 0), 0, 1);
   }
 
   _onLand(p) {

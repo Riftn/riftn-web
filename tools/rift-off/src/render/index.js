@@ -188,6 +188,7 @@ export class RenderSystem {
       cascades: q.cascades,
       mapSize: q.shadowMapSize,
       maxDistance: q.shadowDistance,
+      lazy: q.quality !== 'ultra',
     });
     this.patcher = new MaterialPatcher(this.csm.uniforms, {
       cascades: this.csm.cascades,
@@ -204,6 +205,8 @@ export class RenderSystem {
     // while the sights are actually up, so it costs nothing in hipfire.
     this.dof = this.qLevel >= 1 ? new DepthOfField() : null;
     this.bloom = q.bloom ? new Bloom(this.qLevel >= 2 ? 6 : 5) : null;
+    /** Nothing left that needs normals or motion: the scene is drawn once, not twice. */
+    this.lean = !(this.gtao || this.contact || this.ssr || this.taa || this.motionBlur || this.dof);
     this.exposure = new AutoExposure();
     // Headroom for a physically-scaled sky (sunlit scenes reach ~5000 cd/m2).
     // The lower limit is the night exposure lock: a moonlit street meters at
@@ -764,6 +767,7 @@ export class RenderSystem {
 
     this.hdrRt?.dispose();
     this.hdrRt = hdrTarget(rw, rh, { depthBuffer: true, name: 'hdr' });
+    if (this.lean) this.hdrRt.depthTexture = new THREE.DepthTexture(rw, rh, THREE.UnsignedIntType);
     // The viewmodel gets its own colour+depth buffer with 4x MSAA, cleared to
     // TRANSPARENT black so the composite has real coverage to work with.
     this.viewRt?.dispose();
@@ -1209,7 +1213,7 @@ export class RenderSystem {
 
     // ---- 4. prepass -------------------------------------------------------
     const gb = this.gbuffer;
-    if (this.needsPrepass) {
+    if (this.needsPrepass && !this.lean) {
       scene.background = null;
       this._hideList(this._hide, this._nHide);
       gb.render(renderer, scene, camera, this._currVP, this._prevVP, true);
@@ -1256,6 +1260,7 @@ export class RenderSystem {
     renderer.setRenderTarget(this.hdrRt);
     renderer.clear(true, true, false);
     renderer.render(scene, camera);
+    if (this.lean) gb.fromDepth(renderer, this.hdrRt.depthTexture, camera);
 
     // ---- 9. viewmodel into its OWN colour+depth target --------------------
     // NOT into the world buffer: see the header note. The gbuffer is left

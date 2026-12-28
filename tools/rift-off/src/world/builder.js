@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Accum, trs } from './util.js';
 import { PALETTE } from './palette.js';
-import { makeWet } from './materials.js';
+import { makeMossy, makeSoil, SWAY } from './materials.js';
 
 /**
  * WORLD — the assembler.
@@ -37,12 +37,14 @@ const _UP = new THREE.Vector3(0, 1, 0);
  * little better but multiplies draw calls through the prepass and four shadow
  * cascades, which is the wrong trade at this map size.
  */
-const CHUNK = 64;
+const CHUNK = 32;
+/** Metres to the edge of a clump of leaves beyond which it is drawn with fewer, larger ones. */
+const FAR_LEAVES = 9;
 
 export class Assembler {
   constructor({ materials, rng, render, custom = null, wetness = { value: 0 } }) {
     this.materials = materials;
-    /** Neon, facades, screens: see materials.js. */
+    /** Leaves, glass, posters: see materials.js. */
     this.custom = custom;
     this.wetness = wetness;
     this.rng = rng;
@@ -55,6 +57,7 @@ export class Assembler {
     this.lights = [];
     this.meshes = [];
     this.lodGroups = [];
+    this.farGroups = [];
     /**
      * LEVEL -> WORLD. The map is authored around a street running down -Z, then
      * placed in the world so the canonical hero camera looks straight along it.
@@ -128,22 +131,26 @@ export class Assembler {
       return this.mat('concrete');
     }
     m = this.materials.get(def.name, def.opts);
-    if (def.wet) makeWet(m, def.wet, this.wetness);
+    if (def.wet) makeSoil(m, def.wet, this.wetness, this.custom.soil);
+    if (def.moss) makeMossy(m);
     this._mats.set(key, m);
     return m;
   }
 
   surfaceOf(key) {
-    return PALETTE[key]?.surface ?? (key.startsWith('facade') || key === 'shops' || key === 'screen' ? 'glass' : 'metal');
+    return PALETTE[key]?.surface ?? (key === 'glass_old' ? 'glass' : SWAY[key] ? 'foliage' : 'concrete');
   }
 
   // --------------------------------------------------------- static batch --
   /** Merge a transformed geometry into the batch for `key`. */
   add(key, geo, matrix = null, opts = null) {
-    let a = this._static.get(key);
+    // Merged by quarter of the map, so what is behind you is not drawn.
+    const e = matrix?.elements;
+    const id = e && key !== 'road' ? `${key}|${e[12] < 0 ? 0 : 1}${e[14] < 0 ? 0 : 1}` : key;
+    let a = this._static.get(id);
     if (!a) {
-      a = new Accum(`world:${key}`);
-      this._static.set(key, a);
+      a = new Accum(`world:${id}`);
+      this._static.set(id, a);
     }
     a.add(geo, this._x(matrix), opts);
     return this;
@@ -183,7 +190,7 @@ export class Assembler {
   // ------------------------------------------------------------ instanced --
   /**
    * @param {string} id
-   * @param {object} spec { geo, key, castShadow, chunk, maxDist, collide }
+   * @param {object} spec { geo, far, key, castShadow, chunk, maxDist, collide }
    */
   proto(id, spec) {
     if (this._protos.has(id)) return id;
@@ -213,11 +220,17 @@ export class Assembler {
       receiveShadow: spec.receiveShadow !== false,
       chunk: spec.chunk !== false,
       maxDist: spec.maxDist ?? 0,
+      far: spec.far ?? null,
       matrices: [],
       masks: [],
       noPrepass: !!spec.noPrepass,
     });
     return id;
+  }
+
+  /** Let `id` be drawn as `other`: fewer shapes, fewer draws. */
+  same(id, other) {
+    this._protos.set(id, this._protos.get(other));
   }
 
   has(id) {
@@ -320,8 +333,9 @@ export class Assembler {
   /** Build the meshes, add them to `root`, register collision with physics. */
   finalize(root, physics) {
     // --- merged static geometry ---
-    for (const [key, acc] of this._static) {
+    for (const [id, acc] of this._static) {
       if (acc.empty) continue;
+      const key = id.split('|')[0];
       const geo = acc.build();
       const mesh = new THREE.Mesh(geo, this.mat(key));
       mesh.name = `world_${key}`;
@@ -330,10 +344,7 @@ export class Assembler {
       mesh.castShadow = lit;
       mesh.receiveShadow = lit;
       if (!lit) mesh.userData.owNoShadow = true;
-      if (key === 'glow') {
-        mesh.userData.owNoPrepass = true;
-        mesh.renderOrder = 4;
-      }
+      if (SWAY[key]) mesh.userData.owSway = SWAY[key];
       mesh.matrixAutoUpdate = false;
       mesh.userData.surface = this.surfaceOf(key);
       mesh.userData.collision = false; // proxies own collision
@@ -372,10 +383,12 @@ export class Assembler {
         im.name = `prop_${p.id}`;
         im.castShadow = p.castShadow;
         im.receiveShadow = p.receiveShadow;
+        if (!p.castShadow) im.userData.owNoShadow = true;
         im.matrixAutoUpdate = false;
         im.userData.surface = this.surfaceOf(p.key);
         im.userData.collision = false;
         if (p.noPrepass) im.userData.owNoPrepass = true;
+        if (SWAY[p.key]) im.userData.owSway = SWAY[p.key];
         let needColor = false;
         for (let j = 0; j < list.length; j++) if (p.masks[list[j]]) needColor = true;
         if (needColor) {
@@ -398,6 +411,7 @@ export class Assembler {
         this.stats.instances += list.length;
         const tri = (p.geo.index ? p.geo.index.count : p.geo.getAttribute('position').count) / 3;
         this.stats.instTris += tri * list.length;
+        if (p.far) this.farGroups.push({ im, near: p.geo, far: p.far });
         if (p.maxDist > 0) {
           im.userData.owLodDist = p.maxDist;
           this.lodGroups.push(im);
@@ -445,6 +459,13 @@ export class Assembler {
       const d = _v.copy(camera.position).distanceTo(_sph.center) - _sph.radius;
       im.visible = d < im.userData.owLodDist;
     }
+    for (const g of this.farGroups) {
+      const s = g.im.boundingSphere;
+      const d = _v.copy(camera.position).distanceTo(s.center) - s.radius;
+      // A little slack, so a step to and fro at the border changes nothing.
+      const at = g.im.geometry === g.far ? FAR_LEAVES - 2 : FAR_LEAVES;
+      g.im.geometry = d > at ? g.far : g.near;
+    }
   }
 
   dispose() {
@@ -457,7 +478,11 @@ export class Assembler {
     for (const c of this.collisionRoot?.children ?? []) c.geometry?.dispose();
     this.meshes.length = 0;
     this.lodGroups.length = 0;
-    for (const p of this._protos.values()) p.geo?.dispose();
+    this.farGroups.length = 0;
+    for (const p of this._protos.values()) {
+      p.geo?.dispose();
+      p.far?.dispose();
+    }
     this._protos.clear();
     this._static.clear();
     this._collide.clear();

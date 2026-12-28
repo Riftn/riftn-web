@@ -1,4 +1,5 @@
 /** The work areas for a livestream and a stage. */
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Video from '@/components/ui/cut-icons/video';
@@ -90,7 +91,7 @@ export function StageWork({ title, onTitle, name, avatar, cover, onAir }: {
     <>
       <div className="cp-media cp-stage" data-keep-dark>
         {cover && <img src={cover.preview} alt="" className="cp-hero-blur" />}
-        <textarea rows={1} className="cp-stage-title" data-post-title value={title} maxLength={140} onChange={(e) => onTitle(e.target.value.replace(/\n/g, ' '))} placeholder={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} aria-label={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} />
+        <GrowingTextarea rows={1} className="cp-stage-title" data-post-title value={title} maxLength={140} max={228} onValue={(words) => onTitle(words.replace(/\n/g, ' '))} placeholder={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} aria-label={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} />
         <div className="cp-stage-host">
           <span>{avatar ? <img src={avatar} alt="" /> : <b>{name.charAt(0).toUpperCase()}</b>}</span>
           <b>{name}</b>

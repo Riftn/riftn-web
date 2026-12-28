@@ -11,6 +11,7 @@
  * direct message; likes and views show only to the owner. Your own moments
  * show who watched instead of a reply bar.
  */
+import { MessageField } from '@/components/ui/growing-field';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { suspendPageMediaSessions } from '@/lib/media-session';
 import { pauseMediaOutside } from '@/lib/pause-media-in';
@@ -274,7 +275,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const viewedRef = useRef(new Set<string>());
   const changedRef = useRef(false);
   const originalRequest = useRef<symbol | null>(null);
-  const replyInput = useRef<HTMLInputElement>(null);
+  const replyInput = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const sendingReply = useRef(false);
 
   // Covered, the open post owns playback: holding the page here paused its
@@ -523,7 +524,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
     if (pull.current || sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
-      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a, [data-sv-slide]')) return;
+      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, textarea, a, [data-sv-slide]')) return;
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS);
     press.current = { x: e.clientX, y: e.clientY, t: performance.now(), timer,
       onViewers: !!target.closest('[data-sv-viewers-trigger]'),
@@ -1241,17 +1242,17 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {t('messages.reply', { defaultValue: 'Reply' })}
               </button>
             ) : item.allowReplies ? (
-              <input
+              <MessageField
                 key={item.id}
                 ref={replyInput}
                 data-sv-field
                 value={reply}
                 maxLength={500}
                 readOnly={sending}
-                onChange={e => setReply(e.target.value)}
+                onValue={setReply}
+                onSend={() => void submitReply()}
                 onFocus={() => setTyping(true)}
                 onBlur={() => setTyping(false)}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
                 placeholder={t('messages.reply', { defaultValue: 'Reply' })}
                 aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
               />

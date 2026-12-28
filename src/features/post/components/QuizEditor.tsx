@@ -1,3 +1,4 @@
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Trash2 } from 'lucide-react';
@@ -81,10 +82,10 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
           <li key={qi} className="space-y-1.5">
             <div className="flex items-start gap-2">
               <span className="pt-2 text-xs text-white/50">{qi + 1}.</span>
-              <textarea
+              <GrowingTextarea
                 value={question.q}
                 rows={2}
-                onChange={(e) => setQuestion(qi, { q: e.target.value.slice(0, 300) })}
+                onValue={(q) => setQuestion(qi, { q: q.slice(0, 300) })}
                 placeholder={t('quiz.questionPlaceholder', 'Question')}
                 className="min-h-10 min-w-0 flex-1 resize-none rounded-lg bg-white/5 px-2.5 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
               />

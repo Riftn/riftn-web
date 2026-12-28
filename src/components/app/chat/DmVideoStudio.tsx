@@ -1,3 +1,4 @@
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
 import type { StudioEdits } from '@/features/post/lib/studioPaint';
@@ -754,13 +755,13 @@ export function DmMediaStudio({
                 {pickedText ? (
                   <>
                     <div className="flex items-start gap-2">
-                      <textarea
+                      <GrowingTextarea
                         ref={textInputRef}
                         data-testid="video-text-input"
                         value={pickedText.text}
                         rows={1}
                         maxLength={140}
-                        onChange={(e) => patchText(pickedText.id, { text: e.target.value })}
+                        onValue={(text) => patchText(pickedText.id, { text })}
                         placeholder={_copy('dmVideo.textPlaceholder', { defaultValue: 'Type here' })}
                         className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                       />

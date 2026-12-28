@@ -1,7 +1,7 @@
 /**
  * The solo modes. Each one is a set of rules the director (index.js) runs:
  *   tuning      how tough the units are
- *   spawn(d)    decides who comes through the rift next
+ *   spawn(d)    decides which machine wakes up next
  *   tick(d,dt)  runs the clock and the win or lose conditions
  *   hud(d)      what the top of the screen says
  * `d` is the director.
@@ -27,25 +27,74 @@ const waveTable = (n) => [
 ];
 
 export const UPGRADES = [
-  { id: 'damage', name: 'Hot Rounds', text: '+20% gun damage', icon: 'bolt', apply: (d) => (d.weapons.damageScale += 0.2) },
-  { id: 'rate', name: 'Overclock', text: '+15% rate of fire', icon: 'fast', apply: (d) => (d.weapons.rateScale += 0.15) },
-  { id: 'health', name: 'Thick Skin', text: '+30 health, healed now', icon: 'heart', apply: (d) => { d.player.health.max += 30; d.player.health.value = d.player.health.max; } },
-  { id: 'dash', name: 'Rift Legs', text: '+1 dash', icon: 'dash', max: 2, apply: (d) => (d.player.movement.maxDashes += 1) },
-  { id: 'speed', name: 'Light Feet', text: '+10% move speed', icon: 'run', max: 3, apply: (d) => (d.player.movement.speedScale += 0.1) },
-  { id: 'nade', name: 'Deep Pockets', text: '+1 rift grenade', icon: 'orb', max: 3, apply: (d) => { d.maxGrenades += 1; d.grenades = d.maxGrenades; } },
-  { id: 'leech', name: 'Leech', text: 'Kills heal 8 health', icon: 'leech', max: 3, apply: (d) => (d.leech += 8) },
-  { id: 'crit', name: 'Dead Eye', text: '+50% headshot damage', icon: 'eye', max: 3, apply: (d) => (d.headScale += 0.5) },
-  { id: 'charge', name: 'Live Wire', text: 'Overdrive fills 40% faster', icon: 'wire', max: 3, apply: (d) => (d.chargeScale += 0.4) },
+  { id: 'damage', name: 'Filed Tips', text: '+20% gun damage', icon: 'bolt', apply: (d) => (d.weapons.damageScale += 0.2) },
+  { id: 'rate', name: 'Gun Oil', text: '+15% rate of fire', icon: 'fast', apply: (d) => (d.weapons.rateScale += 0.15) },
+  { id: 'health', name: 'Scrap Vest', text: '+30 health, healed now', icon: 'heart', apply: (d) => { d.player.health.max += 30; d.player.health.value = d.player.health.max; } },
+  { id: 'dash', name: 'Second Wind', text: '+1 dodge', icon: 'dash', max: 2, apply: (d) => (d.player.movement.maxDashes += 1) },
+  { id: 'speed', name: 'Better Boots', text: '+10% move speed', icon: 'run', max: 3, apply: (d) => (d.player.movement.speedScale += 0.1) },
+  { id: 'nade', name: 'Deep Pockets', text: '+1 bomb', icon: 'orb', max: 3, apply: (d) => { d.maxGrenades += 1; d.grenades = d.maxGrenades; } },
+  { id: 'leech', name: 'Field Repairs', text: 'Kills heal 8 health', icon: 'leech', max: 3, apply: (d) => (d.leech += 8) },
+  { id: 'crit', name: 'Weak Spots', text: '+50% damage to lens and battery', icon: 'eye', max: 3, apply: (d) => (d.headScale += 0.5) },
+  { id: 'charge', name: 'Black Coffee', text: 'Adrenaline fills 40% faster', icon: 'wire', max: 3, apply: (d) => (d.chargeScale += 0.4) },
 ];
 
+/** The machines that walk the city in The Hunt, and in what order they start. */
+const PACK = ['vanguard', 'irregular', 'vanguard', 'marksman', 'vanguard', 'breacher', 'irregular', 'vanguard'];
+
 export const MODES = {
+  hunt: {
+    id: 'hunt',
+    name: 'The Hunt',
+    tag: 'They do not know you are here',
+    text: 'Machines walk the city and none of them has seen you. Stay low in the tall grass, use the crossbow, aim for the lens. Then the Old King comes to see what happened.',
+    color: '#6f8f3c',
+    moods: ['gold', 'mist', 'moon'],
+    lives: 3,
+    best: 'time',
+    gun: 'rail',
+    from: [-3.6, 30.2, 0],
+    start(d) {
+      d.stealth = true;
+      d.clock = 0;
+      d.kingLeft = -1;
+      d.kingDone = false;
+      for (const name of PACK.slice(0, Math.max(6, d.maxUnits))) d.spawnPatrol(name);
+    },
+    tuning: () => ({ health: 0.9, damage: 0.95, speed: 1, aim: 0.8, notice: 4.2 }),
+    tick(d, dt) {
+      d.clock += dt;
+      if (d.alive || d.runTime < 1) return;
+      if (d.kingDone) {
+        if (!d.boss) d.finish(true);
+        return;
+      }
+      if (d.kingLeft < 0) {
+        d.kingLeft = 5;
+        d.weapons.refill(1);
+        d.ui.banner.show('The Old King', 'It heard the quiet. It is coming.', 3);
+        d.sound('boss');
+        return;
+      }
+      d.kingLeft -= dt;
+      if (d.kingLeft > 0) return;
+      d.kingDone = true;
+      d.stealth = false;
+      d.spawnUnit('warden');
+    },
+    spawn: () => null,
+    cap: () => 0,
+    gap: () => 9,
+    hud: (d) => ({ label: d.kingLeft >= 0 ? 'The Old King' : 'Still walking', value: d.kingLeft >= 0 && !d.kingDone ? Math.ceil(d.kingLeft) : d.alive, unit: clockText(d.clock) }),
+    result: (d, won) => ({ headline: won ? clockText(d.clock, true) : `${d.kills} down`, best: won ? -Math.round(d.clock * 10) / 10 : null }),
+  },
+
   survival: {
     id: 'survival',
-    name: 'Rift Survival',
+    name: 'Last Stand',
     tag: 'Endless waves',
-    text: 'Hold the square. Every wave is worse, every wave you grow stronger. The Warden comes on wave 5.',
-    color: '#b06bff',
-    moods: ['dusk', 'storm', 'night'],
+    text: 'They wake up in the grass and come for you. Every wave is worse, every wave you patch yourself up better. The Old King walks in on wave 5.',
+    color: '#c9683a',
+    moods: ['gold', 'mist', 'dusk', 'moon'],
     lives: 3,
     best: 'wave',
     start(d) {
@@ -64,7 +113,7 @@ export const MODES = {
           d.bossDue = boss;
           d.applyTuning();
           d.surge();
-          d.ui.banner.show(boss ? 'Warden incoming' : `Wave ${d.wave}`, boss ? 'Aim for the head. Keep moving.' : `${d.queue} machines`, 2.6);
+          d.ui.banner.show(boss ? 'The Old King' : `Wave ${d.wave}`, boss ? 'Go for the red eye. Keep moving.' : `${d.queue} machines`, 2.6);
           d.sound(boss ? 'boss' : 'wave');
           d.setMoodForWave();
         }
@@ -90,11 +139,11 @@ export const MODES = {
 
   strike: {
     id: 'strike',
-    name: 'Strike',
-    tag: '3 minute score attack',
-    text: 'Three minutes. As many machines as you can. Chain kills to build the multiplier.',
-    color: '#ff5a2e',
-    moods: ['dawn', 'dusk'],
+    name: 'Scrap Run',
+    tag: '3 minutes, most points',
+    text: 'Three minutes. Bring down as many machines as you can, quickly one after another, to build the multiplier.',
+    color: '#c79a3a',
+    moods: ['gold', 'dusk'],
     lives: Infinity,
     best: 'score',
     start(d) {
@@ -118,11 +167,11 @@ export const MODES = {
 
   hold: {
     id: 'hold',
-    name: 'Zone Control',
-    tag: 'Take it, hold it',
-    text: 'Stand in the light to charge it. They charge it too when you are gone. First to 100, and the zone moves.',
-    color: '#2ee6c8',
-    moods: ['night', 'storm'],
+    name: 'Signal Fire',
+    tag: 'Stand by the flare',
+    text: 'Help only comes to a flare somebody keeps burning. Stay inside the stakes. The machines stamp it out when you leave. First to 100.',
+    color: '#8c9a4a',
+    moods: ['moon', 'mist'],
     lives: Infinity,
     best: 'margin',
     start(d) {
@@ -148,17 +197,17 @@ export const MODES = {
     cap: (d) => Math.min(d.maxUnits, 8),
     gap: () => 1,
     goal: (d) => d.zonePos,
-    hud: (d) => ({ label: { mine: 'Charging', theirs: 'They have it', fight: 'Contested', free: 'Go to the light' }[d.zoneState] ?? 'Zone', duel: [d.mine, d.theirs], unit: `Moves in ${Math.max(0, Math.ceil(d.zoneLeft))}`, warn: d.zoneState === 'theirs' }),
+    hud: (d) => ({ label: { mine: 'Burning', theirs: 'They are stamping it out', fight: 'Hold them off', free: 'Go to the smoke' }[d.zoneState] ?? 'Flare', duel: [d.mine, d.theirs], unit: `Moves in ${Math.max(0, Math.ceil(d.zoneLeft))}`, warn: d.zoneState === 'theirs' }),
     result: (d) => ({ headline: `${Math.floor(d.mine)} to ${Math.floor(d.theirs)}`, best: Math.round(d.mine - d.theirs) }),
   },
 
   gungame: {
     id: 'gungame',
-    name: 'Gun Game',
-    tag: 'Race through every gun',
-    text: 'Two kills and you get the next gun. Twelve steps, the last one with your bare hands. Beat your time.',
-    color: '#9dff4d',
-    moods: ['dawn', 'night'],
+    name: 'Every Gun',
+    tag: 'Race through all five',
+    text: 'Two kills and you get the next gun. Twelve steps, the last one by hand. Beat your time.',
+    color: '#a8743f',
+    moods: ['dusk', 'gold'],
     lives: Infinity,
     best: 'time',
     steps: ['rifle', 'smg', 'shotgun', 'pistol', 'rail', 'smg', 'rifle', 'shotgun', 'rail', 'pistol', 'smg', 'melee'],
@@ -206,11 +255,12 @@ export const MODES = {
 
   oneshot: {
     id: 'oneshot',
-    name: 'One Shot',
+    name: 'One Arrow',
     tag: 'One hit, both ways',
-    text: 'Every hit kills, theirs too. Rail gun and pistol. Three lives. How far can you go?',
-    color: '#ff3f7f',
-    moods: ['storm', 'night'],
+    text: 'Every hit kills, theirs too. Crossbow and pistol. Three lives. How far can you go?',
+    color: '#a03a2c',
+    gun: 'rail',
+    moods: ['mist', 'dusk'],
     lives: 3,
     best: 'kills',
     start(d) {
@@ -230,7 +280,7 @@ export const MODES = {
   },
 };
 
-export const MODE_ORDER = ['survival', 'strike', 'hold', 'gungame', 'oneshot'];
+export const MODE_ORDER = ['hunt', 'survival', 'strike', 'hold', 'gungame', 'oneshot'];
 
 export function clockText(s, tenths = false) {
   const t = Math.max(0, s);

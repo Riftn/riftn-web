@@ -69,7 +69,7 @@ export class Movement {
     this._leanProbeTimer = 0;
 
     // ---- timers --------------------------------------------------------
-    /** Rift dash: charges refill one at a time. */
+    /** Dodge: charges refill one at a time. */
     this.dashCharges = DASH.charges;
     this.maxDashes = DASH.charges;
     this.dashRefill = 0;
@@ -78,7 +78,7 @@ export class Movement {
     this._dashX = 0;
     this._dashZ = 0;
     /** Jumps left in the air. */
-    this._airJumps = 1;
+    this._airJumps = MOVE.airJumps;
     this.doubleJumped = false;
     this.speedScale = 1;
 
@@ -401,7 +401,7 @@ export class Movement {
     this.dashTime = 0;
     if (this.sliding) this._endSlide(false);
     this.velocity.set(x, y, z);
-    this._airJumps = 1;
+    this._airJumps = MOVE.airJumps;
     this._coyote = 0;
     this._jumpBuffer = 0;
     this.grounded = false;
@@ -421,7 +421,7 @@ export class Movement {
     this._leanProbeTimer = Math.max(0, this._leanProbeTimer - h);
     if (this.grounded) {
       this._coyote = MOVE.coyoteTime;
-      this._airJumps = 1;
+      this._airJumps = MOVE.airJumps;
       this.groundTime += h;
       this.airTime = 0;
     } else {

@@ -1,3 +1,4 @@
+import { MessageField } from '@/components/ui/growing-field';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +34,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   const [busy, setBusy] = useState(false);
   // The comment a reply goes under, while the person is answering one.
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -178,15 +179,18 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
             </button>
           </div>
         )}
-        <div className="mt-2 flex items-center gap-2">
-          <input
+        <div className="mt-2 flex items-end gap-2">
+          <MessageField
             ref={input}
             data-st-dark-glass
             className="h-11 flex-1 min-w-0 rounded-lg px-4 text-[14px] bg-transparent outline-none"
             value={text}
             maxLength={300}
-            onChange={e => setText(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') void send(); if (e.key === 'Escape' && replyTo) { e.stopPropagation(); setReplyTo(null); } }}
+            growClassName="h-auto min-h-11 py-[10px] leading-6"
+            onValue={setText}
+            onSend={() => void send()}
+            returnBreaks
+            onKeyDown={e => { if (e.key === 'Escape' && replyTo) { e.stopPropagation(); setReplyTo(null); } }}
             placeholder={t('stories.addComment', { defaultValue: 'Add a comment for everyone' })}
           />
           {text.trim() && (

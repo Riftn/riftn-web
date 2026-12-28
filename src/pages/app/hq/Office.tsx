@@ -1,3 +1,4 @@
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -586,7 +587,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
       </>}
       {embedded ? <button onClick={()=>draft(person.name)}>{t('hq.native','Start a voice or text draft')}</button> :
         <>
-          <textarea value={prompt} onChange={e=>write(e.target.value)} maxLength={1500} placeholder={t('hq.askOrDescribe','Ask {{name}} anything, or describe a change…',{name:person.name})}/>
+          <GrowingTextarea value={prompt} onValue={write} maxLength={1500} placeholder={t('hq.askOrDescribe','Ask {{name}} anything, or describe a change…',{name:person.name})}/>
           <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();sound.hush();return false;}} disabled={prompt.length>=1500}
             onText={text=>{const said=(prompt+' '+text).trim().slice(0,1500);write(said);ask(said);}}/>
             <button className="hq-ask" onClick={()=>ask(prompt)}>{t('notifications.catchUp.ask')}</button>

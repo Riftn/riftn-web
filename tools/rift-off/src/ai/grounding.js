@@ -87,7 +87,7 @@ export class GroundShadows {
     this.footMat = mk(this.footTexture, 0.85);
 
     this.body = this._mesh(this._src, this.bodyMat, this.capacity, 'ai-ground-ao-body');
-    this.feet = this._mesh(this._src, this.footMat, this.capacity * 2, 'ai-ground-ao-feet');
+    this.feet = this._mesh(this._src, this.footMat, this.capacity * 4, 'ai-ground-ao-feet');
     parent.add(this.body);
     parent.add(this.feet);
 
@@ -153,11 +153,12 @@ export class GroundShadows {
     const scale = agent.scale ?? 1;
     const crouch = agent.crouch ? 0.86 : 1;
     if (this._nBody < this.capacity) {
-      this._place(this.body, this._nBody++, p.x, p.y, p.z, 0.44 * scale * crouch, 0.34 * scale * crouch, agent.yaw);
+      this._place(this.body, this._nBody++, p.x, p.y, p.z, (agent.machine ? agent.radius * 1.3 : 0.44) * scale * crouch, (agent.machine ? agent.radius * 2.6 : 0.34) * scale * crouch, agent.yaw);
     }
     const an = agent.animator;
     if (!an?.bonePos) return;
-    for (const name of FEET) {
+    const size = agent.machine ? agent.radius * 2.1 : 1;
+    for (const name of agent.machine ? TOES : FEET) {
       if (this._nFeet >= this.feet.instanceMatrix.count) break;
       an.bonePos(name, this._foot);
       if (!Number.isFinite(this._foot.y)) continue;
@@ -172,8 +173,8 @@ export class GroundShadows {
         this._foot.x,
         p.y,
         this._foot.z,
-        0.15 * scale * k,
-        0.21 * scale * k,
+        0.15 * size * k,
+        0.21 * size * k,
         agent.yaw
       );
     }
@@ -193,3 +194,4 @@ export class GroundShadows {
 }
 
 const FEET = ['FootR', 'FootL'];
+const TOES = ['ToeFL', 'ToeFR', 'ToeHL', 'ToeHR'];

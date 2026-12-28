@@ -2,9 +2,9 @@ import { P } from './atlas.js';
 import { resetSpawn } from './particles.js';
 
 /**
- * Energy bolts: a bright streak in the colour of the gun that fired it, a softer
- * glow around it and a white-hot head. They travel, slowly enough to be seen
- * crossing the square and, for the ones coming at you, to be dodged by eye.
+ * Tracer rounds: a thin hot streak, a fainter glow behind it and a bright head.
+ * They travel, slowly enough to be seen crossing the square and, for the ones
+ * coming at you, to be dodged by eye.
  */
 
 const MIN_SPEED = 55;
@@ -39,14 +39,14 @@ export function spawnTracer(fx, from, to, speed, color) {
   s.x = ox; s.y = oy; s.z = oz;
   s.vx = dx * v; s.vy = dy * v; s.vz = dz * v;
   s.tile = P.STREAK;
-  s.size0 = 0.075;
-  s.size1 = 0.06;
-  s.stretch = 0.26;
+  s.size0 = 0.034;
+  s.size1 = 0.03;
+  s.stretch = 0.12;
   s.life = life;
   s.drag = 0.02;
   s.gravity = 0;
-  s.r0 = rgb.r; s.g0 = rgb.g; s.b0 = rgb.b; s.i0 = 26;
-  s.r1 = rgb.r; s.g1 = rgb.g; s.b1 = rgb.b; s.i1 = 16;
+  s.r0 = rgb.r; s.g0 = rgb.g; s.b0 = rgb.b; s.i0 = 15;
+  s.r1 = rgb.r; s.g1 = rgb.g; s.b1 = rgb.b; s.i1 = 10;
   s.alphaCurve = 0.25;
   s.soft = 0.1;
   s.seed = rng.float();
@@ -57,14 +57,14 @@ export function spawnTracer(fx, from, to, speed, color) {
   s.x = ox; s.y = oy; s.z = oz;
   s.vx = dx * v; s.vy = dy * v; s.vz = dz * v;
   s.tile = P.STREAK;
-  s.size0 = 0.15;
-  s.size1 = 0.11;
-  s.stretch = 0.6;
+  s.size0 = 0.07;
+  s.size1 = 0.055;
+  s.stretch = 0.26;
   s.life = life;
   s.drag = 0.02;
   s.gravity = 0;
-  s.r0 = rgb.r; s.g0 = rgb.g; s.b0 = rgb.b; s.i0 = 6;
-  s.r1 = rgb.r; s.g1 = rgb.g; s.b1 = rgb.b; s.i1 = 2.5;
+  s.r0 = rgb.r; s.g0 = rgb.g; s.b0 = rgb.b; s.i0 = 3;
+  s.r1 = rgb.r; s.g1 = rgb.g; s.b1 = rgb.b; s.i1 = 1.4;
   s.alphaCurve = 0.3;
   s.soft = 0.14;
   s.seed = rng.float();
@@ -80,8 +80,8 @@ export function spawnTracer(fx, from, to, speed, color) {
   s.life = life;
   s.drag = 0.02;
   s.gravity = 0;
-  s.r0 = 0.5 + rgb.r * 0.5; s.g0 = 0.5 + rgb.g * 0.5; s.b0 = 0.5 + rgb.b * 0.5; s.i0 = 30;
-  s.r1 = 0.3 + rgb.r * 0.7; s.g1 = 0.3 + rgb.g * 0.7; s.b1 = 0.3 + rgb.b * 0.7; s.i1 = 18;
+  s.r0 = 0.5 + rgb.r * 0.5; s.g0 = 0.5 + rgb.g * 0.5; s.b0 = 0.5 + rgb.b * 0.5; s.i0 = 16;
+  s.r1 = 0.3 + rgb.r * 0.7; s.g1 = 0.3 + rgb.g * 0.7; s.b1 = 0.3 + rgb.b * 0.7; s.i1 = 11;
   s.alphaCurve = 0.2;
   s.soft = 0.08;
   s.seed = rng.float();

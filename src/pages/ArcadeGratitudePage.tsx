@@ -12,6 +12,7 @@
  *
  * The rules live in riftn-backend src/games/gratitude.service.ts.
  */
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
@@ -334,9 +335,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               className="flex items-end gap-2 rounded-3xl bg-white/[0.06] p-1.5 pl-4 ring-1 ring-white/10"
               onSubmit={(e) => { e.preventDefault(); void send(); }}
             >
-              <textarea
+              <GrowingTextarea
                 value={text}
-                onChange={(e) => setText(e.target.value.slice(0, game.maxChars))}
+                max={128}
+                onValue={(words) => setText(words.slice(0, game.maxChars))}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
                 rows={1}
                 placeholder={t('games.gratitude.placeholder', { defaultValue: 'I am grateful for…' })}

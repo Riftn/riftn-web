@@ -1,3 +1,4 @@
+import { MessageField } from '@/components/ui/growing-field';
 import type { ProfileAsk } from "./useProfileChat";
 import { useState } from 'react';
 import { ChevronLeft, Heart, PenLine, Plus, Zap, ArrowUp } from 'lucide-react';
@@ -127,13 +128,14 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
           e.preventDefault();
           submit();
         }}
-        className="mt-1.5 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/15"
+        className="mt-1.5 flex items-end gap-2 pl-4 pr-1.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/15"
       >
-        <input
+        <MessageField
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onValue={setQuestion}
+          onSend={submit}
           placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}…' })}
-          className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-white/40 outline-none py-1.5"
+          className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-white/40 outline-none py-1.5 max-md:leading-6 md:self-center"
           enterKeyHint="send"
         />
         <button

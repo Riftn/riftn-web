@@ -1,7 +1,7 @@
 /** Shared by the visible sky and the reflection probe. */
 export const SKY_GLSL = /* glsl */ `
 precision highp float;
-uniform vec3 uZenith, uMid, uHorizon, uCloud, uRift, uRiftEdge, uKeyDir, uKeyCol, uFogCol;
+uniform vec3 uZenith, uMid, uHorizon, uCloud, uKeyDir, uKeyCol, uFogCol;
 uniform vec4 uAir;
 uniform float uTime, uPulse;
 
@@ -24,27 +24,6 @@ float fbm( vec2 p, int n ) {
   return s;
 }
 
-// The tear hangs over the north end of the map, a little off centre.
-const vec3 RIFT_DIR = vec3( 0.149, 0.452, -0.879 );
-const vec3 RIFT_X = vec3( 0.9859, 0.0, 0.1671 );
-const vec3 RIFT_Y = vec3( -0.0755, 0.8919, 0.4457 );
-
-/** x: distance to the crack, y: how open it is here, z: glow around it. */
-vec3 riftShape( vec3 d, int q ) {
-  float facing = dot( d, RIFT_DIR );
-  if ( facing < 0.2 ) return vec3( 9.0, 0.0, 0.0 );
-  vec2 p = vec2( dot( d, RIFT_X ), dot( d, RIFT_Y ) ) / facing;
-  float y = p.y * 1.25;
-  float open = pow( max( 0.0, 1.0 - y * y * 3.4 ), 0.8 );
-  float zig = ( vn( vec2( y * 5.0, 1.7 ) ) - 0.5 ) * 0.17
-            + ( vn( vec2( y * 17.0, 4.1 ) ) - 0.5 ) * 0.06;
-  if ( q > 0 ) zig += ( vn( vec2( y * 58.0, uTime * 0.6 ) ) - 0.5 ) * 0.014;
-  float w = 0.072 * open * ( 0.6 + 0.8 * vn( vec2( y * 9.0, 8.0 ) ) );
-  float dist = abs( p.x - zig - p.y * 0.16 ) - w;
-  float glow = exp( -length( vec2( p.x - zig * 0.5, p.y * 0.55 ) ) * 3.4 );
-  return vec3( dist, open, glow );
-}
-
 vec3 skyColor( vec3 d, int q ) {
   float y = d.y;
   float up = max( y, 0.0 );
@@ -55,10 +34,9 @@ vec3 skyColor( vec3 d, int q ) {
   float sun = max( dot( normalize( vec3( d.x, 0.12, d.z ) ), normalize( vec3( uKeyDir.x, 0.12, uKeyDir.z ) ) ), 0.0 );
   col += uHorizon * ( 0.55 * pow( sun, 5.0 ) * exp( -up * 4.5 ) );
   float disc = max( dot( d, uKeyDir ), 0.0 );
-  col += uKeyCol * ( 0.05 * pow( disc, 90.0 ) + 0.9 * smoothstep( 0.99955, 0.9998, disc ) );
+  col += uKeyCol * ( 0.045 * pow( disc, 26.0 ) + 0.16 * pow( disc, 220.0 ) + 1.4 * smoothstep( 0.9994, 0.9998, disc ) );
 
-  vec3 rs = riftShape( d, q );
-  float pulse = 1.0 + uPulse * 1.6;
+  float pulse = uPulse;
 
   // Stars, only for the visible sky.
   if ( q > 0 && uAir.z > 0.01 && y > 0.0 ) {
@@ -69,7 +47,7 @@ vec3 skyColor( vec3 d, int q ) {
     col += vec3( 0.75, 0.85, 1.0 ) * ( smoothstep( 0.992, 1.0, s ) * exp( -dot( f, f ) * 26.0 ) * tw * uAir.z * smoothstep( 0.05, 0.4, y ) );
   }
 
-  // One cloud deck, lit from below by the city and from behind by the tear.
+  // One cloud deck, lit from behind by the sun.
   float cloud = 0.0;
   if ( y > 0.015 && uAir.w > 0.0 ) {
     vec2 cp = d.xz / ( y + 0.16 ) * 1.15 + vec2( uTime * 0.012, uTime * 0.004 );
@@ -78,50 +56,41 @@ vec3 skyColor( vec3 d, int q ) {
     float thick = smoothstep( 0.45, 0.85, n );
     vec3 cc = mix( uCloud, uZenith * 0.7 + uMid * 0.25, thick * 0.75 );
     cc += uCloud * pow( disc, 6.0 ) * 0.9 * ( 1.0 - thick );
-    cc += uRiftEdge * rs.z * ( 0.55 + 0.9 * ( 1.0 - thick ) ) * pulse;
+    cc += vec3( 0.8, 0.9, 1.0 ) * pulse * ( 1.0 - 0.6 * thick );
     col = mix( col, cc, cloud * smoothstep( 0.015, 0.16, y ) * 0.92 );
   }
 
-  // The tear itself: hot rim, a starfield-like void inside, light bleeding out.
-  if ( rs.x < 8.0 ) {
-    col += uRiftEdge * ( rs.z * rs.z * 0.62 * pulse );
-    float body = smoothstep( 0.006, -0.012, rs.x ) * step( 0.02, rs.y );
-    float rim = exp( -abs( rs.x ) * 95.0 ) * smoothstep( 0.0, 0.25, rs.y );
-    float haze = exp( -max( rs.x, 0.0 ) * 17.0 ) * smoothstep( 0.0, 0.5, rs.y );
-    float swirl = q > 0 ? fbm( vec2( rs.x * 26.0, d.y * 14.0 - uTime * 0.35 ), 3 ) : 0.5;
-    vec3 inner = uRift * ( 0.5 + 2.6 * swirl * swirl ) + vec3( 0.5 ) * smoothstep( 0.62, 0.8, swirl );
-    col = mix( col, inner * pulse, body );
-    col += ( uRift * 2.6 + 0.7 ) * rim * pulse + uRiftEdge * haze * 0.85 * pulse;
-  }
-
-  // Two rows of far towers. They fade into the haze, so they cost one lookup
-  // each and give the city a horizon in every direction.
-  if ( y < 0.34 ) {
+  // Two rows of far ruins with trees along their feet. They fade into the
+  // haze, so they cost a few lookups and give the city a horizon all round.
+  if ( y < 0.36 ) {
     float az = atan( d.z, d.x );
     for ( int k = 0; k < 2; k ++ ) {
       float fk = float( k );
-      float n = 74.0 + fk * 62.0;
+      float n = 64.0 + fk * 58.0;
       float a = ( az / 6.2831853 + 0.5 ) * n + fk * 0.37;
       float id = floor( a );
       float r = h11( id + fk * 131.0 );
-      float hgt = ( 0.055 + 0.17 * r * r * r + 0.045 * vn( vec2( id * 0.13, 3.0 ) ) ) * ( 1.18 - fk * 0.36 );
       float fx = fract( a );
-      float inset = 0.06 + 0.2 * h11( id * 3.7 );
-      if ( y > hgt * 0.72 ) inset += 0.16;
-      float body = step( inset, fx ) * step( fx, 1.0 - inset * 0.6 ) * smoothstep( 0.0012, -0.0012, y - hgt );
-      vec3 far = mix( uFogCol * 1.25, uZenith * 0.5 + uFogCol * 0.45, 0.35 + 0.4 * ( 1.0 - fk ) );
+      float hgt = ( 0.04 + 0.2 * r * r * r + 0.05 * vn( vec2( id * 0.13, 3.0 ) ) ) * ( 1.22 - fk * 0.4 );
+      // broken tops: a bite out of one side, in storeys
+      float bite = h11( id * 2.3 + 7.0 );
+      float edge = bite < 0.5 ? fx : 1.0 - fx;
+      hgt *= 1.0 - 0.45 * smoothstep( 0.35, 0.95, edge ) * step( 0.25, r );
+      hgt = floor( hgt * 95.0 ) / 95.0 + 0.004 * vn( vec2( a * 23.0, 1.0 ) );
+      float inset = 0.05 + 0.2 * h11( id * 3.7 );
+      float body = step( inset, fx ) * step( fx, 1.0 - inset * 0.6 ) * smoothstep( 0.0014, -0.0014, y - hgt );
+      float tree = ( 0.03 + 0.045 * vn( vec2( a * 1.7, 9.0 ) ) + 0.014 * vn( vec2( a * 13.0, 4.0 ) ) ) * ( 1.15 - fk * 0.35 );
+      float wood = smoothstep( 0.002, -0.002, y - tree );
+      vec3 veil = uFogCol * 1.35 + uHorizon * 0.1;
+      vec3 far = mix( uZenith * 0.3 + uFogCol * 0.35, veil, 0.42 + 0.34 * fk );
       if ( q > 0 ) {
-        vec2 w = vec2( fx * 9.0, y * 210.0 );
-        float lit = step( 0.72, h21( floor( w ) + id * 17.0 ) );
+        vec2 w = vec2( fx * 9.0, y * 190.0 );
         vec2 wf = fract( w );
-        lit *= step( 0.2, wf.x ) * step( wf.x, 0.8 ) * step( 0.3, wf.y );
-        vec3 wc = mix( vec3( 1.0, 0.62, 0.3 ), vec3( 0.3, 0.75, 1.0 ), step( 0.55, h11( id * 5.1 ) ) );
-        far += wc * lit * ( 0.42 - fk * 0.16 ) * smoothstep( 0.0, 0.05, y );
-        float crown = smoothstep( 0.004, 0.0, abs( y - hgt + 0.004 ) ) * step( 0.7, r );
-        far += mix( uRiftEdge, uRift, h11( id * 9.0 ) ) * crown * 1.3;
+        float hole = step( 0.22, wf.x ) * step( wf.x, 0.8 ) * step( 0.32, wf.y ) * step( 0.25, h21( floor( w ) + id * 17.0 ) );
+        far *= 1.0 - 0.16 * hole * ( 1.0 - 0.6 * fk );
       }
-      far += uRiftEdge * rs.z * 0.25 * pulse;
       col = mix( col, far, body );
+      col = mix( col, mix( uFogCol * vec3( 0.42, 0.55, 0.34 ), veil, 0.38 + 0.36 * fk ), wood );
     }
   }
 
@@ -153,7 +122,7 @@ void main() {
 }
 `;
 
-/** Equirectangular bake. Below the horizon: wet street under city light. */
+/** Equirectangular bake. Below the horizon: grass and soil. */
 export const ENV_FRAG = /* glsl */ `
 in vec2 vUv;
 layout(location = 0) out vec4 fragColor;
@@ -163,12 +132,69 @@ void main() {
   float cl = cos( lat );
   vec3 d = vec3( cl * cos( az ), sin( lat ), cl * sin( az ) );
   vec3 c = skyColor( normalize( vec3( d.x, abs( d.y ), d.z ) ), 0 );
-  if ( d.y < 0.0 ) c = mix( c * 0.5, uFogCol * 0.6, smoothstep( 0.0, -0.3, d.y ) );
-  // Neon at street level: soft bands of colour for wet surfaces to pick up.
-  float band = exp( -pow( ( d.y - 0.1 ) * 7.0, 2.0 ) );
-  float n = vn( vec2( az * 5.0, 2.0 ) );
-  c += band * ( uRiftEdge * smoothstep( 0.62, 0.8, n ) + uRift * smoothstep( 0.36, 0.2, n ) ) * 0.9;
+  if ( d.y < 0.0 ) c = mix( c * 0.5, ( uFogCol * 0.35 + uKeyCol * 0.02 ) * vec3( 0.8, 1.0, 0.45 ), smoothstep( 0.0, -0.3, d.y ) );
+  // Walls and trees stand round you: the low sky is greener and dimmer.
+  float band = exp( -pow( ( d.y - 0.06 ) * 5.0, 2.0 ) );
+  c = mix( c, c * vec3( 0.5, 0.62, 0.4 ), band * smoothstep( 0.3, 0.6, vn( vec2( az * 4.0, 2.0 ) ) ) );
   fragColor = vec4( min( c, vec3( 9.0 ) ), 1.0 );
+}
+`;
+
+/**
+ * Sun in the air: how much of the first stretch of every view ray the sun can
+ * reach, read from the shadow cascades. Drawn small and blurred.
+ */
+export const shaftFrag = (cascades, steps) => /* glsl */ `
+precision highp float;
+precision highp sampler2DArray;
+uniform sampler2D tDepth;
+uniform sampler2DArray owCsmMaps;
+uniform mat4 owCsmMatrix[ ${cascades} ];
+uniform vec4 owCsmSplit;
+uniform mat4 uInvProj, uCamWorld;
+uniform vec3 uCamPos;
+uniform float uFrame;
+in vec2 vUv;
+layout(location = 0) out vec4 fragColor;
+void main() {
+  float z = texture( tDepth, vUv ).r;
+  if ( z <= 0.0 ) z = 1e4;
+  vec4 h = uInvProj * vec4( vUv * 2.0 - 1.0, 1.0, 1.0 );
+  vec3 vd = h.xyz / h.w;
+  vd /= max( 1e-6, - vd.z );
+  float far = min( z, owCsmSplit[ ${cascades - 1} ] * 0.92 );
+  vec3 dir = mat3( uCamWorld ) * vd;
+  float n = fract( 52.9829189 * fract( dot( gl_FragCoord.xy + uFrame * 5.588, vec2( 0.06711056, 0.00583715 ) ) ) );
+  float sum = 0.0;
+  float prev = 0.0;
+  for ( int i = 0; i < ${steps}; i ++ ) {
+    float t = ( float( i ) + n ) / float( ${steps} );
+    t = far * t * t;
+    float seg = t - prev;
+    prev = t;
+    vec3 p = uCamPos + dir * t;
+    int c = ${cascades - 1};
+    for ( int k = ${cascades - 1}; k >= 0; k -- ) if ( t < owCsmSplit[ k ] ) c = k;
+    vec4 s = owCsmMatrix[ c ] * vec4( p, 1.0 );
+    vec3 q = s.xyz / s.w * 0.5 + 0.5;
+    float lit = step( q.z - 0.0006, texture( owCsmMaps, vec3( q.xy, float( c ) ) ).r );
+    sum += lit * seg * exp( - max( p.y, 0.0 ) * 0.045 ) * exp( - t * 0.02 );
+  }
+  fragColor = vec4( sum, 0.0, 0.0, 1.0 );
+}
+`;
+
+export const SHAFT_BLUR = /* glsl */ `
+precision highp float;
+uniform sampler2D tColor;
+uniform vec2 uStep;
+in vec2 vUv;
+layout(location = 0) out vec4 fragColor;
+void main() {
+  float s = texture( tColor, vUv ).r * 0.227;
+  s += ( texture( tColor, vUv + uStep * 1.385 ).r + texture( tColor, vUv - uStep * 1.385 ).r ) * 0.3162;
+  s += ( texture( tColor, vUv + uStep * 3.231 ).r + texture( tColor, vUv - uStep * 3.231 ).r ) * 0.0703;
+  fragColor = vec4( s, 0.0, 0.0, 1.0 );
 }
 `;
 
@@ -176,31 +202,36 @@ export const HAZE_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
+uniform sampler2D tShaft;
 uniform mat4 uInvProj, uCamWorld;
-uniform vec3 uCamPos, uFogCol, uHorizon, uRiftEdge, uKeyDir, uKeyCol;
+uniform vec3 uCamPos, uFogCol, uHorizon, uKeyDir, uKeyCol;
 uniform vec4 uAir;
-uniform float uPulse;
+uniform float uPulse, uShaft;
 in vec2 vUv;
 layout(location = 0) out vec4 fragColor;
 void main() {
   vec4 c = texture( tColor, vUv );
   float z = texture( tDepth, vUv ).r;
+  vec4 h = uInvProj * vec4( vUv * 2.0 - 1.0, 1.0, 1.0 );
+  vec3 vd = h.xyz / h.w;
+  vec3 rd = mat3( uCamWorld ) * normalize( vd );
+  float toSun = max( dot( rd, uKeyDir ), 0.0 );
   if ( z > 0.0 ) {
-    vec4 h = uInvProj * vec4( vUv * 2.0 - 1.0, 1.0, 1.0 );
-    vec3 vd = h.xyz / h.w;
     vd *= z / max( 1e-6, -vd.z );
     float dist = length( vd );
-    vec3 rd = mat3( uCamWorld ) * vd / max( dist, 1e-4 );
     // Exponential height fog, integrated in closed form.
     float b = uAir.y;
     float k = rd.y * b;
     float t = abs( k ) > 1e-5 ? ( 1.0 - exp( -k * dist ) ) / k : dist;
     float od = uAir.x * exp( -max( uCamPos.y, 0.0 ) * b ) * max( t, 0.0 );
     float f = 1.0 - exp( -od );
-    float sun = pow( max( dot( rd, uKeyDir ), 0.0 ), 6.0 );
-    float north = pow( max( -rd.z, 0.0 ), 4.0 );
-    vec3 fog = uFogCol + uKeyCol * 0.035 * sun + uRiftEdge * ( 0.09 * north * ( 1.0 + 2.0 * uPulse ) );
-    c.rgb = mix( c.rgb, fog, clamp( f, 0.0, 0.92 ) );
+    vec3 fog = uFogCol + uKeyCol * ( 0.028 * pow( toSun, 4.0 ) ) + vec3( 0.3, 0.35, 0.4 ) * uPulse;
+    c.rgb = mix( c.rgb, fog, clamp( f, 0.0, 0.94 ) );
+  }
+  if ( uShaft > 0.0 ) {
+    // Forward scattering: bright towards the sun, still there with it behind you.
+    float ph = 0.0007 + 0.0058 * pow( toSun, 5.0 ) + 0.0014 * toSun;
+    c.rgb += uKeyCol * ( texture( tShaft, vUv ).r * ph * uShaft );
   }
   fragColor = c;
 }

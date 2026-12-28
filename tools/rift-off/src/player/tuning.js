@@ -24,7 +24,7 @@ export const JUMP_APEX = 1.12;
 /** v = sqrt(2 g h) — solved from the apex so tuning the apex is meaningful. */
 export const JUMP_SPEED = Math.sqrt(2 * Math.abs(GRAVITY) * JUMP_APEX);
 
-/** The rift dash. */
+/** The dodge. */
 export const DASH = { charges: 2, refill: 2.4, time: 0.15, speed: 22, exit: 8.6 };
 
 export const STANCE = {
@@ -55,6 +55,8 @@ export const STANCE = {
 };
 
 export const MOVE = {
+  /** Extra jumps in the air. You climb walls here instead. */
+  airJumps: 0,
   sprintSpeed: 8.4,
   tacSprintSpeed: 8.9,
 

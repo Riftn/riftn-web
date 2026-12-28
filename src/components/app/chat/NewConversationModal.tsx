@@ -35,7 +35,9 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import dehubCoin from '@/assets/dehub-coin.png';
 import padlockImg from '@/assets/padlock.png';
-import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { MessageField } from '@/components/ui/growing-field';
+import { Input, INPUT_CLASS } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -366,13 +368,13 @@ function FeePaymentStep({
       {/* Message input */}
       <div>
         <p className="text-white/60 text-xs mb-1.5">{_copy("copy.7a057bd996a3", { defaultValue: "Your message" })}</p>
-        <Input
-          type="text"
+        <MessageField
           placeholder={_copy("copy.75e4e6c299c4", { defaultValue: "Type your first message..." })}
           value={messageText}
-          onChange={(e) => setMessageText(e.target.value)}
+          onValue={setMessageText}
           disabled={isSending}
-          className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-11 text-sm"
+          className={cn(INPUT_CLASS, "bg-white/5 border-white/10 text-white placeholder:text-white/30 h-11 text-sm")}
+          growClassName="h-auto min-h-11 py-[11px] leading-5"
         />
       </div>
 

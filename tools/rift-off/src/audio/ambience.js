@@ -1,7 +1,8 @@
 /**
  * AUDIO / AMBIENCE
  *
- * Three continuous beds: wind, city and a low rumble.
+ * Wind through leaves, a low rumble, and what lives here: birds by day, insects
+ * after dark, old steel that creaks now and then.
  * Everything is driven by audio-rate LFOs
  * rather than per-frame JS automation, so the beds cost nothing on the main
  * thread, and every scheduled event's time, position, pitch and level comes from
@@ -84,18 +85,19 @@ export class Ambience {
       this.nodes.push(src, bp, g);
     }
 
-    /* ---- distant city: traffic hum, HVAC, indistinct life --------- */
+    /* ---- leaves: thousands of small dry touches ------------------- */
     {
-      const src = bank.source('pink', rng, 0.9, true);
-      const lp = biquad(actx, 'lowpass', 480, 0.7);
-      const hp = biquad(actx, 'highpass', 70, 0.7);
-      const g = gain(actx, 0.06);
+      const src = bank.source('pink', rng, 1.3, true);
+      const lp = biquad(actx, 'lowpass', 6800, 0.5);
+      const hp = biquad(actx, 'highpass', 1900, 0.6);
+      const g = gain(actx, 0.05);
       series(src, hp, lp, g).connect(outdoorLP);
       src.start(0, src._offset);
       this._lfo(0.023, 0.025, g.gain);
-      this._lfo(0.0311, 120, lp.frequency);
+      this._lfo(0.0311, 1500, lp.frequency);
+      this._lfo(0.21, 0.012, g.gain);
       this.nodes.push(src, lp, hp, g);
-      this._cityGain = g;
+      this._leafGain = g;
     }
 
     /* ---- low rumble: sub-100 Hz, always there ------------- */
@@ -127,6 +129,8 @@ export class Ambience {
   _reseedTimers() {
     const r = this.rng;
     this._timers.gust = r.range(4, 14);
+    this._timers.life = r.range(1, 3);
+    this._timers.creak = r.range(12, 30);
   }
 
   /** Outdoor content is filtered and dropped when the listener is enclosed. */
@@ -149,6 +153,78 @@ export class Ambience {
       T.gust = r.range(5, 16);
       this._gust();
     }
+    T.life -= dt;
+    if (T.life <= 0) {
+      T.life = this.night ? r.range(0.5, 1.6) : r.range(0.8, 4.5);
+      if (this.night) this._cricket();
+      else this._bird();
+    }
+    T.creak -= dt;
+    if (T.creak <= 0) {
+      T.creak = r.range(14, 40);
+      this._creak();
+    }
+  }
+
+  /** A place for one small sound, somewhere around you. */
+  _spot(level) {
+    const pan = this.actx.createStereoPanner();
+    pan.pan.value = this.rng.signed() * 0.9;
+    const g = gain(this.actx, level * lerp(1, 0.4, this.enclosure));
+    g.connect(pan);
+    pan.connect(this._outdoorLP);
+    setTimeout(() => pan.disconnect(), 6000);
+    return g;
+  }
+
+  _voice(out, type, t, from, to, len, level) {
+    const o = osc(this.actx, type, from);
+    const g = gain(this.actx, 0);
+    sweep(o.frequency, t, from, to, len);
+    ad(g.gain, t, level, len * 0.25, len * 0.75);
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + len * 1.5 + 0.05);
+  }
+
+  /** One of three songs: a trill, two falling notes, a dove far off. */
+  _bird() {
+    const r = this.rng;
+    const t = this.actx.currentTime + 0.05;
+    const kind = r.int(0, 2);
+    const out = this._spot(r.range(0.012, 0.045));
+    if (kind === 0) {
+      const f = r.range(3200, 5200);
+      const n = r.int(4, 11);
+      for (let i = 0; i < n; i++) this._voice(out, 'sine', t + i * 0.085, f * (1 + (i % 2) * 0.12), f * 0.9, 0.06, 1);
+    } else if (kind === 1) {
+      const f = r.range(2400, 3600);
+      this._voice(out, 'sine', t, f * 1.25, f * 1.2, 0.22, 1);
+      this._voice(out, 'sine', t + 0.3, f, f * 0.93, 0.34, 1);
+    } else {
+      const f = r.range(430, 560);
+      for (const [at, k, len] of [[0, 1, 0.3], [0.42, 1.12, 0.55], [1.08, 1, 0.34], [1.5, 1, 0.34]]) this._voice(out, 'sine', t + at, f * k, f * k * 0.96, len, 1.3);
+    }
+  }
+
+  _cricket() {
+    const r = this.rng;
+    const t = this.actx.currentTime + 0.05;
+    const out = this._spot(r.range(0.006, 0.02));
+    const f = r.range(3900, 4700);
+    const n = r.int(3, 7);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) this._voice(out, 'triangle', t + i * 0.19 + k * 0.032, f, f, 0.022, 1);
+  }
+
+  /** A sign, a car roof, a stair that has rusted for thirty years. */
+  _creak() {
+    const r = this.rng;
+    const t = this.actx.currentTime + 0.05;
+    const out = this._spot(r.range(0.01, 0.03));
+    const f = r.range(260, 620);
+    this._voice(out, 'sawtooth', t, f, f * r.range(1.1, 1.5), r.range(0.4, 0.9), 0.5);
+    this._voice(out, 'sawtooth', t + 0.7, f * 1.3, f * 0.95, r.range(0.4, 0.8), 0.35);
   }
 
   /** A gust: level swell plus the lowpass opening as the air speeds up. */

@@ -42,7 +42,7 @@ const mood = MOOD_ORDER.includes(moodParam)
   ? moodParam
   : multiplayer && Number.isFinite(seedParam)
     ? MOOD_ORDER[(seedParam >>> 0) % MOOD_ORDER.length]
-    : 'dusk';
+    : 'gold';
 
 // `phone` is the low tier with a shorter, cheaper shadow range. It keeps the
 // name `low` so everything keyed on the tier name (texture size, shader taps,

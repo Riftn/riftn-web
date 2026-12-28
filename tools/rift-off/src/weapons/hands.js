@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { box, blob, latheZ, rodZ, dome, extrude, roundRect, ring, mergeAll } from './geometry.js';
 
 /**
@@ -70,8 +71,8 @@ function segment(len, r0, r1) {
 
 /** Padded segment cover on the dorsal side (glove reinforcement). */
 function segmentPad(len, r) {
-  const g = blob(r * 1.55, r * 0.55, len * 0.78, r * 0.25, 2);
-  g.translate(0, r * 0.78, -len * 0.46);
+  const g = blob(r * 1.3, r * 0.4, len * 0.5, r * 0.18, 2);
+  g.translate(0, r * 0.74, -len * 0.5);
   return g;
 }
 
@@ -218,13 +219,13 @@ function buildGlove(materials, opts = {}) {
   const pads = [];
   for (let i = 0; i < 4; i++) {
     const x = w * (0.335 - i * 0.223);
-    const cap = blob(w * 0.17, h * 0.3, palmLen * 0.3, 0.005 * scale, 3);
+    const cap = blob(w * 0.165, h * 0.2, palmLen * 0.24, 0.003 * scale, 3);
     // outboard caps sit slightly lower, following the knuckle arch
     const drop = Math.abs(i - 1.5) > 1 ? h * 0.055 : 0;
     cap.translate(x, h * 0.46 - drop, -palmLen * 0.82);
     pads.push(cap);
   }
-  const backPanel = blob(w * 0.44, h * 0.17, palmLen * 0.22, 0.005 * scale, 3);
+  const backPanel = blob(w * 0.62, h * 0.12, palmLen * 0.16, 0.0018 * scale, 3);
   backPanel.translate(0, h * 0.44, -palmLen * 0.4);
   pads.push(backPanel);
   // Palm grip patch.
@@ -318,94 +319,71 @@ function buildThumb(materials, scale = 1, spec = THUMB) {
 const THUMB = { l0: 0.05, l1: 0.032, r0: 0.0115, r1: 0.0102, r2: 0.0078 };
 
 /**
- * One bone of the suit: a stretch-fabric limb with armour plates over it. The
- * forearm carries a long white guard with a light line and a wrist console.
- * Built along +Z, then turned to run along -Z like every bone here.
+ * One bone of the jacket: heavy canvas that bunches at the elbow and the wrist,
+ * with a flat-felled seam, a rolled cuff, a leather strap and a few turns of
+ * cord. Built along +Z, then turned to run along -Z like every bone here.
  */
 function buildSleeve(mats, len, r0, r1, opts = {}) {
-  const SEG = 28;
+  const SEG = 34;
   const mesh = new THREE.Object3D();
   const add = (list, mat) => {
     const g = mergeAll(list);
     g.rotateY(Math.PI);
     mesh.add(new THREE.Mesh(g, mat));
   };
-  const R = (t) => (opts.limb ? (t < 0.27 ? r0 * (0.86 + 0.24 * (t / 0.27)) : r0 * 1.1 + (r1 * 0.98 - r0 * 1.1) * ((t - 0.27) / 0.73)) : r0 + (r1 - r0) * t);
-
-  const cloth = [];
+  const R = (t) => (opts.limb ? (t < 0.27 ? r0 * (0.92 + 0.2 * (t / 0.27)) : r0 * 1.12 + (r1 * 1.12 - r0 * 1.12) * ((t - 0.27) / 0.73)) : r0 + (r1 - r0) * t);
+  // How much the cloth stands off the arm at a point: slack folds that run
+  // round it at a slant and crowd together near the two joints.
+  const fold = (t, a) => {
+    const crowd = 0.35 + 0.65 * Math.pow(Math.abs(t - 0.45) * 1.9, 1.5);
+    const p = t * 26 + Math.sin(a + 0.8) * 1.7 + Math.sin(a * 2 + t * 5) * 0.6;
+    const ridge = 1 - Math.abs(Math.sin(p));
+    return (ridge * ridge * 0.0052 - 0.0012 + Math.sin(a * 3 + t * 9) * 0.0012) * crowd;
+  };
+  const N = 46;
   const pts = [[0, 0], [-0.004, r0 * 0.7]];
-  const N = 15;
-  for (let i = 0; i <= N; i++) {
-    const t = i / N;
-    // ribbed fabric: shallow bands that catch the light
-    pts.push([len * t, R(t) * (i % 2 ? 1.0 : 0.955)]);
-  }
+  for (let i = 0; i <= N; i++) pts.push([(len * i) / N, R(i / N)]);
   pts.push([len + 0.003, r1 * 0.8], [len + 0.004, 0]);
   const shell = latheZ(pts, SEG);
-  if (opts.limb) shell.scale(1.06, 0.94, 1);
-  cloth.push(shell);
-  const joint = latheZ([[len - r1, 0], [len - r1 * 0.8, r1 * 0.8], [len, r1 * 1.02], [len + r1 * 0.7, r1 * 0.5], [len + r1 * 0.8, 0]], 20);
-  cloth.push(joint);
-  add(cloth, mats.sleeve);
-
-  // A plate is a slice of a slightly larger tube with bevelled ends. Lathe
-  // angles start at +X... the slice is centred on the back of the arm (+Y).
-  const plate = (t0, t1, lift, arc, out) => {
-    const z0 = len * t0;
-    const z1 = len * t1;
-    const a = R(t0) + lift;
-    const c = R(t1) + lift;
-    const prof = [[z0 + 0.003, a - 0.006], [z0, a - 0.002], [z0 + 0.004, a], [z1 - 0.004, c], [z1, c - 0.002], [z1 - 0.003, c - 0.006]];
-    const g = latheZ(prof, 16, -arc / 2, arc);
-    // bring the middle of the slice to +Y
-    g.computeBoundingBox();
-    const cx = (g.boundingBox.min.x + g.boundingBox.max.x) / 2;
-    const cy = (g.boundingBox.min.y + g.boundingBox.max.y) / 2;
-    g.rotateZ(Math.PI / 2 - Math.atan2(cy, cx));
-    if (opts.limb) g.scale(1.06, 0.96, 1);
-    out.push(g);
-  };
-  const plates = [];
-  const dark = [];
-  const light = [];
+  const pos = shell.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const r = Math.hypot(x, y);
+    if (r < 1e-4) continue;
+    const k = 1 + fold(pos.getZ(i) / len, Math.atan2(y, x)) / r;
+    pos.setXY(i, x * k * (opts.limb ? 1.05 : 1), y * k * (opts.limb ? 0.95 : 1));
+  }
+  shell.computeVertexNormals();
+  const cloth = [shell];
+  cloth.push(latheZ([[len - r1, 0], [len - r1 * 0.8, r1 * 0.8], [len, r1 * 1.02], [len + r1 * 0.7, r1 * 0.5], [len + r1 * 0.8, 0]], 20));
+  const leather = [];
+  const thread = [];
+  const roll = (z, w, r, t) => latheZ([[z, r - t], [z + w * 0.12, r - t * 0.2], [z + w * 0.4, r], [z + w * 0.75, r - t * 0.15], [z + w, r - t]], SEG);
   if (opts.limb) {
-    plate(0.1, 0.5, 0.0065, 2.5, plates);
-    plate(0.53, 0.8, 0.0062, 2.3, plates);
-    plate(0.04, 0.86, 0.0035, 2.9, dark);
-    const top = (t) => (R(t) + 0.0068) * 0.96;
-    for (const [t0, t1] of [[0.14, 0.46], [0.56, 0.77]]) {
-      const l = box(0.0042, 0.0016, len * (t1 - t0), 0.0005, 1);
-      const m = (t0 + t1) / 2;
-      l.rotateX(Math.atan2(top(t0) - top(t1), len * (t1 - t0)));
-      l.translate(0.0, top(m) + 0.0002, len * m);
-      light.push(l);
-    }
-    const cuff = latheZ([[len - 0.034, r1 * 1.02], [len - 0.03, r1 * 1.2], [len - 0.012, r1 * 1.2], [len - 0.008, r1 * 1.05]], SEG);
-    dark.push(cuff);
-    const band = latheZ([[len - 0.0225, r1 * 1.2], [len - 0.0222, r1 * 1.222], [len - 0.0198, r1 * 1.222], [len - 0.0195, r1 * 1.2]], SEG);
-    light.push(band);
-    if (opts.console) {
-      const z = len * 0.665;
-      const y = top(0.665);
-      const b = blob(0.043, 0.013, 0.05, 0.004, 3);
-      b.translate(0, y + 0.004, z);
-      dark.push(b);
-      const s = box(0.034, 0.0012, 0.038, 0.0006, 1);
-      s.translate(0, y + 0.0108, z);
-      light.push(s);
-      for (let i = 0; i < 3; i++) {
-        const k = blob(0.005, 0.005, 0.009, 0.0015, 2);
-        k.translate(0.023, y + 0.005, z - 0.014 + i * 0.014);
-        plates.push(k);
-      }
+    // the cuff, turned back twice
+    cloth.push(roll(len - 0.05, 0.036, r1 * 1.36, 0.012), roll(len - 0.026, 0.024, r1 * 1.3, 0.012));
+    // strap and buckle half way up the arm
+    const z = len * 0.62;
+    const r = R(0.62) + 0.0042;
+    leather.push(roll(z, 0.02, r, 0.005));
+    const buckle = blob(0.024, 0.005, 0.026, 0.002, 2);
+    buckle.translate(-0.006, r * 0.96, z + 0.01);
+    thread.push(buckle);
+    // cord wound round the wrist
+    for (let i = 0; i < 4; i++) {
+      const g = ring(r1 * 1.12, 0.0017, 30, 6);
+      g.rotateX(0.05 * (i % 2 ? 1 : -1));
+      g.translate(0, 0, len - 0.071 + i * 0.0042);
+      thread.push(g);
     }
   } else {
-    plate(0.08, 0.42, 0.008, 2.4, plates);
-    plate(0.5, 0.86, 0.0075, 2.2, plates);
+    // a patch on the elbow side, stitched down
+    leather.push(roll(len * 0.3, 0.014, R(0.3) + 0.004, 0.005));
   }
-  add(plates, mats.pad);
-  if (dark.length) add(dark, mats.glove);
-  if (light.length) add(light, mats.seam);
+  add(cloth, mats.sleeve);
+  if (leather.length) add(leather, mats.pad);
+  if (thread.length) add(thread, mats.seam);
   return mesh;
 }
 
@@ -523,7 +501,6 @@ export class Arm {
       folds: 6,
       cuff: true,
       limb: true,
-      console: side < 0,
     });
     this.upperPivot = new THREE.Object3D();
     this.forePivot = new THREE.Object3D();
@@ -998,9 +975,75 @@ export class Arm {
     return this;
   }
 
+  /**
+   * Turn the forty-odd little meshes of an arm into one mesh per material. Every
+   * vertex stays in the space of the joint it was made for, and that joint is its
+   * only bone, so the arm looks and moves exactly as before. Call it last: the
+   * contact solves above read the separate meshes.
+   */
+  weld() {
+    this.root.updateMatrixWorld(true);
+    const byMaterial = new Map();
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (!byMaterial.has(o.material)) byMaterial.set(o.material, []);
+      byMaterial.get(o.material).push(o);
+    });
+    for (const [material, parts] of byMaterial) {
+      const names = Object.keys(parts[0].geometry.attributes).filter((n) => parts.every((o) => o.geometry.attributes[n]));
+      const geos = parts.map((o, bone) => {
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const n of Object.keys(g.attributes)) if (!names.includes(n)) g.deleteAttribute(n);
+        g.morphAttributes = {};
+        const count = g.attributes.position.count;
+        if (o.matrixWorld.determinant() < 0) {
+          // A mirrored hand turns its triangles inside out: swap two corners back.
+          for (const a of Object.values(g.attributes)) {
+            for (let i = 0; i < count; i += 3) {
+              for (let k = 0; k < a.itemSize; k++) {
+                const p = (i + 1) * a.itemSize + k;
+                const q = (i + 2) * a.itemSize + k;
+                [a.array[p], a.array[q]] = [a.array[q], a.array[p]];
+              }
+            }
+          }
+        }
+        const index = new Uint16Array(count * 4);
+        const weight = new Float32Array(count * 4);
+        for (let i = 0; i < count; i++) {
+          index[i * 4] = bone;
+          weight[i * 4] = 1;
+        }
+        g.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4));
+        g.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4));
+        return g;
+      });
+      const mesh = new THREE.SkinnedMesh(mergeGeometries(geos, false), material);
+      const joints = parts.map((o) => {
+        const joint = new THREE.Bone();
+        joint.position.copy(o.position);
+        joint.quaternion.copy(o.quaternion);
+        joint.scale.copy(o.scale);
+        o.parent.add(joint);
+        o.parent.remove(o);
+        o.geometry.dispose();
+        return joint;
+      });
+      mesh.bind(new THREE.Skeleton(joints, joints.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      this.root.add(mesh);
+      for (const g of geos) g.dispose();
+    }
+    return this;
+  }
+
   dispose() {
     this.root.traverse((o) => {
-      if (o.isMesh) o.geometry.dispose();
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      o.skeleton?.dispose();
     });
   }
 }

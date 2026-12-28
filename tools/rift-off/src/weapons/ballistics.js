@@ -104,7 +104,7 @@ export class ProjectileSim {
     this._tracerPayload.speed = speed;
     this._tracerPayload.weapon = p.weapon;
     this._tracerPayload.color = p.weapon?.color;
-    this._tracerPayload.beam = !!p.weapon?.beam;
+    this._tracerPayload.arrow = !!p.weapon?.arrow;
     this.ctx.events.emit('bullet:tracer', this._tracerPayload);
   }
 

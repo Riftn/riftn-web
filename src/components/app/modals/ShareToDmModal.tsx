@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { MessageField } from '@/components/ui/growing-field';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -36,7 +38,7 @@ import Gem from "@/components/ui/cut-icons/diamond";
 
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { Input } from '@/components/ui/input';
+import { Input, INPUT_CLASS } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { useConversations, useUserSearchForDM } from '@/hooks/use-messages';
@@ -329,13 +331,14 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <span className="truncate">{captionOpen ? captionLabel : caption.trim() || captionLabel}</span>
             </button>
             {captionOpen && (
-              <Input
+              <MessageField
                 autoFocus
                 aria-label={captionLabel}
                 value={caption}
-                onChange={(e) => setCaption(e.target.value.slice(0, 500))}
+                onValue={(words) => setCaption(words.slice(0, 500))}
                 placeholder={captionLabel}
-                className="mt-2 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl"
+                className={cn(INPUT_CLASS, "mt-2 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl")}
+                growClassName="h-auto min-h-10 leading-5"
               />
             )}
           </div>}

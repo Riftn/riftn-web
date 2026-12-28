@@ -584,22 +584,22 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'claude-of-duty',
     creator: 'riftn',
     get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
-    get tagline() { return _translateCopy("copy.3a948d29fc74", { defaultValue: "Shoot, dash and portal your way through a broken neon city." }); },
-    get description() { return _translateCopy("copy.89d3d656c1f2", { defaultValue: "A fast first-person shooter in a city torn open by a rift. Five solo modes, a boss, five guns, rift grenades and online rooms for eight players." }); },
+    get tagline() { return _translateCopy("copy.10753f59abeb", { defaultValue: "Hide in the tall grass and hunt the machines that walk a ruined green city." }); },
+    get description() { return _translateCopy("copy.e54860d26fce", { defaultValue: "A first-person shooter in a city that nature took back. Sneak through tall grass, hunt walking machines in six solo modes, or play online with up to eight players." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: '/arcade/riftoff-2.webp',
+    art: '/arcade/riftoff-3.webp',
     artTitled: true,
     // Read off the engine's own default bindings, not written from memory.
     get controls() {
       return [
       _translateCopy("copy.ff73efa451e4", { defaultValue: "Move with W, A, S, D or the arrow keys. Look and shoot with the mouse." }),
-      _translateCopy("copy.0be1d645103b", { defaultValue: "Space jumps, Shift sprints and C crouches. Press C while you sprint to slide." }),
-      _translateCopy("copy.97f4103fbc7d", { defaultValue: "E dashes, G throws a rift grenade, V is melee and R reloads." }),
-      _translateCopy("copy.dc6c21ed7e17", { defaultValue: "1, 2 or Tab swap guns. F starts Overdrive when it is charged. Escape pauses." }),
+      _translateCopy("copy.909deb8242ec", { defaultValue: "Space jumps, Shift sprints and C crouches. Crouch in tall grass and the machines lose sight of you." }),
+      _translateCopy("copy.d130c19891d4", { defaultValue: "E dodges, G throws a ticking bomb, V strikes by hand and R reloads." }),
+      _translateCopy("copy.71bc3eefe48b", { defaultValue: "1 to 5 or Tab swap guns. F gives you adrenaline when it is charged. Escape pauses." }),
       _translateCopy("copy.ede9325a7987", { defaultValue: "On a phone, move with the stick on the left, drag to look around and tap the buttons on the right." }),
       ];
     },
-    get artAlt() { return _translateCopy("copy.8caca541423c", { defaultValue: "First-person view of a white rifle firing at a red armoured boss in front of a glowing portal in a neon city" }); },
+    get artAlt() { return _translateCopy("copy.4d255f6b5cec", { defaultValue: "First-person view of a taped-up rifle aimed at a tall walking machine with antlers and one red eye, in a ruined city full of plants" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',

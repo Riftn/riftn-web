@@ -9,6 +9,7 @@
  * not change. Groups and paid chats just open the chat.
  */
 
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -330,10 +331,11 @@ function AccountBanner({ walletAddress }: { walletAddress: string }) {
                 className="flex items-end gap-2 p-3"
                 onSubmit={(e) => { e.preventDefault(); void send(); }}
               >
-                <textarea
+                <GrowingTextarea
                   ref={inputRef}
                   value={text}
-                  onChange={(e) => setText(e.target.value)}
+                  max={112}
+                  onValue={setText}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();

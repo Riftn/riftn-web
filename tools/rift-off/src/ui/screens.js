@@ -1,6 +1,7 @@
 import { keep } from '../core/keep.js';
 import { el, setText } from './util.js';
 import { icon } from './icons.js';
+import { GAME_NAME } from '../core/brand.js';
 import { MODES, MODE_ORDER } from '../game/modes.js';
 
 const EMBEDDED = window.parent !== window;
@@ -13,8 +14,8 @@ const leaveGame = () => {
 };
 
 const KEYS = [
-  ['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Jump, twice in the air'], ['E', 'Dash'], ['C', 'Crouch, slide'],
-  ['Mouse', 'Aim and fire'], ['R', 'Reload'], ['1 to 5', 'Guns'], ['Q', 'Last gun'], ['G', 'Rift grenade'], ['V', 'Blade'], ['F', 'Overdrive'],
+  ['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Jump, climb'], ['E', 'Dodge'], ['C', 'Crouch, slide, hide'],
+  ['Mouse', 'Aim and fire'], ['R', 'Reload'], ['1 to 5', 'Guns'], ['Q', 'Last gun'], ['G', 'Ticking bomb'], ['V', 'Strike by hand'], ['F', 'Adrenaline'],
 ];
 
 const button = (parent, text, cls, fn) => {
@@ -102,7 +103,7 @@ export class Screens {
     else if (k === 'Enter' || k === 'Space') {
       e.preventDefault();
       if (performance.now() - this._shownAt > 350) this.list?.[this.index]?.click();
-    } else if (/^Digit[1-5]$/.test(k)) this.list?.[Number(k[5]) - 1]?.click();
+    } else if (/^Digit[1-6]$/.test(k)) this.list?.[Number(k[5]) - 1]?.click();
     else return;
     e.stopPropagation();
   }
@@ -135,8 +136,8 @@ export class Screens {
     const p = this._page('title', parent);
     el('div', 'shade', p);
     const w = el('h1', 'word hv', p);
-    el('span', null, w, 'Rift');
-    el('span', null, w, 'Off');
+    w.append(GAME_NAME);
+    el('small', null, w, 'Overgrown');
     const c = el('div', 'corner', p);
     button(c, 'Settings', null, () => this.pause());
     if (EMBEDDED) button(c, 'Leave', null, leaveGame);
@@ -145,9 +146,7 @@ export class Screens {
     this.cards = MODE_ORDER.map((id, i) => {
       const m = MODES[id];
       const b = button(cards, undefined, 'card', () => this.ctx.events.emit('ui:mode', { id }));
-      b.style.setProperty('--c', m.color);
       const inn = el('div', 'in', b);
-      inn.innerHTML = icon(id);
       el('b', 'hv', inn, m.name);
       b._tag = el('span', null, inn, m.tag);
       b._sel = () => setText(this.pitch, m.text);
@@ -162,7 +161,7 @@ export class Screens {
       const best = game?._best(MODES[id], null).text;
       setText(this.cards[i]._tag, best ? `Best: ${best}` : MODES[id].tag);
     });
-    this._show('title', this.cards, Math.max(0, MODE_ORDER.indexOf(this._last ?? 'survival')));
+    this._show('title', this.cards, Math.max(0, MODE_ORDER.indexOf(this._last ?? 'hunt')));
   }
 
   /* ------------------------------------------------------------- upgrades -- */
@@ -170,7 +169,7 @@ export class Screens {
     const p = this._page('perks', parent);
     el('div', 'shade full', p);
     const m = el('div', 'mid', p);
-    this.perksT = el('h2', null, m, 'Pick an upgrade');
+    this.perksT = el('h2', null, m, 'Patch yourself up');
     this.perksS = el('p', null, m);
     const row = el('div', 'perks', m);
     this.perkCards = [0, 1, 2].map((i) => {
@@ -185,7 +184,7 @@ export class Screens {
   }
 
   showUpgrades(cards, wave) {
-    setText(this.perksS, `Wave ${wave} is down. It lasts for the whole run.`);
+    setText(this.perksS, `Wave ${wave} is down. Take one thing with you, it lasts for the whole run.`);
     this.perkCards.forEach((b, i) => {
       const c = cards[i];
       b.style.display = c ? '' : 'none';
@@ -216,7 +215,6 @@ export class Screens {
 
   showResults(r) {
     this._last = r.mode.id;
-    this.pages.over.style.setProperty('--accent', r.mode.color);
     setText(this.overT, r.won ? `${r.mode.name} complete` : r.mode.name);
     setText(this.overB, r.headline);
     setText(this.overS, r.record ? 'New personal best' : r.best ? `Your best: ${r.best}` : '');
