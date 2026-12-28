@@ -120,7 +120,7 @@ import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
 import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
-import { usePostTipCount } from '@/hooks/use-post-tip-count';
+import { biggerGift, usePostTipCount, usePostTopGift } from '@/hooks/use-post-tip-count';
 import { usePostGift } from '@/lib/post-gift';
 import { TipGemIcon } from './TipGemIcon';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -1059,7 +1059,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const [showTipModal, setShowTipModal] = useState(false);
   const { data: tipCount = 0 } = usePostTipCount(postId, currentShort?.totalTips);
   const shortPostId = currentShort?.id != null ? String(currentShort.id) : undefined;
-  const postGift = usePostGift(shortPostId);
+  const sentGift = usePostGift(shortPostId);
+  /** The biggest gift so far takes the diamond's place, as in the feed. */
+  const postGift = biggerGift(usePostTopGift(postId), sentGift);
 
   // Share counter = reposts + link copies.
   //

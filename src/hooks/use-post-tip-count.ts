@@ -7,29 +7,28 @@
  * The cache stays per-token (['post-tip-count', tokenId]) so TipModal's
  * optimistic patch + targeted invalidation keep working unchanged.
  *
- * The same rows say which gifts a post was given, so the biggest few ride
- * along (['post-top-gifts', tokenId]) and cost no query of their own.
+ * The same rows say which gifts a post was given, so the biggest one rides
+ * along (['post-top-gift', tokenId]) and costs no query of its own.
  */
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount, type GiftTierKey } from '@/lib/live/gift-tiers';
 
-/** What a post's tips come to, and the biggest gifts among them. */
-interface PostTips { total: number; gifts: GiftTierKey[] }
+/** What a post's tips come to, and the biggest gift among them. */
+interface PostTips { total: number; gift: GiftTierKey | null }
 
-/** How many gifts a post shows beside its count. */
-export const TOP_GIFTS = 3;
-const NO_GIFTS: GiftTierKey[] = [];
+/** The biggest gift among these tips. A tip under the smallest gift is no gift. */
+export function topGiftOf(amounts: number[]): GiftTierKey | null {
+  const most = Math.max(0, ...amounts);
+  return most >= BASE_GIFT_TIER.min ? tierFromAmount(most).key : null;
+}
 
-/** The biggest gifts among these tips, richest first, each one once. A tip under the smallest gift is no gift. */
-export function topGiftsOf(amounts: number[]): GiftTierKey[] {
-  const keys: GiftTierKey[] = [];
-  for (const amount of [...amounts].sort((a, b) => b - a)) {
-    if (!(amount >= BASE_GIFT_TIER.min) || keys.length === TOP_GIFTS) break;
-    const key = tierFromAmount(amount).key;
-    if (!keys.includes(key)) keys.push(key);
-  }
-  return keys;
+const minOf = (key: GiftTierKey) => GIFT_TIERS.find((tier) => tier.key === key)?.min ?? 0;
+
+/** The bigger of two gifts, either of which may be missing. */
+export function biggerGift(a?: GiftTierKey | null, b?: GiftTierKey | null): GiftTierKey | undefined {
+  if (!a || !b) return a ?? b ?? undefined;
+  return minOf(b) > minOf(a) ? b : a;
 }
 
 const pendingResolvers = new Map<string, Array<(tips: PostTips) => void>>();
@@ -64,7 +63,7 @@ function flushTipCountBatch() {
       }
       batch.forEach((resolvers, id) => {
         const list = amounts.get(id) ?? [];
-        const tips = { total: list.reduce((sum, amount) => sum + amount, 0), gifts: topGiftsOf(list) };
+        const tips = { total: list.reduce((sum, amount) => sum + amount, 0), gift: topGiftOf(list) };
         resolvers.forEach(resolve => resolve(tips));
       });
     });
@@ -105,38 +104,35 @@ export function usePostTipCount(tokenId?: string, backendTotal?: number) {
   return { data: Math.max(query.data ?? 0, backendTotal ?? 0) };
 }
 
-/** The biggest gifts a post was given, richest first, for everyone who sees it. Asked for with its count, in one query. */
-export function usePostTopGifts(tokenId?: string): GiftTierKey[] {
+/** The biggest gift a post was given, for everyone who sees it. Asked for with its count, in one query. */
+export function usePostTopGift(tokenId?: string): GiftTierKey | undefined {
   const query = useQuery({
-    queryKey: ['post-top-gifts', tokenId],
-    queryFn: () => requestPostTips(tokenId!).then((tips) => (tips.gifts.length ? tips.gifts : NO_GIFTS)),
+    queryKey: ['post-top-gift', tokenId],
+    queryFn: () => requestPostTips(tokenId!).then((tips) => tips.gift),
     enabled: !!tokenId,
     staleTime: 5 * 60_000,
-    placeholderData: NO_GIFTS,
+    // Most posts have none: the plain diamond shows that already.
+    placeholderData: null,
   });
-  return query.data ?? NO_GIFTS;
+  return query.data ?? undefined;
 }
 
-const richestFirst = (a: GiftTierKey, b: GiftTierKey) =>
-  GIFT_TIERS.findIndex((tier) => tier.key === a) - GIFT_TIERS.findIndex((tier) => tier.key === b);
-
-/** A tip this viewer just sent shows at once: on the post's count, and among its gifts when it is big enough to be one. */
+/** A tip this viewer just sent shows at once: on the post's count, and in the diamond's place when it is the biggest gift yet. */
 export function addPostTip(queryClient: QueryClient, tokenId: string, paid: number): void {
   queryClient.cancelQueries({ queryKey: ['post-tip-count', tokenId] });
   queryClient.setQueryData(['post-tip-count', tokenId], (old: number | undefined) => (old || 0) + paid);
   queryClient.invalidateQueries({ queryKey: ['post-tip-count', tokenId], refetchType: 'none' });
   if (!(paid >= BASE_GIFT_TIER.min)) return;
   const key = tierFromAmount(paid).key;
-  queryClient.cancelQueries({ queryKey: ['post-top-gifts', tokenId] });
-  queryClient.setQueryData(['post-top-gifts', tokenId], (old: GiftTierKey[] | undefined) =>
-    (old?.includes(key) ? old : [...(old ?? []), key].sort(richestFirst).slice(0, TOP_GIFTS)));
-  queryClient.invalidateQueries({ queryKey: ['post-top-gifts', tokenId], refetchType: 'none' });
+  queryClient.cancelQueries({ queryKey: ['post-top-gift', tokenId] });
+  queryClient.setQueryData(['post-top-gift', tokenId], (old: GiftTierKey | null | undefined) => biggerGift(old, key));
+  queryClient.invalidateQueries({ queryKey: ['post-top-gift', tokenId], refetchType: 'none' });
 }
 
 /** Reads a post's tips again, once a tip has been written down. */
 export function refreshPostTips(queryClient: QueryClient, tokenId: string): void {
   queryClient.invalidateQueries({ queryKey: ['post-tip-count', tokenId] });
-  queryClient.invalidateQueries({ queryKey: ['post-top-gifts', tokenId] });
+  queryClient.invalidateQueries({ queryKey: ['post-top-gift', tokenId] });
 }
 
 // Same coalescing, keyed by wallet: which of these posts has this viewer tipped?

@@ -8,7 +8,7 @@ import { nothingHovers } from '@/lib/nothing-hovers';
 import { useIsTouchDevice } from '@/hooks/use-touch-device';
 import { useVisualViewportBox } from '@/hooks/use-keyboard-open';
 import { useBlankPoster } from '@/hooks/use-blank-poster';
-import { usePostTipCount, usePostTopGifts } from '@/hooks/use-post-tip-count';
+import { usePostTipCount, usePostTopGift } from '@/hooks/use-post-tip-count';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
 
 const answer = vi.hoisted(() => ({ rows: [] as Array<{ token_id: string; amount: number }> }));
@@ -111,9 +111,9 @@ describe('a post is not drawn again for nothing', () => {
 
   it('draws the tips only when there are some', async () => {
     const settle = () => act(async () => { await new Promise(done => setTimeout(done, 90)); });
-    const none = draws(() => [usePostTipCount('1').data, usePostTopGifts('1').length], WithQueries);
+    const none = draws(() => [usePostTipCount('1').data, usePostTopGift('1')], WithQueries);
     await settle();
-    expect([none.result.current, none.drawn()]).toEqual([[0, 0], 1]);
+    expect([none.result.current, none.drawn()]).toEqual([[0, undefined], 1]);
     answer.rows = [{ token_id: '2', amount: 40 }, { token_id: '2', amount: 2 }];
     const some = draws(() => usePostTipCount('2').data, WithQueries);
     await settle();

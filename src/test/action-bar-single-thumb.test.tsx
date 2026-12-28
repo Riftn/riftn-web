@@ -19,7 +19,7 @@ vi.mock('@/hooks/use-link-copy-count', () => ({
   useLinkCopyFloor: () => 0,
   useTrackPostLinkCopy: () => vi.fn(),
 }));
-vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false, usePostTopGifts: () => [] }));
+vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false, usePostTopGift: () => undefined, biggerGift: () => undefined }));
 vi.mock('@/components/app/cards/PostUtilityButtons', () => ({ PostUtilityButtons: () => null }));
 
 import { ActionBar } from '@/components/app/cards/ActionBar';
