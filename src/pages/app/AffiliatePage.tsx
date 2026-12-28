@@ -491,7 +491,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   <ul className="divide-y divide-white/10 rounded-xl border border-white/10">
                     {(stats?.ctaClicks ?? []).map((c) => (
                       <li key={c.destination} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                        <span className="truncate font-mono text-white/80">{c.destination}</span>
+                        <span className="truncate text-white/80">{c.destination}</span>
                         <span className="shrink-0 text-white/60">{t('affiliateLanding.clicksRow', { count: c.clicks, clicks: c.clicks, unique: c.uniqueVisitors })}</span>
                       </li>
                     ))}
@@ -544,7 +544,7 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
           placeholder={_copy("copy.12a7c0529934", { defaultValue: "/docs/getting-started" })}
           aria-label={_copy("copy.9b44fb81d89e", { defaultValue: "Destination page" })}
           aria-invalid={invalid}
-          className="font-mono text-sm bg-white/[0.04] border-white/10"
+          className="text-sm bg-white/[0.04] border-white/10"
         />
         <Button
           variant="secondary"
@@ -554,7 +554,7 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
         >
           <Copy className="w-4 h-4 mr-2" />{_copy("copy.085cd98e8e2e", { defaultValue: " Copy link" })}</Button>
       </div>
-      <p className={`text-xs font-mono break-all ${invalid ? "text-red-400" : "text-white/50"}`}>
+      <p className={`text-xs break-all ${invalid ? "text-red-400" : "text-white/50"}`}>
         {invalid ? _copy("copy.c184b8c9592f", { defaultValue: "That has to be a page on riftn.com." }) : link}
       </p>
     </div>

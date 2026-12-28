@@ -36,6 +36,8 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  /** Stands beside the main button. Dark and light Legacy draw only the main one solid; every other theme draws both the same. */
+  quiet?: boolean;
   /**
    * Pending state for whatever this button fires. Puts the Riftn mark in the
    * leading icon slot and blocks re-entry, so a slow phone or a slow
@@ -49,11 +51,13 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, quiet = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
+    // styles/main-button.css: neither is the solid key.
+    const side = quiet || size === 'icon' || size === 'iconCompact' ? '' : undefined;
     if (asChild) {
       return (
-        <Comp data-theme-button data-button-variant={variant ?? 'default'} className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
+        <Comp data-theme-button data-quiet-button={side} data-button-variant={variant ?? 'default'} className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
           {children}
         </Comp>
       );
@@ -61,6 +65,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         data-theme-button
+        data-quiet-button={side}
         data-button-variant={variant ?? 'default'}
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}

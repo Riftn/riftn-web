@@ -228,7 +228,7 @@ export function ResetWalletSettings({ preview }: { preview?: Readiness | 'done' 
         icon={<RefreshCw />}
         title={t('resetWallet.title', 'Reset wallet')}
         description={t('resetWallet.rowDesc', 'Lost your wallet, or someone else has its key? Move your account to a new wallet. Your username, posts and followers come with you.')}
-        action={<Button variant="outline" size="sm" className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl" onClick={() => setOpen(true)}>{t('resetWallet.rowButton', 'Reset')}</Button>}
+        action={<Button variant="outline" size="sm" className="rounded-xl" onClick={() => setOpen(true)}>{t('resetWallet.rowButton', 'Reset')}</Button>}
       />
       <ResetWalletDrawer open={open} onOpenChange={setOpen} preview={preview} />
     </>

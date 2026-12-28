@@ -122,6 +122,7 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
         </label>}
         <button
           type="button"
+          data-confirm-button
           onClick={() => void confirm()}
           disabled={paying || !plan || plan.requiresFreeRetry && !retryInterruptedFree}
           className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 text-[14px] font-semibold text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 disabled:opacity-50"

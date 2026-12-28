@@ -386,7 +386,7 @@ export default function PackPage() {
                   className={cn('w-full h-full', pack.kind === 'gif' ? 'object-cover' : 'object-contain')}
                 />
               </div>
-              {(it.shortcode || it.emoji) && (
+              {(it.shortcode || (isOwner && it.emoji)) && (
                 <span className="text-xs text-zinc-400 truncate max-w-full">{it.shortcode ? `:${it.shortcode}:` : it.emoji}</span>
               )}
               {isOwner && (

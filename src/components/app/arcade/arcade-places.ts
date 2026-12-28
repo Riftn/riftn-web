@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
+import { factsOf, WAYS } from '@/config/arcade-finder';
 import { COCHRANIZ3R, groupArcadeGames } from '@/config/arcade-creators';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
@@ -112,6 +113,8 @@ export interface ArcadePlace {
   by: string;
   /** "Price: Free", or what a game costs. Missing while that is not known. */
   price?: string;
+  /** Single player, Multiplayer, Online: all that apply, in that order. */
+  ways: string;
   manualHref?: string;
   onlineHref?: string;
   slowHref?: string;
@@ -144,6 +147,8 @@ export function useArcadePlaces(wallet: string | null) {
   const places = useMemo(() => {
     const made: ArcadePlace[] = [];
     const by = t('arcade.createdBy', 'Created by');
+    const words = { single: t('arcade.waySingle', 'Single player'), multi: t('arcade.wayMulti', 'Multiplayer'), online: t('arcade.wayOnline', 'Online') };
+    const waysOf = (id: string) => WAYS.filter((way) => factsOf(id).ways.includes(way)).map((way) => words[way]).join(' · ');
     const priceOf = (slug: string) => {
       const known = listings.data?.prices;
       if (PRICED.includes(slug) && !known) return undefined;
@@ -172,7 +177,7 @@ export function useArcadePlaces(wallet: string | null) {
         if (game === SQUARE) {
           if (!kids) made.push({
             id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
-            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, price: priceOf(SQUARE.slug),
+            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, price: priceOf(SQUARE.slug), ways: waysOf(SQUARE.slug),
           });
         } else if ('listingSlug' in game) {
           const external = game.href.startsWith('https://');
@@ -180,11 +185,11 @@ export function useArcadePlaces(wallet: string | null) {
           const editable = Boolean(listings.data?.editable.includes(game.listingSlug)), hidden = Boolean(listings.data?.hidden.includes(game.listingSlug));
           if (listings.data && (!hidden || editable)) made.push({
             id: game.listingSlug, title: t(game.titleKey, { defaultValue: game.title }), line: t(game.blurbKey, { defaultValue: game.blurb }),
-            action: t('arcade.play', 'Play'), href: game.href, external, art: game.art, maker, by, price: priceOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
+            action: t('arcade.play', 'Play'), href: game.href, external, art: game.art, maker, by, price: priceOf(game.listingSlug), ways: waysOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
           });
         } else if ('tagline' in game) {
           made.push({
-            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], maker, by, price: priceOf(game.slug),
+            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], maker, by, price: priceOf(game.slug), ways: waysOf(game.slug),
             manualHref: game.manual ? `/arcade/${game.slug}?manual=1` : undefined, onlineHref: game.onlineHref, slowHref: game.slowHref,
           });
         }

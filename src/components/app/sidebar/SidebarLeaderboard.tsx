@@ -271,6 +271,7 @@ export const SidebarLeaderboard = forwardRef<SidebarLeaderboardHandle>(function 
       <div data-view-all className="relative px-3 pt-2 pb-3">
         <LiquidGlassBubble2
           label={t('commandCentre.viewAll')}
+          quiet
           onClick={() => navigate('/app/leaderboard')}
           width="100%"
           height="auto"

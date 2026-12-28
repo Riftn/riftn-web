@@ -183,7 +183,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
       </div>
 
       {!unstakeOnly && <div role="radiogroup" aria-label={t('staking.title', 'Staking')} className="relative grid h-11 grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-1">
-        <span aria-hidden className={cn('absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300 ease-out motion-reduce:transition-none',
+        <span aria-hidden data-pill-thumb className={cn('absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300 ease-out motion-reduce:transition-none',
           direction === 'unstake' && 'translate-x-full')}
           style={{ background: 'var(--control-raised, rgba(255,255,255,0.24))', boxShadow: 'var(--control-shadow, none)' }} />
         {(['stake', 'unstake'] as const).map(option => (
@@ -209,7 +209,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
         </div>
         {over && <p className="px-1 text-xs text-white/60">{t('staking.overBalance', 'That is more than you have.')}</p>}
 
-        <button type="submit" disabled={!ready} aria-busy={busy}
+        <button type="submit" data-confirm-button disabled={!ready} aria-busy={busy}
           className={cn('relative h-12 overflow-hidden rounded-xl border border-white/20 bg-white/10 text-base font-bold text-white transition-[transform,opacity] duration-200 active:scale-[0.98] motion-reduce:active:scale-100',
             !solid && phase !== 'pouring' && 'opacity-50')}>
           {/* The pour: the theme colour fills the button from the left while the stake is on its way. */}

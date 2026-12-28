@@ -198,7 +198,7 @@ export function WalletRecoveryTools() {
         description={backedUpAt
           ? `${t('walletBackup.backedUpOn', { date: new Date(backedUpAt).toLocaleDateString() })}. ${t('walletBackup.backupDescription')}`
           : t('walletBackup.backupDescription')}
-        action={<Button variant="outline" size="sm" className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl" onClick={() => setExportOpen(true)}>{_copy("copy.0054e707d5a9", { defaultValue: "Back up" })}</Button>}
+        action={<Button variant="outline" size="sm" className="rounded-xl" onClick={() => setExportOpen(true)}>{_copy("copy.0054e707d5a9", { defaultValue: "Back up" })}</Button>}
       />
       <BackUpWalletDialog open={exportOpen} onOpenChange={setExportOpen} onBackedUp={loadBackupStatus} />
     </>

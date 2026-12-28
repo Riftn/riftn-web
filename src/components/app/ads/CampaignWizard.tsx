@@ -571,7 +571,6 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <Button
             variant="outline"
-            className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
             disabled={step === 0 || submitting}
             onClick={() => setStep((s) => Math.max(0, s - 1))}
           >
@@ -588,7 +587,6 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
             <div className="flex flex-1 flex-wrap justify-end gap-2">
               <Button
                 variant="outline"
-                className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
                 disabled={submitting}
                 onClick={() => submit(true)}
               >

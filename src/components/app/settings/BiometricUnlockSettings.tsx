@@ -300,7 +300,7 @@ export function BiometricUnlockSettings() {
         <Button
           variant="outline"
           size="sm"
-          className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl shrink-0"
+          className="rounded-xl shrink-0"
           onClick={() => { setLoading(true); void refresh(); }}
         >{_copy("copy.942087cc2d41", { defaultValue: "Retry" })}</Button>
       </div>
@@ -326,7 +326,7 @@ export function BiometricUnlockSettings() {
             <Button
               variant="outline"
               size="sm"
-              className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl shrink-0"
+              className="rounded-xl shrink-0"
               onClick={() => setEnrollOpen(true)}
             >{_copy("copy.419d18afe2d3", { defaultValue: "Add device" })}</Button>
           ) : undefined}
@@ -397,7 +397,7 @@ export function BiometricUnlockSettings() {
               <Button
                 variant="outline"
                 size="sm"
-                className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl w-full"
+                className="rounded-xl w-full"
                 onClick={() => setBackupOpen(true)}
               >{_copy("copy.9fd728c66c9a", { defaultValue: "Add" })}</Button>
             )}

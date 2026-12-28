@@ -44,3 +44,6 @@ export const STILL_STYLE = 'position:absolute;inset:0;width:100%;height:100%;obj
 
 /** The copy 640 px wide that lies beside a game's picture. */
 export const smallArt = (art: string) => /^\/arcade\/[\w-]+\.(?:webp|jpg)$/.test(art) ? art.replace(/\.\w+$/, '.w640.webp') : undefined;
+
+/** The portal behind you where you come in, as an index of the street: the games count from 0, -1 is the start. */
+export const HOME = -2;

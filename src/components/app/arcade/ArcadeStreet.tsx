@@ -21,7 +21,7 @@ import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
 import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { chooseMotion, remember, remembered, streetStill, wantsMotion } from './arcade-view';
+import { chooseMotion, HOME, remember, remembered, streetStill, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
@@ -40,6 +40,8 @@ interface ArcadeStreetProps {
   onFailed: () => void;
   onList: () => void;
   onBack?: () => void;
+  /** Through the big portal at the start of the street. */
+  onHome: () => void;
   onReady?: () => void;
   /** Set inside the app, which opens games and people on its own screens. */
   open?: (what: 'game' | 'person', place: ArcadePlace, href: string) => void;
@@ -47,7 +49,7 @@ interface ArcadeStreetProps {
   children?: ReactNode;
 }
 
-export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady, open, children }: ArcadeStreetProps) {
+export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome, onReady, open, children }: ArcadeStreetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const calm = Boolean(useReducedMotion());
@@ -63,8 +65,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   const lostAt = useRef(-Infinity);
   const ids = places.map((place) => place.id).join();
   const nearby = useRef(-1);
-  const latest = useRef({ places, onReady, onFailed });
-  latest.current = { places, onReady, onFailed };
+  const latest = useRef({ places, onReady, onFailed, home: t('nav.home') });
+  latest.current = { places, onReady, onFailed, home: t('nav.home') };
 
   const go = (place: ArcadePlace, href = place.href) => {
     remember(place.id);
@@ -81,8 +83,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   };
   // The app opens the game on its own screen, over this one.
   const arrive = (picture: HTMLCanvasElement) => { if (!open) carry(picture); };
-  const act = useRef({ go, visit, arrive });
-  act.current = { go, visit, arrive };
+  const act = useRef({ go, visit, arrive, onHome });
+  act.current = { go, visit, arrive, onHome };
 
   useEffect(() => {
     const turned = () => setNarrow(window.innerWidth / window.innerHeight < 0.85);
@@ -101,7 +103,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === remembered()), still, {
           at: (index) => { setAt(index); if (index !== null && index >= 0) remember(now()[index]?.id ?? ''); },
-          enter: (index, picture) => { if (picture) act.current.arrive(picture); act.current.go(now()[index]); },
+          enter: (index, picture) => { if (picture) act.current.arrive(picture); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: () => { setReady(true); latest.current.onReady?.(); },
           failed: () => {
@@ -112,7 +114,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
             document.addEventListener('visibilitychange', rebuild);
             rebuild();
           },
-        });
+        }, latest.current.home);
       } catch { latest.current.onFailed(); }
     });
     return () => { gone = true; street.current?.close(); street.current = null; };
@@ -142,7 +144,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
         Escape: () => street.current?.free(),
       };
       if (walk) street.current?.hold(walk, true);
-      else if (event.code === 'KeyE' && !event.repeat && nearby.current >= 0) street.current?.enter(nearby.current);
+      else if (event.code === 'KeyE' && !event.repeat && nearby.current !== -1) street.current?.enter(nearby.current);
       else if (jump[event.key]) jump[event.key]();
       else return;
       if (walk !== 'run' && event.key !== 'Escape') event.preventDefault();
@@ -214,6 +216,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
             <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
             {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
           </p>
+        ) : shown === HOME ? (
+          <p aria-live="polite">{t('arcade.homePortal', 'Step through the portal to go back to Home.')}</p>
         ) : (
           <p>
             <span data-for="touch">{t('arcade.walkTouch', 'Walk with the pad, or tap the ground to go there. Tap a game to face it.')}</span>
@@ -221,11 +225,13 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
           </p>
         )}
         <div>
-          <button type="button" data-street-icon disabled={!started.current} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
+          <button type="button" data-street-icon disabled={shown === HOME} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
           {place ? (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(shown) : go(place)}>
               <Play aria-hidden /><span>{place.action}</span>
             </button>
+          ) : shown === HOME ? (
+            <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
           ) : (
             <button type="button" data-street-play onClick={() => street.current?.step(1)}><span>{started.current ? t('arcade.nextGame', 'Next game') : t('arcade.startWalking', 'Start walking')}</span></button>
           )}

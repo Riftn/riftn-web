@@ -30,9 +30,9 @@ export function title(canvas: HTMLCanvasElement, words: string, tint: Tint, civi
   x.fillText(words, 512, 67);
 }
 
-/** Who made it, the way a post says it: picture, name, badge, handle. What it costs goes under that. */
-export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, price }: { maker: { name: string; handle?: string }; by: string; price?: string }, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
-  const scale = 112, x = pen(canvas, 6.8 * scale, 2.6 * scale), side = 1.24 * scale, top = 0.64 * scale;
+/** Who made it, the way a post says it: picture, name, badge, handle. How it is played and what it costs go under that. */
+export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, price, ways }: { maker: { name: string; handle?: string }; by: string; price?: string; ways: string }, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
+  const scale = 112, x = pen(canvas, 6.8 * scale, 2.86 * scale), side = 1.2 * scale, top = 0.58 * scale;
   x.fillStyle = '#0a0a0e';
   x.fillRect(0, 0, canvas.width, canvas.height);
   x.save();
@@ -64,13 +64,14 @@ export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, p
   x.textBaseline = 'alphabetic';
   x.fillStyle = 'rgba(255,255,255,.8)';
   x.font = `500 ${0.36 * scale}px ${FACE}`;
-  x.fillText(fits(by, canvas.width - 0.3 * scale), 0.14 * scale, 0.44 * scale);
-  if (price) {
+  x.fillText(fits(by, canvas.width - 0.3 * scale), 0.14 * scale, 0.4 * scale);
+  [ways, price].forEach((words, row) => {
+    if (!words) return;
     x.fillStyle = '#fff';
-    let size = 0.4 * scale;
-    do x.font = `600 ${size}px ${FACE}`; while (x.measureText(price).width > canvas.width - 0.3 * scale && (size -= 2) > 0.28 * scale);
-    x.fillText(fits(price, canvas.width - 0.3 * scale), 0.14 * scale, top + side + 0.52 * scale);
-  }
+    let size = 0.38 * scale;
+    do x.font = `600 ${size}px ${FACE}`; while (x.measureText(words).width > canvas.width - 0.3 * scale && (size -= 2) > 0.28 * scale);
+    x.fillText(fits(words, canvas.width - 0.3 * scale), 0.14 * scale, top + side + (0.48 + row * 0.5) * scale);
+  });
   x.fillStyle = '#fff';
   // A long name is written a little smaller before it is cut short.
   let size = letters;
@@ -139,5 +140,19 @@ export function ground() {
     x.fillStyle = `rgba(${next() > 0.5 ? '190,200,220' : '0,0,0'},${next() * 0.09})`;
     x.fillRect(next() * 1024, next() * 1024, 2, 2);
   }
+  return canvas;
+}
+
+/** What lies behind the portal home: the mark in a blue evening. */
+export function homeward(width: number) {
+  const height = width * 9 / 16, canvas = document.createElement('canvas'), x = pen(canvas, width, height);
+  const sky = x.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#0b1230'); sky.addColorStop(0.62, '#2c4fae'); sky.addColorStop(1, '#8fb2ff');
+  x.fillStyle = sky;
+  x.fillRect(0, 0, width, height);
+  const sun = x.createRadialGradient(width / 2, height * 0.56, 0, width / 2, height * 0.56, height * 0.62);
+  sun.addColorStop(0, 'rgba(255,255,255,.85)'); sun.addColorStop(0.3, 'rgba(190,212,255,.4)'); sun.addColorStop(1, 'rgba(120,158,255,0)');
+  x.fillStyle = sun;
+  x.fillRect(0, 0, width, height);
   return canvas;
 }

@@ -8,7 +8,7 @@
  */
 
 import { lazy, Suspense, useContext, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -28,6 +28,7 @@ const MakeGame = lazy(() => import('@/components/app/arcade/ArcadeStreet').then(
 
 export default function ArcadePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const change = (name: string, value: string | null) => setSearchParams((previous) => {
     const next = new URLSearchParams(previous);
@@ -88,7 +89,7 @@ export default function ArcadePage() {
       ) : active && (pending ? <ArcadeNight /> : (
         <ErrorBoundary compact label="ArcadeStreet" fallback={null} onError={() => setFlat(true)}>
           <Suspense fallback={<ArcadeNight />}>
-            <ArcadeStreet places={places.filter((place) => !place.listing?.hidden)} onList={() => show('list')} onFailed={() => setFlat(true)}>
+            <ArcadeStreet places={places.filter((place) => !place.listing?.hidden)} onList={() => show('list')} onHome={() => navigate('/app')} onFailed={() => setFlat(true)}>
               <MakeGame onSubmit={() => change('submit', '1')} />
             </ArcadeStreet>
           </Suspense>

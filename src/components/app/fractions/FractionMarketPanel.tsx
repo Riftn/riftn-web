@@ -213,7 +213,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                       className="py-3 first:pt-0"
                     >
                       <div className="flex items-center justify-between mb-2 gap-2">
-                        <span className="text-xs font-mono text-white/60 flex items-center gap-2 min-w-0">
+                        <span className="text-[13px] text-white/60 flex items-center gap-2 min-w-0">
                           <span className="truncate"><PersonName address={listing.seller_address} /></span>
                           {isMine && <span className="text-primary shrink-0">{t('fractions.you')}</span>}
                         </span>
@@ -327,7 +327,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                   return (
                     <div key={offer.id} className="py-3 first:pt-0">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-mono text-white/60">
+                        <span className="text-[13px] text-white/60">
                           <PersonName address={offer.buyer_address} />
                           {book && String(offer.id) === id && (
                             <span className="ml-1 text-primary">{t('fractions.notifiedOffer', { defaultValue: 'Offer from notification' })}</span>
@@ -487,7 +487,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
   return (
     <div className="flex items-center justify-between gap-3 py-3 first:pt-0">
       <div className="min-w-0">
-        <p className="text-xs font-mono text-white/70 truncate">
+        <p className="text-[13px] text-white/70 truncate">
           <PersonName address={trade.buyer_address} />
           {boughtByMe && <span className="text-primary ml-1">{t('fractions.you')}</span>}
         </p>

@@ -103,6 +103,8 @@ export function AppState({
               type="button"
               size="sm"
               variant="glass"
+              // Retry is not what the page is there for.
+              quiet={kind === 'error'}
               onClick={primaryAction.onClick}
               disabled={primaryAction.disabled}
               loading={primaryAction.loading}

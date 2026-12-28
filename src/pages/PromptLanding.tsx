@@ -169,6 +169,7 @@ export default function PromptLanding() {
               className="flex-1"
             />
             <LiquidGlassBubble2
+              quiet
               label={recording ? t('prompt.stop', 'Stop') : t('prompt.record', 'Record')}
               icon={recording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               onClick={toggleRecord}

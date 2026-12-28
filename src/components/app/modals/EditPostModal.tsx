@@ -557,6 +557,7 @@ export function EditPostModal({
           />
           <Button
             type="button"
+            quiet
             onClick={handleAddCategory}
             disabled={!categoryInput.trim() || categories.length >= 5}
             className="bg-white/10 text-white hover:bg-white/20 rounded-xl"

@@ -26,7 +26,7 @@ function Views() {
   const games = places.filter(place => place.id === 'frostline');
   return <>
     <ArcadeList places={games} pending={false} failed={false} wallet={null} />
-    <ArcadeStreet places={games} onList={vi.fn()} onFailed={vi.fn()} />
+    <ArcadeStreet places={games} onList={vi.fn()} onHome={vi.fn()} onFailed={vi.fn()} />
   </>;
 }
 
