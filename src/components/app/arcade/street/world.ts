@@ -1,9 +1,12 @@
 import * as THREE from 'three';
-import { HOME, smallArt } from '../arcade-view';
+import { HOME, smallArt, soon } from '../arcade-view';
+import { backdrop } from './backdrop';
+import { PLANTER, planters } from './green';
 import { glow, ground, homeward, sign, spill, title, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
+import { heavens } from './sky';
 import { wetLight } from './wet';
 import { cabinets } from './cabinet';
 
@@ -31,7 +34,8 @@ export interface StreetEvents {
   /** Gone in, with the game's picture as it fills the screen. */
   enter: (index: number, picture?: HTMLCanvasElement) => void;
   maker: (index: number) => void;
-  ready: () => void;
+  /** With how long its last steps took. */
+  ready: (took: Record<string, number>) => void;
   failed: () => void;
 }
 
@@ -54,13 +58,17 @@ export interface Street {
 }
 
 /** Metres. */
-const WALL = 11, SCREEN = 9.4, GAP = 15.6, DOOR = { width: ARCH.width, height: ARCH.height };
+const WALL = 11, SCREEN = 9.4, GAP = 14.4, DOOR = { width: ARCH.width, height: ARCH.height };
 /** Up to the portal, then through it. Milliseconds. */
 const REACH = 560, CROSS = 780;
 /** How high you look from while walking: near enough to where you stand before a machine that the ground does not swing up. */
 const EYE = 3.6;
 const BIG = 4;
-const TURN = Math.PI / 2 - 0.42;
+/** The portals of the machines are larger than the one in the town hall's door. */
+const WIDER = 1.2;
+const TURN = Math.PI / 3;
+/** The street opens up by this much with every pair, so the far machines and the square stay in view from the start. */
+const FLARE = 0.8;
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -102,7 +110,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#030511');
-  scene.fog = new THREE.Fog('#0a0c18', 22, 78);
+  scene.fog = new THREE.Fog('#070a18', 50, 260);
   const camera = new THREE.PerspectiveCamera(narrow ? 66 : 54, 1, 0.1, 200);
   const street = new THREE.Group();
   scene.add(street);
@@ -131,14 +139,18 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const gates = portals(keep);
   scene.add(gates.rush);
   const lamps = signs(keep, gates.time);
-  const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.9 : 8.85;
-  camera.far = Math.max(200, rows * GAP + 82);
+  const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.9 : 12.4;
+  /** How far the machines stand from the middle, and how much of the lens is used while walking: longer than by a machine. */
+  const sideAt = (z: number) => side + Math.max(0, -z / GAP) * FLARE, LENS = narrow ? 1 : 1.38;
+  camera.far = 620;
   camera.updateProjectionMatrix();
   const cabinetSill = 4.66;
-  const addCabinet = cabinets(keep, WALL, cabinetSill, wide);
+  const addCabinet = cabinets(keep, WALL, cabinetSill, wide, narrow);
   const entryX = SCREEN / 2 - 1.22;
-  const kick = keep(plinth(WALL - .48, 3.68, entryX));
+  const kick = keep(plinth(WALL - .48, 3.68, entryX, WIDER));
 
+  /** Gives the road the light of a machine, once its picture is in. */
+  let shine: ((index: number) => void) | null = null;
   const raise = (place: StreetPlace, index: number): Building => {
     const sill = cabinetSill;
     const group = new THREE.Group(), hole = { x: place.end ? 0 : entryX };
@@ -165,6 +177,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const carpet = flat(spill(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     const portal = gates.raise(shown.map!);
     portal.group.position.x = hole.x;
+    if (!place.end) portal.group.scale.setScalar(WIDER);
     const step = board(DOOR.width * 2.1, 5.2, carpet, hole.x, 0.05, 2.9);
     step.rotation.x = -Math.PI / 2;
     const pool = board(WALL * 1.25, 7, light, 0, 0.04, 3.5);
@@ -202,18 +215,20 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       light.color.copy(base).multiplyScalar(0.68);
       carpet.color.copy(base).multiplyScalar(1.48);
       portal.tint(r, g, b);
+      shine?.(index);
       trim?.(lamp ? new THREE.Color().setRGB(lamp[0] / 255, lamp[1] / 255, lamp[2] / 255, THREE.SRGBColorSpace) : base);
     };
     colour();
 
     if (place.end) {
-      group.position.set(0, 0, -(rows - 1) * GAP - 34);
-      group.scale.setScalar(narrow ? 1.18 : 1.95);
+      group.position.set(0, 0, -(rows - 1) * GAP - (narrow ? 40 : 46));
+      group.scale.setScalar(narrow ? 2.1 : 3);
       group.position.y = group.scale.y;
     } else {
       const way_ = index % 2 ? 1 : -1;
-      group.position.set(way_ * side, 0, -Math.floor(index / 2) * GAP);
+      group.position.set(way_ * (side + Math.floor(index / 2) * FLARE), 0, -Math.floor(index / 2) * GAP);
       group.rotation.y = -way_ * TURN;
+      if (!narrow) group.scale.setScalar(1.12);
     }
     street.add(group);
     group.updateMatrixWorld();
@@ -264,7 +279,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
 
   const buildings = places.map(raise);
-  const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
+  const mouth = { stand: new THREE.Vector3(0, narrow ? 4.2 : 4.4, narrow ? 24 : 34), look: new THREE.Vector3(0, narrow ? 6 : 8.4, -20) };
   const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
   const home = (() => {
     const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
@@ -278,7 +293,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const name = document.createElement('canvas'), tint: Tint = [120, 158, 255];
     title(name, homeName, tint);
     portal.tint(...tint);
-    group.add(portal.group, board(6.4 / BIG, 0.8 / BIG, flat(name, { transparent: true, depthWrite: false }), 0, 3.24, 0.1));
+    group.add(portal.group, board(5.2 / BIG, 1.1 / BIG, dark, 0, 3.1, 0.06), board(6.4 / BIG, 0.8 / BIG, flat(name, { transparent: true, depthWrite: false }), 0, 3.1, 0.1));
     group.traverse((part) => { if (part instanceof THREE.Mesh) Object.assign(part.userData, { index: HOME, part: 'door' }); });
     group.scale.setScalar(BIG);
     group.rotation.y = Math.PI;
@@ -291,6 +306,20 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const gate = (index: number) => index === HOME ? home : buildings[index];
   const square = places.findIndex((place) => place.end);
 
+  // One before the first machine on each side, then one in every gap, a step into the street. Two more by the portal home.
+  const beds = buildings.flatMap(({ group }, index) => {
+    if (index === square) return [];
+    const way = index % 2 ? 1 : -1, row = Math.floor(index / 2);
+    const matrix = row ? new THREE.Matrix4().makeRotationY(-way * TURN * 0.8).setPosition(way * (side + (row - 1) * FLARE - 1.2), 0, GAP / 2 - row * GAP).scale(new THREE.Vector3(0.8, 0.8, 0.8))
+      : group.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(way * (WALL / 2 + PLANTER.width / 2 + 0.35), 0, -1.1));
+    return [{ matrix, flip: way > 0 }];
+  });
+  for (const way of [-1, 1]) beds.push({ matrix: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(way * 8.4, 0, HOME_Z - 1), flip: way < 0 });
+  const green = planters(keep, beds, narrow);
+  street.add(green.group);
+  const behind = backdrop(renderer, keep, narrow, { sideAt, front: HOME_Z + 14, end: (square >= 0 ? buildings[square].group.position.z : -(rows - 1) * GAP - 46) - (narrow ? 22 : 28), gap: GAP });
+  street.add(behind.group);
+
   // The wet street: the same buildings upside down under a ground that lets some of them through.
   const mirror = street.clone(true);
   const lying: THREE.Object3D[] = [];
@@ -301,59 +330,62 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const stones = texture(ground());
   stones.anisotropy = sharp;
   stones.wrapS = stones.wrapT = THREE.RepeatWrapping;
-  stones.repeat.set(3, 14);
-  const length = Math.max(220, rows * GAP + 100) + HOME_Z + 20 - 40;
+  stones.repeat.set(12, 14);
+  const length = Math.max(220, rows * GAP + 240) + HOME_Z + 60 - 40;
   stones.repeat.y = length / 16;
-  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, length)), keep(new THREE.MeshBasicMaterial({ map: stones, transparent: true })));
+  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(240, length)), keep(new THREE.MeshBasicMaterial({ map: stones, transparent: true })));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0.01, HOME_Z + 20 - length / 2);
+  floor.position.set(0, 0.01, HOME_Z + 60 - length / 2);
   floor.renderOrder = 1;
   scene.add(floor);
   const shines: { at: THREE.Vector3; colour: THREE.Color }[] = buildings.flatMap((building, i) => i === square
-    ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => ({ at: building.group.localToWorld(new THREE.Vector3(x, -1, 4.3)), colour: new THREE.Color(0xff9742).multiplyScalar(Math.abs(x) > 3 ? 0.71 : 0.37) }))
+    ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => ({ at: building.group.localToWorld(new THREE.Vector3(x, -1, 4.3)), colour: new THREE.Color(0xff9a35).multiplyScalar(Math.abs(x) > 3 ? 1.5 : 1.15) }))
     : [{ at: building.door, colour: building.light.color }]);
   for (const x of [-3, 0, 3]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z), colour: home.colour.clone().multiplyScalar(0.6) });
-  scene.add(wetLight(keep, shines, sharp));
+  if (!narrow) for (const at of green.lamps) shines.push({ at, colour: new THREE.Color(0xff9a3c).multiplyScalar(0.42) });
+  const wet = wetLight(keep, shines, sharp), glare = new THREE.Color();
+  shine = (index) => {
+    const one = shines.findIndex(({ at }) => at === buildings[index].door);
+    if (one < 0 || index === square) return;
+    // Further rows lie over each other from the start, so each gives less.
+    wet.setColorAt(one, glare.copy(buildings[index].light.color).multiplyScalar(1.25 / (1 + Math.floor(index / 2) * 0.35)));
+    wet.instanceColor!.needsUpdate = dirty = true;
+  };
+  buildings.forEach((_, index) => shine!(index));
+  scene.add(wet);
 
-  const stars = keep(new THREE.BufferGeometry());
-  const skyPoints: number[] = [];
-  for (let i=0;i<1150;i++) {
-    const angle = i*2.399963, elevation = .06 + .86*((i*.754877666)%1);
-    skyPoints.push(112*Math.sin(angle),112*elevation,112*Math.cos(angle));
-  }
-  stars.setAttribute('position',new THREE.Float32BufferAttribute(skyPoints,3));
-  const sky = new THREE.Points(stars,keep(new THREE.PointsMaterial({
-    size:1.24,sizeAttenuation:false,color:0x9dbfff,transparent:true,opacity:.67,depthWrite:false,fog:false
-  })));
+  const { sky, dots } = heavens(renderer, keep, narrow);
+  sky.add(behind.far);
   scene.add(sky);
   street.traverse((one) => { one.renderOrder = 2; });
 
-  // A pair shares one strand. Never string a cable to the square or an empty slot.
+  // A pair shares one strand. Never string a cable to the square or an empty slot, nor across the name on the town hall.
   const pairs: number[] = [];
   for (let i = 0; i + 1 < places.length; i += 2) {
-    if (!places[i].end && !places[i + 1].end) pairs.push(i);
+    if (!places[i].end && !places[i + 1].end && pairs.length < 4) pairs.push(i);
   }
   if (pairs.length) {
     const corner = (index: number) => buildings[index].group.localToWorld(
       new THREE.Vector3((index % 2 ? 1 : -1) * (WALL / 2 - .14), cabinetSill + wide + 2.69, .43)
     );
-    const perRow = 23, count = perRow * pairs.length;
+    const spans = pairs.map((index) => corner(index).distanceTo(corner(index + 1))), lampsOf = spans.map((span) => Math.round(span / 0.92)), count = lampsOf.reduce((sum, n) => sum + n, 0);
     let active = 0;
     const bronze = keep(new THREE.MeshBasicMaterial({ color: 0x99552b, fog: false }));
     const mount = keep(new THREE.InstancedMesh(keep(new THREE.TorusGeometry(.117,.037,8,20)), bronze, pairs.length * 2));
     const sockets = keep(new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(.036,.073,.18,12)), bronze, count));
     const bulbs = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(.102,16,12)),
       keep(new THREE.MeshBasicMaterial({ color: 0xfff8db, fog: false })), count));
-    const warm = flat(glow('#ffd27d','rgba(255,102,7,.55)'), {
+    const warm = flat(glow('#ffe3a3','rgba(255,150,42,.42)'), {
       transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false
     });
-    const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(.96,.96)), warm, count));
+    const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1.5,1.5)), warm, count));
     const matrix = new THREE.Matrix4();
     const wires: number[] = [];
     pairs.forEach((index,row) => {
       const left = corner(index), right = corner(index + 1);
       const middle = left.clone().lerp(right,.5);
-      middle.y -= row === 0 ? 2.14 : row === 1 ? 3.28 : 1.32;
+      // The curve hangs half as low as its middle point.
+      middle.y -= row === 0 ? 3.2 : row === 1 ? 5.4 : row === 2 ? 3.4 : 0.8;
       const cable = new THREE.QuadraticBezierCurve3(left,middle,right);
       mount.setMatrixAt(row*2,matrix.makeTranslation(left.x,left.y,left.z));
       mount.setMatrixAt(row*2+1,matrix.makeTranslation(right.x,right.y,right.z));
@@ -364,10 +396,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         wires.push(vertices.getX(k),vertices.getY(k),vertices.getZ(k));
       }
       tube.dispose();
-      for (let i=0;i<perRow;i++) {
-        // Keep the tower dial and crest visible through the rear strands.
-        if (square >= 0 && row > 0 && Math.abs(i-11) <= (row === 1 ? 1 : 2)) continue;
-        const point = cable.getPointAt((i+1)/(perRow+1)), id = active++;
+      for (let i=0;i<lampsOf[row];i++) {
+        const point = cable.getPointAt((i+1)/(lampsOf[row]+1)), id = active++;
         sockets.setMatrixAt(id, matrix.makeTranslation(point.x,point.y-.09,point.z));
         matrix.makeTranslation(point.x,point.y-.25,point.z);
         bulbs.setMatrixAt(id,matrix);
@@ -401,6 +431,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     me.ahead = me.aside = me.push = 0;
   };
   standAt(start);
+  camera.zoom = LENS;
   /** A ring on the ground shows where you are going. */
   const ring = new THREE.Mesh(keep(new THREE.RingGeometry(0.42, 0.54, 40)), keep(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, fog: false })));
   ring.rotation.x = -Math.PI / 2;
@@ -433,8 +464,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
    * Walk at a portal from any side and it takes you in.
    */
   const walls = (x: number, z: number) => {
+    for (const { matrix } of beds) {
+      probe.setFromMatrixPosition(matrix);
+      const dx = me.at.x - probe.x, dz = me.at.z - probe.z, far = Math.hypot(dx, dz) || 1;
+      if (far < 2.5) { me.at.x = probe.x + dx / far * 2.5; me.at.z = probe.z + dz / far * 2.5; }
+    }
     came.set(x, me.at.y, z);
-    me.at.x = Math.max(-side - 3, Math.min(side + 3, me.at.x));
+    me.at.x = Math.max(-sideAt(me.at.z) - 3, Math.min(sideAt(me.at.z) + 3, me.at.x));
     if (!heading && Math.abs(me.at.x) < 4.4 && me.at.z > HOME_Z - 3.4 && me.at.z > z) { into = { index: HOME, since: performance.now() }; host.dataset.going = ''; return; }
     me.at.z = Math.min(HOME_Z - 3, me.at.z);
     if (square >= 0) me.at.z = Math.max(buildings[square].group.position.z + 0.5, me.at.z);
@@ -527,12 +563,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
     // Fit the projecting control deck in portrait without backing the camera
     // through the opposite machine. Leave the street and square lenses alone.
-    const framing = (i: number) => i < 0 || i === square || !buildings[i] ? 1 :
+    const framing = (i: number) => i < 0 ? LENS : i === square || !buildings[i] ? 1 :
       Math.min(1, (buildings[i].stand.distanceTo(buildings[i].look) - 1.65) *
         Math.tan(camera.fov * Math.PI / 360) * camera.aspect / (WALL / 2 + .48));
-    let zoom = own ? camera.zoom + (1 - camera.zoom) * 0.08 : THREE.MathUtils.lerp(framing(from), framing(from + 1), part);
-    if (own && Math.abs(1 - zoom) < 0.002) zoom = 1;
-    zoom = THREE.MathUtils.lerp(zoom, 1, long);
+    let zoom = own ? camera.zoom + (LENS - camera.zoom) * 0.08 : THREE.MathUtils.lerp(framing(from), framing(from + 1), part);
+    if (own && Math.abs(LENS - zoom) < 0.002) zoom = LENS;
+    zoom = THREE.MathUtils.lerp(zoom, LENS, long);
     if (into) {
       const t = smooth(0, 1, (now - into.since) / REACH), door = gate(into.index).door;
       zoom = THREE.MathUtils.lerp(zoom, 1, t);
@@ -570,6 +606,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     camera.setViewOffset(width, height, 0, height * (narrow ? 0.135 : 0.03), width, height);
     camera.updateProjectionMatrix();
     gates.tall.value = height * ratio;
+    dots.value = ratio;
     gates.going.ratio.value = width / height;
     dirty = true;
   };
@@ -704,7 +741,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       if (index !== undefined && part) return { index, part };
     }
     const spot = ray.intersectObject(floor, false)[0]?.point;
-    if (spot && Math.abs(spot.x) < side + 3) return { index: -1, part: 'ground', spot };
+    if (spot && Math.abs(spot.x) < sideAt(spot.z) + 3) return { index: -1, part: 'ground', spot };
     return null;
   };
   let finger: { id: number; x: number; y: number; moved: boolean; look: boolean; turns?: boolean } | null = null;
@@ -779,9 +816,19 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   // Nearest pictures first; the street is shown once the ones in sight are up.
   const order = buildings.map((_, index) => index).sort((a, b) => Math.abs(a - Math.max(0, start)) - Math.abs(b - Math.max(0, start)));
   void (async () => {
-    await Promise.all(order.slice(0, 4).map((index) => buildings[index].art()));
+    const began = performance.now();
+    await soon(Promise.all(order.slice(0, 4).map((index) => buildings[index].art())), 1500);
     if (closed) return;
-    loop = requestAnimationFrame((now) => { before = now; draw(now); tell.ready(); });
+    const art = performance.now();
+    place_(art);
+    // The graphics card gets its programs ready by itself, and the page stays awake meanwhile.
+    await soon(renderer.compileAsync(scene, camera), 4000);
+    if (closed) return;
+    const compiled = performance.now();
+    loop = requestAnimationFrame((now) => {
+      before = now; draw(now);
+      tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio });
+    });
     for (let i = 4; i < order.length && !closed; i += 2) await Promise.all(order.slice(i, i + 2).map((index) => buildings[index].art()));
   })();
 

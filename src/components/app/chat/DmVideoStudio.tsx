@@ -1,3 +1,4 @@
+import { ALT_TEXT_BOX } from '@/features/post/alt-text-box';
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -1047,17 +1048,14 @@ export function DmMediaStudio({
               </div>
             )}
             {tab === 'alt' && (
-              <div className="space-y-1.5">
                 <textarea
                   value={item.description ?? ''}
                   onChange={(e) => onItemChange(active, { description: e.target.value })}
                   maxLength={1000}
                   rows={3}
                   placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
-                  className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+                  className={ALT_TEXT_BOX}
                 />
-                <p className="text-[11px] text-zinc-400">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
-              </div>
             )}
             {tab === 'timer' && (
               <div className="space-y-2">

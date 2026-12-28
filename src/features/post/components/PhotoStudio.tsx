@@ -1,3 +1,4 @@
+import { ALT_TEXT_BOX } from '@/features/post/alt-text-box';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -771,17 +772,14 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
         ) : null}
 
         {tab === 'alt' ? (
-          <div className="space-y-1.5">
             <textarea
               value={alts[index] ?? ''}
               onChange={(e) => { const v = e.target.value; setAlts((a) => a.map((x, i) => (i === index ? v : x))); }}
               maxLength={1000}
               rows={3}
               placeholder={_copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
-              className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className={ALT_TEXT_BOX}
             />
-            <p className="text-[11px] text-white/45">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
-          </div>
         ) : null}
 
         {tab === 'adjust' ? (

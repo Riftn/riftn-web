@@ -12,6 +12,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import Send from '@/components/ui/cut-icons/send';
 import User from '@/components/ui/cut-icons/profile';
 import { Button } from '@/components/ui/button';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -20,7 +21,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
 import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from '@/lib/api/dehub/subscriptions';
 import {
-  findAppTokenRecipient, getMyRiftTipCredits, newAppTokenKey, sendAppTokens,
+  findAppTokenRecipient, getMyRiftTipCredits, getOlderAppTokenEntries, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
 } from '@/lib/api/dehub/app-tokens';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -29,6 +30,35 @@ import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { LoadFailed } from '@/components/app/LoadFailed';
+
+/** How many movements the server sends at a time. */
+const HISTORY_PAGE = 30;
+
+/** Everything before the first page, a page at a time. Starts over when the newest movement changes. */
+function useOlderEntries(first: AppTokenEntry[] | undefined) {
+  const newest = first?.[0]?.at;
+  const [older, setOlder] = useState<{ newest?: string; rows: AppTokenEntry[]; done: boolean }>({ rows: [], done: false });
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const mine = older.newest === newest ? older : { newest, rows: [], done: false };
+  const entries = [...(first ?? []), ...mine.rows];
+  const more = !mine.done && (first?.length ?? 0) >= HISTORY_PAGE;
+  const loadMore = async () => {
+    const last = entries[entries.length - 1];
+    if (!last || loading) return;
+    setLoading(true);
+    setFailed(false);
+    try {
+      const rows = await getOlderAppTokenEntries(last.at);
+      setOlder({ newest, rows: [...mine.rows, ...rows], done: rows.length < HISTORY_PAGE });
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+  return { entries, more, loading, failed, loadMore };
+}
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -92,6 +122,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useAppTokens();
+  const history = useOlderEntries(data?.entries);
   const unknown = isError && !data;
   const label = tokensWord();
   // Not useAuth: the state gallery draws this without an AuthProvider.
@@ -204,7 +235,12 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
               <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">
-                  {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
+                  {history.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
+                  {history.failed ? <LoadFailed onRetry={() => history.loadMore()} busy={history.loading} /> : history.more && (
+                    <div className="pt-3">
+                      <KitButton variant="quiet" className="w-full" disabled={history.loading} onClick={() => void history.loadMore()}>{t('common.loadMore')}</KitButton>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="py-4 text-sm text-zinc-500">{t('appTokens.noHistory')}</p>

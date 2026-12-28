@@ -181,8 +181,9 @@ export default function BooksPage() {
           <button
             key={b.id}
             type="button"
-            data-item-menu={`/app/book/${b.slug}`} onClick={() => (phone ? openBook(b) : setPicked(b))}
-            onDoubleClick={() => openBook(b)}
+            data-item-menu={`/app/book/${b.slug}`} onClick={() => openBook(b)}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPicked(b); }}
+            onFocus={() => setPicked(b)}
             className={cn('w-[84px] shrink-0 text-left lg:w-[92px]', !phone && sidePick?.id === b.id && 'opacity-100')}
           >
             <BookCover book={b} width={phone ? 84 : 92} />

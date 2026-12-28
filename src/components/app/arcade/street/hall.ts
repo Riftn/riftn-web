@@ -5,8 +5,8 @@ import { ARCH } from './portal';
 type Keep = <T extends { dispose: () => void }>(resource: T) => T;
 
 /** Leave the opening clear all the way through to the portal film. */
-export function plinth(width: number, height: number, x: number) {
-  const outline = new THREE.Shape(), r = ARCH.width / 2 + .12, spring = ARCH.height - ARCH.width / 2;
+export function plinth(width: number, height: number, x: number, door = 1) {
+  const outline = new THREE.Shape(), r = ARCH.width * door / 2 + .12, spring = (ARCH.height - ARCH.width / 2) * door;
   outline.moveTo(-width / 2, 0);
   outline.lineTo(x - r, 0);
   outline.absarc(x, spring, r, Math.PI, 0, true);

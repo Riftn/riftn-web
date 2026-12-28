@@ -3,7 +3,9 @@ import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { cn } from '@/lib/utils';
+import { ALT_TEXT_BOX } from '@/features/post/alt-text-box';
 
 /** The server's limit (dehub-stream-backend src/nft/media-descriptions), and Mastodon's. */
 export const ALT_TEXT_MAX = 1500;
@@ -62,10 +64,10 @@ export function AltTextDialog({ open, onOpenChange, kind, previewSrc, initial, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" onClick={(e) => e.stopPropagation()}>
+      <DialogContent className="max-w-md gap-3" onClick={(e) => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>{kind === 'video' ? t('altText.titleVideo') : t('altText.titleImage')}</DialogTitle>
-          <DialogDescription>{t('altText.help')}</DialogDescription>
+          <DialogDescription className="sr-only">{t('altText.help')}</DialogDescription>
         </DialogHeader>
         {previewSrc && kind === 'image' && (
           <img src={previewSrc} alt="" className="max-h-48 w-full rounded-xl object-contain bg-black/40" />
@@ -77,19 +79,14 @@ export function AltTextDialog({ open, onOpenChange, kind, previewSrc, initial, o
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(); }}
           placeholder={t('altText.placeholder')}
-          rows={5}
-          className="w-full resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none"
+          aria-label={kind === 'video' ? t('altText.titleVideo') : t('altText.titleImage')}
+          rows={4}
+          className={ALT_TEXT_BOX}
         />
-        <div className="flex items-center justify-between gap-3">
-          <CharCount length={draft.length} max={ALT_TEXT_MAX} className="text-xs text-white/60" />
-          <div className="flex gap-2">
-            <button type="button" onClick={() => onOpenChange(false)} className="rounded-xl px-4 py-2 text-sm text-white/80 hover:bg-white/10">
-              {t('common.cancel')}
-            </button>
-            <button type="button" onClick={save} className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/90">
-              {t('common.save')}
-            </button>
-          </div>
+        {draft.length >= ALT_TEXT_MAX * 0.8 && <CharCount length={draft.length} max={ALT_TEXT_MAX} className="-mt-1 text-right text-xs text-white/60" />}
+        <div className="grid grid-cols-2 gap-2">
+          <KitButton variant="quiet" className="w-full" onClick={() => onOpenChange(false)}>{t('common.cancel')}</KitButton>
+          <KitButton variant="primary" className="w-full" onClick={save}>{t('common.save')}</KitButton>
         </div>
       </DialogContent>
     </Dialog>

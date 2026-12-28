@@ -124,13 +124,29 @@ export interface ArcadePlace {
 
 const LISTINGS = ['arcade-listings'];
 
+/** The list as it was last time, so the street never waits for a slow answer. The new one takes its place when it comes. */
+const KEPT = 'riftn.arcade.listings';
+const lastListings = (): ArcadeListingState | undefined => {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as ArcadeListingState | null;
+    return Array.isArray(kept?.hidden) && Array.isArray(kept?.editable) ? kept : undefined;
+  } catch { return undefined; }
+};
+
 /** Everything there is to play, in street order, with its maker as the feed shows them. */
 export function useArcadePlaces(wallet: string | null) {
   const { t } = useTranslation();
   const kids = useKidsModeLock();
   const listings = useQuery({
     queryKey: [...LISTINGS, wallet],
-    queryFn: () => getArcadeListings(Boolean(wallet)),
+    queryFn: async () => {
+      const found = await getArcadeListings(Boolean(wallet));
+      try { if (!wallet) localStorage.setItem(KEPT, JSON.stringify(found)); } catch { /* a full or private window asks again next time */ }
+      return found;
+    },
+    // Signed in, some games are yours to hide, so that list is always asked for.
+    initialData: () => wallet ? undefined : lastListings(),
+    initialDataUpdatedAt: 0,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });

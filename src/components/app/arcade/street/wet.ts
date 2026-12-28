@@ -54,8 +54,10 @@ export function wetLight(keep: <T extends { dispose: () => void }>(thing: T) => 
         float reach = max(length(ray), .01);
         vec2 forward = ray / reach, across = vec2(-forward.y, forward.x);
         strip = vec2(position.x * 2., uv.y);
-        paving = source + forward * strip.y * min(90., reach * .97) + across * strip.x * 1.35;
-        hue = instanceColor;
+        paving = source + forward * strip.y * min(210., reach * .97) + across * strip.x * 1.35;
+        // Lamps look deeper in water than in the air.
+        float grey = dot(instanceColor, vec3(.3, .59, .11));
+        hue = max(vec3(0.), mix(vec3(grey), instanceColor, 1.7));
         gl_Position = projectionMatrix * viewMatrix * vec4(paving.x, .026, paving.y, 1.);
       }`,
     fragmentShader: /* glsl */`

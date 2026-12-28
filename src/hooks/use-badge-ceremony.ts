@@ -23,6 +23,11 @@
  * field, an API write on profile mount, and a holder who misses it entirely
  * when that write races the page.
  *
+ * A browser with no marker yet (a new device, or one that cleared its data)
+ * only notes the badge. It used to play the ceremony for a badge held for
+ * months, on top of the profile that was opened. `none` is noted for an
+ * account without a badge, so a real first badge still gets its moment.
+ *
  * @module hooks/use-badge-ceremony
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -32,6 +37,8 @@ import { isPromotion } from '@/lib/badge-motion';
 const KEY_PREFIX = 'dehub.badgeCeremonySeen.';
 /** `address:tier` pairs already played this session. */
 const played = new Set<string>();
+/** The marker of an account seen without a badge. */
+const NO_BADGE = 'none';
 
 /** `null` for a holder with no wallet — nothing is stored and nothing plays. */
 function storageKey(address: string | null | undefined): string | null {
@@ -43,7 +50,7 @@ function readSeen(address: string | null | undefined): string | null {
   const key = storageKey(address);
   if (!key) return null;
   try {
-    return canonicalTierName(window.localStorage.getItem(key));
+    return window.localStorage.getItem(key);
   } catch {
     // Private windows and blocked site data both throw on read. A holder who
     // cannot store the marker simply never gets the ceremony, which is quieter
@@ -69,6 +76,8 @@ interface CeremonyArgs {
   address: string | null | undefined;
   /** The tier the holder is on right now. */
   tier: string | null | undefined;
+  /** The account is loaded, so no tier means no badge rather than not yet. */
+  settled?: boolean;
 }
 
 export interface Ceremony {
@@ -83,12 +92,17 @@ export interface Ceremony {
  * to the badge showcase. The marker is already written, so a ceremony that is
  * skipped or closed early is not replayed on the next visit.
  */
-export function useBadgeCeremony({ enabled, address, tier }: CeremonyArgs) {
+export function useBadgeCeremony({ enabled, address, tier, settled = false }: CeremonyArgs) {
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
   const current = canonicalTierName(tier);
 
   useEffect(() => {
-    if (!enabled || !current || !address) return;
+    if (!enabled || !address) return;
+    const marker = readSeen(address);
+    if (!current) {
+      if (settled && !marker) writeSeen(address, NO_BADGE);
+      return;
+    }
     // Already showing one. Let it finish rather than restarting it when the
     // profile query refetches underneath.
     if (ceremony) return;
@@ -96,7 +110,11 @@ export function useBadgeCeremony({ enabled, address, tier }: CeremonyArgs) {
     const playedKey = `${address.trim().toLowerCase()}:${current}`;
     if (played.has(playedKey)) return;
 
-    const seen = readSeen(address);
+    if (!marker) {
+      writeSeen(address, current);
+      return;
+    }
+    const seen = marker === NO_BADGE ? null : canonicalTierName(marker);
     if (seen === current) return;
     // A demotion, or a tier already shown: nothing plays, and the marker
     // stays on the highest tier seen.
@@ -105,7 +123,7 @@ export function useBadgeCeremony({ enabled, address, tier }: CeremonyArgs) {
     played.add(playedKey);
     writeSeen(address, current);
     setCeremony({ from: seen, to: current });
-  }, [enabled, address, current, ceremony]);
+  }, [enabled, address, current, ceremony, settled]);
 
   const dismiss = useCallback(() => setCeremony(null), []);
 

@@ -1,8 +1,14 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
 import ArcadeStreet from '@/components/app/arcade/ArcadeStreet';
 import { can3D } from '@/components/app/arcade/arcade-view';
+import { trackEvent } from '@/lib/analytics';
+
+/** The app shows its plain list after 20 seconds, so a slow answer about the games may not hold the street up. */
+const WAIT_MS = 1500;
+/** Still not there after this long: worth knowing where it got to. */
+const LATE_MS = 12_000;
 
 type Bridge = { postMessage: (message: string) => void };
 
@@ -26,18 +32,41 @@ export default function ArcadeStreetPage() {
     style.setProperty('--street-bottom', `${bottom}px`);
   }, [top, bottom]);
   useEffect(() => { if (!able) say('arcade:list'); }, [able, say]);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const open = !pending || waited;
+  // The games that stood here when it opened stay, or the street would be built again under somebody's feet.
+  const standing = useRef<string[] | null>(null);
+  const shown = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id));
+  if (open) standing.current ??= shown.map((place) => place.id);
+
+  const stage = useRef('games'), told = useRef(false), games = useRef(0);
+  if (open && stage.current === 'games') { stage.current = 'street'; games.current = Math.round(performance.now()); }
+  const report = useCallback((outcome: string, took: Record<string, number> = {}) => {
+    if (told.current || !bridge) return;
+    told.current = true;
+    trackEvent('arcade_speed', { outcome, stage: stage.current, games_ms: games.current, total_ms: Math.round(performance.now()), ...took });
+  }, [bridge]);
+  useEffect(() => {
+    const timer = setTimeout(() => report('late'), LATE_MS);
+    return () => clearTimeout(timer);
+  }, [report]);
+
   if (!bridge) return <Navigate to="/arcade" replace />;
-  if (pending || !able) return <div className="fixed inset-0 bg-[#070912]" />;
+  if (!open || !able) return <div className="fixed inset-0 bg-[#070912]" />;
   return (
     <ArcadeStreet
       // The native bridge only accepts game slugs installed in the app.
-      places={places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id))}
+      places={shown.filter((place) => standing.current?.includes(place.id))}
       onList={() => say('arcade:list')}
-      onFailed={() => say('arcade:list')}
+      onFailed={() => { report('failed'); say('arcade:list'); }}
       onBack={() => say('arcade:back')}
       // Apps from before the portal only know the way back.
       onHome={() => say(params.get('home') ? 'arcade:home' : 'arcade:back')}
-      onReady={() => say('arcade:ready')}
+      onReady={(took) => { stage.current = 'ready'; say('arcade:ready'); report('ready', took); }}
       open={(what: 'game' | 'person', place: ArcadePlace, href: string) => say(what === 'game' ? `arcade:game:${place.id}:${href}` : `arcade:person:${place.maker.username ?? place.maker.profileUrl ?? ''}`)}
     />
   );
