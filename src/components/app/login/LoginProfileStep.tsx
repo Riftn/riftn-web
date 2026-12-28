@@ -158,7 +158,7 @@ export function LoginProfileStep() {
   const [followed, setFollowed] = useState<Set<string>>(() => new Set());
 
   // Check username availability
-  const checkUsername = useCallback(async (usernameToCheck: string, signal: AbortSignal) => {
+  const checkUsername = useCallback(async (usernameToCheck: string, signal: AbortSignal, retryIn = 4_000) => {
     // No minimum length. The API has never had one — 43 accounts already hold
     // names shorter than three characters — and short handles are wanted.
     if (!usernameToCheck) {
@@ -186,7 +186,6 @@ export function LoginProfileStep() {
     }
 
     setIsCheckingUsername(true);
-    setUsernameError(null);
 
     try {
       const response = await checkUsernameAvailability(usernameToCheck);
@@ -202,9 +201,12 @@ export function LoginProfileStep() {
     } catch (err) {
       if (signal.aborted) return;
       console.error('Username check failed:', err);
-      const errorMessage = err instanceof Error ? err.message : _copy("copy.c8e20022262b", { defaultValue: "Couldn't check username" });
       setUsernameAvailable(false);
-      setUsernameError(errorMessage);
+      setUsernameError(_copy("copy.c8e20022262b", { defaultValue: "Couldn't check username" }));
+      // Continue waits on this answer, and only retyping the name used to ask
+      // again. Keep asking, less often each time.
+      const timer = window.setTimeout(() => void checkUsername(usernameToCheck, signal, Math.min(retryIn * 2, 30_000)), retryIn);
+      signal.addEventListener('abort', () => window.clearTimeout(timer), { once: true });
     } finally {
       if (!signal.aborted) setIsCheckingUsername(false);
     }
@@ -425,7 +427,7 @@ export function LoginProfileStep() {
       // Saved now rather than debounced: the next screen is a few taps from
       // the feed that reads it.
       void prefs?.flushPref(FEED_INTERESTS_PREF, value).catch(() => {});
-      await queryClient.invalidateQueries({ queryKey: ['dehub-categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['dehub-categories'] });
       setStep('people');
     } else if (step === 'people') {
       setStep('done');

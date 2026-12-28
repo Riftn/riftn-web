@@ -124,6 +124,7 @@ import { restoreProfileSession } from '@/lib/restore-profile-session';
 import { unregisterPushToken } from '@/lib/api/dehub/push';
 import { getDeviceId } from '@/lib/device-id';
 import { AuthContext, ConnectingContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
+import { noLongerThan } from '@/lib/no-longer-than';
 import { finishWalletUnlock, setWalletUnlockPrompt } from '@/lib/wallet-unlock-flow';
 import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
 
@@ -220,6 +221,8 @@ type WagmiAuthTrigger = 'user' | 'background';
 
 /** Longer than any healthy setup, short enough that a dead connection gets an answer. */
 const SMART_WALLET_WAIT_MS = 25_000;
+/** Letting go of a wallet tells its app over a relay that may never answer. Nothing waits longer than this for it. */
+const WALLET_GOODBYE_MS = 3_000;
 
 // Set before a Supabase OAuth redirect / email OTP so that, when the session
 // lands (possibly after a full page reload), we know to resume the wallet
@@ -666,6 +669,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [wagmiAuthIntentState, setWagmiAuthIntentState] = useState(false);
   const wagmiAuthInProgressRef = useRef(false);
   const wagmiConnectAttemptRef = useRef<AbortController | null>(null);
+  /** The attempt started last, running or not: an abandoned one checks it before touching the wallet connection. */
+  const latestWagmiAttemptRef = useRef<AbortController | null>(null);
   // When the last wagmi connect approval landed. The signature request must not
   // go out while the wallet's connect popup is still closing — see the gap wait
   // in completeDeHubAuthWagmi.
@@ -836,7 +841,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const closeLoginModal = useCallback(() => {
-    wagmiConnectAttemptRef.current?.abort();
+    if (wagmiConnectAttemptRef.current) {
+      // Let go now, not when the wallet answers: an unanswered popup never
+      // does, and every wallet button stayed dead until it did.
+      wagmiConnectAttemptRef.current.abort();
+      wagmiConnectAttemptRef.current = null;
+      setIsConnecting(false);
+    }
     finishWalletUnlock(false);
     // Closing "Secure your wallet" cancels the action that raised it; the offer
     // comes back at the next one.
@@ -1459,7 +1470,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ensureWalletUnlocked()
             .then(() => finishWalletUnlock(true), () => finishWalletUnlock(false))
             .finally(() => { seedUnlockInFlightRef.current = false; });
-        });
+        }).catch(() => showUnlockPrompt());
         return;
       }
       showUnlockPrompt();
@@ -1871,7 +1882,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             rejectedSignatureAddressRef.current = wagmiAddress.toLowerCase();
             clearWagmiStorage();
             try {
-              await wagmiDisconnectAsync();
+              await noLongerThan(WALLET_GOODBYE_MS, wagmiDisconnectAsync());
             } catch { /* already gone */ }
           }
         } finally {
@@ -2939,7 +2950,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // moment the sheet closes. Best-effort: AA is optional and the EOA can
         // sign without it.
         try {
-          const aaProvider = await setupAAProvider();
+          const aaProvider = await noLongerThan(SMART_WALLET_WAIT_MS, setupAAProvider());
           if (aaProvider) setAAProvider(aaProvider);
         } catch (e) {
           console.warn('[Auth] AA setup after unlock failed:', e);
@@ -3371,6 +3382,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (wagmiConnectAttemptRef.current) return false;
     const attempt = new AbortController();
     wagmiConnectAttemptRef.current = attempt;
+    latestWagmiAttemptRef.current = attempt;
     beginAuthTrace(`wallet-${wallet}`);
     authLogger.trace?.('identity-start');
     setIsConnecting(true);
@@ -3412,7 +3424,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (isWagmiConnected && wagmiConnector) {
         clearWagmiStorage();
         try {
-          await wagmiDisconnectAsync();
+          await noLongerThan(WALLET_GOODBYE_MS, wagmiDisconnectAsync());
         } catch { /* already gone */ }
         await new Promise(r => setTimeout(r, 100));
       } else if (connector.type !== 'injected' || !isWalletInAppBrowser()) {
@@ -3420,20 +3432,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // even before wagmi connects. Keep the first request to an embedded
         // wallet focused on connecting so its approval prompt can open.
         try {
-          await connector.disconnect();
+          await noLongerThan(WALLET_GOODBYE_MS, connector.disconnect());
         } catch { /* ignore if not connected */ }
       }
 
-      if (attempt.signal.aborted) {
-        setIsConnecting(false);
-        return false;
-      }
+      // Whoever called it off already reset the sheet, and another sign-in may
+      // be using it by now.
+      if (attempt.signal.aborted) return false;
       let connection;
       try {
         connection = await connectAsync({ connector });
       } catch (retryErr: any) {
         if (retryErr?.name === 'ConnectorAlreadyConnectedError') {
-          await wagmiDisconnectAsync();
+          await noLongerThan(WALLET_GOODBYE_MS, wagmiDisconnectAsync());
           clearWagmiStorage();
           connection = await connectAsync({ connector });
         } else {
@@ -3441,8 +3452,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
       if (attempt.signal.aborted) {
-        await wagmiDisconnectAsync().catch(() => {});
-        setIsConnecting(false);
+        // Approved after it was called off. Drop it, unless a later attempt
+        // now owns the connection.
+        if (latestWagmiAttemptRef.current === attempt) await wagmiDisconnectAsync().catch(() => {});
         return false;
       }
       lastWagmiConnectAtRef.current = Date.now();
@@ -3457,10 +3469,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setWagmiAuthIntent(true, wallet);
       return true;
     } catch (err: any) {
+      if (attempt.signal.aborted) return false;
       setIsConnecting(false);
       setWagmiAuthIntent(false);
 
-      if (attempt.signal.aborted) return false;
       const rejected = isUserRejection(err);
       authLogger.error('Wallet connection failed', {
         wallet,
@@ -3478,7 +3490,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return false;
     } finally {
-      wagmiConnectAttemptRef.current = null;
+      if (wagmiConnectAttemptRef.current === attempt) wagmiConnectAttemptRef.current = null;
     }
   };
 
@@ -3490,12 +3502,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // later simply finishes signing in.
   const cancelWalletLogin = async () => {
     wagmiConnectAttemptRef.current?.abort();
+    wagmiConnectAttemptRef.current = null;
     setWagmiAuthIntent(false);
     wagmiAuthInProgressRef.current = false;
     setIsConnecting(false);
     clearWagmiStorage();
     try {
-      await wagmiDisconnectAsync();
+      await noLongerThan(WALLET_GOODBYE_MS, wagmiDisconnectAsync());
     } catch { /* already gone */ }
   };
 
