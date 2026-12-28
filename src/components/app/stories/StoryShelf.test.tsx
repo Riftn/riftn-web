@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react';
+import { rowOwner, saveActivityRow } from '@/lib/activity-first-paint';
 import { badgeImage } from '@/lib/staking-badges';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
@@ -10,7 +12,7 @@ import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@
 
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
+const prefs = vi.hoisted(() => ({ guest: false, storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -22,7 +24,7 @@ vi.mock('@/hooks/use-badge-balance', () => ({
   useBadgeVisual: () => ({ url: badgeImage('Dolphin'), name: 'Dolphin' }),
 }));
 vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: !prefs.guest, walletAddress: prefs.guest ? null : 'owner' }) }));
 vi.mock('@/hooks/use-home-post-filter', () => ({ useHomeMatureAllowed: () => false }));
 let desktop = false;
 vi.mock('@/hooks/use-is-desktop', () => ({ useIsDesktopViewport: () => desktop }));
@@ -280,6 +282,36 @@ it('hides the word tags from the menu while the row is faces only, and keeps the
     expect(screen.queryByRole('menuitem', { name: 'Hide tags' })).toBeNull();
   } finally {
     act(() => setActivityView('auto'));
+  }
+});
+
+it('commits cold phone seats before the lists and restores saved activity immediately', () => {
+  const firstPaint: boolean[] = [];
+  function Visit() {
+    useLayoutEffect(() => {
+      firstPaint.push(!!document.querySelector('[data-story-shelf][aria-busy="true"]'));
+    }, []);
+    return <StoryShelf />;
+  }
+  prefs.guest = true;
+  vi.stubGlobal('IntersectionObserver', class {});
+  document.documentElement.dataset.phoneWelcome = 'on';
+  localStorage.removeItem('riftn.activityRow');
+  localStorage.removeItem('dehub.shelfShown');
+  try {
+    const cold = render(<Visit />);
+    expect(firstPaint).toEqual([true]);
+    expect(cold.container.querySelector('[data-activity]')).toBeTruthy();
+    cold.unmount();
+    saveActivityRow(rowOwner(null, false), { live: [], rooms: [], extras: [], tv: null, storiesEnabled: true });
+    render(<Visit />);
+    expect(firstPaint).toEqual([true, false]);
+  } finally {
+    prefs.guest = false;
+    delete document.documentElement.dataset.phoneWelcome;
+    localStorage.removeItem('riftn.activityRow');
+    localStorage.removeItem('dehub.shelfShown');
+    vi.unstubAllGlobals();
   }
 });
 

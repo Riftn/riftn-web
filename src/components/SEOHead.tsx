@@ -1,3 +1,5 @@
+import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { yieldToBrowser } from '@/lib/preload-home-route';
 import { searchCopy } from '../../server/search-copy.js';
 import { localizePageJsonLd } from '../../server/public-page-locales.js';
 import { useLocation } from 'react-router-dom';
@@ -92,10 +94,20 @@ export function SEOHead({
   const jsonLdString = ld ? JSON.stringify(ld) : null;
   const feedUrl = feed?.url;
   const feedTitle = feed?.title;
+  // Alternate links depend only on the route and language. A title or
+  // image update shouldn't rebuild the entire list during startup.
+  useEffect(() => {
+    if (!isActivePage) return;
+    const write = () => writeLanguageAlternates(page.route, page.language, !noindex && !noCanonical);
+    if (!isPhoneWelcome()) return write();
+    let current = true;
+    void yieldToBrowser().then(() => { if (current) write(); });
+    return () => { current = false; };
+  }, [isActivePage, page.route, page.language, noindex, noCanonical]);
+
   useEffect(() => {
     if (!isActivePage) return;
     document.title = fullTitle;
-    writeLanguageAlternates(page.route, page.language, !noindex && !noCanonical);
     if (noCanonical) removeCanonical();
     else upsertCanonical(canonicalUrl);
     upsertMeta('name', 'description', desc);

@@ -1,4 +1,5 @@
-import { useHomePostFilter } from '@/hooks/use-home-post-filter';
+import { homePostVisible } from '@/lib/home-post-visibility';
+import { useHomeMatureAllowed } from '@/hooks/use-home-post-filter';
 /**
  * LiveNowBar - One thin row at the top of the home feed for everyone who is
  * live right now: Stage hosts and people livestreaming, side by side.
@@ -12,7 +13,7 @@ import { LiveDot } from '@/components/app/live/LiveDot';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import Video from "@/components/ui/cut-icons/video";
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -72,7 +73,7 @@ export interface LiveNowItem {
  * Everyone live right now, people you follow first, and how to open one.
  * Shared by this row and the story shelf, which shows each one as a tile.
  */
-export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowItem) => void; loading: boolean } {
+export function useLiveNowItems(canSeeMature: boolean) {
   const { walletAddress, isAuthenticated } = useAuth();
   const { openModal, joinSpace } = useStage();
   const navigate = useNavigate();
@@ -96,7 +97,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
   // Live stages from StageProvider's single fetch + realtime channel; live
   // streams from the same /api/live query the Live tab and home carousel use.
   const liveStages = useLiveSpaces();
-  const publicPost = useHomePostFilter();
+  const publicPost = useCallback((post: unknown) => homePostVisible(post, canSeeMature), [canSeeMature]);
   const { data: liveData, isLoading: liveLoading } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
 
   const stageIds = liveStages.map(s => s.id);
@@ -189,13 +190,14 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
     }
   };
 
-  return { items, open, loading: liveLoading };
+  return { items, open, loading: liveLoading, liveData, publicPost };
 }
 
 export function LiveNowBar() {
   const { t } = useTranslation();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { items, open: openItem } = useLiveNowItems();
+  const canSeeMature = useHomeMatureAllowed();
+  const { items, open: openItem } = useLiveNowItems(canSeeMature);
   const open = (item: LiveNowItem) => {
     setSheetOpen(false);
     openItem(item);
