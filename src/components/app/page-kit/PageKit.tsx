@@ -601,7 +601,7 @@ function DefaultTabs<T extends string>({
                   {typeof tab.count === 'number' ? (
                     // Beside the icon as plain text, as the app draws it; a white
                     // dot over the icon hid the glyph and read as a red badge.
-                    <span data-kit-pill-count className={cn('z-10 font-semibold leading-none tabular-nums opacity-60', iconOnly ? 'pointer-events-none absolute left-[calc(50%_+_var(--kit-pill-tab-icon-size,16px)/2)] top-[5px] whitespace-nowrap text-[9.5px]' : 'relative ml-1 text-[12px]')}>{tab.count > 99 ? '99+' : tab.count}</span>
+                    <span data-kit-pill-count className={cn('z-10 font-semibold leading-none tabular-nums opacity-80', iconOnly ? 'pointer-events-none absolute left-[calc(50%_+_var(--kit-pill-tab-icon-size,16px)/2)] top-[5px] whitespace-nowrap text-[9.5px]' : 'relative ml-1 text-[12px]')}>{tab.count > 99 ? '99+' : tab.count}</span>
                   ) : null}
                 </button>
               );

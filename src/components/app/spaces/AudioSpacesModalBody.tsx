@@ -1398,8 +1398,8 @@ function ParticipantAvatar({
           </AvatarFallback>
         </Avatar>
         {isHost && (
-          <div className="absolute -top-1 -right-1 text-[12px]">
-            👑
+          <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-sm">
+            <Crown aria-hidden className="h-3 w-3" />
           </div>
         )}
         {participant.is_muted && (
@@ -1472,8 +1472,8 @@ function ListenerItem({
           </div>
         )}
         {!reactionEmoji && handRaised && (
-          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs border border-white/20">
-            ✋
+          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white border border-white/20">
+            <Hand aria-hidden className="h-3 w-3" />
           </div>
         )}
         {canInvite && (

@@ -110,10 +110,9 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
                   row?.key === me && 'bg-white/10 font-semibold',
                 )}
               >
-                <span aria-hidden className="w-6 text-center text-lg leading-none">{['👑', '🥈', '🥉'][i]}</span>
+                <span aria-hidden className="w-6 text-center tabular-nums opacity-70">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">
                   {row ? `@${row.username ?? row.key.slice(0, 6)}` : <span className="inline-block h-3 w-24 animate-pulse rounded bg-current opacity-20" />}
-                  <span className="ml-1.5 text-xs font-normal opacity-60">{placeLabel(i)}</span>
                 </span>
                 {row && (
                   <span className="flex-none text-xs tabular-nums opacity-80">

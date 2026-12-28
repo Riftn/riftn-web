@@ -49,7 +49,7 @@ export function StageCoverArt({
   return (
     <div className={cn('relative w-full overflow-hidden', className)}>
       {artwork}
-      <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-white">
+      <span data-on-media className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-white">
         {durationLabel}
       </span>
     </div>

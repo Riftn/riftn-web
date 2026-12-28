@@ -506,11 +506,11 @@ export function LoginProfileStep() {
       {step === 'about' && (
         <div className="space-y-6">
           <div>
-            <p className="mb-2 text-[13px] font-medium text-white/60">{_copy('welcome.about.birthday', { defaultValue: 'Date of birth' })}</p>
+            <p className="mb-2 text-[13px] font-medium text-white">{_copy('welcome.about.birthday', { defaultValue: 'Date of birth' })}</p>
             <BirthDateFields idPrefix="welcome-birth" value={birth} onChange={setBirth} />
           </div>
           <div>
-            <p className="mb-2 text-[13px] font-medium text-white/60">{_copy('welcome.about.theme', { defaultValue: 'Your look' })}</p>
+            <p className="mb-2 text-[13px] font-medium text-white">{_copy('welcome.about.theme', { defaultValue: 'Your look' })}</p>
             <div data-welcome-themes>
               <ThemeFamilyPicker choices={THEME_CHOICES} choice={themeChoice} onChange={setTheme} />
             </div>

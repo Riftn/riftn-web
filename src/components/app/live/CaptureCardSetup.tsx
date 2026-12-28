@@ -134,7 +134,7 @@ export function CaptureCardSetup() {
           {videos.map((d, i) => (
             <option key={d.deviceId} value={d.deviceId}>
               {d.label || _copy("copy.a325d495c22a", { defaultValue: "Camera {{value1}}", value1: i + 1 })}
-              {isCaptureCardDevice(d) ? ' ★' : ''}
+              {isCaptureCardDevice(d) ? ` · ${_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}` : ''}
             </option>
           ))}
         </Select>

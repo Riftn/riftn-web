@@ -98,29 +98,6 @@ export function songFrom(sound: AttachedSound): StorySong | null {
   };
 }
 
-/** Note bubbles use the kit chip material, so every theme (light ones too) paints them. */
-const BUBBLE_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
-
-/** The small speech bubble above an avatar. */
-function NoteBubble({ note, placeholder, own }: { note: Note | null; placeholder?: string; own?: boolean }) {
-  const words = useNoteWords(note?.text, own).shown;
-  if (!note) {
-    return (
-      <span data-note-bubble style={BUBBLE_STYLE} className="flex max-w-[84px] items-center gap-1 truncate rounded-[10px] px-2 py-1 text-[11px] text-zinc-400">
-        <Plus className="h-3 w-3 shrink-0" />{placeholder}
-      </span>
-    );
-  }
-  return (
-    <span data-note-bubble style={BUBBLE_STYLE} className="flex max-w-[84px] flex-col items-center gap-0.5 rounded-[10px] px-2 py-1 text-[11px] font-medium leading-tight text-white">
-      {note.gifUrl && <img src={note.gifUrl} alt="" className="h-8 w-12 rounded-md object-cover" loading="lazy" />}
-      {note.text && <span className="line-clamp-2 break-words text-center"><BoldText text={words} /></span>}
-      {!note.text && note.song && <span className="flex max-w-full items-center gap-0.5 truncate"><Music2 className="h-3 w-3 shrink-0" /><span className="truncate">{note.song.title}</span></span>}
-      {!note.text && !note.song && note.location && <span className="flex max-w-full items-center gap-0.5 truncate"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{note.location}</span></span>}
-    </span>
-  );
-}
-
 /** Share of the 24 hours a note has left, 0..1, refreshed every minute. */
 export function useNoteLeft(note: Note | null): number {
   const calc = useCallback(() => {
@@ -161,45 +138,6 @@ export function NoteRing({ left, size = 64, radius = 14 }: { left: number; size?
         style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(.2,.8,.2,1)' }}
       />
     </svg>
-  );
-}
-
-/**
- * One note in the row. Every tile is the same size: a bubble slot on top
- * (empty when there are no words), the face inside its countdown ring, and
- * the name. A GIF note shows the GIF in place of the face.
- */
-export function NoteTile({ author, note, label, own, onClick, inCard }: { author: StoryAuthor; note: Note | null; label: string; own?: boolean; onClick: () => void; inCard?: boolean }) {
-  const { t } = useTranslation();
-  const avatar = buildAvatarUrl(author.address, author.avatarImageUrl, 112);
-  const left = useNoteLeft(note);
-  const gif = note?.gifUrl || null;
-  const showBubble = !note || !!note.text || (!gif && (!!note.song || !!note.location));
-  const Root = inCard ? 'span' : 'button';
-  return (
-    <Root
-      {...(inCard
-        ? { role: 'button', tabIndex: 0, onClick: (e: React.MouseEvent) => { e.stopPropagation(); onClick(); }, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClick(); } } }
-        : { type: 'button' as const, onClick })}
-      data-note-tile={own ? 'own' : ''}
-      className="relative flex w-[84px] shrink-0 flex-col items-center gap-1 pt-1 text-center"
-    >
-      <span className="flex h-9 items-end justify-center">
-        {showBubble && <NoteBubble own={own} note={note && gif ? { ...note, gifUrl: null } : note} placeholder={t('notes.add', { defaultValue: 'Note' })} />}
-      </span>
-      <span className="relative flex h-16 w-16 items-center justify-center">
-        {gif ? (
-          <img data-note-gif-face src={gif} alt="" loading="lazy" className="h-14 w-14 rounded-xl object-cover" />
-        ) : (
-          <Avatar className="h-14 w-14">
-            {avatar && <AvatarImage src={avatar} />}
-            <AvatarFallback className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
-          </Avatar>
-        )}
-        {note && <NoteRing left={left} />}
-      </span>
-      <span className="w-full truncate text-[11px] text-zinc-400">{label}</span>
-    </Root>
   );
 }
 
@@ -760,27 +698,6 @@ function useSheetOpen(): boolean {
   );
 }
 
-/**
- * The strip at the top of Messages. It shows only for people who use Notes:
- * your own note, or notes from people you follow. Nobody else sees anything,
- * and Notes still open from the + for them.
- */
-export function NotesStrip() {
-  const { t } = useTranslation();
-  const data = useNotes();
-  const mine = data?.mine ?? null;
-  const notes = data?.notes ?? [];
-  if (!mine && notes.length === 0) return null;
-  return (
-    <div data-notes-row data-kit-section className="flex gap-1 overflow-x-auto px-3 pb-2 pt-1 [scrollbar-width:none]">
-      {mine && <NoteTile own author={mine.author} note={mine.note} label={t('notes.yourNote', { defaultValue: 'Your note' })} onClick={() => openNotesSheet()} />}
-      {notes.map(entry => (
-        <NoteTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onClick={() => openNotesSheet(entry)} />
-      ))}
-    </div>
-  );
-}
-
 // ── Status row ───────────────────────────────────────────────────────────
 // Statuses (notes) from people you follow sit in one row at the top of Chat,
 // under the tabs and above the chat cards: a thought cloud over each
@@ -791,10 +708,13 @@ const CLOUD_STYLE = { background: 'var(--kit-primary-bg)', color: 'var(--kit-pri
 function cloudText(note: Note | null): string {
   if (!note) return '';
   if (note.text) return note.text;
-  if (note.song) return `🎧 ${note.song.title}`;
-  if (note.location) return `📍 ${note.location}`;
+  if (note.song) return note.song.title;
+  if (note.location) return note.location;
   return '';
 }
+
+/** What a status without words is about: a song or a place. */
+const cloudIcon = (note: Note | null) => !note || note.text ? null : note.song ? Music2 : note.location ? MapPin : null;
 
 function StatusTile({ author, note, own, label, onClick, onMenu }: {
   author: StoryAuthor; note: Note | null; own?: boolean; label: string; onClick: () => void;
@@ -805,6 +725,7 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
   const said = useNoteWords(note?.text, own).shown;
   const gif = note?.gifUrl || null;
   const left = useNoteLeft(note);
+  const Cue = cloudIcon(note);
   const words = gif ? '' : (note?.text ? said : cloudText(note)) || (own ? t('notes.whatsUp', { defaultValue: 'What\u2019s up?' }) : '');
   return (
     <button type="button" onClick={onClick} {...activityMenuEvents(onMenu)} data-status-tile={own ? 'own' : ''} className="flex w-[88px] shrink-0 flex-col items-center text-center">
@@ -812,7 +733,7 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
         {words && (
           <>
             <span style={{ ...CLOUD_STYLE, borderRadius: 16 }} className="max-w-[86px] shrink-0 px-2.5 py-[7px]">
-              <span className="line-clamp-2 break-words text-[11.5px] font-semibold leading-[1.25]">{words}</span>
+              <span className="line-clamp-2 break-words text-[11.5px] font-semibold leading-[1.25]">{Cue && <Cue aria-hidden className="mr-1 inline h-3 w-3 align-[-2px]" />}{words}</span>
             </span>
             <span aria-hidden className="flex w-full shrink-0 flex-col items-start pl-[26px]">
               <span style={{ ...CLOUD_STYLE, borderRadius: 9999 }} className="mt-0.5 h-2 w-2" />
