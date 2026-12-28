@@ -1,4 +1,5 @@
 import FileText from "@/components/ui/cut-icons/blog";
+import { isPhoneWelcome, supportsPhoneWelcome, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
@@ -383,6 +384,15 @@ export function MobileBottomNav() {
   const [isHomeRefreshing, setIsHomeRefreshing] = useState(false);
   const homeRefreshTimerRef = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Keep the entire saved order, link targets, labels and snap points live.
+  // Two screens of artwork cover the five visible slots and the swipe hint.
+  const [firstScreens, setFirstScreens] = useState(isPhoneWelcome);
+  const drawAll = useCallback(() => setFirstScreens(false), []);
+  useEffect(() => {
+    if (firstScreens) return watchPhoneWelcome(drawAll);
+  }, [firstScreens, drawAll]);
+  const limitArt = firstScreens && !isAuthenticated && !barDraggingId && supportsPhoneWelcome(theme);
+
   useEffect(() => {
     if (media && scrollRef.current) scrollRef.current.scrollLeft = 0;
   }, [media, theme, location.pathname]);
@@ -552,6 +562,9 @@ export function MobileBottomNav() {
           <div 
             key={media ? theme : 'standard'}
             ref={scrollRef}
+            onTouchMove={limitArt ? drawAll : undefined}
+            onWheel={limitArt ? drawAll : undefined}
+            onScroll={limitArt ? drawAll : undefined}
             className={cn("flex min-w-0 flex-1 items-center h-12 md:h-14 overflow-x-auto scrollbar-hide scroll-smooth [--bar-viewport:calc(72cqw_-_2px)] md:[--bar-viewport:calc(28rem_-_2px)] motion-safe:transition-opacity duration-150", compact && "opacity-0 pointer-events-none")}
             aria-hidden={compact || undefined}
             style={{
@@ -658,6 +671,7 @@ export function MobileBottomNav() {
                   // room has the same URL, and only fresh state reopens it.
                   state={item.path === LIVE_CHAT_PATH ? { openPublicChat: true } : undefined}
                   onClick={(e) => { popNavGlyph(e.currentTarget); handleProtectedNavClick(e, item.path, item.requiresAuth); }}
+                  onFocus={limitArt && index >= VISIBLE_BAR_SLOTS ? drawAll : undefined}
                   onTouchStart={() => preloadRoute(item.path)}
                   onPointerEnter={() => preloadRoute(item.path)}
                   aria-label={item.label === 'Explore' ? t('nav.explore') : navLabel(item.label)}
@@ -670,6 +684,7 @@ export function MobileBottomNav() {
                   )}
                   style={{ ...drag.style, width: '20%', scrollSnapAlign: (media || fives) && index % 5 === 0 ? 'start' : undefined, scrollSnapStop: fives ? 'always' : undefined }}
                 >
+                  {(!limitArt || index < VISIBLE_BAR_SLOTS * 2 || badge > 0) && (
                   <div data-nav-glyph data-own-avatar={media && isAuthenticated && id === PROFILE_ID ? 'profile-tab' : undefined} className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
@@ -694,6 +709,7 @@ export function MobileBottomNav() {
                       </span>
                     )}
                   </div>
+                  )}
                   {media && <span className="scroller-label">{navLabel(item.label)}</span>}
                 </NavLink>
               );

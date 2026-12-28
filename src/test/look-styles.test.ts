@@ -97,3 +97,16 @@ it('switches rules that ask about Colourful when it comes and goes', () => {
   html.dataset.theme = 'winter';
   expect(now()).toEqual([false, false]);
 });
+
+it('skips the retired first frame but scans a critical sheet still in use', () => {
+  const ownerNode = document.createElement('style');
+  ownerNode.dataset.critical = '';
+  const sheet = { ownerNode, media: { mediaText: 'not all' }, get cssRules() { return []; } };
+  const read = vi.spyOn(sheet, 'cssRules', 'get');
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([sheet] as unknown as StyleSheetList);
+  syncThemeGatedStyles();
+  expect(read).not.toHaveBeenCalled();
+  sheet.media.mediaText = '';
+  syncThemeGatedStyles();
+  expect(read).toHaveBeenCalledOnce();
+});

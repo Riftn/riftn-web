@@ -54,8 +54,11 @@ beforeAll(() => import('./ActivityShelfMenu'));
 
 it('keeps empty seats over the first row of a visit, draws it in once, then leaves the plain tiles', async () => {
   vi.useFakeTimers();
+  const timeline = Object.getOwnPropertyDescriptor(document, 'timeline');
   try {
+    Object.defineProperty(document, 'timeline', { configurable: true, value: { currentTime: 1750 } });
     const first = render(<StoryShelf />);
+    expect(first.container.querySelector<HTMLElement>('[data-story-shelf]')?.style.getPropertyValue('--st-phase')).toBe('250ms');
     const drawn = () => document.querySelectorAll('[data-story-tile][data-paint]');
     const seats = () => document.querySelectorAll('[data-activity] > [data-st-seat]');
     expect(seats().length).toBeGreaterThan(0);
@@ -70,6 +73,8 @@ it('keeps empty seats over the first row of a visit, draws it in once, then leav
     render(<StoryShelf />).unmount();
     expect(drawn()).toHaveLength(0);
   } finally {
+    if (timeline) Object.defineProperty(document, 'timeline', timeline);
+    else Reflect.deleteProperty(document, 'timeline');
     vi.useRealTimers();
   }
 });

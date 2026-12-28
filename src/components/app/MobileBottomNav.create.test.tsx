@@ -3,22 +3,22 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import FeaturesPage from '@/pages/app/FeaturesPage';
-import { MobileBottomNav } from './MobileBottomNav';
+import { DEFAULT_BAR_IDS, MobileBottomNav } from './MobileBottomNav';
 import { warmPostComposer } from '@/lib/preload-post-composer';
-const prefs = vi.hoisted(() => ({ theme: 'system', shortsEnabled: true }));
+const prefs = vi.hoisted(() => ({ theme: 'system', shortsEnabled: true, guest: false, order: [] as string[] }));
 vi.mock('@/contexts/ThemeContext', async importOriginal => ({
   ...await importOriginal<typeof import('@/contexts/ThemeContext')>(),
   useAppTheme: () => ({ theme: prefs.theme, themeChoice: prefs.theme }),
 }));
 vi.mock('@/contexts/ShortsEnabledContext', () => ({ useShortsEnabled: () => prefs }));
-vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => ({ isAuthenticated: true }) }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => ({ isAuthenticated: !prefs.guest }) }));
 vi.mock('@/contexts/StageContext', () => ({ useStage: () => ({}) }));
 vi.mock('./spaces/StageNavChip', () => ({ StageNavChip: () => null }));
 vi.mock('./AuthPrompt', () => ({ AuthPrompt: () => null }));
 vi.mock('@/lib/preload-post-composer', () => ({ warmPostComposer: vi.fn() }));
 vi.mock('@/features/post/PostModal', () => ({ PostModal: () => <div role="dialog">Post</div> }));
 vi.mock('@/hooks/use-nav-order', () => ({ useNavOrderEditor: () => ({ order: [] }) }));
-vi.mock('@/hooks/use-drag-reorder', () => ({ useDragReorder: () => ({ order: [], itemProps: vi.fn() }) }));
+vi.mock('@/hooks/use-drag-reorder', () => ({ useDragReorder: () => ({ order: prefs.order, itemProps: () => ({ style: {} }) }) }));
 vi.mock('@/lib/dm-unread-store', () => ({ useDmUnreadCount: () => 0 }));
 vi.mock('@/hooks/use-public-chat-unread', () => ({ usePublicChatUnreadCount: () => 0 }));
 vi.mock('@/hooks/use-notifications', () => ({ useUnreadNotificationCount: () => ({}) }));
@@ -28,6 +28,7 @@ vi.mock('@/components/app/war/WarHudIcon', () => ({ ThemedIcon: () => null, Bran
 
 beforeAll(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
 });
 afterAll(() => {
@@ -105,5 +106,32 @@ it.each([
   } finally {
     prefs.theme = 'system';
     prefs.shortsEnabled = true;
+  }
+});
+
+it.each(['scroll', 'focus', 'touchMove', 'wheel'] as const)('keeps saved phone links live and draws the rest on %s', event => {
+  const previous = location.href;
+  history.replaceState(null, '', '/?hl=es');
+  document.documentElement.dataset.phoneWelcome = 'on';
+  prefs.guest = true;
+  prefs.order = [...DEFAULT_BAR_IDS].reverse();
+  try {
+    const { container } = render(<MemoryRouter><MobileBottomNav /></MemoryRouter>);
+    const links = container.querySelectorAll<HTMLAnchorElement>('[data-bottom-nav] a');
+    expect(links).toHaveLength(DEFAULT_BAR_IDS.length);
+    expect(links[0]).toHaveAttribute('href', '/app/ads');
+    expect(links[0].querySelector('[data-nav-glyph]')).toBeTruthy();
+    const last = links[links.length - 1];
+    expect(last).toHaveAttribute('href', '/app');
+    expect(last).toHaveAccessibleName();
+    expect(last.querySelector('[data-nav-glyph]')).toBeNull();
+    fireEvent[event](event === 'focus' ? last : last.parentElement!);
+    expect(last.querySelector('[data-nav-glyph]')).toBeTruthy();
+    expect(last.isConnected).toBe(true);
+  } finally {
+    prefs.guest = false;
+    prefs.order = [];
+    delete document.documentElement.dataset.phoneWelcome;
+    history.replaceState(null, '', previous);
   }
 });

@@ -486,11 +486,11 @@ let painted = false;
 
 const activityTiles = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]')];
 
-/** Puts every light on the page's own clock, so it runs on from one seat to the next that takes its place. */
+// Start replacement seats at the same point in the page's animation cycle.
+// Reading getAnimations() here would flush styles for the entire React commit.
 function keepTime(row: HTMLElement) {
-  row.getAnimations?.({ subtree: true }).forEach(animation => {
-    if (/^st-(sheen|breathe)$/.test((animation as CSSAnimation).animationName)) animation.startTime = 0;
-  });
+  const now = document.timeline?.currentTime;
+  if (typeof now === 'number') row.style.setProperty('--st-phase', `${now % 1500}ms`);
 }
 
 /** Lays the empty seats over the real tiles until they are drawn in. */
@@ -517,7 +517,6 @@ function paintRow(row: HTMLElement, clear: () => void) {
     tile.style.setProperty('--st-i', String(Math.min(index, PAINTED_TILES)));
     tile.dataset.paint = '';
   });
-  keepTime(row);
   const done = () => {
     tiles.forEach(tile => delete tile.dataset.paint);
     clear();
