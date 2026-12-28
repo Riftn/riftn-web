@@ -17,7 +17,7 @@
  */
 
 /** Bump when a picture in ./small changes. */
-const ART_V = 4;
+const ART_V = 5;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
   planet: '#b07bff', applause: '#ffd06a', posy: '#ff6ba4', rocket: '#ff9a3c',
@@ -34,7 +34,7 @@ const OLD_KEYS = { clover: 'applause' };
 export const smallKey = (key) => OLD_KEYS[key] ?? key;
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
-export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=3` : null);
+export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=4` : null);
 /** How far each one swings on the way up, how often, and the rocket's quick climb. */
 const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 }, posy: { sway: 20, swings: 1.7 } };
 /**
@@ -88,7 +88,7 @@ const fetchArt = (name, path) => new Promise((resolve) => {
 
 /** Only what gift `key` needs: a post sends one now and then, a live sends them all night. */
 function loadOne(key, live = false) {
-  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=5`);
+  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=6`);
   const need = [[key, giftPicture(key)]];
   if (key === 'rose') need.push(['petal', `small/petal.webp?v=${ART_V}`]);
   if (TURNS[key]) need.push([`${key}-turn`, `small/${key}-turn.webp?v=${ART_V}`]);

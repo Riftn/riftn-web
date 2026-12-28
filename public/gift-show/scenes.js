@@ -10,9 +10,9 @@
  * Sizes are written for a 390 wide phone. Zero is the middle of the picture for
  * a full-screen gift and the floor under the gift for the rest.
  */
-import {SHEETS} from './sheets.js?v=16';
+import {SHEETS} from './sheets.js?v=17';
 /** Raise when a picture sheet changes, so nobody keeps an old one. */
-const SHEET_V=1;
+const SHEET_V=2;
 let x=null,W=390,H=844,L=-195,R=195,T=-422,B=422,NAME='',TARGET=null,BOXED=false,WIDE=false;
 
 // ---- numbers

@@ -13,7 +13,7 @@ import { personName } from '@/lib/person-name';
 export const groupGiftKey = (id: string, wallet?: string | null) => ['group-gift', id, wallet?.toLowerCase() ?? 'guest'];
 
 const count = (value: string | number) => Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const picture = (tier: string) => `/gift-show/clear/${GIFT_TIERS.some(one => one.key === tier) ? tier : 'rose'}.webp?v=4`;
+const picture = (tier: string) => `/gift-show/clear/${GIFT_TIERS.some(one => one.key === tier) ? tier : 'rose'}.webp?v=5`;
 
 /** A gift dropped in a group chat. Each of the first people to tap gets the same share. */
 export function GroupGiftCard({ id, communityId, walletAddress, canTake, compact = false }: {
