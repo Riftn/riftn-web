@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Rift Off</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+      body { -webkit-font-smoothing: antialiased; }
+      #game { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: none; }
+      #touch-pause {
+        position: fixed;
+        z-index: 6;
+        top: max(10px, env(safe-area-inset-top));
+        right: calc(12px + env(safe-area-inset-right));
+        width: 44px;
+        height: 44px;
+        border: 1px solid #ffffff55;
+        background: #080e14ab;
+        border-radius: 50%;
+        touch-action: manipulation;
+      }
+      #touch-pause::before {
+        content: "";
+        display: block;
+        margin: auto;
+        width: 12px;
+        height: 16px;
+        border-inline: 4px solid white;
+        box-sizing: border-box;
+      }
+      #touch-pause[hidden] { display: none; }
+
+      /* Every action has a fixed home around the right thumb: fire under it,
+         the moves you make most next to it, the rest one reach further out.
+         The shared layer stacks its buttons in rows; ten of them need a map. */
+      .at-buttons.at-buttons {
+        right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom);
+        width: 300px; max-width: none; height: 260px; display: block;
+      }
+      .at-buttons .at-btn.at-btn {
+        position: absolute; right: var(--x); bottom: var(--y);
+        width: var(--d, 54px); height: var(--d, 54px);
+        color: #fff; border: 1.5px solid var(--edge, #ffffff59); background: var(--fill, #140a2b8f);
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+      }
+      .at-btn svg { width: 54%; height: 54%; pointer-events: none; overflow: visible; }
+      .at-btn i {
+        position: absolute; right: -2px; top: -2px; min-width: 18px; height: 18px; border-radius: 9px;
+        background: #66d9ff; color: #0c0718; font: 700 12px/18px system-ui, sans-serif; text-align: center; pointer-events: none;
+      }
+      .at-btn[data-empty] { opacity: .45; }
+      .at-btn[data-id="fire"] { --x: 22px; --y: 62px; --d: 86px; --fill: #ff5a2ea6; --edge: #ffb199; }
+      .at-btn[data-id="ads"] { --x: 118px; --y: 92px; --d: 60px; }
+      .at-btn[data-id="jump"] { --x: 112px; --y: 20px; --d: 60px; }
+      .at-btn[data-id="dash"] { --x: 184px; --y: 36px; --d: 60px; }
+      .at-btn[data-id="melee"] { --x: 18px; --y: 160px; }
+      .at-btn[data-id="grenade"] { --x: 82px; --y: 166px; }
+      .at-btn[data-id="reload"] { --x: 188px; --y: 108px; --d: 48px; }
+      .at-btn[data-id="swap"] { --x: 146px; --y: 164px; --d: 48px; }
+      .at-btn[data-id="crouch"] { --x: 252px; --y: 14px; --d: 48px; }
+      .at-btn[data-id="overdrive"] { --x: 14px; --y: 224px; --d: 60px; --fill: #ff4fd0c0; --edge: #ffc4f0; }
+      .at-btn[hidden] { display: none; }
+      .at-btn[data-held="1"] { --fill: #ffffff66; }
+    </style>
+    <script>
+      /*
+       * Tells the page around the game when it is up, so the loading bar comes
+       * down at the right moment, and passes on an error if the game fails to
+       * start. The frame has no origin of its own, so messages are the only
+       * way out. See README.md in this directory.
+       */
+      (function () {
+        var send = function (type, text) {
+          try {
+            parent.postMessage({ source: 'war-game', type: type, text: text }, '*');
+          } catch (e) {
+            /* no parent, or blocked: the game still runs */
+          }
+        };
+        var done = false;
+
+        function finish(why) {
+          if (done) return;
+          done = true;
+          send('ready', why);
+        }
+
+        /* Ready is `window.__READY__`, or the front page being up: a tab in
+         * the background draws no frames. Polled, because a plain property
+         * raises no event. */
+        var poll = setInterval(function () {
+          if (done) return clearInterval(poll);
+          if (window.__READY__ === true) {
+            clearInterval(poll);
+            return finish('engine ready');
+          }
+          var ui = document.getElementById('ui');
+          if (ui && ui.children.length > 0 && document.documentElement.dataset.screen) {
+            clearInterval(poll);
+            finish('menu up');
+          }
+        }, 250);
+
+        /* Only errors from this directory's own files are passed on. Wallet
+         * extensions put their scripts into the frame too and crash there. */
+
+        var HERE = location.origin + location.pathname.replace(/[^/]*$/, '');
+        window.addEventListener('error', function (e) {
+          if (!e || typeof e.filename !== 'string' || e.filename.indexOf(HERE) === -1) return;
+          send('error', e.message || 'unknown error');
+        });
+        send('booting', 'module queued');
+      })();
+    </script>
+    <script type="module" crossorigin src="/war-game/assets/index-CFuo0-Vv.js"></script>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!--
+      Touch controls. The stick, the drag surface and the buttons are the shared
+      layer in /arcade-touch/; below is what connects them to this game.
+      The stick is reported as a gamepad, which the game already reads. Looking
+      around and the buttons write to the game's input (`_rawLook`,
+      `_pendingDown`, `_pendingUp`), because a phone never gets pointer lock.
+    -->
+    <script src="/arcade-touch/touch-controls.js"></script>
+    <script>
+      (function () {
+        if (!window.ArcadeTouch || !window.ArcadeTouch.isTouchDevice()) return;
+
+        /* Pixels dragged map 1:1 onto mouse pixels, so the game's own
+           sensitivity slider is the tuning knob rather than a second one
+           hidden in here. */
+        var LOOK = 1.0;
+        /* Push the stick most of the way to run. An FPS wants sprint on the
+           stick rather than on a sixth button competing for the same thumb. */
+        var SPRINT_AT = 0.9;
+
+        /* The engine's own names: mouse buttons are "Mouse<n>" and keys are
+           KeyboardEvent codes, both looked up in the same `down` set. */
+        var CODES = {
+          fire: 'Mouse0',
+          ads: 'Mouse2',
+          jump: 'Space',
+          dash: 'KeyE',
+          grenade: 'KeyG',
+          melee: 'KeyV',
+          reload: 'KeyR',
+          swap: 'Tab',
+          crouch: 'KeyC',
+          overdrive: 'KeyF',
+        };
+
+        /* Drawn, not written: a word does not fit a 54px button in any language. */
+        var ICONS = {
+          fire: '<circle cx="12" cy="12" r="7.500"/><path d="M12 0v7M12 17v7M0 12h7M17 12h7"/>',
+          ads: '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+          jump: '<path d="m4 13 8-8 8 8M4 20l8-8 8 8"/>',
+          dash: '<path d="m11 4 8 8-8 8M4 4l8 8-8 8"/>',
+          grenade: '<circle cx="11" cy="15" r="7"/><path d="M11 8V3h7"/>',
+          melee: '<path d="M4 20 20 4M15 3.500 20.500 3.500V9M4 14l6 6"/>',
+          reload: '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/>',
+          swap: '<path d="M3 8h16l-4-5M21 16H5l4 5"/>',
+          crouch: '<path d="m4 6 8 8 8-8M4 20h16"/>',
+          overdrive: '<path d="M14.500 1 4 13.600h6.200L8.400 23 20 9.600h-6.900z" fill="currentColor"/>',
+        };
+
+        function start(input, ui, game) {
+          var pause = document.createElement('button');
+          pause.type = 'button';
+          pause.id = 'touch-pause';
+          pause.setAttribute('aria-label', 'Pause');
+          pause.hidden = true;
+          pause.addEventListener('click', function () {
+            if (ui && input.enabled && !input.frozen) ui.pause();
+          });
+          document.body.appendChild(pause);
+
+          /* Straight into the pending sets rather than through synthetic DOM
+             events. The real handlers would fire `requestPointerLock` on every
+             touch of the fire button — a request that can only be refused here,
+             once per tap — and this ends up in exactly the same place: the sets
+             are drained into `down` at the top of the next frame.
+
+             `enabled` is checked because the real handlers check it. Without
+             that, a thumb could fire through the pause menu. */
+          function press(code, down) {
+            if (!code || !input.enabled) return;
+            if (down) input._pendingDown.add(code);
+            else input._pendingUp.add(code);
+          }
+
+          var touch = window.ArcadeTouch.mount({
+            /* Where each one sits is in the style sheet above. */
+            buttons: [
+              { id: 'fire', label: 'Fire', size: 'lg' },
+              { id: 'ads', label: 'Aim' },
+              { id: 'jump', label: 'Jump' },
+              { id: 'dash', label: 'Dash' },
+              { id: 'grenade', label: 'Grenade' },
+              { id: 'melee', label: 'Melee' },
+              { id: 'reload', label: 'Reload' },
+              { id: 'swap', label: 'Swap weapon' },
+              { id: 'crouch', label: 'Crouch' },
+              { id: 'overdrive', label: 'Overdrive' },
+            ],
+            onLook: function (dx, dy) {
+              if (!input.enabled || input.frozen) return;
+              input._rawLook.x += dx * LOOK;
+              input._rawLook.y += dy * LOOK;
+            },
+            onButton: function (id, down) {
+              press(CODES[id], down);
+            },
+          });
+          if (!touch) return;
+          document.documentElement.setAttribute('data-touch', '');
+
+          var node = {};
+          for (var id in ICONS) {
+            var n = document.querySelector('.at-btn[data-id="' + id + '"]');
+            if (!n) continue;
+            n.setAttribute('role', 'button');
+            n.setAttribute('aria-label', n.textContent);
+            n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="square" aria-hidden="true">' + ICONS[id] + '</svg>';
+            node[id] = n;
+          }
+          var left = document.createElement('i');
+          node.grenade.appendChild(left);
+          node.overdrive.hidden = true;
+
+          /*
+           * A synthetic gamepad, built fresh on each poll.
+           *
+           * It yields to real hardware: if an actual pad is connected the list
+           * is returned untouched, so a phone with a controller paired keeps
+           * using it and the two never fight over axis 0.
+           */
+          var realGetGamepads = navigator.getGamepads && navigator.getGamepads.bind(navigator);
+          navigator.getGamepads = function () {
+            var real = [];
+            try { real = realGetGamepads ? realGetGamepads() : []; } catch (e) { real = []; }
+            for (var i = 0; i < real.length; i++) if (real[i]) return real;
+            return [{
+              id: 'Riftn Arcade touch',
+              index: 0,
+              connected: true,
+              mapping: 'standard',
+              buttons: [],
+              /* Axes 0/1 are the move stick. 2/3 are the look stick and stay at
+                 zero on purpose: look is a drag, and feeding a drag delta into
+                 an axis the engine multiplies by dt would make a flick keep
+                 turning after the finger stopped. */
+              axes: [touch.move.x, touch.move.y, 0, 0],
+              timestamp: 0,
+            }];
+          };
+
+          var sprinting = false;
+          var seen = { g: -1, d: null };
+          (function frame() {
+            requestAnimationFrame(frame);
+            /* Hide the controls whenever the engine has taken input away —
+               that is the pause menu, and the menu sits above this layer. */
+            var playing = !!input.enabled && !!ui && !ui.menu.name;
+            touch.setVisible(playing);
+            pause.hidden = !playing || input.frozen;
+
+            /* Written only when they change. */
+            var hud = playing && game && game.hud();
+            if (hud) {
+              var ready = hud.charge >= 1 && !hud.overdrive;
+              if (node.overdrive.hidden === ready) node.overdrive.hidden = !ready;
+              if (seen.g !== hud.grenades) {
+                left.textContent = seen.g = hud.grenades;
+                node.grenade.toggleAttribute('data-empty', !hud.grenades);
+              }
+              var spent = hud.dashes < 1;
+              if (seen.d !== spent) node.dash.toggleAttribute('data-empty', (seen.d = spent));
+            }
+
+            var want = playing && Math.hypot(touch.move.x, touch.move.y) > SPRINT_AT;
+            /* Edge-triggered: `down` is a set the engine holds until told
+               otherwise, so re-adding every frame would be churn, and never
+               releasing would leave the player sprinting on an idle stick. */
+            if (want !== sprinting) {
+              sprinting = want;
+              press('ShiftLeft', want);
+            }
+          })();
+        }
+
+        /* `window.__ENGINE__` is assigned after loading and the first frames,
+           which is tens of seconds on a phone. The poll gives up eventually so
+           a game that never boots does not leave a timer running behind the
+           host's error panel. */
+        var tries = 0;
+        var poll = setInterval(function () {
+          var e = window.__ENGINE__;
+          if (e && e.input && e.input._rawLook) {
+            clearInterval(poll);
+            start(e.input, e.ctx.peek('ui'), e.ctx.peek('game'));
+          } else if (++tries > 1200) {
+            clearInterval(poll);
+          }
+        }, 250);
+      })();
+    </script>
+    <div id="ui"></div>
+  </body>
+</html>
