@@ -21,6 +21,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { PetOnAir } from './PetOnAir';
 import { petMoodLine } from './PetCard';
@@ -48,6 +49,7 @@ interface Props {
 export default function StreamPetCorner({ streamId, own = false, signedIn = false, onSignIn, className, clearTop = EDGE, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const { walletAddress } = useAuth();
   const key = ['stream-pet', streamId, signedIn];
   const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
   const pet = data?.pet ?? null;
@@ -195,7 +197,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
             toss.dragging ? 'cursor-grabbing scale-110' : 'cursor-grab',
           )}
         >
-          <PetOnAir pet={pet} queue={queue} scale={scale} hold={open || toss.dragging || toss.flung} onWalk={onWalk} />
+          <PetOnAir pet={pet} queue={queue} scale={scale} me={walletAddress} hold={open || toss.dragging || toss.flung} onWalk={onWalk} />
         </button>
       </div>
       </div>

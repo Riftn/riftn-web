@@ -198,6 +198,7 @@ import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
 import { AutoTranslateSetting } from '@/components/app/settings/AutoTranslateSetting';
 import { TapVibrationSetting } from '@/components/app/settings/TapVibrationSetting';
+import { PageScrollBarSetting } from '@/components/app/settings/PageScrollBarSetting';
 import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -3030,6 +3031,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           />
           <FeedSeparatorSetting />
           <FeedPostBgSetting />
+          <PageScrollBarSetting />
           <DoubleTapReactionSetting />
           <ShareIconSetting />
           <NavBarColourSetting />

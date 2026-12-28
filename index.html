@@ -289,6 +289,8 @@
           d.dataset.systemTone = tone;
           // Post separator: thin lines instead of cards (src/lib/feed-separator.ts).
           if (readLook('dehub.feedSeparator') === 'line') d.dataset.feedSep = 'line';
+          // Page scroll bar on computers (src/lib/page-scroll-bar.ts).
+          if (readLook('riftn.pageScrollBar') === 'on') d.dataset.pageScrollBar = '';
           // Own-line bubbles in General Chat (src/lib/chat-own-bubble.ts).
           if (readLook('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
           d.dataset.shortsEnabled = readLook('shorts-enabled') === 'false' ? 'false' : 'true';

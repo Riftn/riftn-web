@@ -31,7 +31,7 @@ import type { MutableRefObject, ReactNode } from 'react';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
@@ -1285,6 +1285,14 @@ function BuildBoard() {
     setCategory((current) => (current === NOT_FEASIBLE ? 'all' : current));
     setComposerFocus(value => value + 1);
   }, [isAuthenticated, openLoginModal]);
+
+  // This page stays mounted. Back returns to where the reader was; opening
+  // Build from a menu starts on Prompts, not on whatever tab was left open.
+  const arrival = useNavigationType();
+  const plainLink = !searchParams.toString();
+  useEffect(() => {
+    if (arrival === 'PUSH' && plainLink && pathname === '/build') setActiveTab('requests');
+  }, [arrival, plainLink, pathname, locationKey]);
 
   // Consume create links once so returning to this board keeps the user's place.
   useEffect(() => {

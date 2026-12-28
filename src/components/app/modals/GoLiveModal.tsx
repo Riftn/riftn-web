@@ -1,4 +1,5 @@
 import { LiveDot } from '@/components/app/live/LiveDot';
+import { LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
 import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
@@ -674,6 +675,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const isMobile = useIsMobile();
   const liveFullScreen = step === 'broadcasting' && (isMobile || (!gameDock && !gameDrawer));
   const desktopBroadcast = !isMobile && step === 'broadcasting' && !liveFullScreen;
+  const desktopEncoder = !isMobile && step === 'ready';
 
   /** Published plans only — an unpublished plan gates a stream nobody can open. */
   const { planIds: myPlanIds } = useCreatorPlansLite(walletAddress);
@@ -1426,12 +1428,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         aria-hidden={docked || undefined}
         // On a computer the broadcast takes a wide window of its own (picture
         // plus the chat / boards column) instead of the feed column.
-        column={!liveFullScreen && !desktopBroadcast && !gameDrawer}
+        column={!liveFullScreen && !desktopBroadcast && !desktopEncoder && !gameDrawer}
         hideClose={liveFullScreen}
         glass
         className={cn(
           gameDrawer && 'md:inset-x-0 md:mx-auto md:w-[min(640px,calc(100vw-3rem))]',
           !gameDrawer && desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
+          !gameDrawer && desktopEncoder && 'md:inset-x-0 md:mx-auto md:w-[min(960px,calc(100vw-3rem))]',
           // mt-0 and rounded-none are not cosmetic: DrawerContent ships
           // `mt-24 rounded-t-[20px]`, and with bottom:0 plus a full-viewport
           // height that margin resolves to top:-96px, clipping the first 96px
@@ -1844,9 +1847,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               </BroadcasterBoundary>
             )
           ) : (
-            <div className="space-y-4 pb-4">
+            <div className="grid gap-4 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
               {streamData && (
                 <>
+                  <div className="min-w-0 space-y-4">
                   {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
 
                   {/*
@@ -1885,6 +1889,26 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     />
                   )}
 
+                  </div>
+                  {/* The same room viewers chat in, so a host streaming from OBS
+                      talks here instead of opening the post in a tab. It fills
+                      its own box: under the setup steps, the place to type sat
+                      below the edge of the sheet. */}
+                  {streamData.tokenId != null && (
+                    <div className="relative h-[360px] min-w-0 md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:min-h-[440px]">
+                      {streamData.streamId && (
+                        <Suspense fallback={null}>
+                          <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
+                        </Suspense>
+                      )}
+                      <Suspense fallback={<ChatLinesLoading size="live" className="absolute inset-0" />}>
+                        <LiveWatchPanelContext.Provider value={true}>
+                          <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
+                        </LiveWatchPanelContext.Provider>
+                      </Suspense>
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-4">
                   <div className="bg-zinc-800/50 rounded-xl p-4 space-y-2">
                     <p className="text-white font-medium text-xs">{t('goLive.quickSetupGuide')}</p>
                     <ol className="text-xs text-zinc-400 space-y-1 list-decimal list-inside">
@@ -1907,20 +1931,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onOpenChange={setViewersOpen} live />
                   )}
                   {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
-                  {/* The same room viewers chat in, so a host streaming from
-                      OBS sees chat here instead of opening the post in a tab. */}
-                  {streamData.tokenId != null && (
-                    <div className="relative flex h-[420px] min-h-0 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
-                      {streamData.streamId && (
-                        <Suspense fallback={null}>
-                          <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
-                        </Suspense>
-                      )}
-                      <Suspense fallback={<ChatLinesLoading size="live" className="min-h-0 flex-1" />}>
-                        <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
-                      </Suspense>
-                    </div>
-                  )}
+                  </div>
                 </>
               )}
             </div>

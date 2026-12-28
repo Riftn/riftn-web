@@ -271,6 +271,13 @@ export default function PostInfoPage() {
       queryClient.invalidateQueries({ queryKey: ['token-holders'] });
     }
   };
+  // The Converter's Mint link comes straight to the sheet.
+  const shouldOpenMint = searchParams.get('mint') === '1' && isOwner && isUnminted;
+  useEffect(() => {
+    if (!shouldOpenMint) return;
+    setShowMintSheet(true);
+    navigate(`/app/post/${postId}/info?tab=ownership`, { replace: true });
+  }, [shouldOpenMint, postId, navigate]);
   const shouldAutoOpenEdit = searchParams.get('edit') === '1';
 
   useEffect(() => {

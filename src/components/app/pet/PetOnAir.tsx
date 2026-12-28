@@ -100,11 +100,13 @@ interface Props {
   scale?: number;
   /** Keep it at home: its card is open, or it is in someone's hand. */
   hold?: boolean;
+  /** Who is watching, so their own snack reads "You fed". */
+  me?: string | null;
   /** Told how to take over from its walk (see usePetWalk's settle). */
   onWalk?: (settle: () => { x: number; y: number }) => void;
 }
 
-export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props) {
+export function PetOnAir({ pet, queue, scale = 1, hold = false, me, onWalk }: Props) {
   const { t } = useTranslation();
   const moment = queue[0] ?? null;
   const reduced = useReducedMotion();
@@ -134,6 +136,7 @@ export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props)
     const name = personName(moment.by);
     if (moment.kind === 'meal') line = t('streamPet.mealBy', { name, pet: pet.name, defaultValue: "{{name}}'s gift is a big meal for {{pet}}" });
     else if (moment.kind === 'treat') line = t('streamPet.treatBy', { name, pet: pet.name, defaultValue: '{{name}} gave {{pet}} a treat' });
+    else if (me && moment.by.address?.toLowerCase() === me.toLowerCase()) line = t('streamPet.fed', { pet: pet.name });
     else line = t('streamPet.fedBy', { name, pet: pet.name });
   }
 
