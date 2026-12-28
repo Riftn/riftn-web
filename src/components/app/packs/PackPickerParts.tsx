@@ -135,7 +135,7 @@ function EmptyPacks({ kind }: { kind: PackKind }) {
   return (
     <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
       <p className="text-xs text-zinc-400">{t(kind === 'gif' ? 'creatorPacks.emptyGifs' : 'creatorPacks.emptyStickers')}</p>
-      <Link to={`/packs?kind=${kind}`} className="h-8 px-3 rounded-md bg-white text-black text-xs font-medium flex items-center">
+      <Link to={`/packs?kind=${kind}`} className="h-8 px-3 rounded-lg bg-white text-black text-xs font-semibold flex items-center">
         {t('creatorPacks.browseCreate')}
       </Link>
     </div>

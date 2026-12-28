@@ -156,7 +156,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               size="sm"
               onClick={() => acceptAllMutation.mutate()}
               disabled={isBulkProcessing}
-              className="rounded-xl h-8 px-3 gap-1.5 flex-1"
+              className="h-8 px-3 gap-1.5 flex-1"
               variant="glass"
             >
               {bulkProcessing === 'accept' ? (
@@ -171,7 +171,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               variant="outline"
               onClick={() => rejectAllMutation.mutate()}
               disabled={isBulkProcessing}
-              className="rounded-xl border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1.5 flex-1"
+              className="border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1.5 flex-1"
             >
               {bulkProcessing === 'reject' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -244,7 +244,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                       size="sm"
                       onClick={() => approveMutation.mutate(requestId)}
                       disabled={isProcessing}
-                      className="rounded-xl h-8 px-3 gap-1"
+                      className="h-8 px-3 gap-1"
                       variant="glass"
                     >
                       {processingIds.get(requestId) === 'accept' ? (
@@ -259,7 +259,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                       variant="outline"
                       onClick={() => rejectMutation.mutate(requestId)}
                       disabled={isProcessing}
-                      className="rounded-xl border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1"
+                      className="border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1"
                     >
                       {processingIds.get(requestId) === 'reject' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
                       <span className="text-xs">{_copy("copy.ab604a360777", { defaultValue: "Reject" })}</span>

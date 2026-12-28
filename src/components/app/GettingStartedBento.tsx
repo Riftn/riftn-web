@@ -78,13 +78,13 @@ export function GettingStartedBento() {
         <h2 className="text-base font-bold text-white">{t('onboarding.optIn.title')}</h2>
         <p className="mt-1 text-sm leading-5 text-zinc-400">{t('onboarding.optIn.body')}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button size="sm" className="rounded-[10px] font-semibold" onClick={onboarding.start}>
+          <Button size="sm" onClick={onboarding.start}>
             {t('onboarding.optIn.yes')}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            className="rounded-xl text-zinc-400"
+            className="text-zinc-400"
             onClick={onboarding.decline}
           >
             {t('onboarding.optIn.no')}

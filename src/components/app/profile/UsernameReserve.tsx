@@ -140,7 +140,7 @@ export function UsernameReserve({ username, onTaken, preview }: Props) {
       </p>
 
       {state === 'held' ? (
-        <Button onClick={openSignUp} data-primary-cta className="h-[52px] w-full rounded-[14px] bg-white text-base font-bold text-black hover:opacity-90">
+        <Button onClick={openSignUp} data-primary-cta className="h-[52px] w-full bg-white text-base font-bold text-black hover:opacity-90">
           {t('profile.reserve.finish', { defaultValue: 'Finish sign up' })}
         </Button>
       ) : (
@@ -148,7 +148,7 @@ export function UsernameReserve({ username, onTaken, preview }: Props) {
           onClick={reserve}
           disabled={pending || state === 'busy'}
           data-primary-cta
-          className="h-[52px] w-full rounded-[14px] bg-white text-base font-bold text-black hover:opacity-90 disabled:opacity-60"
+          className="h-[52px] w-full bg-white text-base font-bold text-black hover:opacity-90 disabled:opacity-60"
         >
           {state === 'ended'
             ? t('profile.reserve.again', { defaultValue: 'Reserve again' })

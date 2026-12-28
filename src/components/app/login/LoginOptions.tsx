@@ -72,7 +72,7 @@ export function LoginEmailForm({ email, onEmail, onSubmit, busy, sending, inputR
       <Button
         type="submit"
         disabled={busy}
-        className="w-full h-14 bg-white hover:opacity-90 text-black text-base font-bold rounded-xl"
+        className="w-full h-14 bg-white hover:opacity-90 text-black text-base font-bold"
       >
         {sending ? (
           <span className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export function LoginOptionList({ active, busy, passkey, onPick, onWalletIntent 
       key={id}
       onClick={() => onPick(id)}
       disabled={busy}
-      className="w-full h-12 bg-white/10 hover:bg-white/15 text-white rounded-xl flex items-center justify-center gap-3 border border-white/10"
+      className="w-full h-12 bg-white/10 hover:bg-white/15 text-white flex items-center justify-center gap-3 border border-white/10"
     >
       {active === id ? spinner : icon}
       <span>{name}</span>

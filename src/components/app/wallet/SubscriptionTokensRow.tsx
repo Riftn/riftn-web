@@ -61,15 +61,15 @@ export function SubscriptionTokensRow() {
               <p className="mt-3 text-xs leading-relaxed text-zinc-500">{t('credits.subscriptionTokensValueNote')}</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5 rounded-xl" onClick={refuse}>
+              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5" onClick={refuse}>
                 <Send className="w-5 h-5" />
                 <span className="text-xs">{t('wallet.send')}</span>
               </Button>
-              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5 rounded-xl" onClick={refuse}>
+              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5" onClick={refuse}>
                 <ChartNoAxesColumn className="w-5 h-5" />
                 <span className="text-xs">{t('wallet.trade')}</span>
               </Button>
-              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5 rounded-xl" onClick={refuse}>
+              <Button variant="glass" className="flex-col h-auto py-3 gap-1.5" onClick={refuse}>
                 <ArrowDownToLine className="w-5 h-5 rotate-180" />
                 <span className="text-xs">{t('credits.withdraw')}</span>
               </Button>

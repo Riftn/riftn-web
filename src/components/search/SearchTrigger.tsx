@@ -18,7 +18,7 @@ export const SearchTrigger = () => {
     <Button
       variant="ghost"
       data-docs-search
-      className="relative h-9 w-full justify-start text-sm border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground sm:pr-12 md:w-40 lg:w-64 rounded-lg"
+      className="relative h-9 w-full justify-start text-sm border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground sm:pr-12 md:w-40 lg:w-64"
       onClick={handleClick}
     >
       <Search className="mr-2 h-4 w-4" />

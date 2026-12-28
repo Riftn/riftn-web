@@ -207,16 +207,16 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             )}
             <div className={actionCount === 3 ? 'grid grid-cols-3 gap-2' : actionCount === 2 ? 'grid grid-cols-2 gap-2' : ''}>
               {canBuyWithCrypto && (
-                <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setCryptoOpen(true); }}>
+                <Button variant="glass" className="w-full h-11" onClick={() => { setOpen(false); setCryptoOpen(true); }}>
                   {canTopUp ? t('nearBuy.title') : t('bankTopup.addTokens')}
                 </Button>
               )}
               {canTopUp && (
-                <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setTopupOpen(true); }}>
+                <Button variant="glass" className="w-full h-11" onClick={() => { setOpen(false); setTopupOpen(true); }}>
                   {t('bankTopup.addTokens')}
                 </Button>
               )}
-              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" disabled={data?.held} onClick={() => { setOpen(false); onSend(); }}>
+              <Button variant="glass" className="w-full h-11 gap-2" disabled={data?.held} onClick={() => { setOpen(false); onSend(); }}>
                 <Send className="w-4 h-4" />
                 {t('wallet.send')}
               </Button>
@@ -422,7 +422,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           </details>}
 
           {data?.held && <p className="text-sm text-zinc-400">{t('banned.held')}</p>}
-          <Button type="submit" variant="glass" className="w-full h-12 rounded-xl" disabled={!canSend}>
+          <Button type="submit" variant="glass" className="w-full h-12" disabled={!canSend}>
             {t('appTokens.reviewTransfer', 'Review transfer')}
           </Button>
         </form>
@@ -440,7 +440,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           {sendError && <p role="alert" className="text-sm text-red-400">{sendError}</p>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <Button variant="ghost" className="h-12" disabled={sending} onClick={() => setStep('details')}>{t('common.edit', 'Edit')}</Button>
-            <Button variant="glass" className="h-12 rounded-xl" disabled={sending} onClick={() => void send()}>
+            <Button variant="glass" className="h-12" disabled={sending} onClick={() => void send()}>
               {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-label={t('wallet.sending')} /> : t('appTokens.sendButton')}
             </Button>
           </div>
@@ -456,7 +456,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             <p className="mt-1 text-sm text-zinc-400">{t('appTokens.sent', { amount: fmt(receipt.amount), name: personName(receipt.to) })}</p>
           </div>
           <p className="text-sm text-zinc-400">{t('appTokens.available', { amount: fmt(receipt.balance) })}</p>
-          <Button variant="glass" className="h-12 w-full rounded-xl" onClick={close}>{t('common.done', 'Done')}</Button>
+          <Button variant="glass" className="h-12 w-full" onClick={close}>{t('common.done', 'Done')}</Button>
         </motion.div>
       )}
     </div>

@@ -188,7 +188,7 @@ export function CommunityActivity({ community, notifications }: CommunityActivit
         <Button
           variant="ghost"
           onClick={() => setVisible((v) => v + PAGE_SIZE)}
-          className="w-full h-9 text-xs text-zinc-400 hover:text-white rounded-lg"
+          className="w-full h-9 text-xs text-zinc-400 hover:text-white"
         >
           {t('communities.activityShowMore', { total: filtered.length - visible, defaultValue: 'Show more ({{total}})' })}
         </Button>

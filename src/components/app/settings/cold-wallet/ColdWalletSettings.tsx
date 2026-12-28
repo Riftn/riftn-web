@@ -234,7 +234,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
       <>
         <p className="text-sm leading-relaxed text-white/70">{t('coldWallet.unlinkBody', 'Coins in it stay in it. Account recovery turns off and your saved code stops working.')}</p>
         {errorLine}
-        <Button type="button" variant="destructive" disabled={busy} className="h-12 w-full rounded-xl font-semibold" onClick={() => void act(async () => { keep(await unlinkColdWallet()); setOpen(false); })}>{spinner}{t('coldWallet.unlink', 'Unlink')}</Button>
+        <Button type="button" variant="destructive" disabled={busy} className="h-12 w-full" onClick={() => void act(async () => { keep(await unlinkColdWallet()); setOpen(false); })}>{spinner}{t('coldWallet.unlink', 'Unlink')}</Button>
         {backTo('home')}
       </>
     );
@@ -324,7 +324,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
           <StatusNote tone="error" role="alert" title={t('coldWallet.incomingTitle', 'Someone is recovering your account')}>
             {t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}
           </StatusNote>
-          <Button type="button" variant="destructive" disabled={busy} className="mt-3 h-11 w-full rounded-xl font-semibold" onClick={() => void stop()}>{spinner}{t('coldWallet.stop', 'Stop it')}</Button>
+          <Button type="button" variant="destructive" disabled={busy} className="mt-3 h-11 w-full" onClick={() => void stop()}>{spinner}{t('coldWallet.stop', 'Stop it')}</Button>
           {!open && errorLine}
         </div>
       )}

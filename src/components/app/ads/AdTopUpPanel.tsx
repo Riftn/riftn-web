@@ -310,7 +310,7 @@ function ChainTopUpPanel({
         )}
         <Button
           variant="glass"
-          className="flex-1 font-medium"
+          className="flex-1"
           onClick={runTopUp}
           disabled={loadingPrice || !dhbPrice || isPaying || effectiveUsd < minTopup}
         >

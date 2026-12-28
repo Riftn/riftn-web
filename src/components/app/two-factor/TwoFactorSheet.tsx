@@ -329,7 +329,7 @@ function PrimaryButton({ children, onClick, busy, disabled }: { children: ReactN
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white font-semibold text-black transition-opacity hover:bg-white/90 disabled:opacity-40"
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-semibold text-black transition-opacity hover:bg-white/90 disabled:opacity-40"
     >
       {busy && <Loader2 className="size-4 animate-spin" />}
       {children}
@@ -342,7 +342,7 @@ function SoftButton({ children, onClick }: { children: ReactNode; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 text-sm font-medium text-white transition-colors hover:bg-white/15"
+      className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-white/10 bg-white/10 text-sm font-semibold text-white transition-colors hover:bg-white/15"
     >
       {children}
     </button>

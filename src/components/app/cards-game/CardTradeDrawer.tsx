@@ -139,7 +139,7 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
           )}
         </div>
 
-        <Button className="mt-5 h-12 w-full rounded-xl" disabled={!give || sending} onClick={send}>
+        <Button className="mt-5 h-12 w-full" disabled={!give || sending} onClick={send}>
           {sending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

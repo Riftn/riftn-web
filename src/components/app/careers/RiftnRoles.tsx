@@ -173,7 +173,7 @@ export function RiftnRoles() {
               aria-expanded={bdmFormOpen}
               onClick={() => setBdmFormOpen(!bdmFormOpen)}
               variant="glass"
-              className="w-full rounded-xl font-semibold h-auto min-h-11 whitespace-normal mb-2"
+              className="w-full h-auto min-h-11 whitespace-normal mb-2"
             >
               {bdmFormOpen ? (
                 <>
@@ -191,7 +191,7 @@ export function RiftnRoles() {
             <Button
               onClick={() => navigate('/creators')}
               variant="glass"
-              className="w-full rounded-xl font-semibold h-auto min-h-11 whitespace-normal mb-2"
+              className="w-full h-auto min-h-11 whitespace-normal mb-2"
             >
               <Users className="w-4 h-4" />
               {t('careers.applyAmbassador')}
@@ -236,7 +236,7 @@ export function RiftnRoles() {
               <FormField label={t('careers.whyHireYou')}>
                 <Textarea name="why_hire_you" placeholder={t('careers.whyHireYouPlaceholder')} value={formData.why_hire_you} onChange={handleChange} maxLength={2000} className="bg-white/5 border-white/10 text-white min-h-[120px] rounded-xl" />
               </FormField>
-              <Button type="submit" disabled={isSubmitting} variant="glass" className="w-full h-auto min-h-12 whitespace-normal rounded-xl font-semibold">
+              <Button type="submit" disabled={isSubmitting} variant="glass" className="w-full h-auto min-h-12 whitespace-normal">
                 {isSubmitting ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('careers.submitting')}</>
                 ) : (

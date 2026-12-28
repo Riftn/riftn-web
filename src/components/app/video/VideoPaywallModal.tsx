@@ -811,13 +811,13 @@ setModelSearch('');
         <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-white/5">
           <Button
             variant="outline"
-            className="h-10 rounded-xl px-3 text-[14px] font-bold"
+            className="h-10 px-3 text-[14px] font-bold"
             onClick={() => onOpenChange(false)}
             disabled={isGenerating || isPaying || isUploading}
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           <Button
             variant="glass"
-            className="h-10 gap-2 rounded-xl px-2.5 font-bold"
+            className="h-10 gap-2 px-2.5 font-bold"
             onClick={() => handlePayAndGenerate()}
             disabled={loading || isQuoting || isWalletLoading || isGenerating || isPaying || isUploading}
           >

@@ -103,7 +103,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
               size="sm"
               variant="ghost"
               onClick={() => { const t = getCurrentTime(); setStart(t); if (end !== null && end <= t) setEnd(null); }}
-              className="flex-1 h-9 rounded-lg bg-zinc-800 text-white hover:bg-zinc-700"
+              className="flex-1 h-9 bg-zinc-800 text-white hover:bg-zinc-700"
             >
               {start === null ? _copy("copy.e4bb9f1ece9a", { defaultValue: "Start" }) : _copy("copy.5e2495b60820", { defaultValue: "Start {{value1}}", value1: clock(start) })}
             </Button>
@@ -112,7 +112,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
               variant="ghost"
               disabled={start === null}
               onClick={() => setEnd(getCurrentTime())}
-              className="flex-1 h-9 rounded-lg bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-40"
+              className="flex-1 h-9 bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-40"
             >
               {end === null ? _copy("copy.f4db1e48476f", { defaultValue: "End" }) : _copy("copy.78de1ed22dcb", { defaultValue: "End {{value1}}", value1: clock(end) })}
             </Button>
@@ -140,7 +140,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
             size="sm"
             disabled={!canSubmit}
             onClick={handleSubmit}
-            className="w-full h-9 rounded-lg bg-white/10 border border-white/20 text-white hover:bg-white/20 disabled:opacity-40"
+            className="w-full h-9 bg-white/10 border border-white/20 text-white hover:bg-white/20 disabled:opacity-40"
           >
             {submit.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : (
               start !== null && end !== null ? _copy("copy.5218ce9ed7ab", { defaultValue: "Submit {{value1}} – {{value2}}", value1: clock(start), value2: clock(end) }) : _copy("copy.155f816c0407", { defaultValue: "Submit" })
@@ -213,7 +213,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
         <Button
           variant="ghost"
           onClick={() => onOpenChange(false)}
-          className="mt-3 w-full h-9 rounded-lg text-zinc-400 hover:text-white"
+          className="mt-3 w-full h-9 text-zinc-400 hover:text-white"
         >
           <Check className="w-4 h-4 mr-1" />{_copy("copy.12e9a0c0cda7", { defaultValue: " Done" })}</Button>
       </DrawerContent>

@@ -133,7 +133,7 @@ export function SearchRequestPrompt({ query, source, compact = false, onNavigate
           disabled={!text.trim() || submit.isPending}
           aria-label={t('sidebar.requestSend', 'Send request')}
           data-search-request-send
-          className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-xs font-semibold text-black transition-opacity disabled:opacity-40"
+          className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-black transition-opacity disabled:opacity-40"
         >
           <span className="truncate">{t('sidebar.requestPostsTo', 'Posts to Build')}</span>
           <ArrowUp className="h-3.5 w-3.5 shrink-0" strokeWidth={2.6} />

@@ -861,7 +861,7 @@ function SubscribersTabPanel({
           <Button 
             onClick={() => setCreatePlanModalOpen(true)}
             size="sm"
-            className="rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1"
+            className="bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1"
           >
             <Plus className="w-4 h-4" />{_copy("copy.3e1e7128307d", { defaultValue: "Add plan" })}</Button>
         </div>
@@ -1257,7 +1257,7 @@ function PlaylistPostsPanel({
                 variant="ghost"
                 onClick={() => query.fetchNextPage()}
                 disabled={query.isFetchingNextPage}
-                className="h-9 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs"
+                className="h-9 bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs"
               >
                 {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bookmarks.playlist.loadMore')}
               </Button>
@@ -1340,7 +1340,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
             variant="ghost"
             onClick={() => query.fetchNextPage()}
             disabled={query.isFetchingNextPage}
-            className="h-9 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs"
+            className="h-9 bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs"
           >
             {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : (kind === 'likes' ? t('profile.likedPosts.loadMore') : t('profile.dislikes.loadMore'))}
           </Button>

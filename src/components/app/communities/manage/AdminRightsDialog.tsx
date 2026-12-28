@@ -210,7 +210,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
           size="sm"
           onClick={handleSave}
           disabled={setRole.isPending}
-          className="w-full rounded-xl h-9 px-3 bg-white text-black hover:bg-white/90 font-medium"
+          className="w-full h-9 px-3 bg-white text-black hover:bg-white/90"
         >
           {setRole.isPending && !dismissOpen ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
           {isExistingAdmin
@@ -226,7 +226,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
             variant="ghost"
             onClick={() => setDismissOpen(true)}
             disabled={setRole.isPending}
-            className="w-full rounded-xl h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
+            className="w-full h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
           >
             {t('communities.manage.dismissAdmin', { defaultValue: 'Dismiss admin' })}
           </Button>

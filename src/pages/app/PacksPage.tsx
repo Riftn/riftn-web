@@ -239,7 +239,7 @@ export default function PacksPage() {
                     disabled={busy || !name.trim()}
                     onClick={create}
                     aria-label={t('creatorPacks.createPack')}
-                    className="h-9 px-3 rounded-md bg-white text-black text-sm font-medium disabled:opacity-40 flex items-center gap-1"
+                    className="h-9 px-3 rounded-[10px] bg-white text-black text-sm font-semibold disabled:opacity-40 flex items-center gap-1"
                   >
                     {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                     {t('creatorPacks.createPack')}

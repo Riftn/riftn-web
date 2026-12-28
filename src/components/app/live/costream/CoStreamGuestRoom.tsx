@@ -276,7 +276,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
         <button
           type="button"
           onClick={() => void leave()}
-          className="flex h-12 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 text-sm font-medium"
+          className="flex h-12 items-center gap-2 rounded-[10px] border border-white/20 bg-white/10 px-5 text-sm font-semibold"
         >
           <PhoneOff className="h-4 w-4" />
           {t('costream.leaveScreen', { defaultValue: 'Leave' })}

@@ -118,7 +118,7 @@ export function SeedPhraseBackup({ phrase, variant, onFinished, busy = false, in
                 if (choice === words[check.index]) onFinished(true);
                 else setWrong(true);
               }}
-              className="h-12 bg-white/10 hover:bg-white/15 text-white rounded-xl border-white/10"
+              className="h-12 bg-white/10 hover:bg-white/15 text-white border-white/10"
             >
               {choice}
             </Button>

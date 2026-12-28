@@ -56,7 +56,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
   return (
     <div className="space-y-4">
       {canCreate && (
-        <Button onClick={handleCreate} variant="outline" size="sm" className="rounded-xl border-white/10 text-white gap-1.5">
+        <Button onClick={handleCreate} variant="outline" size="sm" className="border-white/10 text-white gap-1.5">
           <Plus className="w-4 h-4" />{_copy("copy.7a9f7d429145", { defaultValue: "Create event" })}</Button>
       )}
 
@@ -75,7 +75,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
               <h3 className="text-xs font-medium text-zinc-500 mb-2">{_copy("copy.5f1a2542e4e4", { defaultValue: "Upcoming" })}</h3>
               {exportable && (
                 <Button type="button" onClick={download} variant="outline" size="sm"
-                  className="mb-3 h-auto whitespace-normal rounded-xl border-white/10 py-2 text-white">
+                  className="mb-3 h-auto whitespace-normal border-white/10 py-2 text-white">
                   {sessionLabels(i18n.language).download} · {formatCount(exportable.count)}
                 </Button>
               )}

@@ -82,7 +82,7 @@ export function LoginWalletKit({ queued, onTaken, onConnect }: LoginWalletKitPro
         <p className="text-sm text-white/70 text-center">
           {t('loginModal.walletLoadFailed', 'Could not load wallets. Try again.')}
         </p>
-        <Button className="w-full h-12 bg-white/10 hover:bg-white/15 text-white rounded-xl border border-white/10" onClick={() => setConnectorAttempt(n => n + 1)}>
+        <Button className="w-full h-12 bg-white/10 hover:bg-white/15 text-white border border-white/10" onClick={() => setConnectorAttempt(n => n + 1)}>
           {t('common.retry', 'Retry')}
         </Button>
       </div>

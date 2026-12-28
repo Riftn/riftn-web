@@ -256,7 +256,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
               <button
                 type="button"
                 onClick={() => setRows(current => [...current, { label: '', url: '' }])}
-                className="w-full h-12 rounded-xl border border-dashed border-white/20 text-sm text-white/70 hover:bg-white/5 hover:text-white transition-colors flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-[10px] border border-dashed border-white/20 text-sm text-white/70 hover:bg-white/5 hover:text-white transition-colors flex items-center justify-center gap-2 font-semibold"
               >
                 <Plus className="w-4 h-4" />{_copy("copy.62b242593656", { defaultValue: " Add a link" })}</button>
             ) : (
@@ -272,7 +272,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
             variant="glass"
             quiet
             onClick={() => onOpenChange(false)}
-            className="flex-1 rounded-xl min-h-[48px] touch-manipulation"
+            className="flex-1 min-h-[48px] touch-manipulation"
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           <Button
             variant="glass"
@@ -282,7 +282,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
             setRows.complete(rows, cleanedLinks); setListingIds.complete(listingIds, listingIds);
               onOpenChange(false);
             }}
-            className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Check className="w-4 h-4 mr-2" />{_copy("copy.1509f561f241", { defaultValue: "Save" })}</Button>
         </DrawerFooter>

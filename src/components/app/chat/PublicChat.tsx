@@ -1285,7 +1285,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               <div data-chat-sign-in-wall className="mx-4 my-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
                 <p className="text-sm font-semibold text-white">{_copy("copy.27c26a5a38b3", { defaultValue: "Sign in to see older messages" })}</p>
                 <p className="mt-1 text-xs text-zinc-400">{_copy("copy.674e70bcd915", { defaultValue: "The full chat history is open to everyone with an account." })}</p>
-                <Button size="sm" className="mt-3 rounded-lg px-5" onClick={promptSignIn}>
+                <Button size="sm" className="mt-3 px-5" onClick={promptSignIn}>
                   {_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}
                 </Button>
               </div>
@@ -1352,7 +1352,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             type="button"
             data-chat-latest
             onClick={() => { reaction.cancel(); void goToLatest(); }}
-            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-lg bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-[10px] bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             style={{ bottom: '3.75rem' }}
           >
             {_copy('chatSearch.latest', { defaultValue: 'Latest' })}

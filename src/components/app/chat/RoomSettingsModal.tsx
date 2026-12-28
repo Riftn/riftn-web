@@ -113,7 +113,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
             <Button
               onClick={handleSaveSettings}
               disabled={isSaving}
-              className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-medium gap-2"
+              className="w-full bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-2"
             >
               {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}{_copy("copy.ec92e1dc9bb3", { defaultValue: "Save settings" })}</Button>
           </div>

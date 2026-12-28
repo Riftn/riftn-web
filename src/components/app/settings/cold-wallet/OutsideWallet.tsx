@@ -26,7 +26,7 @@ export const fieldClass = 'h-12 text-white placeholder:text-white/40';
 
 /** The sheet's one main action. */
 export function PrimaryButton(props: ButtonProps) {
-  return <Button {...props} className="h-12 w-full rounded-xl bg-white font-semibold text-black hover:bg-white/90" />;
+  return <Button {...props} className="h-12 w-full bg-white text-black hover:bg-white/90" />;
 }
 
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;

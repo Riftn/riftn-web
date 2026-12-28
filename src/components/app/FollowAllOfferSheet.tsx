@@ -90,7 +90,7 @@ export function FollowAllOfferSheet({ open, onOpenChange, stage, options, audien
                   variant="secondary"
                   data-follow-all-option={a}
                   disabled={stage === 'loading' || !count}
-                  className="h-12 w-full justify-between rounded-[10px] px-4 text-sm font-semibold"
+                  className="h-12 w-full justify-between px-4 text-sm"
                   onClick={() => onPick(a)}
                 >
                   <span className="truncate">{label(a)}</span>
@@ -100,38 +100,38 @@ export function FollowAllOfferSheet({ open, onOpenChange, stage, options, audien
                 </Button>
               );
             })}
-            <Button variant="ghost" className="w-full rounded-[10px]" onClick={onNotNow}>
+            <Button variant="ghost" className="w-full" onClick={onNotNow}>
               {t('follow.followAll.notNow', 'Not now')}
             </Button>
           </>
         )}
         {stage === 'confirm' && (
           <>
-            <Button size="lg" data-follow-all-confirm className="w-full rounded-[10px]" onClick={onConfirm}>
+            <Button size="lg" data-follow-all-confirm className="w-full" onClick={onConfirm}>
               {t('follow.follow', 'Follow')}
             </Button>
-            <Button variant="ghost" className="w-full rounded-[10px]" onClick={onBack}>
+            <Button variant="ghost" className="w-full" onClick={onBack}>
               {t('follow.followAll.cancel', 'Cancel')}
             </Button>
           </>
         )}
         {stage === 'working' && (
-          <Button variant="ghost" className="w-full rounded-[10px]" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" className="w-full" onClick={() => onOpenChange(false)}>
             {t('follow.followAll.background', 'Keep going in the background')}
           </Button>
         )}
         {stage === 'error' && (
           <>
-            <Button size="lg" className="w-full rounded-[10px]" onClick={onConfirm}>
+            <Button size="lg" className="w-full" onClick={onConfirm}>
               {t('follow.tryAgain', 'Try again')}
             </Button>
-            <Button variant="ghost" className="w-full rounded-[10px]" onClick={() => onOpenChange(false)}>
+            <Button variant="ghost" className="w-full" onClick={() => onOpenChange(false)}>
               {t('follow.followAll.close', 'Close')}
             </Button>
           </>
         )}
         {stage === 'done' && (
-          <Button size="lg" className="w-full rounded-[10px]" onClick={() => onOpenChange(false)}>
+          <Button size="lg" className="w-full" onClick={() => onOpenChange(false)}>
             {t('follow.followAll.close', 'Close')}
           </Button>
         )}

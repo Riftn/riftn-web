@@ -626,7 +626,7 @@ function BuyCoinsCheckout() {
                 Math.floor(estimatedTokens) > availableSupply)
             }
             variant="glass"
-            className="w-full py-6 text-lg font-semibold rounded-xl disabled:opacity-50 overflow-hidden"
+            className="w-full py-6 text-lg disabled:opacity-50 overflow-hidden"
           >
             {isPending ? (
               <Loader2 className="w-5 h-5 animate-spin mr-2" />

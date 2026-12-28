@@ -273,7 +273,7 @@ export function DmTipDialog({
 
           <Button
             size="lg"
-            className="w-full rounded-[10px]"
+            className="w-full"
             onClick={handleTip}
             loading={isSending}
             disabled={isSending || privacyChecking || recipientPrivate || !isValidAmount}

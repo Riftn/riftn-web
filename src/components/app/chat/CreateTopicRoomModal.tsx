@@ -88,7 +88,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
             onClick={handleCreate}
             disabled={isCreating || !topic.trim()}
             variant="glass"
-            className="w-full rounded-xl font-semibold gap-2"
+            className="w-full gap-2"
           >
             {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquarePlus className="w-4 h-4" />}{_copy("copy.3f855ba1babc", { defaultValue: "Create room" })}</Button>
         </div>

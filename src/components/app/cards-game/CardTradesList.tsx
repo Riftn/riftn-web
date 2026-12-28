@@ -93,15 +93,15 @@ function TradeRow({ trade, me }: { trade: CardTrade; me: string }) {
         <div className="flex gap-2">
           {incoming ? (
             <>
-              <Button className="h-10 flex-1 rounded-[10px]" disabled={!!busy} onClick={() => run('accept')}>
+              <Button className="h-10 flex-1" disabled={!!busy} onClick={() => run('accept')}>
                 {busy === 'accept' ? <Loader2 className="h-4 w-4 animate-spin" /> : t('cards.accept', { defaultValue: 'Accept' })}
               </Button>
-              <Button variant="secondary" className="h-10 flex-1 rounded-[10px]" disabled={!!busy} onClick={() => run('decline')}>
+              <Button variant="secondary" className="h-10 flex-1" disabled={!!busy} onClick={() => run('decline')}>
                 {busy === 'decline' ? <Loader2 className="h-4 w-4 animate-spin" /> : t('cards.decline', { defaultValue: 'Decline' })}
               </Button>
             </>
           ) : (
-            <Button variant="secondary" className="h-10 flex-1 rounded-[10px]" disabled={!!busy} onClick={() => run('cancel')}>
+            <Button variant="secondary" className="h-10 flex-1" disabled={!!busy} onClick={() => run('cancel')}>
               {busy === 'cancel' ? <Loader2 className="h-4 w-4 animate-spin" /> : t('cards.cancelTrade', { defaultValue: 'Cancel offer' })}
             </Button>
           )}

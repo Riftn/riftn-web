@@ -284,7 +284,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
         <div className="mx-4 my-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
           <p className="text-sm font-semibold text-white">{_copy('chatSearch.signInTitle', { defaultValue: 'Sign in to search the chat' })}</p>
           <p className="mt-1 text-xs text-zinc-400">{_copy("copy.674e70bcd915", { defaultValue: "The full chat history is open to everyone with an account." })}</p>
-          <Button size="sm" className="mt-3 rounded-lg px-5" onClick={onSignIn}>
+          <Button size="sm" className="mt-3 px-5" onClick={onSignIn}>
             {_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}
           </Button>
         </div>

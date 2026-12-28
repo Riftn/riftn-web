@@ -89,7 +89,7 @@ export function BankTopupDialog({ open, onOpenChange }: { open: boolean; onOpenC
           ))}
         </div>
         {error && <p className="text-sm text-red-400">{error}</p>}
-        <Button variant="glass" className="w-full h-12 rounded-xl" disabled={!pack || busy} onClick={() => void pay()}>
+        <Button variant="glass" className="w-full h-12" disabled={!pack || busy} onClick={() => void pay()}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bankTopup.pay', { price: pack ? price(pack) : '' })}
         </Button>
         <p className="text-xs text-zinc-500 text-center">{t('bankTopup.hint')}</p>
@@ -176,7 +176,7 @@ export function BankTopupReturn() {
           </div>
         )}
         {state === 'failed' && <p className="py-4 text-sm text-zinc-300">{t('bankTopup.failed')}</p>}
-        <Button variant="glass" className="w-full h-11 rounded-xl" onClick={close}>{t('common.done', 'Done')}</Button>
+        <Button variant="glass" className="w-full h-11" onClick={close}>{t('common.done', 'Done')}</Button>
       </DialogContent>
     </Dialog>
   );

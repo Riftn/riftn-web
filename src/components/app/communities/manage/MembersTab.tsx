@@ -130,7 +130,7 @@ function PendingRow({
           variant="ghost"
           onClick={() => approveMutation.mutate(vars)}
           disabled={busy}
-          className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
+          className="h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
         >
           {approveMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           {t('communities.manage.approve', { defaultValue: 'Approve' })}
@@ -140,7 +140,7 @@ function PendingRow({
           variant="ghost"
           onClick={() => rejectMutation.mutate(vars)}
           disabled={busy}
-          className="rounded-xl h-9 px-3 gap-1.5 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
+          className="h-9 px-3 gap-1.5 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
         >
           {rejectMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
           {t('communities.manage.reject', { defaultValue: 'Reject' })}
@@ -255,7 +255,7 @@ function BannedRow({
             variant="ghost"
             onClick={() => unbanMutation.mutate(vars)}
             disabled={unbanMutation.isPending}
-            className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
+            className="h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
           >
             {unbanMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
             {t('communities.manage.unban', { defaultValue: 'Unban' })}
@@ -406,7 +406,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                     size="sm"
                     variant="ghost"
                     onClick={() => setVisible(current => current + PAGE_SIZE)}
-                    className="rounded-xl h-9 px-3 w-full text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                    className="h-9 px-3 w-full text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   >
                     {t('communities.manage.showMore', {
                       defaultValue: 'Show more ({{remaining}} left)',

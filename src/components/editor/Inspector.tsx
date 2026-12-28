@@ -276,7 +276,7 @@ export function Inspector() {
                     toast.error(t("editor.adjust.autoFailed"));
                   }
                 }}
-                className="h-7 w-full rounded-md bg-white text-[11px] font-semibold text-black hover:bg-white/90">
+                className="h-7 w-full rounded-md bg-white text-[11px] text-black hover:bg-white/90">
                 {t("editor.adjust.auto")}
               </Button>
             )}
@@ -324,7 +324,7 @@ export function Inspector() {
             )}
             <Button size="sm" variant="ghost" disabled={!!captionsClipId}
               onClick={() => void runCaptions(hasAudio.id, captionStyle)}
-              className="h-8 w-full gap-1.5 rounded-md bg-white text-[11px] font-semibold text-black hover:bg-white/90 disabled:opacity-60">
+              className="h-8 w-full gap-1.5 rounded-md bg-white text-[11px] text-black hover:bg-white/90 disabled:opacity-60">
               {captionsClipId === hasAudio.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Captions className="h-3.5 w-3.5" />}
               {captionsClipId === hasAudio.id
                 ? captionsProgress?.stage === "download"

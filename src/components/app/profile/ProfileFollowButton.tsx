@@ -26,7 +26,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                     <Button
                       size="sm"
                       variant="outline"
-                      className="rounded-xl border-zinc-600 text-zinc-300 gap-2 cursor-default"
+                      className="border-zinc-600 text-zinc-300 gap-2 cursor-default"
                       disabled
                     >
                       <Clock className="w-4 h-4" />{_copy("copy.2d9e28289fac", { defaultValue: "Requested" })}</Button>
@@ -52,7 +52,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                     <Button
                       size="sm"
                       variant="glass"
-                      className="rounded-xl gap-2"
+                      className="gap-2"
                       onClick={() => setShowUnfollowConfirm(true)}
                     >
                       {/* The tick is drawn inset in its box, so pull it out to

@@ -1105,7 +1105,7 @@ export function FollowersListDrawer({
               size="sm"
               disabled={!newListName.trim() || groups.length >= MAX_GROUPS}
               onClick={() => { const created = createGroup(newListName, user.address); if (created) setNewListName.complete(newListName, ''); }}
-              className="h-10 shrink-0 rounded-[10px] px-4"
+              className="h-10 shrink-0 px-4"
             >
               {t('network.createList', 'Create')}
             </Button>
@@ -1132,7 +1132,7 @@ export function FollowersListDrawer({
             >
               {block ? t('network.block', 'Block') : t('network.removeFollower', 'Remove follower')}
             </Button>
-            <Button variant="ghost" onClick={close} className="h-[42px] w-full rounded-[10px] text-[14px]">
+            <Button variant="ghost" onClick={close} className="h-[42px] w-full text-[14px]">
               {t('common.cancel', 'Cancel')}
             </Button>
           </div>
@@ -1177,7 +1177,7 @@ export function FollowersListDrawer({
                 aria-label={t('network.rename', 'Rename')}
                 className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
               />
-              <Button size="sm" disabled={!renameDraft.trim()} onClick={() => { renameGroup(group.id, renameDraft); close(); }} className="h-10 shrink-0 rounded-[10px] px-4">
+              <Button size="sm" disabled={!renameDraft.trim()} onClick={() => { renameGroup(group.id, renameDraft); close(); }} className="h-10 shrink-0 px-4">
                 {t('network.rename', 'Rename')}
               </Button>
             </div>
@@ -1197,11 +1197,11 @@ export function FollowersListDrawer({
         <div className="flex flex-col gap-1.5 px-1 pb-2">
           <Button
             onClick={() => { deleteGroup(group.id); if (activeListId === group.id) setActiveListId(null); close(); }}
-            className="h-[42px] w-full rounded-[10px] bg-red-500/15 text-[14px] font-semibold text-red-400 [@media(hover:hover)]:hover:bg-red-500/25"
+            className="h-[42px] w-full bg-red-500/15 text-[14px] text-red-400 [@media(hover:hover)]:hover:bg-red-500/25"
           >
             {t('network.deleteList', 'Delete list')}
           </Button>
-          <Button variant="ghost" onClick={close} className="h-[42px] w-full rounded-[10px] text-[14px]">{t('common.cancel', 'Cancel')}</Button>
+          <Button variant="ghost" onClick={close} className="h-[42px] w-full text-[14px]">{t('common.cancel', 'Cancel')}</Button>
         </div>
       </PanelSheet>
     );
@@ -1221,7 +1221,7 @@ export function FollowersListDrawer({
           aria-label={t('network.newListName', 'New list name')}
           className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
         />
-        <Button size="sm" disabled={!newListName.trim() || groups.length >= MAX_GROUPS} onClick={createList} className="h-10 shrink-0 rounded-[10px] px-4">
+        <Button size="sm" disabled={!newListName.trim() || groups.length >= MAX_GROUPS} onClick={createList} className="h-10 shrink-0 px-4">
           {t('network.createList', 'Create')}
         </Button>
       </div>
@@ -1430,7 +1430,7 @@ export function FollowersListDrawer({
               onClick={() => setSheet({ kind: 'sort' })}
               aria-label={`${t('network.sort', 'Sort')}: ${t(...SORT_LABELS[sort])}`}
               title={`${t('network.sort', 'Sort')}: ${t(...SORT_LABELS[sort])}`}
-              className="h-10 shrink-0 gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[13px] text-zinc-200 [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white"
+              className="h-10 shrink-0 gap-1.5 border border-white/10 bg-white/[0.05] px-3 text-[13px] text-zinc-200 [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white"
             >
               <SortIcon className="h-4 w-4" />
               <span className="hidden max-w-[9rem] truncate sm:inline">{t(...SORT_LABELS[sort])}</span>

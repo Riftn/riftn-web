@@ -1080,7 +1080,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   queryClient.invalidateQueries({ queryKey: ['polls', tokenIdNum] });
                 } catch {}
               }}
-              className="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+              className="w-full py-3 rounded-[10px] bg-white text-black font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
             </button>

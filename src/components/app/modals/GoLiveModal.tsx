@@ -2016,7 +2016,7 @@ class BroadcasterBoundary extends React.Component<
         <p className="text-sm text-white">{i18n.t('goLive.broadcasterFailed')}</p>
         <button
           onClick={this.props.onEnd}
-          className="h-12 px-6 rounded-xl border border-red-500/30 bg-red-500/10 text-sm font-medium text-red-300 hover:bg-red-500/20 transition-colors"
+          className="h-12 px-6 rounded-[10px] border border-red-500/30 bg-red-500/10 text-sm font-semibold text-red-300 hover:bg-red-500/20 transition-colors"
         >
           {i18n.t('goLive.endStream')}
         </button>

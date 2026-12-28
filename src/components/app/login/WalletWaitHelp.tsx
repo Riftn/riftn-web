@@ -85,7 +85,7 @@ export function WalletWaitHelp({ active }: { active: boolean }) {
           {link && (
             <a
               href={link}
-              className="flex-1 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-black"
+              className="flex-1 rounded-[10px] bg-white px-3 py-2.5 text-sm font-semibold text-black"
             >
               {t('loginModal.walletWaitOpen', 'Open {{wallet}}', { wallet: name })}
             </a>
@@ -93,7 +93,7 @@ export function WalletWaitHelp({ active }: { active: boolean }) {
           <button
             type="button"
             onClick={() => { void cancelWalletLogin(); }}
-            className="flex-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white"
+            className="flex-1 rounded-[10px] border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white"
           >
             {t('common.cancel', 'Cancel')}
           </button>

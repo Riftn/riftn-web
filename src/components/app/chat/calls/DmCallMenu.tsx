@@ -18,7 +18,7 @@ export function DmCallMenu({ recipientAddress }: { recipientAddress: string }) {
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="sm" disabled={!!currentCall} aria-label={label} title={label}
-          className="gap-1.5 rounded-lg bg-white/[0.06] px-2.5 text-zinc-200 hover:bg-white/[0.12] hover:text-white">
+          className="gap-1.5 bg-white/[0.06] px-2.5 text-zinc-200 hover:bg-white/[0.12] hover:text-white">
           <Phone aria-hidden="true" />
           <span className="hidden max-w-36 truncate xl:inline">{label}</span>
           <ChevronDown aria-hidden="true" className="opacity-60" />

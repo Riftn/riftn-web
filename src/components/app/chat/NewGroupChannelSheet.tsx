@@ -233,7 +233,7 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
           <Button
             onClick={submit}
             disabled={busy || !name.trim() || !priceValid}
-            className="w-full rounded-xl bg-white text-black hover:bg-white/90 font-medium"
+            className="w-full bg-white text-black hover:bg-white/90"
           >
             {busy
               ? t('communities.creating')

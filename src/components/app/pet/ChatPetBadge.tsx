@@ -150,7 +150,7 @@ export function ChatPetBadge({
             loading={busy}
             disabled={busy || pet.treatedToday}
             onClick={() => void giveTreat()}
-            className="mt-3 w-full rounded-[10px] text-sm font-semibold"
+            className="mt-3 w-full text-sm"
           >
             {pet.treatedToday
               ? t('streamPet.chat.treatedToday', { defaultValue: 'Treat given today' })

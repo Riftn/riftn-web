@@ -365,7 +365,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
             {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
           </div>
 
-          <Button type="submit" className="h-12 w-full rounded-xl" disabled={!ready}>
+          <Button type="submit" className="h-12 w-full" disabled={!ready}>
             {t('appTokens.reviewTransfer', 'Review transfer')}
           </Button>
         </form>
@@ -397,7 +397,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <Button variant="ghost" className="h-12" disabled={sending} onClick={() => setStep('details')}>{t('common.edit')}</Button>
-            <Button className="h-12 rounded-xl" disabled={sending} onClick={() => void send()}>
+            <Button className="h-12" disabled={sending} onClick={() => void send()}>
               {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-label={t('wallet.sending')} /> : t('wallet.send')}
             </Button>
           </div>
@@ -423,7 +423,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
               {t('wallet.view')} <OutArrow />
             </a>
           )}
-          <Button variant="glass" className="h-12 w-full rounded-xl" onClick={() => onOpenChange(false)}>{t('common.done')}</Button>
+          <Button variant="glass" className="h-12 w-full" onClick={() => onOpenChange(false)}>{t('common.done')}</Button>
         </div>
       )}
     </div>

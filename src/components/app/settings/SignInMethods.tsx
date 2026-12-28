@@ -146,7 +146,7 @@ export function SignInMethods() {
               </SettingsButton>
               <Button
                 type="button" variant="ghost" disabled={busy !== null}
-                className="h-10 shrink-0 rounded-xl px-3 text-zinc-400 hover:text-white"
+                className="h-10 shrink-0 px-3 text-zinc-400 hover:text-white"
                 onClick={() => { setPhoneOpen(false); setCodeSent(false); setCode(''); }}
               >
                 {t('settings.cancel')}

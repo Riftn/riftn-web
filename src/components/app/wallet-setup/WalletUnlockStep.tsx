@@ -535,7 +535,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           type="button"
           onClick={() => { setPhase('lost-device'); setError(null); setPassword(''); setNewConfirm(''); setReplacementAcknowledged(false); }}
           disabled={busy || loggingOut}
-          className="w-full rounded-xl border border-white/20 px-4 py-3 text-center text-sm text-white/90 hover:bg-white/5 transition-colors disabled:opacity-50"
+          className="w-full rounded-[10px] border border-white/20 px-4 py-3 text-center text-sm text-white/90 hover:bg-white/5 transition-colors disabled:opacity-50 font-semibold"
         >{_copy("copy.2e6d1ad93dd4", { defaultValue: "Can't unlock? Create a new wallet" })}</button>
       )}
       {onLogout && (
@@ -567,7 +567,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         <Button
           onClick={handleEnrollOffer}
           disabled={busy}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy
             ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.70b1154c072a", { defaultValue: " Setting up…" })}</span>
@@ -621,7 +621,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           <Button
             type="submit"
             disabled={busy || !password || !newConfirm || !replacementAcknowledged}
-            className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+            className="w-full h-12 bg-white hover:bg-white/90 text-black"
           >
             {busy
               ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.70b1154c072a", { defaultValue: " Setting up…" })}</span>
@@ -679,7 +679,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           <Button
             type="submit"
             disabled={busy || !password || !newConfirm}
-            className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+            className="w-full h-12 bg-white hover:bg-white/90 text-black"
           >
             {busy
               ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.7e20d23ed3ee", { defaultValue: " Saving…" })}</span>
@@ -708,7 +708,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         <Button
           variant="outline"
           onClick={async () => { await copyThenClear(newRecoveryCode); toast.success(_copy("copy.941434ff423d", { defaultValue: "Recovery code copied. Clipboard clears in 30s" })); }}
-          className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl border-white/10"
+          className="w-full h-12 bg-transparent hover:bg-white/5 text-white border-white/10"
         >
           <Copy className="w-4 h-4 mr-2" />{_copy("copy.335f0daa12b6", { defaultValue: " Copy recovery code" })}</Button>
         <label className="flex items-start gap-2 text-sm text-white">
@@ -718,7 +718,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         <Button
           disabled={!newCodeAck || busy}
           onClick={handleRecoverFinish}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.b403bf9c1175", { defaultValue: " Signing you in…" })}</span> : _copy("copy.92763dec21db", { defaultValue: "Finish & sign in" })}
         </Button>
@@ -757,11 +757,11 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         />
         {error && <p className="text-sm text-red-400">{error}</p>}
         <div className="flex gap-2">
-          <Button variant="ghost" data-swipe-back onClick={() => { setPhase('unlock'); setError(null); }} className="flex-1 h-12 text-white/60 hover:text-white rounded-xl">{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</Button>
+          <Button variant="ghost" data-swipe-back onClick={() => { setPhase('unlock'); setError(null); }} className="flex-1 h-12 text-white/60 hover:text-white">{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</Button>
           <Button
             disabled={busy || !recoveryInput.trim() || !newPassword || !newConfirm}
             onClick={handleRecover}
-            className="flex-1 h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+            className="flex-1 h-12 bg-white hover:bg-white/90 text-black"
           >
             {busy ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.be62e7df4495", { defaultValue: " Recovering…" })}</span> : _copy("copy.e0edfeb3a71a", { defaultValue: "Reset password" })}
           </Button>
@@ -802,7 +802,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         {error && <p className="text-sm text-red-400">{error}</p>}
         <Button
           onClick={() => { setError(null); setProbeNonce((n) => n + 1); }}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >{_copy("copy.d8b8392e2c54", { defaultValue: "Try again" })}</Button>
         {recoveryAndLogoutLinks}
       </div>
@@ -822,7 +822,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           <p className="text-white/60 text-sm leading-relaxed">{_copy("copy.f48e769ecbd8", { defaultValue: "You’re signed in to a wallet-based account via email. There’s no built-in wallet to unlock here. Connect the account’s wallet to use wallet features, or log out and sign back in with it." })}</p>
           <Button
             onClick={() => { closeLoginModal(); requestSessionWalletConnect(); }}
-            className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+            className="w-full h-12 bg-white hover:bg-white/90 text-black"
           >
             <span className="flex items-center gap-2"><Wallet className="w-4 h-4" />{_copy("copy.34135531dce9", { defaultValue: " Connect wallet" })}</span>
           </Button>
@@ -881,7 +881,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         <Button
           onClick={handleBiometricUnlock}
           disabled={busy}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {busy
             ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.202073226951", { defaultValue: " Unlocking…" })}</span>
@@ -932,8 +932,8 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
             data-contrast-solid={!canUseBiometrics || undefined}
             className={
               canUseBiometrics
-                ? 'w-full h-12 bg-white/10 hover:bg-white/15 text-white rounded-xl border border-white/10'
-                : 'w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl'
+                ? 'w-full h-12 bg-white/10 hover:bg-white/15 text-white border border-white/10'
+                : 'w-full h-12 bg-white hover:bg-white/90 text-black'
             }
           >
             {busy ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.202073226951", { defaultValue: " Unlocking…" })}</span> : _copy("copy.5cb728cf5ada", { defaultValue: "Unlock wallet" })}

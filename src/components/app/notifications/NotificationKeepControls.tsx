@@ -72,7 +72,7 @@ export function ReminderItems({ target, actions, onDone }: {
           data-reminder-custom
           className="h-9 min-w-0 flex-1 rounded-xl border border-current/20 bg-transparent px-2 text-[16px] text-inherit outline-none sm:text-[13px]"
         />
-        <Button type="submit" size="sm" disabled={!customReady} className="h-9 rounded-[10px] px-3.5 text-[13px]">
+        <Button type="submit" size="sm" disabled={!customReady} className="h-9 px-3.5 text-[13px]">
           {t('notifications.remindSet', 'Set')}
         </Button>
       </form>

@@ -171,7 +171,7 @@ export function PhotoTagger({ open, onOpenChange, images, value, onDone }: Photo
           <span className={cn('text-xs text-zinc-500', !tags.length && 'invisible')}>
             {t('photoTags.taggedCount', { defaultValue: '{{value}} tagged', value: String(tags.length) })}
           </span>
-          <Button type="button" onClick={() => void done()} disabled={saving} className="min-h-10 rounded-xl px-5">
+          <Button type="button" onClick={() => void done()} disabled={saving} className="min-h-10 px-5">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('photoTags.done', 'Done')}
           </Button>
         </div>

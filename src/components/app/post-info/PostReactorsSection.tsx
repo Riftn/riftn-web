@@ -122,7 +122,7 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
           {hasMore && (
             <button
               onClick={() => setShowAll(true)}
-              className="w-full py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+              className="w-full py-2.5 rounded-[10px] bg-white/5 border border-white/10 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors font-semibold"
             >
               {t('reactionInfo.seeWhoReacted')}
             </button>

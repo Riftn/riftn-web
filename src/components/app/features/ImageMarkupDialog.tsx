@@ -287,7 +287,7 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {tool === 'crop' && (
-            <Button type="button" variant="ghost" size="sm" className="rounded-lg" disabled={!hasCrop} onClick={resetCrop}>
+            <Button type="button" variant="ghost" size="sm" disabled={!hasCrop} onClick={resetCrop}>
               {t('features.resetCrop', 'Reset crop')}
             </Button>
           )}
@@ -305,14 +305,14 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
               style={{ backgroundColor: c }}
             />
           ))}
-          {tool === 'draw' && <Button type="button" variant="ghost" size="sm" className="rounded-lg" disabled={strokeCount === 0} onClick={undo}>
+          {tool === 'draw' && <Button type="button" variant="ghost" size="sm" disabled={strokeCount === 0} onClick={undo}>
             {t('common.undo', 'Undo')}
           </Button>}
           <div className="ml-auto flex gap-2">
-            <Button type="button" variant="ghost" size="sm" className="rounded-lg" onClick={onClose}>
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               {t('common.cancel', 'Cancel')}
             </Button>
-            <Button type="button" variant="glass" size="sm" className="rounded-lg" disabled={!ready} onClick={save}>
+            <Button type="button" variant="glass" size="sm" disabled={!ready} onClick={save}>
               {t('common.done', 'Done')}
             </Button>
           </div>

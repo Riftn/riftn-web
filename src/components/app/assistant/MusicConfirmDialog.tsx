@@ -217,7 +217,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
         <div className="p-4 pt-2 flex gap-2">
           <button
             onClick={() => onOpenChange(false)}
-            className="flex-1 py-2.5 rounded-xl border border-white/10 text-sm font-medium text-white/60 hover:bg-white/5 transition-colors"
+            className="flex-1 py-2.5 rounded-[10px] border border-white/10 text-sm font-semibold text-white/60 hover:bg-white/5 transition-colors"
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
           <LiquidGlassBubble2
             label={_copy("copy.bac1555a01a0", { defaultValue: "Continue to payment" })}

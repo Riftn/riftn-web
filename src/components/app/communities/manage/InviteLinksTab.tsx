@@ -167,7 +167,7 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
             size="sm"
             variant="ghost"
             onClick={handleCopy}
-            className="h-9 px-3 rounded-xl text-white border border-white/[0.08]"
+            className="h-9 px-3 text-white border border-white/[0.08]"
             title={t('communities.manage.invites.copyLink', { defaultValue: 'Copy link' })}
             aria-label={t('communities.manage.invites.copyLink', { defaultValue: 'Copy link' })}
           >
@@ -178,7 +178,7 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
             variant="ghost"
             onClick={() => setConfirmOpen(true)}
             disabled={revokeMutation.isPending}
-            className="h-9 px-3 rounded-xl text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
+            className="h-9 px-3 text-red-400 hover:bg-red-500/15 border border-white/[0.08]"
             title={t('communities.manage.invites.revoke', { defaultValue: 'Revoke link' })}
             aria-label={t('communities.manage.invites.revoke', { defaultValue: 'Revoke link' })}
           >
@@ -372,7 +372,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           size="sm"
           onClick={handleCreate}
           disabled={createMutation.isPending}
-          className="w-full rounded-xl h-9 px-3 bg-white text-black hover:bg-white/90 font-medium"
+          className="w-full h-9 px-3 bg-white text-black hover:bg-white/90"
         >
           {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {t('communities.manage.invites.createButton', { defaultValue: 'Create invite link' })}

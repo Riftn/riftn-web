@@ -194,7 +194,7 @@ export function FilmReviews({
                     type="button"
                     onClick={submit}
                     disabled={!canSubmit}
-                    className="rounded-lg bg-white px-4 py-1.5 text-sm font-medium text-black transition-opacity disabled:opacity-40"
+                    className="rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-black transition-opacity disabled:opacity-40"
                   >
                     {save.isPending ? _copy("copy.23e39291d613", { defaultValue: "Saving…" }) : mine ? _copy("copy.c1c1009d3f37", { defaultValue: "Update" }) : _copy("copy.c18f3c23b1ff", { defaultValue: "Post review" })}
                   </button>

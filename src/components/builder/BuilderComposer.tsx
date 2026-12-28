@@ -114,7 +114,7 @@ export function BuilderComposer({ value, onChange, onSend, placeholder, action, 
             isLight ? 'text-[#1a1a1a] placeholder:text-[#5a5a5a]' : 'text-[#fff] placeholder:text-[#a0a0a6]',
           )}
         />
-        <Button type="submit" loading={sending} disabled={!value.trim() || disabled} className="h-10 shrink-0 rounded-lg px-4 text-[14px] font-semibold">
+        <Button type="submit" loading={sending} disabled={!value.trim() || disabled} className="h-10 shrink-0 px-4 text-[14px]">
           {action}
         </Button>
       </div>

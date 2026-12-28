@@ -211,7 +211,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
             type="button"
             disabled={isMinting || storage.loading || (!short && !storage.failed && !hideEdition && !edition.valid)}
             onClick={() => short ? navigate('/buy') : storage.failed ? storage.retry() : onConfirm(selected, { ...(hideEdition ? {} : edition.value), storageTokens })}
-            className="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full py-3 rounded-[10px] bg-white text-black font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isMinting && <Loader2 className="w-4 h-4 animate-spin" />}
             {short ? t('postComposer.getTokens') : storage.failed ? t('common.retry', { defaultValue: 'Retry' }) : selectedCost

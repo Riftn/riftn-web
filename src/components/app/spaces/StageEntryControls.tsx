@@ -100,7 +100,7 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
   return (
     <div className="mt-3">
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm text-white [@media(hover:hover)]:hover:bg-white/10">
+        className="inline-flex items-center gap-2 rounded-[10px] border border-white/20 px-3 py-2 text-sm text-white [@media(hover:hover)]:hover:bg-white/10 font-semibold">
         {stageRoomLabel(t, 'entrySettings')}
         {addresses.length > 0 && (
           <span className="min-w-5 h-5 px-1.5 rounded-full bg-white text-zinc-950 text-[11px] font-bold leading-5 text-center tabular-nums">

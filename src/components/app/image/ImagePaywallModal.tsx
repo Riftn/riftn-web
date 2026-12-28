@@ -199,7 +199,7 @@ export function ImagePaywallModal({
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           <Button
             variant="glass"
-            className="flex-1 font-medium"
+            className="flex-1"
             onClick={() => handlePayAndGenerate()}
             disabled={isQuoting || isWalletLoading || isGenerating || isPaying}
           >

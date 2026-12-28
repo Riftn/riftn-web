@@ -749,7 +749,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       <Button
         onClick={() => handlePasskey(createWithPasskey ? 'signup' : 'signin')}
         disabled={isConnecting}
-        className="w-full h-12 bg-white text-black hover:bg-white/90 rounded-xl flex items-center justify-center gap-3"
+        className="w-full h-12 bg-white text-black hover:bg-white/90 flex items-center justify-center gap-3"
       >
         {activeProvider === (createWithPasskey ? 'passkey-signup' : 'passkey-signin') ? (
           <Loader2 className="w-5 h-5 animate-spin" />
@@ -762,7 +762,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <Button
           variant="outline"
           disabled={isConnecting}
-          className="w-full h-12 rounded-xl"
+          className="w-full h-12"
           onClick={() => {
             setPasskeyError('');
             setPasskeyUnknown(false);
@@ -776,7 +776,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
           onClick={() => handlePasskey('signin')}
           disabled={isConnecting}
           variant="outline"
-          className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl flex items-center justify-center gap-3 border-white/10"
+          className="w-full h-12 bg-transparent hover:bg-white/5 text-white flex items-center justify-center gap-3 border-white/10"
         >
           {activeProvider === 'passkey-signin' ? (
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -956,7 +956,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <Button
           type="submit"
           disabled={isConnecting || !email}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {activeProvider === 'email' ? (
             <span className="flex items-center gap-2">
@@ -1005,7 +1005,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <Button
           type="submit"
           disabled={isConnecting || !!activeProvider || emailCode.length !== 6}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {activeProvider === 'email-code' ? (
             <span className="flex items-center gap-2">
@@ -1092,7 +1092,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <Button
           type="submit"
           disabled={isConnecting || !phone || activeProvider === 'phone' || smsWait > 0}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {activeProvider === 'phone' ? (
             <span className="flex items-center gap-2">
@@ -1153,7 +1153,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <Button
           type="submit"
           disabled={isConnecting || phoneCode.length !== 6}
-          className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
+          className="w-full h-12 bg-white hover:bg-white/90 text-black"
         >
           {activeProvider === 'phone' ? (
             <span className="flex items-center gap-2">

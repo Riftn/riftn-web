@@ -443,7 +443,7 @@ export default function PostInfoPage() {
           {postPath && (
             <Link
               to={postPath}
-              className="shrink-0 rounded-xl bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/15"
+              className="shrink-0 rounded-[10px] bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/15"
             >
               {t('converter.viewPost')}
             </Link>

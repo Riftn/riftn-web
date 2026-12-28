@@ -126,7 +126,7 @@ export function FollowBackAllButton({ onClick, finding, working, completed, tota
       disabled={working || finding}
       onAnimationEnd={onNudgeEnd}
       className={cn(
-        'w-full h-10 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 disabled:bg-white/15 disabled:text-zinc-400',
+       'w-full h-10 bg-white text-zinc-950 hover:bg-zinc-200 disabled:bg-white/15 disabled:text-zinc-400',
         nudge && 'motion-safe:animate-follow-back-nudge',
       )}
     >

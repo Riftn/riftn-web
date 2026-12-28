@@ -347,7 +347,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                   : _copy("copy.3129e320b599", { defaultValue: "We couldn't make a transcript for this video yet." })}
               </p>
               {canRetry && !unreadableAudio(transcript?.error) && (
-                <Button variant="secondary" className="rounded-xl" onClick={() => start.mutate()}>
+                <Button variant="secondary" onClick={() => start.mutate()}>
                   <RefreshCw className="w-4 h-4 mr-2" />{_copy("copy.55de39f882a3", { defaultValue: " Try again" })}</Button>
               )}
             </div>
@@ -356,11 +356,11 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
           {status === 'ready' && segments.length > 0 && (
             <>
               <div className="flex gap-2 flex-wrap">
-                <Button size="sm" variant="secondary" className="rounded-lg" onClick={handleCopy}>
+                <Button size="sm" variant="secondary" onClick={handleCopy}>
                   <Copy className="w-3.5 h-3.5 mr-1.5" />{_copy("copy.dea0ff385abf", { defaultValue: " Copy" })}</Button>
-                <Button size="sm" variant="secondary" className="rounded-lg" onClick={handleDownloadTxt}>
+                <Button size="sm" variant="secondary" onClick={handleDownloadTxt}>
                   <Download className="w-3.5 h-3.5 mr-1.5" />{_copy("copy.d0bd6ec267f9", { defaultValue: " Text" })}</Button>
-                <Button size="sm" variant="secondary" className="rounded-lg" onClick={handleDownloadSrt}>
+                <Button size="sm" variant="secondary" onClick={handleDownloadSrt}>
                   <Download className="w-3.5 h-3.5 mr-1.5" />{_copy("copy.572abf9d987b", { defaultValue: " SRT" })}</Button>
               </div>
 

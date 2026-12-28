@@ -2757,7 +2757,7 @@ function AssistantPageForAccount() {
                       <button
                         type="button"
                         onClick={voiceAssistant.stopSpeaking}
-                        className="h-9 px-4 rounded-lg border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                        className="h-9 px-4 rounded-[10px] border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
                       >
                         {_copy("copy.28d03596d24e", { defaultValue: "Skip" })}
                       </button>
@@ -2765,7 +2765,7 @@ function AssistantPageForAccount() {
                     <button
                       type="button"
                       onClick={voiceAssistant.stopVoiceMode}
-                      className="h-9 px-4 rounded-lg bg-white text-black text-sm font-semibold"
+                      className="h-9 px-4 rounded-[10px] bg-white text-black text-sm font-semibold"
                     >
                       {_copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" })}
                     </button>
@@ -2840,7 +2840,7 @@ function AssistantPageForAccount() {
                           )}
                           <GeneratedAudioPlayer audioUrl={message.audioUrl} />
                           {message.lyricsPostId && (
-                            <button type="button" disabled={preparingSong} className="self-start rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
+                            <button type="button" disabled={preparingSong} className="self-start rounded-[10px] bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
                               onClick={() => void prepareSongPost(message.audioUrl!, message.lyricsPostId!)}>
                               {_copy('lyricSongs.post', { defaultValue: 'Post song with lyrics credit' })}
                             </button>
@@ -3115,7 +3115,7 @@ function AssistantPageForAccount() {
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: 0.15 }}
                   onClick={() => scrollToBottom(true)}
-                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
+                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
                   aria-label={_copy("copy.867524581f01", { defaultValue: "Jump to latest" })}
                 >
                   <ArrowDown className="w-4 h-4" />

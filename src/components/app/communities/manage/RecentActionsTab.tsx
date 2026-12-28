@@ -444,7 +444,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
 
       {filtered.length <= shown.length && hasOlder && (
         <Button size="sm" variant="ghost" disabled={loadingOlder} onClick={() => void loadOlder?.()}
-          className="w-full rounded-xl h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
+          className="w-full h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
           {copy.older}
         </Button>
       )}
@@ -453,7 +453,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
           label: t(`communities.manage.recentActions.action.${entry.action}`, {
             defaultValue: ADMIN_LOG_COPY[entry.action] ?? entry.action.replace(/_/g, ' '),
           }) })), community.id)}
-          className="w-full rounded-xl h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
+          className="w-full h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]">
           {copy.exportCsv}
         </Button>
       )}
@@ -462,7 +462,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
           size="sm"
           variant="ghost"
           onClick={() => setVisible(v => v + PAGE_STEP)}
-          className="w-full rounded-xl h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]"
+          className="w-full h-9 px-3 text-xs text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08]"
         >
           {t('communities.manage.recentActions.showMore', {
             defaultValue: 'Show more ({{value}})',

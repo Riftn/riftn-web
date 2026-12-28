@@ -161,7 +161,7 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
           <Button
             size="sm"
             variant={ownVote === 1 ? 'default' : 'outline'}
-            className="rounded-xl"
+           
             aria-pressed={ownVote === 1}
             disabled={isAuthenticated && ownWeight <= 0}
             onClick={() => castVote(1)}
@@ -170,7 +170,7 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
           <Button
             size="sm"
             variant={ownVote === -1 ? 'destructive' : 'outline'}
-            className="rounded-xl"
+           
             aria-pressed={ownVote === -1}
             disabled={isAuthenticated && ownWeight <= 0}
             onClick={() => castVote(-1)}
@@ -187,7 +187,7 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
       )}
 
       {proposal.status === 'accepted' && proposal.kind === 'buy' && isBuyer && (
-        <Button size="sm" className="mt-4 rounded-xl" onClick={() => onPay(proposal)}>
+        <Button size="sm" className="mt-4" onClick={() => onPay(proposal)}>
           <WalletCards className="w-4 h-4" />{_copy("copy.a4f6b2e41037", { defaultValue: " Transfer payment" })}</Button>
       )}
 
@@ -319,7 +319,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
             <p className="text-xs text-zinc-400">{t('dao.votingPowerNote')}</p>
 
-            <Button className="w-full rounded-xl" disabled={!valid || create.isPending} onClick={submit}>
+            <Button className="w-full" disabled={!valid || create.isPending} onClick={submit}>
               {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               {create.isPending ? _copy("copy.d0be237244fa", { defaultValue: "Opening proposal…" }) : _copy("copy.61cbb6454002", { defaultValue: "Open proposal" })}
             </Button>
@@ -448,7 +448,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
               <span className="font-mono break-all text-zinc-300">{recipient ?? option.unavailableReason}</span>
             </div>
 
-            <Button className="w-full rounded-xl" disabled={!option.enabled || !amount || sending || submitting} onClick={transfer}>
+            <Button className="w-full" disabled={!option.enabled || !amount || sending || submitting} onClick={transfer}>
               {sending || submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <WalletCards className="w-4 h-4" />}
               {sending ? _copy("copy.983f76c31920", { defaultValue: "Waiting for wallet…" }) : submitting ? _copy("copy.2784e618bce7", { defaultValue: "Recording payment…" }) : _copy("copy.3e6f1a9ba7e5", { defaultValue: "Transfer {{value1}}", value1: option.symbol })}
             </Button>
@@ -458,7 +458,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
               <p className="mt-1 text-xs text-zinc-500">{_copy("copy.bd323c362903", { defaultValue: "Paste the transaction hash to send it for the same manual review." })}</p>
               <div className="mt-3 space-y-2">
                 <Input value={manualHash} onChange={(event) => setManualHash(event.target.value)} placeholder={_copy("copy.a876093b4a78", { defaultValue: "Transaction hash" })} className="bg-white/5 border-white/10 text-white font-mono" />
-                <Button variant="outline" className="w-full rounded-xl" disabled={!manualHash.trim() || !amount || submitting} onClick={() => record(manualHash.trim(), amount)}>{_copy("copy.5ff972f864a2", { defaultValue: "Submit payment proof" })}</Button>
+                <Button variant="outline" className="w-full" disabled={!manualHash.trim() || !amount || submitting} onClick={() => record(manualHash.trim(), amount)}>{_copy("copy.5ff972f864a2", { defaultValue: "Submit payment proof" })}</Button>
               </div>
             </div>
           </div>

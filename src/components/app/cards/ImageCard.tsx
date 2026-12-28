@@ -2219,7 +2219,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
               onChange={e => setPollExpiry(e.target.value)}
             />
             <button
-              className="w-full py-2.5 rounded-xl bg-white text-black text-sm font-semibold disabled:opacity-50"
+              className="w-full py-2.5 rounded-[10px] bg-white text-black text-sm font-semibold disabled:opacity-50"
               disabled={!pollQuestion.trim() || pollOptions.filter(o => o.trim()).length < 2 || createPollMutation.isPending}
               onClick={async () => {
                 const tokenIdNum = parseInt(post.id, 10);

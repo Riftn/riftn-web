@@ -313,7 +313,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
               <Button
                 onClick={() => (tokenPay.short ? buyTokens() : gift.mutate())}
                 disabled={tokenPay.unavailable || (tokenPay.short ? busy : !canSend)}
-                className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
+                className="w-full bg-white hover:bg-zinc-200 text-black py-5"
               >
                 {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : !tokenPay.short && <Gift className="w-4 h-4 mr-2" />}
                 {busy ? stageLabel : tokenPay.short ? t('badgeShowcase.buyTokens') : t('liveHype.gift.send', { count: n, price: (unit * n).toFixed(2) })}
@@ -323,14 +323,14 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
               ) : tokenPay.short ? (
                 <p className="text-xs text-zinc-400">{t('appTokens.errorInsufficient')}</p>
               ) : (
-                <Button variant="ghost" className="w-full rounded-xl text-zinc-300 hover:text-white hover:bg-white/10" disabled={busy} onClick={buyTokens}>
+                <Button variant="ghost" className="w-full text-zinc-300 hover:text-white hover:bg-white/10" disabled={busy} onClick={buyTokens}>
                   {t('agents.fee.otherCurrencies')}
                 </Button>
               )}
             </>
           )}
           {inFlow ? null : (
-            <Button variant="glass" quiet className="w-full py-5 rounded-xl" disabled={busy} onClick={onClose}>
+            <Button variant="glass" quiet className="w-full py-5" disabled={busy} onClick={onClose}>
               {t('liveHype.gift.cancel')}
             </Button>
           )}

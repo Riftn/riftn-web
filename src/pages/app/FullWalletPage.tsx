@@ -409,25 +409,25 @@ export default function FullWalletPage() {
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
       <div data-wallet-actions className={cn('grid gap-1.5 sm:gap-2', isBanned ? 'grid-cols-4' : 'grid-cols-5')}>
-        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
         </Button>
-        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
           <Send className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.send')}</span>
         </Button>
         {!isBanned && (
-          <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
+          <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 min-w-0" onClick={() => navigate('/app/buy')}>
             <ShoppingCart className="w-5 h-5" />
             <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
           </Button>
         )}
-        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 min-w-0" onClick={() => navigate('/app/stake')}>
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>
         </Button>
@@ -435,7 +435,7 @@ export default function FullWalletPage() {
 
 
       {peerAddress && !isBanned && (
-        <Button variant="glass" quiet className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
+        <Button variant="glass" quiet className="w-full gap-2" onClick={() => setPeerOwner(peerAddress)}>
           <Globe className="h-4 w-4" />{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })} · Base
         </Button>
       )}
@@ -569,9 +569,9 @@ export default function FullWalletPage() {
             <p className="text-xs text-zinc-300">{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</p>
             <div className="grid grid-cols-2 gap-2">
               {PEER_METHODS.map(([name, path]) => (
-                <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} <OutArrow /></a>
+                <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-[10px] bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} <OutArrow /></a>
               ))}
-              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })}{'\u00a0'}<OutArrow /></a>
+              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-[10px] bg-white p-3 text-center text-sm text-black font-semibold">{t('wallet.peer.more', { defaultValue: 'All payment methods' })}{'\u00a0'}<OutArrow /></a>
             </div>
             <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc ? peerUsdc.formattedBalance : '—'}</p>
             <Button variant="glass" onClick={() => void refetch()}>{t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })}</Button>
@@ -625,7 +625,7 @@ export default function FullWalletPage() {
                 : t('wallet.receiveDescription')}
             </p>
             <p className="w-full break-all text-center font-mono text-xs text-white/60">{receiveAddress}</p>
-            <Button variant="glass" className="w-full rounded-xl" onClick={() => handleCopy(receiveAddress)}>
+            <Button variant="glass" className="w-full" onClick={() => handleCopy(receiveAddress)}>
               {copied ? <Check className="w-4 h-4 mr-2 text-emerald-400" /> : <Copy className="w-4 h-4 mr-2" />}
               {t('wallet.copyAddress')}
             </Button>
@@ -767,7 +767,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
         <div className={cn('grid gap-2 px-4 pb-6', canBuy ? 'grid-cols-3' : 'grid-cols-2')}>
           <Button
             variant="glass"
-            className="flex-col h-auto py-4 gap-2 rounded-xl"
+            className="flex-col h-auto py-4 gap-2"
             onClick={onSend}
             disabled={!hasBalance}
           >
@@ -776,7 +776,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
           </Button>
           <Button
             variant="glass"
-            className="flex-col h-auto py-4 gap-2 rounded-xl"
+            className="flex-col h-auto py-4 gap-2"
             onClick={onReceive}
           >
             <ArrowDownToLine className="w-5 h-5" />
@@ -784,7 +784,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
           </Button>
           {canBuy && <Button
             variant="glass"
-            className="flex-col h-auto py-4 gap-2 rounded-xl"
+            className="flex-col h-auto py-4 gap-2"
             onClick={() => {
               if (grouped.symbol === 'DHB') {
                 onOpenChange(false);
@@ -976,7 +976,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
             </div>
 
             {!tokenInfo ? (
-              <Button variant="glass" className="w-full rounded-xl" onClick={handleLookup} disabled={loading || !address.trim()}>
+              <Button variant="glass" className="w-full" onClick={handleLookup} disabled={loading || !address.trim()}>
                 {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
                 {loading ? t('wallet.lookingUp') : t('wallet.lookUpToken')}
               </Button>
@@ -996,7 +996,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                     <span className="text-sm text-white font-medium">{tokenInfo.decimals}</span>
                   </div>
                 </div>
-                <Button variant="glass" className="w-full rounded-xl" onClick={handleImport}>
+                <Button variant="glass" className="w-full" onClick={handleImport}>
                   <Plus className="w-4 h-4 mr-2" />
                   {t('wallet.importToken', { symbol: tokenLabel(tokenInfo.symbol) })}
                 </Button>
