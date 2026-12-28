@@ -64,7 +64,6 @@ import { StoryboardPreview } from '@/components/app/video/StoryboardPreview';
 import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
 import { HoldSpeedPill, HOLD_SPEED_RATE } from '@/components/app/video/HoldSpeedPill';
 import { useBrowserOnline } from '@/hooks/use-browser-online';
-import { useIsWatchedVideo } from '@/hooks/use-watched-videos';
 import { useVideoProcessingStatus } from '@/hooks/use-video-processing-status';
 import { useSkipSegments } from '@/lib/skip-segments';
 import { useVideoSegments, segmentAt } from '@/hooks/use-video-segments';
@@ -797,6 +796,27 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
+/**
+ * Turns the sound on for a clip that is already playing silently. iPhone
+ * browsers stop a clip that is unmuted without a tap on it, so if this one
+ * stops it goes back to silent and plays on.
+ */
+function unmutePlaying(video: HTMLVideoElement, onRefused: () => void) {
+  const playing = !video.paused;
+  video.muted = false;
+  if (!playing) return;
+  const settle = () => {
+    clearTimeout(timer);
+    video.removeEventListener('pause', settle);
+    if (!video.paused || video.ended || video.dataset.userPaused === 'true' || !slotOnScreen(video)) return;
+    video.muted = true;
+    onRefused();
+    void video.play().catch(() => {});
+  };
+  video.addEventListener('pause', settle);
+  const timer = setTimeout(() => video.removeEventListener('pause', settle), 300);
+}
+
 const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
@@ -836,7 +856,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const [showTipModal, setShowTipModal] = useState(false);
   const { data: tipCount = 0 } = usePostTipCount(video.id, video.totalTips);
   // In this account's watch history — one shared query behind every card.
-  const isWatchedVideo = useIsWatchedVideo(video.id);
   const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
   // Tracks the latest IntersectionObserver visibility so an async play() that
@@ -898,7 +917,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   }, [walletAddress, openLoginModal, video.creatorId, video.channel, muteAuthor]);
   const momentEligible = !!video.videoUrl && !video.isAudio && canShareToMoment(video);
   const videoTokenId = parseInt(video.id, 10) || undefined;
-  const [isMuted, setIsMuted] = useState(() => video.isAudio ? false : videoPlaybackManager.globalMuted);
+  const isPhone = useIsMobile();
+  const [isMuted, setIsMuted] = useState(() => video.isAudio ? false : videoPlaybackManager.globalMuted
+    || (isPhone && !postPage && !isImmersive && !videoPlaybackManager.feedSound));
   const [showControls, setShowControls] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -1107,7 +1128,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // The post page and the immersive player are videos the viewer opened.
   const openedRef = useRef(postPage || isImmersive);
   openedRef.current = postPage || isImmersive;
-  // Phone feed preview (set further down): autoplay there is always silent.
+  // Phone feed preview (set further down): silent until the feed's sound is turned on.
   const feedPreviewRef = useRef(false);
   autoplayMutedRef.current = autoplayMuted;
   const liteModeRef = useRef(liteMode);
@@ -1385,7 +1406,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     e.stopPropagation();
     const newMuted = !isMuted;
     setIsMuted(newMuted);
-    videoPlaybackManager.globalMuted = newMuted;
+    if (feedPreviewRef.current) videoPlaybackManager.setFeedSound(!newMuted);
+    else videoPlaybackManager.globalMuted = newMuted;
     if (!newMuted) {
       // User unmuted — claim audio ownership so other videos get muted
       videoPlaybackManager.claimAudio(instanceId);
@@ -1431,7 +1453,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // or pause. A tap anywhere else opens it in the shorts viewer (the post
   // page with Shorts off), where the full controls are. Desktop keeps normal
   // in-feed playback with hover controls, and its posts open the post page.
-  const isPhone = useIsMobile();
   const { theme } = useAppTheme();
   const feedShortsTarget = isPhone && shortsEnabled && !postPage && !isImmersive && !isFullscreen && !hideActions
     && !video.isAudio && !video.isAd && !(video.isLivePost && video.isLiveNow) && !!video.videoUrl
@@ -1518,7 +1539,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     const shouldMute = newVolume === 0;
     if (shouldMute !== isMuted) {
       setIsMuted(shouldMute);
-      if (!hovered) videoPlaybackManager.globalMuted = shouldMute;
+      if (feedPreviewRef.current) videoPlaybackManager.setFeedSound(!shouldMute);
+      else if (!hovered) videoPlaybackManager.globalMuted = shouldMute;
       if (videoRef.current) videoRef.current.muted = shouldMute;
       if (!shouldMute) videoPlaybackManager.claimAudio(instanceId);
     }
@@ -2079,9 +2101,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     videoPlaybackManager.register(instanceId, pauseVideo, (muted: boolean) => {
       // Audio-owner promotion must not undo the dock's explicit mute.
       if (!muted && videoRef.current?.muted && restoredDock.current === videoRef.current) return;
-      if (videoRef.current) videoRef.current.muted = muted;
+      // A phone feed clip stays silent until the viewer turns the feed's sound on.
+      if (!muted && feedPreviewRef.current && !videoPlaybackManager.feedSound) return;
       if (!muted) autoMutedRef.current = false;
       setIsMuted(muted);
+      if (!videoRef.current) return;
+      if (muted) videoRef.current.muted = true;
+      else unmutePlaying(videoRef.current, () => setIsMuted(true));
     }, () => isProminent(containerRef.current), () => videoRef.current);
 
     const restored = restoredDock.current;
@@ -2129,7 +2155,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               // and the browser would refuse to start it with sound at all.
               const shouldMute = openedRef.current
                 ? openedVideoMuted() || !ownsAudio || navigator.userActivation?.hasBeenActive === false
-                : feedPreviewRef.current || autoplayMutedRef.current || videoPlaybackManager.globalMuted || !ownsAudio;
+                : (feedPreviewRef.current && (!videoPlaybackManager.feedSound || videoPlaybackManager.songPlaying())) || autoplayMutedRef.current || videoPlaybackManager.globalMuted || !ownsAudio;
               autoMutedRef.current = shouldMute && !prominent && !autoplayMutedRef.current && !videoPlaybackManager.globalMuted;
               vid.muted = shouldMute;
               setIsMuted(shouldMute);
@@ -2194,11 +2220,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       () => {
         const vid = videoRef.current;
         if (!autoMutedRef.current || !vid || vid.paused || !isProminent(containerRef.current)) return;
-        if (autoplayMutedRef.current || videoPlaybackManager.globalMuted) return;
+        if (autoplayMutedRef.current || videoPlaybackManager.globalMuted || (feedPreviewRef.current && !videoPlaybackManager.feedSound)) return;
         if (!videoPlaybackManager.takeFreeAudio(instanceId)) return;
         autoMutedRef.current = false;
-        vid.muted = false;
         setIsMuted(false);
+        unmutePlaying(vid, () => setIsMuted(true));
       },
       { threshold: [0.6, 0.9, 1] }
     );
@@ -3919,7 +3945,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             isOwnPost={isOwnPost}
             // With Glass rails the Translate button sits in the panel, under the caption it translates.
             translateControl={wideRails ? undefined : videoTranslateControl}
-            watched={isWatchedVideo && !video.isW2E}
           />
         </div>
         {!hideActions && (

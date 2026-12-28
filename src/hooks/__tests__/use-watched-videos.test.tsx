@@ -10,7 +10,9 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 vi.mock('@/contexts/UserPreferencesContext', () => ({ useSyncedPreference: () => ({ push: vi.fn() }) }));
 
-import { useIsWatchedVideo } from '@/hooks/use-watched-videos';
+import { useWatchedVideoIds } from '@/hooks/use-watched-videos';
+
+const useIsWatchedVideo = (id: string) => useWatchedVideoIds().watchedIds.has(id);
 
 beforeEach(() => vi.clearAllMocks());
 

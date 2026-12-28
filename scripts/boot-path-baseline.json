@@ -491,7 +491,6 @@
     "src/i18n/plural-fallback.ts",
     "src/i18n/post-timestamp.ts",
     "src/i18n/translator-dom-guard.ts",
-    "src/i18n/watched-label.ts",
     "src/integrations/supabase/client.ts",
     "src/integrations/supabase/previewAuthStorage.ts",
     "src/integrations/supabase/relayFetch.ts",

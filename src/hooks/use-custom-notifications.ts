@@ -52,6 +52,11 @@ interface CustomNotificationRow {
   created_at: string;
 }
 
+/** Fraction rows name a post by its number; that is what a tap on them opens. */
+function referencedPost(row: Pick<CustomNotificationRow, 'type' | 'reference_id'>): number | undefined {
+  return row.type?.startsWith('fraction_') && /^[1-9]\d{0,14}$/.test(row.reference_id ?? '') ? Number(row.reference_id) : undefined;
+}
+
 /**
  * Convert a custom notification row to a DeHubNotification shape
  * so it integrates seamlessly into the existing notification UI.
@@ -71,7 +76,7 @@ function toDeHubNotification(row: CustomNotificationRow): DeHubNotification {
     actorUsername: row.actor_username || undefined,
     actorAvatar: row.actor_avatar || undefined,
     // Store reference data for navigation
-    tokenId: undefined,
+    tokenId: referencedPost(row),
     tokenTitle: row.reference_title || undefined,
     // Custom field to identify this as a custom notification
     ...(row.reference_id ? { _customReferenceId: row.reference_id } : {}),

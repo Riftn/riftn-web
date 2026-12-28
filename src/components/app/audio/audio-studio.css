@@ -178,7 +178,7 @@ html:is([data-theme="light"],[data-system-tone="light"]) [data-listening-desk-sc
 [data-track-duration] { opacity:.72; font-size:12px; font-variant-numeric:tabular-nums; }
 /* Radio: the picked station fills its half. Dark on every theme because the
    backdrop is the station's own artwork. */
-[data-radio-stage] { position:relative; overflow:hidden; height:100%; min-height:420px; border-radius:16px; background:#0b0b10; color:#fff; isolation:isolate; }
+[data-radio-stage] { container-type:inline-size; position:relative; overflow:hidden; height:100%; min-height:420px; border-radius:16px; background:#0b0b10; color:#fff; isolation:isolate; }
 [data-radio-stage-backdrop] { position:absolute; inset:-48px; width:calc(100% + 96px); max-width:none; height:calc(100% + 96px); object-fit:cover; filter:blur(40px) saturate(1.4); opacity:.7; z-index:-2; }
 /* Osaka strips filters from keep-dark media; the backdrop blur is the point of it. */
 [data-radio-stage] [data-radio-stage-backdrop]:not(#_) { filter:blur(40px) saturate(1.4) !important; }
@@ -194,10 +194,12 @@ html:is([data-theme="light"],[data-system-tone="light"]) [data-listening-desk-sc
 [data-radio-stage-air][data-live] > span { background:#ff3b3b; box-shadow:0 0 10px #ff3b3b; }
 [data-radio-stage-facts] { margin:0; font-size:13px; line-height:1.4; opacity:.85; }
 [data-radio-stage-actions] { display:flex; align-items:center; gap:10px; }
-[data-radio-stage-listen] { flex:1; height:52px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border-radius:99px; background:#fff; color:#000; font-size:15px; font-weight:700; }
+[data-radio-stage-listen] { flex:1; min-width:0; padding:0 16px; white-space:nowrap; height:52px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border-radius:99px; background:#fff; color:#000; font-size:15px; font-weight:700; }
 /* data-keep-dark whitens every label inside the stage in light themes; the Listen pill stays black on white. */
 [data-radio-stage] [data-radio-stage-listen]:not(#_), [data-radio-stage] [data-radio-stage-listen]:not(#_) * { color:#000 !important; }
 [data-radio-stage-round] { width:52px; height:52px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:#ffffff1f; border:1px solid #ffffff47; color:#fff; }
+/* A narrow card gives the Listen button its own row, so its words always fit. */
+@container (max-width:420px) { [data-radio-stage-actions] { flex-wrap:wrap; } [data-radio-stage-listen] { flex-basis:100%; } }
 @media (hover:hover) { [data-radio-stage] button:hover { filter:brightness(1.1); } }
 @media (max-width:1400px) { [data-radio-stage-logo] { width:120px; height:120px; } [data-radio-stage-title] h3 { font-size:24px; } }
 /* Narrow screens stack the halves: the entry on top, then the list at a fixed height. */

@@ -6,6 +6,7 @@ export const NOTIFICATION_FILTER_LABELS = {
   reposts: { key: 'notifications.reposts', defaultLabel: 'Reposts' },
   features: { key: 'notifications.features', defaultLabel: 'Features' },
   communities: { key: 'notifications.communities', defaultLabel: 'Communities' },
+  nfts: { key: 'nav.nftMarket', defaultLabel: 'NFTs & Fractions' },
   stores: { key: 'notifications.stores', defaultLabel: 'Stores' },
   subscriptions: { key: 'notifications.subscriptions', defaultLabel: 'Subscriptions' },
   tips: { key: 'notifications.tips', defaultLabel: 'Tips' },

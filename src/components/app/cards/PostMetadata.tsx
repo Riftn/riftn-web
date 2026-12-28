@@ -6,7 +6,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { lazy, Suspense, useState, type MouseEvent } from 'react';
-import { watchedLabel } from '@/i18n/watched-label';
 import Stats from "@/components/ui/cut-icons/stats";
 import { Headphones, RotateCcw, Loader2 } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
@@ -49,8 +48,6 @@ interface PostMetadataProps {
     /** The language the post is in as far as it is known, for "Don't translate <language>". */
     textLang?: string | null;
   };
-  /** The viewer has played this video before: append to its view count. */
-  watched?: boolean;
   /** The viewer made this post: the view count opens its stats. */
   isOwnPost?: boolean;
   /** The post's license id (lib/post-license). A Creative Commons one shows a badge. */
@@ -59,7 +56,7 @@ interface PostMetadataProps {
   downloadCount?: number | null;
 }
 
-export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, watched, isOwnPost, license, downloadCount }: PostMetadataProps) {
+export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, isOwnPost, license, downloadCount }: PostMetadataProps) {
   const [statsOpen, setStatsOpen] = useState(false);
   const canOpenStats = !!isOwnPost && !isAd && tokenId != null && /^\d+$/.test(String(tokenId));
   const { t: _copy } = _useCopy();
@@ -175,7 +172,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
       ) : (
         <span className="flex items-center gap-1">
           {isAudio ? <Headphones className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-          <span className="tabular-nums">{formatCount(displayedCount)}{watched ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ''}</span>
+          <span className="tabular-nums">{formatCount(displayedCount)}</span>
         </span>
       ))}
       {downloads > 0 && (

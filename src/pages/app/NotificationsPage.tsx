@@ -44,6 +44,7 @@ import UserPlus from "@/components/ui/cut-icons/add-account";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import Video from "@/components/ui/cut-icons/video";
 import Store from "@/components/ui/cut-icons/store";
+import Fractions from "@/components/ui/cut-icons/fractions";
 import UsersRound from "@/components/ui/cut-icons/communities";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
 import Radio from "@/components/ui/cut-icons/live";
@@ -465,10 +466,11 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'reposts', icon: Repeat2 },
   { value: 'features', icon: Lightbulb },
   { value: 'communities', icon: UsersRound },
-  { value: 'stores', icon: Store },
   { value: 'subscriptions', icon: Users },
   { value: 'tips', icon: Gem },
   { value: 'livestreams', icon: Zap },
+  { value: 'nfts', icon: Fractions },
+  { value: 'stores', icon: Store },
 ];
 
 /** About a tall phone's worth of rows. */
@@ -493,7 +495,8 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   reposts: ['repost', 'quote', 'remix'],
   features: ['feature_request_like', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'feature_request_new', 'feature_request_comment_like', 'feature_request_status'],
   communities: ['community_chat', 'community_mention', 'community_here', 'community_join'],
-  stores: ['store_order', 'fraction_offer', 'fraction_offer_accepted', 'fraction_offer_rejected', 'fraction_purchased', 'fraction_gift', 'card_trade', 'card_set', 'fraction_sold', 'fraction_delivered', 'fraction_settled', 'username_offer', 'username_offer_accepted', 'username_offer_declined'],
+  nfts: ['fraction_offer', 'fraction_offer_accepted', 'fraction_offer_rejected', 'fraction_purchased', 'fraction_gift', 'card_trade', 'card_set', 'fraction_sold', 'fraction_delivered', 'fraction_settled'],
+  stores: ['store_order', 'username_offer', 'username_offer_accepted', 'username_offer_declined'],
   subscriptions: ['subscription', 'ppv_purchase'],
   tips: ['tip', 'bounty_available', 'bounty_claimed', 'work_application', 'work_submission'],
   livestreams: ['livestream_start', 'stage_live', 'stage_reminder', 'debate_challenge', 'debate_accepted'],
@@ -1654,7 +1657,23 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const postThumbnail = directThumbnail || (isPostEngagement ? imagePostThumbnail : undefined);
+  // A fraction row only knows its post's number, so its name and picture are looked up.
+  const { data: tradedPost } = useQuery({
+    queryKey: ['notification-traded-post', walletAddress?.toLowerCase(), postId],
+    enabled: !!walletAddress && hasSinglePost && notification.type.startsWith('fraction_') && !directThumbnail,
+    queryFn: async () => {
+      const post = await getNFTInfo(String(postId));
+      const locked = (post.is_locked || post.streamInfo?.isLockContent) && !post.isUnlocked && !post.isOwner;
+      return {
+        title: post.name?.trim() || post.description?.trim(),
+        picture: locked || postId == null ? null : buildFeedImageUrls(post.imageUrls, thumbnailWidth, post.imageSizes)?.[0] ||
+          buildImageUrl(postId, post.imageUrl || post.thumbnail_url, thumbnailWidth) || null,
+      };
+    },
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const postThumbnail = directThumbnail || (isPostEngagement ? imagePostThumbnail : tradedPost?.picture);
   const compactThumbnail = directThumbnail ? cdnImage(directThumbnail, { width: thumbnailWidth }) : postThumbnail;
   const [failedThumbnail, setFailedThumbnail] = useState<string>();
 
@@ -2064,7 +2083,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
           // has already spent, so it would otherwise quote it back at itself.
           const previewText = isCommunityNotificationType(notification.type as string)
             ? communityNotificationPreview(notification)
-            : (isReplyOrMention && cleanedPreview ? cleanedPreview : notification.tokenTitle);
+            : (isReplyOrMention && cleanedPreview ? cleanedPreview : tradedPost?.title || notification.tokenTitle);
           if (!previewText) return null;
           return (
             <>
@@ -2581,7 +2600,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   }, [countableNotifications]);
 
   const orderedTabKeys = useMemo(
-    () => orderNotificationTabKeys(tabs.map(({ value }) => value), tabUnreadCounts, 'all'),
+    () => orderNotificationTabKeys(tabs.map(({ value }) => value), tabUnreadCounts, 'all', 'stores'),
     [tabUnreadCounts],
   );
 

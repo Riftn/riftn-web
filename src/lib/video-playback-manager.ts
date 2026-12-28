@@ -26,6 +26,14 @@ class VideoPlaybackManager {
   private activeVideos: Set<string> = new Set(); // currently playing video IDs
   private audioOwnerId: string | null = null;    // the one video allowed to have audio
   private registeredVideos: Map<string, VideoInstance> = new Map();
+  /**
+   * Sound for clips that play by themselves in a phone feed. Off on every
+   * visit; a tap on a feed clip's speaker turns it on for the clips that
+   * follow, until the viewer mutes one again.
+   */
+  private _feedSound = false;
+  /** Whether a song is playing. The song player fills this in once it loads. */
+  songPlaying: () => boolean = () => false;
   private _globalMuted: boolean = getVideoPreferences().mediaMuted ?? true;
 
   private constructor() {}
@@ -43,7 +51,18 @@ class VideoPlaybackManager {
 
   set globalMuted(muted: boolean) {
     this._globalMuted = muted;
+    if (muted) this._feedSound = false;
     setMediaMuted(muted);
+  }
+
+  get feedSound(): boolean {
+    return this._feedSound && !this._globalMuted;
+  }
+
+  /** The viewer's tap on a phone feed clip's own speaker. */
+  setFeedSound(on: boolean): void {
+    this._feedSound = on;
+    this.globalMuted = !on;
   }
 
   /**

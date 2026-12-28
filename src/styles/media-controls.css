@@ -284,6 +284,12 @@ html[data-theme] body [data-video-fullscreen]:not([data-audio-frame]):not(#_):no
   cursor: none !important;
 }
 
+/* Icons on a playing short: a thin dark edge keeps white glyphs readable on
+   snow, sky and paper, the soft shade lifts them off busy pictures. */
+:root {
+  --viewer-icon-edge: drop-shadow(0 0 0.75px rgb(0 0 0 / 0.95)) drop-shadow(0 0 0.75px rgb(0 0 0 / 0.8)) drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
+}
+
 /* Any control sitting on a photo or video is a bare white glyph with a thin
    dark outline (MediaControlIcon). No box, glass, border or blur behind it,
    in every theme. */

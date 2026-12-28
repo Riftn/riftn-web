@@ -512,7 +512,8 @@ const BoostModal = lazy(() =>
 );
 
 /** Desktop corner tools over the video: plain icons with a soft shadow, no box. */
-const VIEWER_ICON = 'w-10 h-10 flex items-center justify-center text-white/90 hover:text-white [filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.6))]';
+/** White on any picture, snow included: a thin dark edge plus a soft shade (`--viewer-icon-edge`). */
+const VIEWER_ICON = 'w-10 h-10 flex items-center justify-center text-white/90 hover:text-white [filter:var(--viewer-icon-edge)]';
 const CORNER_CONTROL =
   `absolute top-3 z-10 ${VIEWER_ICON} transition-[opacity,color] duration-300`;
 
@@ -3562,7 +3563,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
             aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
-            {watch ? <X className="size-6" /> : <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />}
+            {watch ? <X className="size-6" /> : <ArrowLeft className="w-6 h-6 text-white [filter:var(--viewer-icon-edge)]" />}
           </button>
           {watch && !currentShort?.gated && (
             <button className="absolute left-16 top-3 z-20 grid size-11 place-items-center rounded-full bg-black/45 text-white"
@@ -3585,7 +3586,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 aria-label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                 data-shorts-sound-top
               >
-                {speakerSilent ? <VolumeX className="w-6 h-6 text-white drop-shadow-lg" /> : <Volume2 className="w-6 h-6 text-white drop-shadow-lg" />}
+                {speakerSilent ? <VolumeX className="w-6 h-6 text-white [filter:var(--viewer-icon-edge)]" /> : <Volume2 className="w-6 h-6 text-white [filter:var(--viewer-icon-edge)]" />}
               </button>}
               <button
                 onClick={() => setShareSheetOpen(true)}
@@ -3593,7 +3594,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 aria-label={t('feedView.more')}
                 data-shorts-more-top
               >
-                <MoreHorizontal className="w-6 h-6 rotate-90 text-white drop-shadow-lg" />
+                <MoreHorizontal className="w-6 h-6 rotate-90 text-white [filter:var(--viewer-icon-edge)]" />
               </button>
             </div>
           )}
