@@ -225,8 +225,8 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   }
 
   const queryState = isPPVTab
-    ? { isLoading: ppvQuery.isLoading, isError: ppvQuery.isError, error: ppvQuery.error, refetch: ppvQuery.refetch, fetchNextPage: ppvQuery.fetchNextPage, hasNextPage: ppvQuery.hasNextPage, isFetchingNextPage: ppvQuery.isFetchingNextPage }
-    : { isLoading: activeQuery.isLoading, isError: activeQuery.isError, error: activeQuery.error, refetch: activeQuery.refetch, fetchNextPage: activeQuery.fetchNextPage, hasNextPage: activeQuery.hasNextPage, isFetchingNextPage: activeQuery.isFetchingNextPage };
+    ? { isLoading: ppvQuery.isLoading, isError: ppvQuery.isError, isLoadingError: ppvQuery.isLoadingError, error: ppvQuery.error, refetch: ppvQuery.refetch, fetchNextPage: ppvQuery.fetchNextPage, hasNextPage: ppvQuery.hasNextPage, isFetchingNextPage: ppvQuery.isFetchingNextPage }
+    : { isLoading: activeQuery.isLoading, isError: activeQuery.isError, isLoadingError: activeQuery.isLoadingError, error: activeQuery.error, refetch: activeQuery.refetch, fetchNextPage: activeQuery.fetchNextPage, hasNextPage: activeQuery.hasNextPage, isFetchingNextPage: activeQuery.isFetchingNextPage };
   if (type === 'all') {
     queryState.hasNextPage = !!activeQuery.hasNextPage || !!ppvQuery.hasNextPage;
     queryState.isFetchingNextPage = activeQuery.isFetchingNextPage || ppvQuery.isFetchingNextPage;

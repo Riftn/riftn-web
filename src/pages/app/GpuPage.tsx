@@ -80,7 +80,7 @@ export default function GpuPage() {
 
         {signedIn && (
           <PageSection title={tx('connectTitle')}>
-            {links.data ? <GpuAccounts links={links.data} /> : links.isError ? <LoadFailed onRetry={links.refetch} busy={links.isFetching} /> : <PageRowsLoading rows={4} />}
+            {links.data ? <GpuAccounts links={links.data} /> : links.isLoadingError ? <LoadFailed onRetry={links.refetch} busy={links.isFetching} /> : <PageRowsLoading rows={4} />}
           </PageSection>
         )}
         {signedIn && links.data && <PageSection title={tx('rentTitle')}><GpuRent links={links.data} /></PageSection>}

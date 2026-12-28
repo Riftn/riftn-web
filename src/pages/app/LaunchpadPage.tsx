@@ -32,7 +32,7 @@ export default function LaunchpadPage() {
   const [search, setSearch] = useSurfaceDraft("pages/app/LaunchpadPage.tsx:search", '');
   const location = useLocation();
   const base = getLaunchpadBase(location.pathname);
-  const { data: tokens = [], isLoading, isError, refetch } = useLaunchpadTokens(filter, walletAddress);
+  const { data: tokens = [], isLoading, isLoadingError, refetch } = useLaunchpadTokens(filter, walletAddress);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -45,7 +45,7 @@ export default function LaunchpadPage() {
   }, [tokens, search]);
   // Placeholders match how many coins this list had last time (none = the
   // empty note's size), so the activity box under it does not jump.
-  const placeholderCoins = useRememberedCount(`launchpad-coins:${filter}`, isLoading || isError ? null : tokens.length, 0, 4);
+  const placeholderCoins = useRememberedCount(`launchpad-coins:${filter}`, isLoading || isLoadingError ? null : tokens.length, 0, 4);
 
   return (
     <div className="min-h-screen">
@@ -97,7 +97,7 @@ export default function LaunchpadPage() {
       <div data-kit-flat-skip className="flex flex-col gap-3 lg:flex-row lg:items-start">
         {isLoading
           ? <PageSection as="div" className="min-w-0 flex-1"><PageRowsLoading rows={Math.max(1, placeholderCoins)} picture="h-14 w-14" label={t('common.loading')} /></PageSection>
-          : isError
+          : isLoadingError
             ? <PageSection className="min-w-0 flex-1"><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
             : filtered.length === 0
               ? <PageEmpty className="min-w-0 flex-1" icon="market" title={t('launchpad.noCoins')} />

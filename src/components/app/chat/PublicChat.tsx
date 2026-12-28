@@ -16,7 +16,6 @@ import { MoreVertical, Loader2, ShieldBan, MessageSquarePlus, AlertCircle, Rotat
 import { CatchUpMenu, CatchUpSubmenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
 import { isCatchUpCommand } from '@/lib/community-recap';
 import ShieldCheck from "@/components/ui/cut-icons/security";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Languages from "@/components/ui/cut-icons/language";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -65,6 +64,7 @@ import { isAssistantAddress } from '@/lib/assistant';
 import { useAssistantReplies, useAssistantReplyEngine } from '@/hooks/use-assistant-replies';
 import { dismissKeyboard } from '@/hooks/use-keyboard-open';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
@@ -1269,27 +1269,13 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 ${showSearchList ? 'invisible' : ''}`}
         >
           {roomsError && rooms.length === 0 ? (
-            <AppState
-              icon="messages"
-              title={_copy("copy.a802859daeb1", { defaultValue: "Chat could not load" })}
-              kind="error"
-              size="section"
-              className="h-full"
-              primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => refetchRooms(), icon: <RefreshCw /> }}
-            />
+            <LoadFailed icon="messages" size="section" className="h-full" onRetry={refetchRooms} />
           ) : !roomsLoading && rooms.length === 0 ? (
             <AppState icon="messages" title={_copy("copy.979975195132", { defaultValue: "No chat rooms available" })} size="section" className="h-full" />
           ) : isLoading ? (
             <ChatLinesLoading />
           ) : historyError && apiMessages.length === 0 ? (
-            <AppState
-              icon="messages"
-              title={_copy("copy.a802859daeb1", { defaultValue: "Chat could not load" })}
-              kind="error"
-              size="section"
-              className="h-full"
-              primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => void refetch(), icon: <RefreshCw /> }}
-            />
+            <LoadFailed icon="messages" size="section" className="h-full" onRetry={refetch} />
           ) : messages.length === 0 ? (
             <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
           ) : (

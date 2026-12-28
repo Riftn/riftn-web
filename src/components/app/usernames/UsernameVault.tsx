@@ -88,7 +88,7 @@ export function UsernameVault({ onSell }: Props) {
     );
   }
 
-  if (isError && !held) return <LoadFailed onRetry={refetch} size="section" />;
+  if (isError && !held) return <LoadFailed icon="usernames" onRetry={refetch} size="section" />;
 
   const names = held || [];
   const owned = names.filter(h => h.acquiredVia !== 'original').length;

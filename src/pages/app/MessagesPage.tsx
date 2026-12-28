@@ -5,6 +5,7 @@ import { UnreadCountChip } from '@/components/app/chat/UnreadCountChip';
 import { ReactionAlertBadge, reactionAlertLine } from '@/components/app/chat/ReactionAlertBadge';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { IslandAction, PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -1943,16 +1944,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
             {/* Error State */}
             {inboxError && (
-              <AppState
-                icon="messages"
-                title={t('common.failedToLoad')}
-                kind="error"
-                size="drawer"
-                primaryAction={{ label: t('common.retry'), onClick: () => {
+              <LoadFailed icon="messages" size="drawer" onRetry={() => {
                   if (isError) void refetch();
                   if (membershipsFailed) void refetchMemberships();
-                } }}
-              />
+                }} />
             )}
 
 

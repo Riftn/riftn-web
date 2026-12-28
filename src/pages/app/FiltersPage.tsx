@@ -80,7 +80,7 @@ export default function FiltersPage() {
         </PageSection>
         {query.isPending ? (
           <PageTilesLoading tiles={6} className="grid grid-cols-2 gap-3 sm:grid-cols-3" tile="aspect-[3/4] rounded-xl" />
-        ) : query.isError && !items.length ? (
+        ) : query.isLoadingError && !items.length ? (
           <LoadFailed icon="wand" size="section" onRetry={query.refetch} />
         ) : !items.length ? (
           <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />

@@ -46,7 +46,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   const [processingIds, setProcessingIds] = useState<Map<string, 'accept' | 'reject'>>(new Map());
   const [bulkProcessing, setBulkProcessing] = useState<'accept' | 'reject' | null>(null);
 
-  const { data: requests = [], isLoading, isError, refetch } = useQuery({
+  const { data: requests = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['follow-requests'],
     queryFn: getFollowRequests,
     enabled: open,
@@ -186,8 +186,8 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
         <div className="overflow-y-auto max-h-[60vh] space-y-2">
           {isLoading ? (
             <PageRowsLoading rows={5} round className="py-3" />
-          ) : isError && !requests.length ? (
-            <LoadFailed onRetry={refetch} size="drawer" />
+          ) : isLoadingError && !requests.length ? (
+            <LoadFailed icon="accounts" onRetry={refetch} size="drawer" />
           ) : requests.length === 0 ? (
             <AppState
               icon="accounts"

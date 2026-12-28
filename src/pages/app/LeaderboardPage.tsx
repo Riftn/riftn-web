@@ -839,7 +839,7 @@ export default function LeaderboardPage() {
 /** Marks someone who is on air right now. */
 function OnAirTag({ label }: { label: string }) {
   return (
-    <span data-keep-dark className="inline-flex shrink-0 items-center gap-1 self-center ms-1 rounded-[5px] bg-black/80 px-1.5 py-px text-[11px] font-bold text-white">
+    <span className="ms-1 inline-flex shrink-0 items-center gap-1 self-center text-xs font-semibold text-white">
       <LiveDot className="size-[5px]" />
       {label}
     </span>

@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: '0xabc' }) }));
 vi.mock('@/hooks/use-subscriptions', () => ({
-  useMySubscriptions: () => ({ subscriptions: subs.list, isLoading: false, isError: subs.failed, refetch }),
+  useMySubscriptions: () => ({ subscriptions: subs.list, isLoading: false, isLoadingError: subs.failed, refetch }),
   useCreatorPlans: () => ({ plans: plans.list, isLoading: false }),
 }));
 vi.mock('@/hooks/use-token-prices', () => ({ useTokenPrices: () => ({ data: {} }) }));

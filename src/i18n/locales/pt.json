@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} silenciado. Publicações com ele estão ocultas dos seus feeds."
   },
   "audienceWeeks": {
-    "loadFailed": "Não foi possível carregar seu público",
     "empty": "Ainda não há espectadores conectados nessas semanas.",
     "soonBody": "Espectadores novos, recorrentes e habituais e seguidores aparecerão aqui semana a semana.",
     "soonTitle": "Público por semana chega em breve",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Carregando…",
-    "sourceError": "Não foi possível carregar a origem. Tente novamente",
     "parentFolder": "Pasta pai",
     "docsOnly": "Apenas documentação",
     "people": "Pessoas",
@@ -1098,7 +1096,6 @@
     "bio": "Digital",
     "bioPlaceholder": "Conte-nos sobre você...",
     "socialLinks": "Links sociais",
-    "failedLoadProfile": "Falha ao carregar dados do perfil",
     "imageTooLarge5": "A imagem deve ter menos de 5MB",
     "imageTooLarge10": "A imagem deve ter menos de 10MB",
     "failedUpdateProfile": "Falha ao atualizar perfil",
@@ -1498,7 +1495,6 @@
     "solanaLinkFailed": "Não foi possível conectar essa carteira",
     "solanaUnlinked": "Carteira Solana desconectada",
     "solanaUnlinkFailed": "Não foi possível desconectar essa carteira",
-    "sessionsLoadFailed": "Falha ao carregar sessões",
     "sessionRevoked": "Dispositivo assinado fora",
     "sessionRevokeFailed": "Não foi possível assinar fora esse dispositivo",
     "sessionsRevokedOne": "1 dispositivo assinado fora",
@@ -1986,7 +1982,6 @@
     "expired": "Expirada",
     "inactive": "Inativa",
     "totalVolume": "Volume total",
-    "failedLoadTransactions": "Falha ao carregar transações",
     "date": "Data",
     "type": "Tipo",
     "amount": "Valor",
@@ -2456,7 +2451,6 @@
     "writeReply": "Escreva uma resposta...",
     "replyToComment": "Responder",
     "replyingTo": "Respondendo a {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "editado",
     "showOneMoreReply": "Mostrar mais 1 resposta",
     "showMoreReplies": "Mostrar mais {{count}} respostas",
@@ -2639,7 +2633,6 @@
     "usernameAvailable": "Nome disponível!",
     "signUp": "Cadastrar",
     "notFound": "Perfil não encontrado",
-    "unableToLoad": "Não foi possível carregar. Tente novamente.",
     "makeOffer": "Fazer oferta por {{handle}}",
     "submitOffer": "Enviar oferta",
     "validOfferAmount": "Insira um valor válido",
@@ -3367,8 +3360,7 @@
       "deleteDescription": "Isso remove o comentário e suas respostas para todos.",
       "signInToComment": "Inicie sessão para participar na discussão",
       "empty": "Ainda não há perguntas. Comece a discussão.",
-      "joinOnProposal": "Participe da discussão",
-      "authorChip": "Autor da proposta"
+      "joinOnProposal": "Participe da discussão"
     },
     "voteFailedHoldTokens": "Votação falhou. Você deve possuir tokens Riftn para votar.",
     "closesInDays": "{{count}}d restantes",
@@ -3463,7 +3455,6 @@
     "justNow": "Agora mesmo",
     "youFallback": "você",
     "searchPlaceholder": "Buscar comentários e citações...",
-    "loadFailed": "Não foi possível carregar os comentários",
     "assistantReplying": "O Assistente Riftn está respondendo…",
     "emptyRepliesTitle": "Nenhuma resposta ainda",
     "emptyQuotesTitle": "Nenhuma citação ainda",
@@ -3896,8 +3887,7 @@
     "stakeConfirmedOn": "{{amount}} tokens confirmados em {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens confirmados. Atualizando seu histórico de depósitos. Não envie novamente.",
-    "pendingSubmitted": "{{amount}} tokens enviados. A confirmação ainda está sendo verificada. Não envie novamente.",
-    "statsLoadFailed": "Não foi possível carregar estatísticas de staking"
+    "pendingSubmitted": "{{amount}} tokens enviados. A confirmação ainda está sendo verificada. Não envie novamente."
   },
   "communities": {
     "sortTop": "Top",
@@ -15071,7 +15061,6 @@
     "4759498ac2a7": "Criar",
     "af8be239071a": "Criar nova sala",
     "eb8482c5ca05": "Configurações da sala",
-    "a802859daeb1": "A conversa não carregou",
     "979975195132": "Nenhuma sala disponível",
     "867524581f01": "Pular para o mais recente",
     "1a428649f489": "Configurações da sala",
@@ -15817,7 +15806,6 @@
     "3a84120779c5": "Deslize para escolher a parte",
     "1cb1b494ee3b": "A parte corresponde ao seu vídeo ({{value1}}).",
     "0418db35eb35": "Use este som",
-    "d0c1a3684775": "As músicas não carregaram. Tente novamente em um momento.",
     "55fd43d20da5": "Remover som",
     "d14064f80f52": "Adicionar som",
     "db66c92fd9e0": "Pesquisar sons...",
@@ -16351,7 +16339,6 @@
     "f47bd0deae98": "Confirmar & Pagar",
     "b8ed5279e897": "Enviando…",
     "f7cb7531a9bf": "Enviar para análise",
-    "e141f9175006": "Falha ao carregar histórico de conversas",
     "a7367485803a": "Falha ao carregar a conversa",
     "09d6990a101a": "Conversa excluída",
     "d14b3e7b0776": "Falha ao eliminar conversa",

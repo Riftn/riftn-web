@@ -162,7 +162,7 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
                 }}
               />
             ) : songs.isLoading ? <DeckSkeleton /> : songs.onRetry ? (
-              <LoadFailed onRetry={songs.onRetry} size="section" />
+              <LoadFailed icon="audio" onRetry={songs.onRetry} size="section" />
             ) : (
               <AppState icon="audio" title={t('copy.cccec0619e2d', { defaultValue: 'No audio uploads yet' })} size="section" />
             )}

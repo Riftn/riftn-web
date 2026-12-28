@@ -67,8 +67,8 @@ function errorMessage(error: unknown, fallback: string) {
 
 function PrivateBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-300">
-      <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+    <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+      <Lock className="h-3 w-3" aria-hidden="true" />
       {label}
     </span>
   );

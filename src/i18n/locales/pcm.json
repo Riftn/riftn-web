@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds."
   },
   "audienceWeeks": {
-    "loadFailed": "We no fit load your audience",
     "empty": "No viewer wey sign in for these weeks yet.",
     "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.",
     "soonTitle": "Audience by week dey come soon",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "E dey load…",
-    "sourceError": "No fit load source. Try again",
     "parentFolder": "Parent folder",
     "docsOnly": "Na documentation only",
     "people": "People",
@@ -1029,7 +1027,6 @@
     "bio": "Fingerprint",
     "bioPlaceholder": "Yarn us small about yourself...",
     "socialLinks": "Social Link Dem",
-    "failedLoadProfile": "E no fit load profile data",
     "imageTooLarge5": "Image must dey less than 5MB",
     "imageTooLarge10": "Image must dey less than 10MB",
     "failedUpdateProfile": "E no fit update profile",
@@ -1429,7 +1426,6 @@
     "solanaLinkFailed": "We no fit connect dat wallet",
     "solanaUnlinked": "Solana wallet don disconnect",
     "solanaUnlinkFailed": "We no fit disconnect dat wallet",
-    "sessionsLoadFailed": "Fail to load session",
     "sessionRevoked": "Device sign out",
     "sessionRevokeFailed": "Can no sign out dat device",
     "sessionsRevokedOne": "One device sign out",
@@ -1912,7 +1908,6 @@
     "expired": "Don expire",
     "inactive": "Inactive",
     "totalVolume": "Total volume",
-    "failedLoadTransactions": "E no fit load transactions",
     "date": "Date",
     "type": "Type",
     "amount": "Amount",
@@ -2382,7 +2377,6 @@
     "writeReply": "Write reply...",
     "replyToComment": "Reply",
     "replyingTo": "You dey answer {{name}}",
-    "requestAuthorChip": "Author",
     "commentEdited": "dem don edit am",
     "showOneMoreReply": "Show anoda 1 reply",
     "showMoreReplies": "Show anoda {{count}} reply dem",
@@ -2565,7 +2559,6 @@
     "usernameAvailable": "Username dey available!",
     "signUp": "Sign Up",
     "notFound": "Profile No Dey",
-    "unableToLoad": "E no fit load profile. Try again later.",
     "makeOffer": "Price {{handle}} give dem",
     "submitOffer": "Send Offer",
     "validOfferAmount": "Abeg put valid offer amount",
@@ -3289,8 +3282,7 @@
       "deleteDescription": "Dis one go comot di comment and all di reply wey dey under am for everybody.",
       "signInToComment": "Sign in to join the talk",
       "empty": "No question yet. Let wey discussion dey start now.",
-      "joinOnProposal": "Join the talk",
-      "authorChip": "Proposal author"
+      "joinOnProposal": "Join the talk"
     },
     "voteFailedHoldTokens": "Vote no work. You must hold Riftn tokens before you fit vote.",
     "closesInDays": "{{count}}d left",
@@ -3385,7 +3377,6 @@
     "justNow": "Just now",
     "youFallback": "you",
     "searchPlaceholder": "Find comments & quotes...",
-    "loadFailed": "We no fit load di comments",
     "assistantReplying": "Riftn Assistant dey reply…",
     "emptyRepliesTitle": "No reply dey yet",
     "emptyQuotesTitle": "Nobody never quote am yet",
@@ -3816,8 +3807,7 @@
     "stakeConfirmedOn": "{{amount}} tokens confirm for {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens confirm wey you dey. Update your deposit history na go. No send again.",
-    "pendingSubmitted": "{{amount}} tokens wey send na still dey check for confirmation. No go send again.",
-    "statsLoadFailed": "Couldn't load staking stats"
+    "pendingSubmitted": "{{amount}} tokens wey send na still dey check for confirmation. No go send again."
   },
   "communities": {
     "sortTop": "Top",
@@ -14964,7 +14954,6 @@
     "4759498ac2a7": "Create",
     "af8be239071a": "Open new room",
     "eb8482c5ca05": "Room settings",
-    "a802859daeb1": "Chat no dey load.",
     "979975195132": "No chat rooms available.",
     "867524581f01": "Jump to latest",
     "1a428649f489": "Room Settings",
@@ -15710,7 +15699,6 @@
     "3a84120779c5": "Slide make you pick the part",
     "1cb1b494ee3b": "The part match your video ({{value1}}).",
     "0418db35eb35": "I no understand wetin you mean.",
-    "d0c1a3684775": "Songs no load. Try am again for small time.",
     "55fd43d20da5": "Remove sound",
     "d14064f80f52": "Add sound",
     "db66c92fd9e0": "Search sounds...",
@@ -16244,7 +16232,6 @@
     "f47bd0deae98": "Confirm & Pay",
     "b8ed5279e897": "E dey send…",
     "f7cb7531a9bf": "Send am for review",
-    "e141f9175006": "History no dey load.",
     "a7367485803a": "Conversation no gree load",
     "09d6990a101a": "Conversation don delete",
     "d14b3e7b0776": "We no fit delete di conversation",

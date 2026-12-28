@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} म्यूट किया गया। इसके साथ वाली पोस्ट आपकी फ़ीड से छिपा दी गई हैं।"
   },
   "audienceWeeks": {
-    "loadFailed": "आपके दर्शक लोड नहीं हो सके",
     "empty": "इन सप्ताहों में अभी कोई साइन-इन दर्शक नहीं।",
     "soonBody": "नए, लौटने वाले और नियमित दर्शक और फ़ॉलोअर यहाँ हर सप्ताह दिखेंगे।",
     "soonTitle": "सप्ताह के अनुसार दर्शक जल्द आ रहा है",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "लोड होवत हे…",
-    "sourceError": "स्रोत लोड नई हो पाइलक। फेर कोशिश करा",
     "parentFolder": "मूल फोल्डर",
     "docsOnly": "खाली दस्तावेजीकरण",
     "people": "मनखे",
@@ -1134,7 +1132,6 @@
     "bio": "Fingerprint",
     "bioPlaceholder": "आपन बारे में बतावा...",
     "socialLinks": "सोसल लिंक",
-    "failedLoadProfile": "प्रोफाइल कर डेटा लोड नी होलक",
     "imageTooLarge5": "फोटो 5MB से छोट होवेक चाही",
     "imageTooLarge10": "फोटो 10MB से कम होवे के चाही",
     "failedUpdateProfile": "प्रोफाइल अपडेट नी होलक",
@@ -1534,7 +1531,6 @@
     "solanaLinkFailed": "ऊ वॉलेट नी जुड़लक",
     "solanaUnlinked": "Solana वॉलेट हटाय देल गेलक",
     "solanaUnlinkFailed": "ऊ वॉलेट नी हटलक",
-    "sessionsLoadFailed": "सत्र लोड करने में विफल",
     "sessionRevoked": "डिवाइस साइन आउट हो गया",
     "sessionRevokeFailed": "उस डिवाइस को साइन आउट नहीं कर सके",
     "sessionsRevokedOne": "1 डिवाइस साइन आउट हो गया",
@@ -2018,7 +2014,6 @@
     "expired": "समाप्त",
     "inactive": "निष्क्रिय",
     "totalVolume": "कुल वॉल्यूम",
-    "failedLoadTransactions": "लेनदेन लोड नी होलक",
     "date": "तारीख",
     "type": "टाइप",
     "amount": "रकम",
@@ -2487,7 +2482,6 @@
     "writeReply": "जवाब लिखा...",
     "replyToComment": "जवाब दें",
     "replyingTo": "{{name}} के जवाब देवेला",
-    "requestAuthorChip": "लेखक",
     "commentEdited": "बदलल",
     "showOneMoreReply": "1 आउर जवाब देखावा",
     "showMoreReplies": "{{count}} आउर जवाब देखावा",
@@ -2670,7 +2664,6 @@
     "usernameAvailable": "यूजरनेम उपलब्ध हे!",
     "signUp": "साइन अप",
     "notFound": "प्रोफाइल नी मिललक",
-    "unableToLoad": "प्रोफाइल लोड नी होवेक पारलक। बाद में फिर कोसिस करा।",
     "makeOffer": "{{handle}} ले ऑफर देवा",
     "submitOffer": "ऑफर भेजा",
     "validOfferAmount": "सही ऑफर रकम डाला",
@@ -3315,8 +3308,7 @@
       "deleteDescription": "ई टिप्पणी आउर ओकर जवाब सब ले हट जाई।",
       "signInToComment": "चरचा में जुड़े ले साइन इन करा",
       "empty": "अभी तक कोनो सवाल नखे। चरचा सुरू करा।",
-      "joinOnProposal": "चरचा में जुड़ा",
-      "authorChip": "प्रस्ताव लेखक"
+      "joinOnProposal": "चरचा में जुड़ा"
     },
     "voteFailedHoldTokens": "वोट नी होलक। वोट देवे ले तोहर लग Riftn टोकन होवेक चाही।",
     "closesInDays": "{{count}}d बाकी",
@@ -3411,7 +3403,6 @@
     "justNow": "Bir ozdan beri",
     "youFallback": "तोंय",
     "searchPlaceholder": "टिप्पणी आउर कोट खोजा...",
-    "loadFailed": "टिप्पणी लोड नी होवेक पारलक",
     "assistantReplying": "Riftn असिस्टेंट जवाब देत हे…",
     "emptyRepliesTitle": "अभी ले कोनो जवाब नखे",
     "emptyQuotesTitle": "अभी ले कोनो कोट नखे",
@@ -3842,8 +3833,7 @@
     "stakeConfirmedOn": "{{chain}} में {{amount}} टोकन पक्का होलक।",
     "pricePerToken": "@ ${{price}}/टोकन",
     "pendingConfirmed": "{{amount}} टोकन पक्का होलक। तोहर जमा इतिहास अपडेट होवेला। फिर से नी भेजा।",
-    "pendingSubmitted": "{{amount}} टोकन भेजल गेलक। पक्का होवेक अभी जाँच होवेला। फिर से नी भेजा।",
-    "statsLoadFailed": "स्टेकिंग आंकड़े लोड नहीं कर सके"
+    "pendingSubmitted": "{{amount}} टोकन भेजल गेलक। पक्का होवेक अभी जाँच होवेला। फिर से नी भेजा।"
   },
   "communities": {
     "sortTop": "टॉप",
@@ -15001,7 +14991,6 @@
     "4759498ac2a7": "बनाएँ",
     "af8be239071a": "नावा रूम बनावा",
     "eb8482c5ca05": "रूम सेटिंग",
-    "a802859daeb1": "assistant",
     "979975195132": "कोनो चैट रूम नाय हय",
     "867524581f01": "सबसे नया पर जाईं",
     "1a428649f489": "रूम सेटिंग",
@@ -15744,7 +15733,6 @@
     "3a84120779c5": "स्लाइड करके पार्ट चुनू",
     "1cb1b494ee3b": "पार्ट तोहर वीडियो ({{value1}}) संग मिलथे।",
     "0418db35eb35": "ए साउंड उपयोग करू",
-    "d0c1a3684775": "गाना लोड नहीं हो पायल। थोड़िक देर में फेर कोशिश करू।",
     "55fd43d20da5": "साउंड हटाउ",
     "d14064f80f52": "साउंड जोड़ू",
     "db66c92fd9e0": "आवाज खोजा...",
@@ -16277,7 +16265,6 @@
     "f47bd0deae98": "पुष्टि करें और भुगतान करें",
     "b8ed5279e897": "Bhejawat ha...",
     "f7cb7531a9bf": "समीक्षा के लिए भेजें",
-    "e141f9175006": "बातचीत का इतिहास लोड नहीं हो सका",
     "a7367485803a": "बातचीत लोड नहीं हो सकी",
     "09d6990a101a": "बातचीत मेटाय देल गेलक",
     "d14b3e7b0776": "बातचीत मेटाय नाय पालक",

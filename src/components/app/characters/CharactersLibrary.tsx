@@ -29,7 +29,7 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
   const { t } = useTranslation();
   const { t: _copy } = _useCopy();
   const { walletAddress, openLoginModal } = useAuth();
-  const { data: characters = [], isLoading, isError, refetch } = useUserCharacters();
+  const { data: characters = [], isLoading, isLoadingError, refetch } = useUserCharacters();
   const del = useDeleteCharacter();
   const [query, setQuery] = useSurfaceDraft("components/app/characters/CharactersLibrary.tsx:query", '');
   const [filter, setFilter] = useState<Filter>('mine');
@@ -115,7 +115,7 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
             <div key={i} className="aspect-[3/4] rounded-xl theme-skeleton" />
           ))}
         </div>
-      ) : isError && !characters.length ? (
+      ) : isLoadingError && !characters.length ? (
         <LoadFailed onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
         <AppState

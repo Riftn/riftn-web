@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} disenyapkan. Siaran dengannya disembunyikan daripada suapan anda."
   },
   "audienceWeeks": {
-    "loadFailed": "Tidak dapat memuatkan penonton anda",
     "empty": "Belum ada penonton log masuk dalam minggu-minggu ini.",
     "soonBody": "Penonton baharu, kembali dan tetap serta pengikut akan dipaparkan di sini setiap minggu.",
     "soonTitle": "Penonton mengikut minggu akan tiba tidak lama lagi",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Sedang dimuatkan…",
-    "sourceError": "Tidak dapat memuatkan sumber. Cuba lagi",
     "parentFolder": "Folder induk",
     "docsOnly": "Dokumentasi sahaja",
     "people": "Orang",
@@ -965,7 +963,6 @@
     "bio": "Cap jari",
     "bioPlaceholder": "Ceritakan tentang diri anda...",
     "socialLinks": "Pautan Sosial",
-    "failedLoadProfile": "Gagal memuatkan data profil",
     "imageTooLarge5": "Imej mesti kurang daripada 5MB",
     "imageTooLarge10": "Imej mesti kurang daripada 10MB",
     "failedUpdateProfile": "Gagal mengemas kini profil",
@@ -1362,7 +1359,6 @@
     "solanaLinkFailed": "Tidak dapat menyambungkan dompet itu",
     "solanaUnlinked": "Dompet Solana diputuskan",
     "solanaUnlinkFailed": "Tidak dapat memutuskan sambungan dompet itu",
-    "sessionsLoadFailed": "Gagal memuatkan sesi",
     "sessionRevoked": "Peranti dilog keluar",
     "sessionRevokeFailed": "Tidak dapat melog keluar peranti tersebut",
     "sessionsRevokedOne": "1 peranti telah dilog keluar",
@@ -2126,7 +2122,6 @@
     "expired": "Tamat tempoh",
     "inactive": "Tidak aktif",
     "totalVolume": "Jumlah volum",
-    "failedLoadTransactions": "Gagal memuatkan transaksi",
     "date": "Tarikh",
     "type": "Jenis",
     "amount": "Jumlah",
@@ -2588,7 +2583,6 @@
     "writeReply": "Tulis balasan...",
     "replyToComment": "Balasan",
     "replyingTo": "Membalas kepada {{name}}",
-    "requestAuthorChip": "Penulis",
     "commentEdited": "disunting",
     "showOneMoreReply": "Tunjukkan 1 lagi balasan",
     "showMoreReplies": "Tunjukkan {{count}} lagi balasan",
@@ -2775,7 +2769,6 @@
     "usernameAvailable": "Nama pengguna tersedia!",
     "signUp": "Daftar Masuk",
     "notFound": "Profil Tidak Ditemukan",
-    "unableToLoad": "Tidak dapat memuat profil. Sila cuba lagi kemudian.",
     "makeOffer": "Buat Tawaran untuk {{handle}}",
     "submitOffer": "Hantar Tawaran",
     "validOfferAmount": "Sila masukkan jumlah tawaran yang sah",
@@ -3502,8 +3495,7 @@
       "deleteDescription": "Ini membuang komen dan jawapannya untuk semua orang.",
       "signInToComment": "Log masuk untuk menyertai perbincangan",
       "empty": "Tiada soalan lagi. Mulakan perbincangan.",
-      "joinOnProposal": "Sertai perbincangan",
-      "authorChip": "Pengarang cadangan"
+      "joinOnProposal": "Sertai perbincangan"
     },
     "voteFailedHoldTokens": "Undian gagal. Anda mesti memegang token Riftn untuk mengundi.",
     "closesInDays": "{{count}} tinggal",
@@ -3598,7 +3590,6 @@
     "justNow": "Baru sahaja",
     "youFallback": "anda",
     "searchPlaceholder": "Cari komen & petikan...",
-    "loadFailed": "Gagal memuatkan komen",
     "assistantReplying": "Pembantu Riftn sedang membalas…",
     "emptyRepliesTitle": "Tiada balasan lagi",
     "emptyQuotesTitle": "Tiada petikan lagi",
@@ -4019,8 +4010,7 @@
     "stakeConfirmedOn": "{{amount}} token disahkan di {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token disahkan. Mengemas kini sejarah deposit anda. Jangan hantar semula.",
-    "pendingSubmitted": "{{amount}} token diserahkan. Pengesahan masih disemak. Jangan hantar semula.",
-    "statsLoadFailed": "Tidak dapat memuat staking statistik"
+    "pendingSubmitted": "{{amount}} token diserahkan. Pengesahan masih disemak. Jangan hantar semula."
   },
   "communities": {
     "sortTop": "Teratas",
@@ -15141,7 +15131,6 @@
     "4759498ac2a7": "Buat",
     "af8be239071a": "Buat ruang baru",
     "eb8482c5ca05": "Pengaturcaraan Ruang",
-    "a802859daeb1": "Chat tidak dapat dimuat",
     "979975195132": "Tiada ruang percakapan tersedia",
     "867524581f01": "Lompat ke terkini",
     "1a428649f489": "Pengaturcaraan Ruang",
@@ -15887,7 +15876,6 @@
     "3a84120779c5": "Leret untuk memilih bahagian",
     "1cb1b494ee3b": "Bahagian itu sepadan dengan video anda ({{value1}}).",
     "0418db35eb35": "Gunakan bunyi ini",
-    "d0c1a3684775": "Lagu tidak dimuatkan. Cuba lagi sebentar lagi.",
     "55fd43d20da5": "Buang bunyi",
     "d14064f80f52": "Tambah bunyi",
     "db66c92fd9e0": "Cari bunyi...",
@@ -16420,7 +16408,6 @@
     "f47bd0deae98": "Sahkan & Bayar",
     "b8ed5279e897": "Menghantar...",
     "f7cb7531a9bf": "Menunggu untuk disemak",
-    "e141f9175006": "Gagal memuat sejarah percakapan",
     "a7367485803a": "Gagal memuat percakapan",
     "09d6990a101a": "Percakapan telah dihapus",
     "d14b3e7b0776": "Gagal menghapus percakapan",

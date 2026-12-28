@@ -248,11 +248,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
   if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <RowsLoading />;
   if (!data || isFetchNextPageError) {
     return (
-      <PageEmpty
-        icon="nfts"
-        title={t('common.failedToLoad')}
-        action={<KitButton variant="quiet" onClick={() => void sales.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-      />
+      <LoadFailed icon="nfts" size="section" onRetry={sales.refetch} busy={sales.isFetching} />
     );
   }
   if (!rows.length) {

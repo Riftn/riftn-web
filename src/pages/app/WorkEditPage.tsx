@@ -79,7 +79,7 @@ export default function WorkEditPage() {
   if (isLoading || authLoading) {
     return <PageBusy />;
   }
-  if (isError && !job) return frame(<LoadFailed onRetry={refetch} size="section" />);
+  if (isError && !job) return frame(<LoadFailed icon="bounties" onRetry={refetch} size="section" />);
   if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);
 
   const isPoster = !!walletAddress && walletAddress.toLowerCase() === job.poster_address.toLowerCase();

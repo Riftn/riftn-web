@@ -385,7 +385,6 @@
     "noPrograms": "Programma's kunnen niet op een post.",
     "noMatch": "Geen bestand met die naam",
     "empty": "Hier staat nog niets",
-    "retry": "Je bestanden zijn niet geladen. Probeer opnieuw",
     "priceLabel": "Prijs in tokens. Leeg is gratis.",
     "free": "Gratis",
     "remove": "Bestand verwijderen",
@@ -488,7 +487,7 @@
   },
   "shortsLayout": {"side": "Shorts-knoppen aan de zijkant"},
   "whySeeing": {"menu": "Waarom zie ik dit?", "title": "Waarom zie ik dit?", "subtitle": "De belangrijkste redenen dat dit bericht in je feed staat.", "reasonBoosted": "Het is geboost: iemand heeft betaald om het aan meer mensen te tonen.", "reasonFollowing": "Je volgt {{name}}.", "reasonFollowedTag": "Je volgt {{topic}}.", "reasonTopic": "Het gaat over {{topic}}.", "reasonPopular": "Veel mensen liken en reageren erop.", "reasonNewCreator": "Het komt van een nieuwere maker die we mensen helpen ontdekken.", "reasonRecent": "Het is in de afgelopen dag geplaatst.", "reasonDiscover": "Het staat hier om je te helpen makers te vinden buiten degenen die je volgt.", "tuneTitle": "Je feed afstemmen", "more": "Meer zoals dit", "moreTopicHint": "Volg {{topic}} zodat berichten erover in je Volgend-feed komen", "moreCreatorHint": "Volg {{name}}", "moreDone": "Begrepen. Je ziet meer berichten over {{topic}}.", "fewer": "Minder zoals dit", "fewerHint": "Verberg dit bericht en zie er minder van", "mute": "{{topic}} dempen", "muteHint": "Verberg berichten met deze tag in je feeds. Altijd ongedaan te maken bij Gedempte woorden.", "muteDone": "{{topic}} gedempt. Berichten ermee zijn verborgen in je feeds."},
-  "audienceWeeks": {"loadFailed": "Kan je publiek niet laden", "empty": "Nog geen ingelogde kijkers in deze weken.", "soonBody": "Nieuwe, terugkerende en vaste kijkers en volgers verschijnen hier per week.", "soonTitle": "Publiek per week komt binnenkort", "howCounted": "Nieuw: ziet je posts voor het eerst. Terugkerend: heeft ze eerder gezien. Vast: keek in 3 van de laatste 4 weken. Volgers: kijkers die je volgen. Alleen ingelogde kijkers.", "perWeek": "Kijkers per week", "followersShare": "{{pct}}% van de kijkers", "followers": "Volgers", "regular": "Vast", "returning": "Terugkerend", "new": "Nieuw", "last7": "afgelopen 7 dagen", "title": "Publiek per week"},
+  "audienceWeeks": { "empty": "Nog geen ingelogde kijkers in deze weken.", "soonBody": "Nieuwe, terugkerende en vaste kijkers en volgers verschijnen hier per week.", "soonTitle": "Publiek per week komt binnenkort", "howCounted": "Nieuw: ziet je posts voor het eerst. Terugkerend: heeft ze eerder gezien. Vast: keek in 3 van de laatste 4 weken. Volgers: kijkers die je volgen. Alleen ingelogde kijkers.", "perWeek": "Kijkers per week", "followersShare": "{{pct}}% van de kijkers", "followers": "Volgers", "regular": "Vast", "returning": "Terugkerend", "new": "Nieuw", "last7": "afgelopen 7 dagen", "title": "Publiek per week"},
   "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken"},
   "upload": {"editVideo": "Video bewerken"},
   "chatBubble": {
@@ -844,7 +843,7 @@
     "share": "Delen",
     "shareText": "Podcasters: breng je show naar Riftn. Plaats afleveringen, ga live en word betaald door je luisteraars."
   },
-  "collected": {"showSpam": "Toon {{value}} verborgen als spam", "hideSpam": "Spam-NFT's verbergen", "tab": "Verzameld", "walletTitle": "NFT's", "all": "Alles", "chains": "Netwerken", "showOnProfile": "Tonen op mijn profiel", "showOnProfileOn": "Iedereen kan je NFT's zien in het tabblad Verzameld.", "showOnProfileOff": "Alleen jij ziet je tabblad Verzameld.", "private": "Verzameld is privé", "error": "NFT's konden nu niet worden gelezen", "emptyOwn": "Nog geen NFT's in je wallet", "empty": "Nog geen NFT's", "emptyBody": "NFT's op BNB, Base, Ethereum, Polygon en Robinhood verschijnen hier.", "someFailed": "{{chains}} kon nu niet worden gelezen.", "more": "Meer tonen", "settingsTitle": "Mijn NFT's tonen op mijn profiel", "settingsDesc": "Je tabblad Verzameld toont de NFT's die je wallet op elk netwerk heeft.", "newestFirst": "Nieuwste eerst", "oldestFirst": "Oudste eerst", "removeShown": "Haal {{name}} uit je portemonnee"},
+  "collected": {"showSpam": "Toon {{value}} verborgen als spam", "hideSpam": "Spam-NFT's verbergen", "tab": "Verzameld", "walletTitle": "NFT's", "all": "Alles", "chains": "Netwerken", "showOnProfile": "Tonen op mijn profiel", "showOnProfileOn": "Iedereen kan je NFT's zien in het tabblad Verzameld.", "showOnProfileOff": "Alleen jij ziet je tabblad Verzameld.", "private": "Verzameld is privé", "emptyOwn": "Nog geen NFT's in je wallet", "empty": "Nog geen NFT's", "emptyBody": "NFT's op BNB, Base, Ethereum, Polygon en Robinhood verschijnen hier.", "someFailed": "{{chains}} kon nu niet worden gelezen.", "more": "Meer tonen", "settingsTitle": "Mijn NFT's tonen op mijn profiel", "settingsDesc": "Je tabblad Verzameld toont de NFT's die je wallet op elk netwerk heeft.", "newestFirst": "Nieuwste eerst", "oldestFirst": "Oudste eerst", "removeShown": "Haal {{name}} uit je portemonnee"},
   "tvAppPage": {
     "title": "Tv-app",
     "metaTitle": "Riftn TV-app voor Android TV, Google TV en Fire TV | Riftn",
@@ -2509,7 +2508,6 @@
     "hourTip": "Post iets eerder om ze te bereiken",
     "prevMonth": "Vorige maand",
     "nextMonth": "Volgende maand",
-    "loadFailed": "Deze maand kon niet worden geladen",
     "emptyMonth": "Nog niets in deze maand.",
     "emptyDay": "Niets op deze dag.",
     "activeDays": "Actieve dagen: {{n}} van {{total}}",
@@ -3066,7 +3064,6 @@
     "bio": "Vingerafdruk",
     "bioPlaceholder": "Vertel iets over jezelf...",
     "socialLinks": "Sociale links",
-    "failedLoadProfile": "Profielgegevens laden mislukt",
     "imageTooLarge5": "Afbeelding moet kleiner zijn dan 5MB",
     "imageTooLarge10": "Afbeelding moet kleiner zijn dan 10MB",
     "failedUpdateProfile": "Profiel bijwerken mislukt",
@@ -3481,7 +3478,6 @@
     "solanaLinkFailed": "Kon die wallet niet koppelen",
     "solanaUnlinked": "Solana-wallet ontkoppeld",
     "solanaUnlinkFailed": "Kon die wallet niet ontkoppelen",
-    "sessionsLoadFailed": "Kon sessies niet laden",
     "sessionRevoked": "Apparaat afgemeld",
     "sessionRevokeFailed": "Kon dit apparaat niet afmelden",
     "sessionsRevokedOne": "1 apparaat afgemeld",
@@ -4243,7 +4239,6 @@
     "expired": "Verlopen",
     "inactive": "Inactief",
     "totalVolume": "Totaal volume",
-    "failedLoadTransactions": "Transacties laden mislukt",
     "date": "Datum",
     "type": "Type",
     "amount": "Bedrag",
@@ -4891,7 +4886,6 @@
     "writeReply": "Schrijf een antwoord...",
     "replyToComment": "Antwoord",
     "replyingTo": "Antwoorden op {{name}}",
-    "requestAuthorChip": "Auteur",
     "commentEdited": "bewerkt",
     "showOneMoreReply": "Toon 1 meer antwoord",
     "showMoreReplies": "Toon {{count}} meer antwoorden",
@@ -5155,7 +5149,6 @@
     "usernameAvailable": "Gebruikersnaam beschikbaar!",
     "signUp": "Aanmelden",
     "notFound": "Profiel niet gevonden",
-    "unableToLoad": "Dit profiel is niet geladen",
     "makeOffer": "Bod uitbrengen op {{handle}}",
     "submitOffer": "Bod indienen",
     "validOfferAmount": "Voer een geldig biedingsbedrag in",
@@ -6037,8 +6030,7 @@
       "deleteDescription": "Hierdoor worden de opmerking en de antwoorden voor iedereen verwijderd.",
       "signInToComment": "Meld je aan om deel te nemen aan de discussie",
       "empty": "Nog geen vragen. Start de discussie.",
-      "joinOnProposal": "Neem deel aan de discussie",
-      "authorChip": "Voorstel auteur"
+      "joinOnProposal": "Neem deel aan de discussie"
     },
     "voteFailedHoldTokens": "Stemmen mislukt. Je moet Riftn-tokens bezitten om te stemmen.",
     "closesInDays": "{{count}}d over",
@@ -6133,7 +6125,6 @@
     "justNow": "Zojuist",
     "youFallback": "jij",
     "searchPlaceholder": "Zoek in reacties en citaten...",
-    "loadFailed": "Kan reacties niet laden",
     "assistantReplying": "Riftn Assistant antwoordt…",
     "emptyRepliesTitle": "Nog geen reacties",
     "emptyQuotesTitle": "Nog geen citaten",
@@ -6604,8 +6595,7 @@
     "stakeConfirmedOn": "{{amount}} tokens bevestigd op {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens bevestigd. Uw stortingsgeschiedenis wordt bijgewerkt. Stuur het niet opnieuw.",
-    "pendingSubmitted": "{{amount}} tokens verzonden. Bevestiging wordt nog gecontroleerd. Stuur het niet opnieuw.",
-    "statsLoadFailed": "Kon stakingstatistieken niet laden"
+    "pendingSubmitted": "{{amount}} tokens verzonden. Bevestiging wordt nog gecontroleerd. Stuur het niet opnieuw."
   },
   "communities": {
     "club": {
@@ -16075,7 +16065,6 @@
   },
   "buildActivity": {
     "loadingSource": "Laden…",
-    "sourceError": "Kan de bron niet laden. Probeer het opnieuw",
     "parentFolder": "Bovenliggende map",
     "docsOnly": "Alleen documentatie",
     "people": "Personen",
@@ -19716,7 +19705,6 @@
     "4759498ac2a7": "Maken",
     "af8be239071a": "Nieuwe ruimte aanmaken",
     "eb8482c5ca05": "Ruimte-instellingen",
-    "a802859daeb1": "Chat kon niet worden geladen",
     "979975195132": "Geen chatruimtes beschikbaar",
     "867524581f01": "Spring naar het laatste nieuws",
     "1a428649f489": "Kamerinstellingen",
@@ -20463,7 +20451,6 @@
     "3a84120779c5": "Schuif om het fragment te kiezen",
     "1cb1b494ee3b": "Het fragment komt overeen met je video ({{value1}}).",
     "0418db35eb35": "Gebruik dit geluid",
-    "d0c1a3684775": "Nummers zijn niet geladen. Probeer het zo meteen nog eens.",
     "55fd43d20da5": "Geluid verwijderen",
     "d14064f80f52": "Geluid toevoegen",
     "db66c92fd9e0": "Geluiden zoeken...",
@@ -20999,7 +20986,6 @@
     "f47bd0deae98": "Bevestigen & Betalen",
     "b8ed5279e897": "Verzenden…",
     "f7cb7531a9bf": "Verzenden voor beoordeling",
-    "e141f9175006": "Kan gespreksgeschiedenis niet laden",
     "a7367485803a": "Kan gesprek niet laden",
     "09d6990a101a": "Gesprek verwijderd",
     "d14b3e7b0776": "Gesprek verwijderen mislukt",

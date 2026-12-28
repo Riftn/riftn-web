@@ -67,7 +67,7 @@ export function OffersTab() {
     return <PageRowsLoading rows={4} />;
   }
 
-  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
+  if (isError && !data) return <LoadFailed icon="usernames" onRetry={refetch} size="section" />;
 
   const incoming = data?.incoming.filter(isLive) ?? [];
   const outgoing = data?.outgoing.filter(isLive) ?? [];

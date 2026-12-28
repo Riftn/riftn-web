@@ -40,8 +40,8 @@ export default function CommunitiesPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data: userCommunities = [], isLoading: loadingUser, isError: mineFailed, refetch: refetchMine } = useUserCommunities();
-  const { data: allCommunities = [], isLoading: loadingAll, isError: allFailed, refetch: refetchAll } = useDiscoverCommunities();
+  const { data: userCommunities = [], isLoading: loadingUser, isLoadingError: mineFailed, refetch: refetchMine } = useUserCommunities();
+  const { data: allCommunities = [], isLoading: loadingAll, isLoadingError: allFailed, refetch: refetchAll } = useDiscoverCommunities();
   const { data: activityScores = {} } = useCommunityActivityScores();
   const [sortMode, setSortMode] = useState<'top' | 'new' | 'hot'>('top');
 
@@ -243,7 +243,7 @@ export default function CommunitiesPage() {
           {directory.isLoading ? (
             <div className="h-20 rounded-xl theme-skeleton animate-pulse" />
           ) : directory.isError && !directory.data ? (
-            <LoadFailed onRetry={directory.refetch} size="section" />
+            <LoadFailed icon="communities" onRetry={directory.refetch} size="section" />
           ) : groups.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t('filters.noMatches')}</p>
           ) : groups.map(group => {
@@ -325,7 +325,7 @@ export default function CommunitiesPage() {
               ))}
             </div>
           ) : filteredMine.length === 0 && (allFailed || mineFailed) ? (
-            <LoadFailed onRetry={() => { void refetchAll(); if (mineFailed) void refetchMine(); }} size="section" />
+            <LoadFailed icon="communities" onRetry={() => { void refetchAll(); if (mineFailed) void refetchMine(); }} size="section" />
           ) : filteredMine.length === 0 ? (
             <PageEmpty icon="communities" title={t('communities.noCommunities')} />
           ) : null}

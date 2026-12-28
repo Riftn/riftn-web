@@ -74,7 +74,7 @@ function SetRow({ set, active, onPick }: { set: CardSetData; active: boolean; on
             {t('cards.setOf', { name: personName(set.creator), defaultValue: "{{name}}'s set" })}
           </p>
           {set.complete && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-black" data-keep-white>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-zinc-400">
               <Award className="h-3 w-3" />
               {t('cards.complete', { defaultValue: 'Complete' })}
             </span>
@@ -116,7 +116,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
 
   const live = useCardBinder(preview ? null : profileAddress);
   const data = preview?.binder ?? live.data;
-  const { isLoading, isError, refetch } = preview ? { isLoading: false, isError: false, refetch: () => undefined } : live;
+  const { isLoading, isLoadingError, refetch } = preview ? { isLoading: false, isLoadingError: false, refetch: () => undefined } : live;
   const isOwnProfile = preview ? preview.own : !!profileAddress && profileAddress.toLowerCase() === walletAddress?.toLowerCase();
   // Cards the owner took off this list stay owned, just not shown. The owner
   // can show them again (and bring each back from its menu).
@@ -150,9 +150,9 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
     );
   }
 
-  if (isError) {
+  if (isLoadingError) {
     return (
-      <LoadFailed onRetry={refetch} size="section" />
+      <LoadFailed icon="fractions" onRetry={refetch} size="section" />
     );
   }
 
@@ -236,12 +236,12 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
         )}
         </div>
         {badges.length > 0 && (
-          <div className="flex flex-wrap gap-1.5" data-card-badges>
+          <div className="flex flex-wrap gap-x-3 gap-y-1" data-card-badges>
             {badges.slice(0, 6).map((b) => (
               <span
                 key={`${b.chainId}:${b.creator.address}`}
                 title={t('cards.badgeTitle', { name: personName(b.creator), defaultValue: "Completed {{name}}'s set" })}
-                className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 text-[11px] font-medium text-white"
+                className="inline-flex items-center gap-1 text-xs text-zinc-300"
               >
                 <Award className="h-3 w-3" />
                 {personName(b.creator)}

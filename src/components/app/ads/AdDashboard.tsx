@@ -40,8 +40,8 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
           onClick={() => void inbox.refetch()}><RefreshCw size={16}/></button>
       </div>
     </div>
-    {inbox.isError && <LoadFailed onRetry={inbox.refetch} busy={inbox.isFetching} />}
-    {!result && !inbox.isError && <PageRowsLoading rows={4} bare />}
+    {inbox.isLoadingError && <LoadFailed onRetry={inbox.refetch} busy={inbox.isFetching} />}
+    {!result && !inbox.isLoadingError && <PageRowsLoading rows={4} bare />}
     {result && <>
       {openInbox ? <>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

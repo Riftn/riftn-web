@@ -306,7 +306,7 @@ export default function MyFilesPage() {
         {!summary || summary.files === 0 ? tx('emptyFoot') : summary.copies.making ? tx('copiesNone') : tx('copiesLine', { n: summary.copies.copies, when: relativeChecked(summary.copies.lastChecked, tx) })}
       </p>
     </div>
-  ) : (
+  ) : failed ? null : (
     <div className="h-[58px]" aria-hidden />
   );
 
@@ -672,7 +672,7 @@ export default function MyFilesPage() {
               {chips}
               {breadcrumb ? <div className="mt-3">{breadcrumb}</div> : null}
               {trashHead}
-              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
+              {failed ? <LoadFailed icon="files" size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {fileRows}
@@ -723,7 +723,7 @@ export default function MyFilesPage() {
               </div>
               {uploadsStrip}
               {trashHead}
-              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
+              {failed ? <LoadFailed icon="files" size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {files.length && layout === 'list' && !narrowMain ? (

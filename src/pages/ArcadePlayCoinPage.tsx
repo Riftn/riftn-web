@@ -34,6 +34,8 @@ import {
 import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -410,7 +412,7 @@ export default function ArcadePlayCoinPage() {
   const symbol = String(params.symbol || '').toUpperCase();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['playcoin', symbol, wallet],
     queryFn: () => playCoinState(symbol, !!wallet),
     staleTime: 15_000,
@@ -445,7 +447,9 @@ export default function ArcadePlayCoinPage() {
 
         {isLoading ? (
           <GameLoading />
-        ) : !data || error ? (
+        ) : !data && error && !isMissing(error) ? (
+          <LoadFailed icon="arcade" size="page" onRetry={refetch} />
+        ) : !data ? (
           <div data-keep-dark className="rounded-2xl bg-zinc-900 px-4 py-12 text-center">
             <p className="text-sm font-semibold text-white">{t('games.playcoins.notFound', { defaultValue: 'No PlayCoin called {{symbol}}', symbol })}</p>
             <Link to="/app/playcoins" className="mt-3 inline-block text-sm text-zinc-300 underline">{t('games.playcoins.seeAll', { defaultValue: 'See every PlayCoin' })}</Link>

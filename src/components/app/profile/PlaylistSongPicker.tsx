@@ -85,7 +85,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
           {results.isFetching && !items.length ? (
             <PageRowsLoading rows={4} className="p-2" />
           ) : results.isLoadingError ? (
-            <LoadFailed onRetry={results.refetch} size="section" />
+            <LoadFailed icon="audio" onRetry={results.refetch} size="section" />
           ) : !items.length ? (
             <AppState icon="audio" size="drawer" title={t('bookmarks.playlist.noSongs', { defaultValue: 'No songs or music videos found.' })} />
           ) : (

@@ -105,7 +105,7 @@ function Branch({ node, kids, supply, isCreator, known }: {
 
 export function FractionHistoryDrawer({ tokenId, open, onOpenChange }: { tokenId: number | string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['fraction-history', String(tokenId)],
     queryFn: () => getFractionHistory(tokenId),
     enabled: open,
@@ -138,7 +138,7 @@ export function FractionHistoryDrawer({ tokenId, open, onOpenChange }: { tokenId
         <div className="min-h-0 flex-1 overflow-y-auto pb-2">
           {isLoading ? (
             <PageRowsLoading rows={5} round />
-          ) : isError || !data || !root ? (
+          ) : !data || !root ? (
             <p className="py-8 text-center text-sm text-white/60">{t('fractionHistory.unavailable', "History isn't available for this post right now.")}</p>
           ) : (
             <>

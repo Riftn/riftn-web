@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} némítva. Az ezt tartalmazó bejegyzések rejtve vannak a hírfolyamaidban."
   },
   "audienceWeeks": {
-    "loadFailed": "Nem sikerült betölteni a közönségedet",
     "empty": "Ezekben a hetekben még nincs bejelentkezett néző.",
     "soonBody": "Az új, visszatérő és rendszeres nézők, valamint a követők itt jelennek meg hétről hétre.",
     "soonTitle": "A heti közönség hamarosan érkezik",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Betöltés…",
-    "sourceError": "A forrás nem tölthető be. Próbáld újra",
     "parentFolder": "Szülőmappa",
     "docsOnly": "Csak dokumentáció",
     "people": "Személyek",
@@ -1063,7 +1061,6 @@
     "bio": "Bemutatkozás",
     "bioPlaceholder": "Mondjon valamit magáról...",
     "socialLinks": "Közösségi linkek",
-    "failedLoadProfile": "Profiladatok betöltése sikertelen",
     "imageTooLarge5": "A kép mérete max. 5MB lehet",
     "imageTooLarge10": "A kép mérete max. 10MB lehet",
     "failedUpdateProfile": "Profil frissítése sikertelen",
@@ -1463,7 +1460,6 @@
     "solanaLinkFailed": "Nem sikerült csatlakoztatni ezt a tárcát",
     "solanaUnlinked": "Solana-tárca leválasztva",
     "solanaUnlinkFailed": "Nem sikerült leválasztani ezt a tárcát",
-    "sessionsLoadFailed": "Nem sikerült betölteni a sessioneket",
     "sessionRevoked": "Eszköz kilépett",
     "sessionRevokeFailed": "Nem sikerült kilépni az eszközről",
     "sessionsRevokedOne": "1 eszköz kilépett",
@@ -1947,7 +1943,6 @@
     "expired": "Lejárt",
     "inactive": "Inaktív",
     "totalVolume": "Teljes forgalom",
-    "failedLoadTransactions": "Tranzakciók betöltése sikertelen",
     "date": "Dátum",
     "type": "Típus",
     "amount": "Összeg",
@@ -2416,7 +2411,6 @@
     "writeReply": "Válasz...",
     "replyToComment": "Válasz",
     "replyingTo": "Válasz {{name}}-nak/-nek",
-    "requestAuthorChip": "Szerző",
     "commentEdited": "szerkesztve",
     "showOneMoreReply": "Mutass még 1 választ",
     "showMoreReplies": "Mutass még {{count}} választ",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "Felhasználónév elérhető!",
     "signUp": "Regisztráció",
     "notFound": "Profil nem található",
-    "unableToLoad": "Profil betöltése sikertelen. Próbálja később.",
     "makeOffer": "Ajánlat: {{handle}}",
     "submitOffer": "Ajánlat beküldése",
     "validOfferAmount": "Adjon meg érvényes összeget",
@@ -3327,8 +3320,7 @@
       "deleteDescription": "Ez eltávolítja a megjegyzést és annak válaszait mindenki számára.",
       "signInToComment": "Jelentkezz be, hogy csatlakozhass a beszélgetéshez",
       "empty": "Még nincsenek kérdések. Kezdd el a beszélgetést.",
-      "joinOnProposal": "Csatlakozz a beszélgetéshez",
-      "authorChip": "A javaslat szerzője"
+      "joinOnProposal": "Csatlakozz a beszélgetéshez"
     },
     "voteFailedHoldTokens": "A szavazás sikertelen volt. A szavazáshoz meg kell tartanod a Riftn tokeneket.",
     "closesInDays": "{{count}}d marad",
@@ -3423,7 +3415,6 @@
     "justNow": "Épp most",
     "youFallback": "te",
     "searchPlaceholder": "Hozzászólások és idézetek keresése...",
-    "loadFailed": "Nem sikerült betölteni a hozzászólásokat",
     "assistantReplying": "A Riftn Assistant válaszol…",
     "emptyRepliesTitle": "Még nincsenek válaszok",
     "emptyQuotesTitle": "Még nincsenek idézetek",
@@ -3854,8 +3845,7 @@
     "stakeConfirmedOn": "{{amount}} token megerősítve: {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token megerősítve. Frissítjük a befizetési előzményeket. Ne küldje el újra.",
-    "pendingSubmitted": "{{amount}} token elküldve. A megerősítés még ellenőrzés alatt áll. Ne küldje el újra.",
-    "statsLoadFailed": "Nem sikerült betölteni a staking statisztikákat"
+    "pendingSubmitted": "{{amount}} token elküldve. A megerősítés még ellenőrzés alatt áll. Ne küldje el újra."
   },
   "communities": {
     "sortTop": "Legjobb",
@@ -15029,7 +15019,6 @@
     "4759498ac2a7": "Létrehozás",
     "af8be239071a": "Új szoba létrehozása",
     "eb8482c5ca05": "Szobabeállítások",
-    "a802859daeb1": "A csevegés nem tölthető be",
     "979975195132": "Nincs elérhető csevegőszoba",
     "867524581f01": "Ugrás a legfrissebbre",
     "1a428649f489": "Szobabeállítások",
@@ -15774,7 +15763,6 @@
     "3a84120779c5": "Csúsztasd a rész kiválasztásához",
     "1cb1b494ee3b": "A rész egyezik a videóddal ({{value1}}).",
     "0418db35eb35": "Használd ezt a hangot",
-    "d0c1a3684775": "A dalok nem töltődtek be. Próbáld újra egy pillanat múlva.",
     "55fd43d20da5": "Hang eltávolítása",
     "d14064f80f52": "Hang hozzáadása",
     "db66c92fd9e0": "Keresés hangok...",
@@ -16308,7 +16296,6 @@
     "f47bd0deae98": "Megerősítés és fizetés",
     "b8ed5279e897": "Küldés…",
     "f7cb7531a9bf": "Elküldés áttekintésre",
-    "e141f9175006": "Beszélgetési előzmények betöltése sikertelen",
     "a7367485803a": "Beszélgetés betöltése sikertelen",
     "09d6990a101a": "Beszélgetés törölve",
     "d14b3e7b0776": "Beszélgetés törlése sikertelen",

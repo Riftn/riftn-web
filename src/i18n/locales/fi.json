@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} mykistetty. Sitä sisältävät julkaisut on piilotettu syötteistäsi."
   },
   "audienceWeeks": {
-    "loadFailed": "Yleisön lataaminen epäonnistui",
     "empty": "Näillä viikoilla ei vielä ole kirjautuneita katsojia.",
     "soonBody": "Uudet, palaavat ja vakituiset katsojat sekä seuraajat näkyvät täällä viikko viikolta.",
     "soonTitle": "Yleisö viikoittain tulossa pian",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Ladataan…",
-    "sourceError": "Lähdettä ei voitu ladata. Yritä uudelleen",
     "parentFolder": "Yläkansio",
     "docsOnly": "Vain dokumentaatio",
     "people": "Henkilöt",
@@ -1061,7 +1059,6 @@
     "bio": "Kuvaus",
     "bioPlaceholder": "Kerro itsestäsi...",
     "socialLinks": "Sosiaalisen median linkit",
-    "failedLoadProfile": "Profiilin lataaminen epäonnistui",
     "imageTooLarge5": "Kuvan tulee olla alle 5 Mt",
     "imageTooLarge10": "Kuvan tulee olla alle 10 Mt",
     "failedUpdateProfile": "Profiilin päivitys epäonnistui",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Lompakkoa ei voitu yhdistää",
     "solanaUnlinked": "Solana-lompakon yhteys katkaistu",
     "solanaUnlinkFailed": "Lompakon yhteyttä ei voitu katkaista",
-    "sessionsLoadFailed": "Ei onnistunut ladata sessioita",
     "sessionRevoked": "Laite kirjautui ulos",
     "sessionRevokeFailed": "Ei voitu kirjautua ulos kyseisestä laitteesta",
     "sessionsRevokedOne": "1 laitetta kirjautui ulos",
@@ -1945,7 +1941,6 @@
     "expired": "Vanhentunut",
     "inactive": "Ei aktiivinen",
     "totalVolume": "Kokonaisvolyymi",
-    "failedLoadTransactions": "Tapahtumien lataus epäonnistui",
     "date": "Päivämäärä",
     "type": "Tyyppi",
     "amount": "Summa",
@@ -2414,7 +2409,6 @@
     "writeReply": "Kirjoita vastaus...",
     "replyToComment": "Vastaa",
     "replyingTo": "Vastataan {{name}}",
-    "requestAuthorChip": "Kirjoittaja",
     "commentEdited": "muokattu",
     "showOneMoreReply": "Näytä 1 lisävastaus",
     "showMoreReplies": "Näytä {{count}} lisävastausta",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Käyttäjätunnus on saatavilla!",
     "signUp": "Rekisteröidy",
     "notFound": "Profiilia ei löytynyt",
-    "unableToLoad": "Profiilia ei voitu ladata. Yritä myöhemmin uudelleen.",
     "makeOffer": "Tee tarjous {{handle}}:sta",
     "submitOffer": "Lähetä tarjous",
     "validOfferAmount": "Syötä kelvolinen summa",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Tämä poistaa kommentin ja sen vastaukset kaikilta.",
       "signInToComment": "Kirjaudu sisään liittyäksesi keskusteluun",
       "empty": "Ei vielä kysymyksiä. Aloita keskustelu.",
-      "joinOnProposal": "Liity keskusteluun",
-      "authorChip": "Ehdotuksen tekijä"
+      "joinOnProposal": "Liity keskusteluun"
     },
     "voteFailedHoldTokens": "Äänestys epäonnistui. Sinulla on oltava Riftn-tokeneita äänestääksesi.",
     "closesInDays": "{{count}}kpl jäljellä",
@@ -3417,7 +3409,6 @@
     "justNow": "Juuri nyt",
     "youFallback": "sinä",
     "searchPlaceholder": "Hae kommentteja ja lainauksia...",
-    "loadFailed": "Kommenttien lataus epäonnistui",
     "assistantReplying": "Riftn Assistant vastaa…",
     "emptyRepliesTitle": "Ei vielä vastauksia",
     "emptyQuotesTitle": "Ei vielä lainauksia",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tokenia vahvistettu {{chain}}:ssa.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokenia vahvistettu. Talletushistoriasi päivitetään. Älä lähetä uudelleen.",
-    "pendingSubmitted": "{{amount}} tokenia lähetetty. Vahvistusta tarkistetaan vielä. Älä lähetä uudelleen.",
-    "statsLoadFailed": "Ei voitu ladata staking -tilastoja"
+    "pendingSubmitted": "{{amount}} tokenia lähetetty. Vahvistusta tarkistetaan vielä. Älä lähetä uudelleen."
   },
   "communities": {
     "sortTop": "Kärki",
@@ -15023,7 +15013,6 @@
     "4759498ac2a7": "Luo",
     "af8be239071a": "Luo uusi huone",
     "eb8482c5ca05": "Huoneasetukset",
-    "a802859daeb1": "Puhelinyhteys ei latautunut.",
     "979975195132": "Ei chat-huoneita saatavilla",
     "867524581f01": "Siirry uusimpaan",
     "1a428649f489": "Huoneasetukset",
@@ -15767,7 +15756,6 @@
     "3a84120779c5": "Valitse osa liu'uttamalla",
     "1cb1b494ee3b": "Osa vastaa videotasi ({{value1}}).",
     "0418db35eb35": "Käytä tätä ääntä",
-    "d0c1a3684775": "Kappaleita ei ladattu. Yritä hetken kuluttua uudelleen.",
     "55fd43d20da5": "Poista ääni",
     "d14064f80f52": "Lisää ääni",
     "db66c92fd9e0": "Etsi ääniä...",
@@ -16301,7 +16289,6 @@
     "f47bd0deae98": "Vahvista & Maksu",
     "b8ed5279e897": "Lähetetään...",
     "f7cb7531a9bf": "Lähetä arvioon",
-    "e141f9175006": "Päivityksen lataaminen epäonnistui",
     "a7367485803a": "Päivitys historiaa ei ladata",
     "09d6990a101a": "Päivitys ei latautunut",
     "d14b3e7b0776": "Päivitys poistettu",

@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds."
   },
   "audienceWeeks": {
-    "loadFailed": "We no fit load your audience",
     "empty": "No viewer wey sign in for these weeks yet.",
     "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.",
     "soonTitle": "Audience by week dey come soon",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "E di load…",
-    "sourceError": "We no fit load di source. Try again",
     "parentFolder": "Parent folder",
     "docsOnly": "Na only documentation",
     "people": "People",
@@ -1036,7 +1034,6 @@
     "bio": "Fingerprint",
     "bioPlaceholder": "Tell we about yourself...",
     "socialLinks": "Social Link dem",
-    "failedLoadProfile": "E no fit load profile data",
     "imageTooLarge5": "Image no fit pass 5MB",
     "imageTooLarge10": "Image no fit pass 10MB",
     "failedUpdateProfile": "E no fit update profile",
@@ -1436,7 +1433,6 @@
     "solanaLinkFailed": "We no fit connect dat wallet",
     "solanaUnlinked": "Solana wallet don disconnect",
     "solanaUnlinkFailed": "We no fit disconnect dat wallet",
-    "sessionsLoadFailed": "Failed to load sesen",
     "sessionRevoked": "Device sign out",
     "sessionRevokeFailed": "No fit sign out dat device",
     "sessionsRevokedOne": "1 device sign out",
@@ -1920,7 +1916,6 @@
     "expired": "E don expire",
     "inactive": "No active",
     "totalVolume": "Total volume",
-    "failedLoadTransactions": "E no fit load transactions",
     "date": "Date",
     "type": "Type",
     "amount": "How much",
@@ -2389,7 +2384,6 @@
     "writeReply": "Rait ansa...",
     "replyToComment": "Ansa",
     "replyingTo": "Yu dey ansa {{name}}",
-    "requestAuthorChip": "Author",
     "commentEdited": "dem don edit am",
     "showOneMoreReply": "Show 1 more reply",
     "showMoreReplies": "Show {{count}} more reply dem",
@@ -2572,7 +2566,6 @@
     "usernameAvailable": "Username dey available!",
     "signUp": "Sign Up",
     "notFound": "Profile No Dey",
-    "unableToLoad": "E no fit load profile. Abeg try again later.",
     "makeOffer": "Ofi fo {{handle}}",
     "submitOffer": "Send offer",
     "validOfferAmount": "Abeg put valid offer amount",
@@ -3296,8 +3289,7 @@
       "deleteDescription": "Dis remove comment an a reply fo' everybody.",
       "signInToComment": "Sign in to join the talk",
       "empty": "No question yet. Start the talk.",
-      "joinOnProposal": "Join the talk",
-      "authorChip": "Proposal author"
+      "joinOnProposal": "Join the talk"
     },
     "voteFailedHoldTokens": "Vote no pass. You must get Riftn token fo vote.",
     "closesInDays": "{{count}}d left",
@@ -3392,7 +3384,6 @@
     "justNow": "Just now",
     "youFallback": "yu",
     "searchPlaceholder": "Find comment an quote dem...",
-    "loadFailed": "We no fit load di comment dem",
     "assistantReplying": "Riftn Assistant di reply…",
     "emptyRepliesTitle": "No ansa dey yet",
     "emptyQuotesTitle": "No quote dey yet",
@@ -3823,8 +3814,7 @@
     "stakeConfirmedOn": "{{amount}} token confirm fo {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token confirm. Update deposit history you. No send again.",
-    "pendingSubmitted": "{{amount}} token submit. Confirmation still check. No send again.",
-    "statsLoadFailed": "Couldn't load staking stats"
+    "pendingSubmitted": "{{amount}} token submit. Confirmation still check. No send again."
   },
   "communities": {
     "sortTop": "Top",
@@ -14974,7 +14964,6 @@
     "4759498ac2a7": "Mek am",
     "af8be239071a": "Mek new room",
     "eb8482c5ca05": "Settings fo room",
-    "a802859daeb1": "Chat no go load wey.",
     "979975195132": "No chat room dey available",
     "867524581f01": "Jump to latest",
     "1a428649f489": "Room Settings",
@@ -15720,7 +15709,6 @@
     "3a84120779c5": "Slide fo choose di part",
     "1cb1b494ee3b": "Di part match ya video ({{value1}}).",
     "0418db35eb35": "Mi no go understand wetin you mean.",
-    "d0c1a3684775": "Song dem no load. Try again small time.",
     "55fd43d20da5": "Remove sound",
     "d14064f80f52": "Add sound",
     "db66c92fd9e0": "Find sound dem...",
@@ -16254,7 +16242,6 @@
     "f47bd0deae98": "Konfirm & Pay",
     "b8ed5279e897": "Dey send…",
     "f7cb7531a9bf": "Send make dem check am",
-    "e141f9175006": "Conversation history no fit load",
     "a7367485803a": "Conversation no fit load",
     "09d6990a101a": "Tok-tok don delete",
     "d14b3e7b0776": "Fail go delete dis conversation",

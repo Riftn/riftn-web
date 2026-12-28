@@ -250,7 +250,7 @@ export function MultiPostSettings() {
         <h3 className={SETTINGS_HEADING_CLASS}><Link2 className="h-4 w-4" />{t('multiPost.connectedHeading')}</h3>
         {status.isLoading ? (
           <PageRowsLoading rows={2} />
-        ) : status.isError ? (
+        ) : status.isLoadingError ? (
           <LoadFailed onRetry={status.refetch} />
         ) : accounts.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('multiPost.noAccounts')}</p>

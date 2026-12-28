@@ -385,7 +385,6 @@
     "noPrograms": "Program files can't go on a post.",
     "noMatch": "No file by that name",
     "empty": "Nothing in here yet",
-    "retry": "Your files didn't load. Try again",
     "priceLabel": "Price in tokens. Empty is free.",
     "free": "Free",
     "remove": "Remove the file",
@@ -488,7 +487,7 @@
   },
   "shortsLayout": {"side": "Shorts buttons on the side"},
   "whySeeing": {"menu": "Why am I seeing this?", "title": "Why am I seeing this?", "subtitle": "The main reasons this post is in your feed.", "reasonBoosted": "It's boosted: someone paid to show it to more people.", "reasonFollowing": "You follow {{name}}.", "reasonFollowedTag": "You follow {{topic}}.", "reasonTopic": "It's about {{topic}}.", "reasonPopular": "Lots of people are liking and commenting on it.", "reasonNewCreator": "It's from a newer creator we're helping people discover.", "reasonRecent": "It was posted in the last day.", "reasonDiscover": "It's here to help you find creators beyond the ones you follow.", "tuneTitle": "Tune your feed", "more": "More like this", "moreTopicHint": "Follow {{topic}} so its posts reach your Following feed", "moreCreatorHint": "Follow {{name}}", "moreDone": "Got it. You'll see more posts about {{topic}}.", "fewer": "Fewer like this", "fewerHint": "Hide this post and see fewer like it", "mute": "Mute {{topic}}", "muteHint": "Hide posts with this tag from your feeds. Undo any time in Muted words.", "muteDone": "Muted {{topic}}. Posts with it are hidden from your feeds."},
-  "audienceWeeks": {"loadFailed": "Couldn't load your audience", "empty": "No signed-in viewers in these weeks yet.", "soonBody": "New, returning and regular viewers and followers will show here week by week.", "soonTitle": "Audience by week is coming shortly", "howCounted": "New: first time seeing your posts. Returning: seen them before. Regular: viewed in 3 of the last 4 weeks. Followers: viewers who follow you. Signed-in viewers only.", "perWeek": "Viewers per week", "followersShare": "{{pct}}% of viewers", "followers": "Followers", "regular": "Regular", "returning": "Returning", "new": "New", "last7": "last 7 days", "title": "Audience by week"},
+  "audienceWeeks": { "empty": "No signed-in viewers in these weeks yet.", "soonBody": "New, returning and regular viewers and followers will show here week by week.", "soonTitle": "Audience by week is coming shortly", "howCounted": "New: first time seeing your posts. Returning: seen them before. Regular: viewed in 3 of the last 4 weeks. Followers: viewers who follow you. Signed-in viewers only.", "perWeek": "Viewers per week", "followersShare": "{{pct}}% of viewers", "followers": "Followers", "regular": "Regular", "returning": "Returning", "new": "New", "last7": "last 7 days", "title": "Audience by week"},
   "charts": {"noPrevious": "Not enough history to compare this range", "total": "Total", "previous": "Previous period", "change": "{{abs}} ({{pct}}%) vs previous period", "compare": "Compare"},
   "upload": {"editVideo": "Edit video"},
   "chatBubble": {
@@ -844,7 +843,7 @@
     "share": "Share",
     "shareText": "Podcasters: bring your show to Riftn. Post episodes, go live and get paid by your listeners."
   },
-  "collected": {"showSpam": "Show {{value}} hidden as spam", "hideSpam": "Hide spam NFTs", "tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain.", "newestFirst": "Newest first", "oldestFirst": "Oldest first", "removeShown": "Take {{name}} off your wallet"},
+  "collected": {"showSpam": "Show {{value}} hidden as spam", "hideSpam": "Hide spam NFTs", "tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain.", "newestFirst": "Newest first", "oldestFirst": "Oldest first", "removeShown": "Take {{name}} off your wallet"},
   "tvAppPage": {
     "title": "TV app",
     "metaTitle": "Riftn TV app for Android TV, Google TV and Fire TV | Riftn",
@@ -2509,7 +2508,6 @@
     "hourTip": "Post a little before to catch them",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "loadFailed": "Couldn't load this month",
     "emptyMonth": "Nothing in this month yet.",
     "emptyDay": "Nothing on this day.",
     "activeDays": "Active days: {{n}} of {{total}}",
@@ -3066,7 +3064,6 @@
     "bio": "Bio",
     "bioPlaceholder": "Tell us about yourself...",
     "socialLinks": "Social links",
-    "failedLoadProfile": "Couldn't load profile data",
     "imageTooLarge5": "Image must be less than 5MB",
     "imageTooLarge10": "Image must be less than 10MB",
     "failedUpdateProfile": "Couldn't update profile",
@@ -3481,7 +3478,6 @@
     "solanaLinkFailed": "Could not connect that wallet",
     "solanaUnlinked": "Solana wallet disconnected",
     "solanaUnlinkFailed": "Could not disconnect that wallet",
-    "sessionsLoadFailed": "Couldn't load sessions",
     "sessionRevoked": "Device signed out",
     "sessionRevokeFailed": "Could not sign out that device",
     "sessionsRevokedOne": "1 device signed out",
@@ -4054,7 +4050,6 @@
     "expired": "Expired",
     "inactive": "Inactive",
     "totalVolume": "Total volume",
-    "failedLoadTransactions": "Couldn't load transactions",
     "date": "Date",
     "type": "Type",
     "amount": "Amount",
@@ -4702,7 +4697,6 @@
     "writeReply": "Write a reply...",
     "replyToComment": "Reply",
     "replyingTo": "Replying to {{name}}",
-    "requestAuthorChip": "Author",
     "commentEdited": "edited",
     "showOneMoreReply": "Show 1 more reply",
     "showMoreReplies": "Show {{count}} more replies",
@@ -4966,7 +4960,6 @@
     "usernameAvailable": "Username available!",
     "signUp": "Sign up",
     "notFound": "Profile not found",
-    "unableToLoad": "This profile didn't load",
     "makeOffer": "Make offer for {{handle}}",
     "submitOffer": "Submit offer",
     "validOfferAmount": "Enter a valid offer amount",
@@ -5848,8 +5841,7 @@
       "deleteDescription": "This removes the comment and its replies for everyone.",
       "signInToComment": "Sign in to join the discussion",
       "empty": "No questions yet. Start the discussion.",
-      "joinOnProposal": "Join the discussion",
-      "authorChip": "Proposal author"
+      "joinOnProposal": "Join the discussion"
     },
     "voteFailedHoldTokens": "Vote failed. You must hold Riftn tokens to vote.",
     "closesInDays": "{{count}}d left",
@@ -5944,7 +5936,6 @@
     "justNow": "Just now",
     "youFallback": "you",
     "searchPlaceholder": "Search comments & quotes...",
-    "loadFailed": "Couldn't load comments",
     "assistantReplying": "Riftn Assistant is replying…",
     "emptyRepliesTitle": "No replies yet",
     "emptyQuotesTitle": "No quotes yet",
@@ -6415,8 +6406,7 @@
     "stakeConfirmedOn": "{{amount}} tokens confirmed on {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens confirmed. Updating your deposit history. Do not send it again.",
-    "pendingSubmitted": "{{amount}} tokens submitted. Confirmation is still being checked. Do not send it again.",
-    "statsLoadFailed": "Couldn't load staking stats"
+    "pendingSubmitted": "{{amount}} tokens submitted. Confirmation is still being checked. Do not send it again."
   },
   "communities": {
     "club": {
@@ -15825,7 +15815,6 @@
   },
   "buildActivity": {
     "loadingSource": "Loading…",
-    "sourceError": "Couldn't load source. Try again.",
     "parentFolder": "Parent folder",
     "docsOnly": "Documentation only",
     "people": "People",
@@ -19466,7 +19455,6 @@
     "4759498ac2a7": "Create",
     "af8be239071a": "Create new room",
     "eb8482c5ca05": "Room settings",
-    "a802859daeb1": "Chat could not load",
     "979975195132": "No chat rooms available",
     "867524581f01": "Jump to latest",
     "1a428649f489": "Room settings",
@@ -20213,7 +20201,6 @@
     "3a84120779c5": "Slide to pick the part",
     "1cb1b494ee3b": "The part matches your video ({{value1}}).",
     "0418db35eb35": "Use this sound",
-    "d0c1a3684775": "Songs didn't load. Try again in a moment.",
     "55fd43d20da5": "Remove sound",
     "d14064f80f52": "Add sound",
     "db66c92fd9e0": "Search sounds...",
@@ -20749,7 +20736,6 @@
     "f47bd0deae98": "Confirm & pay",
     "b8ed5279e897": "Sending…",
     "f7cb7531a9bf": "Send for review",
-    "e141f9175006": "Couldn't load conversation history",
     "a7367485803a": "Couldn't load conversation",
     "09d6990a101a": "Conversation deleted",
     "d14b3e7b0776": "Couldn't delete conversation",

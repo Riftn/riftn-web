@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ድምጸ-ከል ተደርጓል። ያሉት ልጥፎች ከምግቦችዎ ተደብቀዋል።"
   },
   "audienceWeeks": {
-    "loadFailed": "ታዳሚዎን መጫን አልተቻለም",
     "empty": "በእነዚህ ሳምንታት ውስጥ እስካሁን የገቡ ተመልካቾች የሉም።",
     "soonBody": "አዲስ፣ ተመላሽ እና መደበኛ ተመልካቾች እና ተከታዮች እዚህ በየሳምንቱ ይታያሉ።",
     "soonTitle": "ታዳሚ በሳምንት በቅርቡ ይመጣል",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "በመጫን ላይ…",
-    "sourceError": "ምንጩን መጫን አልተቻለም። እንደገና ሞክር",
     "parentFolder": "የወላጅ አቃፊ",
     "docsOnly": "ሰነዶች ብቻ",
     "people": "ሰዎች",
@@ -1062,7 +1060,6 @@
     "bio": "ባዮ",
     "bioPlaceholder": "ስለ ራስህ ንገረን...",
     "socialLinks": "ማህበራዊ ማገናኛዎች",
-    "failedLoadProfile": "የመገለጫ መረጃ መጫን አልተሳካም",
     "imageTooLarge5": "ምስል ከ5MB ያነሰ መሆን አለበት",
     "imageTooLarge10": "ምስል ከ10MB ያነሰ መሆን አለበት",
     "failedUpdateProfile": "መገለጫን ማዘመን አልተሳካም",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "ያንን ቦርሳ ማገናኘት አልተቻለም",
     "solanaUnlinked": "የሶላና ቦርሳ ተቋርጧል",
     "solanaUnlinkFailed": "ያንን ቦርሳ ማላቀቅ አልተቻለም",
-    "sessionsLoadFailed": "ክፍለ ጊዜዎችን መጫን አልተሳካም",
     "sessionRevoked": "መሣሪያ ተፈራረመ",
     "sessionRevokeFailed": "ያንን መሣሪያ ማስፈር አልተቻለም",
     "sessionsRevokedOne": "1 መሣሪያ ተፈራረመ",
@@ -1946,7 +1942,6 @@
     "expired": "ጊዜው ያለፈ",
     "inactive": "ንቁ ያልሆነ",
     "totalVolume": "ጠቅላላ መጠን",
-    "failedLoadTransactions": "ግብይቶችን መጫን አልተሳካም",
     "date": "ቀን",
     "type": "ዓይነት",
     "amount": "መጠን",
@@ -2415,7 +2410,6 @@
     "writeReply": "መልስ ጻፍ...",
     "replyToComment": "መልስ",
     "replyingTo": "ለ{{name}} ምላሽ እየሰጠሁ ነው",
-    "requestAuthorChip": "ደራሲ",
     "commentEdited": "አርትዕ ተደርጓል",
     "showOneMoreReply": "1 ተጨማሪ ምላሽ አሳይ",
     "showMoreReplies": "{{count}} ተጨማሪ ምላሾችን አሳይ",
@@ -2598,7 +2592,6 @@
     "usernameAvailable": "የተጠቃሚ ስም ይገኛል!",
     "signUp": "ተመዝገብ",
     "notFound": "መገለጫ አልተገኘም",
-    "unableToLoad": "መገለጫን መጫን አልተቻለም። እባክህ በኋላ ደግመህ ሞክር።",
     "makeOffer": "ለ{{handle}} ቅናሽ አቅርብ",
     "submitOffer": "ቅናሽ አቅርብ",
     "validOfferAmount": "እባክህ ትክክለኛ የቅናሽ መጠን አስገባ",
@@ -3322,8 +3315,7 @@
       "deleteDescription": "ይህ ለሁሉም ሰው አስተያየቱን እና መልሱን ያስወግዳል ።",
       "signInToComment": "ውይይቱን ለመቀላቀል ይግቡ",
       "empty": "እስካሁን ምንም ጥያቄዎች የሉም. ውይይቱን ይጀምሩ.",
-      "joinOnProposal": "ውይይቱን ይቀላቀሉ",
-      "authorChip": "ፕሮፖዛል ደራሲ"
+      "joinOnProposal": "ውይይቱን ይቀላቀሉ"
     },
     "voteFailedHoldTokens": "ድምጽ መስጠት አልተሳካም። ለመምረጥ Riftn ቶከኖች መያዝ አለብዎት።",
     "closesInDays": "{{count}}d ተረፈ",
@@ -3448,7 +3440,6 @@
     "justNow": "አሁን",
     "youFallback": "እርስዎ",
     "searchPlaceholder": "አስተያየቶችንና ጥቅሶችን ይፈልጉ...",
-    "loadFailed": "አስተያየቶችን መጫን አልተቻለም",
     "assistantReplying": "የRiftn ረዳት እየመለሰ ነው…",
     "emptyRepliesTitle": "እስካሁን ምላሽ የለም",
     "emptyQuotesTitle": "እስካሁን ጥቅስ የለም",
@@ -3879,8 +3870,7 @@
     "stakeConfirmedOn": "በ{{chain}} ላይ {{amount}} ቶከኖች ተረጋግጠዋል",
     "pricePerToken": "@ ${{price}}/ቶከን",
     "pendingConfirmed": "{{amount}} ቶከኖች ተረጋግጠዋል። የሂሳብ ታሪክዎን እያዘምን ነው። እንደገና አይላኩት።",
-    "pendingSubmitted": "{{amount}} ቶከኖች ተልከዋል። ማረጋገጫው ገና እየተጣራ ነው። እንደገና አይላኩት።",
-    "statsLoadFailed": "ስታኪንግ ስታቲስቲክስ ማስጫን አልተቻለም"
+    "pendingSubmitted": "{{amount}} ቶከኖች ተልከዋል። ማረጋገጫው ገና እየተጣራ ነው። እንደገና አይላኩት።"
   },
   "communities": {
     "sortTop": "ከፍተኛ",
@@ -15053,7 +15043,6 @@
     "4759498ac2a7": "ፍጠር",
     "af8be239071a": "አዲስ ክፍል ፍጠር",
     "eb8482c5ca05": "የክፍል ቅንብሮች",
-    "a802859daeb1": "ቻት መጫን አልቻለም",
     "979975195132": "ምንም የውይይት ክፍሎች የሉም",
     "867524581f01": "ወደ የቅርብ ጊዜ ዝለል",
     "1a428649f489": "ክፍል ቅንብሮች",
@@ -15799,7 +15788,6 @@
     "3a84120779c5": "ክፍሉን ለመምረጥ ያንሸራትቱ",
     "1cb1b494ee3b": "ክፍሉ ከቪዲዮዎ ጋር ይዛመዳል ({{value1}})።",
     "0418db35eb35": "ይህን ድምጽ ይጠቀሙ",
-    "d0c1a3684775": "መዝሙሮች አልተጫኑም። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
     "55fd43d20da5": "ድምጽን ያስወግዱ",
     "d14064f80f52": "ድምጽ ያክሉ",
     "db66c92fd9e0": "ድምጾችን ይፈልጉ...",
@@ -16333,7 +16321,6 @@
     "f47bd0deae98": "አረጋግጥ እና ክፈል",
     "b8ed5279e897": "በመላክ ላይ...",
     "f7cb7531a9bf": "ለግምገማ ይላኩ",
-    "e141f9175006": "የውይይት ታሪክን መጫን አልተሳካም",
     "a7367485803a": "ውይይትን መጫን አልተቻለም",
     "09d6990a101a": "ውይይት ተሰርዟል",
     "d14b3e7b0776": "ውይይት መሰረዝ አልተሳካም።",

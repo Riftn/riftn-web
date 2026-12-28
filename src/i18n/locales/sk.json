@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} stlmené. Príspevky s ním sú vo vašich feedoch skryté."
   },
   "audienceWeeks": {
-    "loadFailed": "Publikum sa nepodarilo načítať",
     "empty": "V týchto týždňoch zatiaľ nie sú žiadni prihlásení diváci.",
     "soonBody": "Noví, vracajúci sa a pravidelní diváci a sledovatelia sa tu zobrazia týždeň po týždni.",
     "soonTitle": "Publikum podľa týždňov už čoskoro",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Načítava sa…",
-    "sourceError": "Zdroj sa nepodarilo načítať. Skúste znova",
     "parentFolder": "Nadradený priečinok",
     "docsOnly": "Iba dokumentácia",
     "people": "Ľudia",
@@ -1065,7 +1063,6 @@
     "bio": "Odtlačok prsta",
     "bioPlaceholder": "Povedzte nám o sebe...",
     "socialLinks": "Sociálne odkazy",
-    "failedLoadProfile": "Nepodarilo sa načítať údaje profilu",
     "imageTooLarge5": "Obrázok musí byť menší ako 5MB",
     "imageTooLarge10": "Obrázok musí byť menší ako 10MB",
     "failedUpdateProfile": "Nepodarilo sa aktualizovať profil",
@@ -1465,7 +1462,6 @@
     "solanaLinkFailed": "Túto peňaženku sa nepodarilo pripojiť",
     "solanaUnlinked": "Peňaženka Solana odpojená",
     "solanaUnlinkFailed": "Túto peňaženku sa nepodarilo odpojiť",
-    "sessionsLoadFailed": "Načítanie relácií zlyhalo",
     "sessionRevoked": "Zariadenie je odhlásené",
     "sessionRevokeFailed": "Toto zariadenie sa nepodarilo odhlásiť",
     "sessionsRevokedOne": "1 zariadenie je odhlásené",
@@ -1972,7 +1968,6 @@
     "expired": "Vypršané",
     "inactive": "Neaktívne",
     "totalVolume": "Celkový objem",
-    "failedLoadTransactions": "Nepodarilo sa načítať transakcie",
     "date": "Dátum",
     "type": "Typ",
     "amount": "Suma",
@@ -2470,7 +2465,6 @@
     "writeReply": "Napísať odpoveď...",
     "replyToComment": "Odpovedať",
     "replyingTo": "Odpovedanie {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "upravené",
     "showOneMoreReply": "Zobraziť 1 ďalšiu odpoveď",
     "showMoreReplies": "Zobraziť {{count}} ďalších odpovedí",
@@ -2660,7 +2654,6 @@
     "usernameAvailable": "Používateľské meno je voľné!",
     "signUp": "Zaregistrovať sa",
     "notFound": "Profil sa nenašiel",
-    "unableToLoad": "Profil sa nepodarilo načítať. Skúste to neskôr.",
     "makeOffer": "Ponúknuť za {{handle}}",
     "submitOffer": "Odoslať ponuku",
     "validOfferAmount": "Zadajte platnú výšku ponuky",
@@ -3414,8 +3407,7 @@
       "deleteDescription": "Tým sa odstráni komentár a jeho odpovede pre všetkých.",
       "signInToComment": "Ak sa chcete zapojiť do diskusie, prihláste sa",
       "empty": "Zatiaľ žiadne otázky. Začnite diskusiu.",
-      "joinOnProposal": "Zapojte sa do diskusie",
-      "authorChip": "Autor návrhu"
+      "joinOnProposal": "Zapojte sa do diskusie"
     },
     "voteFailedHoldTokens": "Hlasovanie zlyhalo. Na hlasovanie musíte držať tokeny Riftn.",
     "closesInDays": "{{count}} zostáva",
@@ -3524,7 +3516,6 @@
     "justNow": "Práve teraz",
     "youFallback": "vy",
     "searchPlaceholder": "Hľadať v komentároch a citáciách...",
-    "loadFailed": "Komentáre sa nepodarilo načítať",
     "assistantReplying": "Asistent Riftn odpovedá…",
     "emptyRepliesTitle": "Zatiaľ žiadne odpovede",
     "emptyQuotesTitle": "Zatiaľ žiadne citácie",
@@ -3955,8 +3946,7 @@
     "stakeConfirmedOn": "{{amount}} tokenov potvrdených na {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokenov potvrdených. Aktualizujem históriu vašich vkladov. Neodosielajte ich znova.",
-    "pendingSubmitted": "{{amount}} tokenov odoslaných. Potvrdenie sa stále overuje. Neodosielajte ich znova.",
-    "statsLoadFailed": "Nepodarilo sa načítajúť údaje o stakingu"
+    "pendingSubmitted": "{{amount}} tokenov odoslaných. Potvrdenie sa stále overuje. Neodosielajte ich znova."
   },
   "communities": {
     "sortTop": "Top",
@@ -15119,7 +15109,6 @@
     "4759498ac2a7": "Vytvoriť",
     "af8be239071a": "Vytvoriť novú izbu",
     "eb8482c5ca05": "Nastavenia izby",
-    "a802859daeb1": "Chat sa nepodarilo načítať",
     "979975195132": "Nie sú k dispozícii žiadne chatovacie miestnosti",
     "867524581f01": "Prejsť na najnovšie",
     "1a428649f489": "Nastavenia izby",
@@ -15865,7 +15854,6 @@
     "3a84120779c5": "Posuňte sa na výber časti",
     "1cb1b494ee3b": "Časť zodpovedá vášmu videu ({{value1}}).",
     "0418db35eb35": "Použite tento zvuk",
-    "d0c1a3684775": "Pieseň sa nenačítala. Skúste to znova za chvíľu.",
     "55fd43d20da5": "Odstrániť zvuk",
     "d14064f80f52": "Pridať zvuk",
     "db66c92fd9e0": "Hľadať zvuky...",
@@ -16399,7 +16387,6 @@
     "f47bd0deae98": "Potvrdiť a zaplatiť",
     "b8ed5279e897": "Odosiela sa...",
     "f7cb7531a9bf": "Odoslať na kontrolu",
-    "e141f9175006": "Nepodarilo sa načítať históriu konverzácií",
     "a7367485803a": "Konverzáciu sa nepodarilo načítať",
     "09d6990a101a": "Konverzácia bola odstránená",
     "d14b3e7b0776": "Konverzáciu sa nepodarilo odstrániť",

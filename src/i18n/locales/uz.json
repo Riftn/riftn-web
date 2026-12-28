@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ovozsiz qilindi. U bor postlar lentalaringizdan yashirildi."
   },
   "audienceWeeks": {
-    "loadFailed": "Auditoriyangizni yuklab bo'lmadi",
     "empty": "Bu haftalarda hali tizimga kirgan tomoshabin yo'q.",
     "soonBody": "Yangi, qaytgan va doimiy tomoshabinlar hamda obunachilar shu yerda haftama-hafta ko'rsatiladi.",
     "soonTitle": "Haftalar bo'yicha auditoriya tez orada",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Yuklanmoqda…",
-    "sourceError": "Manbani yuklab bo'lmadi. Qayta urinish",
     "parentFolder": "Yuqori papka",
     "docsOnly": "Faqat hujjatlar",
     "people": "Odamlar",
@@ -1062,7 +1060,6 @@
     "bio": "Barmoq izi",
     "bioPlaceholder": "Oʻzingiz haqingizda gapirib bering...",
     "socialLinks": "Ijtimoiy havolalar",
-    "failedLoadProfile": "Profilni yuklash amalga oshmadi",
     "imageTooLarge5": "Rasm 5MB dan kichik boʻlishi kerak",
     "imageTooLarge10": "Rasm 10MB dan kichik boʻlishi kerak",
     "failedUpdateProfile": "Profilni yangilash amalga oshmadi",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "Bu hamyonni ulab bo‘lmadi",
     "solanaUnlinked": "Solana hamyoni uzildi",
     "solanaUnlinkFailed": "Bu hamyonni uzib bo‘lmadi",
-    "sessionsLoadFailed": "Sessiyalar yuklanmadi",
     "sessionRevoked": "Qurilma tizimdan chiqdi",
     "sessionRevokeFailed": "Qurilmadan chiqa olmadi",
     "sessionsRevokedOne": "1 ta qurilma hisobdan chiqdi",
@@ -1946,7 +1942,6 @@
     "expired": "Muddati o'tgan",
     "inactive": "Nofaol",
     "totalVolume": "Umumiy hajm",
-    "failedLoadTransactions": "Tranzaksiyalar yuklanmadi",
     "date": "Sana",
     "type": "Turi",
     "amount": "Miqdori",
@@ -2433,7 +2428,6 @@
     "writeReply": "Javob yozing...",
     "replyToComment": "Javob",
     "replyingTo": "{{name}} ga javob qaytarish",
-    "requestAuthorChip": "Muallif",
     "commentEdited": "tahrirlangan",
     "showOneMoreReply": "Yana 1 ta javobni ko'rsatish",
     "showMoreReplies": "{{count}} ta ko'proq javobni ko'rsatish",
@@ -2616,7 +2610,6 @@
     "usernameAvailable": "Foydalanuvchi nomi boʻsh!",
     "signUp": "Roʻyxatdan oʻtish",
     "notFound": "Profil topilmadi",
-    "unableToLoad": "Profilni yuklash imkoni boʻlmadi. Iltimos keyinroq qayta urinib koʻring.",
     "makeOffer": "{{handle}} uchun taklif",
     "submitOffer": "Taklifni yuborish",
     "validOfferAmount": "Iltimos toʻgʻri summani kiriting",
@@ -3340,8 +3333,7 @@
       "deleteDescription": "Bu izoh va unga berilgan javoblarni hamma uchun olib tashlaydi.",
       "signInToComment": "Muhokamaga qo'shilish uchun tizimga kiring",
       "empty": "Hali savollar yo'q. Muhokamani boshlang.",
-      "joinOnProposal": "Muhokamaga qo'shiling",
-      "authorChip": "Taklif muallifi"
+      "joinOnProposal": "Muhokamaga qo'shiling"
     },
     "voteFailedHoldTokens": "Ovoz berish muvaffaqiyatsiz tugadi. Ovoz berish uchun siz Riftn tokenlariga ega bo'lishingiz kerak.",
     "closesInDays": "{{count}}d chapga",
@@ -3436,7 +3428,6 @@
     "justNow": "Hozirgina",
     "youFallback": "siz",
     "searchPlaceholder": "Izohlar va iqtiboslarni qidirish...",
-    "loadFailed": "Izohlarni yuklab boʻlmadi",
     "assistantReplying": "Riftn Assistant javob yozmoqda…",
     "emptyRepliesTitle": "Hozircha javoblar yoʻq",
     "emptyQuotesTitle": "Hozircha iqtiboslar yoʻq",
@@ -3867,8 +3858,7 @@
     "stakeConfirmedOn": "{{chain}}'da {{amount}} token tasdiqlangan.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} ta token tasdiqlandi. Depozit tarixini yangilash. Uni qayta yubormang.",
-    "pendingSubmitted": "{{amount}} ta token yuborildi. Tasdiqlash hali tekshirilmoqda. Uni qayta yubormang.",
-    "statsLoadFailed": "Steking statistikasini yuklab bo'lmadi"
+    "pendingSubmitted": "{{amount}} ta token yuborildi. Tasdiqlash hali tekshirilmoqda. Uni qayta yubormang."
   },
   "communities": {
     "sortTop": "Eng yaxshi",
@@ -15036,7 +15026,6 @@
     "4759498ac2a7": "Yaratish",
     "af8be239071a": "Yangi xona yaratish",
     "eb8482c5ca05": "Xona sozlamalari",
-    "a802859daeb1": "Chat yuklanmadi",
     "979975195132": "Chat xonalari mavjud emas",
     "867524581f01": "Eng so'nggisiga o'tish",
     "1a428649f489": "Xona sozlamalari",
@@ -15782,7 +15771,6 @@
     "3a84120779c5": "Qismni tanlash uchun slayd qiling",
     "1cb1b494ee3b": "Qism sizning videongizga mos keladi ({{value1}}).",
     "0418db35eb35": "Ushbu tovushni ishlating",
-    "d0c1a3684775": "Qo‘shiqlar yuklanmadi. Bir daqiqa ichida qayta urinib ko‘ring.",
     "55fd43d20da5": "Tovushni olib tashlang",
     "d14064f80f52": "Tovushni qo‘shing",
     "db66c92fd9e0": "Qidiruv tovushlari...",
@@ -16316,7 +16304,6 @@
     "f47bd0deae98": "Tasdiqlash va to'lash",
     "b8ed5279e897": "Yuborilmoqda…",
     "f7cb7531a9bf": "Ko'rib chiqish uchun yuboring",
-    "e141f9175006": "Suhbat tarixini yuklashda xatolik yuz berdi",
     "a7367485803a": "Suhbatni yuklashda xatolik yuz berdi",
     "09d6990a101a": "Suhbat o'chirildi",
     "d14b3e7b0776": "Suhbatni oʻchirib boʻlmadi",

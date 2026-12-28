@@ -11,7 +11,7 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 export function SubscriptionsSummary() {
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress } = useAuth();
-  const { subscriptions, isLoading: subsLoading, isError: subsFailed, refetch: refetchSubs } = useMySubscriptions();
+  const { subscriptions, isLoading: subsLoading, isLoadingError: subsFailed, refetch: refetchSubs } = useMySubscriptions();
   const { plans, isLoading: plansLoading } = useCreatorPlans(walletAddress || undefined);
   const { data: tokenPrices = {} } = useTokenPrices();
 

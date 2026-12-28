@@ -117,7 +117,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         <div className="min-w-0">
           <button type="button" className="text-[13px] font-semibold truncate max-w-full" onClick={() => onOpen(a.address)}>
             {name}
-            {c.isCreator && <span className="ml-1.5 rounded-full bg-white/15 px-1.5 py-px text-[11px] font-semibold align-middle">{t('postInfo.creator', { defaultValue: 'Creator' })}</span>}
+            {c.isCreator && <span className="ml-1.5 text-xs font-normal opacity-60">{t('postInfo.creator', { defaultValue: 'Creator' })}</span>}
             {' '}<span className="font-normal opacity-50">{localAge(c.createdAt, i18n.language)}</span>
           </button>
           <p className="text-[14px] break-words whitespace-pre-wrap"><BoldText text={c.text} /></p>

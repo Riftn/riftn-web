@@ -112,7 +112,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
           <p className="mt-6 text-sm text-muted-foreground">{t('builderSpace.signIn', 'Sign in to see your builds.')}</p>
         ) : builds.isLoading ? (
           <PageRowsLoading rows={4} label={t('builderSpace.loading', 'Loading your builds…')} className="mt-6" />
-        ) : builds.isError ? (
+        ) : builds.isLoadingError ? (
           <LoadFailed onRetry={builds.refetch} busy={builds.isFetching} className="mt-6" />
         ) : projects.length === 0 ? (
           <div data-builder-space-empty className="mt-6 space-y-1">

@@ -43,7 +43,6 @@
     "muteDone": "{{topic}}-ը լռեցված է։ Դրանով գրառումները թաքցված են ձեր լրահոսներից։"
   },
   "audienceWeeks": {
-    "loadFailed": "Չհաջողվեց բեռնել ձեր լսարանը",
     "empty": "Այս շաբաթներին դեռ մուտք գործած դիտողներ չկան։",
     "soonBody": "Նոր, վերադարձող և մշտական դիտողներն ու հետևորդները կցուցադրվեն այստեղ շաբաթ առ շաբաթ։",
     "soonTitle": "Լսարանը ըստ շաբաթների շուտով",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Բեռնում…",
-    "sourceError": "Չհաջողվեց բեռնել սկզբնաղբյուրը։ Կրկին փորձեք",
     "parentFolder": "Ծնող պանակ",
     "docsOnly": "Միայն փաստաթղթավորում",
     "people": "Մարդիկ",
@@ -1063,7 +1061,6 @@
     "bio": "Kendanagroutyoun",
     "bioPlaceholder": "Patmeeq dzainor masin...",
     "socialLinks": "Socialakan hghumnaqner",
-    "failedLoadProfile": "Chehaghordagrvats bernal andznagrouytsi tyvyalere",
     "imageTooLarge5": "Nkare petq e lini 5MB-its phoqr",
     "imageTooLarge10": "Nkare petq e lini 10MB-its phoqr",
     "failedUpdateProfile": "Chehaghordagrvats tharmatsnel andznagrouytse",
@@ -1463,7 +1460,6 @@
     "solanaLinkFailed": "Չհաջողվեց միացնել այդ դրամապանակը",
     "solanaUnlinked": "Solana դրամապանակն անջատված է",
     "solanaUnlinkFailed": "Չհաջողվեց անջատել այդ դրամապանակը",
-    "sessionsLoadFailed": "Չհաջողվեց բեռնել նիստերը",
     "sessionRevoked": "Սարքը դուրս է եկել",
     "sessionRevokeFailed": "Չհաջողվեց գրանցել այդ սարքը",
     "sessionsRevokedOne": "1 սարցուկը դուրս է եկել",
@@ -1947,7 +1943,6 @@
     "expired": "Zhkhetvatsats",
     "inactive": "Angorts",
     "totalVolume": "Ampoghjakan tsavaghakh",
-    "failedLoadTransactions": "Chehaghordagrvats bernel gortsarqnere",
     "date": "Amsathiv",
     "type": "Tesak",
     "amount": "Qanak",
@@ -2416,7 +2411,6 @@
     "writeReply": "Գրել պատասխան...",
     "replyToComment": "Պատասխան",
     "replyingTo": "Պատասխանում է {{name}}-ին",
-    "requestAuthorChip": "Հեղինակ",
     "commentEdited": "խմբագրված",
     "showOneMoreReply": "Ցույց տալ ևս 1 պատասխան",
     "showMoreReplies": "Ցույց տալ {{count}} պատասխան ավելի",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "Ogtvoroghi anouneh hasaneli e!",
     "signUp": "Grantsoum",
     "notFound": "Andznagrouytse chen gnvaats",
-    "unableToLoad": "Chehaghordagrvats bernel andznagrouytse. Khndreum enq photsek aveli ousha.",
     "makeOffer": "Aratcharkuhr {{handle}}-i hamar",
     "submitOffer": "Ougharkuhr aratcharkhe",
     "validOfferAmount": "Khndreum enq mouqagreeq tavalar qanak",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "Սա հեռացնում է մեկնաբանությունը և դրա պատասխանները բոլորի համար ։",
       "signInToComment": "Մուտք գործեք քննարկմանը միանալու համար",
       "empty": "Հարցեր չկան ։ Սկսեք քննարկումը ։",
-      "joinOnProposal": "Միանալ քննարկմանը",
-      "authorChip": "Առաջարկի հեղինակ"
+      "joinOnProposal": "Միանալ քննարկմանը"
     },
     "voteFailedHoldTokens": "Քվեարկությունը ձախողվեց։ Դուք պետք է ունենաք Riftn թոքեններ քվեարկելու համար։",
     "closesInDays": "{{count}} d ձախ",
@@ -3419,7 +3411,6 @@
     "justNow": "Հենց նոր",
     "youFallback": "դուք",
     "searchPlaceholder": "Որոնել մեկնաբանություններ և մեջբերումներ...",
-    "loadFailed": "Չհաջողվեց բեռնել մեկնաբանությունները",
     "assistantReplying": "Riftn Assistant-ը պատասխանում է…",
     "emptyRepliesTitle": "Դեռ պատասխաններ չկան",
     "emptyQuotesTitle": "Դեռ մեջբերումներ չկան",
@@ -3850,8 +3841,7 @@
     "stakeConfirmedOn": "{{amount}} թոքեն հաստատված {{chain}}-ում։",
     "pricePerToken": "@ ${{price}}/թոքեն",
     "pendingConfirmed": "{{amount}}տոկենսը հաստատված է: Թարմացվում է ձեր ավանդների պատմությունը: Նորից չուղարկեք ։",
-    "pendingSubmitted": "{{amount}} tokens - ը ներկայացվել է ։ Հաստատումը դեռ ստուգվում է ։ Նորից չուղարկեք ։",
-    "statsLoadFailed": "Չհաջողվեց բեռնել խաղադրույքների վիճակագրությունը"
+    "pendingSubmitted": "{{amount}} tokens - ը ներկայացվել է ։ Հաստատումը դեռ ստուգվում է ։ Նորից չուղարկեք ։"
   },
   "communities": {
     "sortTop": "Լավագույն",
@@ -15025,7 +15015,6 @@
     "4759498ac2a7": "Ստեղծել",
     "af8be239071a": "Ստեղծել նոր սենյակ",
     "eb8482c5ca05": "Սենյակի կարգավորումներ",
-    "a802859daeb1": "Չատը չկարողացավ բեռնվել",
     "979975195132": "Չատ սենյակներ հասանելի չեն",
     "867524581f01": "Անցեք վերջինին",
     "1a428649f489": "Սենյակի կարգավորումներ",
@@ -15771,7 +15760,6 @@
     "3a84120779c5": "Սլայդով ընտրեք հատվածը",
     "1cb1b494ee3b": "Տարբերակը համապատասխանում է ձեր տեսանյութին ({{value1}}).",
     "0418db35eb35": "Օգտագործեք այս ձայնը",
-    "d0c1a3684775": "Երգերը չբեռնվեցին: Փորձեք մի փոքր ուշ.",
     "55fd43d20da5": "Հեռացնել ձայնը",
     "d14064f80f52": "Ավելացնել ձայնը",
     "db66c92fd9e0": "Ձայներ որոնել...",
@@ -16305,7 +16293,6 @@
     "f47bd0deae98": "Հաստատել և վճարել",
     "b8ed5279e897": "Ուղարկվում է…",
     "f7cb7531a9bf": "Ուղարկել ստուգման",
-    "e141f9175006": "Չհաջողվեց բեռնել զրույցի պատմությունը",
     "a7367485803a": "Չկարողացանք բացել հաղորդակցությունը",
     "09d6990a101a": "Զրույցը ջնջված է",
     "d14b3e7b0776": "Չհաջողվեց ջնջել զրույցը",

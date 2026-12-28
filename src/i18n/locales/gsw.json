@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} stummgeschaltet. Beiträge damit werden in deinen Feeds ausgeblendet."
   },
   "audienceWeeks": {
-    "loadFailed": "Dein Publikum konnte nicht geladen werden",
     "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.",
     "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.",
     "soonTitle": "Publikum nach Woche kommt in Kürze",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Wird glade …",
-    "sourceError": "Quell cha nöd glade werde. Nomol probiere",
     "parentFolder": "Übergeordnete Ordner",
     "docsOnly": "Nur Dokumentation",
     "people": "Lüt",
@@ -1061,7 +1059,6 @@
     "bio": "Fingerschtick",
     "bioPlaceholder": "Verzell öppis über di...",
     "socialLinks": "Soziali Links",
-    "failedLoadProfile": "Profiu-Date chönd nid glade wärde",
     "imageTooLarge5": "Bild muess chleiner als 5MB sii",
     "imageTooLarge10": "Bild muess chleiner als 10MB sii",
     "failedUpdateProfile": "Profiu-Aktualisierig fehlgschlage",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Die Wallet het nöd chöne verbunde wärde",
     "solanaUnlinked": "Solana-Wallet trännt",
     "solanaUnlinkFailed": "Die Wallet het nöd chöne trennt wärde",
-    "sessionsLoadFailed": "Sitzung fehlgeschlagen",
     "sessionRevoked": "Gerät abgemeldet",
     "sessionRevokeFailed": "Könnti nüme uf dä Device abmelde.",
     "sessionsRevokedOne": "1 Gerät isch usgloggt.",
@@ -1945,7 +1941,6 @@
     "expired": "Abgloffe",
     "inactive": "Inaktiv",
     "totalVolume": "Total Volume",
-    "failedLoadTransactions": "Transaktione lade fehlgschlage",
     "date": "Datum",
     "type": "Art",
     "amount": "Betrag",
@@ -2414,7 +2409,6 @@
     "writeReply": "Schriib en Antwort...",
     "replyToComment": "Antwort",
     "replyingTo": "Antworte uf {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "bearbeitet",
     "showOneMoreReply": "Zeig 1 meh Antwort",
     "showMoreReplies": "Zeig {{count}} meh Antworte",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Benutzername verfüegbar!",
     "signUp": "Aamälde",
     "notFound": "Profiu nid gfunde",
-    "unableToLoad": "Profiu cha nid glade wärde. Bitte probier s spöter nomol.",
     "makeOffer": "Aagebote für {{handle}} mache",
     "submitOffer": "Aagebote iireiche",
     "validOfferAmount": "Bitte gib en gültige Betrag i",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Das entfernt dä Kommentar und sini Antworte für alli.",
       "signInToComment": "Melde dich a, zum bi de Diskussio mitz'mache",
       "empty": "No kei Froge. Starte d'Diskussio.",
-      "joinOnProposal": "Mach bi de Diskussio mit",
-      "authorChip": "Vorschlag-Autor"
+      "joinOnProposal": "Mach bi de Diskussio mit"
     },
     "voteFailedHoldTokens": "Abstimmig fehlgschlage. Du muess Riftn Tokens ha zum abstimme.",
     "closesInDays": "{{count}} Minütte üblebt",
@@ -3447,7 +3439,6 @@
     "justNow": "Grad ebe",
     "youFallback": "du",
     "searchPlaceholder": "Kommentär & Zitat dursueche...",
-    "loadFailed": "D Kommentär hend nöd chöne glade wärde",
     "assistantReplying": "Riftn Assistent antwortet…",
     "emptyRepliesTitle": "No kei Antworte",
     "emptyQuotesTitle": "No kei Zitat",
@@ -3878,8 +3869,7 @@
     "stakeConfirmedOn": "{{amount}} Tokens bestätigt uf {{chain}}.",
     "pricePerToken": "@ ${{price}}/Token",
     "pendingConfirmed": "{{amount}} Tokens bestätigt. Ihre Einzahlungsverlauf wird aktualisiert. Senden Sie sie nicht erneut.",
-    "pendingSubmitted": "{{amount}} Tokens eingereicht. Die Bestätigung wird noch geprüft. Senden Sie sie nicht erneut.",
-    "statsLoadFailed": "Köönnte Staking-Statistike nid läde"
+    "pendingSubmitted": "{{amount}} Tokens eingereicht. Die Bestätigung wird noch geprüft. Senden Sie sie nicht erneut."
   },
   "communities": {
     "sortTop": "Top",
@@ -15051,7 +15041,6 @@
     "4759498ac2a7": "Erstelle",
     "af8be239071a": "Erstelle neu Zimmers",
     "eb8482c5ca05": "Zimmersätzig",
-    "a802859daeb1": "Chat cha nit läde",
     "979975195132": "Kei Zimmers verföigelich",
     "867524581f01": "Zurück zur letzten Seite",
     "1a428649f489": "Zimmer-Einstellungen",
@@ -15796,7 +15785,6 @@
     "3a84120779c5": "Schieb zum Teil wähle",
     "1cb1b494ee3b": "Dä Teil passt zu dim Video ({{value1}}).",
     "0418db35eb35": "Benutz dä Sound",
-    "d0c1a3684775": "Lied sind nöd glade. Versuechs nach e Momänt nomal.",
     "55fd43d20da5": "Sound entferne",
     "d14064f80f52": "Sound hinzuefüege",
     "db66c92fd9e0": "Söchschtimm",
@@ -16330,7 +16318,6 @@
     "f47bd0deae98": "Bestätige & Bezahle",
     "b8ed5279e897": "Sendend…",
     "f7cb7531a9bf": "Send für d Rüessigstellung",
-    "e141f9175006": "Konversationshistorie nit gelade.",
     "a7367485803a": "Konversazione nit gschwungen worde.",
     "09d6990a101a": "Unterhaltung gelöscht",
     "d14b3e7b0776": "Konversazioa ez zuen ezabatu.",

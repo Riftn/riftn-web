@@ -16,7 +16,7 @@ export function ProfileBellButton({ address, name }: { address: string; name?: s
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const key = ['creator-bell', address.toLowerCase()];
-  const { data, isError } = useQuery({ queryKey: key, queryFn: () => getCreatorBell(address), staleTime: 60_000, retry: false });
+  const { data, isLoadingError } = useQuery({ queryKey: key, queryFn: () => getCreatorBell(address), staleTime: 60_000, retry: false });
   const bell: CreatorBell = data ?? 'live';
 
   const save = useMutation({
@@ -49,7 +49,7 @@ export function ProfileBellButton({ address, name }: { address: string; name?: s
   ];
   const Icon = ICONS[bell];
   // Until the server knows bells, show nothing rather than a bell that can't save.
-  if (isError) return null;
+  if (isLoadingError) return null;
 
   return (
     <DropdownMenu modal={false}>

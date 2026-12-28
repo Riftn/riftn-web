@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ጸቒጡ። ዘለዎ ጽሑፋት ካብ ፊድካ ተሓቢኦም።"
   },
   "audienceWeeks": {
-    "loadFailed": "ተዓዘብትኻ ክጽዕኑ ኣይከኣሉን",
     "empty": "ኣብዞም ሰሙናት ክሳብ ሕጂ ዝኣተወ ተዓዛቢ የለን።",
     "soonBody": "ሓደሽቲ፣ ዝተመልሱን ስሩዓትን ተዓዘብትን ሰዓብትን ኣብዚ ሰሙን ብሰሙን ክረኣዩ እዮም።",
     "soonTitle": "ተዓዘብቲ ብሰሙን ቀልጢፉ ይመጽእ ኣሎ",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "ይጽዕን ኣሎ…",
-    "sourceError": "ምንጪ ምጽዓን ኣይተኻእለን። እንደገና ፈትን",
     "parentFolder": "ወላዲ ፎልደር",
     "docsOnly": "ሰነዳት ጥራይ",
     "people": "ሰባት",
@@ -1063,7 +1061,6 @@
     "bio": "ሓጺር ገለጻ",
     "bioPlaceholder": "ብዛዕባ ነብስኻ ንገረና...",
     "socialLinks": "ማሕበራዊ ሊንክታት",
-    "failedLoadProfile": "ዳታ ፕሮፋይል ምጽዓን ኣይተዓወተን",
     "imageTooLarge5": "ስእሊ ካብ 5MB ክትንእስ ኣለዋ",
     "imageTooLarge10": "ስእሊ ካብ 10MB ክትንእስ ኣለዋ",
     "failedUpdateProfile": "ፕሮፋይል ምምሕያሽ ኣይተዓወተን",
@@ -1463,7 +1460,6 @@
     "solanaLinkFailed": "እቲ ቦርሳ ከራኽብ ኣይተኻእለን",
     "solanaUnlinked": "ናይ Solana ቦርሳ ተፈልዩ",
     "solanaUnlinkFailed": "እቲ ቦርሳ ክፈላሊ ኣይተኻእለን",
-    "sessionsLoadFailed": "ክፍለ ግዜታት ክጽዓኑ ኣይከኣሉን",
     "sessionRevoked": "እተፈረመ መሳርሒ",
     "sessionRevokeFailed": "ነቲ መሳርሒ ክትፈርሞ ኣይትኽእልን ኢኻ",
     "sessionsRevokedOne": "1 እተፈረመ መሳርሒ",
@@ -1947,7 +1943,6 @@
     "expired": "ኣብቂዑ",
     "inactive": "ዘይንቑሕ",
     "totalVolume": "ጠቕላላ መጠን",
-    "failedLoadTransactions": "ውዕላት ምጽዓን ኣይተዓወተን",
     "date": "ዕለት",
     "type": "ዓይነት",
     "amount": "መጠን",
@@ -2416,7 +2411,6 @@
     "writeReply": "መልሲ ጻሕፍ...",
     "replyToComment": "መልሲ",
     "replyingTo": "ብምጥቃስ ብዛዕባ {{name}}",
-    "requestAuthorChip": "ጸሓፊ",
     "commentEdited": "ተስተኻኺሉ",
     "showOneMoreReply": "1 ካልእ መልሲ ኣርእዮ",
     "showMoreReplies": "{{count}} ካልኦት መለስቲ ኣርእዮ",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "ስም ተጠቃሚ ኣሎ!",
     "signUp": "ተመዝገብ",
     "notFound": "ፕሮፋይል ኣይተረኽበን",
-    "unableToLoad": "ፕሮፋይል ምጽዓን ኣይተዓወተን። ጸኒሕካ ዳግማይ ፈትን።",
     "makeOffer": "ን{{handle}} ቅድመ-ሓሳብ ኣቕርብ",
     "submitOffer": "ቅድመ-ሓሳብ ኣቕርብ",
     "validOfferAmount": "በጃኻ ቅኑዕ መጠን ቅድመ-ሓሳብ ኣእቱ",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "እዚ ድማ ነቲ ርእይቶን መልስን ንኹሉ ዘጥፍኦ እዩ ።",
       "signInToComment": "ኣብቲ ዘተ ንምስታፍ ተጸምቢርካ",
       "empty": "ሕቶ የለን ። ነቲ ዝርርብ ምጅማር ።",
-      "joinOnProposal": "ኣብቲ ዘተ ተጸምቢርካ",
-      "authorChip": "ደራሲ"
+      "joinOnProposal": "ኣብቲ ዘተ ተጸምቢርካ"
     },
     "voteFailedHoldTokens": "ድምጺ ኣይተሰርዐን። ንኽትመርጽ Riftn ቶክን ክትህልወካ ኣለዎ።",
     "closesInDays": "{{count}}d ተሪፉ",
@@ -3419,7 +3411,6 @@
     "justNow": "ሕጂ",
     "youFallback": "ንስኻ",
     "searchPlaceholder": "ርእይቶታትን ጥቕስታትን ድለ...",
-    "loadFailed": "ርእይቶታት ክጽዓኑ ኣይተኻእለን",
     "assistantReplying": "Riftn Assistant ይምልስ ኣሎ…",
     "emptyRepliesTitle": "ገና መልሲ የለን",
     "emptyQuotesTitle": "ገና ጥቕሲ የለን",
@@ -3850,8 +3841,7 @@
     "stakeConfirmedOn": "{{amount}} ቶክን ኣብ {{chain}} ተረጋጊጹ።",
     "pricePerToken": "@ ${{price}}/ቶክን",
     "pendingConfirmed": "{{amount}} ቶክን ተረጋጊጹ። ታሪኽ ተቐማጥካ ይዕደስ። ደጊም ኣይሰደዶ።",
-    "pendingSubmitted": "{{amount}} ቶክን ተሰሚዎ። ተረጋግጽኡ ይካየድ ኣሎ። ደጊም ኣይሰደዶ።",
-    "statsLoadFailed": "ስታኪንግ ስታቲስቲክስ ምጽዓት ኣይከኣለን"
+    "pendingSubmitted": "{{amount}} ቶክን ተሰሚዎ። ተረጋግጽኡ ይካየድ ኣሎ። ደጊም ኣይሰደዶ።"
   },
   "communities": {
     "sortTop": "ላዕለዋይ",
@@ -15011,7 +15001,6 @@
     "4759498ac2a7": "ፍጠር",
     "af8be239071a": "ሓድሽ ክፍሊ ፍጠር",
     "eb8482c5ca05": "ቅጥዕታት ክፍሊ",
-    "a802859daeb1": "ቻት ክጭፍልቕ ኣይከኣለን ።",
     "979975195132": "ክፍልታት ዕላል የለን",
     "867524581f01": "ናብ ዳሕረዋይ ክድይብ",
     "1a428649f489": "ኣቀማምጣ ክፍሊ",
@@ -15757,7 +15746,6 @@
     "3a84120779c5": "ክፋሉ ንምምራጽ ኣንሸትቶ",
     "1cb1b494ee3b": "እቲ ክፋል ምስ ቪድዮኻ ይሳነ ({{value1}})።",
     "0418db35eb35": "ነዚ ድምጺ ተጠቐም",
-    "d0c1a3684775": "ደርፍታት ኣይተጻዕኑን። ደጊምካ ፈትን።",
     "55fd43d20da5": "ድምጺ ኣልግስ",
     "d14064f80f52": "ድምጺ ወስኽ",
     "db66c92fd9e0": "ድምጽታት ድለ",
@@ -16291,7 +16279,6 @@
     "f47bd0deae98": "ኣረጋግጽ & ክፈል",
     "b8ed5279e897": "ይሰልከ ኣሎ...",
     "f7cb7531a9bf": "ንግምግም ልኣክ",
-    "e141f9175006": "ታሪኽ ውይይት ክፈትዩ ኣይከኣለን",
     "a7367485803a": "ውይይት ክፈትዩ ኣይከኣለን",
     "09d6990a101a": "ዕላል ተደምሲሱ ኣሎ",
     "d14b3e7b0776": "ናይ ርክብ ምብራስ ኣይተሰርዐን",

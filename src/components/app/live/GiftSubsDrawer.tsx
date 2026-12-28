@@ -97,7 +97,7 @@ interface PanelProps extends Omit<Props, 'onOpenChange'> {
 export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorName, streamId, inFlow = false, onBuyTokens }: PanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { plans, isLoading, isError, refetch } = useCreatorPlans(creatorAddress, open);
+  const { plans, isLoading, failed, refetch } = useCreatorPlans(creatorAddress, open);
   const buyable = useMemo(() => plans.filter((p) => isPlanPublished(p) && p.isActive !== false), [plans]);
   const [planId, setPlanId] = useState<string | null>(null);
   const plan: SubscriptionPlan | undefined = buyable.find((p) => String(p.id || p._id) === planId) ?? buyable[0];
@@ -206,7 +206,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
         <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <PageTilesLoading tiles={3} className="grid gap-2" tile="h-11 rounded-xl" />
-          ) : isError && !plans.length ? (
+          ) : failed && !plans.length ? (
             <LoadFailed onRetry={refetch} />
           ) : !buyable.length ? (
             <p className="text-sm text-zinc-400">{t('liveHype.gift.noPlans', { name: creatorName || t('liveOverlay.someone') })}</p>

@@ -254,14 +254,14 @@ export function InsightsTab({ tz }: { tz: string }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const queryKey = ['earnings-insights', walletAddress?.toLowerCase() ?? null, tz] as const;
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey,
     queryFn: () => getEarningsInsights(tz),
     enabled: !!walletAddress,
     staleTime: 5 * 60_000,
   });
   if (isLoading) return <PageSection><PageRowsLoading /></PageSection>;
-  if (isError || !data) {
+  if (!data) {
     return (
       <PageSection>
         <LoadFailed onRetry={refetch} size="section" icon="stats" />

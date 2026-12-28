@@ -288,7 +288,7 @@ export default function PacksPage() {
               />
             ))}
           </div>
-        ) : popular.isError ? (
+        ) : popular.isLoadingError ? (
           <LoadFailed onRetry={popular.refetch} busy={popular.isFetching} />
         ) : (
           <p className="text-xs text-zinc-500">{t('creatorPacks.noneYet')}</p>

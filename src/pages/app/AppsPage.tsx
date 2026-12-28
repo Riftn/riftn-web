@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * `/apps` — the mini app store.
@@ -366,22 +367,13 @@ export default function AppsPage() {
               </div>
             ) : null}
           </div>
-        ) : (
+        ) : failed && !apps.length ? null : (
           <p data-kit-section={boxed ? '' : undefined} className={`text-sm text-zinc-400 ${boxed ? `${CARD} p-3` : ''}`}>{t('miniApps.store.noMatch')}</p>
         )}
 
         {apps?.length === 0 && failed ? (
-          <div role="alert" data-kit-section={boxed ? '' : undefined} className={`flex items-center justify-between gap-3 ${boxed ? `${CARD} p-3` : ''}`}>
-            <p className="text-sm text-zinc-400">{t('common.failedToLoad')}</p>
-            <KitButton
-              variant="quiet"
-              onClick={() => {
-                setApps(null);
-                load();
-              }}
-            >
-              {t('common.retry')}
-            </KitButton>
+          <div data-kit-section={boxed ? '' : undefined} className={boxed ? `${CARD} p-3` : undefined}>
+            <LoadFailed icon={visible.length ? undefined : 'arcade'} onRetry={() => { setApps(null); load(); }} />
           </div>
         ) : null}
         </div>

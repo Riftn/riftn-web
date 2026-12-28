@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} nutildyta. Įrašai su ja paslėpti jūsų srautuose."
   },
   "audienceWeeks": {
-    "loadFailed": "Nepavyko įkelti jūsų auditorijos",
     "empty": "Šiomis savaitėmis dar nėra prisijungusių žiūrovų.",
     "soonBody": "Nauji, grįžtantys ir nuolatiniai žiūrovai bei sekėjai čia bus rodomi kas savaitę.",
     "soonTitle": "Auditorija pagal savaites jau netrukus",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Įkeliama…",
-    "sourceError": "Nepavyko įkelti šaltinio. Bandykite dar kartą",
     "parentFolder": "Tėvinis aplankas",
     "docsOnly": "Tik dokumentacija",
     "people": "Žmonės",
@@ -1056,7 +1054,6 @@
     "bio": "Biografija",
     "bioPlaceholder": "Papasakokite apie save...",
     "socialLinks": "Socialinės nuorodos",
-    "failedLoadProfile": "Nepavyko įkelti profilio duomenų",
     "imageTooLarge5": "Nuotrauka turi būti mažesnė nei 5MB",
     "imageTooLarge10": "Nuotrauka turi būti mažesnė nei 10MB",
     "failedUpdateProfile": "Nepavyko atnaujinti profilio",
@@ -1456,7 +1453,6 @@
     "solanaLinkFailed": "Nepavyko prijungti šios piniginės",
     "solanaUnlinked": "Solana piniginė atjungta",
     "solanaUnlinkFailed": "Nepavyko atjungti šios piniginės",
-    "sessionsLoadFailed": "Nepavyko įkelti seansų",
     "sessionRevoked": "Prietaiklis išjungtas",
     "sessionRevokeFailed": "Nepavyko išjungti įrenginio.",
     "sessionsRevokedOne": "1 įrenginys atsijungė",
@@ -1940,7 +1936,6 @@
     "expired": "Pasibaigę",
     "inactive": "Neaktyvus",
     "totalVolume": "Bendras apimtis",
-    "failedLoadTransactions": "Nepavyko įkelti sandorių",
     "date": "Data",
     "type": "Tipas",
     "amount": "Suma",
@@ -2409,7 +2404,6 @@
     "writeReply": "Parašykite atsakymą...",
     "replyToComment": "Atsakyti",
     "replyingTo": "Atsakant į {{name}}",
-    "requestAuthorChip": "Autorius",
     "commentEdited": "redaguota",
     "showOneMoreReply": "Rodyti dar 1 atsakymą",
     "showMoreReplies": "Rodyti {{count}} daugiau atsakymų",
@@ -2592,7 +2586,6 @@
     "usernameAvailable": "Naudotojo vardas laisvas!",
     "signUp": "Registruotis",
     "notFound": "Profilis nerastas",
-    "unableToLoad": "Nepavyko įkelti profilio. Bandykite vėliau.",
     "makeOffer": "Pateikti pasiūlymą dėl {{handle}}",
     "submitOffer": "Pateikti pasiūlymą",
     "validOfferAmount": "Įveskite teisingą pasiūlymo sumą",
@@ -3316,8 +3309,7 @@
       "deleteDescription": "Tai pašalina komentarą ir jo atsakymus visiems.",
       "signInToComment": "Prisijunkite, kad prisijungtumėte prie diskusijos",
       "empty": "Klausimų dar nėra. Pradėkite diskusiją.",
-      "joinOnProposal": "Prisijunkite prie diskusijos",
-      "authorChip": "Pasiūlymo autorius"
+      "joinOnProposal": "Prisijunkite prie diskusijos"
     },
     "voteFailedHoldTokens": "Balsavimas nepavyko. Norint balsuoti, turite turėti „Riftn“ žetonų.",
     "closesInDays": "{{count}} minučių išliko",
@@ -3412,7 +3404,6 @@
     "justNow": "Ką tik",
     "youFallback": "jūs",
     "searchPlaceholder": "Ieškoti komentarų ir citatų...",
-    "loadFailed": "Nepavyko įkelti komentarų",
     "assistantReplying": "Riftn Assistant atsako…",
     "emptyRepliesTitle": "Dar nėra atsakymų",
     "emptyQuotesTitle": "Dar nėra citatų",
@@ -3843,8 +3834,7 @@
     "stakeConfirmedOn": "{{amount}} žetonų patvirtinta „{{chain}}“.",
     "pricePerToken": "@ ${{price}}/žetonas",
     "pendingConfirmed": "{{amount}} žetonų patvirtinta. Atnaujinamas jūsų indėlių istorija. Nesiųskite dar kartą.",
-    "pendingSubmitted": "{{amount}} žetonų pateikta. Patvirtinimas vis dar tikrinamas. Nesiųskite dar kartą.",
-    "statsLoadFailed": "Neįmanoma įkelti staklingų duomenų"
+    "pendingSubmitted": "{{amount}} žetonų pateikta. Patvirtinimas vis dar tikrinamas. Nesiųskite dar kartą."
   },
   "communities": {
     "sortTop": "Populiariausi",
@@ -15004,7 +14994,6 @@
     "4759498ac2a7": "Sukurti",
     "af8be239071a": "Sukurti naują kambarį",
     "eb8482c5ca05": "Kambario nustatymai",
-    "a802859daeb1": "Nepavyko įkelti pokalbio",
     "979975195132": "Nėra laisvų pokalbių kambarių",
     "867524581f01": "Pereiti į naujausią",
     "1a428649f489": "Kambario nustatymai",
@@ -15750,7 +15739,6 @@
     "3a84120779c5": "Slinkite, kad pasirinktumėte dalį",
     "1cb1b494ee3b": "Dalis atitinka jūsų vaizdo įrašą ({{value1}}).",
     "0418db35eb35": "Naudoti šį garsą",
-    "d0c1a3684775": "Dainų nepavyko įkelti. Bandykite dar kartą po akimirkos.",
     "55fd43d20da5": "Pašalinti garsą",
     "d14064f80f52": "Pridėti garsą",
     "db66c92fd9e0": "Ieškoti garsų...",
@@ -16284,7 +16272,6 @@
     "f47bd0deae98": "Patvirtinti ir sumokėti",
     "b8ed5279e897": "Siunčiama...",
     "f7cb7531a9bf": "Siųsti peržiūrėti",
-    "e141f9175006": "Nepavyko įkelti pokalbių istorijos",
     "a7367485803a": "Nepavyko įkelti pokalbio",
     "09d6990a101a": "Pokalbis ištrintas",
     "d14b3e7b0776": "Nepavyko ištrinti pokalbio.",

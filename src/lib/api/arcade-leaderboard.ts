@@ -65,29 +65,26 @@ const loose = () => supabase as unknown as {
 };
 
 export async function fetchRunBoard(game: string, limit = 10): Promise<ArcadeBoardRow[]> {
-  try {
-    const { data, error } = await loose()
-      .from('arcade_scores')
-      .select('wallet, score, detail, runs')
-      .eq('game', game)
-      // Ties: whoever got there first ranks higher. Same rule the index is
-      // built on, so the top of the board never sorts.
-      .order('score', { ascending: false })
-      .order('achieved_at', { ascending: true })
-      .limit(limit);
-    if (error || !Array.isArray(data)) return [];
+  const { data, error } = await loose()
+    .from('arcade_scores')
+    .select('wallet, score, detail, runs')
+    .eq('game', game)
+    // Ties: whoever got there first ranks higher. Same rule the index is
+    // built on, so the top of the board never sorts.
+    .order('score', { ascending: false })
+    .order('achieved_at', { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  if (!Array.isArray(data)) return [];
 
-    return (data as ArcadeScoreRow[]).map((row) => ({
-      wallet: row.wallet,
-      value: formatProgress(row.detail?.progress),
-      detail: [
-        row.detail?.life ? { key: 'arcade.hpLeft', params: { hp: row.detail.life } } : { key: 'arcade.noHpLeft' },
-        row.runs > 1 ? { key: 'arcade.bestOfRuns', params: { count: row.runs } } : { key: 'arcade.firstRun' },
-      ],
-    }));
-  } catch {
-    return [];
-  }
+  return (data as ArcadeScoreRow[]).map((row) => ({
+    wallet: row.wallet,
+    value: formatProgress(row.detail?.progress),
+    detail: [
+      row.detail?.life ? { key: 'arcade.hpLeft', params: { hp: row.detail.life } } : { key: 'arcade.noHpLeft' },
+      row.runs > 1 ? { key: 'arcade.bestOfRuns', params: { count: row.runs } } : { key: 'arcade.firstRun' },
+    ],
+  }));
 }
 
 // -------------------------------------------------------------------- ladder
@@ -105,21 +102,18 @@ interface ChessLadderRow {
 const PROVISIONAL_UNDER = 5;
 
 export async function fetchChessLadder(limit = 10): Promise<ArcadeBoardRow[]> {
-  try {
-    const { data, error } = await loose().rpc('chess_ladder', { p_limit: limit });
-    if (error || !Array.isArray(data)) return [];
+  const { data, error } = await loose().rpc('chess_ladder', { p_limit: limit });
+  if (error) throw error;
+  if (!Array.isArray(data)) return [];
 
-    return (data as ChessLadderRow[]).map((row) => ({
-      wallet: row.wallet,
-      value: String(row.rating),
-      detail: [
-        { key: 'arcade.gamesRecord', params: { count: row.played, wins: row.wins, losses: row.losses, draws: row.draws } },
-      ],
-      provisional: row.played < PROVISIONAL_UNDER,
-    }));
-  } catch {
-    return [];
-  }
+  return (data as ChessLadderRow[]).map((row) => ({
+    wallet: row.wallet,
+    value: String(row.rating),
+    detail: [
+      { key: 'arcade.gamesRecord', params: { count: row.played, wins: row.wins, losses: row.losses, draws: row.draws } },
+    ],
+    provisional: row.played < PROVISIONAL_UNDER,
+  }));
 }
 
 // --------------------------------------------------------------- reporting a run

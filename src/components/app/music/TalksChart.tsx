@@ -78,7 +78,7 @@ export function TalksChart() {
   ].sort((a, b) => b.plays - a.plays), [stages.data, posts.data, publicPost, t]);
 
   const shown = kind === 'all' ? talks : talks.filter(talk => (kind === 'podcasts' ? !!talk.post : isTownHall(talk.stage?.title)));
-  const failed = (stages.isError || posts.isError) && !talks.length;
+  const failed = (stages.isLoadingError || posts.isLoadingError) && !talks.length;
 
   return (
     <ChartDesk<TalkKind>

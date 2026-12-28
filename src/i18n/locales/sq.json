@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} u heshtua. Postimet me të janë fshehur nga furnizimet e tua."
   },
   "audienceWeeks": {
-    "loadFailed": "Audienca nuk u ngarkua",
     "empty": "Ende nuk ka shikues të identifikuar në këto javë.",
     "soonBody": "Shikuesit e rinj, të rikthyer dhe të rregullt dhe ndjekësit do të shfaqen këtu javë pas jave.",
     "soonTitle": "Audienca sipas javëve vjen së shpejti",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Po ngarkohet…",
-    "sourceError": "Nuk mund të ngarkohej burimi. Provo sërish",
     "parentFolder": "Dosja mëmë",
     "docsOnly": "Vetëm dokumentacion",
     "people": "Njerëz",
@@ -1061,7 +1059,6 @@
     "bio": "Gjurmë gishtash",
     "bioPlaceholder": "Na tregoni për veten...",
     "socialLinks": "Lidhjet Sociale",
-    "failedLoadProfile": "Dështoi ngarkimi i të dhënave të profilit",
     "imageTooLarge5": "Imazhi duhet të jetë më i vogël se 5MB",
     "imageTooLarge10": "Imazhi duhet të jetë më i vogël se 10MB",
     "failedUpdateProfile": "Dështoi përditësimi i profilit",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Ai portofol nuk mund të lidhej",
     "solanaUnlinked": "Portofoli Solana u shkëput",
     "solanaUnlinkFailed": "Ai portofol nuk mund të shkëputej",
-    "sessionsLoadFailed": "Ngarkimi i seancave dështoi",
     "sessionRevoked": "Pajisja u çregjistrua",
     "sessionRevokeFailed": "Nuk mund ta çregjistroja atë pajisje",
     "sessionsRevokedOne": "1 pajisjet e zhvendosën.",
@@ -1945,7 +1941,6 @@
     "expired": "Skaduar",
     "inactive": "Joaktiv",
     "totalVolume": "Vëllimi total",
-    "failedLoadTransactions": "Dështoi ngarkimi i transaksioneve",
     "date": "Data",
     "type": "Lloji",
     "amount": "Shuma",
@@ -2414,7 +2409,6 @@
     "writeReply": "Shkruaj një përgjigje...",
     "replyToComment": "Përgjigju",
     "replyingTo": "Duke iu përgjigjur {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "redaktuar",
     "showOneMoreReply": "Trego 1 përgjigje më shumë",
     "showMoreReplies": "Trego {{count}} përgjigje më shumë",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Emri i përdoruesit është i disponueshëm!",
     "signUp": "Regjistrohu",
     "notFound": "Profili Nuk u Gjet",
-    "unableToLoad": "Nuk mund të ngarkohet profili. Ju lutem provoni përsëri më vonë.",
     "makeOffer": "Bëj Ofertë për {{handle}}",
     "submitOffer": "Dërgo Ofertën",
     "validOfferAmount": "Ju lutem shkruani një shumë oferte të vlefshme",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Kjo heq komentin dhe përgjigjet e tij për të gjithë.",
       "signInToComment": "Hyr për t 'iu bashkuar diskutimit",
       "empty": "Nuk ka ende pyetje. Fillo diskutimin.",
-      "joinOnProposal": "Bashkoju diskutimit",
-      "authorChip": "Autori i propozimit"
+      "joinOnProposal": "Bashkoju diskutimit"
     },
     "voteFailedHoldTokens": "Votimi dështoi. Ju duhet të posedoni tokena Riftn për të votuar.",
     "closesInDays": "{{count}} persona të mbetën",
@@ -3417,7 +3409,6 @@
     "justNow": "Tani",
     "youFallback": "ti",
     "searchPlaceholder": "Kërko komente dhe citime...",
-    "loadFailed": "Komentet nuk u ngarkuan dot",
     "assistantReplying": "Asistenti Riftn po përgjigjet…",
     "emptyRepliesTitle": "Ende pa përgjigje",
     "emptyQuotesTitle": "Ende pa citime",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tokena të konfirmuar në {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token të konfirmuar. Përditësohet historia juaj e depozitave. Mos e dërgoni përsëri.",
-    "pendingSubmitted": "{{amount}} token të dorëzuar. Konfirmimi ende po kontrollohet. Mos e dërgoni përsëri.",
-    "statsLoadFailed": "Nuk mund të ngarkohen statistikat e staking"
+    "pendingSubmitted": "{{amount}} token të dorëzuar. Konfirmimi ende po kontrollohet. Mos e dërgoni përsëri."
   },
   "communities": {
     "sortTop": "Kryesoret",
@@ -15009,7 +14999,6 @@
     "4759498ac2a7": "Krijo",
     "af8be239071a": "Krijo një dhomë të re",
     "eb8482c5ca05": "Cilësimet e dhomës",
-    "a802859daeb1": "Biseda nuk mund të ngarkohej",
     "979975195132": "Nuk ka dhoma bisede të disponueshme",
     "867524581f01": "Kalo tek të rejat e fundit",
     "1a428649f489": "Cilësimet e dhomës",
@@ -15755,7 +15744,6 @@
     "3a84120779c5": "Shko për të zgjedhur pjesën",
     "1cb1b494ee3b": "Pjesa përputhet me videon tuaj ({{value1}}).",
     "0418db35eb35": "Përdorni këtë zë",
-    "d0c1a3684775": "Këngët nuk u ngarkuan. Provoni përsëri në një moment.",
     "55fd43d20da5": "Hiq zërin",
     "d14064f80f52": "Shto zërin",
     "db66c92fd9e0": "Kërko tinguj...",
@@ -16289,7 +16277,6 @@
     "f47bd0deae98": "Konfirmo & Pagu",
     "b8ed5279e897": "Dërgoni…",
     "f7cb7531a9bf": "Dërgoni për revizion",
-    "e141f9175006": "Dështoi të ngarkojë historinë e konversacionit",
     "a7367485803a": "Dështoi të ngarkojë konversacionin",
     "09d6990a101a": "Konversacioni u fshiu",
     "d14b3e7b0776": "Nuk u mundua të fshijë konversacionin",

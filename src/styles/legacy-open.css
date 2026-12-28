@@ -94,7 +94,6 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     & [data-kit-chip]:hover { color: #fff !important; }
   }
   & :is([data-glow-tabs], [data-chat-tabs]) [data-chat-tab][aria-selected='true']::after,
-  & [data-msg-cards-tab][aria-selected='true']::after,
   & [data-profile-tab-beam] { box-shadow: none !important; }
 
   /* Filter words: the market pages, Stores, Ads, Books and Files. */

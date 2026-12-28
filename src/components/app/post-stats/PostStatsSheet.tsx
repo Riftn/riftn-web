@@ -43,7 +43,7 @@ export function usePostStats(tokenId: string | number | null | undefined, enable
 export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { data, isLoading, isError } = usePostStats(tokenId, open);
+  const { data, isLoading } = usePostStats(tokenId, open);
 
   const hourly = data?.hourly;
   const total = hourly ? hourly.signedIn.map((v, i) => v + (hourly.signedOut[i] ?? 0)) : [];
@@ -68,7 +68,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6 flex flex-col gap-3">
           {isLoading ? (
             <PageTilesLoading className="grid grid-cols-2 gap-2" tile="h-20 rounded-xl" />
-          ) : isError || !data ? (
+          ) : !data ? (
             <AppState icon="lock" title={t('postStats.unavailableTitle', 'Stats unavailable')} description={t('postStats.unavailableBody', 'Only the creator can see stats for this post.')} size="drawer" />
           ) : (
             <>

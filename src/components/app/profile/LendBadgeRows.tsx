@@ -20,6 +20,7 @@ import { ChevronLeft, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { badgeImage } from '@/lib/staking-badges';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import {
   useBadgeDelegations,
   useGrantDelegation,
@@ -39,7 +40,7 @@ interface LendBadgeRowsProps {
 export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRowsProps) {
   const { t } = useTranslation();
   const tierLabel = useBadgeTierLabel();
-  const { data, isLoading } = useBadgeDelegations();
+  const { data, isLoading, refetch, isFetching } = useBadgeDelegations();
   const grant = useGrantDelegation();
   const revoke = useRevokeDelegation();
 
@@ -70,8 +71,10 @@ export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRows
         <span className="text-sm font-medium">{t('settings.badgeDelegation')}</span>
       </button>
 
-      {isLoading || !data ? (
+      {isLoading ? (
         <PageRowsLoading rows={2} label={t('settings.badgeDelegationLoading')} className="px-3 py-3" />
+      ) : !data ? (
+        <LoadFailed onRetry={refetch} busy={isFetching} />
       ) : lentToThem ? (
         <>
           <p className="px-3 py-2 text-sm leading-5 text-white/60">

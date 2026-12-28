@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} səssizə alındı. Onu daşıyan paylaşımlar lentlərinizdən gizlədilir."
   },
   "audienceWeeks": {
-    "loadFailed": "Auditoriyanızı yükləmək alınmadı",
     "empty": "Bu həftələrdə hələ daxil olmuş tamaşaçı yoxdur.",
     "soonBody": "Yeni, qayıdan və daimi tamaşaçılar və izləyicilər burada həftə-həftə görünəcək.",
     "soonTitle": "Həftələr üzrə auditoriya tezliklə gəlir",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Yüklənir…",
-    "sourceError": "Mənbə yüklənə bilmir. Yenidən cəhd edin",
     "parentFolder": "Ana qovluq",
     "docsOnly": "Yalnız sənədləşmə",
     "people": "İnsanlar",
@@ -1062,7 +1060,6 @@
     "bio": "Haqqında",
     "bioPlaceholder": "Özünüz haqqında danışın...",
     "socialLinks": "Sosial Keçidlər",
-    "failedLoadProfile": "Profil məlumatlarını yükləmək uğursuz oldu",
     "imageTooLarge5": "Şəkil 5MB-dan kiçik olmalıdır",
     "imageTooLarge10": "Şəkil 10MB-dan kiçik olmalıdır",
     "failedUpdateProfile": "Profili yeniləmək uğursuz oldu",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "Həmin pul kisəsini qoşmaq alınmadı",
     "solanaUnlinked": "Solana cüzdanı ayrıldı",
     "solanaUnlinkFailed": "Həmin pul kisəsini ayırmaq alınmadı",
-    "sessionsLoadFailed": "Seansları yükləmək alınmadı",
     "sessionRevoked": "Cihaz imzalandı",
     "sessionRevokeFailed": "Həmin cihazı imzalamaq mümkün olmadı",
     "sessionsRevokedOne": "1 cihaz imzalandı",
@@ -1946,7 +1942,6 @@
     "expired": "Müddəti bitib",
     "inactive": "Qeyri-aktiv",
     "totalVolume": "Ümumi həcm",
-    "failedLoadTransactions": "Əməliyyatları yükləmək uğursuz oldu",
     "date": "Tarix",
     "type": "Növ",
     "amount": "Məbləğ",
@@ -2415,7 +2410,6 @@
     "writeReply": "Cavab yazın...",
     "replyToComment": "Cavab",
     "replyingTo": "{{name}}-ya cavab verilir",
-    "requestAuthorChip": "Müəllif",
     "commentEdited": "redaktə edildi",
     "showOneMoreReply": "Daha 1 cavabı göstər",
     "showMoreReplies": "Daha {{count}} cavabı göstər",
@@ -2598,7 +2592,6 @@
     "usernameAvailable": "İstifadəçi adı mövcuddur!",
     "signUp": "Qeydiyyat",
     "notFound": "Profil Tapılmadı",
-    "unableToLoad": "Profili yükləmək mümkün olmadı. Zəhmət olmasa sonra yenidən cəhd edin.",
     "makeOffer": "{{handle}} üçün Təklif Ver",
     "submitOffer": "Təklifi Göndər",
     "validOfferAmount": "Zəhmət olmasa düzgün təklif məbləği daxil edin",
@@ -3322,8 +3315,7 @@
       "deleteDescription": "Bu, hər kəs üçün şərhi və cavabları silir.",
       "signInToComment": "Müzakirəyə qoşulmaq üçün daxil olun",
       "empty": "Hələ sual yoxdur. Müzakirəyə başlayın.",
-      "joinOnProposal": "Müzakirəyə qoşulun",
-      "authorChip": "Təklif müəllifi"
+      "joinOnProposal": "Müzakirəyə qoşulun"
     },
     "voteFailedHoldTokens": "Səsvermə uğursuz oldu. Səs vermək üçün Riftn tokenlərinə sahib olmalısınız.",
     "closesInDays": "{{count}} d qaldı",
@@ -3418,7 +3410,6 @@
     "justNow": "İndicə",
     "youFallback": "siz",
     "searchPlaceholder": "Şərhlərdə və sitatlarda axtar...",
-    "loadFailed": "Şərhlər yüklənə bilmədi",
     "assistantReplying": "Riftn Assistant cavab verir…",
     "emptyRepliesTitle": "Hələ cavab yoxdur",
     "emptyQuotesTitle": "Hələ sitat yoxdur",
@@ -3849,8 +3840,7 @@
     "stakeConfirmedOn": "{{chain}}-da {{amount}} token təsdiqləndi.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token təsdiqləndi. Əmanət tarixçəniz yenilənir. Bir daha göndərməyin.",
-    "pendingSubmitted": "{{amount}} token göndərildi. Təsdiqlənmə hələ də yoxlanılır. Bir daha göndərməyin.",
-    "statsLoadFailed": "Staking statistikalarını yükləmək mümkün deyildi"
+    "pendingSubmitted": "{{amount}} token göndərildi. Təsdiqlənmə hələ də yoxlanılır. Bir daha göndərməyin."
   },
   "communities": {
     "sortTop": "Ən yaxşı",
@@ -15023,7 +15013,6 @@
     "4759498ac2a7": "Yarat",
     "af8be239071a": "Yeni otaq yaradın",
     "eb8482c5ca05": "Otaq parametrləri",
-    "a802859daeb1": "Söhbəti yükləmək mümkün olmadı",
     "979975195132": "Söhbət otağı mövcud deyil",
     "867524581f01": "Ən son yerə atılın",
     "1a428649f489": "Otaq Parametrləri",
@@ -15769,7 +15758,6 @@
     "3a84120779c5": "Hissəni seçmək üçün sürüşdürün",
     "1cb1b494ee3b": "Hissə videonuza uyğundur ({{value1}}).",
     "0418db35eb35": "Bu səsdən istifadə et",
-    "d0c1a3684775": "Mahnılar yüklənmədi. Bir az sonra yenidən cəhd edin.",
     "55fd43d20da5": "Səsi sil",
     "d14064f80f52": "Səs əlavə et",
     "db66c92fd9e0": "Axtarış səsləri...",
@@ -16303,7 +16291,6 @@
     "f47bd0deae98": "Təsdiqlə və ödə",
     "b8ed5279e897": "Göndərilmək...",
     "f7cb7531a9bf": "Görüşməni göndər",
-    "e141f9175006": "Görüşmə tarixini yükləmək mümkün olmadı",
     "a7367485803a": "Görüşmə yüklənməyib",
     "09d6990a101a": "Görüşmə silinib",
     "d14b3e7b0776": "Konversiyada uğursuzluq",

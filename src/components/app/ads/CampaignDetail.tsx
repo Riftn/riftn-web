@@ -63,8 +63,8 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { data: campaign, isLoading, isError, refetch } = useAdCampaign(id);
-  const { data: creatives = [], isLoading: creativesLoading, isError: creativesFailed, refetch: refetchCreatives } = useAdCreatives(id);
+  const { data: campaign, isLoading, isLoadingError, refetch } = useAdCampaign(id);
+  const { data: creatives = [], isLoading: creativesLoading, isLoadingError: creativesFailed, refetch: refetchCreatives } = useAdCreatives(id);
   const { data: stats = [] } = useCampaignStats(id);
   const { data: account, isLoading: loadingAccount } = useAdAccount();
   const updateCampaign = useUpdateCampaign();
@@ -110,7 +110,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
     return (
       isLoading
         ? <PageRowsLoading rows={5} className="py-3" />
-        : isError ? <LoadFailed onRetry={refetch} size="section" />
+        : isLoadingError ? <LoadFailed icon="ads" onRetry={refetch} size="section" />
         : <PageEmpty icon="ads" title={t('ads.campaignNotFound')} />
     );
   }

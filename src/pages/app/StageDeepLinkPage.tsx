@@ -855,7 +855,7 @@ export default function StageDeepLinkPage() {
         <PageBody measure>
           {isMissing(stageError) || !id
             ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
-            : <LoadFailed onRetry={refetchStage} size="section" />}
+            : <LoadFailed icon="stages" onRetry={refetchStage} size="section" />}
         </PageBody>
       </div>
     );

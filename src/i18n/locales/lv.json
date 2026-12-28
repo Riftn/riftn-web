@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} izslēgts. Ieraksti ar to ir paslēpti no jūsu plūsmām."
   },
   "audienceWeeks": {
-    "loadFailed": "Neizdevās ielādēt jūsu auditoriju",
     "empty": "Šajās nedēļās vēl nav pieteikušos skatītāju.",
     "soonBody": "Jauni, atgriezušies un regulāri skatītāji un sekotāji šeit būs redzami pa nedēļām.",
     "soonTitle": "Auditorija pa nedēļām drīzumā",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Notiek ielāde…",
-    "sourceError": "Neizdevās ielādēt avotu. Mēģināt vēlreiz",
     "parentFolder": "Vecākmape",
     "docsOnly": "Tikai dokumentācija",
     "people": "Cilvēki",
@@ -1056,7 +1054,6 @@
     "bio": "Biogrāfija",
     "bioPlaceholder": "Pastāstiet par sevi...",
     "socialLinks": "Sociālās saites",
-    "failedLoadProfile": "Profila datu ielāde neizdevās",
     "imageTooLarge5": "Attēlam jābūt mazākam par 5MB",
     "imageTooLarge10": "Attēlam jābūt mazākam par 10MB",
     "failedUpdateProfile": "Profila atjaunināšana neizdevās",
@@ -1456,7 +1453,6 @@
     "solanaLinkFailed": "Neizdevās savienot šo maku",
     "solanaUnlinked": "Solana maks atvienots",
     "solanaUnlinkFailed": "Neizdevās atvienot šo maku",
-    "sessionsLoadFailed": "Neizdevās ielādēt sesijas",
     "sessionRevoked": "Ierīce izrakstīta",
     "sessionRevokeFailed": "Nevarēja izrakstīt šo ierīci",
     "sessionsRevokedOne": "1 ierīce izrakstīta",
@@ -1940,7 +1936,6 @@
     "expired": "Beidzies",
     "inactive": "Neaktīvs",
     "totalVolume": "Kopējais apjoms",
-    "failedLoadTransactions": "Darījumu ielāde neizdevās",
     "date": "Datums",
     "type": "Veids",
     "amount": "Summa",
@@ -2409,7 +2404,6 @@
     "writeReply": "Rakstīt atbildi...",
     "replyToComment": "Atbildēt",
     "replyingTo": "Atbildot uz {{name}}",
-    "requestAuthorChip": "Autors",
     "commentEdited": "rediģēts",
     "showOneMoreReply": "Rādīt vēl 1 atbildi",
     "showMoreReplies": "Rādīt {{count}} vairāk atbilžu",
@@ -2592,7 +2586,6 @@
     "usernameAvailable": "Lietotājvārds ir pieejams!",
     "signUp": "Reģistrēties",
     "notFound": "Profils nav atrasts",
-    "unableToLoad": "Profila ielāde neizdevās. Lūdzu, mēģiniet vēlāk.",
     "makeOffer": "Izteikt piedāvājumu par {{handle}}",
     "submitOffer": "Iesniegt piedāvājumu",
     "validOfferAmount": "Ievadiet derīgu piedāvājuma summu",
@@ -3316,8 +3309,7 @@
       "deleteDescription": "Tādējādi komentārs un tā atbildes tiek noņemtas visiem.",
       "signInToComment": "Pierakstieties, lai pievienotos diskusijai",
       "empty": "Vēl nav jautājumu. Sāciet diskusiju.",
-      "joinOnProposal": "Pievienoties diskusijai",
-      "authorChip": "Priekšlikuma autors"
+      "joinOnProposal": "Pievienoties diskusijai"
     },
     "voteFailedHoldTokens": "Balsošana neizdevās. Lai balsotu, jums ir jātur Riftn žetoni.",
     "closesInDays": "{{count}}d atlikuši",
@@ -3412,7 +3404,6 @@
     "justNow": "Tikko",
     "youFallback": "jūs",
     "searchPlaceholder": "Meklēt komentārus un citātus...",
-    "loadFailed": "Neizdevās ielādēt komentārus",
     "assistantReplying": "Riftn Assistant atbild…",
     "emptyRepliesTitle": "Vēl nav atbilžu",
     "emptyQuotesTitle": "Vēl nav citātu",
@@ -3843,8 +3834,7 @@
     "stakeConfirmedOn": "{{amount}} žetoni apstiprināti uz {{chain}}.",
     "pricePerToken": "@ ${{price}}/žetons",
     "pendingConfirmed": "{{amount}} žetonu apstiprināts. Tiek atjaunināta jūsu depozīta vēsture. Nesūtiet to vēlreiz.",
-    "pendingSubmitted": "{{amount}} žetoni iesniegti. Apstiprināšana vēl tiek pārbaudīta. Nesūtiet to vēlreiz.",
-    "statsLoadFailed": "Nespēja izgūt stākšanas dati"
+    "pendingSubmitted": "{{amount}} žetoni iesniegti. Apstiprināšana vēl tiek pārbaudīta. Nesūtiet to vēlreiz."
   },
   "communities": {
     "sortTop": "Populārākās",
@@ -15004,7 +14994,6 @@
     "4759498ac2a7": "Izveidot",
     "af8be239071a": "Izveidot jaunu telpu",
     "eb8482c5ca05": "Telpu iestatījumi",
-    "a802859daeb1": "Saruna nevar tikt izgūta",
     "979975195132": "Nav pieejamas telpas",
     "867524581f01": "Pāriet uz jaunākajiem",
     "1a428649f489": "Telpu iestatījumi",
@@ -15750,7 +15739,6 @@
     "3a84120779c5": "Slīdnis, lai izvēlētos daļu",
     "1cb1b494ee3b": "Daļa atbilst jūsu video ({{value1}}).",
     "0418db35eb35": "Izmantot šo skaņu",
-    "d0c1a3684775": "Dziesmas neielādējās. Mēģiniet vēlreiz pēc brīža.",
     "55fd43d20da5": "Noņemt skaņu",
     "d14064f80f52": "Pievienot skaņu",
     "db66c92fd9e0": "Meklēt skaņas...",
@@ -16284,7 +16272,6 @@
     "f47bd0deae98": "Apstiprināt & Nodoklis",
     "b8ed5279e897": "Notiek sūtīšana...",
     "f7cb7531a9bf": "Nosūtīt pārskatīšanai",
-    "e141f9175006": "Neizdevās ielādēt sarunu vēsturi",
     "a7367485803a": "Neizdevās ielādēt sarunu",
     "09d6990a101a": "Saruna ir dzēsta",
     "d14b3e7b0776": "Neizdevās dzēst sarunu",

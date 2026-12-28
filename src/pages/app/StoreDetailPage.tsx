@@ -22,7 +22,6 @@ import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowHero, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
 import { storageImage, deviceWidth, isMdUp } from '@/lib/media-url';
-import { AppState } from '@/components/app/AppState';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,11 +48,11 @@ export default function StoreDetailPage() {
   const {
     data: store,
     isLoading: storeLoading,
-    isError: storeFailed,
+    isLoadingError: storeFailed,
     isFetching: storeFetching,
     refetch: refetchStore,
   } = useStoreById(storeId);
-  const { data: listings = [], isLoading: listingsLoading, isError: listingsFailed, refetch: refetchListings } = useStoreListings(storeId);
+  const { data: listings = [], isLoading: listingsLoading, isLoadingError: listingsFailed, refetch: refetchListings } = useStoreListings(storeId);
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [failedBanner, setFailedBanner] = useState<string | null>(null);
@@ -98,15 +97,7 @@ export default function StoreDetailPage() {
       <div className="min-h-screen">
         <SEOHead title={_copy("copy.9a01cfe1592a", { defaultValue: "{{value1}} | Riftn Stores", value1: t('common.somethingWentWrong') })} description={t('common.somethingWentWrong')} noindex />
         <ShowPage back backFallback="/app/stores" icon="stores" title={t('stores.title')}>
-        <div className="py-12">
-        <AppState
-          kind="error"
-          icon="stores"
-          title={t('common.failedToLoad')}
-          primaryAction={{ label: t('common.retry'), onClick: () => void refetchStore(), loading: storeFetching }}
-          secondaryAction={{ label: t('common.goBack'), onClick: () => navigate(-1) }}
-        />
-        </div>
+        <LoadFailed icon="stores" size="page" onRetry={refetchStore} busy={storeFetching} />
         </ShowPage>
       </div>
     );
@@ -181,7 +172,7 @@ export default function StoreDetailPage() {
             ))}
           </div>
         ) : listingsFailed && !listings.length ? (
-          <LoadFailed onRetry={refetchListings} size="section" />
+          <LoadFailed icon="stores" onRetry={refetchListings} size="section" />
         ) : listings.length === 0 ? (
           <PageEmpty icon="stores" title={t('stores.noListingsYet')} />
         ) : categoryGroups.length > 1 ? (

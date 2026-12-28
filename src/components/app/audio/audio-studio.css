@@ -127,14 +127,6 @@ html[data-theme] [data-audio-frame][data-video-fullscreen]:has([data-audio-studi
 [data-listening-desk] { padding-bottom:0; }
 [data-desk-minimise] { display:flex; align-items:center; gap:4px; min-height:36px; margin:0 0 4px auto; padding:0 10px; border-radius:99px; font-size:13px; font-weight:600; color:inherit; background:transparent; opacity:.8; }
 [data-desk-minimise]:hover { opacity:1; }
-/* Chart order tabs on the Immersive phone chart: the profile "Beam", a short
-   glowing line in the tab's own ink under the selected tab, idle tabs at 60%. */
-[data-music-chart-kind] { display:flex; gap:4px; margin:0 0 6px; }
-[data-music-chart-kind] button { position:relative; display:inline-flex; align-items:center; gap:6px; padding:8px 12px 10px; font-size:13px; font-weight:600; color:inherit; opacity:.6; background:transparent; transition:opacity .2s; }
-[data-music-chart-kind] button:hover { opacity:.85; }
-[data-music-chart-kind] button[aria-selected='true'] { opacity:1; }
-[data-music-chart-beam] { position:absolute; left:50%; bottom:2px; width:40%; min-width:14px; height:2px; transform:translateX(-50%); border-radius:99px; background:currentColor; box-shadow:0 0 8px currentColor,0 0 2px currentColor; pointer-events:none; }
-html[data-theme="minimal"] [data-music-chart-beam] { box-shadow:none; }
 /* Music tab charts ("Twin Decks"): the picked entry and the ranked list are
    two halves of the same width, and the list stretches to the entry's height
    so neither side outgrows the other. The list scrolls inside its half with
@@ -151,7 +143,6 @@ html[data-theme="minimal"] [data-audio-chart-sort] button[aria-pressed='true']::
 [data-listening-desk-layout] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
 [data-listening-desk-player] { position:relative; min-width:0; }
 [data-listening-desk-player] [data-feed-item] { border:0 !important; box-shadow:none !important; padding:0 !important; background:transparent !important; }
-[data-desk-rank] { position:absolute; top:10px; left:10px; z-index:6; padding:5px 10px; border-radius:99px; background:#000000a6; color:#fff; font-size:11px; font-weight:600; letter-spacing:.2px; pointer-events:none; backdrop-filter:blur(10px); }
 [data-listening-desk-tracks] { position:relative; min-width:0; min-height:360px; }
 [data-listening-desk-scroll] { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent); padding-bottom:40px; }
 [data-listening-desk-scroll]::-webkit-scrollbar { display:none; }
@@ -203,7 +194,7 @@ html:is([data-theme="light"],[data-system-tone="light"]) [data-listening-desk-sc
 @media (hover:hover) { [data-radio-stage] button:hover { filter:brightness(1.1); } }
 @media (max-width:1400px) { [data-radio-stage-logo] { width:120px; height:120px; } [data-radio-stage-title] h3 { font-size:24px; } }
 /* Narrow screens stack the halves: the entry on top, then the list at a fixed height. */
-@media(max-width:1100px) { [data-listening-desk-layout] { grid-template-columns:minmax(0,1fr); gap:12px; } [data-desk-rank] { position:static; display:inline-flex; margin:0 0 8px; } [data-listening-desk-tracks] { min-height:0; height:352px; } [data-radio-stage] { min-height:0; height:auto; } [data-radio-stage-body] { gap:16px; padding:16px; } [data-radio-stage-logo] { width:112px; height:112px; border-radius:16px; } [data-radio-stage-title] h3 { font-size:22px; } }
+@media(max-width:1100px) { [data-listening-desk-layout] { grid-template-columns:minmax(0,1fr); gap:12px; } [data-listening-desk-tracks] { min-height:0; height:352px; } [data-radio-stage] { min-height:0; height:auto; } [data-radio-stage-body] { gap:16px; padding:16px; } [data-radio-stage-logo] { width:112px; height:112px; border-radius:16px; } [data-radio-stage-title] h3 { font-size:22px; } }
 [data-audio-studio-motion] [data-audio-lyrics] { top:8px; bottom:52px; }
 [data-audio-studio-fullscreen] [data-audio-studio-motion] [data-audio-lyrics] { bottom:64px; }
 [data-audio-studio-options] button[data-audio-lyrics-toggle] { opacity:.7; border-radius:8px; }

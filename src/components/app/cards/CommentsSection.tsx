@@ -826,21 +826,15 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               looks like the newest one, and the creator's choice reads as an
               accident of ordering. */}
           {comment.isPinned && (
-            <span
-              title={i18n.t('comments.pinnedByCreator', 'Pinned by the creator')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
-            >
-              <Pin className="w-2.5 h-2.5" />
+            <span title={i18n.t('comments.pinnedByCreator', 'Pinned by the creator')} className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+              <Pin className="h-3 w-3" />
               {i18n.t('comments.pinnedBadge', 'Pinned')}
             </span>
           )}
           {/* Only the creator sees this: the writer is never told. */}
           {onHide && comment.hiddenByCreator && (
-            <span
-              title={i18n.t('hideReply.hiddenTitle', 'Only you and the person who wrote it can see this')}
-              className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0 inline-flex items-center gap-0.5"
-            >
-              <EyeOff className="w-2.5 h-2.5" />
+            <span title={i18n.t('hideReply.hiddenTitle', 'Only you and the person who wrote it can see this')} className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+              <EyeOff className="h-3 w-3" />
               {i18n.t('hideReply.hiddenBadge', 'Hidden')}
             </span>
           )}
@@ -849,10 +843,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {/* Same name, different account. Said plainly, and never by hiding
               the comment — the reader decides, this only removes the doubt. */}
           {isImpersonating && (
-            <span
-              title={i18n.t('comments.notCreatorTitle')}
-              className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-[11px] font-semibold text-red-300 leading-none flex-shrink-0"
-            >
+            <span title={i18n.t('comments.notCreatorTitle')} className="shrink-0 text-xs font-medium text-red-300">
               {i18n.t('comments.notCreator')}
             </span>
           )}
@@ -1791,7 +1782,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   const {
     data: commentPages,
     isLoading,
-    error,
+    isLoadingError: failed,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -1929,7 +1920,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     };
   }, [watchPanel, focusCommentId, repliesReady]);
 
-  const loadMoreRow = !isLoading && !error && hasNextPage ? (
+  const loadMoreRow = !isLoading && !failed && hasNextPage ? (
     <div className="flex justify-center py-3">
       <button
         type="button"
@@ -1945,7 +1936,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // Fetch reposters when tab is active. Follow buttons in the list use the
   // shared optimistic override store — instant flip, cross-surface consistent.
   const followOverrides = useFollowOverrides();
-  const { data: repostersData, isLoading: isLoadingReposters, isError: repostersFailed, refetch: refetchReposters } = useQuery({
+  const { data: repostersData, isLoading: isLoadingReposters, isLoadingError: repostersFailed, refetch: refetchReposters } = useQuery({
     queryKey: ['post-reposters', tokenId],
     queryFn: () => getPostReposters(tokenId),
     enabled: activeTab === 'reposts',
@@ -1953,7 +1944,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   });
 
   // Fetch quotes when quotes tab is active (#13)
-  const { data: quotesData, isLoading: isLoadingQuotes, isError: quotesFailed, refetch: refetchQuotes } = useQuery({
+  const { data: quotesData, isLoading: isLoadingQuotes, isLoadingError: quotesFailed, refetch: refetchQuotes } = useQuery({
     queryKey: ['post-quotes', tokenId],
     queryFn: () => getPostQuotes(tokenId),
     enabled: activeTab === 'quotes',
@@ -3239,12 +3230,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       </button>
     </div>
   );
-  const isLoadingReplies = isLoading || (!error && filteredGroupedComments.length === 0
+  const isLoadingReplies = isLoading || (!failed && filteredGroupedComments.length === 0
     && tipWallCards.length === 0 && (isPlaceholderData || (showTipWall && isTipWallLoading)));
   const knownEmpty = knownCount === 0;
   // The window under a feed post is short until it has replies in it.
   const emptySize = page || isMobile || embedded ? 'section' : 'compact';
-  const hideEmptyInline = !!page && !error && activeTab === 'replies' && !isAssistantReplying
+  const hideEmptyInline = !!page && !failed && activeTab === 'replies' && !isAssistantReplying
     && (isLoadingReplies ? knownEmpty : filteredGroupedComments.length === 0);
 
   return (
@@ -3475,7 +3466,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 // The shape of the thread while it arrives, not a spinner.
                 <CommentsLoading />
               )
-            ) : error ? (
+            ) : failed ? (
               <LoadFailed onRetry={refetchComments} />
             ) : (
               <>

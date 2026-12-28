@@ -59,7 +59,7 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading, isError, refetch } = useQuery({
+  const { data: rows = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled: !!address,
@@ -108,7 +108,7 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
 
       {isLoading ? (
         <PageRowsLoading rows={2} label={t('common.loading')} />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <LoadFailed onRetry={refetch} />
       ) : rows.length === 0 ? (
         !adding && <p className="text-sm text-zinc-500">{t('liveStudio.destinations.empty')}</p>

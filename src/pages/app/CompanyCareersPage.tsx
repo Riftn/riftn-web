@@ -90,7 +90,7 @@ export default function CompanyCareersPage() {
             <PageSection><PageRowsLoading rows={3} /></PageSection>
           </>
         )}
-        {!ours && error && (missing ? (
+        {!ours && error && !company && (missing ? (
           <PageEmpty
             icon="careers"
             title={t('careers.noCompany', 'No company here')}

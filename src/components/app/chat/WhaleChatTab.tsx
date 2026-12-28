@@ -219,7 +219,7 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
         <p className="text-sm text-zinc-300 tabular-nums">
           {memberCountLabel(t, count)}
         </p>
-        <p data-holder-gate className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
+        <p data-holder-gate className="text-xs text-zinc-400">
           {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
         </p>
       </div>

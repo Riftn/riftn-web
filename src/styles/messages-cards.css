@@ -34,52 +34,6 @@ html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']
 }
 html[data-theme='osaka'] [data-msg-cards] { --mc-accent: #ff6fb5; }
 
-/* Tabs: the selected one is lit with the Beam underline. */
-[data-msg-cards] [data-msg-cards-tab] {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--scene-muted, rgb(161 161 170));
-  transition: background-color 150ms ease, color 150ms ease;
-}
-[data-msg-cards] [data-msg-cards-tab] svg { width: 14px; height: 14px; }
-@media (hover: hover) { [data-msg-cards] [data-msg-cards-tab]:hover { color: var(--mc-ink); } }
-/* Selected: the ink and the Beam underline only, no box behind it. */
-  [data-msg-cards] [data-msg-cards-tab][aria-selected='true'] { color: var(--mc-ink); background: transparent; }
-[data-msg-cards] [data-msg-cards-tab][aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--mc-accent);
-  box-shadow: 0 0 10px var(--mc-accent);
-}
-[data-msg-cards] [data-msg-cards-tab-count] {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--mc-accent);
-  color: var(--mc-accent-ink);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-[data-msg-cards] [data-msg-cards-tab-count][data-quiet] { background: var(--mc-soft); color: inherit; }
-
 /* The list: the rows live in [data-chat-list-body] (the pull-to-refresh
    wrapper), so the gap sits there. */
 [data-msg-cards] [data-chat-list-body] {
@@ -136,15 +90,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
     padding-top: 6px !important;
   }
   [data-msg-cards] [data-chat-list-body] { gap: 10px; }
-  [data-msg-cards] [data-msg-cards-phone-tabs] {
-    display: flex;
-    gap: 4px;
-    margin: 0 -12px;
-    padding: 2px 12px 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  [data-msg-cards] [data-msg-cards-phone-tabs]::-webkit-scrollbar { display: none; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
     min-height: 72px;
     padding: 12px 14px 12px 12px !important;

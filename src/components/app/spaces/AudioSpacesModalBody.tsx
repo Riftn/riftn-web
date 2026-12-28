@@ -491,7 +491,7 @@ export function AudioSpacesModalBody() {
                 {liveSpaces.length === 0 && listsLoading ? (
                   <PageRowsLoading rows={3} />
                 ) : liveSpaces.length === 0 && liveFailed ? (
-                  <LoadFailed onRetry={refreshSpaces} size="drawer" />
+                  <LoadFailed icon="stages" onRetry={refreshSpaces} size="drawer" />
                 ) : liveSpaces.length === 0 ? (
                   <AppState icon="stages" size="drawer" title={t('stages.noStages')} />
                 ) : (

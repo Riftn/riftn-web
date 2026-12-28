@@ -572,7 +572,7 @@ export function ConversationHistoryDrawer({
               mediaItems.length === 0 && mediaState === 'loading' ? (
                 <PageTilesLoading tiles={6} className="grid grid-cols-3 gap-2 p-3" />
               ) : mediaItems.length === 0 && mediaState === 'failed' ? (
-                <LoadFailed onRetry={fetchMedia} size="drawer" />
+                <LoadFailed icon="assistant" onRetry={fetchMedia} size="drawer" />
               ) : mediaItems.length === 0 ? (
                 <AppState
                   icon="images"
@@ -615,13 +615,7 @@ export function ConversationHistoryDrawer({
                 </div>
               )
             ) : failed && displayedConversations.length === 0 ? (
-              <AppState
-                icon="assistant"
-                title={_copy("copy.e141f9175006", { defaultValue: "Couldn't load conversation history" })}
-                kind="error"
-                size="drawer"
-                primaryAction={{ label: _copy('common.retry', { defaultValue: 'Retry' }), onClick: () => void fetchConversations() }}
-              />
+              <LoadFailed icon="assistant" size="drawer" onRetry={fetchConversations} />
             ) : displayedConversations.length === 0 && !searchQuery ? (
               /* ---- CHATS TAB (empty) ---- */
               <AppState

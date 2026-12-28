@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} er dempet. Innlegg med den er skjult fra feedene dine."
   },
   "audienceWeeks": {
-    "loadFailed": "Kunne ikke laste inn publikummet ditt",
     "empty": "Ingen innloggede seere i disse ukene ennå.",
     "soonBody": "Nye, tilbakevendende og faste seere og følgere vises her uke for uke.",
     "soonTitle": "Publikum per uke kommer snart",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Laster inn …",
-    "sourceError": "Kunne ikke laste inn kilden. Prøv igjen",
     "parentFolder": "Overordnet mappe",
     "docsOnly": "Kun dokumentasjon",
     "people": "Personer",
@@ -1061,7 +1059,6 @@
     "bio": "Biografi",
     "bioPlaceholder": "Fortell oss om deg selv...",
     "socialLinks": "Sosiale lenker",
-    "failedLoadProfile": "Kunne ikke laste profildata",
     "imageTooLarge5": "Bildet må være under 5 MB",
     "imageTooLarge10": "Bildet må være under 10 MB",
     "failedUpdateProfile": "Kunne ikke oppdatere profil",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Kunne ikke koble til den lommeboken",
     "solanaUnlinked": "Solana-lommebok frakoblet",
     "solanaUnlinkFailed": "Kunne ikke koble fra den lommeboken",
-    "sessionsLoadFailed": "Feilet å laste inn sesjoner",
     "sessionRevoked": "Enheten er signert ut",
     "sessionRevokeFailed": "Kunne ikke signere ut denne enheten",
     "sessionsRevokedOne": "1 enhet signert ut",
@@ -1945,7 +1941,6 @@
     "expired": "Utløpt",
     "inactive": "Inaktiv",
     "totalVolume": "Totalt volum",
-    "failedLoadTransactions": "Kunne ikke laste transaksjoner",
     "date": "Dato",
     "type": "Type",
     "amount": "Beløp",
@@ -2414,7 +2409,6 @@
     "writeReply": "Skriv et svar...",
     "replyToComment": "Svar",
     "replyingTo": "Svarer til {{name}}",
-    "requestAuthorChip": "Forfatter",
     "commentEdited": "redigert",
     "showOneMoreReply": "Vis 1 mer svar",
     "showMoreReplies": "Vis {{count}} flere svar",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Brukernavn tilgjengelig!",
     "signUp": "Registrer deg",
     "notFound": "Profil ikke funnet",
-    "unableToLoad": "Kunne ikke laste profilen. Prøv igjen senere.",
     "makeOffer": "Gi tilbud på {{handle}}",
     "submitOffer": "Send tilbud",
     "validOfferAmount": "Skriv inn et gyldig beløp",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Dette fjerner kommentaren og svarene for alle.",
       "signInToComment": "Logg inn for å delta i diskusjonen",
       "empty": "Ingen spørsmål ennå. Start diskusjonen.",
-      "joinOnProposal": "Bli med i diskusjonen",
-      "authorChip": "Forslagsforfatter"
+      "joinOnProposal": "Bli med i diskusjonen"
     },
     "voteFailedHoldTokens": "Avstemning mislyktes. Du må eie Riftn-tokens for å stemme.",
     "closesInDays": "{{count}} minutt(er) igjen",
@@ -3417,7 +3409,6 @@
     "justNow": "Akkurat nå",
     "youFallback": "du",
     "searchPlaceholder": "Søk i kommentarer og sitater...",
-    "loadFailed": "Klarte ikke å laste kommentarer",
     "assistantReplying": "Riftn Assistant svarer…",
     "emptyRepliesTitle": "Ingen svar ennå",
     "emptyQuotesTitle": "Ingen sitater ennå",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tokens bekreftet på {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens bekreftet. Oppdaterer innskuddshistorikken din. Ikke send den igjen.",
-    "pendingSubmitted": "{{amount}} tokens innsendt. Bekreftelse blir fortsatt sjekket. Ikke send den igjen.",
-    "statsLoadFailed": "Kunne ikke laste opp staking-statistikk"
+    "pendingSubmitted": "{{amount}} tokens innsendt. Bekreftelse blir fortsatt sjekket. Ikke send den igjen."
   },
   "communities": {
     "sortTop": "Topp",
@@ -15009,7 +14999,6 @@
     "4759498ac2a7": "Opprett",
     "af8be239071a": "Opprett nytt rom",
     "eb8482c5ca05": "Rominnstillinger",
-    "a802859daeb1": "Chat kunne ikke lastes",
     "979975195132": "Ingen chatrom tilgjengelig",
     "867524581f01": "Hopp til nyeste",
     "1a428649f489": "Rominnstillinger",
@@ -15755,7 +15744,6 @@
     "3a84120779c5": "Sveip for å velge delen",
     "1cb1b494ee3b": "Delen matcher videoen din ({{value1}}).",
     "0418db35eb35": "Bruk denne lyden",
-    "d0c1a3684775": "Sanger lastet ikke inn. Prøv igjen om et øyeblikk.",
     "55fd43d20da5": "Fjern lyd",
     "d14064f80f52": "Legg til lyd",
     "db66c92fd9e0": "Søk etter lyder...",
@@ -16289,7 +16277,6 @@
     "f47bd0deae98": "Bekreft & Betal",
     "b8ed5279e897": "Sender...",
     "f7cb7531a9bf": "Send til vurdering",
-    "e141f9175006": "Feilet å laste inn samtalehistorie",
     "a7367485803a": "Feilet å laste inn samtale",
     "09d6990a101a": "Samtalen er slettet",
     "d14b3e7b0776": "Feilet å slette samtalen",

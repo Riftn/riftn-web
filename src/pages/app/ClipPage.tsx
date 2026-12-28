@@ -62,7 +62,7 @@ export default function ClipPage() {
   }
 
   if (isLoadingError) {
-    return <div data-empty-panes className="px-3 py-4"><LoadFailed size="page" onRetry={refetch} busy={isFetching} /></div>;
+    return <div data-empty-panes className="px-3 py-4"><LoadFailed icon="videos" size="page" onRetry={refetch} busy={isFetching} /></div>;
   }
 
   if (!clip) {

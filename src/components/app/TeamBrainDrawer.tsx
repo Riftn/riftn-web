@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -53,7 +53,7 @@ export default function TeamBrainDrawer({ close }: { close: () => void }) {
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-6 max-h-[75vh] overflow-y-auto">
           {!data && (error
-            ? <AppState kind="error" size="section" title={error.message} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+            ? <LoadFailed size="drawer" onRetry={refetch} busy={isFetching} />
             : <PageRowsLoading rows={4} bare label={t('common.loading')} />)}
           {data && (
             <>

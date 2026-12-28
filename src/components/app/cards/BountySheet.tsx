@@ -155,7 +155,7 @@ export default function BountySheet({ tokenId, open, views, comments, amount, cu
           ) : null}
         </div>
       )}
-      {eligibility.isError ? (
+      {eligibility.isLoadingError ? (
         <LoadFailed onRetry={() => void eligibility.refetch()} busy={eligibility.isFetching} />
       ) : refused || auto ? (
         <p role="status" className="pt-1 text-xs text-zinc-400">

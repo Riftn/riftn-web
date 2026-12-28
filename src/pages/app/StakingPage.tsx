@@ -99,7 +99,7 @@ export default function StakingPage() {
       <div className="min-h-screen max-w-5xl mx-auto">
         <PageIsland icon="staking" title={t('staking.title')} />
         <PageBody>
-          <PageSection><LoadFailed onRetry={config.refetch} size="section" /></PageSection>
+          <PageSection><LoadFailed icon="staking" onRetry={config.refetch} size="section" /></PageSection>
         </PageBody>
       </div>
     );
@@ -758,13 +758,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       <Body>
       {/* Stats error */}
       {statsError && !stats && (
-        <div className="flex items-center justify-center gap-2 text-xs text-white/50">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>{t('staking.statsLoadFailed', "Couldn't load staking stats")}</span>
-          <button onClick={() => refetchStats()} className="text-white underline hover:text-white/80 transition-colors">
-            {t('common.retry', 'Retry')}
-          </button>
-        </div>
+        <LoadFailed onRetry={refetchStats} />
       )}
 
       {/* Stats Grid */}

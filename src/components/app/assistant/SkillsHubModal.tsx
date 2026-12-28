@@ -171,7 +171,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
               {isLoading ? (
                 <PageRowsLoading rows={5} className="py-3" />
               ) : isLoadingError ? (
-                <LoadFailed onRetry={refetch} size="section" />
+                <LoadFailed icon="assistant" onRetry={refetch} size="section" />
               ) : filtered.length === 0 ? (
                 <AppState
                   icon="assistant"

@@ -663,9 +663,9 @@ export default function GovernancePage() {
     { id: 'newest', label: t('governance.newest') },
   ], [t]);
 
-  const { data: proposalsData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGovernanceProposals(sort, search);
+  const { data: proposalsData, isLoading, isLoadingError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGovernanceProposals(sort, search);
   const proposals = useMemo(() => proposalsData?.pages.flat() ?? [], [proposalsData]);
-  const { data: completedProposals, isLoading: isLoadingCompleted, isError: completedFailed, refetch: refetchCompleted } = useCompletedProposals();
+  const { data: completedProposals, isLoading: isLoadingCompleted, isLoadingError: completedFailed, refetch: refetchCompleted } = useCompletedProposals();
   const { data: userVotes } = useGovernanceUserVotes();
   const voteMutation = useVoteGovernanceProposal();
 
@@ -802,7 +802,7 @@ export default function GovernancePage() {
         <>
           {isLoading ? (
             <GovernanceSkeletons />
-          ) : isError ? (
+          ) : isLoadingError ? (
             <PageSection><LoadFailed onRetry={refetch} size="section" icon="governance" /></PageSection>
           ) : proposals.length > 0 ? (
             <div className="space-y-3">
@@ -848,7 +848,7 @@ export default function GovernancePage() {
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
           ) : completedFailed && !completedProposals ? (
-            <LoadFailed onRetry={refetchCompleted} size="section" />
+            <LoadFailed icon="governance" onRetry={refetchCompleted} size="section" />
           ) : passedProposals.length > 0 ? (
             <div className="space-y-3">
               {passedProposals.map((proposal) => (
@@ -878,7 +878,7 @@ export default function GovernancePage() {
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
           ) : completedFailed && !completedProposals ? (
-            <LoadFailed onRetry={refetchCompleted} size="section" />
+            <LoadFailed icon="governance" onRetry={refetchCompleted} size="section" />
           ) : rejectedProposals.length > 0 ? (
             <div className="space-y-3">
               {rejectedProposals.map((proposal) => (

@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} tystades. Inlägg med den döljs i dina flöden."
   },
   "audienceWeeks": {
-    "loadFailed": "Det gick inte att läsa in din publik",
     "empty": "Inga inloggade tittare under dessa veckor än.",
     "soonBody": "Nya, återkommande och regelbundna tittare och följare visas här vecka för vecka.",
     "soonTitle": "Publik per vecka kommer snart",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Laddar…",
-    "sourceError": "Det gick inte att läsa in källan. Försök igen",
     "parentFolder": "Överordnad mapp",
     "docsOnly": "Endast dokumentation",
     "people": "Personer",
@@ -1081,7 +1079,6 @@
     "bio": "Fingeravtryck",
     "bioPlaceholder": "Berätta om dig själv...",
     "socialLinks": "Sociala länkar",
-    "failedLoadProfile": "Kunde inte ladda profildata",
     "imageTooLarge5": "Bilden måste vara under 5MB",
     "imageTooLarge10": "Bilden måste vara under 10MB",
     "failedUpdateProfile": "Kunde inte uppdatera profilen",
@@ -1481,7 +1478,6 @@
     "solanaLinkFailed": "Det gick inte att ansluta den plånboken",
     "solanaUnlinked": "Solana-plånbok frånkopplad",
     "solanaUnlinkFailed": "Det gick inte att koppla från den plånboken",
-    "sessionsLoadFailed": "Det gick inte att läsa in sessioner",
     "sessionRevoked": "Enhet utloggad",
     "sessionRevokeFailed": "Kunde inte logga ut den enheten",
     "sessionsRevokedOne": "1 enhet utloggad",
@@ -1965,7 +1961,6 @@
     "expired": "Utgången",
     "inactive": "Inaktiv",
     "totalVolume": "Total volym",
-    "failedLoadTransactions": "Kunde inte ladda transaktioner",
     "date": "Datum",
     "type": "Typ",
     "amount": "Belopp",
@@ -2434,7 +2429,6 @@
     "writeReply": "Skriv ett svar...",
     "replyToComment": "Svar",
     "replyingTo": "Svarar på {{name}}",
-    "requestAuthorChip": "Författare",
     "commentEdited": "redigerad",
     "showOneMoreReply": "Visa 1 ytterligare svar",
     "showMoreReplies": "Visa {{count}} fler svar",
@@ -2617,7 +2611,6 @@
     "usernameAvailable": "Användarnamnet är tillgängligt!",
     "signUp": "Registrera dig",
     "notFound": "Profilen hittades inte",
-    "unableToLoad": "Kunde inte ladda profilen. Försök senare.",
     "makeOffer": "Erbjud {{handle}}",
     "submitOffer": "Skicka erbjudande",
     "validOfferAmount": "Ange ett giltigt belopp",
@@ -3345,8 +3338,7 @@
       "deleteDescription": "Detta tar bort kommentaren och dess svar för alla.",
       "signInToComment": "Logga in för att delta i diskussionen",
       "empty": "Inga frågor ännu. Starta diskussionen.",
-      "joinOnProposal": "Gå med i diskussionen",
-      "authorChip": "Förslagsförfattare"
+      "joinOnProposal": "Gå med i diskussionen"
     },
     "voteFailedHoldTokens": "Omröstning misslyckades. Du måste inneha Riftn-tokens för att rösta.",
     "closesInDays": "{{count}}d kvar",
@@ -3441,7 +3433,6 @@
     "justNow": "Just nu",
     "youFallback": "du",
     "searchPlaceholder": "Sök i kommentarer och citat...",
-    "loadFailed": "Det gick inte att läsa in kommentarerna",
     "assistantReplying": "Riftn Assistant svarar…",
     "emptyRepliesTitle": "Inga svar än",
     "emptyQuotesTitle": "Inga citat än",
@@ -3872,8 +3863,7 @@
     "stakeConfirmedOn": "{{amount}} tokens bekräftade på {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens bekräftade. Uppdaterar din insättningshistorik. Skicka inte igen.",
-    "pendingSubmitted": "{{amount}} tokens inskickade. Bekräftelse kontrolleras fortfarande. Skicka inte igen.",
-    "statsLoadFailed": "Kunde inte ladda staking-statistik"
+    "pendingSubmitted": "{{amount}} tokens inskickade. Bekräftelse kontrolleras fortfarande. Skicka inte igen."
   },
   "communities": {
     "sortTop": "Topp",
@@ -15032,7 +15022,6 @@
     "4759498ac2a7": "Skapa",
     "af8be239071a": "Skapa nytt rum",
     "eb8482c5ca05": "Rumsinställningar",
-    "a802859daeb1": "Chatten kunde inte laddas",
     "979975195132": "Inga chattrum tillgängliga",
     "867524581f01": "Hoppa till senaste",
     "1a428649f489": "Rumsinställningar",
@@ -15778,7 +15767,6 @@
     "3a84120779c5": "Svep för att välja delen",
     "1cb1b494ee3b": "Delen matchar din video ({{value1}}).",
     "0418db35eb35": "Använd detta ljud",
-    "d0c1a3684775": "Låtar laddades inte. Försök igen om ett ögonblick.",
     "55fd43d20da5": "Ta bort ljud",
     "d14064f80f52": "Lägg till ljud",
     "db66c92fd9e0": "Sök efter ljud...",
@@ -16312,7 +16300,6 @@
     "f47bd0deae98": "Bekräfta och betala",
     "b8ed5279e897": "Skickar...",
     "f7cb7531a9bf": "Skicka för granskning",
-    "e141f9175006": "Det gick inte att läsa in konversationshistoriken",
     "a7367485803a": "Det gick inte att läsa in konversationen",
     "09d6990a101a": "Konversation raderad",
     "d14b3e7b0776": "Det gick inte att ta bort konversationen",

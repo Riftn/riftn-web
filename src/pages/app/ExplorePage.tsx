@@ -1010,7 +1010,7 @@ export default function ExplorePage() {
                 )}
                 {/* Error State */}
                 {!isDebouncingSearch && searchError && (
-                  <LoadFailed size="section" onRetry={retrySearch} />
+                  <LoadFailed icon="search" size="section" onRetry={retrySearch} />
                 )}
 
                 {/* People Results */}
@@ -1184,9 +1184,8 @@ export default function ExplorePage() {
               )}
 
               {scrollerWall && (
-                categoryBrowseFeed.isLoading ? <ScrollerTilesLoading /> : categoryBrowseFeed.isError && !categoryFeedItems.length ? (
-                  <AppState kind="error" title={t('common.failedToLoad')}
-                    primaryAction={{ label: t('common.retry'), onClick: () => void categoryBrowseFeed.refetch() }} />
+                categoryBrowseFeed.isLoading ? <ScrollerTilesLoading /> : categoryBrowseFeed.isLoadingError && !categoryFeedItems.length ? (
+                  <LoadFailed icon="search" size="section" onRetry={categoryBrowseFeed.refetch} />
                 ) : exploreCategoryId && !categoryFeedItems.length ? (
                   <AppState
                     icon="search"
@@ -1223,12 +1222,8 @@ export default function ExplorePage() {
                   
                   {categoryBrowseFeed.isLoading ? (
                     <FeedCardSkeletonList count={3} />
-                  ) : categoryBrowseFeed.isError && categoryFeedItems.length === 0 ? (
-                    <AppState
-                      kind="error"
-                      title={t('common.failedToLoad')}
-                      primaryAction={{ label: t('common.retry'), onClick: () => void categoryBrowseFeed.refetch() }}
-                    />
+                  ) : categoryBrowseFeed.isLoadingError && categoryFeedItems.length === 0 ? (
+                    <LoadFailed icon="search" size="section" onRetry={categoryBrowseFeed.refetch} />
                   ) : categoryFeedItems.length === 0 ? (
                     <AppState
                       icon="search"

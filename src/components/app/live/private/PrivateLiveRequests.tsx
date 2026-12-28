@@ -136,9 +136,9 @@ export function PrivateLiveRequestsButton({ streamId, className }: { streamId: s
   const { t } = useTranslation();
   const phone = useIsMobile();
   const [open, setOpen] = useState(false);
-  const { data, isError, refetch } = usePrivateLiveRequests(streamId, true, open);
+  const { data, isLoadingError, refetch } = usePrivateLiveRequests(streamId, true, open);
   const waiting = data?.waitingCount ?? 0;
-  const list = <PrivateLiveList streamId={streamId} data={data} failed={isError} onRetry={() => void refetch()} />;
+  const list = <PrivateLiveList streamId={streamId} data={data} failed={isLoadingError} onRetry={() => void refetch()} />;
   const title = t('privateLive.people', { defaultValue: 'People' });
   const pill = (
     <button
@@ -181,10 +181,10 @@ export function PrivateLiveRequestsButton({ streamId, className }: { streamId: s
 
 /** Streaming from an encoder there is no picture to put a pill on: the list sits in the page. */
 export function EncoderPrivateList({ streamId }: { streamId: string }) {
-  const { data, isError, refetch } = usePrivateLiveRequests(streamId, true, true);
+  const { data, isLoadingError, refetch } = usePrivateLiveRequests(streamId, true, true);
   return (
     <div data-keep-dark className="flex max-h-[360px] flex-col rounded-xl bg-zinc-900 pb-1">
-      <PrivateLiveList streamId={streamId} data={data} failed={isError} onRetry={() => void refetch()} />
+      <PrivateLiveList streamId={streamId} data={data} failed={isLoadingError} onRetry={() => void refetch()} />
     </div>
   );
 }

@@ -385,7 +385,6 @@
     "noPrograms": "Los programas no pueden ir en una publicación.",
     "noMatch": "Ningún archivo con ese nombre",
     "empty": "Aquí no hay nada todavía",
-    "retry": "Tus archivos no cargaron. Reintentar",
     "priceLabel": "Precio en tokens. Vacío es gratis.",
     "free": "Gratis",
     "remove": "Quitar el archivo",
@@ -488,7 +487,7 @@
   },
   "shortsLayout": {"side": "Botones de Shorts en el lateral"},
   "whySeeing": {"menu": "¿Por qué veo esto?", "title": "¿Por qué veo esto?", "subtitle": "Los principales motivos por los que esta publicación está en tu feed.", "reasonBoosted": "Está promocionada: alguien pagó para mostrarla a más personas.", "reasonFollowing": "Sigues a {{name}}.", "reasonFollowedTag": "Sigues {{topic}}.", "reasonTopic": "Trata sobre {{topic}}.", "reasonPopular": "A mucha gente le gusta y la comenta.", "reasonNewCreator": "Es de un creador nuevo que ayudamos a la gente a descubrir.", "reasonRecent": "Se publicó en el último día.", "reasonDiscover": "Está aquí para ayudarte a encontrar creadores más allá de los que sigues.", "tuneTitle": "Ajusta tu feed", "more": "Más como esto", "moreTopicHint": "Sigue {{topic}} para que sus publicaciones lleguen a tu feed de Siguiendo", "moreCreatorHint": "Seguir a {{name}}", "moreDone": "Entendido. Verás más publicaciones sobre {{topic}}.", "fewer": "Menos como esto", "fewerHint": "Oculta esta publicación y ve menos parecidas", "mute": "Silenciar {{topic}}", "muteHint": "Oculta de tus feeds las publicaciones con esta etiqueta. Deshazlo cuando quieras en Palabras silenciadas.", "muteDone": "{{topic}} silenciado. Las publicaciones con él están ocultas en tus feeds."},
-  "audienceWeeks": {"loadFailed": "No se pudo cargar tu audiencia", "empty": "Aún no hay espectadores con sesión iniciada en estas semanas.", "soonBody": "Aquí verás semana a semana a los espectadores nuevos, recurrentes y habituales, y a los seguidores.", "soonTitle": "La audiencia por semana llega pronto", "howCounted": "Nuevos: ven tus publicaciones por primera vez. Recurrentes: ya las han visto. Habituales: vieron en 3 de las últimas 4 semanas. Seguidores: espectadores que te siguen. Solo espectadores con sesión iniciada.", "perWeek": "Espectadores por semana", "followersShare": "{{pct}}% de los espectadores", "followers": "Seguidores", "regular": "Habituales", "returning": "Recurrentes", "new": "Nuevos", "last7": "últimos 7 días", "title": "Audiencia por semana"},
+  "audienceWeeks": { "empty": "Aún no hay espectadores con sesión iniciada en estas semanas.", "soonBody": "Aquí verás semana a semana a los espectadores nuevos, recurrentes y habituales, y a los seguidores.", "soonTitle": "La audiencia por semana llega pronto", "howCounted": "Nuevos: ven tus publicaciones por primera vez. Recurrentes: ya las han visto. Habituales: vieron en 3 de las últimas 4 semanas. Seguidores: espectadores que te siguen. Solo espectadores con sesión iniciada.", "perWeek": "Espectadores por semana", "followersShare": "{{pct}}% de los espectadores", "followers": "Seguidores", "regular": "Habituales", "returning": "Recurrentes", "new": "Nuevos", "last7": "últimos 7 días", "title": "Audiencia por semana"},
   "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar"},
   "upload": {"editVideo": "Editar vídeo"},
   "chatBubble": {
@@ -844,7 +843,7 @@
     "share": "Compartir",
     "shareText": "Podcasters: traed vuestro programa a Riftn. Publicad episodios, emitid en directo y cobrad de vuestros oyentes."
   },
-  "collected": {"showSpam": "Mostrar {{value}} ocultos como spam", "hideSpam": "Ocultar NFT de spam", "tab": "Coleccionados", "walletTitle": "NFTs", "all": "Todos", "chains": "Redes", "showOnProfile": "Mostrar en mi perfil", "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.", "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.", "private": "Coleccionados es privado", "error": "No se pudieron leer los NFTs ahora", "emptyOwn": "Aún no hay NFTs en tu billetera", "empty": "Aún no hay NFTs", "emptyBody": "Aquí aparecen los NFTs en BNB, Base, Ethereum, Polygon y Robinhood.", "someFailed": "No se pudo leer {{chains}} ahora.", "more": "Mostrar más", "settingsTitle": "Mostrar mis NFTs en mi perfil", "settingsDesc": "Tu pestaña Coleccionados lista los NFTs que tiene tu billetera en todas las redes.", "newestFirst": "Más recientes primero", "oldestFirst": "Más antiguos primero", "removeShown": "Quita {{name}} de tu cartera"},
+  "collected": {"showSpam": "Mostrar {{value}} ocultos como spam", "hideSpam": "Ocultar NFT de spam", "tab": "Coleccionados", "walletTitle": "NFTs", "all": "Todos", "chains": "Redes", "showOnProfile": "Mostrar en mi perfil", "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.", "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.", "private": "Coleccionados es privado", "emptyOwn": "Aún no hay NFTs en tu billetera", "empty": "Aún no hay NFTs", "emptyBody": "Aquí aparecen los NFTs en BNB, Base, Ethereum, Polygon y Robinhood.", "someFailed": "No se pudo leer {{chains}} ahora.", "more": "Mostrar más", "settingsTitle": "Mostrar mis NFTs en mi perfil", "settingsDesc": "Tu pestaña Coleccionados lista los NFTs que tiene tu billetera en todas las redes.", "newestFirst": "Más recientes primero", "oldestFirst": "Más antiguos primero", "removeShown": "Quita {{name}} de tu cartera"},
   "tvAppPage": {
     "title": "App de TV",
     "metaTitle": "App Riftn TV para Android TV, Google TV y Fire TV | Riftn",
@@ -2509,7 +2508,6 @@
     "hourTip": "Publica un poco antes para llegar a ellos",
     "prevMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
-    "loadFailed": "No se pudo cargar este mes",
     "emptyMonth": "Todavía no hay nada este mes.",
     "emptyDay": "Nada en este día.",
     "activeDays": "Días activos: {{n}} de {{total}}",
@@ -3066,7 +3064,6 @@
     "bio": "Biografía",
     "bioPlaceholder": "Cuéntanos sobre ti...",
     "socialLinks": "Redes sociales",
-    "failedLoadProfile": "Error al cargar datos del perfil",
     "imageTooLarge5": "La imagen debe ser menor de 5MB",
     "imageTooLarge10": "La imagen debe ser menor de 10MB",
     "failedUpdateProfile": "Error al actualizar perfil",
@@ -3481,7 +3478,6 @@
     "solanaLinkFailed": "No se pudo conectar esa billetera",
     "solanaUnlinked": "Billetera de Solana desconectada",
     "solanaUnlinkFailed": "No se pudo desconectar esa billetera",
-    "sessionsLoadFailed": "No se pudieron cargar las sesiones",
     "sessionRevoked": "Dispositivo desconectado",
     "sessionRevokeFailed": "No se pudo desconectar ese dispositivo",
     "sessionsRevokedOne": "1 dispositivo desconectado",
@@ -4054,7 +4050,6 @@
     "expired": "Vencida",
     "inactive": "Inactiva",
     "totalVolume": "Volumen total",
-    "failedLoadTransactions": "Error al cargar transacciones",
     "date": "Fecha",
     "type": "Tipo",
     "amount": "Monto",
@@ -4702,7 +4697,6 @@
     "writeReply": "Escribe una respuesta...",
     "replyToComment": "Responder",
     "replyingTo": "Respondiendo a {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "editado",
     "showOneMoreReply": "Mostrar 1 respuesta más",
     "showMoreReplies": "Mostrar {{count}} respuestas más",
@@ -4966,7 +4960,6 @@
     "usernameAvailable": "¡Nombre de usuario disponible!",
     "signUp": "Registrarse",
     "notFound": "Perfil no encontrado",
-    "unableToLoad": "Este perfil no se cargó",
     "makeOffer": "Hacer oferta por {{handle}}",
     "submitOffer": "Enviar oferta",
     "validOfferAmount": "Por favor ingresa un monto válido",
@@ -5848,8 +5841,7 @@
       "deleteDescription": "Esto elimina el comentario y sus respuestas para todos.",
       "signInToComment": "Inicia sesión para unirte a la discusión",
       "empty": "Aún no hay preguntas. Comienza la discusión.",
-      "joinOnProposal": "Únete a la discusión",
-      "authorChip": "Autor de la propuesta"
+      "joinOnProposal": "Únete a la discusión"
     },
     "voteFailedHoldTokens": "Voto fallido. Debes tener tokens Riftn para votar.",
     "closesInDays": "quedan {{count}} d",
@@ -5944,7 +5936,6 @@
     "justNow": "Justo ahora",
     "youFallback": "tú",
     "searchPlaceholder": "Buscar comentarios y citas...",
-    "loadFailed": "No se pudieron cargar los comentarios",
     "assistantReplying": "Riftn Assistant está respondiendo…",
     "emptyRepliesTitle": "Aún no hay respuestas",
     "emptyQuotesTitle": "Aún no hay citas",
@@ -6415,8 +6406,7 @@
     "stakeConfirmedOn": "{{amount}} tokens confirmados en {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens confirmados. Actualizando tu historial de depósitos. No lo envíes de nuevo.",
-    "pendingSubmitted": "{{amount}} tokens enviados. La confirmación aún se está verificando. No lo envíes de nuevo.",
-    "statsLoadFailed": "No se pudieron cargar las estadísticas de staking"
+    "pendingSubmitted": "{{amount}} tokens enviados. La confirmación aún se está verificando. No lo envíes de nuevo."
   },
   "communities": {
     "club": {
@@ -15827,7 +15817,6 @@
   },
   "buildActivity": {
     "loadingSource": "Cargando…",
-    "sourceError": "No se pudo cargar el origen. Reintentar",
     "parentFolder": "Carpeta principal",
     "docsOnly": "Solo documentación",
     "people": "Personas",
@@ -19468,7 +19457,6 @@
     "4759498ac2a7": "Crear",
     "af8be239071a": "Crear nueva sala",
     "eb8482c5ca05": "Configuración de sala",
-    "a802859daeb1": "No se pudo cargar el chat",
     "979975195132": "No hay salas de chat disponibles",
     "867524581f01": "Ir al último",
     "1a428649f489": "Configuración de la sala",
@@ -20215,7 +20203,6 @@
     "3a84120779c5": "Desliza para elegir la parte",
     "1cb1b494ee3b": "La parte coincide con tu vídeo ({{value1}}).",
     "0418db35eb35": "Usar este sonido",
-    "d0c1a3684775": "Las canciones no se han cargado. Inténtalo de nuevo en un momento.",
     "55fd43d20da5": "Eliminar sonido",
     "d14064f80f52": "Añadir sonido",
     "db66c92fd9e0": "Buscar sonidos...",
@@ -20751,7 +20738,6 @@
     "f47bd0deae98": "Confirmar y pagar",
     "b8ed5279e897": "Enviando...",
     "f7cb7531a9bf": "Enviar para revisión",
-    "e141f9175006": "Error al cargar historial de conversación",
     "a7367485803a": "Error al cargar conversación",
     "09d6990a101a": "Conversación eliminada",
     "d14b3e7b0776": "Error al eliminar la conversación",

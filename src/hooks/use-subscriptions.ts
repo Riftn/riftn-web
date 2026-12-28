@@ -102,6 +102,7 @@ export function useMySubscriptions() {
     subscriptions: subscriptionsQuery.data || [],
     isLoading: subscriptionsQuery.isLoading,
     isError: subscriptionsQuery.isError,
+    isLoadingError: subscriptionsQuery.isLoadingError,
     error: subscriptionsQuery.error,
     refetch: subscriptionsQuery.refetch,
   };

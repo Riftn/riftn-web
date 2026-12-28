@@ -56,7 +56,7 @@ export default function EventsPage() {
   }, []);
 
   const onUpcoming = filter === 'upcoming';
-  const { data: events = [], isLoading, isError, refetch } = useEvents(null, filter, true, onUpcoming ? REFRESH_MS : false);
+  const { data: events = [], isLoading, isLoadingError, refetch } = useEvents(null, filter, true, onUpcoming ? REFRESH_MS : false);
 
   const handleCreate = () => {
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -102,7 +102,7 @@ export default function EventsPage() {
               <div key={i} className="h-48 rounded-xl theme-skeleton animate-pulse" />
             ))}
           </div>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="events" /></PageSection>
         ) : onUpcoming ? (
           <Upcoming events={events} planner={events.length > 0 ? (

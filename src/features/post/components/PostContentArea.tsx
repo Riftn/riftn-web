@@ -1091,14 +1091,7 @@ export function PostContentArea({
           !canPost && "hidden"
         )}>
           <span className="text-xs text-zinc-500">{_copy("copy.76d6aad1a2a0", { defaultValue: "In:" })}</span>
-          {destinations.map(dest => (
-            <span
-              key={dest}
-              className="text-xs px-1.5 py-0.5 rounded-lg bg-white/10 text-zinc-300"
-            >
-              {dest}
-            </span>
-          ))}
+          <span className="text-xs text-zinc-300">{destinations.join(', ')}</span>
           {onOpenCategories && (
             <button
               type="button"

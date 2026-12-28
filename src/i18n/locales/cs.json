@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ztlumeno. Příspěvky s ním jsou skryté z vašich kanálů."
   },
   "audienceWeeks": {
-    "loadFailed": "Publikum se nepodařilo načíst",
     "empty": "V těchto týdnech zatím žádní přihlášení diváci.",
     "soonBody": "Noví, vracející se a pravidelní diváci a sledující se zde zobrazí týden po týdnu.",
     "soonTitle": "Publikum po týdnech už brzy",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Načítání…",
-    "sourceError": "Zdroj se nepodařilo načíst. Zkuste to znovu",
     "parentFolder": "Nadřazená složka",
     "docsOnly": "Pouze dokumentace",
     "people": "Lidé",
@@ -1081,7 +1079,6 @@
     "bio": "Otisk prstu",
     "bioPlaceholder": "Řekněte něco o sobě...",
     "socialLinks": "Sociální odkazy",
-    "failedLoadProfile": "Nepodařilo se načíst data profilu",
     "imageTooLarge5": "Obrázek musí být menší než 5MB",
     "imageTooLarge10": "Obrázek musí být menší než 10MB",
     "failedUpdateProfile": "Aktualizace profilu selhala",
@@ -1481,7 +1478,6 @@
     "solanaLinkFailed": "Tuto peněženku se nepodařilo připojit",
     "solanaUnlinked": "Peněženka Solana odpojena",
     "solanaUnlinkFailed": "Tuto peněženku se nepodařilo odpojit",
-    "sessionsLoadFailed": "Načtení relací se nezdařilo",
     "sessionRevoked": "Zařízení odhlášeno",
     "sessionRevokeFailed": "Zařízení se nepodařilo odhlásit",
     "sessionsRevokedOne": "1 zařízení odhlášeno",
@@ -1965,7 +1961,6 @@
     "expired": "Vypršelo",
     "inactive": "Neaktivní",
     "totalVolume": "Celkový objem",
-    "failedLoadTransactions": "Načtení transakcí selhalo",
     "date": "Datum",
     "type": "Typ",
     "amount": "Částka",
@@ -2434,7 +2429,6 @@
     "writeReply": "Napište odpověď...",
     "replyToComment": "Odpovědět",
     "replyingTo": "Odpovídám {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "upraveno",
     "showOneMoreReply": "Zobrazit ještě 1 odpověď",
     "showMoreReplies": "Zobrazit více odpovědí {{count}}",
@@ -2617,7 +2611,6 @@
     "usernameAvailable": "Uživatelské jméno je dostupné!",
     "signUp": "Registrace",
     "notFound": "Profil nenalezen",
-    "unableToLoad": "Nelze načíst profil. Zkuste to později.",
     "makeOffer": "Nabídnout {{handle}}",
     "submitOffer": "Odeslat nabídku",
     "validOfferAmount": "Zadejte platnou částku",
@@ -3345,8 +3338,7 @@
       "deleteDescription": "Tímto odstraníte komentář a jeho odpovědi pro všechny.",
       "signInToComment": "Přihlaste se a připojte se k diskusi",
       "empty": "Zatím žádné otázky. Začněte diskusi.",
-      "joinOnProposal": "Zapojte se do diskuse",
-      "authorChip": "Autor návrhu"
+      "joinOnProposal": "Zapojte se do diskuse"
     },
     "voteFailedHoldTokens": "Hlasování selhalo. Pro hlasování musíte držet tokeny Riftn.",
     "closesInDays": "{{count}} zbylo",
@@ -3441,7 +3433,6 @@
     "justNow": "Právě teď",
     "youFallback": "vy",
     "searchPlaceholder": "Hledat v komentářích a citacích...",
-    "loadFailed": "Komentáře se nepodařilo načíst",
     "assistantReplying": "Asistent Riftn odpovídá…",
     "emptyRepliesTitle": "Zatím žádné odpovědi",
     "emptyQuotesTitle": "Zatím žádné citace",
@@ -3872,8 +3863,7 @@
     "stakeConfirmedOn": "{{amount}} tokenů potvrzeno na {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokenů potvrzeno. Aktualizuji historii vkladů. Neodesílejte znovu.",
-    "pendingSubmitted": "{{amount}} tokenů odesláno. Potvrzení se stále kontroluje. Neodesílejte znovu.",
-    "statsLoadFailed": "Nedařilo se načíst statistiky stakingu"
+    "pendingSubmitted": "{{amount}} tokenů odesláno. Potvrzení se stále kontroluje. Neodesílejte znovu."
   },
   "communities": {
     "sortTop": "Top",
@@ -15047,7 +15037,6 @@
     "4759498ac2a7": "Vytvořit",
     "af8be239071a": "Vytvořit novou místnost",
     "eb8482c5ca05": "Nastavení pokoje",
-    "a802859daeb1": "Chat se nepodařilo načíst.",
     "979975195132": "Nejsou k dispozici žádné chatovací místnosti",
     "867524581f01": "Přejít na nejnovější",
     "1a428649f489": "Nastavení pokoje",
@@ -15793,7 +15782,6 @@
     "3a84120779c5": "Posunutím vyber část",
     "1cb1b494ee3b": "Část odpovídá vašemu videu ({{value1}}).",
     "0418db35eb35": "Použít tento zvuk",
-    "d0c1a3684775": "Skladby se nenačetly. Zkus to za chvíli znovu.",
     "55fd43d20da5": "Odebrat zvuk",
     "d14064f80f52": "Přidat zvuk",
     "db66c92fd9e0": "Hledat zvuky...",
@@ -16327,7 +16315,6 @@
     "f47bd0deae98": "Potvrdit a zaplatit",
     "b8ed5279e897": "Odesílání...",
     "f7cb7531a9bf": "Odeslat ke kontrole",
-    "e141f9175006": "Načtení historie konverzací se nezdařilo",
     "a7367485803a": "Konverzaci se nepodařilo načíst",
     "09d6990a101a": "Konverzace smazána",
     "d14b3e7b0776": "Odstranění konverzace se nezdařilo",

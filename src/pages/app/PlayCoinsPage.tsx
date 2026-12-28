@@ -316,7 +316,7 @@ export default function PlayCoinsPage() {
             {isLoading ? (
               <PageSection><PageRowsLoading /></PageSection>
             ) : isError && !data ? (
-              <PageSection><LoadFailed onRetry={refetch} /></PageSection>
+              <PageSection><LoadFailed icon="wallet" onRetry={refetch} size="section" /></PageSection>
             ) : null}
 
             {!wallet && !isLoading ? (

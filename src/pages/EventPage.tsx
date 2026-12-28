@@ -18,7 +18,7 @@ export default function EventPage() {
   const queryClient = useQueryClient();
   const num = eventNumber ? parseInt(eventNumber, 10) : NaN;
 
-  const { data: event, isLoading, isError } = useQuery({
+  const { data: event, isLoading } = useQuery({
     queryKey: ['event-by-number', num],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -54,7 +54,7 @@ export default function EventPage() {
 
   // Bad number in the URL, missing event, or a failed fetch — without this
   // the closed drawer below renders nothing and the page is a dead blank.
-  if (isNaN(num) || isError || !event) {
+  if (isNaN(num) || !event) {
     return (
       <div className="min-h-screen">
         <PageIsland back onBack={() => navigate('/app/events')} title={t('events.title', 'Events')} />

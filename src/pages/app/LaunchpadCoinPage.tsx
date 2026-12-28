@@ -39,8 +39,8 @@ export default function LaunchpadCoinPage() {
   const { mintId } = useParams<{ mintId: string }>();
   const location = useLocation();
   const base = getLaunchpadBase(location.pathname);
-  const { data: token, isLoading, isError, refetch } = useLaunchpadToken(mintId);
-  const { data: trades = [], isLoading: tradesLoading, isError: tradesFailed, refetch: refetchTrades } = useLaunchpadTrades(mintId);
+  const { data: token, isLoading, isLoadingError, refetch } = useLaunchpadToken(mintId);
+  const { data: trades = [], isLoading: tradesLoading, isLoadingError: tradesFailed, refetch: refetchTrades } = useLaunchpadTrades(mintId);
   const creatorName = usePersonName(token?.creator_address);
 
   const island = (
@@ -67,7 +67,7 @@ export default function LaunchpadCoinPage() {
             </div>
             <PageSection as="div" className="h-64"><div className="theme-skeleton h-full animate-pulse rounded-lg" /></PageSection>
           </div>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
         ) : (
           <PageEmpty icon="search" title={t('launchpad.coinNotFound')} />

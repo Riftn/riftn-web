@@ -13,7 +13,6 @@
 .maintenance-header span { padding-left: 24px; border-left: 1px solid #ffffff24; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #bbb; }
 .maintenance-main { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 40px; padding: 64px 0; }
 .maintenance-copy { flex: 1; min-width: 0; }
-.maintenance-eyebrow { margin-bottom: 24px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #bbb; }
 .maintenance-copy h1 { max-width: 600px; margin: 0 0 28px; font-size: clamp(40px, 6vw, 76px); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; white-space: pre-line; text-wrap: balance; }
 .maintenance-description { max-width: 360px; margin-bottom: 32px; font-size: 16px; line-height: 1.75; color: #aaa; }
 .maintenance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
@@ -33,7 +32,6 @@
   .maintenance-copy { flex: none; }
   .maintenance-copy h1 { font-size: 44px; max-width: 330px; margin-inline: auto; }
   .maintenance-description, .maintenance-feedback { margin-inline: auto; }
-  .maintenance-eyebrow { margin-bottom: 18px; }
   .maintenance-actions { justify-content: center; gap: 18px; }
   .maintenance-bottomline { font-size: 10px; }
 }

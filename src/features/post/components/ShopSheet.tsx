@@ -99,7 +99,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
   // `any` matches how the rest of the stores surfaces type listing rows: the
   // generated Row types `images` as Json, which fights every consumer.
-  const { data: listings = [], isLoading: listingsLoading, isError: listingsFailed, refetch: refetchListings } = useMyListings();
+  const { data: listings = [], isLoading: listingsLoading, isLoadingError: listingsFailed, refetch: refetchListings } = useMyListings();
   const sellable = useMemo(
     () => (listings as any[]).filter(l => l.status === 'active'),
     [listings],

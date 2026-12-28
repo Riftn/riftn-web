@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} makunna. Bila minnu b'a ye, olu dogolen don i ka filw kɔnɔ."
   },
   "audienceWeeks": {
-    "loadFailed": "I ka lajɛbagaw ma se ka labɔ",
     "empty": "Donnen lajɛbaga si tɛ dɔgɔkun ninnu kɔnɔ fɔlɔ.",
     "soonBody": "Lajɛbaga kuraw, seginbagaw, tuma bɛɛ lajɛbagaw ani tugubagaw bɛna yira yan dɔgɔkun o dɔgɔkun.",
     "soonTitle": "Lajɛbagaw dɔgɔkun o dɔgɔkun bɛ na sɔni",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Loading…",
-    "sourceError": "Source ma se ka lajɛ. Segin ka a lajɛ",
     "parentFolder": "Parent folder",
     "docsOnly": "Documentation dɔrɔn",
     "people": "Mɔgɔw",
@@ -932,7 +930,6 @@
     "bio": "I yɛrɛ ɲɛfɔli",
     "bioPlaceholder": "Kɔrɔbɔ kɛ bɔ",
     "socialLinks": "Kɔrɔbɔ",
-    "failedLoadProfile": "Kɔrɔbɔ kɛ bɔ",
     "imageTooLarge5": "Fɔlɔw 5MB kɛ",
     "imageTooLarge10": "Fɔlɔw 10MB kɛ",
     "failedUpdateProfile": "Kɔrɔbɔ kɛ bɔ",
@@ -1326,7 +1323,6 @@
     "solanaLinkFailed": "O wari bɔrɔ ma se ka siri",
     "solanaUnlinked": "Solana wari bɔrɔ bɔra a la",
     "solanaUnlinkFailed": "O wari bɔrɔ ma se ka bɔ",
-    "sessionsLoadFailed": "Sessions bɔli tɛ se ka kɛ",
     "sessionRevoked": "Masin bɔra kɔnɔ",
     "sessionRevokeFailed": "Masin in tɛ se ka bɔ",
     "sessionsRevokedOne": "Masin 1 bɔra kɔnɔ",
@@ -1848,7 +1844,6 @@
     "expired": "Kɔrɔbɔ",
     "inactive": "Kɔrɔbɔ",
     "totalVolume": "Kɔrɔbɔ",
-    "failedLoadTransactions": "Kɔrɔbɔ bɔ",
     "date": "Kɔrɔbɔ",
     "type": "Kɔrɔbɔ",
     "amount": "Kɔrɔbɔ",
@@ -2310,7 +2305,6 @@
     "writeReply": "Jalɛnɛn...",
     "replyToComment": "Jalɛnɛn",
     "replyingTo": "Jalɛnɛn {{name}}",
-    "requestAuthorChip": "Sɛnɛkɛla",
     "commentEdited": "kɛla",
     "showOneMoreReply": "Ɛnɛn 1 jalɛnɛn",
     "showMoreReplies": "Ɛnɛn {{count}} jalɛnɛn",
@@ -2497,7 +2491,6 @@
     "usernameAvailable": "Kɔrɔbɔ",
     "signUp": "Sɔgɔma",
     "notFound": "Kɔrɔbɔ bɔ",
-    "unableToLoad": "Kɔrɔbɔ bɔ",
     "makeOffer": "Kɔrɔbɔ {{handle}}",
     "submitOffer": "Kɔrɔbɔ",
     "validOfferAmount": "Kɔrɔbɔ",
@@ -3224,8 +3217,7 @@
       "deleteDescription": "O b'a to mɔgɔ si tɛ se ka kuma n'a ka jaabiliw fɔ.",
       "signInToComment": "I ka kan ka sɛbɛri kɛ walisa ka se ka baro kɛ",
       "empty": "O kama, n' tun b'a fɛ ka kuma n' fɛ.",
-      "joinOnProposal": "O be se ka kɛ sababu ye an be baro kɛ",
-      "authorChip": "Sɛbɛbaga"
+      "joinOnProposal": "O be se ka kɛ sababu ye an be baro kɛ"
     },
     "voteFailedHoldTokens": "I ka kan ka Riftn ka tagamasiyɛnw mara walisa ka se ka vote.",
     "closesInDays": "{{count}}d bɛ kɔfɛ",
@@ -3320,7 +3312,6 @@
     "justNow": "Sisan",
     "youFallback": "e",
     "searchPlaceholder": "Hakilinaw ni kumasenw ɲini...",
-    "loadFailed": "Hakilinaw ma se ka lajɛ",
     "assistantReplying": "Riftn Assistant bɛ jaabi sɛbɛn…",
     "emptyRepliesTitle": "Jaabi si tɛ yen fɔlɔ",
     "emptyQuotesTitle": "Kumasen si tɛ yen fɔlɔ",
@@ -3741,8 +3732,7 @@
     "stakeConfirmedOn": "{{amount}}tokens confirm on {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}}tokensconfirmed. I ka wari mara kunnafoniw ka kan ka yɛlɛ. N'i ma siran, o be yɛlɛma ka kɛ ten.",
-    "pendingSubmitted": "{{amount}}tokens submitted. Confirmation be to ka sɛgɛsɛgɛ. N'i ma siran, o be yɛlɛma ka kɛ ten.",
-    "statsLoadFailed": "Staking stats tɛ se ka jira"
+    "pendingSubmitted": "{{amount}}tokens submitted. Confirmation be to ka sɛgɛsɛgɛ. N'i ma siran, o be yɛlɛma ka kɛ ten."
   },
   "communities": {
     "sortTop": "Sanfɛ",
@@ -14834,7 +14824,6 @@
     "4759498ac2a7": "Ka danfɛnw dan",
     "af8be239071a": "Ka boon kura dɔ lɔ",
     "eb8482c5ca05": "Fɛɛn minw be sɔrɔ o yɔrɔ la",
-    "a802859daeb1": "A tun tɛ se ka foyi kɛ",
     "979975195132": "Mɔgɔ tɛ se ka baro kɛ ni mɔgɔ tɛ",
     "867524581f01": "O kɔ, a ye dɔ fara a ka baara kan",
     "1a428649f489": "Fɛɛn minw be sɔrɔ o yɔrɔ la",
@@ -15579,7 +15568,6 @@
     "3a84120779c5": "Sɛri ka yɔrɔ nin sugandi",
     "1cb1b494ee3b": "O yɔrɔ bɛnna i ka videwo ma ({{value1}}).",
     "0418db35eb35": "I ka nin fɛɛn nin kɛ",
-    "d0c1a3684775": "Dɔnkiliw ma don. I ka jija k'a kɛ tugun yɛrɛ sisan.",
     "55fd43d20da5": "Duvɛn fɔli bɔsi",
     "d14064f80f52": "Dɔnkili fara a kan",
     "db66c92fd9e0": "Dɔnkiliw ɲinini...",
@@ -16106,7 +16094,6 @@
     "f47bd0deae98": "Ka wari di ani ka wari di",
     "b8ed5279e897": "A ci dɔ ma A ci dɔ ma...",
     "f7cb7531a9bf": "N'i b'a fɛ ka sɛgɛsɛgɛri kɛ, i ka kan ka",
-    "e141f9175006": "O tɛ se ka kɛ sababu ye mɔgɔ tɛ se ka baro kɛ ni mɔgɔ ye.",
     "a7367485803a": "Kumaɲɔgɔnya kɛcogo",
     "09d6990a101a": "Baro jɔsira",
     "d14b3e7b0776": "Ka kumaɲɔgɔnya nɔgɔya",

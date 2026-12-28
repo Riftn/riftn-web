@@ -75,7 +75,7 @@ export function FeatureRequestComments({
   const { t } = useI18n();
   const { walletAddress } = useAuth();
 
-  const { data: allThreads, isLoading, isError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
+  const { data: allThreads, isLoading, isLoadingError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
   // Nobody reads a comment across a block. The team still sees every one.
   const blocked = useBlockedPeople();
   const everyone = !blocked.size || isFeatureStatusEditor(walletAddress);
@@ -99,7 +99,6 @@ export function FeatureRequestComments({
     edited: t('features.commentEdited'),
     empty: t('features.noComments'),
     showMoreReplies: (count) => (count === 1 ? t('features.showOneMoreReply') : t('features.showMoreReplies', { count })),
-    authorChip: t('features.requestAuthorChip'),
   }), [t]);
 
   // Same paperclip and GIFs a post comment has; files land in the board's own
@@ -123,7 +122,7 @@ export function FeatureRequestComments({
       draftScope={`thread:featureRequestId:${featureRequestId}`}
       threads={threads}
       isLoading={isLoading}
-      isError={isError}
+      isError={isLoadingError}
       isFetching={isFetching}
       onRetry={() => { void refetch(); }}
       entityAuthorAddress={featureAuthorAddress}

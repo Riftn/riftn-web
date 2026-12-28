@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} dibisokake. Kiriman sing ana iku didelikake saka feed sampeyan."
   },
   "audienceWeeks": {
-    "loadFailed": "Ora bisa ngemot pamirsa sampeyan",
     "empty": "Durung ana pamirsa sing mlebu ing minggu-minggu iki.",
     "soonBody": "Pamirsa anyar, bali maneh lan rutin uga pandherek bakal katon ing kene saben minggu.",
     "soonTitle": "Pamirsa saben minggu bakal teka",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Lagi dimuat…",
-    "sourceError": "Ora bisa mbukak sumber. Coba manèh",
     "parentFolder": "Folder induk",
     "docsOnly": "Mung dokumentasi",
     "people": "Wong",
@@ -1063,7 +1061,6 @@
     "bio": "Sidik jari",
     "bioPlaceholder": "Critakna babagan awakmu...",
     "socialLinks": "Pranala Sosial",
-    "failedLoadProfile": "Gagal ngemot profil",
     "imageTooLarge5": "Gambar kudu kurang saka 5MB",
     "imageTooLarge10": "Gambar kudu kurang saka 10MB",
     "failedUpdateProfile": "Gagal nganyari profil",
@@ -1463,7 +1460,6 @@
     "solanaLinkFailed": "Ora bisa nyambungake dompet kuwi",
     "solanaUnlinked": "Dompet Solana wis dipedhot",
     "solanaUnlinkFailed": "Ora bisa medhot dompet kuwi",
-    "sessionsLoadFailed": "Gagal mbukak sesi",
     "sessionRevoked": "Piranti wis metu",
     "sessionRevokeFailed": "Ora bisa ngetokake piranti kasebut",
     "sessionsRevokedOne": "1 piranti wis metu",
@@ -1947,7 +1943,6 @@
     "expired": "Kedaluwarsa",
     "inactive": "Ora Aktif",
     "totalVolume": "Total Volume",
-    "failedLoadTransactions": "Gagal ngemot transaksi",
     "date": "Tanggal",
     "type": "Jenis",
     "amount": "Jumlah",
@@ -2416,7 +2411,6 @@
     "writeReply": "Balas...",
     "replyToComment": "Balasan",
     "replyingTo": "Membalas {{name}}",
-    "requestAuthorChip": "Penulis",
     "commentEdited": "disunting",
     "showOneMoreReply": "Tampilkan 1 balasan lagi",
     "showMoreReplies": "Tampilkan {{count}} balasan lagi",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "Jeneng pangguna kasedhiya!",
     "signUp": "Daftar",
     "notFound": "Profil Ora Ditemokake",
-    "unableToLoad": "Ora bisa ngemot profil. Mangga coba maneh mengko.",
     "makeOffer": "Gawe tawaran kanggo {{handle}}",
     "submitOffer": "Kirim Tawaran",
     "validOfferAmount": "Mangga lebokna jumlah tawaran sing valid",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "Iki bakal mbusak komentar lan wangsulané kanggo kabèh wong.",
       "signInToComment": "Mlebu kanggo gabung ing dhiskusi",
       "empty": "Durung ana pitakonan. Wiwiti dhiskusi.",
-      "joinOnProposal": "Gabung ing dhiskusi",
-      "authorChip": "Panulis usulan"
+      "joinOnProposal": "Gabung ing dhiskusi"
     },
     "voteFailedHoldTokens": "Voting gagal. Sampeyan kudu duwe token Riftn kanggo milih.",
     "closesInDays": "{{count}} dhisik",
@@ -3419,7 +3411,6 @@
     "justNow": "Saiki wae",
     "youFallback": "sampeyan",
     "searchPlaceholder": "Goleki komentar lan kutipan...",
-    "loadFailed": "Gagal ngemot komentar",
     "assistantReplying": "Riftn Assistant lagi bales…",
     "emptyRepliesTitle": "Durung ana wangsulan",
     "emptyQuotesTitle": "Durung ana kutipan",
@@ -3849,8 +3840,7 @@
     "stakeConfirmedOn": "{{amount}} token dikonfirmasi ing {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token wis dikonfirmasi. Nganyari riwayat simpenanmu. Aja dikirim maneh.",
-    "pendingSubmitted": "{{amount}} token wis dikirim. Konfirmasi isih dicek. Aja dikirim maneh.",
-    "statsLoadFailed": "Gak bisa nge-load stats staking"
+    "pendingSubmitted": "{{amount}} token wis dikirim. Konfirmasi isih dicek. Aja dikirim maneh."
   },
   "communities": {
     "sortTop": "Ndhuwur",
@@ -15021,7 +15011,6 @@
     "4759498ac2a7": "Buat",
     "af8be239071a": "Buat ruangan baru",
     "eb8482c5ca05": "Pengaturan ruangan",
-    "a802859daeb1": "Gagal memuat obrolan",
     "979975195132": "Tidak ada ruangan obrolan tersedia",
     "867524581f01": "Lompat ke yang terbaru",
     "1a428649f489": "Pengaturan Ruangan",
@@ -15767,7 +15756,6 @@
     "3a84120779c5": "Geser kanggo milih bagian",
     "1cb1b494ee3b": "Bagian kasebut cocog karo video sampeyan ({{value1}}).",
     "0418db35eb35": "Gunakake swara iki",
-    "d0c1a3684775": "Lagu ora bisa dimuat. Coba maneh sakmenit.",
     "55fd43d20da5": "Busak swara",
     "d14064f80f52": "Tambah swara",
     "db66c92fd9e0": "Cari suara...",
@@ -16301,7 +16289,6 @@
     "f47bd0deae98": "Konfirmasi lan Nglungguhaké",
     "b8ed5279e897": "Ngetik…",
     "f7cb7531a9bf": "Kirim kanggo review",
-    "e141f9175006": "Gagal muwataning riwayat percakapan",
     "a7367485803a": "Gagal muwataning percakapan",
     "09d6990a101a": "Kanggo panggungane.",
     "d14b3e7b0776": "Gagal nggih hapus percakapan.",

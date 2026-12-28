@@ -148,8 +148,8 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
           )}
           {lock.data?.entry_locked === true && (
             <div className="max-h-56 space-y-2 overflow-y-auto">
-              {pending.isError && <p role="alert">{stageRoomLabel(t, 'entryUnavailable')}</p>}
-              {pending.isSuccess && addresses.length === 0 && <p>{stageRoomLabel(t, 'noEntryRequests')}</p>}
+              {pending.isLoadingError && <p role="alert">{stageRoomLabel(t, 'entryUnavailable')}</p>}
+              {pending.data && addresses.length === 0 && <p>{stageRoomLabel(t, 'noEntryRequests')}</p>}
               {addresses.map((address) => {
                 const profile = profiles?.find((item) => item.address.toLowerCase() === address);
                 const name = personName(profile);

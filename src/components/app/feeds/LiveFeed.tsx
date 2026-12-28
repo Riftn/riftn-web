@@ -77,6 +77,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
     isFetchingNextPage,
     isLoading: isApiLoading,
     isError,
+    isLoadingError,
     refetch,
     error,
   } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
@@ -113,7 +114,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
   const isLoading = isApiLoading || isRefreshing || isAutoRetrying;
 
   // Empty state component
-  const EmptyState = () => isError ? <LoadFailed icon="live" size="section" onRetry={refetch} /> : (
+  const EmptyState = () => isLoadingError ? <LoadFailed icon="live" size="section" onRetry={refetch} /> : (
     <AppState icon="live" title={_copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })} />
   );
 

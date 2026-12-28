@@ -231,7 +231,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                   <Switch checked={!!sub.autoRenew} disabled={savingRenewal} onCheckedChange={() => void changeRenewal(sub)} />
                 </label>
               ))}
-              {renewals.isError && <LoadFailed onRetry={() => renewals.refetch()} busy={renewals.isFetching} />}
+              {renewals.isLoadingError && <LoadFailed onRetry={() => renewals.refetch()} busy={renewals.isFetching} />}
               <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">

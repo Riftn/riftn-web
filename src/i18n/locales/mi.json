@@ -43,7 +43,6 @@
     "muteDone": "Kua whakangūngia a {{topic}}. Kua hunaia ngā pānui me tēnei i ō whāngai."
   },
   "audienceWeeks": {
-    "loadFailed": "Kāore i taea te uta i tō hunga mātakitaki",
     "empty": "Kāore anō kia puta he kaimātakitaki kua takiuru i ēnei wiki.",
     "soonBody": "Ka kitea ki konei ia wiki ngā kaimātakitaki hou, hoki mai, auau me ngā kaiwhai.",
     "soonTitle": "Ka tae mai te hunga mātakitaki ia wiki ā tōna wā",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "E uta ana…",
-    "sourceError": "Kāore i taea te uta te pūtake. Ngana anō",
     "parentFolder": "Kōpaki matua",
     "docsOnly": "He tuhinga anake",
     "people": "Tāngata",
@@ -1061,7 +1059,6 @@
     "bio": "Korero mōu",
     "bioPlaceholder": "Kōrerotia mōu...",
     "socialLinks": "Hononga pāpāho",
-    "failedLoadProfile": "Kāore i taea te uta raraunga kōtaha",
     "imageTooLarge5": "Me iti ake te whakaahua i te 5MB",
     "imageTooLarge10": "Me iti ake te whakaahua i te 10MB",
     "failedUpdateProfile": "Kāore i taea te whakahou kōtaha",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Kāore i taea te hono i taua pūkoro",
     "solanaUnlinked": "Kua wetekina te pūkoro Solana",
     "solanaUnlinkFailed": "Kāore i taea te momotu i taua pūkoro",
-    "sessionsLoadFailed": "I rahua te uta i ngā wātū",
     "sessionRevoked": "Kua puta te pūrere",
     "sessionRevokeFailed": "Kāore i taea te whakaputa i taua pūrere",
     "sessionsRevokedOne": "1 pūrere kua puta",
@@ -1945,7 +1941,6 @@
     "expired": "Kua pau",
     "inactive": "Kāore e hohe",
     "totalVolume": "Rōrahi katoa",
-    "failedLoadTransactions": "Kāore i taea te uta whakawhitinga",
     "date": "Rā",
     "type": "Momo",
     "amount": "Tapeke",
@@ -2414,7 +2409,6 @@
     "writeReply": "Whakautu...",
     "replyToComment": "Whakautu",
     "replyingTo": "Ka whakahoki ki {{name}}",
-    "requestAuthorChip": "Kaituhi",
     "commentEdited": "whakatika",
     "showOneMoreReply": "Whakaatu 1 atu whakautu",
     "showMoreReplies": "Whakaatu {{count}} atu whakautu",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Kei te wātea te ingoa kaiwhakamahi!",
     "signUp": "Rēhita",
     "notFound": "Kāore i kitea te kōtaha",
-    "unableToLoad": "Kāore i taea te uta kōtaha. Ngana anō ā muri.",
     "makeOffer": "Tāpae tono mō {{handle}}",
     "submitOffer": "Tukuna tono",
     "validOfferAmount": "Tāurua he tapeke tono tika",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Ka tangohia e tēnei te kōrero me ōna whakautu ki te katoa.",
       "signInToComment": "Hokona ki te whakauru ki te korerorero",
       "empty": "Kaore he patai. Tīmata i te korerorero.",
-      "joinOnProposal": "Whakauru atu ki te korerorero",
-      "authorChip": "Kaihanga kaupapa"
+      "joinOnProposal": "Whakauru atu ki te korerorero"
     },
     "voteFailedHoldTokens": "I rahua te pooti. Me whai tohu Riftn koe ki te pooti.",
     "closesInDays": "{{count}} rā e toe ana",
@@ -3417,7 +3409,6 @@
     "justNow": "Ināianei tonu",
     "youFallback": "koe",
     "searchPlaceholder": "Rapua ngā kōrero me ngā kōrero tau...",
-    "loadFailed": "Kāore i taea te uta i ngā kōrero",
     "assistantReplying": "Kei te whakautu a Riftn Assistant…",
     "emptyRepliesTitle": "Kāore anō he whakautu",
     "emptyQuotesTitle": "Kāore anō he kōrero tau",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tohu kua whakamanatia i runga i te {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tohu kua whakau. Kei te whakahou i tō hītori tāpiri. Kaua e tukuna anō.",
-    "pendingSubmitted": "{{amount}} tohu kua tukuna. Kei te tirotirohia tonu te whakau. Kaua e tukuna anō.",
-    "statsLoadFailed": "Kāore i taea te uta i ngā tatauranga whakatakoto moni"
+    "pendingSubmitted": "{{amount}} tohu kua tukuna. Kei te tirotirohia tonu te whakau. Kaua e tukuna anō."
   },
   "communities": {
     "sortTop": "Runga",
@@ -15009,7 +14999,6 @@
     "4759498ac2a7": "Hangaia",
     "af8be239071a": "Hangaia he ruma hou",
     "eb8482c5ca05": "Ngā tautuhinga ruma",
-    "a802859daeb1": "Kaore e taea e te korerorero te utaina",
     "979975195132": "Kaore he ruma kōrerorero e wātea ana",
     "867524581f01": "Te rere ki te hou",
     "1a428649f489": "Tautuhinga ruma",
@@ -15755,7 +15744,6 @@
     "3a84120779c5": "Rere ki te kōwhiri i te wāhanga",
     "1cb1b494ee3b": "Ka ōrite te wāhanga ki tō ataata ({{value1}}).",
     "0418db35eb35": "Whakamahia tēnei oro",
-    "d0c1a3684775": "Kāore i taea te uta i ngā waiata. Ngana anō i te wā poto.",
     "55fd43d20da5": "Mukua te oro",
     "d14064f80f52": "Tāpiri oro",
     "db66c92fd9e0": "Rapu reo...",
@@ -16289,7 +16277,6 @@
     "f47bd0deae98": "Whakaae & Utu",
     "b8ed5279e897": "E tuku ana…",
     "f7cb7531a9bf": "Tuku mō te arotake",
-    "e141f9175006": "Kua rahua te uta i te hītori kōrerorero",
     "a7367485803a": "Kua rahua te uta i te kōrerorero",
     "09d6990a101a": "Kua mukua te kōrerorero",
     "d14b3e7b0776": "Kua rahua te muku i te kōrerorero",

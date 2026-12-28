@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} upallachisqa. Paywan qillqakunaqa feed-niykikunamanta pakasqa kachkan."
   },
   "audienceWeeks": {
-    "loadFailed": "Mana qhawaqkunaykita cargayta atikunchu",
     "empty": "Kay semanakunapi manaraq yaykusqa qhawaq kanchu.",
     "soonBody": "Musuq, kutimuq, sapa kuti qhawaqkuna qatiqkunapas kaypi semana semana rikhurinqa.",
     "soonTitle": "Qhawaqkuna semana hina pisi ratullamanta",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Churachkan…",
-    "sourceError": "Fuente nisqata kichayta manam atikunchu. Musuqmanta ruway",
     "parentFolder": "Tayta willañiqi",
     "docsOnly": "Qillqaykunalla",
     "people": "Runakuna",
@@ -1062,7 +1060,6 @@
     "bio": "Huella digital",
     "bioPlaceholder": "Qammanata willawayku...",
     "socialLinks": "Tinkikuna",
-    "failedLoadProfile": "Mana riqsichiy willaykunata churayta atirqanchu",
     "imageTooLarge5": "Siqi 5MB aswan pisi kanan",
     "imageTooLarge10": "Siqi 10MB aswan pisi kanan",
     "failedUpdateProfile": "Mana riqsichiyta tikrachiyta atirqanchu",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "Mana atikurqachu chay qullqi wayaqata tinkiyta",
     "solanaUnlinked": "Solana qullqi waqaychanaqa t'aqasqañam",
     "solanaUnlinkFailed": "Mana atikurqachu chay qullqi wayaqata t'aqayta",
-    "sessionsLoadFailed": "Sesionkuna mana chayamurqanchu",
     "sessionRevoked": "Dispositivo firmasqa lluqsisqa",
     "sessionRevokeFailed": "Mana chay aparatomanta lluqsiyta atirqanchu",
     "sessionsRevokedOne": "1 dispositivo lluqsisqa",
@@ -1946,7 +1942,6 @@
     "expired": "Tukusqa",
     "inactive": "Mana kawsaqchu",
     "totalVolume": "Tukuy volumen",
-    "failedLoadTransactions": "Mana tikraykunata churayta atirqanchu",
     "date": "P'unchaw",
     "type": "Laya",
     "amount": "Yupay",
@@ -2416,7 +2411,6 @@
     "writeReply": "Qillqay...",
     "replyToComment": "Kutichiy",
     "replyingTo": "{{name}}-man kutichiy",
-    "requestAuthorChip": "Qillqaq",
     "commentEdited": "tariy",
     "showOneMoreReply": "1 kutiyta rikuchiy",
     "showMoreReplies": "{{count}} kutiyta astawan rikuchiy",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "Runa suti tarikun!",
     "signUp": "Qillqakuy",
     "notFound": "Mana riqsichiy tarisqachu",
-    "unableToLoad": "Mana riqsichiyta churayta atinchu. Qhipaman musuqmanta ruwaway.",
     "makeOffer": "{{handle}} kaqpaq quyta ruway",
     "submitOffer": "Quyta apachiy",
     "validOfferAmount": "Allin quy yupay churay",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "Kayqa llapa runapaq rimayta, kutichiyninkunata ima hurqun.",
       "signInToComment": "Rimanakuyman hukllawakunaykipaq yaykuy",
       "empty": "Manaraqmi tapukuykuna kanchu. Rimanakuyta qallariy.",
-      "joinOnProposal": "Rimanakuyman hukllawakuy",
-      "authorChip": "Propuesta qillqaq"
+      "joinOnProposal": "Rimanakuyman hukllawakuy"
     },
     "voteFailedHoldTokens": "Voto mana allintachu ruwarqa. Votanaykipaqqa Riftn tokenkunatam hapinayki.",
     "closesInDays": "{{count}}d left",
@@ -3449,7 +3441,6 @@
     "justNow": "Chayllaraq",
     "youFallback": "qam",
     "searchPlaceholder": "Rimaykunata citakunata maskay...",
-    "loadFailed": "Rimaykunata mana chaskiyta atinchu",
     "assistantReplying": "Riftn Assistant kutichichkan…",
     "emptyRepliesTitle": "Manaraq kutichiykuna kanchu",
     "emptyQuotesTitle": "Manaraq citakuna kanchu",
@@ -3880,8 +3871,7 @@
     "stakeConfirmedOn": "{{amount}} tokenkuna {{chain}} nisqapi takyachisqa.",
     "pricePerToken": "@ ${{price}}/ficha",
     "pendingConfirmed": "{{amount}} tokenkuna takyachisqa. Depósitoykipa historianmanta musuqyachiy. Ama hukmanta apachiychu.",
-    "pendingSubmitted": "{{amount}} tokenkuna apachisqa. Confirmación nisqa qhawarisqaraqmi kashan. Ama hukmanta apachiychu.",
-    "statsLoadFailed": "Staking stats-ta cargana mana atiychu"
+    "pendingSubmitted": "{{amount}} tokenkuna apachisqa. Confirmación nisqa qhawarisqaraqmi kashan. Ama hukmanta apachiychu."
   },
   "communities": {
     "sortTop": "Hanaq",
@@ -15041,7 +15031,6 @@
     "4759498ac2a7": "Ruray",
     "af8be239071a": "Musuq wasi kamariy",
     "eb8482c5ca05": "Wasi churanakuna",
-    "a802859daeb1": "Chat mana cargarikunchu",
     "979975195132": "Mana rimanakuy wasikuna kanchu",
     "867524581f01": "Qhipa kaqman saltay",
     "1a428649f489": "Cuarto Configuración",
@@ -15787,7 +15776,6 @@
     "3a84120779c5": "Chuska qhipa chaykuy",
     "1cb1b494ee3b": "Chuska qhipa video-ymanta ({{value1}}) rikhurqan.",
     "0418db35eb35": "Kay sonidu ruwachiy",
-    "d0c1a3684775": "Takikuna mana apamuchkan. Huk pacha kutichiy.",
     "55fd43d20da5": "Sonidu qichuy",
     "d14064f80f52": "Sonidu yapay",
     "db66c92fd9e0": "Takikunata maskay...",
@@ -16321,7 +16309,6 @@
     "f47bd0deae98": "Confirmay & Pagay",
     "b8ed5279e897": "Kachachkan…",
     "f7cb7531a9bf": "Revisiónpaq apakuy",
-    "e141f9175006": "Rimaykunap historialinta mana kargakuyta atiymanchu",
     "a7367485803a": "Rimaykunata mana kargakuyta atiymanchu",
     "09d6990a101a": "Conversación eliminada",
     "d14b3e7b0776": "Rimanakuyta mana chinkachiyta atirqanchu",

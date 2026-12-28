@@ -8,7 +8,6 @@
 }
 .ads-form { display: grid; gap: 14px; }
 .ads-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-.ads-inline { display: inline-flex; align-items: center; gap: 5px; }
 .ads-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .ads-advanced { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 6px; font-size: 13px; cursor: pointer; }
 
@@ -20,7 +19,6 @@
 .ads-card .ads-bar { margin-top: 7px; }
 .ads-card-badge { position: absolute; top: 8px; inset-inline-start: 8px; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.3; color: #fff; background: rgb(0 0 0 / 0.7); }
 .ads-card-top { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: start; }
-.ads-card-name { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ads-balance-amount { font-size: 19px; font-weight: 700; }
 .ads-bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); }
 .ads-bar > span { display: block; height: 100%; border-radius: 3px; background: currentColor; }

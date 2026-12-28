@@ -35,7 +35,7 @@ export function EngagementChart() {
   const { walletAddress } = useAuth();
   const [range, setRange] = useState<Range>('30d');
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isLoadingError } = useQuery({
     queryKey: ['my-analytics', walletAddress, range],
     queryFn: () => getMyAnalytics(range),
     enabled: !!walletAddress,
@@ -69,7 +69,7 @@ export function EngagementChart() {
 
         {isLoading ? (
           <div aria-hidden className="theme-skeleton h-36 w-full rounded-lg" />
-        ) : isError || chartData.length === 0 ? (
+        ) : isLoadingError || chartData.length === 0 ? (
           <div className="flex items-center justify-center h-36 text-zinc-500 text-sm">{_copy("copy.dfdd39a6da39", { defaultValue: "No data for this period" })}</div>
         ) : (
           <ResponsiveContainer width="100%" height={140}>
