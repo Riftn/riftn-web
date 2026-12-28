@@ -93,7 +93,11 @@ function* collect(container: CSSStyleSheet | CSSGroupingRule, into: Gate[]): Gen
 
 /** True while a sheet made for one look is still used in that look. */
 function isReady(sheet: CSSStyleSheet): boolean {
-  const look = (sheet.ownerNode as HTMLElement | null)?.dataset?.sheetLook;
+  // Once the full cascade is live, the inline first frame is retired. Its
+  // duplicate rules never need CSSOM wrappers or a pass on theme changes.
+  const owner = sheet.ownerNode as HTMLElement | null;
+  if (owner?.dataset?.critical !== undefined && sheet.media.mediaText === OFF_MEDIA) return true;
+  const look = owner?.dataset?.sheetLook;
   if (!look || gatesBySheet.has(sheet)) return false;
   const { theme, systemTone } = document.documentElement.dataset;
   return theme === look && systemTone === 'dark';
