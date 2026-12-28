@@ -243,7 +243,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
                     {[0, 1, 2, 3].map((n) => <div key={n} className="theme-skeleton aspect-video rounded-xl" />)}
                   </div>
                 )
-                  : !mine.length ? posts.isError ? <LoadFailed onRetry={posts.refetch} busy={posts.isFetching} />
+                  : !mine.length ? posts.isLoadingError ? <LoadFailed onRetry={posts.refetch} busy={posts.isFetching} />
                     : <PageEmpty icon="ads" title={t('ads.noPosts', 'You have no posts yet')} />
                     : (
                       <div className="ads-posts">

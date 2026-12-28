@@ -43,7 +43,6 @@
     "muteDone": "Wyciszono {{topic}}. Posty z nim są ukryte w Twoich feedach."
   },
   "audienceWeeks": {
-    "loadFailed": "Nie udało się wczytać odbiorców",
     "empty": "Brak zalogowanych widzów w tych tygodniach.",
     "soonBody": "Nowi, powracający i stali widzowie oraz obserwujący pojawią się tu tydzień po tygodniu.",
     "soonTitle": "Odbiorcy według tygodni już wkrótce",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Ładowanie…",
-    "sourceError": "Nie można wczytać źródła. Spróbuj ponownie",
     "parentFolder": "Folder nadrzędny",
     "docsOnly": "Tylko dokumentacja",
     "people": "Osoby",
@@ -1081,7 +1079,6 @@
     "bio": "Odcisk palca",
     "bioPlaceholder": "Opowiedz o sobie...",
     "socialLinks": "Linki społecznościowe",
-    "failedLoadProfile": "Nie udało się załadować danych profilu",
     "imageTooLarge5": "Obraz musi być mniejszy niż 5MB",
     "imageTooLarge10": "Obraz musi być mniejszy niż 10MB",
     "failedUpdateProfile": "Nie udało się zaktualizować profilu",
@@ -1481,7 +1478,6 @@
     "solanaLinkFailed": "Nie udało się połączyć tego portfela",
     "solanaUnlinked": "Portfel Solana odłączony",
     "solanaUnlinkFailed": "Nie udało się odłączyć tego portfela",
-    "sessionsLoadFailed": "Nie udało się załadować sesji",
     "sessionRevoked": "Urządzenie zostało wylogowane",
     "sessionRevokeFailed": "Nie można wylogować tego urządzenia",
     "sessionsRevokedOne": "1 wylogowane urządzenie",
@@ -1965,7 +1961,6 @@
     "expired": "Wygasła",
     "inactive": "Nieaktywna",
     "totalVolume": "Łączny wolumen",
-    "failedLoadTransactions": "Nie udało się załadować transakcji",
     "date": "Data",
     "type": "Typ",
     "amount": "Kwota",
@@ -2436,7 +2431,6 @@
     "writeReply": "Napisz odpowiedź...",
     "replyToComment": "Odpowiedz",
     "replyingTo": "Odpowiadanie {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "edycja",
     "showOneMoreReply": "Pokaż 1 więcej odpowiedzi",
     "showMoreReplies": "Pokaż {{count}} więcej odpowiedzi",
@@ -2619,7 +2613,6 @@
     "usernameAvailable": "Nazwa użytkownika dostępna!",
     "signUp": "Zarejestruj się",
     "notFound": "Profil nie znaleziony",
-    "unableToLoad": "Nie można załadować profilu. Spróbuj ponownie później.",
     "makeOffer": "Złóż ofertę na {{handle}}",
     "submitOffer": "Złóż ofertę",
     "validOfferAmount": "Wprowadź prawidłową kwotę oferty",
@@ -3343,8 +3336,7 @@
       "deleteDescription": "Spowoduje to usunięcie komentarza i jego odpowiedzi dla wszystkich.",
       "signInToComment": "Zaloguj się, aby dołączyć do dyskusji",
       "empty": "Nie ma jeszcze żadnych pytań. Rozpocznij dyskusję.",
-      "joinOnProposal": "Dołącz do dyskusji",
-      "authorChip": "Autor propozycji"
+      "joinOnProposal": "Dołącz do dyskusji"
     },
     "voteFailedHoldTokens": "Głosowanie nie powiodło się. Musisz posiadać tokeny Riftn, aby głosować.",
     "closesInDays": "{{count}} pozostało",
@@ -3439,7 +3431,6 @@
     "justNow": "Przed chwilą",
     "youFallback": "ty",
     "searchPlaceholder": "Szukaj w komentarzach i cytatach...",
-    "loadFailed": "Nie udało się wczytać komentarzy",
     "assistantReplying": "Asystent Riftn odpowiada…",
     "emptyRepliesTitle": "Brak odpowiedzi",
     "emptyQuotesTitle": "Brak cytatów",
@@ -3870,8 +3861,7 @@
     "stakeConfirmedOn": "{{amount}} tokenów potwierdzonych na {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokenów potwierdzonych. Aktualizowanie historii Twoich wpłat. Nie wysyłaj ponownie.",
-    "pendingSubmitted": "{{amount}} tokenów przesłanych. Potwierdzenie jest nadal sprawdzane. Nie wysyłaj ponownie.",
-    "statsLoadFailed": "Nie udało się załadować statystyk stakingu"
+    "pendingSubmitted": "{{amount}} tokenów przesłanych. Potwierdzenie jest nadal sprawdzane. Nie wysyłaj ponownie."
   },
   "communities": {
     "sortTop": "Najlepsze",
@@ -15096,7 +15086,6 @@
     "4759498ac2a7": "Utwórz",
     "af8be239071a": "Utwórz nową salę",
     "eb8482c5ca05": "Ustawienia sali",
-    "a802859daeb1": "Nie udało się załadować czatu",
     "979975195132": "Brak dostępnych sal",
     "867524581f01": "Przejdź do najnowszych",
     "1a428649f489": "Ustawienia pokoju",
@@ -15842,7 +15831,6 @@
     "3a84120779c5": "Przesuń, aby wybrać fragment",
     "1cb1b494ee3b": "Fragment pasuje do twojego wideo ({{value1}}).",
     "0418db35eb35": "Użyj tego dźwięku",
-    "d0c1a3684775": "Nie udało się załadować piosenek. Spróbuj ponownie za chwilę.",
     "55fd43d20da5": "Usuń dźwięk",
     "d14064f80f52": "Dodaj dźwięk",
     "db66c92fd9e0": "Szukaj dźwięków...",
@@ -16376,7 +16364,6 @@
     "f47bd0deae98": "Potwierdź i zapłać",
     "b8ed5279e897": "Przesyłam…",
     "f7cb7531a9bf": "Wyślij do sprawdzenia",
-    "e141f9175006": "Nie udało się załadować historii rozmów",
     "a7367485803a": "Nie udało się załadować konwersacji",
     "09d6990a101a": "Konwersacja usunięta",
     "d14b3e7b0776": "Nie udało się usunąć konwersacji",

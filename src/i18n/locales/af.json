@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} gedemp. Plasings daarmee word uit jou voere versteek."
   },
   "audienceWeeks": {
-    "loadFailed": "Kon nie jou gehoor laai nie",
     "empty": "Nog geen aangemelde kykers in hierdie weke nie.",
     "soonBody": "Nuwe, terugkerende en gereelde kykers en volgers sal hier week vir week verskyn.",
     "soonTitle": "Gehoor per week kom binnekort",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Laai tans…",
-    "sourceError": "Kan nie bron laai nie. Probeer weer",
     "parentFolder": "Ouerlêergids",
     "docsOnly": "Slegs dokumentasie",
     "people": "Mense",
@@ -1060,7 +1058,6 @@
     "bio": "Vingerafdruk",
     "bioPlaceholder": "Vertel ons meer van jouself...",
     "socialLinks": "Sosiale skakels",
-    "failedLoadProfile": "Kon nie profieldata laai nie",
     "imageTooLarge5": "Prent moet kleiner as 5MB wees",
     "imageTooLarge10": "Prent moet kleiner as 10MB wees",
     "failedUpdateProfile": "Kon nie profiel opdateer nie",
@@ -1460,7 +1457,6 @@
     "solanaLinkFailed": "Kon nie daardie beursie koppel nie",
     "solanaUnlinked": "Solana-beursie ontkoppel",
     "solanaUnlinkFailed": "Kon nie daardie beursie ontkoppel nie",
-    "sessionsLoadFailed": "Sesies het gefaal om te laai.",
     "sessionRevoked": "Toestel uitgeteken",
     "sessionRevokeFailed": "Kon nie die toestel uitteken nie",
     "sessionsRevokedOne": "1 toestel uitgeteken",
@@ -1946,7 +1942,6 @@
     "expired": "Verval",
     "inactive": "Onaktief",
     "totalVolume": "Totale volume",
-    "failedLoadTransactions": "Kon nie transaksies laai nie",
     "date": "Datum",
     "type": "Tipe",
     "amount": "Bedrag",
@@ -2437,7 +2432,6 @@
     "writeReply": "Skryf 'n antwoord...",
     "replyToComment": "Antwoord",
     "replyingTo": "Antwoord aan {{name}}",
-    "requestAuthorChip": "Outeur",
     "commentEdited": "redigeer",
     "showOneMoreReply": "Wys nog 1 antwoord",
     "showMoreReplies": "Wys {{count}} meer antwoorde",
@@ -2620,7 +2614,6 @@
     "usernameAvailable": "Gebruikersnaam beskikbaar!",
     "signUp": "Registreer",
     "notFound": "Profiel nie gevind nie",
-    "unableToLoad": "Kan nie profiel laai nie. Probeer later weer.",
     "makeOffer": "Maak aanbod vir {{handle}}",
     "submitOffer": "Dien Aanbod in",
     "validOfferAmount": "Voer asseblief 'n geldige aanbodbedrag in",
@@ -3352,8 +3345,7 @@
       "deleteDescription": "Dit verwyder die kommentaar en sy antwoorde vir almal.",
       "signInToComment": "Teken in om by die bespreking aan te sluit",
       "empty": "Nog geen vrae nie. Begin die bespreking.",
-      "joinOnProposal": "Sluit aan by die bespreking",
-      "authorChip": "Voorstel outeur"
+      "joinOnProposal": "Sluit aan by die bespreking"
     },
     "voteFailedHoldTokens": "Stem het misluk. Jy moet Riftn-tokens hou om te stem.",
     "closesInDays": "{{count}} links",
@@ -3450,7 +3442,6 @@
     "justNow": "Sopas",
     "youFallback": "jy",
     "searchPlaceholder": "Soek opmerkings en aanhalings...",
-    "loadFailed": "Kon nie kommentaar laai nie",
     "assistantReplying": "Riftn Assistent antwoord…",
     "emptyRepliesTitle": "Nog geen antwoorde nie",
     "emptyQuotesTitle": "Nog geen aanhalings nie",
@@ -3881,8 +3872,7 @@
     "stakeConfirmedOn": "{{amount}} tokens bevestig op {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens bevestig. Jou deposito-geskiedenis word opgedateer. Moenie dit weer stuur nie.",
-    "pendingSubmitted": "{{amount}} tokens ingedien. Bevestiging word nog nagegaan. Moenie dit weer stuur nie.",
-    "statsLoadFailed": "Kon nie staking-statistieke laai nie"
+    "pendingSubmitted": "{{amount}} tokens ingedien. Bevestiging word nog nagegaan. Moenie dit weer stuur nie."
   },
   "communities": {
     "sortTop": "Top",
@@ -15107,7 +15097,6 @@
     "4759498ac2a7": "Maak",
     "af8be239071a": "Nuwe kamer skep",
     "eb8482c5ca05": "Kamerinstellings",
-    "a802859daeb1": "Kan geen gesprek laai nie",
     "979975195132": "Geen gesprekke beskikbaar",
     "867524581f01": "Na die nuutste",
     "1a428649f489": "Kamerinstellings",
@@ -15853,7 +15842,6 @@
     "3a84120779c5": "Skuif om die deel te kies",
     "1cb1b494ee3b": "Die gedeelte pas by jou video ({{value1}}).",
     "0418db35eb35": "Gebruik hierdie klank",
-    "d0c1a3684775": "Liedjies het nie gelaai nie. Probeer oor 'n oomblik weer.",
     "55fd43d20da5": "Verwyder klank",
     "d14064f80f52": "Voeg klank by",
     "db66c92fd9e0": "Soek na geluide...",
@@ -16387,7 +16375,6 @@
     "f47bd0deae98": "Bevestig & betaal",
     "b8ed5279e897": "Stuur…",
     "f7cb7531a9bf": "Stuur vir oorweging",
-    "e141f9175006": "Mislukking by laai van gespreksgeskiedenis",
     "a7367485803a": "Mislukking by laai van gesprek",
     "09d6990a101a": "Gesprek verwyder",
     "d14b3e7b0776": "Mislukking by verwydering van gesprek",

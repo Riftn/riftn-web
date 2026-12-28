@@ -45,7 +45,7 @@ export default function WorkHistoryPage() {
   const workedQuery = useMyWorkSubmissions(tab === 'worked');
   const { data: posted = [] } = postedQuery;
   const { data: submissions = [] } = workedQuery;
-  const { isLoading, isError, refetch } = tab === 'posted' ? postedQuery : workedQuery;
+  const { isLoading, isLoadingError, refetch } = tab === 'posted' ? postedQuery : workedQuery;
 
   const q = search.trim().toLowerCase();
   const filteredPosted = useMemo(() => posted.filter((j) =>
@@ -137,7 +137,7 @@ export default function WorkHistoryPage() {
                 <div key={i} className="h-20 rounded-2xl theme-skeleton animate-pulse" />
               ))}
             </div>
-          ) : isError ? (
+          ) : isLoadingError ? (
             /* Without this branch a failed query falls through to the empty
                state and tells a poster with 40 bounties they have none. */
             <LoadFailed icon="bounties" size="section" onRetry={refetch} />

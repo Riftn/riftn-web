@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} sessiz edildi. Ony öz içine alýan ýazgylar lentalaryňyzdan gizlendi."
   },
   "audienceWeeks": {
-    "loadFailed": "Tomaşaçylaryňyzy ýükläp bolmady",
     "empty": "Bu hepdelerde entek giren tomaşaçy ýok.",
     "soonBody": "Täze, gaýdyp gelen we yzygiderli tomaşaçylar hem-de yzarlaýjylar şu ýerde hepde-hepde görkeziler.",
     "soonTitle": "Hepdeler boýunça tomaşaçylar ýakynda",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Ýüklenýär…",
-    "sourceError": "Çeşmäni ýükläp bolmady. Gaýtadan synanyşyň",
     "parentFolder": "Ýokarky bukja",
     "docsOnly": "Diňe resminamalar",
     "people": "Adamlar",
@@ -1059,7 +1057,6 @@
     "bio": "Hakynda",
     "bioPlaceholder": "Özüňiz hakynda gürrüň beriň...",
     "socialLinks": "Jemgyýetçilik torlary",
-    "failedLoadProfile": "Profil maglumatlaryny ýüklemek başa barmady",
     "imageTooLarge5": "Surat 5MB-dan kiçi bolmaly",
     "imageTooLarge10": "Surat 10MB-dan kiçi bolmaly",
     "failedUpdateProfile": "Profili täzelemek başa barmady",
@@ -1459,7 +1456,6 @@
     "solanaLinkFailed": "Ol gapjygy birikdirip bolmady",
     "solanaUnlinked": "Solana gapjygy aýryldy",
     "solanaUnlinkFailed": "Ol gapjygy aýryp bolmady",
-    "sessionsLoadFailed": "Sessiýalar ýüklenmedi",
     "sessionRevoked": "Enjam hasapdan çykaryldy",
     "sessionRevokeFailed": "Ol enjam hasapdan çykarylyp bilinmedi",
     "sessionsRevokedOne": "1 enjam hasapdan çykaryldy",
@@ -1943,7 +1939,6 @@
     "expired": "Möhleti geçen",
     "inactive": "Işjeň däl",
     "totalVolume": "Umumy göwrüm",
-    "failedLoadTransactions": "Amallary ýüklemek başa barmady",
     "date": "Sene",
     "type": "Görnüş",
     "amount": "Mukdar",
@@ -2412,7 +2407,6 @@
     "writeReply": "Jogap ýazyň...",
     "replyToComment": "Jogap",
     "replyingTo": "{{name}}-a jogap berilýär",
-    "requestAuthorChip": "Awtor",
     "commentEdited": "redaktirlendi",
     "showOneMoreReply": "Ýene 1 jogaby görkez",
     "showMoreReplies": "{{count}} sany has köp jogaby görkez",
@@ -2595,7 +2589,6 @@
     "usernameAvailable": "Ulanyjy ady boş!",
     "signUp": "Hasaba durmak",
     "notFound": "Profil tapylmady",
-    "unableToLoad": "Profili ýükläp bolmady. Soňrak synanyşyň.",
     "makeOffer": "{{handle}} üçin teklip bermek",
     "submitOffer": "Teklip ibermek",
     "validOfferAmount": "Dogry mukdary giriziň",
@@ -3318,8 +3311,7 @@
       "deleteDescription": "Bu hemmeleriň pikirini we jogaplaryny aýyrýar.",
       "signInToComment": "Dawalaşmaga goşul",
       "empty": "Häzir hiç hili sorag ýok. Dawalaşmagy başla.",
-      "joinOnProposal": "Dawalaşmagyň öňüni almak",
-      "authorChip": "Ýazgyçy"
+      "joinOnProposal": "Dawalaşmagyň öňüni almak"
     },
     "voteFailedHoldTokens": "Ses bermek başa barmady. Ses bermek üçin Riftn tokenlerini saklamaly.",
     "closesInDays": "{{count}}d çep",
@@ -3414,7 +3406,6 @@
     "justNow": "Ýaňy",
     "youFallback": "siz",
     "searchPlaceholder": "Teswirleri we sitatalary gözle...",
-    "loadFailed": "Teswirleri ýükläp bolmady",
     "assistantReplying": "Riftn kömekçisi jogap berýär…",
     "emptyRepliesTitle": "Heniz jogap ýok",
     "emptyQuotesTitle": "Heniz sitata ýok",
@@ -3845,8 +3836,7 @@
     "stakeConfirmedOn": "{{chain}}-da {{amount}} token tassyklanyldy.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} sanly wagt tassyklandy. Goýum taryhyňyzy täzeläris. Ony gaýtadan ibermäň.",
-    "pendingSubmitted": "{{amount}} sanly wagt tabşyryldy. Tassyklaýyş heniz barlanýar. Ony gaýtadan ibermäň.",
-    "statsLoadFailed": "Staking stats-i ýükläp bolmady"
+    "pendingSubmitted": "{{amount}} sanly wagt tabşyryldy. Tassyklaýyş heniz barlanýar. Ony gaýtadan ibermäň."
   },
   "communities": {
     "sortTop": "Ýokary",
@@ -15006,7 +14996,6 @@
     "4759498ac2a7": "Ýarady",
     "af8be239071a": "Täze otagy döret",
     "eb8482c5ca05": "Oýun düzgüni",
-    "a802859daeb1": "Çat ýüklenip bilmedi",
     "979975195132": "Çat otagy ýok",
     "867524581f01": "Soňky ýazyna geç",
     "1a428649f489": "Otagyň düzgüni",
@@ -15752,7 +15741,6 @@
     "3a84120779c5": "Part saýlamak üçin sürüň",
     "1cb1b494ee3b": "Part sizden video bilen deňeşýär ({{value1}}).",
     "0418db35eb35": "Bu sesi ulanyň",
-    "d0c1a3684775": "Aýdymlar ýüklenmedi. Birazdan takyklaýň.",
     "55fd43d20da5": "Sesini aýyr",
     "d14064f80f52": "Ses goş",
     "db66c92fd9e0": "Sesleri gözle...",
@@ -16286,7 +16274,6 @@
     "f47bd0deae98": "Tassykla & Ödeme",
     "b8ed5279e897": "Ýolbaşçylyk maslahaty...",
     "f7cb7531a9bf": "Öwrenme iber",
-    "e141f9175006": "Söhbet taryhyny doldurmak başarmady",
     "a7367485803a": "Men gürrüňdeşlikden ýüz öwürmedim",
     "09d6990a101a": "Söýgi ýitirildi",
     "d14b3e7b0776": "Söýgi ýitirip bilmedi",

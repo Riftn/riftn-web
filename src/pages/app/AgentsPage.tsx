@@ -78,7 +78,7 @@ export default function AgentsPage() {
   const [activityAgent, setActivityAgent] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
 
-  const { data: agents, isLoading, isError, refetch } = useQuery({
+  const { data: agents, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['ai-agents', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return [];
@@ -400,7 +400,7 @@ export default function AgentsPage() {
               <div key={i} data-kit-section className="h-32 theme-skeleton animate-pulse" />
             ))}
           </>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="assistant" /></PageSection>
         ) : agents?.length === 0 ? (
           <PageEmpty icon="assistant" title={t('agents.noAgents')} />

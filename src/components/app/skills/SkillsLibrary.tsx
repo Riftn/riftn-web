@@ -33,7 +33,7 @@ export function SkillsLibrary({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
-  const { data: skills = [], isLoading, isError, refetch } = useUserSkills();
+  const { data: skills = [], isLoading, isLoadingError, refetch } = useUserSkills();
   const [query, setQuery] = useSurfaceDraft("components/app/skills/SkillsLibrary.tsx:query", '');
   const [filter, setFilter] = useState<Filter>('all');
   const [createOpen, setCreateOpen] = useState(false);
@@ -106,8 +106,8 @@ export function SkillsLibrary({ bare }: { bare?: boolean }) {
 
       {isLoading ? (
         <PageRowsLoading rows={4} bare />
-      ) : isError && !skills.length ? (
-        <LoadFailed onRetry={refetch} size="section" />
+      ) : isLoadingError && !skills.length ? (
+        <LoadFailed icon="assistant" onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
         <AppState icon="assistant" title={query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')} />
       ) : (

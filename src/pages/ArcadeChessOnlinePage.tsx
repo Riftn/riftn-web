@@ -280,7 +280,7 @@ export default function ArcadeChessOnlinePage() {
   const inMatch = match !== null && match.status !== 'cancelled';
 
   // ------------------------------------------------------------- lobby data
-  const { data: openChallenges = [], isLoading: lobbyLoading, isError: lobbyFailed, refetch: refetchLobby } = useQuery({
+  const { data: openChallenges = [], isLoading: lobbyLoading, isLoadingError: lobbyFailed, refetch: refetchLobby } = useQuery({
     queryKey: [OPEN_QUERY_KEY],
     queryFn: async () => {
       const { data, error } = await supabase

@@ -117,7 +117,7 @@ export function useBookmarkFolders() {
   return {
     folders: foldersQuery.data || [],
     isLoading: foldersQuery.isLoading,
-    isError: foldersQuery.isError,
+    isLoadingError: foldersQuery.isLoadingError,
     error: foldersQuery.error,
     refetch: foldersQuery.refetch,
     createFolder: createMutation.mutate,

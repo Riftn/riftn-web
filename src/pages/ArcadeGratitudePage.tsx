@@ -38,6 +38,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
@@ -218,8 +219,15 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     }
   }, [id, queryClient, refetch, wallet]);
 
-  if (error) {
-    return <div data-empty-panes><AppState icon="arcade" title={t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })} /></div>;
+  // One missed refresh must not take the board away.
+  if (error && !game) {
+    return (
+      <div data-empty-panes>
+        {isMissing(error)
+          ? <AppState icon="arcade" title={t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })} />
+          : <LoadFailed icon="arcade" size="page" onRetry={refetch} />}
+      </div>
+    );
   }
   if (!game) return <GameLoading board="h-[560px]" side />;
 
@@ -455,7 +463,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<GratitudeLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(300);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
 
   const create = async () => {
     setBusy(true);
@@ -557,7 +565,7 @@ function Lobby({ wallet }: { wallet: string }) {
         {sections.map(([title, list]) => (list.length ? (
           <GameList key={title} title={title}>{list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}</GameList>
         ) : null))}
-        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+        {isLoadingError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
           <p data-scene-pane className="py-4 text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>

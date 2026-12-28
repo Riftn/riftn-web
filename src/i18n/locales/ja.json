@@ -43,7 +43,6 @@
     "muteDone": "{{topic}}をミュートしました。このタグの投稿はフィードに表示されません。"
   },
   "audienceWeeks": {
-    "loadFailed": "オーディエンスを読み込めませんでした",
     "empty": "この期間にログイン中の視聴者はまだいません。",
     "soonBody": "新規・リピーター・常連の視聴者とフォロワーがここに週ごとに表示されます。",
     "soonTitle": "週ごとのオーディエンスはまもなく公開",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "読み込み中…",
-    "sourceError": "ソースを読み込めませんでした。再試行",
     "parentFolder": "親フォルダー",
     "docsOnly": "ドキュメントのみ",
     "people": "メンバー",
@@ -1083,7 +1081,6 @@
     "bio": "自己紹介",
     "bioPlaceholder": "自己紹介を書いてください...",
     "socialLinks": "ソーシャルリンク",
-    "failedLoadProfile": "プロフィールデータの読み込みに失敗しました",
     "imageTooLarge5": "画像は5MB未満にしてください",
     "imageTooLarge10": "画像は10MB未満にしてください",
     "failedUpdateProfile": "プロフィールの更新に失敗しました",
@@ -1483,7 +1480,6 @@
     "solanaLinkFailed": "そのウォレットを接続できませんでした",
     "solanaUnlinked": "Solana ウォレットの接続を解除しました",
     "solanaUnlinkFailed": "そのウォレットの接続を解除できませんでした",
-    "sessionsLoadFailed": "セッションの読み込みに失敗しました",
     "sessionRevoked": "デバイスがサインアウトしました",
     "sessionRevokeFailed": "デバイスをサインアウトできませんでした",
     "sessionsRevokedOne": "1台のデバイスがサインアウトしました",
@@ -1967,7 +1963,6 @@
     "expired": "期限切れ",
     "inactive": "非アクティブ",
     "totalVolume": "総取引量",
-    "failedLoadTransactions": "取引の読み込みに失敗",
     "date": "日付",
     "type": "タイプ",
     "amount": "金額",
@@ -2436,7 +2431,6 @@
     "writeReply": "返信...",
     "replyToComment": "返信",
     "replyingTo": "{{name}}に返信",
-    "requestAuthorChip": "投稿者",
     "commentEdited": "編集済み",
     "showOneMoreReply": "返信をあと1件表示",
     "showMoreReplies": "{{count}}件の返信をさらに表示",
@@ -2619,7 +2613,6 @@
     "usernameAvailable": "ユーザー名が利用可能です！",
     "signUp": "登録",
     "notFound": "プロフィールが見つかりません",
-    "unableToLoad": "読み込めませんでした。後でもう一度お試しください。",
     "makeOffer": "{{handle}}にオファーする",
     "submitOffer": "オファーを送信",
     "validOfferAmount": "有効な金額を入力してください",
@@ -3345,8 +3338,7 @@
       "deleteDescription": "これにより、全員に対するコメントとその返信が削除されます。",
       "signInToComment": "サインインしてディスカッションに参加",
       "empty": "質問はまだありません。ディスカッションを開始してください。",
-      "joinOnProposal": "ディスカッションに参加する",
-      "authorChip": "提案者"
+      "joinOnProposal": "ディスカッションに参加する"
     },
     "voteFailedHoldTokens": "投票に失敗しました。投票するにはRiftnトークンを保有している必要があります。",
     "closesInDays": "{{count}}分前",
@@ -3441,7 +3433,6 @@
     "justNow": "たった今",
     "youFallback": "あなた",
     "searchPlaceholder": "コメントと引用を検索...",
-    "loadFailed": "コメントを読み込めませんでした",
     "assistantReplying": "Riftn アシスタントが返信しています…",
     "emptyRepliesTitle": "まだ返信はありません",
     "emptyQuotesTitle": "まだ引用はありません",
@@ -3872,8 +3863,7 @@
     "stakeConfirmedOn": "{{chain}}で{{amount}}トークン確認済み。",
     "pricePerToken": "@ ${{price}}/トークン",
     "pendingConfirmed": "{{amount}} トークンを確認しました。入金履歴を更新しています。再度送信しないでください。",
-    "pendingSubmitted": "{{amount}} トークンを送信しました。確認はまだチェック中です。再度送信しないでください。",
-    "statsLoadFailed": "ステーキング統計の読み込みに失敗しました"
+    "pendingSubmitted": "{{amount}} トークンを送信しました。確認はまだチェック中です。再度送信しないでください。"
   },
   "communities": {
     "sortTop": "トップ",
@@ -15041,7 +15031,6 @@
     "4759498ac2a7": "作成",
     "af8be239071a": "新しい部屋を作成",
     "eb8482c5ca05": "部屋の設定",
-    "a802859daeb1": "チャットを読み込めませんでした",
     "979975195132": "利用可能なチャットルームがありません",
     "867524581f01": "最新情報にジャンプ",
     "1a428649f489": "部屋の設定",
@@ -15787,7 +15776,6 @@
     "3a84120779c5": "スライドしてパートを選択",
     "1cb1b494ee3b": "パートがあなたの動画に一致しています（{{value1}}）。",
     "0418db35eb35": "このサウンドを使用",
-    "d0c1a3684775": "曲が読み込めませんでした。しばらくしてから再試行してください。",
     "55fd43d20da5": "サウンドを削除",
     "d14064f80f52": "サウンドを追加",
     "db66c92fd9e0": "サウンドを検索...",
@@ -16321,7 +16309,6 @@
     "f47bd0deae98": "確認＆支払い",
     "b8ed5279e897": "送信中…",
     "f7cb7531a9bf": "送信中",
-    "e141f9175006": "会話履歴の読み込みに失敗しました",
     "a7367485803a": "会話履歴の読み込みに失敗しました",
     "09d6990a101a": "会話が削除されました",
     "d14b3e7b0776": "会話削除に失敗しました",

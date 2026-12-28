@@ -41,7 +41,6 @@ html[data-theme="lavalamp"] [data-comic] { --foil-a: #ffe6cc; --foil-b: #fdba74;
   position: relative; margin: 6px; display: flex; flex-direction: column; overflow: hidden;
   border-radius: 9px; background: var(--comic-face);
 }
-.comic-ghost .comic-in { position: absolute; inset: 6px; margin: 0; }
 .comic-top {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
   padding: 7px 10px 6px; color: var(--comic-ink);

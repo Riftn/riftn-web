@@ -43,7 +43,6 @@
     "muteDone": "I-{{topic}} ithulisiwe. Okuthunyelwe okunayo kufihliwe kuziphakelo zakho."
   },
   "audienceWeeks": {
-    "loadFailed": "Ayikwazanga ukulayisha izethameli zakho",
     "empty": "Azikabikho izibukeli ezingene kulawa maviki.",
     "soonBody": "Izibukeli ezintsha, ezibuyayo nezijwayelekile kanye nabalandeli zizovela lapha iviki ngeviki.",
     "soonTitle": "Izethameli ngeviki ziza maduze",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Iyalayisha…",
-    "sourceError": "Ayikwazanga ukulayisha umthombo. Zama futhi",
     "parentFolder": "Ifolda engenhla",
     "docsOnly": "Imibhalo kuphela",
     "people": "Abantu",
@@ -1062,7 +1060,6 @@
     "bio": "Mayelana",
     "bioPlaceholder": "Sitshele ngawe...",
     "socialLinks": "Izixhumanisi Zenhlalo",
-    "failedLoadProfile": "Kuhlulekile ukulayisha idatha yephrofayela",
     "imageTooLarge5": "Isithombe kufanele sibe ngaphansi kuka-5MB",
     "imageTooLarge10": "Isithombe kufanele sibe ngaphansi kuka-10MB",
     "failedUpdateProfile": "Kuhlulekile ukubuyekeza iphrofayela",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "Asikwazanga ukuxhuma leso sikhwama",
     "solanaUnlinked": "Isikhwama se-Solana sinqanyuliwe",
     "solanaUnlinkFailed": "Asikwazanga ukunqamula leso sikhwama",
-    "sessionsLoadFailed": "Ukuthwala izinhlelo zokusebenza kuhlulekile",
     "sessionRevoked": "Idivayisi yakhulula",
     "sessionRevokeFailed": "Ayikwazanga ukukhulula leyo divayisi",
     "sessionsRevokedOne": "Idivayisi eyodwa yakhulula",
@@ -1946,7 +1942,6 @@
     "expired": "Kuphelile",
     "inactive": "Akusebenzi",
     "totalVolume": "Inani eliphelele",
-    "failedLoadTransactions": "Kuhlulekile ukulayisha imisebenzi yezimali",
     "date": "Usuku",
     "type": "Uhlobo",
     "amount": "Inani",
@@ -2416,7 +2411,6 @@
     "writeReply": "Bhala impendulo...",
     "replyToComment": "Impendulo",
     "replyingTo": "Uphendula ku-{{name}}",
-    "requestAuthorChip": "Umbhali",
     "commentEdited": "kuhlelwe",
     "showOneMoreReply": "Bonisa olunye u-1 impendulo",
     "showMoreReplies": "Bonisa ezinye izimpendulo ezingi-{{count}}",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "Igama lomsebenzisi liyatholakala!",
     "signUp": "Bhalisa",
     "notFound": "Iphrofayela Ayitholakalanga",
-    "unableToLoad": "Ayikwazi ukulayisha iphrofayela. Sicela uzame kamuva.",
     "makeOffer": "Yenza Isiphakamiso ku-{{handle}}",
     "submitOffer": "Thumela Isiphakamiso",
     "validOfferAmount": "Sicela ufake inani lesiphakamiso elifanele",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "Lokhu kususa ukuphawula nezimpendulo zako kuwo wonke umuntu.",
       "signInToComment": "Ngena ngemvume ukuze ujoyine ingxoxo",
       "empty": "Ayikho imibuzo okwamanje. Qala ingxoxo.",
-      "joinOnProposal": "Joyina ingxoxo",
-      "authorChip": "Umbhali wesiphakamiso"
+      "joinOnProposal": "Joyina ingxoxo"
     },
     "voteFailedHoldTokens": "Ukuvota kuhlulekile. Kufanele ubambe ama-Riftn tokens ukuze uvote.",
     "closesInDays": "{{count}}d kusele",
@@ -3449,7 +3441,6 @@
     "justNow": "Manje nje",
     "youFallback": "wena",
     "searchPlaceholder": "Sesha amazwana nezingcaphuno...",
-    "loadFailed": "Kwehlulekile ukulayisha amazwana",
     "assistantReplying": "Umsizi we-Riftn uyaphendula…",
     "emptyRepliesTitle": "Azikho izimpendulo okwamanje",
     "emptyQuotesTitle": "Azikho izingcaphuno okwamanje",
@@ -3880,8 +3871,7 @@
     "stakeConfirmedOn": "Ama-{{amount}} tokens aqinisekisiwe ku-{{chain}}.",
     "pricePerToken": "@ ${{price}}/ithokheni",
     "pendingConfirmed": "{{amount}} amathuluzi aqinisekisiwe. Sibuyekeza umlando wakho wediphozithi. Ungawuthumeli futhi.",
-    "pendingSubmitted": "{{amount}} amathuluzi athunyelwe. Ukuqinisekiswa kusahlolwa. Ungawuthumeli futhi.",
-    "statsLoadFailed": "Ayikwazanga ukuloada izibalo zokugcina"
+    "pendingSubmitted": "{{amount}} amathuluzi athunyelwe. Ukuqinisekiswa kusahlolwa. Ungawuthumeli futhi."
   },
   "communities": {
     "sortTop": "Okuphezulu",
@@ -15041,7 +15031,6 @@
     "4759498ac2a7": "Yakha",
     "af8be239071a": "Ukungena kwelokishi",
     "eb8482c5ca05": "Amasethingi ekamelo",
-    "a802859daeb1": "Ingxoxo ayikwazanga ukulayisha",
     "979975195132": "Awekho amakamelo okuxoxa atholakalayo",
     "867524581f01": "Yeqela kweyakamuva",
     "1a428649f489": "Amasethingi Ekamelo",
@@ -15787,7 +15776,6 @@
     "3a84120779c5": "Susa ukuze ukhethe ingxenye",
     "1cb1b494ee3b": "Ingxenye ihambisana nevidiyo yakho ({{value1}}).",
     "0418db35eb35": "Sebenzisa lesi sinton",
-    "d0c1a3684775": "Izingoma azizange zifakwe. Zama futhi emzuzwini ozayo.",
     "55fd43d20da5": "Susa umsindo",
     "d14064f80f52": "Faka umsindo",
     "db66c92fd9e0": "Sesha umsindo...",
@@ -16321,7 +16309,6 @@
     "f47bd0deae98": "Qinisekeza & Khokhela",
     "b8ed5279e897": "Kuthumela…",
     "f7cb7531a9bf": "Thumela ukuze kuhlolwe",
-    "e141f9175006": "Kuhlulekile ukugusha umlando wokuxoxisana",
     "a7367485803a": "Kuhlulekile ukugusha ukuxoxisana",
     "09d6990a101a": "Ukuxoxisana kususiwe",
     "d14b3e7b0776": "Kuhlulekile ukususa ukuxoxisana",

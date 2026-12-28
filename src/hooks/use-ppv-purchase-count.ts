@@ -12,14 +12,7 @@ export function usePPVPurchaseCount(tokenId: string | undefined) {
     queryKey: ['ppv-purchase-count', tokenId],
     enabled: !!tokenId,
     staleTime: 60_000,
-    queryFn: async () => {
-      try {
-        const data = await getPpvSalesCount(tokenId!);
-        return data.salesCount ?? 0;
-      } catch {
-        return 0;
-      }
-    },
+    queryFn: async () => (await getPpvSalesCount(tokenId!)).salesCount ?? 0,
     retry: false,
   });
 }

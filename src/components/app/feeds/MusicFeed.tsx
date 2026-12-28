@@ -324,7 +324,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
   } = useInfiniteQuery({
     queryKey: ['music-videos-infinite', walletAddress],
@@ -372,7 +372,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     );
   }
 
-  if (isError && videos.length === 0) return <LoadFailed icon="audio" size="section" onRetry={refetch} />;
+  if (isLoadingError && videos.length === 0) return <LoadFailed icon="audio" size="section" onRetry={refetch} />;
 
   if (videos.length === 0) {
     return <EmptyState type="music videos" />;
@@ -515,7 +515,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
 
 
   // Fetch audio uploads for carousel (try both postType values)
-  const { data: audioUploadsData, isLoading: isLoadingAudio, isError: audioFailed, refetch: refetchAudio } = useQuery({
+  const { data: audioUploadsData, isLoading: isLoadingAudio, isLoadingError: audioFailed, refetch: refetchAudio } = useQuery({
     queryKey: ['music-audio-uploads', walletAddress, chartSort, songPage],
     queryFn: async () => {
       const none: { data: DeHubNFT[] } = { data: [] };
@@ -560,7 +560,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   }, [audioUploadsData, blockedAddresses, publicPost]);
 
   // Music video charts, ranked on the server.
-  const { data: videoChartData, isLoading: isLoadingVideoChart, isError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
+  const { data: videoChartData, isLoading: isLoadingVideoChart, isLoadingError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
     queryKey: ['music-video-chart', walletAddress, videoChartSort],
     queryFn: () => fetchMusicVideoChart(videoChartSort),
     staleTime: 5 * 60 * 1000,

@@ -43,7 +43,6 @@
     "muteDone": "E mechiri ụda {{topic}}. E zoro post nwere ya na feed gị."
   },
   "audienceWeeks": {
-    "loadFailed": "Enweghị ike ibudata ndị na-ekiri gị",
     "empty": "Enweghị ndị na-ekiri banyere n'izu ndị a ka.",
     "soonBody": "Ndị na-ekiri ọhụrụ, ndị na-alọghachi, ndị oge niile na ndị na-eso ga-apụta ebe a kwa izu.",
     "soonTitle": "Ndị na-ekiri kwa izu na-abịa n'oge na-adịghị anya",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Na-ebu…",
-    "sourceError": "Enweghị ike ibu isi mmalite. Nwaa ọzọ",
     "parentFolder": "Nchekwa nne",
     "docsOnly": "Akwụkwọ naanị",
     "people": "Ndị mmadụ",
@@ -1060,7 +1058,6 @@
     "bio": "Akụkọ onwe",
     "bioPlaceholder": "Gwa anyị banyere onwe gị...",
     "socialLinks": "Njikọ mmekọrịta",
-    "failedLoadProfile": "Enweghị ike ibudata data profaịlụ",
     "imageTooLarge5": "Onyonyo ga-adị obere karịa 5MB",
     "imageTooLarge10": "Onyonyo ga-adị obere karịa 10MB",
     "failedUpdateProfile": "Enweghị ike imelite profaịlụ",
@@ -1460,7 +1457,6 @@
     "solanaLinkFailed": "Enweghị ike ijikọ obere akpa ego ahụ",
     "solanaUnlinked": "Ewepụla obere akpa Solana",
     "solanaUnlinkFailed": "Enweghị ike ịwepụ njikọ obere akpa ego ahụ",
-    "sessionsLoadFailed": "Ọdịda n 'ibubata oge mmem",
     "sessionRevoked": "Device bịanyere aka si",
     "sessionRevokeFailed": "Ga adighi n'ime ọrụ ahụ.",
     "sessionsRevokedOne": "1 ngwaọrụ bịanyere aka si",
@@ -1944,7 +1940,6 @@
     "expired": "Agwụla",
     "inactive": "Anaghị arụ ọrụ",
     "totalVolume": "Mkpokọta olu",
-    "failedLoadTransactions": "Enweghị ike ibudata azụmahịa",
     "date": "Ụbọchị",
     "type": "Ụdị",
     "amount": "Ego",
@@ -2413,7 +2408,6 @@
     "writeReply": "Debe nzaghachi...",
     "replyToComment": "Zaghachi",
     "replyingTo": "Na-aza {{name}}",
-    "requestAuthorChip": "Odee",
     "commentEdited": "edezi",
     "showOneMoreReply": "Gosi nzaghachi 1 ọzọ",
     "showMoreReplies": "Gosi {{count}} nzaghachi ndị ọzọ",
@@ -2596,7 +2590,6 @@
     "usernameAvailable": "Aha onye ọrụ dị!",
     "signUp": "Debanye aha",
     "notFound": "Achọtaghị Profaịlụ",
-    "unableToLoad": "Enweghị ike ibudata profaịlụ. Biko nwaa ọzọ n'oge.",
     "makeOffer": "Nye Onyinye maka {{handle}}",
     "submitOffer": "Nyefee Onyinye",
     "validOfferAmount": "Biko tinye ego onyinye ziri ezi",
@@ -3320,8 +3313,7 @@
       "deleteDescription": "Nke a na-ewepụ nkọwa na nzaghachi ya maka onye ọ bụla.",
       "signInToComment": "Banye na isonyere mkparịtaụka ahụ",
       "empty": "Enweghị ajụjụ ma. Bido mkparịtaụka ahụ.",
-      "joinOnProposal": "Jikọọ na mkparịta ụka ahụ",
-      "authorChip": "Proposal na-ede akwụkwọ"
+      "joinOnProposal": "Jikọọ na mkparịta ụka ahụ"
     },
     "voteFailedHoldTokens": "Ntuli aka dara. Ị ga-enwerịrị Riftn tokens iji votu.",
     "closesInDays": "{{count}} fọdụrụ",
@@ -3416,7 +3408,6 @@
     "justNow": "Ugbu a",
     "youFallback": "gị",
     "searchPlaceholder": "Chọọ nkọwa na nhota...",
-    "loadFailed": "Ebugheghị nkọwa",
     "assistantReplying": "Riftn Assistant na-aza…",
     "emptyRepliesTitle": "Enweghị nzaghachi ugbu a",
     "emptyQuotesTitle": "Enweghị nhota ugbu a",
@@ -3847,8 +3838,7 @@
     "stakeConfirmedOn": "{{amount}} tokens kwadoro na {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokenịị ekwenyela. Na-emelite akụkọ ntinye gị. Ezigola ya ọzọ.",
-    "pendingSubmitted": "{{amount}} tokenịị ezigola. A ka na-enyocha nkwenye. Ezigola ya ọzọ.",
-    "statsLoadFailed": "Enweghị ike ibu ọnụ ọgụgụ staking"
+    "pendingSubmitted": "{{amount}} tokenịị ezigola. A ka na-enyocha nkwenye. Ezigola ya ọzọ."
   },
   "communities": {
     "sortTop": "Kacha elu",
@@ -15022,7 +15012,6 @@
     "4759498ac2a7": "Mepụta",
     "af8be239071a": "Mepụta ọnụ ụlọ ọhụrụ",
     "eb8482c5ca05": "Ntọala ọnụ ụlọ",
-    "a802859daeb1": "Nkata enweghị ike ibu",
     "979975195132": "Ọnweghị ọnụ ụlọ nkata dị",
     "867524581f01": "Gaa na nke kacha ọhụrụ",
     "1a428649f489": "Ntọala Ọnụ Ụlọ",
@@ -15768,7 +15757,6 @@
     "3a84120779c5": "Gbaa ọsọ ka họrọ akụkụ ahụ",
     "1cb1b494ee3b": "Akụkụ ahụ dakọtara na vidiyo gị ({{value1}}).",
     "0418db35eb35": "Jiri ụda a",
-    "d0c1a3684775": "Abụ adịghị ebuli. Gbalịa ọzọ n’oge dị mkpirikpi.",
     "55fd43d20da5": "Wepụ ụda",
     "d14064f80f52": "Tinye ụda",
     "db66c92fd9e0": "Chọọ ụda...",
@@ -16302,7 +16290,6 @@
     "f47bd0deae98": "Kwesie ekwu & Kwụ ụgwọ",
     "b8ed5279e897": "Na-ezipụ…",
     "f7cb7531a9bf": "Zipụ maka nyocha",
-    "e141f9175006": "Ọ dịghị ike ịkwọ ụkwụ akụkọ mkparịta ụka",
     "a7367485803a": "Ọ dịghị ike ịkwọ ụkwụ mkparịta ụka",
     "09d6990a101a": "Akụkọ mkparịta ụka kachaapụ",
     "d14b3e7b0776": "Ọ dịghị ike ịkpụ akụkọ mkparịta ụka",

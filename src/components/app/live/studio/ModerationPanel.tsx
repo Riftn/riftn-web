@@ -80,7 +80,7 @@ export function ModerationPanel() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: delegatedBansKey }),
     onError: () => toast.error(t('liveStudio.moderation.saveFailed')),
   });
-  const { data, isLoading, isError, refetch } = useQuery<MyStreamModeration>({
+  const { data, isLoading, refetch } = useQuery<MyStreamModeration>({
     queryKey: myModerationKey,
     queryFn: getMyStreamModeration,
     staleTime: 15_000,
@@ -153,7 +153,7 @@ export function ModerationPanel() {
       </PageSection>
     );
   }
-  if (isError || !data || !settings) {
+  if (!data || !settings) {
     return (
       <PageSection title={t('liveStudio.moderation.title')}>
         <LoadFailed onRetry={refetch} />
@@ -257,10 +257,10 @@ export function ModerationPanel() {
             <PeopleList people={data.banned} empty={t('liveStudio.moderation.noBans')} actionLabel={t('liveStudio.moderation.unban')} showActionLabel disabled={unban.isPending} onAction={(a) => unban.mutate(a)} />
           </div>
 
-          {(delegated.isError || !!delegated.data?.bans.length) && (
+          {(delegated.isLoadingError || !!delegated.data?.bans.length) && (
             <div className="space-y-2">
               <p className={SETTINGS_LABEL_CLASS}>{t('liveStudio.moderation.delegatedBans')}</p>
-              {delegated.isError ? (
+              {delegated.isLoadingError ? (
                 <LoadFailed onRetry={delegated.refetch} />
               ) : delegated.data?.bans.map(({ creator, banned }) => (
                 <div key={creator.address}>

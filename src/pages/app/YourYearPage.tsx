@@ -221,14 +221,14 @@ export default function YourYearPage() {
   const body = () => {
     if (sending || opening) return null;
     if (waiting || own || (coded && !!me && year.isPending)) {
-      if (year.isError) return retry;
+      if (year.isLoadingError) return retry;
       return <PageRowsLoading />;
     }
     if (!me) {
       return <PageEmpty icon="trophy" title={t('year.signIn', { year: YEAR, defaultValue: 'Sign in to see your {{year}}' })}
         action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', { defaultValue: 'Sign in' })}</KitButton>} />;
     }
-    if (year.isError) return retry;
+    if (year.isLoadingError) return retry;
     return <PageEmpty icon="lock" title={t('year.privateLink', { defaultValue: 'Only the person it belongs to can open this' })}
         action={user?.username ? <KitButton onClick={() => navigate(wrapUpPath(user.username!), { replace: true })}>{t('year.seeYours', { defaultValue: 'See yours' })}</KitButton> : undefined} />;
   };

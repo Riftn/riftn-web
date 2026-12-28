@@ -797,11 +797,6 @@ html[data-theme='osaka'] #app-root [data-count-badge] {
 html[data-theme='osaka'] #app-root [data-count-badge] * {
   color: rgb(var(--osaka-void)) !important;
 }
-html[data-theme='osaka'] #app-root [data-status-dot] {
-  background-color: rgb(var(--osaka-cyan)) !important;
-  border-color: transparent !important;
-  box-shadow: 0 0 6px rgb(var(--osaka-cyan) / 0.5) !important;
-}
 
 /* ==========================================================================
    7. CONTROLS
@@ -1569,22 +1564,6 @@ html[data-theme='osaka'] #app-root
   background-color: rgb(var(--osaka-void) / 0.55) !important;
 }
 
-/* Hand-rolled popovers. Not every floating menu goes through Radix — the
-   right rail's country picker is plain absolutely-positioned JSX inside the
-   panel, so nothing in section 5 reached it and the in-panel chip rule below
-   treated it as a chip: a 6%-white, deliberately un-blurred popup floating over
-   both the trending list and the moving alley video, with its own border dimmed
-   to a hairline. It is a menu; it gets the menu's surface. */
-html[data-theme='osaka'] #app-root [data-inline-popover] {
-  border-radius: var(--osaka-r-card) !important;
-  background:
-    var(--osaka-bleed),
-    rgb(var(--osaka-slate) / 0.96) !important;
-  backdrop-filter: var(--osaka-blur) !important;
-  border-color: transparent !important;
-  box-shadow: var(--osaka-edge-lift) !important;
-}
-
 /* The nine-emoji reaction tray. Portalled into #app-root rather than <body>,
    so section 5 never saw it, and it is deliberately shipped
    at 0.9 opacity with a blur because nine glyphs have to read against whatever
@@ -1616,26 +1595,6 @@ html[data-theme='osaka'] #app-root [data-live-badge] {
   background-color: rgb(var(--osaka-amber)) !important;
   color: rgb(var(--osaka-void)) !important;
   border-radius: var(--osaka-r-chip) !important;
-}
-
-/* The unwatched-story ring hard-codes both of its gradient stops in an inline
-   `style`, so nothing in this file could reach it: under a theme built around
-   one neon accent the ring stayed pure white, sitting directly above a feed of
-   neon-railed violet cards. !important is the only thing that outranks an
-   inline style. */
-html[data-theme='osaka'] #app-root [data-story-ring][data-active='true'] {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--osaka-neon) / 0.9),
-    rgb(var(--osaka-cyan) / 0.5)
-  ) !important;
-}
-html[data-theme='osaka'] #app-root [data-story-ring]:not([data-active='true']) {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--osaka-mist) / 0.22),
-    rgb(var(--osaka-mist) / 0.08)
-  ) !important;
 }
 
 /* Live indicators. --osaka-amber is the theme's documented live/recording

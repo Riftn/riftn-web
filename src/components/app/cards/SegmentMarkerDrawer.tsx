@@ -54,7 +54,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // Always fetched while the drawer is open, whatever the skip preference —
   // this is the screen where the marks are the point.
-  const { segments, isLoading, isError, refetch } = useVideoSegments(tokenId, open);
+  const { segments, isLoading, isLoadingError, refetch } = useVideoSegments(tokenId, open);
   const { submit, vote, remove } = useSegmentActions(tokenId);
 
   const [start, setStart] = useState<number | null>(null);
@@ -152,7 +152,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
         <div className="mt-4">
           {isLoading ? (
             <PageRowsLoading rows={3} className="py-2" />
-          ) : isError && !segments.length ? (
+          ) : isLoadingError && !segments.length ? (
             <LoadFailed onRetry={refetch} />
           ) : segments.length === 0 ? (
             <AppState icon="videos" title={_copy("copy.e5f6facf9cbe", { defaultValue: "Nothing marked on this video yet" })} size="compact" />

@@ -63,7 +63,7 @@ import { isSmartWalletSession } from '@/lib/connection-source';
 import { StorageBillRow } from '@/components/app/wallet/StorageBillRow';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { BankTopupReturn } from '@/components/app/wallet/BankTopup';
-import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // NFTs on every chain (Polygon too). Lazy: the grid and its sheet are not needed for the first paint.
@@ -141,9 +141,13 @@ export default function FullWalletPage() {
   // App tokens: when the server switches them on, DHB is the in-app balance
   // (opened from what was held and staked at launch) and Send moves app
   // tokens only. Onchain DHB stays in the wallet but is not shown or sent here.
-  const appTokensOn = useAppTokensEnabled();
+  const tokensConfig = useAppTokensConfig().data;
+  const appTokensOn = tokensConfig?.enabled === true;
   const { data: appTokens } = useAppTokens(appTokensOn);
   const appDhb = Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0);
+  // Not read yet, or the read failed: a dash, never a zero that isn't true.
+  const chainDhb = Number.isFinite(holdings.total) && (holdings.total > 0 || (!isLoading && !failedChains.length)) ? holdings.total : null;
+  const held = !tokensConfig ? null : appTokensOn ? (appTokens ? appDhb : null) : chainDhb;
   const assetSearch = searchQuery.trim().toLowerCase();
   const showAppTokens = appTokensOn && `dhb dehub $rift riftn tokens ${tokenLabel()}`.toLowerCase().includes(assetSearch);
   const [appSendOpen, setAppSendOpen] = useState(false);
@@ -331,9 +335,7 @@ export default function FullWalletPage() {
             <div className="flex items-center gap-2">
               <img src={dehubCoin} alt={tokenLabel()} className="w-7 h-7" />
               <p className="text-white text-2xl font-bold">
-                {appTokensOn
-                  ? Math.floor(appDhb).toLocaleString('en-US')
-                  : isNaN(holdings.total) ? '0' : Math.floor(holdings.total).toLocaleString('en-US')}
+                {held === null ? '—' : Math.floor(held).toLocaleString('en-US')}
               </p>
               {!appTokensOn && (
                 <button
@@ -345,7 +347,7 @@ export default function FullWalletPage() {
               )}
             </div>
             <p className="text-zinc-500 text-xs mt-1">
-              {t('wallet.totalWalletValue')}: {isLoading || !Object.keys(prices).length || (failedChains.length > 0 && totalUsd === 0)
+              {t('wallet.totalWalletValue')}: {isLoading || held === null || !Object.keys(prices).length || (failedChains.length > 0 && totalUsd === 0)
                 ? '—'
                 : `${failedChains.length ? '≈ ' : ''}$${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </p>

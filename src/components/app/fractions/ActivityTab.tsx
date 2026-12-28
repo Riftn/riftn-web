@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { MARKET_ACTIVITY_PAGE, useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow, ActivityRowSkeleton, type ActivityNftTarget } from './ActivityFeed';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { MarketPulse } from './MarketPulse';
 
 export function ActivityTab({ onOpenNft, includePayments, only }: {
@@ -39,14 +39,10 @@ export function ActivityTab({ onOpenNft, includePayments, only }: {
         <ul className="divide-y divide-white/[0.06]">
           {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} />)}
         </ul>
-      ) : feed.isError && events.length === 0 ? (
+      ) : feed.isLoadingError && events.length === 0 ? (
         // Rows already shown stay when a refresh fails; this is only for a
         // first load that never arrived.
-        <AppState
-          kind="error"
-          title={t('common.failedToLoad')}
-          primaryAction={{ label: t('common.retry'), onClick: () => void feed.refetch(), loading: feed.isFetching }}
-        />
+        <LoadFailed icon="fractions" size="section" onRetry={feed.refetch} busy={feed.isFetching} />
       ) : events.length === 0 ? (
         <PageEmpty icon="fractions" title={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />
       ) : (

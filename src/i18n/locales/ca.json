@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} silenciat. Les publicacions que el contenen s'amaguen dels teus feeds."
   },
   "audienceWeeks": {
-    "loadFailed": "No s'ha pogut carregar la teva audiència",
     "empty": "Encara no hi ha espectadors amb la sessió iniciada aquestes setmanes.",
     "soonBody": "Aquí es mostraran setmana a setmana els espectadors nous, recurrents i habituals i els seguidors.",
     "soonTitle": "L'audiència per setmana arriba aviat",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "S'està carregant…",
-    "sourceError": "No s'ha pogut carregar la font. Torna-ho a provar",
     "parentFolder": "Carpeta superior",
     "docsOnly": "Només documentació",
     "people": "Persones",
@@ -939,7 +937,6 @@
     "bio": "Biografia",
     "bioPlaceholder": "Explica'ns sobre tu...",
     "socialLinks": "Enllaços socials",
-    "failedLoadProfile": "Error en carregar les dades del perfil",
     "imageTooLarge5": "La imatge ha de ser inferior a 5MB",
     "imageTooLarge10": "La imatge ha de ser inferior a 10MB",
     "failedUpdateProfile": "Error en actualitzar el perfil",
@@ -1336,7 +1333,6 @@
     "solanaLinkFailed": "No s'ha pogut connectar aquest moneder",
     "solanaUnlinked": "Moneder de Solana desconnectat",
     "solanaUnlinkFailed": "No s'ha pogut desconnectar aquest moneder",
-    "sessionsLoadFailed": "No s'han pogut carregar les sessions",
     "sessionRevoked": "Dispositiu tancat",
     "sessionRevokeFailed": "No s'ha pogut tancar la sessió d'aquest dispositi",
     "sessionsRevokedOne": "1 dispositiu tancat",
@@ -1845,7 +1841,6 @@
     "expired": "Expirat",
     "inactive": "Inactiu",
     "totalVolume": "Volum total",
-    "failedLoadTransactions": "Error en carregar transaccions",
     "date": "Data",
     "type": "Tipus",
     "amount": "Quantitat",
@@ -2307,7 +2302,6 @@
     "writeReply": "Escriu una resposta...",
     "replyToComment": "Resposta",
     "replyingTo": "Responent a {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "editat",
     "showOneMoreReply": "Mostra 1 resposta més",
     "showMoreReplies": "Mostra {{count}} respostes més",
@@ -2494,7 +2488,6 @@
     "usernameAvailable": "Nom d'usuari disponible!",
     "signUp": "Registrar-se",
     "notFound": "Perfil no trobat",
-    "unableToLoad": "No s'ha pogut carregar el perfil. Si us plau, torna-ho a provar més tard.",
     "makeOffer": "Fer oferta per {{handle}}",
     "submitOffer": "Enviar oferta",
     "validOfferAmount": "Si us plau, introdueix una quantitat d'oferta vàlida",
@@ -3221,8 +3214,7 @@
       "deleteDescription": "Això elimina el comentari i les seves respostes per a tothom.",
       "signInToComment": "Inicia sessió per unir-te al debat",
       "empty": "Encara no tens cap pregunta. Comença el debat.",
-      "joinOnProposal": "Uneix-te al debat",
-      "authorChip": "Autor de la proposta"
+      "joinOnProposal": "Uneix-te al debat"
     },
     "voteFailedHoldTokens": "La votació ha fallat. Has de tenir fitxes Riftn per votar.",
     "closesInDays": "{{count}}d queda",
@@ -3317,7 +3309,6 @@
     "justNow": "Ara mateix",
     "youFallback": "tu",
     "searchPlaceholder": "Cerca comentaris i cites...",
-    "loadFailed": "No s'han pogut carregar els comentaris",
     "assistantReplying": "L'assistent de Riftn està responent…",
     "emptyRepliesTitle": "Encara no hi ha respostes",
     "emptyQuotesTitle": "Encara no hi ha cites",
@@ -3728,8 +3719,7 @@
     "stakeConfirmedOn": "{{amount}} fitxes confirmades a {{chain}}.",
     "pricePerToken": "@ ${{price}}/fitxa",
     "pendingConfirmed": "{{amount}} testimonis confirmats. Actualitzant el teu historial de dipòsits. No l'enviïs de nou.",
-    "pendingSubmitted": "{{amount}} testimonis enviats. La confirmació encara s'està comprovant. No l'enviïs de nou.",
-    "statsLoadFailed": "No s'han pogut carregar les estadístiques de staking"
+    "pendingSubmitted": "{{amount}} testimonis enviats. La confirmació encara s'està comprovant. No l'enviïs de nou."
   },
   "communities": {
     "sortTop": "Top",
@@ -14863,7 +14853,6 @@
     "4759498ac2a7": "Crea",
     "af8be239071a": "Crea una habitació nova",
     "eb8482c5ca05": "Configuració de l'habitació",
-    "a802859daeb1": "No s'ha pogut carregar el xat.",
     "979975195132": "No hi ha sales de xat disponibles",
     "867524581f01": "Salta a l'últim",
     "1a428649f489": "Configuració de la sala",
@@ -15608,7 +15597,6 @@
     "3a84120779c5": "Fes lliscar per triar la part",
     "1cb1b494ee3b": "La part coincideix amb el teu vídeo ({{value1}}).",
     "0418db35eb35": "Fes servir aquest so",
-    "d0c1a3684775": "No s'han carregat les cançons. Torna-ho a provar d'aquí a un moment.",
     "55fd43d20da5": "Elimina el so",
     "d14064f80f52": "Afegeix so",
     "db66c92fd9e0": "Cercar sons...",
@@ -16137,7 +16125,6 @@
     "f47bd0deae98": "Confirma i paga",
     "b8ed5279e897": "S'està enviant...",
     "f7cb7531a9bf": "Envia-ho per revisar-lo",
-    "e141f9175006": "No s'ha pogut carregar l'historial de converses",
     "a7367485803a": "No s'ha pogut carregar la conversa",
     "09d6990a101a": "Conversa eliminada",
     "d14b3e7b0776": "No s'ha pogut eliminar la conversa",

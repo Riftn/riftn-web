@@ -64,7 +64,7 @@ export default function PostJobPage() {
   const queryClient = useQueryClient();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const mineKey = ['careers', 'mine', walletAddress];
-  const { data: mine, isLoading, isError, isFetching, refetch } = useQuery({ queryKey: mineKey, queryFn: getMyCareers, enabled: isAuthenticated });
+  const { data: mine, isLoading, isLoadingError, isFetching, refetch } = useQuery({ queryKey: mineKey, queryFn: getMyCareers, enabled: isAuthenticated });
 
   const [company, setCompany] = useDraftState('careers:company', { name: '', email: '' });
   const [sent, setSent] = useState<{ email: string; domain: string; link: string } | null>(null);
@@ -134,7 +134,7 @@ export default function PostJobPage() {
             </div>
           </PageSection>
         )}
-        {isAuthenticated && isError && (
+        {isAuthenticated && isLoadingError && (
           <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
 

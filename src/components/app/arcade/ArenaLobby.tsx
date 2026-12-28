@@ -250,7 +250,7 @@ export function ArenaLobby({
                   t('arena.coopHow2', { defaultValue: 'More baddies come at a pair, so watch each other’s backs.' }),
                   t('arena.coopHow3', { defaultValue: 'Knocked out? Stand next to your partner to pick them back up.' }),
                 ].map((line) => (
-                  <li key={line} className="rounded-lg bg-white/[0.04] px-2.5 py-2 text-[13px] leading-snug text-zinc-200">{line}</li>
+                  <li key={line} className="text-[13px] leading-snug text-zinc-200">{line}</li>
                 ))}
               </ul>
             </div>
@@ -268,9 +268,9 @@ export function ArenaLobby({
                 {t('arena.noScores', { defaultValue: 'No matches played yet. The first win takes the top spot.' })}
               </p>
             ) : (
-              <ol className="mt-2 space-y-1.5">
+              <ol className="mt-1 divide-y divide-white/10">
                 {board.top.slice(0, 5).map((row) => (
-                  <li key={`${row.rank}-${row.name}`} className="flex h-8 items-center gap-2 rounded-lg bg-white/[0.04] px-2 text-[13px] text-zinc-200">
+                  <li key={`${row.rank}-${row.name}`} className="flex h-9 items-center gap-2 text-[13px] text-zinc-200">
                     <span className="w-4 shrink-0 tabular-nums text-zinc-500">{row.rank}</span>
                     <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
                     <span className="shrink-0 tabular-nums text-zinc-400">

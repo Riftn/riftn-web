@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppState } from "@/components/app/AppState";
+import { LoadFailed } from '@/components/app/LoadFailed';
 import {
   AFFILIATE_INVITE_MAX,
   loadAffiliateInvites,
@@ -106,12 +107,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
         {!state && !loadFailed ? (
           <Skeleton className="h-[148px] w-full rounded-[10px]" />
         ) : loadFailed && !state ? (
-          <AppState
-            kind="error"
-            size="compact"
-            title={t("common.failedToLoad")}
-            primaryAction={{ label: t("common.retry"), onClick: () => { setLoadFailed(false); void load(); } }}
-          />
+          <LoadFailed onRetry={() => { setLoadFailed(false); void load(); }} />
         ) : state && !state.available ? (
           <AppState
             icon="email"

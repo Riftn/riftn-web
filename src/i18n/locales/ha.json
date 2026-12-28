@@ -43,7 +43,6 @@
     "muteDone": "An yi shiru da {{topic}}. An ɓoye rubuce-rubucen da ke ɗauke da shi daga shafukanka."
   },
   "audienceWeeks": {
-    "loadFailed": "An kasa loda masu kallonka",
     "empty": "Babu masu kallo da suka shiga a waɗannan makonni tukuna.",
     "soonBody": "Sababbi, masu dawowa da masu kallo na yau da kullum da mabiya za su bayyana a nan mako-mako.",
     "soonTitle": "Masu kallo a kowane mako na zuwa nan ba da jimawa ba",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Ana lodawa…",
-    "sourceError": "An kasa loda tushen. Sake gwadawa",
     "parentFolder": "Babban babban fayil",
     "docsOnly": "Takardu kawai",
     "people": "Mutane",
@@ -1058,7 +1056,6 @@
     "bio": "Bayani",
     "bioPlaceholder": "Gaya mana game da kanka...",
     "socialLinks": "Hanyoyin sadarwa",
-    "failedLoadProfile": "Ba a iya ɗora bayanan kai ba",
     "imageTooLarge5": "Hoto dole ya kasance ƙasa da 5MB",
     "imageTooLarge10": "Hoto dole ya kasance ƙasa da 10MB",
     "failedUpdateProfile": "Ba a iya sabunta bayanan kai ba",
@@ -1458,7 +1455,6 @@
     "solanaLinkFailed": "Ba a iya haɗa wannan walat ba",
     "solanaUnlinked": "An cire walat ɗin Solana",
     "solanaUnlinkFailed": "Ba a iya cire haɗin wannan walat ba",
-    "sessionsLoadFailed": "An kasa ɗora zaman",
     "sessionRevoked": "An fitar da na'urar",
     "sessionRevokeFailed": "Ba a iya fitar da wannan na'urar ba",
     "sessionsRevokedOne": "1 na'urar da aka sanya hannu a waje",
@@ -1942,7 +1938,6 @@
     "expired": "Ya ƙare",
     "inactive": "Ba mai aiki ba",
     "totalVolume": "Jimlar girma",
-    "failedLoadTransactions": "Ba a iya ɗora ma'amaloli ba",
     "date": "Kwanan wata",
     "type": "Nau'i",
     "amount": "Adadi",
@@ -2411,7 +2406,6 @@
     "writeReply": "Rubuta amsa...",
     "replyToComment": "Amsa",
     "replyingTo": "Amsawa ga {{name}}",
-    "requestAuthorChip": "Mawallafi",
     "commentEdited": "An gyara",
     "showOneMoreReply": "Nuna ƙarin amsa 1",
     "showMoreReplies": "Nuna ƙarin amsoshi {{count}}",
@@ -2594,7 +2588,6 @@
     "usernameAvailable": "Sunan mai amfani yana samuwa!",
     "signUp": "Yi Rajista",
     "notFound": "Ba a Sami Bayanan Kai Ba",
-    "unableToLoad": "Ba a iya ɗora bayanan kai ba. Da fatan za a sake gwadawa daga baya.",
     "makeOffer": "Yi Tayi don {{handle}}",
     "submitOffer": "Miƙa Tayi",
     "validOfferAmount": "Da fatan shigar da adadin tayi mai inganci",
@@ -3318,8 +3311,7 @@
       "deleteDescription": "Wannan yana kawar da tsokaci da amsoshinsa ga kowa da kowa.",
       "signInToComment": "Shiga don shiga tattaunawar",
       "empty": "Babu tambayoyi har yanzu. Fara tattaunawar.",
-      "joinOnProposal": "Shiga cikin tattaunawar",
-      "authorChip": "Mawallafi mai gabatarwa"
+      "joinOnProposal": "Shiga cikin tattaunawar"
     },
     "voteFailedHoldTokens": "Jefa ƙuri'a ta gaza. Dole ne ku mallaki Riftn tokens don jefa ƙuri'a.",
     "closesInDays": "{{count}}d bar",
@@ -3414,7 +3406,6 @@
     "justNow": "Yanzu yanzu",
     "youFallback": "kai",
     "searchPlaceholder": "Bincika sharhi da zance...",
-    "loadFailed": "An kasa loda sharhi",
     "assistantReplying": "Riftn Mataimaki yana amsa…",
     "emptyRepliesTitle": "Babu amsa tukuna",
     "emptyQuotesTitle": "Babu zance tukuna",
@@ -3845,8 +3836,7 @@
     "stakeConfirmedOn": "{{amount}} tokens an tabbatar akan {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens an tabbata. Ana sabunta tarihin ajiyarka. Kada ka sake aiko shi.",
-    "pendingSubmitted": "{{amount}} tokens an aiko su. Ana ci gaba da duba tabbaci. Kada ka sake aiko shi.",
-    "statsLoadFailed": "Ba za a iya load staking stats"
+    "pendingSubmitted": "{{amount}} tokens an aiko su. Ana ci gaba da duba tabbaci. Kada ka sake aiko shi."
   },
   "communities": {
     "sortTop": "Na sama",
@@ -15020,7 +15010,6 @@
     "4759498ac2a7": "Ƙirƙira",
     "af8be239071a": "Ƙirƙira sabon ɗaki",
     "eb8482c5ca05": "Saitunan ɗaki",
-    "a802859daeb1": "Hira ta gaza lodawa",
     "979975195132": "Babu ɗakunan hira da suke akwai",
     "867524581f01": "Tsallaka zuwa na baya-bayan nan",
     "1a428649f489": "Saitunan Ɗaki",
@@ -15766,7 +15755,6 @@
     "3a84120779c5": "Zare don zaɓan ɓangaren",
     "1cb1b494ee3b": "Sashen ya dace da bidiyon ku ({{value1}}).",
     "0418db35eb35": "Yi amfani da wannan sauti",
-    "d0c1a3684775": "Waƙoƙin ba su shigo ba. Sake gwadawa nan da ɗan lokaci.",
     "55fd43d20da5": "Cire sauti",
     "d14064f80f52": "Ƙara sauti",
     "db66c92fd9e0": "Bincika sauti...",
@@ -16300,7 +16288,6 @@
     "f47bd0deae98": "Tabbatar & Biya",
     "b8ed5279e897": "Anfita…",
     "f7cb7531a9bf": "Anfani ya kare",
-    "e141f9175006": "Bai kasa kare da tarihi ya gidauniyar cikin gida",
     "a7367485803a": "Bai kasa kare gidauniyar cikin gida",
     "09d6990a101a": "Gidauniyar cikin gida ta dawo",
     "d14b3e7b0776": "Bai kasa dawo da gidauniyar cikin gida",

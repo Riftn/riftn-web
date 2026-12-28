@@ -109,7 +109,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
     );
   }
 
-  if (error && members.length === 0) return <LoadFailed onRetry={refetch} size="section" />;
+  if (error && members.length === 0) return <LoadFailed icon="subscriptions" onRetry={refetch} size="section" />;
 
   if (members.length === 0) {
     return (

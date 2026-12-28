@@ -13,7 +13,7 @@ const payment = read('src/lib/dao-offer-payment.ts');
 
 describe('DAO proposal and direct-transfer flow', () => {
   it('shows one treasury total with polling and a manual refresh', () => {
-    expect(page).toContain('data?.totalBalance');
+    expect(page).toContain('data.totalBalance');
     expect(page).toContain('onClick={() => refetch()}');
     expect(page).not.toContain('data.balances.map');
     expect(treasuryHook).toContain('refetchInterval: pollLoaded(30_000)');

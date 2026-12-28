@@ -45,7 +45,7 @@ export function ReplyThreadSettings({ tokenId, commentId, onClose }: {
         </DialogHeader>
         <div className="flex min-h-8 items-center justify-between gap-4 text-sm text-foreground">
           <span>{t('notifications.muteThread', 'Mute replies')}</span>
-          {status.isError ? (
+          {status.isLoadingError ? (
             <Button size="sm" variant="secondary" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('common.retry', 'Retry')}</Button>
           ) : muted === undefined ? (
             <span role="status" aria-label={t('common.loading', 'Loading…')} className="theme-skeleton h-6 w-11 rounded-full" />
@@ -58,7 +58,7 @@ export function ReplyThreadSettings({ tokenId, commentId, onClose }: {
             />
           )}
         </div>
-        {(status.isError || update.isError) && (
+        {(status.isLoadingError || update.isError) && (
           <p role="alert" className="text-sm text-muted-foreground">
             {t('notifications.threadSettingsError', 'Couldn’t update thread notifications. Try again.')}
           </p>

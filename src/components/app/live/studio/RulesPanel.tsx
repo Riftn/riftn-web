@@ -67,7 +67,7 @@ interface Props {
 export function RulesPanel({ hasAlertWidget }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
   const [rules, setRules] = useState<LiveRule[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -144,7 +144,7 @@ export function RulesPanel({ hasAlertWidget }: Props) {
     >
       {isLoading ? (
         <PageRowsLoading rows={2} bare label={t('common.loading')} />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <LoadFailed onRetry={refetch} />
       ) : rules.length === 0 ? (
         <p className="text-sm text-zinc-500">{t('liveStudio.rules.empty')}</p>

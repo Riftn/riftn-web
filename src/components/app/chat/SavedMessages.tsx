@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useMemo, useState, type ReactNode } from 'react';
 import { AppState } from '@/components/app/AppState';
@@ -240,7 +241,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
     const from = items.find(item => groupId(item) === id && item.peer && item.message?.sender?.address?.toLowerCase() === item.peer.toLowerCase())?.message?.sender;
     return from ? buildAvatarUrl(from.address, from.avatarImageUrl) : undefined;
   };
-  const empty = list.isSuccess && !items.length && !pinned.length;
+  const empty = !!list.data && !items.length && !pinned.length;
 
   return (
     <div data-page-bento data-bento-flat data-saved-messages className="relative flex h-full flex-col overflow-hidden">
@@ -302,7 +303,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
             </section>
           )}
           {list.isLoading && <PageRowsLoading rows={5} label={t('common.loading', { defaultValue: 'Loading…' })} className="px-3 py-2" />}
-          {list.isError && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" onClick={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button>}
+          {list.isLoadingError && <LoadFailed icon="messages" onRetry={list.refetch} busy={list.isFetching} size="drawer" />}
           {empty && (
             <AppState
               icon="messages"

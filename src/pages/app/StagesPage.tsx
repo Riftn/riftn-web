@@ -633,7 +633,7 @@ export default function StagesPage() {
 
     if (!hasAny && listsLoading) return <PageRowsLoading rows={4} />;
     if (!hasAny && liveFailed) {
-      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
+      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed icon="stages" onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
     }
 
     if (!hasAny) {

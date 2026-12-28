@@ -83,7 +83,7 @@ export default function JobPage() {
         {error && !company && !missing && (
           <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
-        {missing && (
+        {missing && !company && (
           <PageEmpty
             icon="careers"
             title={t('careers.noCompany', 'No company here')}

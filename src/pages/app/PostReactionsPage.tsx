@@ -108,7 +108,7 @@ export default function PostReactionsPage() {
           {reactions.isLoading ? (
             <PageRowsLoading rows={4} className="p-3" />
           ) : reactions.isLoadingError ? (
-            <LoadFailed onRetry={reactions.refetch} size="section" />
+            <LoadFailed icon="posts" onRetry={reactions.refetch} size="section" />
           ) : rows.length === 0 ? (
             <PageEmpty icon="videos" title={t('reactions.empty', 'No reactions yet.')} />
           ) : (

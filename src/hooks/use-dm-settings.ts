@@ -68,24 +68,20 @@ export function useDmSettings() {
     queryKey: ['dm-user-status', walletAddress],
     queryFn: async (): Promise<DmStatusResponse> => {
       if (!walletAddress) return {};
-      try {
-        const response = await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
-          method: 'GET',
-          requiresAuth: true,
-        });
-        return response?.data || response?.result || response || {};
-      } catch (error) {
-        console.error('[useDmSettings] Failed to fetch DM status:', error);
-        return {};
-      }
+      const response = await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
+        method: 'GET',
+        requiresAuth: true,
+      });
+      return response?.data || response?.result || response || {};
     },
     enabled: !!walletAddress && isAuthenticated,
     staleTime: 30_000,
   });
 
-  const whoCanMessage = deriveWhoCanMessage(dmStatus?.disables);
+  // Not known yet, or the read failed: nothing is shown as picked, never a wrong "Everyone".
+  const whoCanMessage = dmStatus ? deriveWhoCanMessage(dmStatus.disables) : undefined;
   const messageFee = dmStatus?.perMessageFee ?? 0;
-  const whoCanCall: WhoCanCall = dmStatus?.callsFrom ?? 'everyone';
+  const whoCanCall: WhoCanCall | undefined = dmStatus ? dmStatus.callsFrom ?? 'everyone' : undefined;
   const doNotDisturb = useDmMute();
 
   // Update DM status (who can message)

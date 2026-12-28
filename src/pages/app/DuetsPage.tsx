@@ -28,7 +28,7 @@ export default function DuetsPage() {
   const navigate = useNavigate();
   const { postId = '' } = useParams();
   const valid = /^[1-9]\d{0,14}$/.test(postId);
-  const { data: source, isLoading, isError, refetch } = useQuery({
+  const { data: source, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['nft-info', postId], enabled: valid,
     queryFn: () => getNFTInfo(postId).catch(error => { if (isMissing(error)) return null; throw error; }),
   });
@@ -48,7 +48,7 @@ export default function DuetsPage() {
         <SEOHead title={t('duet.notFoundTitle', 'Video not found | Riftn')} noindex noCanonical />
         <PageIsland back backFallback="/shorts" title={t('duet.pageHeading', 'Duets')} />
         <PageBody measure>
-          {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+          {isLoadingError ? <LoadFailed icon="videos" onRetry={refetch} size="section" /> : <PageEmpty
             icon="videos"
             title={t('duet.notFound', 'This video is not available.')}
             action={<KitButton onClick={() => navigate('/shorts')}>{t('duet.browseShorts', 'Browse Shorts')}</KitButton>}

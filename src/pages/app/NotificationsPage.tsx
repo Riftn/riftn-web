@@ -2328,7 +2328,7 @@ export function FilteredNotificationsSection() {
     setMarkingNotificationId(notificationId);
     markAsRead.mutate(notificationId, { onSettled: () => setMarkingNotificationId(null) });
   }, [markAsRead.mutate]);
-  const { notifications, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
+  const { notifications, isLoading, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
     filtered: true,
     enabled: open,
     notifyOnNew: false,
@@ -2353,7 +2353,7 @@ export function FilteredNotificationsSection() {
       {open && (
         isLoading ? (
           <PageRowsLoading rows={3} className="pb-4" />
-        ) : isError && !notifications.length ? (
+        ) : isLoadingError && !notifications.length ? (
           <LoadFailed onRetry={refetch} />
         ) : rows.length === 0 ? (
           <p className="pb-3 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
@@ -2522,7 +2522,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   // and it keeps the list correct against an API that predates `types`.
   const activeApiTypes = useMemo(() => apiTypesForTab(activeTab), [activeTab]);
   const isRequestsTab = activeTab === 'features';
-  const { notifications: dehubNotifications, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
+  const { notifications: dehubNotifications, isLoading, isLoadingError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
     useNotifications(undefined, activeApiTypes, { enabled: isNotificationListActive && !isRequestsTab, notifyOnNew: false });
   const { data: unreadCount } = useUnreadNotificationCount();
   const markAllAsRead = useMarkAllNotificationsAsRead();
@@ -3132,8 +3132,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             </div>
           ) : notifications.length === 0 && searchQuery ? (
             <AppState testId="notification-search-empty" icon="search" title={t('notifications.searchEmpty', { defaultValue: 'No notifications match' })} />
-          ) : notifications.length === 0 && isError && !isRequestsTab ? (
-            <LoadFailed onRetry={refetch} size="section" />
+          ) : notifications.length === 0 && isLoadingError && !isRequestsTab ? (
+            <LoadFailed icon="notifications" onRetry={refetch} size="section" />
           ) : notifications.length === 0 ? (
             <AppState icon="notifications" title={t('notifications.noNotificationsYet')} />
           ) : (

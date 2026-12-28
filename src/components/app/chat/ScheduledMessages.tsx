@@ -144,7 +144,7 @@ export function ScheduledStrip({ items, onOpen }: { items: ScheduledDmView[]; on
             <span className="text-zinc-400">{' · '}{t('dmSchedule.next', { defaultValue: 'next {{when}}', when: whenLabel(waiting[0].sendAt) })}</span>
           )}
         </span>
-        <span className="flex-shrink-0 rounded-lg bg-white/10 px-2 py-1 font-semibold text-white">{t('dmSchedule.view', { defaultValue: 'View' })}</span>
+        <span className="shrink-0 pr-1 font-semibold text-white">{t('dmSchedule.view', { defaultValue: 'View' })}</span>
       </button>
     </div>
   );

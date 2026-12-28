@@ -35,7 +35,7 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 export function BadgesPanel() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery({ queryKey: KEY, queryFn: getMyEventBadges, staleTime: 60_000, retry: false });
+  const { data, isLoading, isLoadingError } = useQuery({ queryKey: KEY, queryFn: getMyEventBadges, staleTime: 60_000, retry: false });
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState(EMOJI[0]);
   const [audience, setAudience] = useState<BadgeAudience>('both');
@@ -58,7 +58,7 @@ export function BadgesPanel() {
   });
 
   // The stream API has not got badges yet: say nothing rather than a broken form.
-  if (isError) return null;
+  if (isLoadingError) return null;
   const badges = data ?? [];
   const running = badges.filter((b) => b.active);
 

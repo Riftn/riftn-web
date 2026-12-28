@@ -152,7 +152,7 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
       <div className="relative flex flex-1">
       {!connected && (
         <div role="status" className="absolute inset-x-0 top-0 p-3">
-          {silent ? <div data-scene-pane><LoadFailed size="section" onRetry={reload} /></div>
+          {silent ? <div data-scene-pane><LoadFailed icon="wand" size="section" onRetry={reload} /></div>
             : <div aria-label={t('common.loading', 'Loading…')} className="theme-skeleton h-[60dvh] rounded-2xl" />}
         </div>
       )}

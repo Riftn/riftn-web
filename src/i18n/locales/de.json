@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} stummgeschaltet. Beiträge damit werden in deinen Feeds ausgeblendet."
   },
   "audienceWeeks": {
-    "loadFailed": "Dein Publikum konnte nicht geladen werden",
     "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.",
     "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.",
     "soonTitle": "Publikum nach Woche kommt in Kürze",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Wird geladen …",
-    "sourceError": "Quelle konnte nicht geladen werden. Erneut versuchen",
     "parentFolder": "Übergeordneter Ordner",
     "docsOnly": "Nur Dokumentation",
     "people": "Personen",
@@ -1099,7 +1097,6 @@
     "bio": "Fingerabdruck",
     "bioPlaceholder": "Erzähle uns von dir...",
     "socialLinks": "Soziale Links",
-    "failedLoadProfile": "Profildaten konnten nicht geladen werden",
     "imageTooLarge5": "Bild muss kleiner als 5 MB sein",
     "imageTooLarge10": "Bild muss kleiner als 10 MB sein",
     "failedUpdateProfile": "Profil konnte nicht aktualisiert werden",
@@ -1499,7 +1496,6 @@
     "solanaLinkFailed": "Diese Wallet konnte nicht verbunden werden",
     "solanaUnlinked": "Solana-Wallet getrennt",
     "solanaUnlinkFailed": "Diese Wallet konnte nicht getrennt werden",
-    "sessionsLoadFailed": "Sitzungen laden fehlgeschlagen",
     "sessionRevoked": "Gerät abgemeldet",
     "sessionRevokeFailed": "Kann das Gerät nicht abmelden",
     "sessionsRevokedOne": "1 Gerät abgemeldet",
@@ -1985,7 +1981,6 @@
     "expired": "Abgelaufen",
     "inactive": "Inaktiv",
     "totalVolume": "Gesamtvolumen",
-    "failedLoadTransactions": "Transaktionen konnten nicht geladen werden",
     "date": "Datum",
     "type": "Typ",
     "amount": "Betrag",
@@ -2455,7 +2450,6 @@
     "writeReply": "Antworten...",
     "replyToComment": "Antworten",
     "replyingTo": "Antwortet auf {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "bearbeitet",
     "showOneMoreReply": "1 weitere Antwort anzeigen",
     "showMoreReplies": "{{count}} weitere Antworten anzeigen",
@@ -2638,7 +2632,6 @@
     "usernameAvailable": "Benutzername verfügbar!",
     "signUp": "Registrieren",
     "notFound": "Profil nicht gefunden",
-    "unableToLoad": "Profil konnte nicht geladen werden. Versuche es später.",
     "makeOffer": "Angebot für {{handle}} machen",
     "submitOffer": "Angebot einreichen",
     "validOfferAmount": "Bitte gib einen gültigen Betrag ein",
@@ -3362,8 +3355,7 @@
       "deleteDescription": "Dadurch werden der Kommentar und seine Antworten für alle entfernt.",
       "signInToComment": "Melden Sie sich an, um an der Diskussion teilzunehmen",
       "empty": "Noch keine Fragen. Starten Sie die Diskussion.",
-      "joinOnProposal": "Nehmen Sie an der Diskussion teil",
-      "authorChip": "Vorschlagsverfasser"
+      "joinOnProposal": "Nehmen Sie an der Diskussion teil"
     },
     "voteFailedHoldTokens": "Abstimmung fehlgeschlagen. Du musst Riftn-Tokens besitzen, um abstimmen zu können.",
     "closesInDays": "{{count}} Minuten verbleiben",
@@ -3458,7 +3450,6 @@
     "justNow": "Gerade eben",
     "youFallback": "du",
     "searchPlaceholder": "Kommentare & Zitate durchsuchen...",
-    "loadFailed": "Kommentare konnten nicht geladen werden",
     "assistantReplying": "Riftn Assistant antwortet…",
     "emptyRepliesTitle": "Noch keine Antworten",
     "emptyQuotesTitle": "Noch keine Zitate",
@@ -3891,8 +3882,7 @@
     "stakeConfirmedOn": "{{amount}} Tokens bestätigt auf {{chain}}.",
     "pricePerToken": "@ ${{price}}/Token",
     "pendingConfirmed": "{{amount}} Token bestätigt. Ihre Einzahlungsverlauf wird aktualisiert. Senden Sie ihn nicht erneut.",
-    "pendingSubmitted": "{{amount}} Token eingereicht. Die Bestätigung wird noch geprüft. Senden Sie ihn nicht erneut.",
-    "statsLoadFailed": "Konnten keine Staking-Statistiken laden"
+    "pendingSubmitted": "{{amount}} Token eingereicht. Die Bestätigung wird noch geprüft. Senden Sie ihn nicht erneut."
   },
   "communities": {
     "sortTop": "Top",
@@ -15080,7 +15070,6 @@
     "4759498ac2a7": "Erstellen",
     "af8be239071a": "Ein neues Zimmer erstellen",
     "eb8482c5ca05": "Raumeinstellungen",
-    "a802859daeb1": "Chat konnte nicht geladen werden",
     "979975195132": "Keine Chatrooms verfügbar",
     "867524581f01": "Zur neuesten Seite springen",
     "1a428649f489": "Raumeinstellungen",
@@ -15826,7 +15815,6 @@
     "3a84120779c5": "Schieben, um den Abschnitt auszuwählen",
     "1cb1b494ee3b": "Der Abschnitt passt zu Ihrem Video ({{value1}}).",
     "0418db35eb35": "Diesen Sound verwenden",
-    "d0c1a3684775": "Die Songs wurden nicht geladen. Versuchen Sie es gleich noch einmal.",
     "55fd43d20da5": "Ton entfernen",
     "d14064f80f52": "Sound hinzufügen",
     "db66c92fd9e0": "Suche nach Sounds...",
@@ -16360,7 +16348,6 @@
     "f47bd0deae98": "Bestätigen & bezahlen",
     "b8ed5279e897": "Wird gesendet...",
     "f7cb7531a9bf": "Zur Überprüfung senden",
-    "e141f9175006": "Konversationsverlauf konnte nicht geladen werden",
     "a7367485803a": "Konversation konnte nicht geladen werden",
     "09d6990a101a": "Konversation gelöscht",
     "d14b3e7b0776": "Konversation konnte nicht gelöscht werden",

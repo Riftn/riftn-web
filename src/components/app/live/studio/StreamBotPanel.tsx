@@ -77,7 +77,7 @@ export function StreamBotPanel() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const aboutId = useId();
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
+  const { data, isLoading, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
   const [settings, setSettings] = useState<StreamBotSettings | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -108,7 +108,7 @@ export function StreamBotPanel() {
       </PageSection>
     );
   }
-  if (isError || !settings) {
+  if (!settings) {
     return (
       <PageSection title={t('liveStudio.bot.title')}>
         <LoadFailed onRetry={refetch} />

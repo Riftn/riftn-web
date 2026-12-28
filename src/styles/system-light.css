@@ -88,7 +88,7 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
   background: transparent !important; border-color: transparent !important; box-shadow: none !important;
 }
 /* Logo turns ink */
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] header:not([data-docs-header]) img[alt*="Riftn" i], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] [data-island-logo] img { filter: invert(1); }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] header:not([data-docs-header]) img[alt*="Riftn" i] { filter: invert(1); }
 /* Media keeps its own white chrome */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is([data-media-full], [data-on-media], [data-video-controls], [data-video-topbar]) :is(*, svg):not([data-shorts-panel] *) { color: #fff !important; }
 /* One step up for words written white: the ink rule above counts #root and won. */
@@ -263,7 +263,6 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-library-panel] {
   background-color: var(--paper, #fff) !important;
 }
-html[data-system-tone="light"] [data-dark-decor] { display: none !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"]):not(#_):not(#_):not(#_) :is([class*="text-[#fff]"], [class*="text-[#ffffff]"], [class*="text-[#FFF]"]):not([data-media-full] *):not([data-keep-dark]):not([data-keep-dark] *):not([data-on-media] *) { color: var(--sl-ink) !important; }
 html[data-system-tone="light"] [data-builder-backdrop] header img { filter: invert(1); }
 /* The editor's own bars and rulers are neutral-950, not zinc: they stayed black
@@ -315,7 +314,6 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
 }
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-logo-menu] [role="menuitem"] { color: #1c1c21 !important; }
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-logo-menu] [role="menuitem"]:is([aria-current="page"], :hover):not([data-menu-hot]) { background: rgb(0 0 0 / 0.05) !important; }
-html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-logo-menu] [role="menuitem"][data-menu-hot] { background: rgb(255 44 145 / 0.10) !important; }
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-logo-menu] > div > div,
 html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-creator-logo-menu] > div.h-px { background: rgb(0 0 0 / 0.08) !important; }
 

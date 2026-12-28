@@ -20,7 +20,7 @@ export function GpuRent({ links }: { links: GpuLink[] }) {
   const [hours, setHours] = useState(2);
   const network = links.some((l) => l.connected && l.id !== 'epic');
   const blocked = !network ? tx('needNetwork') : kind === 'unreal' && !links.some((l) => l.connected && l.id === 'epic') ? tx('needUnreal') : '';
-  const { data, isPending, isError, refetch, isFetching } = useGpuOffers(kind, network);
+  const { data, isPending, isLoadingError, refetch, isFetching } = useGpuOffers(kind, network);
   const rent = useGpuAction(rentGpu);
   // One ID per choice: a second tap after a lost answer can't rent twice.
   const ids = useRef(new Map<string, string>());
@@ -54,7 +54,7 @@ export function GpuRent({ links }: { links: GpuLink[] }) {
       {blocked && <p className="text-[14px] leading-snug opacity-80">{blocked}</p>}
       {!network ? null : isPending ? (
         <div data-page-loading aria-hidden className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="theme-skeleton h-11 rounded-lg" />)}</div>
-      ) : isError ? (
+      ) : isLoadingError ? (
         <LoadFailed onRetry={refetch} busy={isFetching} />
       ) : (
         <>

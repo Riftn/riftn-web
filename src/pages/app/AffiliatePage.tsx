@@ -20,6 +20,7 @@ import { ThemedIcon } from "@/components/app/war/WarHudIcon";
 import { PODCASTERS_COPY } from "@/lib/podcasters-copy";
 
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthGate } from "@/components/app/AuthGate";
@@ -250,11 +251,11 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   <Skeleton className="h-[30rem] w-full rounded-2xl min-[540px]:h-[25rem]" />
                 </>
               ) : !stats?.code ? (
-                <AppState kind="error" size="compact" title={t("common.failedToLoad")} primaryAction={{ label: t("common.retry"), onClick: retry, loading: refreshing }} />
+                <LoadFailed onRetry={retry} busy={refreshing} />
               ) : (
                 <>
                   {imgFailed ? (
-                    <AppState kind="error" size="compact" title={t("common.failedToLoad")} primaryAction={{ label: t("common.retry"), onClick: retry, loading: refreshing }} />
+                    <LoadFailed onRetry={retry} busy={refreshing} />
                   ) : (
                     <Dialog>
                       <DialogTrigger asChild>

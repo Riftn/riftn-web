@@ -385,7 +385,6 @@
     "noPrograms": "Program dosyaları gönderiye eklenemez.",
     "noMatch": "Bu adda dosya yok",
     "empty": "Burada henüz bir şey yok",
-    "retry": "Dosyaların yüklenmedi. Tekrar dene",
     "priceLabel": "Token cinsinden fiyat. Boşsa ücretsiz.",
     "free": "Ücretsiz",
     "remove": "Dosyayı kaldır",
@@ -488,7 +487,7 @@
   },
   "shortsLayout": {"side": "Shorts düğmeleri yanda"},
   "whySeeing": {"menu": "Bunu neden görüyorum?", "title": "Bunu neden görüyorum?", "subtitle": "Bu gönderinin akışında olmasının başlıca nedenleri.", "reasonBoosted": "Öne çıkarıldı: biri daha fazla kişiye gösterilmesi için ödeme yaptı.", "reasonFollowing": "{{name}} kişisini takip ediyorsun.", "reasonFollowedTag": "{{topic}} konusunu takip ediyorsun.", "reasonTopic": "{{topic}} hakkında.", "reasonPopular": "Birçok kişi beğeniyor ve yorum yapıyor.", "reasonNewCreator": "İnsanların keşfetmesine yardım ettiğimiz yeni bir içerik üreticisinden.", "reasonRecent": "Son bir gün içinde paylaşıldı.", "reasonDiscover": "Takip ettiklerinin dışındaki içerik üreticilerini bulmana yardım etmek için burada.", "tuneTitle": "Akışını ayarla", "more": "Bunun gibi daha fazla", "moreTopicHint": "Gönderilerin Takip Edilenler akışına gelmesi için {{topic}} konusunu takip et", "moreCreatorHint": "{{name}} kişisini takip et", "moreDone": "Anlaşıldı. {{topic}} hakkında daha fazla gönderi göreceksin.", "fewer": "Bunun gibi daha az", "fewerHint": "Bu gönderiyi gizle ve benzerlerini daha az gör", "mute": "{{topic}} sessize al", "muteHint": "Bu etiketi içeren gönderileri akışlarından gizle. İstediğin zaman Sessize alınan kelimeler'den geri al.", "muteDone": "{{topic}} sessize alındı. Bunu içeren gönderiler akışlarından gizlendi."},
-  "audienceWeeks": {"loadFailed": "Kitleniz yüklenemedi", "empty": "Bu haftalarda henüz oturum açmış izleyici yok.", "soonBody": "Yeni, geri dönen ve düzenli izleyiciler ile takipçiler burada hafta hafta gösterilecek.", "soonTitle": "Haftalık kitle çok yakında", "howCounted": "Yeni: gönderilerinizi ilk kez görüyor. Geri dönen: daha önce görmüş. Düzenli: son 4 haftanın 3'ünde izlemiş. Takipçiler: sizi takip eden izleyiciler. Yalnızca oturum açmış izleyiciler.", "perWeek": "Haftalık izleyici", "followersShare": "İzleyicilerin {{pct}}%", "followers": "Takipçiler", "regular": "Düzenli", "returning": "Geri dönen", "new": "Yeni", "last7": "son 7 gün", "title": "Haftalık kitle"},
+  "audienceWeeks": { "empty": "Bu haftalarda henüz oturum açmış izleyici yok.", "soonBody": "Yeni, geri dönen ve düzenli izleyiciler ile takipçiler burada hafta hafta gösterilecek.", "soonTitle": "Haftalık kitle çok yakında", "howCounted": "Yeni: gönderilerinizi ilk kez görüyor. Geri dönen: daha önce görmüş. Düzenli: son 4 haftanın 3'ünde izlemiş. Takipçiler: sizi takip eden izleyiciler. Yalnızca oturum açmış izleyiciler.", "perWeek": "Haftalık izleyici", "followersShare": "İzleyicilerin {{pct}}%", "followers": "Takipçiler", "regular": "Düzenli", "returning": "Geri dönen", "new": "Yeni", "last7": "son 7 gün", "title": "Haftalık kitle"},
   "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Karşılaştır"},
   "upload": {"editVideo": "Videoyu düzenle"},
   "chatBubble": {
@@ -844,7 +843,7 @@
     "share": "Paylaş",
     "shareText": "Podcast yayıncıları: programınızı Riftn'e getirin. Bölüm paylaşın, canlı yayın yapın ve dinleyicilerinizden kazanın."
   },
-  "collected": {"showSpam": "Spam olarak gizlenen {{value}} NFT'yi göster", "hideSpam": "Spam NFT'leri gizle", "tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler.", "newestFirst": "En yeniden eskiye", "oldestFirst": "En eskiden yeniye", "removeShown": "{{name}}'ı cüzdanından çıkar"},
+  "collected": {"showSpam": "Spam olarak gizlenen {{value}} NFT'yi göster", "hideSpam": "Spam NFT'leri gizle", "tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler.", "newestFirst": "En yeniden eskiye", "oldestFirst": "En eskiden yeniye", "removeShown": "{{name}}'ı cüzdanından çıkar"},
   "tvAppPage": {
     "title": "TV uygulaması",
     "metaTitle": "Android TV, Google TV ve Fire TV için Riftn TV uygulaması | Riftn",
@@ -2509,7 +2508,6 @@
     "hourTip": "Onları yakalamak için biraz önce paylaş",
     "prevMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
-    "loadFailed": "Bu ay yüklenemedi",
     "emptyMonth": "Bu ay henüz bir şey yok.",
     "emptyDay": "Bu günde bir şey yok.",
     "activeDays": "Aktif gün: {{n}} / {{total}}",
@@ -3066,7 +3064,6 @@
     "bio": "Biyografi",
     "bioPlaceholder": "Kendinizden bahsedin...",
     "socialLinks": "Sosyal Bağlantılar",
-    "failedLoadProfile": "Profil verileri yüklenemedi",
     "imageTooLarge5": "Görsel 5MB'den küçük olmalı",
     "imageTooLarge10": "Görsel 10MB'den küçük olmalı",
     "failedUpdateProfile": "Profil güncellenemedi",
@@ -3481,7 +3478,6 @@
     "solanaLinkFailed": "Bu cüzdan bağlanamadı",
     "solanaUnlinked": "Solana cüzdanının bağlantısı kesildi",
     "solanaUnlinkFailed": "Bu cüzdanın bağlantısı kesilemedi",
-    "sessionsLoadFailed": "Oturumlar yüklenemedi",
     "sessionRevoked": "Cihaz çıkış yapıldı",
     "sessionRevokeFailed": "Bu cihazı çıkış yapamazdık",
     "sessionsRevokedOne": "1 cihaz çıkış yapıldı",
@@ -4054,7 +4050,6 @@
     "expired": "Süresi dolmuş",
     "inactive": "Aktif değil",
     "totalVolume": "Toplam hacim",
-    "failedLoadTransactions": "İşlemler yüklenemedi",
     "date": "Tarih",
     "type": "Tür",
     "amount": "Tutar",
@@ -4702,7 +4697,6 @@
     "writeReply": "Yanıt yaz...",
     "replyToComment": "Yanıtla",
     "replyingTo": "{{name}}'ya yanıt veriliyor",
-    "requestAuthorChip": "Yazar",
     "commentEdited": "düzenlendi",
     "showOneMoreReply": "1 yanıt daha göster",
     "showMoreReplies": "{{count}} yanıt daha göster",
@@ -4966,7 +4960,6 @@
     "usernameAvailable": "Kullanıcı adı mevcut!",
     "signUp": "Kaydol",
     "notFound": "Profil Bulunamadı",
-    "unableToLoad": "Bu profil yüklenemedi",
     "makeOffer": "{{handle}} için teklif ver",
     "submitOffer": "Teklifi Gönder",
     "validOfferAmount": "Lütfen geçerli bir teklif tutarı girin",
@@ -5848,8 +5841,7 @@
       "deleteDescription": "Bu, yorumu ve yanıtlarını herkes için kaldırır.",
       "signInToComment": "Tartışmaya katılmak için oturum açın",
       "empty": "Henüz soru yok. Tartışmayı başlatın.",
-      "joinOnProposal": "Tartışmaya katıl",
-      "authorChip": "Teklif yazarı"
+      "joinOnProposal": "Tartışmaya katıl"
     },
     "voteFailedHoldTokens": "Oylama başarısız oldu. Oy kullanmak için Riftn jetonlarına sahip olmanız gerekir.",
     "closesInDays": "{{count}} gün kaldı",
@@ -5944,7 +5936,6 @@
     "justNow": "Az önce",
     "youFallback": "sen",
     "searchPlaceholder": "Yorumlarda ve alıntılarda ara...",
-    "loadFailed": "Yorumlar yüklenemedi",
     "assistantReplying": "Riftn Asistanı yanıtlıyor…",
     "emptyRepliesTitle": "Henüz yanıt yok",
     "emptyQuotesTitle": "Henüz alıntı yok",
@@ -6415,8 +6406,7 @@
     "stakeConfirmedOn": "{{amount}} jeton onaylandı {{chain}} üzerinde.",
     "pricePerToken": "@ ${{price}}/jeton",
     "pendingConfirmed": "{{amount}} jeton onaylandı. Para yatırma geçmişiniz güncelleniyor. Tekrar göndermeyin.",
-    "pendingSubmitted": "{{amount}} jeton gönderildi. Onay hala kontrol ediliyor. Tekrar göndermeyin.",
-    "statsLoadFailed": "Staking istatistikleri yüklenemedi"
+    "pendingSubmitted": "{{amount}} jeton gönderildi. Onay hala kontrol ediliyor. Tekrar göndermeyin."
   },
   "communities": {
     "club": {
@@ -15834,7 +15824,6 @@
   },
   "buildActivity": {
     "loadingSource": "Yükleniyor…",
-    "sourceError": "Kaynak yüklenemedi. Tekrar dene",
     "parentFolder": "Üst klasör",
     "docsOnly": "Yalnızca belgeler",
     "people": "Kişiler",
@@ -19475,7 +19464,6 @@
     "4759498ac2a7": "Oluştur",
     "af8be239071a": "Yeni oda oluştur",
     "eb8482c5ca05": "Oda ayarları",
-    "a802859daeb1": "Sohbet yüklenemedi",
     "979975195132": "Sohbet odası yok",
     "867524581f01": "Son mesaja atla",
     "1a428649f489": "Oda Ayarları",
@@ -20222,7 +20210,6 @@
     "3a84120779c5": "Bölümü seçmek için kaydırın",
     "1cb1b494ee3b": "Bölüm videonuzla eşleşiyor ({{value1}}).",
     "0418db35eb35": "Bu sesi kullan",
-    "d0c1a3684775": "Şarkılar yüklenmedi. Kısa bir süre sonra tekrar deneyin.",
     "55fd43d20da5": "Sesi kaldır",
     "d14064f80f52": "Ses ekle",
     "db66c92fd9e0": "Sesleri ara...",
@@ -20758,7 +20745,6 @@
     "f47bd0deae98": "Onayla ve Öde",
     "b8ed5279e897": "Gönderiliyor…",
     "f7cb7531a9bf": "İnceleme için gönder",
-    "e141f9175006": "Konuşma geçmişi yüklenemedi",
     "a7367485803a": "Konuşma yüklenemedi",
     "09d6990a101a": "Sohbet silindi",
     "d14b3e7b0776": "Konuşma silinemedi",

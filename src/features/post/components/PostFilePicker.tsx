@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Folder } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import Upload from '@/components/ui/cut-icons/upload';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -35,7 +36,7 @@ export default function PostFilePicker({ onClose, onPick, onMedia, first }: Prop
   const [job, setJob] = useState<UploadJob | null>(null);
   const jobKey = useRef<string | null>(null);
   const here = folder.at(-1)?.id ?? null;
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['post-file-picker', walletAddress, here, query],
     queryFn: () => driveApi.list({ folderId: query ? null : here, q: query, filter: 'all', sort: 'recent' }),
     staleTime: 10_000,
@@ -140,8 +141,8 @@ export default function PostFilePicker({ onClose, onPick, onMedia, first }: Prop
               </button>
             );
           })}
-          {isError ? (
-            <button type="button" data-kit-button="quiet" onClick={() => void refetch()} className="mt-4 w-full">{t('postFile.retry', { defaultValue: "Your files didn't load. Try again" })}</button>
+          {isLoadingError ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : !isLoading && !folders.length && !files.length ? (
             <p className="py-10 text-center text-[13px] text-white/70">{query ? t('postFile.noMatch', { defaultValue: 'No file by that name' }) : t('postFile.empty', { defaultValue: 'Nothing in here yet' })}</p>
           ) : null}

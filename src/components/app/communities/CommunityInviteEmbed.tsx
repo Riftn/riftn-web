@@ -42,7 +42,7 @@ const INVALID_REASON_COPY: Record<string, string> = {
 export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteEmbedProps) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
-  const { data: preview, isLoading, isError } = useInvitePreview(code);
+  const { data: preview, isLoading } = useInvitePreview(code);
 
   if (isLoading) {
     return <div className="mt-2 h-16 rounded-xl theme-skeleton animate-pulse" />;
@@ -50,7 +50,7 @@ export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteE
 
   // The RPC is set to retry: false, so a transient failure lands here rather
   // than looping. Showing the link beats inventing a reason it is broken.
-  if (isError || !preview) return <>{fallback}</>;
+  if (!preview) return <>{fallback}</>;
 
   const isValid = !!preview.is_valid;
   const name = preview.name || _copy("copy.d87ca853de3c", { defaultValue: "a community" });

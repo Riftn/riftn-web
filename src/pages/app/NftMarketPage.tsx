@@ -234,8 +234,11 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
   const openSea = useQuery({
     queryKey: ['nft-market', 'opensea', osChains.join(',')],
     queryFn: async () => {
-      const lists = await Promise.all(osChains.map((c) => fetchOpenSea(c).then((r) => r.items, () => [] as OpenSeaListing[])));
-      return lists.flat();
+      // One chain may be missing; none at all is a failure, not an empty shelf.
+      const lists = await Promise.allSettled(osChains.map((c) => fetchOpenSea(c)));
+      const first = lists[0];
+      if (first.status === 'rejected' && lists.every((l) => l.status === 'rejected')) throw first.reason;
+      return lists.flatMap((l): OpenSeaListing[] => (l.status === 'fulfilled' ? l.value.items : []));
     },
     enabled: tab === 'browse' && osChains.length > 0,
     staleTime: 5 * 60_000,
@@ -644,13 +647,13 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                     </section>
                   ) : null}
 
-                  {browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
+                  {browse.isLoadingError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
                     <PageSection flush>
                       <LoadFailed onRetry={() => Promise.all([browse.refetch(), showcase.refetch()])} size="section" icon="nfts" />
                     </PageSection>
                   ) : null}
 
-                  {showExtras && !browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
+                  {showExtras && !browse.isLoadingError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
                     <PageEmpty
                       icon="nfts"
                       title={t('nftMarket.emptyTitle', { defaultValue: 'Nothing listed yet' })}
@@ -671,7 +674,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
               <>
                 {wallet.isLoading ? (
                   <PageTilesLoading onPage tiles={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" tile="aspect-[4/5] rounded-xl" />
-                ) : wallet.isError ? (
+                ) : wallet.isLoadingError ? (
                   <PageSection flush><LoadFailed onRetry={wallet.refetch} size="section" icon="nfts" /></PageSection>
                 ) : wallet.data?.items.length ? (
                   <>

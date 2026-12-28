@@ -385,7 +385,6 @@
     "noPrograms": "Les programmes ne peuvent pas aller sur un post.",
     "noMatch": "Aucun fichier de ce nom",
     "empty": "Rien ici pour l'instant",
-    "retry": "Tes fichiers n'ont pas chargé. Réessayer",
     "priceLabel": "Prix en tokens. Vide = gratuit.",
     "free": "Gratuit",
     "remove": "Retirer le fichier",
@@ -488,7 +487,7 @@
   },
   "shortsLayout": {"side": "Boutons des Shorts sur le côté"},
   "whySeeing": {"menu": "Pourquoi je vois ceci ?", "title": "Pourquoi je vois ceci ?", "subtitle": "Les principales raisons pour lesquelles cette publication est dans votre fil.", "reasonBoosted": "Elle est sponsorisée : quelqu'un a payé pour la montrer à plus de personnes.", "reasonFollowing": "Vous suivez {{name}}.", "reasonFollowedTag": "Vous suivez {{topic}}.", "reasonTopic": "Elle parle de {{topic}}.", "reasonPopular": "Beaucoup de gens l'aiment et la commentent.", "reasonNewCreator": "Elle vient d'un nouveau créateur que nous aidons à se faire découvrir.", "reasonRecent": "Elle a été publiée au cours des dernières 24 heures.", "reasonDiscover": "Elle est là pour vous aider à découvrir d'autres créateurs que ceux que vous suivez.", "tuneTitle": "Personnaliser votre fil", "more": "Plus de contenus similaires", "moreTopicHint": "Suivez {{topic}} pour que ses publications arrivent dans votre fil Abonnements", "moreCreatorHint": "Suivre {{name}}", "moreDone": "C'est noté. Vous verrez plus de publications sur {{topic}}.", "fewer": "Moins de contenus similaires", "fewerHint": "Masquer cette publication et en voir moins de semblables", "mute": "Masquer {{topic}}", "muteHint": "Masquez les publications avec ce tag dans vos fils. Annulez à tout moment dans Mots masqués.", "muteDone": "{{topic}} masqué. Les publications qui le contiennent sont masquées de vos fils."},
-  "audienceWeeks": {"loadFailed": "Impossible de charger votre audience", "empty": "Aucun spectateur connecté ces semaines-ci pour l'instant.", "soonBody": "Les spectateurs nouveaux, récurrents et réguliers et les abonnés s'afficheront ici semaine après semaine.", "soonTitle": "L'audience par semaine arrive bientôt", "howCounted": "Nouveaux : voient vos publications pour la première fois. Récurrents : les ont déjà vues. Réguliers : ont regardé 3 des 4 dernières semaines. Abonnés : spectateurs qui vous suivent. Spectateurs connectés uniquement.", "perWeek": "Spectateurs par semaine", "followersShare": "{{pct}}% des spectateurs", "followers": "Abonnés", "regular": "Réguliers", "returning": "Récurrents", "new": "Nouveaux", "last7": "7 derniers jours", "title": "Audience par semaine"},
+  "audienceWeeks": { "empty": "Aucun spectateur connecté ces semaines-ci pour l'instant.", "soonBody": "Les spectateurs nouveaux, récurrents et réguliers et les abonnés s'afficheront ici semaine après semaine.", "soonTitle": "L'audience par semaine arrive bientôt", "howCounted": "Nouveaux : voient vos publications pour la première fois. Récurrents : les ont déjà vues. Réguliers : ont regardé 3 des 4 dernières semaines. Abonnés : spectateurs qui vous suivent. Spectateurs connectés uniquement.", "perWeek": "Spectateurs par semaine", "followersShare": "{{pct}}% des spectateurs", "followers": "Abonnés", "regular": "Réguliers", "returning": "Récurrents", "new": "Nouveaux", "last7": "7 derniers jours", "title": "Audience par semaine"},
   "charts": {"noPrevious": "Historique insuffisant pour comparer cette période", "total": "Total", "previous": "Période précédente", "change": "{{abs}} ({{pct}}%) par rapport à la période précédente", "compare": "Comparer"},
   "upload": {"editVideo": "Modifier la vidéo"},
   "chatBubble": {
@@ -844,7 +843,7 @@
     "share": "Partager",
     "shareText": "Podcasteurs : amenez votre émission sur Riftn. Publiez des épisodes, passez en direct et soyez payé par vos auditeurs."
   },
-  "collected": {"showSpam": "Afficher {{value}} masqués comme spam", "hideSpam": "Masquer les NFT de spam", "tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux.", "newestFirst": "Les plus récents d’abord", "oldestFirst": "Les plus anciens d’abord", "removeShown": "Retirer {{name}} de votre portefeuille"},
+  "collected": {"showSpam": "Afficher {{value}} masqués comme spam", "hideSpam": "Masquer les NFT de spam", "tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux.", "newestFirst": "Les plus récents d’abord", "oldestFirst": "Les plus anciens d’abord", "removeShown": "Retirer {{name}} de votre portefeuille"},
   "tvAppPage": {
     "title": "App TV",
     "metaTitle": "App Riftn TV pour Android TV, Google TV et Fire TV | Riftn",
@@ -2509,7 +2508,6 @@
     "hourTip": "Publiez un peu avant pour les toucher",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "loadFailed": "Impossible de charger ce mois",
     "emptyMonth": "Rien pour ce mois pour l'instant.",
     "emptyDay": "Rien ce jour-là.",
     "activeDays": "Jours actifs : {{n}} sur {{total}}",
@@ -3066,7 +3064,6 @@
     "bio": "Empreinte",
     "bioPlaceholder": "Parlez-nous de vous...",
     "socialLinks": "Réseaux sociaux",
-    "failedLoadProfile": "Échec du chargement du profil",
     "imageTooLarge5": "L'image doit faire moins de 5 Mo",
     "imageTooLarge10": "L'image doit faire moins de 10 Mo",
     "failedUpdateProfile": "Échec de la mise à jour du profil",
@@ -3481,7 +3478,6 @@
     "solanaLinkFailed": "Impossible de connecter ce portefeuille",
     "solanaUnlinked": "Portefeuille Solana déconnecté",
     "solanaUnlinkFailed": "Impossible de déconnecter ce portefeuille",
-    "sessionsLoadFailed": "Impossible de charger les sessions",
     "sessionRevoked": "Appareil déconnecté",
     "sessionRevokeFailed": "Impossible de déconnecter cet appareil",
     "sessionsRevokedOne": "1 appareil déconnecté",
@@ -4054,7 +4050,6 @@
     "expired": "Expiré",
     "inactive": "Inactif",
     "totalVolume": "Volume total",
-    "failedLoadTransactions": "Échec du chargement des transactions",
     "date": "Date",
     "type": "Type",
     "amount": "Montant",
@@ -4702,7 +4697,6 @@
     "writeReply": "Écrire une réponse...",
     "replyToComment": "Répondre",
     "replyingTo": "En réponse à {{name}}",
-    "requestAuthorChip": "Auteur",
     "commentEdited": "modifié",
     "showOneMoreReply": "Afficher 1 réponse de plus",
     "showMoreReplies": "Afficher {{count}} réponses de plus",
@@ -4966,7 +4960,6 @@
     "usernameAvailable": "Nom d'utilisateur disponible !",
     "signUp": "S'inscrire",
     "notFound": "Profil non trouvé",
-    "unableToLoad": "Ce profil n'a pas pu se charger",
     "makeOffer": "Faire une offre pour {{handle}}",
     "submitOffer": "Soumettre l'offre",
     "validOfferAmount": "Veuillez entrer un montant valide",
@@ -5852,8 +5845,7 @@
       "deleteDescription": "Cela supprime le commentaire et ses réponses pour tout le monde.",
       "signInToComment": "Connectez-vous pour participer à la discussion",
       "empty": "Pas encore de questions. Commencez la discussion.",
-      "joinOnProposal": "Rejoignez la discussion",
-      "authorChip": "Auteur de la proposition"
+      "joinOnProposal": "Rejoignez la discussion"
     },
     "voteFailedHoldTokens": "Vote échoué. Vous devez détenir des jetons Riftn pour voter.",
     "closesInDays": "{{count}}d restant",
@@ -5948,7 +5940,6 @@
     "justNow": "À l'instant",
     "youFallback": "vous",
     "searchPlaceholder": "Rechercher commentaires et citations...",
-    "loadFailed": "Impossible de charger les commentaires",
     "assistantReplying": "Riftn Assistant répond…",
     "emptyRepliesTitle": "Aucune réponse pour l'instant",
     "emptyQuotesTitle": "Aucune citation pour l'instant",
@@ -6419,8 +6410,7 @@
     "stakeConfirmedOn": "{{amount}} jetons confirmés sur {{chain}}.",
     "pricePerToken": "@ ${{price}}/jeton",
     "pendingConfirmed": "{{amount}} jetons confirmés. Mise à jour de votre historique de dépôt. Ne le renvoyez pas.",
-    "pendingSubmitted": "{{amount}} jetons soumis. La confirmation est toujours en cours de vérification. Ne le renvoyez pas.",
-    "statsLoadFailed": "Impossible de charger les statistiques de staking"
+    "pendingSubmitted": "{{amount}} jetons soumis. La confirmation est toujours en cours de vérification. Ne le renvoyez pas."
   },
   "communities": {
     "club": {
@@ -15831,7 +15821,6 @@
   },
   "buildActivity": {
     "loadingSource": "Chargement…",
-    "sourceError": "Impossible de charger la source. Réessayez",
     "parentFolder": "Dossier parent",
     "docsOnly": "Documentation uniquement",
     "people": "Personnes",
@@ -19472,7 +19461,6 @@
     "4759498ac2a7": "Créer",
     "af8be239071a": "Créer une nouvelle salle",
     "eb8482c5ca05": "Paramètres de la salle",
-    "a802859daeb1": "Le chat n'a pas pu se charger",
     "979975195132": "Aucune salle de chat disponible",
     "867524581f01": "Passer aux derniers",
     "1a428649f489": "Paramètres de la salle",
@@ -20219,7 +20207,6 @@
     "3a84120779c5": "Faites glisser pour choisir la partie",
     "1cb1b494ee3b": "Le morceau correspond à votre vidéo ({{value1}}).",
     "0418db35eb35": "Utiliser ce son",
-    "d0c1a3684775": "Les chansons n'ont pas été chargées. Réessayez dans un instant.",
     "55fd43d20da5": "Supprimer le son",
     "d14064f80f52": "Ajouter un son",
     "db66c92fd9e0": "Rechercher des sons...",
@@ -20755,7 +20742,6 @@
     "f47bd0deae98": "Confirmer et payer",
     "b8ed5279e897": "Envoi…",
     "f7cb7531a9bf": "Envoyer pour révision",
-    "e141f9175006": "Échec du chargement de l'historique des conversations",
     "a7367485803a": "Échec du chargement de la conversation",
     "09d6990a101a": "Conversation supprimée",
     "d14b3e7b0776": "Impossible de créer une conversation.",

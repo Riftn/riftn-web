@@ -28,7 +28,7 @@ function TaskHistory({ task, wallet }: { task: AgentTask; wallet: string }) {
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="text-sm">
     <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.activity')}</summary>
     {history.isLoading && <PageRowsLoading rows={3} bare noTail label={t('agents.tasks.loadingActivity')} className="py-2" />}
-    {history.error && <LoadFailed onRetry={history.refetch} />}
+    {history.isLoadingError && <LoadFailed onRetry={history.refetch} />}
     <ul className="mt-2">{history.data?.actions.map(action => <li key={action.id} className="border-t border-white/10 py-3 break-words">
       <p>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })} · {new Date(action.created_at).toLocaleString()}</p>
       {action.target !== 'single' && <p className="text-white/60 break-all">{action.target}</p>}
@@ -163,7 +163,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
     {create.error && <p role="alert" className="text-sm break-words">{create.error.message}</p>}
     {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
     {currentTasks.length > 0 && <h3 className="border-t border-white/15 pt-4 font-semibold">{t('agents.tasks.list')}</h3>}
-    {tasks.error && <LoadFailed onRetry={tasks.refetch} />}
+    {tasks.isLoadingError && <LoadFailed onRetry={tasks.refetch} />}
     {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
     {swarmGroups.map(id => {
       const members = tasks.data!.tasks.filter(task => task.swarm_id === id);
@@ -203,8 +203,8 @@ export function AgentActivity({ wallet, agentId, lastActive }: { wallet: string;
   return <div id={`agent-activity-${agentId}`} className="mb-4 space-y-3 text-white">
     <p className="text-sm">{t('agents.tasks.lastActive')}: {lastActive ? new Date(lastActive).toLocaleString() : t('agents.tasks.noActivity')}</p>
     {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
-    {tasks.error && <LoadFailed onRetry={tasks.refetch} />}
-    {!tasks.isLoading && !tasks.error && own.length === 0 && <p>{t('agents.tasks.noTasks')}</p>}
+    {tasks.isLoadingError && <LoadFailed onRetry={tasks.refetch} />}
+    {!tasks.isLoading && !tasks.isLoadingError && own.length === 0 && <p>{t('agents.tasks.noTasks')}</p>}
     {own.map(task => <article key={task.id} className="space-y-2 border-t border-white/15 pt-3">
       <p>{task.plan.summary}</p><p role="status" className="text-sm">{t(`agents.tasks.status.${task.status}`, { defaultValue: task.status })} · {task.completed_actions} {t('agents.tasks.actionsProcessed')}</p>
       {task.message && <p className="text-sm text-white/80">{task.message}</p>}

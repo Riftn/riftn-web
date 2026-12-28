@@ -20,7 +20,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * @module components/app/NewMemberChip
  */
 
-import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { joinedAgoLabel, useIsNewMember } from '@/hooks/use-new-members';
 import { useBadgeBalance } from '@/hooks/use-badge-balance';
@@ -45,12 +44,8 @@ export function NewMemberChip({ address, lookupId, className }: NewMemberChipPro
     <span
       data-new-member-chip
       title={_copy("copy.48409768c73d", { defaultValue: "Joined {{value1}}: say hello", value1: joinedAgoLabel(joinedAt) })}
-      className={cn(
-        'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md',
-        'bg-white/[0.12] text-white/75 border border-white/[0.12] text-[11px] font-semibold leading-none whitespace-nowrap flex-shrink-0',
-        className,
-      )}
+      className={cn('shrink-0 whitespace-nowrap text-xs font-normal text-zinc-400', className)}
     >
-      <Star className="w-2.5 h-2.5" />{_copy("copy.18fdd549b2ed", { defaultValue: "New" })}</span>
+      {_copy("copy.18fdd549b2ed", { defaultValue: "New" })}</span>
   );
 }

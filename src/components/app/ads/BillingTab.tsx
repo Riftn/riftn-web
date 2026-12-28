@@ -34,7 +34,7 @@ export function BillingTab() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
-  const { data: payments = [], isLoading, isError, refetch } = useAdPayments();
+  const { data: payments = [], isLoading, isLoadingError, refetch } = useAdPayments();
   const topUp = useTopUpCredit();
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [manualHash, setManualHash] = useSurfaceDraft("components/app/ads/BillingTab.tsx:manualHash", '');
@@ -86,7 +86,7 @@ export function BillingTab() {
         <p className="text-sm font-semibold text-white mb-1">{t('ads.paymentHistory')}</p>
         {isLoading ? (
           <PageRowsLoading rows={3} bare label={t('ads.loading')} className="py-3" />
-        ) : isError && !payments.length ? (
+        ) : isLoadingError && !payments.length ? (
           <LoadFailed onRetry={refetch} />
         ) : payments.length === 0 ? (
           <p className="text-sm text-zinc-400 py-4 text-center">{t('ads.noTopUpsYet')}</p>

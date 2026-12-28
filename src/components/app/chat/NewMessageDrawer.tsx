@@ -320,7 +320,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
               ) : showSaved || q.length < 2 ? null : searching ? (
                 <PageRowsLoading rows={4} noTail className="px-2 pt-4" label={t('common.loading')} />
               ) : searchFailed ? (
-                <LoadFailed onRetry={searchAgain} size="drawer" />
+                <LoadFailed icon="accounts" onRetry={searchAgain} size="drawer" />
               ) : (
                 <AppState icon="accounts" size="drawer" title={t('messages.newDrawer.noOne', { defaultValue: 'No one found' })} />
               )

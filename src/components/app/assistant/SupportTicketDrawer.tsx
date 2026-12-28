@@ -129,7 +129,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
 
   // Only fetch while the drawer is actually open; the header badge runs the
   // same query and the two share one cache entry.
-  const { data, isLoading, isError, refetch } = useMySupportTickets(enabled && open);
+  const { data, isLoading, isLoadingError, refetch } = useMySupportTickets(enabled && open);
 
   // Opening the drawer is the user asking "what happened to my ticket", so the
   // answer should not be a minute stale.
@@ -327,11 +327,11 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                   <PageRowsLoading rows={3} className="py-3" />
                 )}
 
-                {isError && !isLoading && (
+                {isLoadingError && !isLoading && (
                   <LoadFailed onRetry={refetch} />
                 )}
 
-                {!isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0 && (
+                {!isLoading && !isLoadingError && openTickets.length === 0 && closedTickets.length === 0 && (
                   <AppState icon="assistant" size="drawer" title={t('support.noTickets')} />
                 )}
 

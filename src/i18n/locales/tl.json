@@ -43,7 +43,6 @@
     "muteDone": "Na-mute ang {{topic}}. Nakatago na sa iyong mga feed ang mga post na may ganito."
   },
   "audienceWeeks": {
-    "loadFailed": "Hindi ma-load ang iyong audience",
     "empty": "Wala pang naka-sign in na manonood sa mga linggong ito.",
     "soonBody": "Ang bago, bumabalik at regular na manonood at followers ay makikita rito linggo-linggo.",
     "soonTitle": "Malapit nang dumating ang audience kada linggo",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Naglo-load…",
-    "sourceError": "Hindi ma-load ang source. Subukang muli",
     "parentFolder": "Parent folder",
     "docsOnly": "Dokumentasyon lang",
     "people": "Mga tao",
@@ -1077,7 +1075,6 @@
     "bio": "Fingerprint",
     "bioPlaceholder": "Magkuwento tungkol sa iyong sarili...",
     "socialLinks": "Mga Social Link",
-    "failedLoadProfile": "Hindi na-load ang data ng profile",
     "imageTooLarge5": "Dapat mas maliit sa 5MB ang larawan",
     "imageTooLarge10": "Dapat mas maliit sa 10MB ang larawan",
     "failedUpdateProfile": "Hindi na-update ang profile",
@@ -1477,7 +1474,6 @@
     "solanaLinkFailed": "Hindi maikonekta ang wallet na iyon",
     "solanaUnlinked": "Nadiskonekta na ang Solana wallet",
     "solanaUnlinkFailed": "Hindi madiskonekta ang wallet na iyon",
-    "sessionsLoadFailed": "Nabigong i - load ang mga session",
     "sessionRevoked": "Nag - sign out ang device",
     "sessionRevokeFailed": "Hindi ma - sign out ang device na iyon",
     "sessionsRevokedOne": "1 device ang naka - sign out",
@@ -2000,7 +1996,6 @@
     "expired": "Nag-expire na",
     "inactive": "Hindi aktibo",
     "totalVolume": "Kabuuang volume",
-    "failedLoadTransactions": "Hindi na-load ang mga transaksyon",
     "date": "Petsa",
     "type": "Uri",
     "amount": "Halaga",
@@ -2474,7 +2469,6 @@
     "writeReply": "Sumulat ng tugon...",
     "replyToComment": "Tugon",
     "replyingTo": "Sumasagot kay {{name}}",
-    "requestAuthorChip": "May-akda",
     "commentEdited": "na-edit",
     "showOneMoreReply": "Ipakita ang 1 pang tugon",
     "showMoreReplies": "Ipakita ang {{count}} pang tugon",
@@ -2657,7 +2651,6 @@
     "usernameAvailable": "Magagamit ang username!",
     "signUp": "Mag - sign Up",
     "notFound": "Hindi Natagpuan ang Profile",
-    "unableToLoad": "Hindi ma-load ang profile. Pakisubukang muli mamaya.",
     "makeOffer": "Gumawa ng Alok para sa {{handle}}",
     "submitOffer": "Isumite ang Alok",
     "validOfferAmount": "Pakilagay ng wastong halaga ng alok",
@@ -3381,8 +3374,7 @@
       "deleteDescription": "Tinatanggal nito ang komento at mga tugon nito para sa lahat.",
       "signInToComment": "Mag - sign in para sumali sa talakayan",
       "empty": "Wala pang tanong.Simulan ang talakayan.",
-      "joinOnProposal": "Sumali sa talakayan",
-      "authorChip": "May - akda ng panukala"
+      "joinOnProposal": "Sumali sa talakayan"
     },
     "voteFailedHoldTokens": "Nabigo ang pagboto. Kailangan mong magmay-ari ng Riftn tokens para makaboto.",
     "closesInDays": "{{count}}d ang natitira",
@@ -3477,7 +3469,6 @@
     "justNow": "Ngayon lang",
     "youFallback": "ikaw",
     "searchPlaceholder": "Maghanap ng komento at quote...",
-    "loadFailed": "Hindi ma-load ang mga komento",
     "assistantReplying": "Sumasagot si Riftn Assistant…",
     "emptyRepliesTitle": "Wala pang tugon",
     "emptyQuotesTitle": "Wala pang quote",
@@ -3908,8 +3899,7 @@
     "stakeConfirmedOn": "{{amount}} tokens na kumpirmado sa {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens na-confirm. Ina-update ang iyong deposit history. Huwag mo na itong ipadala muli.",
-    "pendingSubmitted": "{{amount}} tokens na-submit. Kasalukuyang sinusuri pa ang kumpirmasyon. Huwag mo na itong ipadala muli.",
-    "statsLoadFailed": "Hindi ma - load ang mga istatistika ng staking"
+    "pendingSubmitted": "{{amount}} tokens na-submit. Kasalukuyang sinusuri pa ang kumpirmasyon. Huwag mo na itong ipadala muli."
   },
   "communities": {
     "sortTop": "Nangunguna",
@@ -15146,7 +15136,6 @@
     "4759498ac2a7": "Gumawa",
     "af8be239071a": "Gumawa ng bagong kuwarto",
     "eb8482c5ca05": "Mga setting ng kuwarto",
-    "a802859daeb1": "Hindi ma - load ang chat",
     "979975195132": "Walang magagamit na mga chat room",
     "867524581f01": "Lumaktaw sa pinakabagong",
     "1a428649f489": "Mga Setting ng Kuwarto",
@@ -15892,7 +15881,6 @@
     "3a84120779c5": "Pindutin upang magpili ng bahagi.",
     "1cb1b494ee3b": "Ang parte ay sumasang-ayon sa iyong video ({{value1}}).",
     "0418db35eb35": "Gamitin ang tunog na ito",
-    "d0c1a3684775": "Kawikaan ay hindi nag-load. Subukan muli sa sandaling ito.",
     "55fd43d20da5": "Alisin ang tunog",
     "d14064f80f52": "Magdagdag ng tunog",
     "db66c92fd9e0": "Maghanap ng mga tunog...",
@@ -16425,7 +16413,6 @@
     "f47bd0deae98": "Kumpirmahin at Bayaran",
     "b8ed5279e897": "Papapirmahan…",
     "f7cb7531a9bf": "Ipinapadala para sa pagsusuri",
-    "e141f9175006": "Nagkamali sa pag-load ng kasaysayan ng usapin",
     "a7367485803a": "Nagkamali sa pag-load ng usapin",
     "09d6990a101a": "Ang usapin ay nawala",
     "d14b3e7b0776": "Nagkamali sa pagtanggal ng usapin",

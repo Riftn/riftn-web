@@ -33,6 +33,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
@@ -101,7 +102,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const [password, setPassword] = useState('');
   const key = useMemo(() => ['okey-table', id, wallet], [id, wallet]);
 
-  const { data, error } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey: key,
     queryFn: () => okeyGet(id, !!wallet),
     refetchInterval: (q) => (q.state.data?.table.status === 'playing' ? 1500 : 4000),
@@ -151,7 +152,15 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
-  if (error && !table) return <div data-empty-panes><AppState icon="arcade" title={t('games.okey.notFound', { defaultValue: 'This table could not be found.' })} /></div>;
+  if (error && !table) {
+    return (
+      <div data-empty-panes>
+        {isMissing(error)
+          ? <AppState icon="arcade" title={t('games.okey.notFound', { defaultValue: 'This table could not be found.' })} />
+          : <LoadFailed icon="arcade" size="page" onRetry={refetch} />}
+      </div>
+    );
+  }
   if (!table) return <GameLoading board="h-[420px]" />;
 
   const base = me ?? 0;
@@ -475,7 +484,7 @@ function Lobby({ wallet }: { wallet: string | null }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const requestInFlight = useRef(false);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
 
   const create = async (withBots: boolean) => {
     if (!wallet) { void connect(); return; }
@@ -514,7 +523,7 @@ function Lobby({ wallet }: { wallet: string | null }) {
       <GameList title={t('games.okey.rooms', { defaultValue: 'Tables' })}>
         {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {isError && !data ? <LoadFailed onRetry={refetch} /> : !isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
+        {isLoadingError && !data ? <LoadFailed onRetry={refetch} /> : !isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
       </GameList>
 
       <details {...arcadePane} className="rounded-xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400">

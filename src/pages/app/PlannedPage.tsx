@@ -168,7 +168,7 @@ export default function PlannedPage() {
   };
 
   const loading = !!walletAddress && (posts.isLoading || lives.isLoading);
-  const failed = posts.isError || lives.isError;
+  const failed = posts.isLoadingError || lives.isLoadingError;
 
   return (
     <div className="min-h-screen">

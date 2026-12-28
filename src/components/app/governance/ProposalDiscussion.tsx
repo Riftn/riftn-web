@@ -38,7 +38,7 @@ export function ProposalDiscussion({
 }: ProposalDiscussionProps) {
   const { t } = useTranslation();
 
-  const { data: threads, isLoading, isError, isFetching, refetch } = useProposalDiscussion(proposalId);
+  const { data: threads, isLoading, isLoadingError, isFetching, refetch } = useProposalDiscussion(proposalId);
   const submitComment = useSubmitProposalComment();
   const editComment = useEditProposalComment();
   const deleteComment = useDeleteProposalComment();
@@ -52,7 +52,6 @@ export function ProposalDiscussion({
     edited: t('governance.discussion.edited'),
     empty: t('governance.discussion.empty'),
     showMoreReplies: (count) => t('governance.discussion.showMoreReplies', { count }),
-    authorChip: t('governance.discussion.authorChip'),
     signInToComment: t('governance.discussion.signInToComment'),
     deleteTitle: t('governance.discussion.deleteTitle'),
     deleteDescription: t('governance.discussion.deleteDescription'),
@@ -63,7 +62,7 @@ export function ProposalDiscussion({
       draftScope={`thread:proposalId:${proposalId}`}
       threads={threads}
       isLoading={isLoading}
-      isError={isError}
+      isError={isLoadingError}
       isFetching={isFetching}
       onRetry={() => { void refetch(); }}
       entityAuthorAddress={proposalAuthorAddress}

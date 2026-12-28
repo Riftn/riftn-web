@@ -607,35 +607,25 @@ export function useDeHubLive(options: { unit?: number; sortMode?: 'viewers' | 'r
     enabled,
     queryKey: ['dehub-live', merged],
     queryFn: async ({ pageParam = 1 }) => {
-      try {
-        const response = await getLiveStreams({
-          page: pageParam,
-          unit: merged.unit,
-          sortMode: merged.sortMode,
-          category: merged.category,
-        });
+      // A failure is left to fail: an empty page here read as "nobody is live"
+      // and took the lives already on screen away.
+      const response = await getLiveStreams({
+        page: pageParam,
+        unit: merged.unit,
+        sortMode: merged.sortMode,
+        category: merged.category,
+      });
 
-        // API returns a plain array, not { result: [...] }
-        const streams = Array.isArray(response) ? response : (response.result || []);
+      // API returns a plain array, not { result: [...] }
+      const streams = Array.isArray(response) ? response : (response.result || []);
 
-        return {
-          data: merged.sortMode === 'recent' ? sortLiveThenReplays(streams) : streams,
-          page: pageParam,
-          has_more: streams.length >= merged.unit,
-          total: streams.length,
-          limit: merged.unit,
-        };
-      } catch (error) {
-        console.warn('[Live] Failed to fetch live streams:', error);
-        // Return empty result on error
-        return {
-          data: [],
-          page: pageParam,
-          has_more: false,
-          total: 0,
-          limit: merged.unit,
-        };
-      }
+      return {
+        data: merged.sortMode === 'recent' ? sortLiveThenReplays(streams) : streams,
+        page: pageParam,
+        has_more: streams.length >= merged.unit,
+        total: streams.length,
+        limit: merged.unit,
+      };
     },
     getNextPageParam: (lastPage) => {
       if (lastPage.has_more) {

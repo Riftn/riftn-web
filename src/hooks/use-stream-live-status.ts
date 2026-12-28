@@ -33,7 +33,8 @@ export function useStreamLiveStatus(tokenId: string | null) {
         .select('token_id, heartbeat_at, started_at')
         .eq('token_id', String(tokenId))
         .maybeSingle();
-      if (error || !data) return false;
+      if (error) throw error;
+      if (!data) return false;
 
       // Rows written before the heartbeat column existed carry no pulse of
       // their own; fall back to when they started rather than trusting them

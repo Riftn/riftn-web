@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} dibisukan. Postingan dengannya disembunyikan dari feed kamu."
   },
   "audienceWeeks": {
-    "loadFailed": "Tidak dapat memuat audiensmu",
     "empty": "Belum ada penonton yang masuk di minggu-minggu ini.",
     "soonBody": "Penonton baru, kembali, dan rutin serta pengikut akan tampil di sini minggu demi minggu.",
     "soonTitle": "Audiens per minggu segera hadir",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Memuat…",
-    "sourceError": "Tidak dapat memuat sumber. Coba lagi",
     "parentFolder": "Folder induk",
     "docsOnly": "Hanya dokumentasi",
     "people": "Orang",
@@ -1099,7 +1097,6 @@
     "bio": "Sidik jari",
     "bioPlaceholder": "Ceritakan tentang diri Anda...",
     "socialLinks": "Tautan Sosial",
-    "failedLoadProfile": "Gagal memuat data profil",
     "imageTooLarge5": "Gambar harus kurang dari 5MB",
     "imageTooLarge10": "Gambar harus kurang dari 10MB",
     "failedUpdateProfile": "Gagal memperbarui profil",
@@ -1499,7 +1496,6 @@
     "solanaLinkFailed": "Tidak dapat menghubungkan dompet itu",
     "solanaUnlinked": "Dompet Solana diputuskan",
     "solanaUnlinkFailed": "Tidak dapat memutuskan dompet itu",
-    "sessionsLoadFailed": "Gagal memuat sesi",
     "sessionRevoked": "Perangkat keluar",
     "sessionRevokeFailed": "Tidak dapat keluar dari perangkat itu",
     "sessionsRevokedOne": "1 perangkat keluar",
@@ -1983,7 +1979,6 @@
     "expired": "Kedaluwarsa",
     "inactive": "Tidak aktif",
     "totalVolume": "Volume total",
-    "failedLoadTransactions": "Gagal memuat transaksi",
     "date": "Tanggal",
     "type": "Jenis",
     "amount": "Jumlah",
@@ -2452,7 +2447,6 @@
     "writeReply": "Tulis balasan...",
     "replyToComment": "Balas",
     "replyingTo": "Membalas ke {{name}}",
-    "requestAuthorChip": "Penulis",
     "commentEdited": "diedit",
     "showOneMoreReply": "Tampilkan 1 balasan lagi",
     "showMoreReplies": "Tampilkan {{count}} balasan lagi",
@@ -2635,7 +2629,6 @@
     "usernameAvailable": "Nama pengguna tersedia!",
     "signUp": "Daftar",
     "notFound": "Profil Tidak Ditemukan",
-    "unableToLoad": "Tidak dapat memuat profil. Silakan coba lagi nanti.",
     "makeOffer": "Buat Penawaran untuk {{handle}}",
     "submitOffer": "Kirim Penawaran",
     "validOfferAmount": "Silakan masukkan jumlah penawaran yang valid",
@@ -3359,8 +3352,7 @@
       "deleteDescription": "Ini menghapus komentar dan balasannya untuk semua orang.",
       "signInToComment": "Masuk untuk bergabung dalam diskusi",
       "empty": "Belum ada pertanyaan. Mulai diskusi.",
-      "joinOnProposal": "Ikuti diskusi",
-      "authorChip": "Penulis proposal"
+      "joinOnProposal": "Ikuti diskusi"
     },
     "voteFailedHoldTokens": "Pemungutan suara gagal. Anda harus memiliki token Riftn untuk memilih.",
     "closesInDays": "{{count}} tetap",
@@ -3455,7 +3447,6 @@
     "justNow": "Baru saja",
     "youFallback": "kamu",
     "searchPlaceholder": "Cari komentar & kutipan...",
-    "loadFailed": "Gagal memuat komentar",
     "assistantReplying": "Asisten Riftn sedang membalas…",
     "emptyRepliesTitle": "Belum ada balasan",
     "emptyQuotesTitle": "Belum ada kutipan",
@@ -3886,8 +3877,7 @@
     "stakeConfirmedOn": "{{amount}} token dikonfirmasi di {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token terkonfirmasi. Memperbarui riwayat deposit Anda. Jangan kirim lagi.",
-    "pendingSubmitted": "{{amount}} token dikirim. Konfirmasi masih diperiksa. Jangan kirim lagi.",
-    "statsLoadFailed": "Gagal memuat statistik staking"
+    "pendingSubmitted": "{{amount}} token dikirim. Konfirmasi masih diperiksa. Jangan kirim lagi."
   },
   "communities": {
     "sortTop": "Teratas",
@@ -15061,7 +15051,6 @@
     "4759498ac2a7": "Buat",
     "af8be239071a": "Buat ruang baru",
     "eb8482c5ca05": "Pengaturan Ruang",
-    "a802859daeb1": "Chat tidak dapat dimuat",
     "979975195132": "Tidak ada ruang percakapan tersedia",
     "867524581f01": "Lompat ke terbaru",
     "1a428649f489": "Pengaturan Ruang",
@@ -15807,7 +15796,6 @@
     "3a84120779c5": "Geser untuk memilih bagian",
     "1cb1b494ee3b": "Bagian tersebut cocok dengan video Anda ({{value1}}).",
     "0418db35eb35": "Gunakan suara ini",
-    "d0c1a3684775": "Lagu tidak dimuat. Coba lagi sebentar lagi.",
     "55fd43d20da5": "Hapus suara",
     "d14064f80f52": "Tambahkan suara",
     "db66c92fd9e0": "Cari suara...",
@@ -16341,7 +16329,6 @@
     "f47bd0deae98": "Konfirmasi & Bayar",
     "b8ed5279e897": "Mengirim…",
     "f7cb7531a9bf": "Kirim untuk tinjauan",
-    "e141f9175006": "Gagal memuat riwayat percakapan",
     "a7367485803a": "Gagal memuat percakapan",
     "09d6990a101a": "Percakapan dihapus",
     "d14b3e7b0776": "Gagal menghapus percakapan",

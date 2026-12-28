@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ignoreres. Opslag med det er skjult fra dine feeds."
   },
   "audienceWeeks": {
-    "loadFailed": "Kunne ikke indlæse dit publikum",
     "empty": "Ingen seere, der er logget ind, i disse uger endnu.",
     "soonBody": "Nye, tilbagevendende og faste seere og følgere vises her uge for uge.",
     "soonTitle": "Publikum pr. uge kommer snart",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Indlæser…",
-    "sourceError": "Kilden kunne ikke indlæses. Prøv igen",
     "parentFolder": "Overordnet mappe",
     "docsOnly": "Kun dokumentation",
     "people": "Personer",
@@ -1061,7 +1059,6 @@
     "bio": "Biografi",
     "bioPlaceholder": "Fortæl lidt om dig selv...",
     "socialLinks": "Sociale links",
-    "failedLoadProfile": "Kunne ikke indlæse profil",
     "imageTooLarge5": "Billedet skal være under 5MB",
     "imageTooLarge10": "Billedet skal være under 10MB",
     "failedUpdateProfile": "Kunne ikke opdatere profil",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Kunne ikke forbinde den tegnebog",
     "solanaUnlinked": "Solana-tegnebog afbrudt",
     "solanaUnlinkFailed": "Kunne ikke afbryde den tegnebog",
-    "sessionsLoadFailed": "Fejl under indlæsning af sessions",
     "sessionRevoked": "Enheden er aflogget",
     "sessionRevokeFailed": "Kunne ikke aflogge denne enhed",
     "sessionsRevokedOne": "1 enhed aflogget",
@@ -1945,7 +1941,6 @@
     "expired": "Udløbet",
     "inactive": "Inaktiv",
     "totalVolume": "Samlet volumen",
-    "failedLoadTransactions": "Kunne ikke indlæse transaktioner",
     "date": "Dato",
     "type": "Type",
     "amount": "Beløb",
@@ -2414,7 +2409,6 @@
     "writeReply": "Skriv et svar...",
     "replyToComment": "Svar",
     "replyingTo": "Svarer til {{name}}",
-    "requestAuthorChip": "Forfatter",
     "commentEdited": "redigeret",
     "showOneMoreReply": "Vis 1 mere svar",
     "showMoreReplies": "Vis {{count}} flere svar",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Brugernavn er ledigt!",
     "signUp": "Tilmeld",
     "notFound": "Profil ikke fundet",
-    "unableToLoad": "Kunne ikke indlæse profil. Prøv senere.",
     "makeOffer": "Byd på {{handle}}",
     "submitOffer": "Indsend bud",
     "validOfferAmount": "Indtast et gyldigt beløb",
@@ -3325,8 +3318,7 @@
       "deleteDescription": "Dette fjerner kommentaren og dens svar for alle.",
       "signInToComment": "Log ind for at deltage i diskussionen",
       "empty": "Ingen spørgsmål endnu. Start diskussionen.",
-      "joinOnProposal": "Deltag i diskussionen",
-      "authorChip": "Forslagsforfatter"
+      "joinOnProposal": "Deltag i diskussionen"
     },
     "voteFailedHoldTokens": "Afstemning mislykkedes. Du skal eje Riftn tokens for at stemme.",
     "closesInDays": "{{count}} minutter tilbage",
@@ -3421,7 +3413,6 @@
     "justNow": "Lige nu",
     "youFallback": "dig",
     "searchPlaceholder": "Søg i kommentarer og citater...",
-    "loadFailed": "Kunne ikke indlæse kommentarer",
     "assistantReplying": "Riftn Assistant svarer…",
     "emptyRepliesTitle": "Ingen svar endnu",
     "emptyQuotesTitle": "Ingen citater endnu",
@@ -3852,8 +3843,7 @@
     "stakeConfirmedOn": "{{amount}} tokens bekræftet på {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokens bekræftet. Opdaterer din indbetalingshistorik. Send den ikke igen.",
-    "pendingSubmitted": "{{amount}} tokens indsendt. Bekræftelse er stadig under kontrol. Send den ikke igen.",
-    "statsLoadFailed": "Kunne ikke hente stakings-statistik"
+    "pendingSubmitted": "{{amount}} tokens indsendt. Bekræftelse er stadig under kontrol. Send den ikke igen."
   },
   "communities": {
     "sortTop": "Top",
@@ -15027,7 +15017,6 @@
     "4759498ac2a7": "Opret",
     "af8be239071a": "Opret ny rum",
     "eb8482c5ca05": "Rumindstillinger",
-    "a802859daeb1": "Chat kunne ikke lastes",
     "979975195132": "Ingen chatejere tilgængelige",
     "867524581f01": "Spring til seneste",
     "1a428649f489": "Indstillinger for værelset",
@@ -15773,7 +15762,6 @@
     "3a84120779c5": "Skub for at vælge delen",
     "1cb1b494ee3b": "Segmentet matcher din video ({{value1}}).",
     "0418db35eb35": "Brug denne lyd",
-    "d0c1a3684775": "Sangene blev ikke indlæst. Prøv igen om et øjeblik.",
     "55fd43d20da5": "Fjern lyd",
     "d14064f80f52": "Tilføj lyd",
     "db66c92fd9e0": "Søg efter lyde...",
@@ -16307,7 +16295,6 @@
     "f47bd0deae98": "Bekræft & Betal",
     "b8ed5279e897": "Sendt til anmeldelse",
     "f7cb7531a9bf": "Sendt til anmeldelse fejlede",
-    "e141f9175006": "Konversation historik kunne ikke lastes",
     "a7367485803a": "Konversation kunne ikke lastes",
     "09d6990a101a": "Konversation slettet",
     "d14b3e7b0776": "Konversation sletning fejlede",

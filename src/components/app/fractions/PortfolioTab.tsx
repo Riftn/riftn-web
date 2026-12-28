@@ -21,7 +21,7 @@ import X from "@/components/ui/cut-icons/close";
 import { PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { Button } from '@/components/ui/button';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { OwnedFractions } from './OwnedFractions';
 import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
 import { DEHUB_CONTRACTS } from '@/lib/api/token-holders';
@@ -94,7 +94,7 @@ export function PortfolioTab({ part, empty }: {
   const {
     data: allPositions = [],
     isLoading,
-    isError: positionsFailed,
+    isLoadingError: positionsFailed,
     isFetching: positionsFetching,
     refetch: refetchPositions,
   } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated });
@@ -204,12 +204,7 @@ export function PortfolioTab({ part, empty }: {
           <PageRowsLoading rows={5} className="py-3" />
         ) : positionsFailed && allPositions.length === 0 ? (
           <PageSection as="div" flush>
-            <AppState
-              kind="error"
-              size="compact"
-              title={t('common.failedToLoad')}
-              primaryAction={{ label: t('common.retry'), onClick: () => void refetchPositions(), loading: positionsFetching }}
-            />
+            <LoadFailed onRetry={refetchPositions} busy={positionsFetching} />
           </PageSection>
         ) : positions.length + deletedPosts.length === 0 ? (
           <PageEmpty icon="stores" title={t('fractions.noneHeldYet')} body={t('fractions.noneHeldHint')} />

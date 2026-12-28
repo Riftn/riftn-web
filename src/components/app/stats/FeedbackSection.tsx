@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /** Feedback submissions and the paginated, consent-approved public wall. */
 
@@ -230,10 +231,10 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
         )}
       </PageSection>
 
-      {feedback.isSuccess && approved.length === 0 ? null : <PageSection>
+      {feedback.data && approved.length === 0 ? null : <PageSection>
         <h2 className="mb-3 text-sm font-semibold text-white">{t('stats.feedback.wallTitle', 'What people say')}</h2>
         {feedback.isPending && <PageRowsLoading round />}
-        {feedback.isError && <p role="status" className="text-xs text-zinc-400">{t('common.failedToLoad')}</p>}
+        {feedback.isLoadingError && <LoadFailed onRetry={feedback.refetch} busy={feedback.isFetching} />}
         <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8">
           {approved.map((item) => {
             const account = item.username ? accounts?.[item.username.toLowerCase()] : undefined;

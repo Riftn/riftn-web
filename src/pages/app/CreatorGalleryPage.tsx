@@ -71,7 +71,7 @@ export default function CreatorGalleryPage() {
     {!id ? <div className="mx-auto max-w-[1800px]"><GenerationMosaic hideHeading /></div>
       : detail.isLoading ? <div className="mx-auto grid max-w-[1800px] gap-4 px-3 pb-6 sm:px-4 lg:grid-cols-[minmax(0,1fr)_400px]" role="status" aria-label={t('common.loading')}>
         <div data-gallery-skeleton className="h-[60dvh]" /><div data-gallery-skeleton className="h-[40dvh]" /></div>
-      : detail.isError ? <div className="px-3 sm:px-4"><LoadFailed size="section" onRetry={detail.refetch} busy={detail.isFetching} /></div>
+      : detail.isLoadingError ? <div className="px-3 sm:px-4"><LoadFailed icon="wand" size="section" onRetry={detail.refetch} busy={detail.isFetching} /></div>
       : !item ? <div className="px-3 sm:px-4"><div data-scene-pane><AppState icon="wand" title={t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}
         primaryAction={{ label: t('creator.gallery.browse', { defaultValue: 'Browse generations' }), onClick: () => navigate('/creator/gallery') }} /></div></div> :
       <div className="mx-auto grid max-w-[1800px] gap-4 px-3 pb-8 sm:px-4 lg:grid-cols-[minmax(0,1fr)_400px]">

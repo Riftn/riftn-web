@@ -26,7 +26,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
   const [selected, setSelected] = useState<FractionListing | null>(null);
   const { walletAddress } = useAuth();
 
-  const { data: listings = [], isLoading, isError, refetch } = useMarketListings(sort, search, chains);
+  const { data: listings = [], isLoading, isLoadingError, refetch } = useMarketListings(sort, search, chains);
   const { data: sellerStats = {} } = useSellerStatsBatch(listings.map(l => l.seller_address));
 
   const mine = walletAddress?.toLowerCase();
@@ -58,8 +58,8 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
 
       {isLoading ? (
         <PageRowsLoading rows={5} className="py-3" />
-      ) : isError && !listings.length ? (
-        <LoadFailed onRetry={refetch} size="section" />
+      ) : isLoadingError && !listings.length ? (
+        <LoadFailed icon="fractions" onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <PageEmpty
           icon="fractions"

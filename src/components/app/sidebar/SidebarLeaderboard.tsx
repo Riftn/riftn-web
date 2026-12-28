@@ -65,7 +65,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   const apiPeriod = PERIOD_MAP[period] || 'all';
   const isTimeDelta = apiPeriod !== 'all';
 
-  const { data, isError, refetch } = useQuery({
+  const { data, isLoadingError, refetch } = useQuery({
     queryKey: holdingsKey(apiPeriod),
     queryFn: () => getLeaderboard('holdings', apiPeriod),
     // The all-time board is live from the API (rebuilt once a minute); the
@@ -86,7 +86,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   // the user) is loading, not empty — the empty state is only for a row the
   // server actually answered with nothing.
   if (!data) {
-    if (isError) {
+    if (isLoadingError) {
       return <LoadFailed onRetry={refetch} />;
     }
     return (

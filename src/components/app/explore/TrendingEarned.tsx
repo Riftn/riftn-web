@@ -16,7 +16,7 @@
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { VideoCard } from '@/components/app/cards/VideoCard';
@@ -148,13 +148,8 @@ export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: b
         <div className="space-y-3 py-2" aria-busy="true">
           {[0, 1].map((i) => <div key={i} className="aspect-video w-full animate-pulse rounded-2xl bg-zinc-800/60" />)}
         </div>
-      ) : feed.isError && rows.length === 0 ? (
-        <AppState
-          kind="error"
-          size="compact"
-          title={t('common.failedToLoad')}
-          primaryAction={{ label: t('common.retry'), onClick: () => void feed.refetch() }}
-        />
+      ) : feed.isLoadingError && rows.length === 0 ? (
+        <LoadFailed onRetry={feed.refetch} />
       ) : rows.length === 0 ? (
         <p data-trending-empty className="px-1 py-4 text-sm text-zinc-400">{empty}</p>
       ) : (

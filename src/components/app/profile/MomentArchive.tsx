@@ -171,7 +171,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick 
         );
       })}
       {archive.isLoading && <PageTilesLoading tiles={4} tile="h-[170px] w-24 shrink-0 rounded-xl" label={t('common.loading')} className="flex gap-2" />}
-      {!items.length && archive.isSuccess && <span className="self-center">{t('nftMarket.noActivity')}</span>}
+      {!items.length && archive.data && <span className="self-center">{t('nftMarket.noActivity')}</span>}
       {archive.isError || archive.hasNextPage ? (
         <button type="button" disabled={archive.isFetching} className="shrink-0 self-center rounded-lg px-3 py-2"
           onClick={() => archive.hasNextPage ? void archive.fetchNextPage() : void archive.refetch()}>

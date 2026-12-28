@@ -191,7 +191,7 @@ export function SupportersTab() {
   const { t } = useTranslation();
   const [days, setDays] = useState<SupportersRange>('30');
   const [picked, setPicked] = useState<string | null>(null);
-  const { data, isLoading, isError, refetch } = useSupporters(days);
+  const { data, isLoading, refetch } = useSupporters(days);
   const people = data?.people ?? [];
   const who = people.find((p) => p.id === picked) ?? people[0];
   return (
@@ -210,7 +210,7 @@ export function SupportersTab() {
             { id: 'all' as const, label: t('earnings.allTime', 'All time') },
           ]}
         />
-        {isLoading ? <PageRowsLoading rows={3} /> : isError || !data ? (
+        {isLoading ? <PageRowsLoading rows={3} /> : !data ? (
           <LoadFailed onRetry={refetch} size="section" icon="stats" />
         ) : !people.length ? (
           <p className="pt-4 text-[13px] text-zinc-400">{t('supporters.empty', 'Nobody tipped in this time.')}</p>

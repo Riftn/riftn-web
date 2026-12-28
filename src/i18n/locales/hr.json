@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} utišano. Objave s njim skrivene su iz vaših feedova."
   },
   "audienceWeeks": {
-    "loadFailed": "Nije moguće učitati vašu publiku",
     "empty": "U ovim tjednima još nema prijavljenih gledatelja.",
     "soonBody": "Novi, povratni i redoviti gledatelji te pratitelji ovdje će se prikazivati tjedan po tjedan.",
     "soonTitle": "Publika po tjednima stiže uskoro",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Učitavanje…",
-    "sourceError": "Nije moguće učitati izvor. Pokušaj ponovno",
     "parentFolder": "Nadređena mapa",
     "docsOnly": "Samo dokumentacija",
     "people": "Osobe",
@@ -1061,7 +1059,6 @@
     "bio": "Biografija",
     "bioPlaceholder": "Recite nam nešto o sebi...",
     "socialLinks": "Društvene mreže",
-    "failedLoadProfile": "Učitavanje profila nije uspjelo",
     "imageTooLarge5": "Slika mora biti manja od 5MB",
     "imageTooLarge10": "Slika mora biti manja od 10MB",
     "failedUpdateProfile": "Ažuriranje profila nije uspjelo",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Taj novčanik nije bilo moguće povezati",
     "solanaUnlinked": "Solana novčanik je odspojen",
     "solanaUnlinkFailed": "Taj novčanik nije bilo moguće odspojiti",
-    "sessionsLoadFailed": "Nije uspio učitati sesije",
     "sessionRevoked": "Uređaj je odjavljen",
     "sessionRevokeFailed": "Nije moguće odjaviti taj uređaj",
     "sessionsRevokedOne": "1 uređaj je odjavljen",
@@ -1945,7 +1941,6 @@
     "expired": "Isteklo",
     "inactive": "Neaktivno",
     "totalVolume": "Ukupni obujam",
-    "failedLoadTransactions": "Učitavanje transakcija nije uspjelo",
     "date": "Datum",
     "type": "Vrsta",
     "amount": "Iznos",
@@ -2414,7 +2409,6 @@
     "writeReply": "Napiši odgovor...",
     "replyToComment": "Odgovori",
     "replyingTo": "Odgovaranje na {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "uređeno",
     "showOneMoreReply": "Prikaži još 1 odgovor",
     "showMoreReplies": "Prikaži još {{count}} odgovora",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Korisničko ime dostupno!",
     "signUp": "Registracija",
     "notFound": "Profil nije pronađen",
-    "unableToLoad": "Profil se ne može učitati. Pokušajte ponovo kasnije.",
     "makeOffer": "Ponudi za {{handle}}",
     "submitOffer": "Pošalji ponudu",
     "validOfferAmount": "Unesite važeći iznos ponude",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Time se uklanja komentar i njegovi odgovori za sve.",
       "signInToComment": "Prijavite se da biste se pridružili raspravi",
       "empty": "Još nema pitanja. Započnite raspravu.",
-      "joinOnProposal": "Uključite se u raspravu",
-      "authorChip": "Autor prijedloga"
+      "joinOnProposal": "Uključite se u raspravu"
     },
     "voteFailedHoldTokens": "Glasovanje nije uspjelo. Morate posjedovati Riftn tokene da biste glasali.",
     "closesInDays": "{{count}}d ostalo",
@@ -3417,7 +3409,6 @@
     "justNow": "Upravo sada",
     "youFallback": "vi",
     "searchPlaceholder": "Pretraži komentare i citate...",
-    "loadFailed": "Komentare nije moguće učitati",
     "assistantReplying": "Riftn Asistent odgovara…",
     "emptyRepliesTitle": "Još nema odgovora",
     "emptyQuotesTitle": "Još nema citata",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tokena potvrđeno na {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tokena potvrđeno. Ažuriranje povijesti vaših depozita. Nemojte slati ponovno.",
-    "pendingSubmitted": "{{amount}} tokena poslano. Potvrda se još uvijek provjerava. Nemojte slati ponovno.",
-    "statsLoadFailed": "Nije uspjelo učitati statistike stakinga"
+    "pendingSubmitted": "{{amount}} tokena poslano. Potvrda se još uvijek provjerava. Nemojte slati ponovno."
   },
   "communities": {
     "sortTop": "Top",
@@ -15023,7 +15013,6 @@
     "4759498ac2a7": "Stvorite",
     "af8be239071a": "Kreirajte novu sobu",
     "eb8482c5ca05": "Postavke prostorije",
-    "a802859daeb1": "Učitavanje razgovora nije uspjelo",
     "979975195132": "Nema dostupnih soba za razgovor",
     "867524581f01": "Pređi na najnovije",
     "1a428649f489": "Postavke prostorije",
@@ -15769,7 +15758,6 @@
     "3a84120779c5": "Klizni da odabereš dio",
     "1cb1b494ee3b": "Dio se podudara s tvojim videom ({{value1}}).",
     "0418db35eb35": "Koristi ovaj zvuk",
-    "d0c1a3684775": "Pjesme se nisu učitale. Pokušaj ponovno za trenutak.",
     "55fd43d20da5": "Ukloni zvuk",
     "d14064f80f52": "Dodaj zvuk",
     "db66c92fd9e0": "Pretraži zvukove...",
@@ -16303,7 +16291,6 @@
     "f47bd0deae98": "Potvrdi & Plati",
     "b8ed5279e897": "Slanje...",
     "f7cb7531a9bf": "Pošalji za pregled",
-    "e141f9175006": "Neuspješno učitavanje povijesti razgovora",
     "a7367485803a": "Neuspješno učitavanje razgovora",
     "09d6990a101a": "Razgovor obrisano",
     "d14b3e7b0776": "Neuspješno brisanje razgovora",

@@ -118,7 +118,7 @@ export const LeaderboardCarousel = memo(function LeaderboardCarousel() {
 
   // Same key as the leaderboard page and the sidebar widget: whichever
   // surface fetched the all-time holdings row first feeds this one.
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, isLoadingError, refetch } = useQuery({
     queryKey: ['leaderboard', 'holdings', 'all'],
     queryFn: () => getLeaderboard('holdings', 'all'),
     staleTime: 5 * 60 * 1000,
@@ -128,7 +128,7 @@ export const LeaderboardCarousel = memo(function LeaderboardCarousel() {
 
   const entries = applyLeaderboardRules(data?.result?.byWalletBalance, { sort: 'holdings', period: 'all' }).slice(0, 15);
 
-  if (!isLoading && !isError && entries.length === 0) return null;
+  if (!isLoading && !isLoadingError && entries.length === 0) return null;
 
   return (
     <div className="bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/[0.08] rounded-xl p-3">

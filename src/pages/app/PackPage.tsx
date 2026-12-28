@@ -70,7 +70,7 @@ export default function PackPage() {
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   const invalidate = useInvalidatePacks();
 
-  const { data: pack, isLoading, isError, refetch } = useQuery({
+  const { data: pack, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: packKeys.slug(slug),
     queryFn: () => fetchPackBySlug(slug),
     enabled: !!slug,
@@ -95,7 +95,7 @@ export default function PackPage() {
         <SEOHead title={t('creatorPacks.notFound')} noindex />
         <PageIsland className="max-w-2xl mx-auto" back onBack={() => navigate('/packs')} title={t('creatorPacks.title')} />
         <PageBody measure className="mx-auto">
-          {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+          {isLoadingError ? <LoadFailed icon="images" onRetry={refetch} size="section" /> : <PageEmpty
             icon="images"
             title={t('creatorPacks.notFound')}
             action={

@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} waa la aamusiiyay. Qoraallada leh waa laga qariyay quudintaada."
   },
   "audienceWeeks": {
-    "loadFailed": "Lama soo gelin karin daawadayaashaada",
     "empty": "Weli ma jiraan daawadayaal soo galay toddobaadyadan.",
     "soonBody": "Daawadayaasha cusub, soo noqday iyo joogtada ah iyo taageerayaasha halkan ayay ka muuqan doonaan toddobaad kasta.",
     "soonTitle": "Daawadayaasha toddobaadkii dhowaan ayuu imanayaa",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Waa la soo rarayaa…",
-    "sourceError": "Lama soo rari karo isha. Isku day mar kale",
     "parentFolder": "Galka waalidka",
     "docsOnly": "Keliya dukumentiyada",
     "people": "Dadka",
@@ -1061,7 +1059,6 @@
     "bio": "Naftaada",
     "bioPlaceholder": "Noo sheeg naftaada...",
     "socialLinks": "Xiriirrada Bulshada",
-    "failedLoadProfile": "Soo dejinta xogta bogga shaqsigu wuu fashilmay",
     "imageTooLarge5": "Sawirku waa inuu ka yar yahay 5MB",
     "imageTooLarge10": "Sawirku waa inuu ka yar yahay 10MB",
     "failedUpdateProfile": "Cusbooneysiinta bogga shaqsigu wuu fashilmay",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Boorsadaas lama xidhi karin",
     "solanaUnlinked": "Boorsada Solana waa laga jaray",
     "solanaUnlinkFailed": "Boorsadaas lagama goyn karin",
-    "sessionsLoadFailed": "Ku guuldareystay in la raro fadhiyada",
     "sessionRevoked": "Qalabka la saxeexay",
     "sessionRevokeFailed": "Ma saxiixi karo qalabkaas",
     "sessionsRevokedOne": "1 qalab saxiixay baxay",
@@ -1945,7 +1941,6 @@
     "expired": "Waa dhacay",
     "inactive": "Ma firfircona",
     "totalVolume": "Qaddarka guud",
-    "failedLoadTransactions": "Soo dejinta macaamiiladu wuu fashilmay",
     "date": "Taariikh",
     "type": "Nooca",
     "amount": "Qaddar",
@@ -2414,7 +2409,6 @@
     "writeReply": "Qor jawaab...",
     "replyToComment": "Jawaab",
     "replyingTo": "Ku jawaabayo {{name}}",
-    "requestAuthorChip": "Qoraa",
     "commentEdited": "la bedelay",
     "showOneMoreReply": "Muuji 1 jawaab oo dheeraad ah",
     "showMoreReplies": "Muuji {{count}} jawaabood oo dheeraad ah",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Magaca isticmaalaha waa la heli karaa!",
     "signUp": "Isdiiwaangeli",
     "notFound": "Bogga Shaqsiga Lama Helin",
-    "unableToLoad": "Lama soo dejin karin bogga shaqsiga. Fadlan mar kale isku day.",
     "makeOffer": "Dalacsii {{handle}}",
     "submitOffer": "Dir Dalacsiinta",
     "validOfferAmount": "Fadlan geli qaddar dalacsiin sax ah",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "Tani waxay meesha ka saaraysaa faallooyinka iyo jawaabaha qof walba.",
       "signInToComment": "Saxiix si aad ugu biirto wadahadalka",
       "empty": "Weli wax su 'aalo ah ma jiraan. Bilow wadahadalka.",
-      "joinOnProposal": "Ku soo biir wadahadalka",
-      "authorChip": "Qoraaga soo jeedinta"
+      "joinOnProposal": "Ku soo biir wadahadalka"
     },
     "voteFailedHoldTokens": "Codbixintu way fashilantay. Waa inaad haysataa Riftn tokens si aad u codeyso.",
     "closesInDays": "{{count}} maalmood ayaa haray",
@@ -3417,7 +3409,6 @@
     "justNow": "Hadda",
     "youFallback": "adiga",
     "searchPlaceholder": "Raadi faallooyin iyo xigashooyin...",
-    "loadFailed": "Faallooyinka lama soo rarin",
     "assistantReplying": "Riftn Assistant ayaa jawaabaya…",
     "emptyRepliesTitle": "Weli jawaab ma jirto",
     "emptyQuotesTitle": "Weli xigasho ma jirto",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} tokens ayaa lagu xaqiijiyay on {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token oo la xaqiijiyay. Taariikhdaada deeqda waa la cusboonaysiinayaa. Ha u soo dirin mar kale.",
-    "pendingSubmitted": "{{amount}} token oo la soo gudbiyay. Xaqiijintu weli waa la hubinayaa. Ha u soo dirin mar kale.",
-    "statsLoadFailed": "Suurtagal ma aha in la soo dejiyo tirakoobka."
+    "pendingSubmitted": "{{amount}} token oo la soo gudbiyay. Xaqiijintu weli waa la hubinayaa. Ha u soo dirin mar kale."
   },
   "communities": {
     "sortTop": "Sare",
@@ -15009,7 +14999,6 @@
     "4759498ac2a7": "Abuur",
     "af8be239071a": "Abuur qol cusub",
     "eb8482c5ca05": "Dejinta qolka",
-    "a802859daeb1": "Wada-hadalku wuu rari waayay",
     "979975195132": "Ma jiraan qolal wada-hadal oo la heli karo",
     "867524581f01": "U bood kan ugu dambeeya",
     "1a428649f489": "Dejinta Qolka",
@@ -15755,7 +15744,6 @@
     "3a84120779c5": "Soo jiid si aad u doorato qaybta",
     "1cb1b494ee3b": "Qaybtu waxay la jaanqaadaysaa muuqaalkaaga ({{value1}}).",
     "0418db35eb35": "Isticmaal codkan",
-    "d0c1a3684775": "Heesaha ma soo bixin. Mar kale isku day daqiiqad.",
     "55fd43d20da5": "Ka saar codka",
     "d14064f80f52": "Ku dar codka",
     "db66c92fd9e0": "Ka raadi codad...",
@@ -16289,7 +16277,6 @@
     "f47bd0deae98": "Xaqiiji & Bixi",
     "b8ed5279e897": "Waa la dirayaa…",
     "f7cb7531a9bf": "U dir dib u eegis",
-    "e141f9175006": "Waa ku guuldarraysatay in la soo raro taariikhda wada hadalka",
     "a7367485803a": "Waa ku guuldarraysatay in la soo raro wada hadalka",
     "09d6990a101a": "Wada hadalka waa la tirtiray",
     "d14b3e7b0776": "Waa ku guuldarraysatay in la tirtiro wada hadalka",

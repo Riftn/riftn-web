@@ -463,19 +463,6 @@ html[data-theme='war'] [data-war-cut~='diag']::after {
   --war-cut-bl: 0px;
 }
 
-/* Full outline: turn the four edge runs on. On its own this is a plain
-   rectangular hairline, which is the right treatment for portalled surfaces
-   that arrive with no ring at all. */
-html[data-theme='war'] [data-war-frame]::after {
-  --war-frame-edge: var(--war-frame-line);
-}
-html[data-theme='war'] [data-war-frame~='hot']::after {
-  --war-frame-line: var(--war-line-hot);
-}
-html[data-theme='war'] [data-war-frame~='dim']::after {
-  --war-frame-line: var(--war-line-dim);
-}
-
 /* Where corner-shape exists, the element's own background, backdrop-filter
    region and inset ring are all beveled to match the drawn diagonal, so the
    fill is genuinely cut and the pseudo stroke lands exactly on the bevel.
@@ -614,50 +601,6 @@ html[data-theme='war'] :is([data-war-brackets], [data-war-ruler])::before {
   transition: --war-bracket-len var(--war-lock);
 }
 
-/* The transition is declared on the element as well as the pseudo. The hover
-   rules below change --war-bracket-len on the element and the pseudo reads it
-   by inheritance, so animating it in both places is what keeps the arms
-   moving smoothly instead of snapping on engines that do not interpolate an
-   inherited registered property for a pseudo on its own. */
-html[data-theme='war'] [data-war-brackets] {
-  transition: --war-bracket-len var(--war-lock);
-}
-
-html[data-theme='war'] [data-war-brackets]::before {
-  --war-bracket-line: rgb(var(--war-hud) / 0.72);
-  /* Brackets are the one primitive that glows by default. They are chrome
-     only and there is at most one set per viewport by contract, so the
-     offscreen filter pass is affordable here and nowhere else. */
-  filter: var(--war-glow-drop-on);
-}
-
-html[data-theme='war'] [data-war-brackets~='sm'] {
-  --war-bracket-len: 9px;
-}
-html[data-theme='war'] [data-war-brackets~='lg'] {
-  --war-bracket-len: 22px;
-  --war-bracket-w: 1.5px;
-}
-html[data-theme='war'] [data-war-brackets~='dim']::before {
-  --war-bracket-line: rgb(var(--war-hud-dim) / 0.8);
-  filter: none;
-}
-
-/* Lock-on. The bracket set starts oversized and snaps inward on hover or
-   keyboard focus, which is the acquire gesture from the sheet. It costs one
-   interpolated length and no layout. */
-html[data-theme='war'] [data-war-brackets~='lock'] {
-  --war-bracket-len: 20px;
-}
-html[data-theme='war'] [data-war-brackets~='lock']:hover,
-html[data-theme='war'] [data-war-brackets~='lock']:focus-within {
-  --war-bracket-len: 12px;
-}
-html[data-theme='war'] [data-war-brackets~='lock']:hover::before,
-html[data-theme='war'] [data-war-brackets~='lock']:focus-within::before {
-  --war-bracket-line: rgb(var(--war-hud) / 0.95);
-}
-
 /* ==========================================================================
    6. TICK RULER
    ==========================================================================
@@ -699,29 +642,6 @@ html[data-theme='war'] [data-war-ruler='right']::before {
   --war-ruler-pos: right top;
   --war-ruler-size-minor: var(--war-ruler-minor-h) 100%;
   --war-ruler-size-major: var(--war-ruler-h) 100%;
-}
-
-/* ==========================================================================
-   7. TYPE ROLES
-   ==========================================================================
-   Applied by role, on the label element itself. Never on a container: setting
-   text-transform on [data-mobile-header] or [data-feed-nav] uppercases every
-   descendant that will ever render inside it, including usernames, handles
-   and unread counts, and 0.1em tracking on a fixed-width numeric badge pushes
-   the last digit off centre.
-   ========================================================================== */
-html[data-theme='war'] [data-war-label] {
-  font-family: var(--war-mono);
-  font-size: var(--war-label-size);
-  font-weight: 500;
-  letter-spacing: var(--war-label-track);
-  text-transform: uppercase;
-  color: var(--war-text-muted);
-  line-height: 1.4;
-}
-html[data-theme='war'] [data-war-label~='hud'] {
-  color: var(--war-text-hud);
-  text-shadow: var(--war-glow-text);
 }
 
 /* Numerics, handles, timestamps, addresses. Mono for the alignment, tabular
@@ -920,21 +840,6 @@ html[data-theme='war'] [data-war-meter-fill~='dim'] {
 }
 
 /* ==========================================================================
-   10. GLOW
-   ==========================================================================
-   Opt-in, one layer, capped radius. See the budget on --war-glow above.
-   ========================================================================== */
-html[data-theme='war'] [data-war-glow] {
-  --war-glow-drop: var(--war-glow-drop-on);
-}
-html[data-theme='war'] [data-war-glow~='ring'] {
-  box-shadow: var(--war-edge-hot), var(--war-glow);
-}
-html[data-theme='war'] [data-war-glow~='text'] {
-  text-shadow: var(--war-glow-text);
-}
-
-/* ==========================================================================
    11. SCANLINE FILM AND VIGNETTE
    ==========================================================================
    Three fixes over the shipped film.
@@ -1071,7 +976,6 @@ html[data-theme='war']::before {
   html[data-theme='war'] :is([data-war-brackets], [data-war-ruler])::before {
     display: none;
   }
-  html[data-theme='war'] [data-war-frame],
   html[data-theme='war'] [data-war-chip],
   html[data-theme='war'] [data-war-meter] {
     border: 1px solid CanvasText;

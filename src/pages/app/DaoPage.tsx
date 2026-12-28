@@ -299,7 +299,7 @@ export default function DaoPage() {
             <div>
               <div className="text-xs text-zinc-500">{t('dao.treasuryBalance')}</div>
               <div className="text-3xl sm:text-4xl font-bold text-white tabular-nums mt-1">
-                {isLoading ? <Skeleton className="h-9 sm:h-10 w-44 rounded-lg" aria-hidden /> : <DhbAmount amount={formatDhb(data?.totalBalance ?? 0)} iconClassName="h-7 w-7 sm:h-8 sm:w-8" className="gap-2" />}
+                {isLoading ? <Skeleton className="h-9 sm:h-10 w-44 rounded-lg" aria-hidden /> : !data ? '—' : <DhbAmount amount={formatDhb(data.totalBalance ?? 0)} iconClassName="h-7 w-7 sm:h-8 sm:w-8" className="gap-2" />}
               </div>
             </div>
             <button

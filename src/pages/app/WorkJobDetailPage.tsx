@@ -66,11 +66,11 @@ export default function WorkJobDetailPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { walletAddress, openLoginModal } = useAuth();
-  const { data: job, isLoading, isError, refetch } = useWorkJob(jobKey);
+  const { data: job, isLoading, isLoadingError, refetch } = useWorkJob(jobKey);
   const jobId = job?.id;
-  const { data: applications = [], isLoading: applicationsLoading, isError: applicationsFailed, refetch: refetchApplications } = useJobApplications(jobId);
+  const { data: applications = [], isLoading: applicationsLoading, isLoadingError: applicationsFailed, refetch: refetchApplications } = useJobApplications(jobId);
   const applicationComments = useJobApplicationComments(job?.job_type === 'contract' ? jobId : undefined);
-  const { data: submissions = [], isLoading: submissionsLoading, isError: submissionsFailed, refetch: refetchSubmissions } = useJobSubmissions(jobId);
+  const { data: submissions = [], isLoading: submissionsLoading, isLoadingError: submissionsFailed, refetch: refetchSubmissions } = useJobSubmissions(jobId);
   const { data: reviews = [] } = useJobReviews(jobId);
 
   const applyMutation = useApplyToJob();
@@ -99,7 +99,7 @@ export default function WorkJobDetailPage() {
     <div>
       <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
       <PageBody measure>
-        {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+        {isLoadingError ? <LoadFailed icon="bounties" onRetry={refetch} size="section" /> : <PageEmpty
           icon="bounties"
           title={t('work.bountyNotFound')}
           action={<KitButton onClick={() => navigate('/work')}>{t('work.backToBounties')}</KitButton>}
@@ -207,12 +207,7 @@ export default function WorkJobDetailPage() {
       {/* Contract: applications */}
       {job.job_type === 'contract' && (
         <PageSection title={applications.length > 0 && t('work.applicants', { count: applications.length })}>
-          {applicationComments.isError && (
-            <div role="alert" className="mb-3 text-sm text-white/60">
-              {t('comments.loadFailed')}
-              <button onClick={() => applicationComments.refetch()} className="ml-2 underline">{t('common.tryAgain')}</button>
-            </div>
-          )}
+          {applicationComments.isLoadingError && <LoadFailed onRetry={applicationComments.refetch} busy={applicationComments.isFetching} className="mb-3" />}
           {!isPoster && !myApp && !isAwarded && job.status === 'open' && accepting && (
             <div className="mb-4 space-y-2">
               <textarea

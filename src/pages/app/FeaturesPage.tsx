@@ -1145,10 +1145,10 @@ const TeamBrainDrawer = lazy(() => import('@/components/app/TeamBrainDrawer'));
 /** One request inside HQ: the same card as on the board, so everything you can do here you can do there. */
 function OfficeRequest({ id, vote, voting }: { id: string; vote: (id: string, voteType: 1 | -1, currentVote: number | undefined) => void; voting: boolean }) {
   const { t } = useI18n();
-  const { data: feature, isLoading, isError, refetch } = useFeatureRequest(id);
+  const { data: feature, isLoading, isLoadingError, refetch } = useFeatureRequest(id);
   const { data: votes } = useUserVotes();
   if (isLoading) return <PageRowsLoading rows={4} round noTail label={t('hq.loading', 'Loading…')} />;
-  if (isError) return <RequestLoadError retry={() => { void refetch(); }} />;
+  if (isLoadingError) return <RequestLoadError retry={() => { void refetch(); }} />;
   if (!feature) return <p>{t('hq.empty', 'No matching requests')}</p>;
   return (
     <SharedTranslationProvider key={id}>
@@ -1170,7 +1170,7 @@ function BuildBoard() {
   // Saved: the requests this reader bookmarked, whatever tab or page they sit on.
   const [savedOnly, setSavedOnly] = useState(false);
   const savedIds = useSavedRequests();
-  const { data: savedRows = [], isLoading: isLoadingSaved, isError: isSavedError, refetch: refetchSaved } = useFeatureRequestsByIds(savedIds, savedOnly);
+  const { data: savedRows = [], isLoading: isLoadingSaved, isLoadingError: isSavedError, refetch: refetchSaved } = useFeatureRequestsByIds(savedIds, savedOnly);
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
@@ -1318,7 +1318,7 @@ function BuildBoard() {
     }
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
 
-  const { data: featuresData, isLoading, isLoadingError: isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const { data: featuresData, isLoading, isLoadingError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
   const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
   // Set once someone looks for a person: the names come from the whole board.
@@ -1331,9 +1331,9 @@ function BuildBoard() {
   // The newest rows alone can't answer a search, a category or Most voted.
   const needsAllShipped = !hasAllShipped && (countsFollowFilters || sort === 'most_voted');
   const isLoadingShipped = isLoadingFirstShipped || (needsAllShipped && !isShippedLoadError);
-  const { data: inProgressFeatures, isLoading: isLoadingInProgress, isError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
+  const { data: inProgressFeatures, isLoading: isLoadingInProgress, isLoadingError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
   const { data: optionFeatures, isLoading: isLoadingOptions, isLoadingError: isOptionsLoadError, refetch: refetchOptions } = useOptionFeatures();
-  const { data: notFeasibleFeatures, isLoading: isLoadingNotFeasible, isError: isErrorNotFeasible, refetch: refetchNotFeasible } = useNotFeasibleFeatures(authorWallet);
+  const { data: notFeasibleFeatures, isLoading: isLoadingNotFeasible, isLoadingError: isErrorNotFeasible, refetch: refetchNotFeasible } = useNotFeasibleFeatures(authorWallet);
 
   // A notification pins the linked request in its status section. The list query
   // could never be relied on to hold it — it may be shipped, declined, outside
@@ -1555,7 +1555,7 @@ function BuildBoard() {
       {wantsOffice && (embedded || isAuthenticated) && (
         <Suspense fallback={createPortal(<Arrival loaded={0.4} leave={leaveOffice} />, document.body)}>
           <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, hasAllShipped ? shippedFeatures : undefined]}
-            errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
+            errors={[isLoadingError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
             request={id => <OfficeRequest id={id} vote={handleVote} voting={voteMutation.isPending} />}
             draft={value => {
               if (embedded) { bridge?.postMessage('hq:draft:' + value); return true; }
@@ -1893,7 +1893,7 @@ function BuildBoard() {
         <>
           {isLoading ? (
             <FeatureSkeletons />
-          ) : isError ? (
+          ) : isLoadingError ? (
             <RequestLoadError retry={() => refetch()} />
           ) : features.length > 0 || privateRequests.length > 0 || focusedId || hasNextPage ? (
             <div className="space-y-3">

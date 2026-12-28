@@ -4,6 +4,7 @@
  * calendar with a day you can open, and the posts that did best. The app has
  * the same pieces in components/Earnings/EarningsHighlights.tsx.
  */
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -243,10 +244,7 @@ export function EarningsCalendar({ month, onMonth, today, firstMonth = '2023-01'
           })}
         </div>
         {loading ? <div className="mt-3"><PageRowsLoading /></div> : failed ? (
-          <p className="mt-3 text-[13px] text-zinc-400">
-            {t('earningsView.loadFailed', "Couldn't load this month")}{' '}
-            <button type="button" onClick={onRetry} className="min-h-[44px] font-semibold text-white">{t('common.retry', 'Retry')}</button>
-          </p>
+          <LoadFailed onRetry={() => onRetry?.()} className="mt-3" />
         ) : max <= 0 ? (
           <p className="mt-3 text-[13px] text-zinc-400">{t('earningsView.emptyMonth', 'Nothing in this month yet.')}</p>
         ) : (

@@ -32,7 +32,7 @@ export default function WorkPage() {
   const [sort, setSort] = useState<'newest' | 'highest_pay' | 'ending_soon'>('newest');
   const [search, setSearch] = useSurfaceDraft("pages/app/WorkPage.tsx:search", '');
 
-  const { data: jobs = [], isLoading, isError, refetch } = useBrowseJobs({
+  const { data: jobs = [], isLoading, isLoadingError, refetch } = useBrowseJobs({
     job_type: tab,
     currency,
     sort,
@@ -113,8 +113,8 @@ export default function WorkPage() {
           <PageSection flush>
             <JobRows>{Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}</JobRows>
           </PageSection>
-        ) : isError && !jobs.length ? (
-          <LoadFailed onRetry={refetch} size="section" />
+        ) : isLoadingError && !jobs.length ? (
+          <LoadFailed icon="bounties" onRetry={refetch} size="section" />
         ) : jobs.length === 0 ? (
           <div className="space-y-3">
             <PageEmpty

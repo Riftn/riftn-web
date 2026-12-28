@@ -367,7 +367,7 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
         {songs.isLoading ? (
           <PageRowsLoading rows={7} round noTail className="py-2" />
         ) : songs.isLoadingError ? (
-          <LoadFailed onRetry={songs.refetch} size="section" />
+          <LoadFailed icon="audio" onRetry={songs.refetch} size="section" />
         ) : rows.length === 0 ? (
           <AppState icon="audio" size="drawer" title={t('ringtone.noMusic', 'No songs found')} />
         ) : (

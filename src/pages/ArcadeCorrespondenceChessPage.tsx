@@ -34,6 +34,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
@@ -202,8 +203,15 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     return fenBoard(game.fen).find((s) => s.piece === king)?.square ?? null;
   }, [game]);
 
-  if (error) {
-    return <div data-empty-panes><AppState icon="arcade" title={t('games.chess.notFound', { defaultValue: 'This game could not be found.' })} /></div>;
+  // One missed refresh must not take the board away.
+  if (error && !game) {
+    return (
+      <div data-empty-panes>
+        {isMissing(error)
+          ? <AppState icon="arcade" title={t('games.chess.notFound', { defaultValue: 'This game could not be found.' })} />
+          : <LoadFailed icon="arcade" size="page" onRetry={refetch} />}
+      </div>
+    );
   }
   if (!game) return <GameLoading board="aspect-square" side />;
 
@@ -414,7 +422,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<ChessLevel>('normal');
   const [pickMode, setPickMode] = useState(searchParams.get('play') === 'computer');
   const [busy, setBusy] = useState(false);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: pollLoaded(30_000) });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: pollLoaded(30_000) });
 
   const send = async () => {
     setBusy(true);
@@ -533,7 +541,7 @@ function Lobby({ wallet }: { wallet: string }) {
       {section(t('games.chess.waitingOnThem', { defaultValue: 'Waiting on them' }), theirMove)}
       {section(t('games.chess.openChallenges', { defaultValue: 'Open challenges' }), data?.open ?? [])}
       {section(t('games.chess.finished', { defaultValue: 'Finished' }), done)}
-      {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+      {isLoadingError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
         <p data-scene-pane className="text-center text-sm text-zinc-400">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
       ) : null}
     </div>

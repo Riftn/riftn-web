@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} ئۈنسىزلەشتۈرۈلدى. ئۇ بار يازمىلار ئېقىملىرىڭىزدىن يوشۇرۇلدى."
   },
   "audienceWeeks": {
-    "loadFailed": "تاماشىبىنلىرىڭىزنى يۈكلىگىلى بولمىدى",
     "empty": "بۇ ھەپتىلەردە تېخى كىرگەن تاماشىبىن يوق.",
     "soonBody": "يېڭى، قايتىپ كەلگەن ۋە دائىملىق تاماشىبىنلار ھەمدە ئەگەشكۈچىلەر بۇ يەردە ھەپتىمۇ ھەپتە كۆرسىتىلىدۇ.",
     "soonTitle": "ھەپتە بويىچە تاماشىبىنلار پات يېقىندا كېلىدۇ",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "يۈكلىنىۋاتىدۇ…",
-    "sourceError": "مەنبەنى يۈكلىگىلى بولمىدى. قايتا سىناڭ",
     "parentFolder": "ئانا قىسقۇچ",
     "docsOnly": "پەقەت ھۆججەتلەر",
     "people": "كىشىلەر",
@@ -1063,7 +1061,6 @@
     "bio": "تونۇشتۇرۇش",
     "bioPlaceholder": "ئۆزىڭىز ھەققىدە ئېيتىپ بېرىڭ...",
     "socialLinks": "ئىجتىمائىي تارماقلار",
-    "failedLoadProfile": "شەخسىي بەت سانلىق مەلۇماتلىرىنى يۈكلەش مەغلۇب بولدى",
     "imageTooLarge5": "رەسىم 5MB دىن كىچىك بولۇشى كېرەك",
     "imageTooLarge10": "رەسىم 10MB دىن كىچىك بولۇشى كېرەك",
     "failedUpdateProfile": "شەخسىي بەتنى يېڭىلاش مەغلۇب بولدى",
@@ -1463,7 +1460,6 @@
     "solanaLinkFailed": "بۇ ھەميياننى ئۇلىغىلى بولمىدى",
     "solanaUnlinked": "Solana ھەميان ئۈزۈلدى",
     "solanaUnlinkFailed": "بۇ ھەميياننى ئۈزگىلى بولمىدى",
-    "sessionsLoadFailed": "Sessionlarni yuklashda muammolar yuz berdi",
     "sessionRevoked": "Asbobdan chiqdi",
     "sessionRevokeFailed": "Bu asbobdan chiqish mumkin emas",
     "sessionsRevokedOne": "1 ta asbobdan chiqdi",
@@ -1947,7 +1943,6 @@
     "expired": "ۋاقتى ئۆتكەن",
     "inactive": "ئاكتىپ ئەمەس",
     "totalVolume": "ئومۇمىي ھەجىم",
-    "failedLoadTransactions": "مۇئامىلىلەرنى يۈكلەش مەغلۇب بولدى",
     "date": "چېسلا",
     "type": "تىپ",
     "amount": "سوممىسى",
@@ -2416,7 +2411,6 @@
     "writeReply": "ئىنكاس يېزىڭ...",
     "replyToComment": "جاۋاب قايتۇرۇش",
     "replyingTo": "{{name}} گە جاۋاب بېرىۋاتقاندا",
-    "requestAuthorChip": "Author",
     "commentEdited": "تەھرىرلەندى",
     "showOneMoreReply": "1 دانە ئىنكاسنى كۆرسىتىڭ",
     "showMoreReplies": "{{count}} دانە ئىنكاسنى كۆرسىتىڭ",
@@ -2599,7 +2593,6 @@
     "usernameAvailable": "ئىشلەتكۈچى ئىسمى بوش!",
     "signUp": "تىزىملىتىش",
     "notFound": "شەخسىي بەت تېپىلمىدى",
-    "unableToLoad": "شەخسىي بەتنى يۈكلىيەلمىدى. كېيىن قايتا سىناڭ.",
     "makeOffer": "{{handle}} غا تەكلىپ بېرىش",
     "submitOffer": "تەكلىپ يوللاش",
     "validOfferAmount": "ئىناۋەتلىك سوممىنى كىرگۈزۈڭ",
@@ -3323,8 +3316,7 @@
       "deleteDescription": "بۇنىڭ بىلەن ھەممە كىشىنىڭ ئىنكاسى ۋە جاۋابى ئۆچۈرۈلىدۇ.",
       "signInToComment": "مۇھاكىمە يىغىنىغا قاتنىشىش ئۈچۈن ئىمزا قويۇڭ",
       "empty": "تېخى سوئال يوق. سۆھبەتنى باشلاڭ.",
-      "joinOnProposal": "تالاش- تارتىشقا قوشۇلۇش",
-      "authorChip": "تەكلىپ ئاپتورى"
+      "joinOnProposal": "تالاش- تارتىشقا قوشۇلۇش"
     },
     "voteFailedHoldTokens": "بېلەت تاشلاش مەغلۇپ بولدى. بېلەت تاشلاش ئۈچۈن Riftn نۆتىكىسىنى ساقلىشىڭىز كېرەك.",
     "closesInDays": "{{count}} saniye qoldi",
@@ -3419,7 +3411,6 @@
     "justNow": "ھازىرلا",
     "youFallback": "سىز",
     "searchPlaceholder": "ئىنكاس ۋە نەقىللەرنى ئىزدەش...",
-    "loadFailed": "ئىنكاسلارنى يۈكلىگىلى بولمىدى",
     "assistantReplying": "Riftn ياردەمچىسى جاۋاب يېزىۋاتىدۇ…",
     "emptyRepliesTitle": "تېخى جاۋاب يوق",
     "emptyQuotesTitle": "تېخى نەقىل يوق",
@@ -3850,8 +3841,7 @@
     "stakeConfirmedOn": "{{chain}} دا {{amount}} نۆتىك پۇل جەزملەشتۈرۈلدى.",
     "pricePerToken": "@ ${{price}}/نۆتىك پۇل",
     "pendingConfirmed": "{{amount}} token tasdiqlangan. Depozit tarixi yangilanmoqda. Qayta yubormang.",
-    "pendingSubmitted": "{{amount}} token yuborildi. Tasdiqlash hal qilinmoqda. Qayta yubormang.",
-    "statsLoadFailed": "Sakkizlash statistikasi yuklanmadi"
+    "pendingSubmitted": "{{amount}} token yuborildi. Tasdiqlash hal qilinmoqda. Qayta yubormang."
   },
   "communities": {
     "sortTop": "يۇقىرى",
@@ -15008,7 +14998,6 @@
     "4759498ac2a7": "يارىتىش",
     "af8be239071a": "يېڭى ئۆي ياساش پروگراممىسى",
     "eb8482c5ca05": "ئۆي تەڭشەكلىرى",
-    "a802859daeb1": "پاراڭ يۈكلىيەلمىدى",
     "979975195132": "مۇزاكىرە ئۆيلىرى يوق",
     "867524581f01": "ئەڭ يېڭىغا ئۆتۈش",
     "1a428649f489": "ياتاق تەڭشەكلىرى",
@@ -15754,7 +15743,6 @@
     "3a84120779c5": "قىسىمنى تاللاش ئۈچۈن سىيرىڭ",
     "1cb1b494ee3b": "بۇ قىسىم سىنىڭىزغا ماس كېلىدۇ ({{value1}}).",
     "0418db35eb35": "بۇ ئاۋازنى ئىشلىتىڭ",
-    "d0c1a3684775": "ناخشىلار يۈكلەنمىدى. ئازراق ۋاقىتتىن كېيىن قايتا سىناڭ.",
     "55fd43d20da5": "ئاۋازنى ئۆچۈرۈش",
     "d14064f80f52": "ئاۋاز قوشۇش",
     "db66c92fd9e0": "ئاۋاز ئىزدەش پروگراممىسى...",
@@ -16288,7 +16276,6 @@
     "f47bd0deae98": "تەستىقلاش ۋە پۇل تۆلەش پروگراممىسى",
     "b8ed5279e897": "ئەۋەتمەكتە...",
     "f7cb7531a9bf": "تەھرىرلەش ئۈچۈن ئەۋەتىش",
-    "e141f9175006": "سۆھبەت خاتىرىسىنى يۈكلىگىلى بولمىدى",
     "a7367485803a": "سۆھبەتنى يۈكلىيەلمىدى",
     "09d6990a101a": "سۆھبەت ئۆچۈرۈلدى",
     "d14b3e7b0776": "سۆھبەتنى ئۆچۈرگىلى بولمىدى",

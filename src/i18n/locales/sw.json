@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} imenyamazishwa. Machapisho yenye lebo hii yamefichwa kwenye milisho yako."
   },
   "audienceWeeks": {
-    "loadFailed": "Imeshindwa kupakia hadhira yako",
     "empty": "Bado hakuna watazamaji walioingia katika wiki hizi.",
     "soonBody": "Watazamaji wapya, wanaorudi na wa kawaida pamoja na wafuasi wataonyeshwa hapa wiki kwa wiki.",
     "soonTitle": "Hadhira kwa wiki inakuja hivi karibuni",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Inapakia…",
-    "sourceError": "Imeshindikana kupakia chanzo. Jaribu tena",
     "parentFolder": "Folda kuu",
     "docsOnly": "Nyaraka pekee",
     "people": "Watu",
@@ -1081,7 +1079,6 @@
     "bio": "Kuhusu",
     "bioPlaceholder": "Tuambie kuhusu wewe...",
     "socialLinks": "Viungo vya Kijamii",
-    "failedLoadProfile": "Imeshindwa kupakia data ya wasifu",
     "imageTooLarge5": "Picha lazima iwe chini ya 5MB",
     "imageTooLarge10": "Picha lazima iwe chini ya 10MB",
     "failedUpdateProfile": "Imeshindwa kusasisha wasifu",
@@ -1481,7 +1478,6 @@
     "solanaLinkFailed": "Imeshindwa kuunganisha pochi hiyo",
     "solanaUnlinked": "Pochi ya Solana imetenganishwa",
     "solanaUnlinkFailed": "Imeshindwa kutenganisha pochi hiyo",
-    "sessionsLoadFailed": "Imeshindwa kupakia vipindi",
     "sessionRevoked": "Chombo kilichorudiwa kwenye mkono",
     "sessionRevokeFailed": "Imeshindwa kutoka kwenye kifaa hicho",
     "sessionsRevokedOne": "Kifaa 1 kimeondolewa",
@@ -1965,7 +1961,6 @@
     "expired": "Imeisha",
     "inactive": "Haifanyi kazi",
     "totalVolume": "Jumla ya kiasi",
-    "failedLoadTransactions": "Imeshindwa kupakia miamala",
     "date": "Tarehe",
     "type": "Aina",
     "amount": "Kiasi",
@@ -2435,7 +2430,6 @@
     "writeReply": "Andika jibu...",
     "replyToComment": "Jibu",
     "replyingTo": "Inajibu {{name}}",
-    "requestAuthorChip": "Mwandishi",
     "commentEdited": "imehaririwa",
     "showOneMoreReply": "Onyesha jibu 1 zaidi",
     "showMoreReplies": "Onyesha majibu {{count}} zaidi",
@@ -2618,7 +2612,6 @@
     "usernameAvailable": "Jina la mtumiaji linapatikana!",
     "signUp": "Jisajili",
     "notFound": "Wasifu Haujapatikana",
-    "unableToLoad": "Haiwezi kupakia wasifu. Tafadhali jaribu tena baadaye.",
     "makeOffer": "Toa Ofa kwa {{handle}}",
     "submitOffer": "Wasilisha Ofa",
     "validOfferAmount": "Tafadhali ingiza kiasi halali cha ofa",
@@ -3342,8 +3335,7 @@
       "deleteDescription": "Hii huondoa maoni na majibu yake kwa kila mtu.",
       "signInToComment": "Ingia ili ujiunge na majadiliano",
       "empty": "Hakuna maswali bado. Anza majadiliano.",
-      "joinOnProposal": "Jiunge na majadiliano",
-      "authorChip": "Mwandishi wa pendekezo"
+      "joinOnProposal": "Jiunge na majadiliano"
     },
     "voteFailedHoldTokens": "Kupiga kura kumefeli. Lazima umiliki tokeni za Riftn ili kupiga kura.",
     "closesInDays": "{{count}} iliyobaki",
@@ -3438,7 +3430,6 @@
     "justNow": "Sasa hivi",
     "youFallback": "wewe",
     "searchPlaceholder": "Tafuta maoni na nukuu...",
-    "loadFailed": "Imeshindwa kupakia maoni",
     "assistantReplying": "Msaidizi wa Riftn anajibu…",
     "emptyRepliesTitle": "Hakuna majibu bado",
     "emptyQuotesTitle": "Hakuna nukuu bado",
@@ -3869,8 +3860,7 @@
     "stakeConfirmedOn": "{{amount}} tokeni zimethibitishwa kwenye {{chain}}.",
     "pricePerToken": "@ ${{price}}/tokeni",
     "pendingConfirmed": "{{amount}} tokeni zimethibitishwa. Inasasisha historia yako ya amana. Usiipeleke tena.",
-    "pendingSubmitted": "{{amount}} tokeni zimewasilishwa. Uthibitisho bado unaangaliwa. Usiipeleke tena.",
-    "statsLoadFailed": "Haikupatikana kurekodi maoni ya staking"
+    "pendingSubmitted": "{{amount}} tokeni zimewasilishwa. Uthibitisho bado unaangaliwa. Usiipeleke tena."
   },
   "communities": {
     "sortTop": "Bora",
@@ -15030,7 +15020,6 @@
     "4759498ac2a7": "Unda",
     "af8be239071a": "Unda chumba kipya",
     "eb8482c5ca05": "Mipangilio ya chumba",
-    "a802859daeb1": "Gumzo halikuweza kupakia",
     "979975195132": "Hakuna vyumba vya gumzo vinavyopatikana",
     "867524581f01": "Nenda kwenye habari za hivi karibuni",
     "1a428649f489": "Mipangilio ya Chumba",
@@ -15776,7 +15765,6 @@
     "3a84120779c5": "Lazimisha kuchuja sehemu",
     "1cb1b494ee3b": "Sehemu inalingana na video yako ({{value1}}).",
     "0418db35eb35": "Tumia sauti hii",
-    "d0c1a3684775": "Nyimbo hazijapakia. Jaribu tena baadae.",
     "55fd43d20da5": "Ondoa sauti",
     "d14064f80f52": "Ongeza sauti",
     "db66c92fd9e0": "Tafuta sauti...",
@@ -16310,7 +16298,6 @@
     "f47bd0deae98": "Thibitisha na Lipa",
     "b8ed5279e897": "Inatuma...",
     "f7cb7531a9bf": "Tuma ili itathminiwe",
-    "e141f9175006": "Imeshindwa kufungua historia ya mazungumzo",
     "a7367485803a": "Imeshindwa kufungua mazungumzo",
     "09d6990a101a": "Mazungumzo yamefutwa",
     "d14b3e7b0776": "Imeshindwa kufuta mazungumzo",

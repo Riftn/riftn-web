@@ -80,7 +80,7 @@ export function BrowseTab() {
     minPriceUsd,
     maxPriceUsd,
   });
-  const { data, isLoading, isError, isFetching } = query;
+  const { data, isLoading, isLoadingError, isFetching } = query;
 
   const { pathname } = useLocation();
   const handle = /^\/(?:app\/)?usernames\/?$/.test(pathname) ? searchParams.get('handle') || '' : '';
@@ -198,8 +198,8 @@ export function BrowseTab() {
       {/* Grid */}
       {isLoading ? (
         <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
-      ) : isError && listings.length === 0 ? (
-        <LoadFailed onRetry={query.refetch} size="section" />
+      ) : isLoadingError && listings.length === 0 ? (
+        <LoadFailed icon="usernames" onRetry={query.refetch} size="section" />
       ) : listings.length === 0 ? (
         <PageEmpty icon="usernames" title={t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')} />
       ) : (

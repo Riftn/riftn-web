@@ -43,7 +43,6 @@
     "muteDone": "{{topic}}을(를) 뮤트했습니다. 해당 게시물은 피드에서 숨겨집니다."
   },
   "audienceWeeks": {
-    "loadFailed": "시청자 정보를 불러오지 못했습니다",
     "empty": "이 기간에는 아직 로그인한 시청자가 없습니다.",
     "soonBody": "신규, 재방문, 단골 시청자와 팔로워가 여기에 주별로 표시됩니다.",
     "soonTitle": "주별 시청자 기능이 곧 제공됩니다",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "불러오는 중…",
-    "sourceError": "소스를 불러올 수 없습니다. 다시 시도",
     "parentFolder": "상위 폴더",
     "docsOnly": "문서만",
     "people": "사람",
@@ -1083,7 +1081,6 @@
     "bio": "소개",
     "bioPlaceholder": "자기소개를 작성하세요...",
     "socialLinks": "소셜 링크",
-    "failedLoadProfile": "프로필 데이터 로드 실패",
     "imageTooLarge5": "이미지는 5MB 미만이어야 합니다",
     "imageTooLarge10": "이미지는 10MB 미만이어야 합니다",
     "failedUpdateProfile": "프로필 업데이트 실패",
@@ -1483,7 +1480,6 @@
     "solanaLinkFailed": "해당 지갑을 연결할 수 없습니다",
     "solanaUnlinked": "Solana 지갑 연결이 해제되었습니다",
     "solanaUnlinkFailed": "해당 지갑의 연결을 해제할 수 없습니다",
-    "sessionsLoadFailed": "세션 로드 실패",
     "sessionRevoked": "장치 로그아웃",
     "sessionRevokeFailed": "로그아웃할 장치가 없습니다.",
     "sessionsRevokedOne": "1 장치 로그아웃",
@@ -1967,7 +1963,6 @@
     "expired": "만료됨",
     "inactive": "비활성",
     "totalVolume": "총 거래량",
-    "failedLoadTransactions": "거래 로드 실패",
     "date": "날짜",
     "type": "유형",
     "amount": "금액",
@@ -2436,7 +2431,6 @@
     "writeReply": "답글 작성...",
     "replyToComment": "답글",
     "replyingTo": "{{name}}님에게 답글 남기는 중",
-    "requestAuthorChip": "작성자",
     "commentEdited": "수정됨",
     "showOneMoreReply": "답글 1개 더 보기",
     "showMoreReplies": "{{count}}개 더 보기",
@@ -2619,7 +2613,6 @@
     "usernameAvailable": "사용 가능한 사용자명!",
     "signUp": "가입",
     "notFound": "프로필 없음",
-    "unableToLoad": "로드할 수 없습니다. 나중에 다시 시도하세요.",
     "makeOffer": "{{handle}}에 제안하기",
     "submitOffer": "제안 제출",
     "validOfferAmount": "유효한 금액을 입력하세요",
@@ -3347,8 +3340,7 @@
       "deleteDescription": "이렇게 하면 모든 사람의 댓글과 답글이 삭제됩니다.",
       "signInToComment": "토론에 참여하려면 로그인하세요",
       "empty": "아직 질문이 없습니다. 토론을 시작하세요.",
-      "joinOnProposal": "토론에 참여하기",
-      "authorChip": "제안 작성자"
+      "joinOnProposal": "토론에 참여하기"
     },
     "voteFailedHoldTokens": "투표 실패. 투표하려면 Riftn 토큰을 보유해야 합니다.",
     "closesInDays": "{{count}} 남은 댓글",
@@ -3443,7 +3435,6 @@
     "justNow": "방금",
     "youFallback": "나",
     "searchPlaceholder": "댓글 및 인용 검색...",
-    "loadFailed": "댓글을 불러오지 못했습니다",
     "assistantReplying": "Riftn Assistant가 답장 중입니다…",
     "emptyRepliesTitle": "아직 답글이 없습니다",
     "emptyQuotesTitle": "아직 인용이 없습니다",
@@ -3874,8 +3865,7 @@
     "stakeConfirmedOn": "{{chain}}에서 {{amount}} 토큰 확인됨.",
     "pricePerToken": "@ $ {{price}}/토큰",
     "pendingConfirmed": "{{amount}} 토큰이 확인되었습니다. 입금 내역을 업데이트합니다. 다시 보내지 마세요.",
-    "pendingSubmitted": "{{amount}} 토큰이 제출되었습니다. 확인 중입니다. 다시 보내지 마세요.",
-    "statsLoadFailed": "투표 제안 통계를 불러올 수 없습니다"
+    "pendingSubmitted": "{{amount}} 토큰이 제출되었습니다. 확인 중입니다. 다시 보내지 마세요."
   },
   "communities": {
     "sortTop": "인기",
@@ -15034,7 +15024,6 @@
     "4759498ac2a7": "생성",
     "af8be239071a": "새 방 만들기",
     "eb8482c5ca05": "방 설정",
-    "a802859daeb1": "채팅을 로드할 수 없습니다",
     "979975195132": "사용 가능한 채팅방 없음",
     "867524581f01": "최근 페이지로 이동",
     "1a428649f489": "방 설정",
@@ -15780,7 +15769,6 @@
     "3a84120779c5": "파트를 선택하려면 슬라이드",
     "1cb1b494ee3b": "파트가 당신의 비디오와 일치합니다 ({{value1}}).",
     "0418db35eb35": "이 사운드 사용",
-    "d0c1a3684775": "노래를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
     "55fd43d20da5": "사운드 제거",
     "d14064f80f52": "사운드 추가",
     "db66c92fd9e0": "소리 검색...",
@@ -16314,7 +16302,6 @@
     "f47bd0deae98": "확인 및 결제",
     "b8ed5279e897": "전송 중...",
     "f7cb7531a9bf": "리뷰를 위해 전송",
-    "e141f9175006": "대화 기록 로드 실패",
     "a7367485803a": "대화 로드 실패",
     "09d6990a101a": "대화가 삭제되었습니다.",
     "d14b3e7b0776": "대화 삭제 실패",

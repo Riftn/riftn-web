@@ -132,7 +132,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
               )}
 
               {product.live_price != null && product.live_price < Number(listing.price) && (
-                <span className="inline-block mt-1 text-[11px] font-semibold bg-white text-black px-1.5 py-0.5 rounded">
+                <span className="mt-1 block text-xs font-medium text-zinc-400">
                   {t('live.livePrice')}
                 </span>
               )}

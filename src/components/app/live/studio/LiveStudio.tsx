@@ -73,7 +73,7 @@ export function LiveStudio() {
   // Go Live sends a creator here with ?recap=<streamId> when they end a stream.
   const [params] = useSearchParams();
   const justEnded = params.get('recap');
-  const { data, isLoading, isError, refetch } = useQuery<CreatorOverlay>({
+  const { data, isLoading, refetch } = useQuery<CreatorOverlay>({
     queryKey: myOverlayKey,
     queryFn: getMyOverlay,
     staleTime: 15_000,
@@ -251,8 +251,8 @@ export function LiveStudio() {
       </div>
     );
   }
-  if (isError || !data) {
-    return <LoadFailed size="section" onRetry={refetch} />;
+  if (!data) {
+    return <LoadFailed icon="live" size="section" onRetry={refetch} />;
   }
 
   const previewTabs = (

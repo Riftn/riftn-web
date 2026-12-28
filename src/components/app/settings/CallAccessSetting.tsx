@@ -66,7 +66,7 @@ export function CallAccessSetting() {
               </button>
             ))}
           </div>
-          {whoCanCall === 'chosen' && <CallList people={list.data ?? []} loading={list.isLoading} failed={list.isError} retry={() => void list.refetch()} />}
+          {whoCanCall === 'chosen' && <CallList people={list.data ?? []} loading={list.isLoading} failed={list.isLoadingError} retry={() => void list.refetch()} />}
         </div>
       </DrawerContent>
     </Drawer>
@@ -109,7 +109,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
   const rows = searching ? matches.data ?? [] : people;
   const label = t('callList.search', 'Search people to add');
   const waiting = searching ? !matches.data && !matches.isError : loading;
-  const broken = searching ? matches.isError : failed;
+  const broken = searching ? matches.isLoadingError : failed;
 
   return (
     <section className="mt-5">

@@ -119,7 +119,7 @@ export function SubscriberGateDrawer({
           ))}
         </div>
       ) : failed ? (
-        <LoadFailed onRetry={refetch} size="drawer" />
+        <LoadFailed icon="subscriptions" onRetry={refetch} size="drawer" />
       ) : (
         // The gate is stamped by the server from the plan ids on the post, so
         // an empty list here means the creator deleted the plan after posting.

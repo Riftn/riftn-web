@@ -4,6 +4,7 @@
  * windows ending today, so the last one is always a full week.
  */
 
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
 import type { AudienceWeeks as AudienceWeeksData } from '@/lib/api/dehub/post-stats';
@@ -30,16 +31,7 @@ export function AudienceWeeks({ data, failed, onRetry }: {
   onRetry?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  if (failed) {
-    return (
-      <div className="flex items-center justify-between gap-3 text-[13px] text-white/60">
-        <span>{t('audienceWeeks.loadFailed')}</span>
-        {onRetry ? (
-          <button type="button" data-kit-chip data-size="sm" onClick={onRetry}>{t('common.retry')}</button>
-        ) : null}
-      </div>
-    );
-  }
+  if (failed && onRetry) return <LoadFailed onRetry={onRetry} />;
   if (!data || !data.weeks?.length) return <ComingShortly />;
 
   const n = data.weeks.length;

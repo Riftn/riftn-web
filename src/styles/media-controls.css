@@ -187,10 +187,6 @@ html[data-theme] body [data-video-card] [data-video-control-strip] [data-video-g
 html[data-theme] body [data-video-card] [data-video-control-strip] [data-video-glyph-plain][data-video-glyph-active] svg {
   color: #b8d5ff !important;
 }
-html[data-theme] body [data-video-control-strip] [data-video-cc] {
-  font: 600 13px/1 Arial, sans-serif;
-  letter-spacing: 0.1px;
-}
 @media (max-width: 359px) {
   [data-video-control-strip] [data-video-time] { display: none; }
 }

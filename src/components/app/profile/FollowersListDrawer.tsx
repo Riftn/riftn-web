@@ -61,6 +61,7 @@ import { openDmDock } from '@/hooks/use-dm-dock';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
@@ -1282,13 +1283,7 @@ export function FollowersListDrawer({
     }
     if (error) {
       return (
-        <AppState
-          icon="accounts"
-          kind="error"
-          size="drawer"
-          title={error}
-          primaryAction={{ label: t('common.retry'), onClick: () => setReloadKey(k => k + 1) }}
-        />
+        <LoadFailed icon="accounts" size="drawer" onRetry={() => setReloadKey(k => k + 1)} />
       );
     }
     if (shown.length === 0) {

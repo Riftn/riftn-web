@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} silenziato. I post che lo contengono sono nascosti dai tuoi feed."
   },
   "audienceWeeks": {
-    "loadFailed": "Impossibile caricare il tuo pubblico",
     "empty": "Ancora nessuno spettatore con accesso in queste settimane.",
     "soonBody": "Qui vedrai settimana per settimana spettatori nuovi, di ritorno e abituali e follower.",
     "soonTitle": "Il pubblico per settimana arriva a breve",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Caricamento…",
-    "sourceError": "Impossibile caricare la sorgente. Riprova",
     "parentFolder": "Cartella superiore",
     "docsOnly": "Solo documentazione",
     "people": "Persone",
@@ -1096,7 +1094,6 @@
     "bio": "Impronta",
     "bioPlaceholder": "Parlaci di te...",
     "socialLinks": "Link social",
-    "failedLoadProfile": "Impossibile caricare i dati del profilo",
     "imageTooLarge5": "L'immagine deve essere inferiore a 5MB",
     "imageTooLarge10": "L'immagine deve essere inferiore a 10MB",
     "failedUpdateProfile": "Impossibile aggiornare il profilo",
@@ -1496,7 +1493,6 @@
     "solanaLinkFailed": "Impossibile collegare quel wallet",
     "solanaUnlinked": "Wallet Solana scollegato",
     "solanaUnlinkFailed": "Impossibile scollegare quel wallet",
-    "sessionsLoadFailed": "Fallito caricamento delle sessioni",
     "sessionRevoked": "Dispositivo disconnesso",
     "sessionRevokeFailed": "Non è stato possibile disconnettere il dispositivo",
     "sessionsRevokedOne": "1 dispositivo disconnesso",
@@ -1980,7 +1976,6 @@
     "expired": "Scaduto",
     "inactive": "Inattivo",
     "totalVolume": "Volume totale",
-    "failedLoadTransactions": "Caricamento transazioni fallito",
     "date": "Data",
     "type": "Tipo",
     "amount": "Importo",
@@ -2449,7 +2444,6 @@
     "writeReply": "Scrivi una risposta...",
     "replyToComment": "Rispondi",
     "replyingTo": "Rispondendo a {{name}}",
-    "requestAuthorChip": "Autore",
     "commentEdited": "modificato",
     "showOneMoreReply": "Mostra altre 1 risposte",
     "showMoreReplies": "Mostra altre {{count}} risposte",
@@ -2632,7 +2626,6 @@
     "usernameAvailable": "Nome utente disponibile!",
     "signUp": "Registrati",
     "notFound": "Profilo non trovato",
-    "unableToLoad": "Impossibile caricare il profilo. Riprova più tardi.",
     "makeOffer": "Fai un'offerta per {{handle}}",
     "submitOffer": "Invia offerta",
     "validOfferAmount": "Inserisci un importo valido",
@@ -3356,8 +3349,7 @@
       "deleteDescription": "Questo rimuove il commento e le sue risposte per tutti.",
       "signInToComment": "Accedi per partecipare alla discussione",
       "empty": "Ancora nessuna domanda. Inizia la discussione.",
-      "joinOnProposal": "Partecipa alla discussione",
-      "authorChip": "Autore della proposta"
+      "joinOnProposal": "Partecipa alla discussione"
     },
     "voteFailedHoldTokens": "Voto fallito. Devi possedere token Riftn per votare.",
     "closesInDays": "{{count}} lasciato",
@@ -3452,7 +3444,6 @@
     "justNow": "Adesso",
     "youFallback": "tu",
     "searchPlaceholder": "Cerca commenti e citazioni...",
-    "loadFailed": "Impossibile caricare i commenti",
     "assistantReplying": "Riftn Assistant sta rispondendo…",
     "emptyRepliesTitle": "Ancora nessuna risposta",
     "emptyQuotesTitle": "Ancora nessuna citazione",
@@ -3883,8 +3874,7 @@
     "stakeConfirmedOn": "{{amount}} token confermati su {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token confermati. Aggiornamento della cronologia dei depositi. Non inviarli di nuovo.",
-    "pendingSubmitted": "{{amount}} token inviati. La conferma è ancora in fase di verifica. Non inviarli di nuovo.",
-    "statsLoadFailed": "Non è stato possibile caricare le statistiche di staking"
+    "pendingSubmitted": "{{amount}} token inviati. La conferma è ancora in fase di verifica. Non inviarli di nuovo."
   },
   "communities": {
     "sortTop": "Top",
@@ -15060,7 +15050,6 @@
     "4759498ac2a7": "Crea",
     "af8be239071a": "Crea una nuova stanza",
     "eb8482c5ca05": "Impostazioni della stanza",
-    "a802859daeb1": "Impossibile caricare la chat",
     "979975195132": "Nessuna chat room disponibile",
     "867524581f01": "Vai al più recente",
     "1a428649f489": "Impostazioni della stanza",
@@ -15806,7 +15795,6 @@
     "3a84120779c5": "Scorri per scegliere la parte",
     "1cb1b494ee3b": "La parte corrisponde al tuo video ({{value1}}).",
     "0418db35eb35": "Usa questo suono",
-    "d0c1a3684775": "Le canzoni non sono state caricate. Riprova tra un attimo.",
     "55fd43d20da5": "Rimuovi suono",
     "d14064f80f52": "Aggiungi suono",
     "db66c92fd9e0": "Cerca suoni...",
@@ -16340,7 +16328,6 @@
     "f47bd0deae98": "Conferma & Paga",
     "b8ed5279e897": "Inviando…",
     "f7cb7531a9bf": "Invia per la revisione",
-    "e141f9175006": "Non è stato possibile caricare la cronologia della conversazione",
     "a7367485803a": "Non è stato possibile caricare la conversazione",
     "09d6990a101a": "La conversazione è stata cancellata",
     "d14b3e7b0776": "Non è stato possibile cancellare la conversazione",

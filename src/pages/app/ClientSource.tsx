@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { askText } from '@/lib/ask';
 import { useState } from 'react';
 import { ChevronRight, CornerLeftUp } from 'lucide-react';
@@ -48,7 +49,7 @@ export function ClientSource({ close }: { close: () => void }) {
         {[client, ...path.map(item => item.name)].join(' / ')}
       </div>
       <div key={client + JSON.stringify(path)} className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10">
-        {view.error ? <button type="button" onClick={tree.retry} className="p-4">{t('buildActivity.sourceError')}</button>
+        {view.error ? <LoadFailed onRetry={tree.retry} />
           : view.rows ? view.rows.map(row => (
             <button type="button" key={row.name} onClick={() => tree.open(row)}
               className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm hover:bg-white/5">

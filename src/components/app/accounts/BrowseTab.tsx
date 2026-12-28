@@ -187,7 +187,7 @@ export function BrowseTab() {
       {isLoading ? (
         <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
       ) : isError && !data ? (
-        <LoadFailed onRetry={refetch} size="section" />
+        <LoadFailed icon="accounts" onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <PageEmpty icon="accounts" title={t(debouncedSearch ? 'accounts.noSearchMatch' : 'accounts.noneForSale')} />
       ) : (

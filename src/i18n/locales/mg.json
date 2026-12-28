@@ -43,7 +43,6 @@
     "muteDone": "Nampanginina ny {{topic}}. Nafenina amin'ny feed-nao ny lahatsoratra misy azy."
   },
   "audienceWeeks": {
-    "loadFailed": "Tsy nety nalaina ny mpijerinao",
     "empty": "Mbola tsy misy mpijery tafiditra tamin'ireo herinandro ireo.",
     "soonBody": "Hiseho eto isan-kerinandro ny mpijery vaovao, miverina sy mahazatra ary ny mpanaraka.",
     "soonTitle": "Ho avy tsy ho ela ny mpijery isan-kerinandro",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Eo am-pampidirana…",
-    "sourceError": "Tsy afaka nampidirina ny loharano. Andramo indray",
     "parentFolder": "Lahatahiry ray",
     "docsOnly": "Tahirin-kevitra ihany",
     "people": "Olona",
@@ -1062,7 +1060,6 @@
     "bio": "Momba ahy",
     "bioPlaceholder": "Lazao ny momba anao...",
     "socialLinks": "Rohy sosialy",
-    "failedLoadProfile": "Tsy nahomby ny fampidirana ny mombamomba",
     "imageTooLarge5": "Ny sary dia tokony ho latsaky ny 5MB",
     "imageTooLarge10": "Ny sary dia tokony ho latsaky ny 10MB",
     "failedUpdateProfile": "Tsy nahomby ny fanavaozana ny mombamomba",
@@ -1462,7 +1459,6 @@
     "solanaLinkFailed": "Tsy afaka nampifandray io kitapom-bola io",
     "solanaUnlinked": "Tapaka ny kitapom-bola Solana",
     "solanaUnlinkFailed": "Tsy afaka nanapaka io kitapom-bola io",
-    "sessionsLoadFailed": "Tsy azo ny session",
     "sessionRevoked": "Periferika nekena",
     "sessionRevokeFailed": "Tsy afaka nanokatra ilay periferika",
     "sessionsRevokedOne": "Fitaovana 1 nosoniavina",
@@ -1969,7 +1965,6 @@
     "expired": "Lany fetr'andro.",
     "inactive": "Tsy miasa",
     "totalVolume": "Tontaliny",
-    "failedLoadTransactions": "Tsy azo ny fifampiraharahana",
     "date": "Daty",
     "type": "Karazana",
     "amount": "Vola",
@@ -2438,7 +2433,6 @@
     "writeReply": "Mba soraty valiny...",
     "replyToComment": "Valiny",
     "replyingTo": "Mamaly an'i {{name}}",
-    "requestAuthorChip": "Mpanoratra",
     "commentEdited": "navoakan'ny",
     "showOneMoreReply": "Asehoy valiny 1 hafa",
     "showMoreReplies": "Asehoy valiny {{count}} hafa",
@@ -2621,7 +2615,6 @@
     "usernameAvailable": "Misy io anaram-pikambana io!",
     "signUp": "Misorata",
     "notFound": "Tsy nahitana ny mombamomba",
-    "unableToLoad": "Tsy afaka nampiditra ny mombamomba. Avereno azafady.",
     "makeOffer": "Manao tolotra ho an'ny {{handle}}",
     "submitOffer": "Alefaso ny tolotra",
     "validOfferAmount": "Azafady ampidiro vola mety",
@@ -3345,8 +3338,7 @@
       "deleteDescription": "Izany dia ahitana ny hevitra sy ny valiny ho an'ny rehetra.",
       "signInToComment": "Midira hanatevin-daharana ny fifanakalozan-kevitra",
       "empty": "Tsy mbola misy fanontaniana. Atombohy ny fifanakalozan-kevitra.",
-      "joinOnProposal": "Hiditra amin'ny firesahana amin'ny",
-      "authorChip": "Mpanoratra ohabolana"
+      "joinOnProposal": "Hiditra amin'ny firesahana amin'ny"
     },
     "voteFailedHoldTokens": "Tsy nahomby ny latsa-bato. Tsy maintsy manana Riftn tokens ianao mba hifidy.",
     "closesInDays": "{{count}}d na natitira",
@@ -3441,7 +3433,6 @@
     "justNow": "Vao izao",
     "youFallback": "ianao",
     "searchPlaceholder": "Hikaroka fanehoan-kevitra sy teny nalaina...",
-    "loadFailed": "Tsy voaray ny fanehoan-kevitra",
     "assistantReplying": "Mamaly ny Riftn Assistant…",
     "emptyRepliesTitle": "Mbola tsy misy valiny",
     "emptyQuotesTitle": "Mbola tsy misy teny nalaina",
@@ -3872,8 +3863,7 @@
     "stakeConfirmedOn": "{{amount}} tokens no voamarina ao amin'ny {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} tapaho voamarina. Fanavaozana ny tantaran'ny famatsiam-bola. Aza alefa indray.",
-    "pendingSubmitted": "{{amount}} tapaho nalefa. Mbola hojerena ny fanamafisana. Aza alefa indray.",
-    "statsLoadFailed": "Hindi makapag-load ng staking stats"
+    "pendingSubmitted": "{{amount}} tapaho nalefa. Mbola hojerena ny fanamafisana. Aza alefa indray."
   },
   "communities": {
     "sortTop": "Ambony",
@@ -15032,7 +15022,6 @@
     "4759498ac2a7": "Lumikra",
     "af8be239071a": "Mamoròna efitrano vaovao",
     "eb8482c5ca05": "Fandrindran'ny efitrano",
-    "a802859daeb1": "Tsy nety ny fakana ny karajia",
     "979975195132": "Tsy misy chat room misy",
     "867524581f01": "Hitsambikina mankany amin'ny farany",
     "1a428649f489": "Fandrindran'ny efitra",
@@ -15778,7 +15767,6 @@
     "3a84120779c5": "Slide mba hisafidianana ny ampahany",
     "1cb1b494ee3b": "Mifanaraka amin'ny horonantsarinao ny ampahany ({{value1}}).",
     "0418db35eb35": "Ampiasao ity feo ity",
-    "d0c1a3684775": "Tsy tafiditra ny hira. Andramo indray kely.",
     "55fd43d20da5": "Esory ny feo",
     "d14064f80f52": "Ampio feo",
     "db66c92fd9e0": "Tadiavo ny feo...",
@@ -16312,7 +16300,6 @@
     "f47bd0deae98": "Hamafiso & Handoa",
     "b8ed5279e897": "Mandefa…",
     "f7cb7531a9bf": "Alefaso hojerena",
-    "e141f9175006": "Tsy afaka nanafatra ny tantaran'ny resaka",
     "a7367485803a": "Tsy afaka nanafatra ny resaka",
     "09d6990a101a": "Voafafa ny resaka",
     "d14b3e7b0776": "Tsy nahomby ny famafana ny resaka",

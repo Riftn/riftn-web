@@ -110,7 +110,7 @@ export function PastStagesList({
   // Caller-supplied lists switch the fetch off entirely rather than fetching
   // and discarding: `enabled` keeps the global query from running at all on
   // the Hosting tab.
-  const { data: fetched = [], isLoading: isFetching, isError, refetch } = useQuery({
+  const { data: fetched = [], isLoading: isFetching, isLoadingError, refetch } = useQuery({
     enabled: !spaces,
     queryKey: ['past-stages'],
     queryFn: () => fetchStageRecordings(),
@@ -210,8 +210,8 @@ export function PastStagesList({
     );
   }
 
-  if (isError && !fetched.length) {
-    return <div data-page-bento className="bg-zinc-900 rounded-2xl"><LoadFailed onRetry={refetch} size="section" /></div>;
+  if (isLoadingError && !fetched.length) {
+    return <div data-page-bento className="bg-zinc-900 rounded-2xl"><LoadFailed icon="stages" onRetry={refetch} size="section" /></div>;
   }
 
   if (pastStages.length === 0) {

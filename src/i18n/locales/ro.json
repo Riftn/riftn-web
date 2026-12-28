@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} a fost dezactivat. Postările cu el sunt ascunse din feedurile tale."
   },
   "audienceWeeks": {
-    "loadFailed": "Nu s-a putut încărca publicul",
     "empty": "Încă niciun spectator conectat în aceste săptămâni.",
     "soonBody": "Spectatorii noi, recurenți și fideli și urmăritorii vor apărea aici săptămână de săptămână.",
     "soonTitle": "Publicul pe săptămâni vine în curând",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Se încarcă…",
-    "sourceError": "Sursa nu s-a putut încărca. Încearcă din nou",
     "parentFolder": "Dosar părinte",
     "docsOnly": "Doar documentație",
     "people": "Persoane",
@@ -1080,7 +1078,6 @@
     "bio": "Amprentă",
     "bioPlaceholder": "Spune-ne despre tine...",
     "socialLinks": "Linkuri sociale",
-    "failedLoadProfile": "Nu s-au putut încărca datele profilului",
     "imageTooLarge5": "Imaginea trebuie să aibă sub 5MB",
     "imageTooLarge10": "Imaginea trebuie să aibă sub 10MB",
     "failedUpdateProfile": "Actualizarea profilului a eșuat",
@@ -1480,7 +1477,6 @@
     "solanaLinkFailed": "Nu s-a putut conecta acel portofel",
     "solanaUnlinked": "Portofel Solana deconectat",
     "solanaUnlinkFailed": "Nu s-a putut deconecta acel portofel",
-    "sessionsLoadFailed": "Erată să se încarce sesiunile",
     "sessionRevoked": "Dispozitivul s-a deconectat",
     "sessionRevokeFailed": "Nu s-a putut deconecta dispozitivul respectiv",
     "sessionsRevokedOne": "1 dispozitiv deconectat",
@@ -1964,7 +1960,6 @@
     "expired": "Expirat",
     "inactive": "Inactiv",
     "totalVolume": "Volum total",
-    "failedLoadTransactions": "Încărcarea tranzacțiilor a eșuat",
     "date": "Dată",
     "type": "Tip",
     "amount": "Sumă",
@@ -2433,7 +2428,6 @@
     "writeReply": "Scrie un răspuns...",
     "replyToComment": "Răspunde",
     "replyingTo": "Răspunzând la {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "editat",
     "showOneMoreReply": "Arată încă 1 răspuns",
     "showMoreReplies": "Arată încă {{count}} răspunsuri",
@@ -2616,7 +2610,6 @@
     "usernameAvailable": "Nume de utilizator disponibil!",
     "signUp": "Înscrie-te",
     "notFound": "Profilul nu a fost găsit",
-    "unableToLoad": "Profilul nu poate fi încărcat. Te rugăm să încerci din nou mai târziu.",
     "makeOffer": "Fă o ofertă pentru {{handle}}",
     "submitOffer": "Trimite oferta",
     "validOfferAmount": "Te rugăm să introduci o valoare valabilă a ofertei",
@@ -3340,8 +3333,7 @@
       "deleteDescription": "Acest lucru elimină comentariul și răspunsurile sale pentru toată lumea.",
       "signInToComment": "Conectați-vă pentru a vă alătura discuției",
       "empty": "Încă nu există întrebări. Începeți discuția.",
-      "joinOnProposal": "Alăturați-vă discuției",
-      "authorChip": "Autorul propunerii"
+      "joinOnProposal": "Alăturați-vă discuției"
     },
     "voteFailedHoldTokens": "Votul a eșuat. Trebuie să deții tokenuri Riftn pentru a vota.",
     "closesInDays": "{{count}}d stânga",
@@ -3436,7 +3428,6 @@
     "justNow": "Chiar acum",
     "youFallback": "tu",
     "searchPlaceholder": "Caută în comentarii și citate...",
-    "loadFailed": "Comentariile nu au putut fi încărcate",
     "assistantReplying": "Asistentul Riftn răspunde…",
     "emptyRepliesTitle": "Niciun răspuns încă",
     "emptyQuotesTitle": "Niciun citat încă",
@@ -3867,8 +3858,7 @@
     "stakeConfirmedOn": "{{amount}} tokenuri confirmate pe {{chain}}.",
     "pricePerToken": "@ ${{price}}/token",
     "pendingConfirmed": "{{amount}} token-uri confirmate. Se actualizează istoricul depunerilor. Nu-l trimite din nou.",
-    "pendingSubmitted": "{{amount}} token-uri trimise. Confirmarea este încă în curs de verificare. Nu-l trimite din nou.",
-    "statsLoadFailed": "Nu s-au putut încărca statisticile de mizare"
+    "pendingSubmitted": "{{amount}} token-uri trimise. Confirmarea este încă în curs de verificare. Nu-l trimite din nou."
   },
   "communities": {
     "sortTop": "Top",
@@ -15032,7 +15022,6 @@
     "4759498ac2a7": "Creați",
     "af8be239071a": "Creează o cameră nouă",
     "eb8482c5ca05": "Setările camerei",
-    "a802859daeb1": "Chatul nu s-a putut încărca",
     "979975195132": "Nu există camere de chat disponibile",
     "867524581f01": "Salt la cele mai recente",
     "1a428649f489": "Setările camerei",
@@ -15778,7 +15767,6 @@
     "3a84120779c5": "Glisează pentru a alege fragmentul",
     "1cb1b494ee3b": "Fragmentul se potrivește cu videoclipul tău ({{value1}}).",
     "0418db35eb35": "Folosește acest sunet",
-    "d0c1a3684775": "Piesele nu s-au încărcat. Încearcă din nou într-un moment.",
     "55fd43d20da5": "Înlătură sunetul",
     "d14064f80f52": "Adaugă sunet",
     "db66c92fd9e0": "Sunete de căutare...",
@@ -16312,7 +16300,6 @@
     "f47bd0deae98": "Confirmă și plătește",
     "b8ed5279e897": "Se trimite…",
     "f7cb7531a9bf": "Trimite pentru revizuire",
-    "e141f9175006": "Încărcarea istoricului conversației a eșuat",
     "a7367485803a": "Încărcarea conversației a eșuat",
     "09d6990a101a": "Conversație ștearsă",
     "d14b3e7b0776": "Ștergerea conversației a eșuat",

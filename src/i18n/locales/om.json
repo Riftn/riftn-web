@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} callifameera. Maxxansoonni isa qaban feed kee irraa dhokfamaniiru."
   },
   "audienceWeeks": {
-    "loadFailed": "Daawwattoota kee fe'uu hin dandeenye",
     "empty": "Torbanoota kana keessa ammallee daawwataan seene hin jiru.",
     "soonBody": "Daawwattoonni haaraa, kan deebi'anii fi idilee akkasumas hordoftoonni torbaan torbaaniin asitti mul'atu.",
     "soonTitle": "Daawwattoota torbaniin dhiyootti dhufa",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Fe’amaa jira…",
-    "sourceError": "Madda fe’uu hin dandeenye. Irra deebi’i yaali",
     "parentFolder": "Galmee gubbaa",
     "docsOnly": "Sanada qofa",
     "people": "Namoota",
@@ -1059,7 +1057,6 @@
     "bio": "Waa'ee",
     "bioPlaceholder": "Waa'ee kee nutti himi...",
     "socialLinks": "Liinkii Hawaasaa",
-    "failedLoadProfile": "Piroofaayilii fe'uun hin danda'amne",
     "imageTooLarge5": "Suuraan 5MB gadi ta'uu qaba",
     "imageTooLarge10": "Suuraan 10MB gadi ta'uu qaba",
     "failedUpdateProfile": "Piroofaayilii haaromsuun hin milkoofne",
@@ -1459,7 +1456,6 @@
     "solanaLinkFailed": "Borsaa sana walqabsiisuun hin danda'amne",
     "solanaUnlinked": "Waalleetiin Solana addaan citeera",
     "solanaUnlinkFailed": "Borsaa sana addaan kutuun hin danda'amne",
-    "sessionsLoadFailed": "Walgahiiwwan fe'uun hin milkoofne",
     "sessionRevoked": "Meeshaan mallatteessee ba'e",
     "sessionRevokeFailed": "Meeshaa sana keessaa bahuu hin dandeenye",
     "sessionsRevokedOne": "Meeshaan 1 ba'eera",
@@ -1943,7 +1939,6 @@
     "expired": "Dhumme",
     "inactive": "Hojiirra hin jiru",
     "totalVolume": "Qabxii guutuun",
-    "failedLoadTransactions": "Daldala fe'uu hin dandeenye",
     "date": "Guyyaa",
     "type": "Aduu",
     "amount": "Qabxii",
@@ -2425,7 +2420,6 @@
     "writeReply": "Deebii barreessi...",
     "replyToComment": "Deebii",
     "replyingTo": "{{name}} irratti deebii",
-    "requestAuthorChip": "Mootummaa",
     "commentEdited": "fooyya’e",
     "showOneMoreReply": "deebii 1 agarsiisi",
     "showMoreReplies": "deebii {{count}}  saffisiisi",
@@ -2608,7 +2602,6 @@
     "usernameAvailable": "Maqaan fayyadamaa argamuu danda’eera!",
     "signUp": "Galmaa’i",
     "notFound": "Piroofaayiliin hin argamne",
-    "unableToLoad": "Piroofaayilii fe'uu hin dandeenye. Booda irra deebi'ii yaali.",
     "makeOffer": "{{handle}}'f Offer Godhaa.",
     "submitOffer": "Dhaabbii Dabarsee",
     "validOfferAmount": "Maaloo maallaqa dhiyeessii sirrii ta'e galchaa",
@@ -3332,8 +3325,7 @@
       "deleteDescription": "Kunis yaada fi deebii isaa hundaaf ni haqa.",
       "signInToComment": "Marii kana irratti hirmaachuuf galmaa'aa",
       "empty": "Ammatti gaaffiin hin jiru. Marii jalqabi.",
-      "joinOnProposal": "Marii kana irratti hirmaadhaa",
-      "authorChip": "Barreessaan piropozaalii"
+      "joinOnProposal": "Marii kana irratti hirmaadhaa"
     },
     "voteFailedHoldTokens": "Sagaleen kennuu hin milkoofne. Sagalee kennuudhaaf mallattoo Riftn qabachuu qabda.",
     "closesInDays": "{{count}}d dhiisee deeme",
@@ -3428,7 +3420,6 @@
     "justNow": "Ammaa kana",
     "youFallback": "ati",
     "searchPlaceholder": "Yaadota fi caqasa barbaadi...",
-    "loadFailed": "Yaadota fe'uun hin danda'amne",
     "assistantReplying": "Riftn Assistant deebisaa jira…",
     "emptyRepliesTitle": "Ammaaf deebiin hin jiru",
     "emptyQuotesTitle": "Ammaaf caqasni hin jiru",
@@ -3859,8 +3850,7 @@
     "stakeConfirmedOn": "{{amount}} tokens {{chain}} irratti mirkanaa'eera.",
     "pricePerToken": "@ ${{price}}/mallattoo",
     "pendingConfirmed": "{{amount}} tokens mirkanaa'eera. Seenaa kuufama keessanii haaromsuu. Ammas hin erginaa.",
-    "pendingSubmitted": "{{amount}} tokens dhiyaateera. Mirkaneessi ammallee sakatta'amaa jira. Ammas hin erginaa.",
-    "statsLoadFailed": "Staking stats fe'uu hin dandeenye"
+    "pendingSubmitted": "{{amount}} tokens dhiyaateera. Mirkaneessi ammallee sakatta'amaa jira. Ammas hin erginaa."
   },
   "communities": {
     "sortTop": "Ol'aanaa",
@@ -15028,7 +15018,6 @@
     "4759498ac2a7": "Uumi",
     "af8be239071a": "Kutaa Haaraa Uumi",
     "eb8482c5ca05": "Qindaa'ina Kutaa",
-    "a802859daeb1": "Haasahi fe'uu hin dandeenye",
     "979975195132": "Kutaan haasawaa hin jiru",
     "867524581f01": "Gara isa haaraatti utaaluu",
     "1a428649f489": "Haasaha Qindaa'ina",
@@ -15774,7 +15763,6 @@
     "3a84120779c5": "Slaayidiin kutaa filachuuf",
     "1cb1b494ee3b": "Kutaan viidiyoo kee waliin walsimu ({{value1}}).",
     "0418db35eb35": "Sagalee kana fayyadami",
-    "d0c1a3684775": "Sirboonni hin fe'amne. Yeroo muraasa booda yaali.",
     "55fd43d20da5": "Sagalee haqi",
     "d14064f80f52": "Sagalee dabaluu",
     "db66c92fd9e0": "Sagaleewwan barbaadi...",
@@ -16308,7 +16296,6 @@
     "f47bd0deae98": "Mirkaneessi & Kaffali",
     "b8ed5279e897": "Ergaa jira...",
     "f7cb7531a9bf": "Seensa gaaffii gochuuf ergi",
-    "e141f9175006": "Seenaa odeeffannoo fe'uun dhabame",
     "a7367485803a": "Odeeffannoo fe'uun dhabame",
     "09d6990a101a": "Haasoyni balleeffame",
     "d14b3e7b0776": "Haasaa haquu hin dandeenye",

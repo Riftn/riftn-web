@@ -280,29 +280,6 @@ html[data-system-tone='light'] .scroller-activity { background: rgb(255 255 255 
   & > button { grid-column: 3; }
   & > .scroller-activity { width: min(100%, 620px); justify-self: center; }
 }
-/* Scroller Light on a wide screen: the page beside the slide is white, so the
-   tabs carry their own dark bar instead of fading the whole page. The rail
-   already shows the logo, so the bar takes its row and stays clear of the
-   slide's own buttons. */
-html[data-system-tone='light'] .scroller-desktop-categories {
-  padding-top: 4px;
-  background: none;
-  text-shadow: none;
-  & > button { color: #111114; }
-  & > .scroller-mark { display: none; }
-  & > .scroller-categories {
-    grid-area: 1 / 2;
-    align-self: start;
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: 0;
-    padding-inline: 16px;
-    border-radius: 12px;
-    background: rgb(12 12 16 / 82%);
-    mask-image: none;
-    & > button { min-height: 34px; }
-  }
-}
 html[data-system-tone='light'] .scroller-desktop-head > button { color: #111114; }
 .scroller-live-entry > span {
   display: inline-flex !important;
@@ -628,9 +605,6 @@ html[data-theme="scroller"]:has([data-scroller-undernav]) [data-bottom-nav] {
   html[data-theme="scroller"] [data-desktop-left-rail] [data-search-surface] { background: #222; border-radius: 22px; }
   html[data-theme="scroller"] [data-desktop-left-rail] [aria-current=page] { color: var(--scroller-accent); }
   html[data-theme="scroller"] [data-explore-page] [data-page-bento] { background: transparent; box-shadow: none; }
-  .scroller-explore-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 16px; align-items: start; }
-  .scroller-explore-grid > div { min-width: 0; }
-  .scroller-explore-grid > [data-category-loader] { grid-column: 1 / -1; }
 }
 /* Icon-only rail below 1280px, so the video keeps its height. */
 @media (min-width: 768px) and (max-width: 1279px) {

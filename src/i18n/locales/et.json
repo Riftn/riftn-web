@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} vaigistatud. Seda sisaldavad postitused on sinu voogudest peidetud."
   },
   "audienceWeeks": {
-    "loadFailed": "Sinu publikut ei õnnestunud laadida",
     "empty": "Nendel nädalatel pole veel sisselogitud vaatajaid.",
     "soonBody": "Uued, naasvad ja püsivad vaatajad ning jälgijad kuvatakse siin nädala kaupa.",
     "soonTitle": "Publik nädalate kaupa tuleb peagi",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "Laadimine…",
-    "sourceError": "Lähtefaili ei õnnestunud laadida. Proovi uuesti",
     "parentFolder": "Vanemkaust",
     "docsOnly": "Ainult dokumentatsioon",
     "people": "Inimesed",
@@ -1061,7 +1059,6 @@
     "bio": "Biograafia",
     "bioPlaceholder": "Räägi endast...",
     "socialLinks": "Sotsiaalsed lingid",
-    "failedLoadProfile": "Profiili andmete laadimine ebaõnnestus",
     "imageTooLarge5": "Pilt peab olema väiksem kui 5MB",
     "imageTooLarge10": "Pilt peab olema väiksem kui 10MB",
     "failedUpdateProfile": "Profiili uuendamine ebaõnnestus",
@@ -1461,7 +1458,6 @@
     "solanaLinkFailed": "Seda rahakotti ei õnnestunud ühendada",
     "solanaUnlinked": "Solana rahakott lahti ühendatud",
     "solanaUnlinkFailed": "Seda rahakotti ei õnnestunud lahti ühendada",
-    "sessionsLoadFailed": "Seansside laadimine nurjus",
     "sessionRevoked": "Seadme sisselogimine lõppes",
     "sessionRevokeFailed": "Seda seadet ei saanud välja logida",
     "sessionsRevokedOne": "1 seade on välja logitud",
@@ -1945,7 +1941,6 @@
     "expired": "Aegunud",
     "inactive": "Mitteaktiivne",
     "totalVolume": "Kogumaht",
-    "failedLoadTransactions": "Tehingute laadimine ebaõnnestus",
     "date": "Kuupäev",
     "type": "Tüüp",
     "amount": "Summa",
@@ -2414,7 +2409,6 @@
     "writeReply": "Vasta...",
     "replyToComment": "Vasta",
     "replyingTo": "Vastates {{name}}",
-    "requestAuthorChip": "Autor",
     "commentEdited": "toimetatud",
     "showOneMoreReply": "Näita veel 1 vastust",
     "showMoreReplies": "Näita veel {{count}} vastust",
@@ -2597,7 +2591,6 @@
     "usernameAvailable": "Kasutajanimi on saadaval!",
     "signUp": "Registreeru",
     "notFound": "Profiili ei leitud",
-    "unableToLoad": "Profiili laadimine ebaõnnestus. Palun proovi hiljem.",
     "makeOffer": "Tee pakkumine {{handle}} jaoks",
     "submitOffer": "Esita pakkumine",
     "validOfferAmount": "Sisesta kehtiv pakkumise summa",
@@ -3321,8 +3314,7 @@
       "deleteDescription": "See eemaldab kommentaari ja selle vastused kõigi jaoks.",
       "signInToComment": "Aruteluga liitumiseks logi sisse",
       "empty": "Küsimusi pole veel. Alustage arutelu.",
-      "joinOnProposal": "Liitu aruteluga",
-      "authorChip": "Ettepaneku autor"
+      "joinOnProposal": "Liitu aruteluga"
     },
     "voteFailedHoldTokens": "Hääletus ebaõnnestus. Hääletamiseks peate omama Riftni žetoone.",
     "closesInDays": "{{count}}d jäänud",
@@ -3417,7 +3409,6 @@
     "justNow": "Just praegu",
     "youFallback": "sina",
     "searchPlaceholder": "Otsi kommentaare ja tsitaate...",
-    "loadFailed": "Kommentaaride laadimine ebaõnnestus",
     "assistantReplying": "Riftni assistent vastab…",
     "emptyRepliesTitle": "Vastuseid veel pole",
     "emptyQuotesTitle": "Tsitaate veel pole",
@@ -3848,8 +3839,7 @@
     "stakeConfirmedOn": "{{amount}} žetooni kinnitatud {{chain}}-s.",
     "pricePerToken": "@ ${{price}}/žetoon",
     "pendingConfirmed": "{{amount}} märk on kinnitatud. Teie sissemakseajalugu värskendatakse. Ärge saatke seda uuesti.",
-    "pendingSubmitted": "{{amount}} märk on esitatud. Kinnitust kontrollitakse endiselt. Ärge saatke seda uuesti.",
-    "statsLoadFailed": "Panustamisstatistikat ei saanud laadida"
+    "pendingSubmitted": "{{amount}} märk on esitatud. Kinnitust kontrollitakse endiselt. Ärge saatke seda uuesti."
   },
   "communities": {
     "sortTop": "Top",
@@ -15023,7 +15013,6 @@
     "4759498ac2a7": "Loo",
     "af8be239071a": "Loo uus tuba",
     "eb8482c5ca05": "Toa seaded",
-    "a802859daeb1": "Vestlust ei saanud laadida",
     "979975195132": "Jututoad puuduvad",
     "867524581f01": "Hüppa uusimale lehele",
     "1a428649f489": "Toa seaded",
@@ -15769,7 +15758,6 @@
     "3a84120779c5": "Lükka, et valida osa",
     "1cb1b494ee3b": "Osa sobib sinu videoga ({{value1}}).",
     "0418db35eb35": "Kasuta seda heli",
-    "d0c1a3684775": "Lood ei laadinud. Proovige hetke pärast uuesti.",
     "55fd43d20da5": "Eemalda heli",
     "d14064f80f52": "Lisa heli",
     "db66c92fd9e0": "Otsi heli...",
@@ -16303,7 +16291,6 @@
     "f47bd0deae98": "Kinnita & Maksa",
     "b8ed5279e897": "Saadab...",
     "f7cb7531a9bf": "Saada arvustusele",
-    "e141f9175006": "Ei õnnestunud laadida arvustusajalugu",
     "a7367485803a": "Ei õnnestunud laadida arvustus",
     "09d6990a101a": "Arvustus on kustutatud",
     "d14b3e7b0776": "Ei õnnestunud kustutada arvustust",

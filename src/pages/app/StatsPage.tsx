@@ -888,7 +888,7 @@ export default function StatsPage() {
     return () => window.removeEventListener('popstate', sync);
   }, []);
   const community = useUserStats();
-  const { data, isLoading, isError } = useSiteStats();
+  const { data, isLoading, isLoadingError } = useSiteStats();
   const stats: SiteStats | null = data && data.ok ? data : null;
   const unavailable = isUnavailable(data) ? data : null;
   // Overview is the missions board and nothing else: everything below it
@@ -1076,7 +1076,7 @@ export default function StatsPage() {
         ) : null}
         {(people || overview) && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
-            <LoadFailed onRetry={community.refetch} size="section" />
+            <LoadFailed icon="stats" onRetry={community.refetch} size="section" />
         )}
         {overview && community.data && <GrowthOverview stats={community.data} />}
         {edge && <>
@@ -1099,7 +1099,7 @@ export default function StatsPage() {
           </div>
         )}
 
-        {!isLoading && (isError || unavailable) && (
+        {!isLoading && (isLoadingError || unavailable) && (
           <PageEmpty icon="stats" title={t('stats.unavailable.title', 'Stats are not available right now')} />
         )}
 

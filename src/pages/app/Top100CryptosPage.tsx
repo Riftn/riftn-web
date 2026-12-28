@@ -52,8 +52,8 @@ function PercentBadge({ value }: { value: number }) {
   const isPositive = value >= 0;
   return (
     <span className={cn(
-      'inline-flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded',
-      isPositive ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
+      'inline-flex items-center gap-0.5 text-xs font-medium',
+      isPositive ? 'text-emerald-400' : 'text-red-400'
     )}>
       {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
       {Math.abs(value).toFixed(2)}%

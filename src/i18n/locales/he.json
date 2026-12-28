@@ -43,7 +43,6 @@
     "muteDone": "{{topic}} הושתק. פוסטים איתו מוסתרים מהפידים שלך."
   },
   "audienceWeeks": {
-    "loadFailed": "לא ניתן לטעון את הקהל שלך",
     "empty": "עדיין אין צופים מחוברים בשבועות האלה.",
     "soonBody": "צופים חדשים, חוזרים וקבועים ועוקבים יוצגו כאן שבוע אחר שבוע.",
     "soonTitle": "קהל לפי שבוע יגיע בקרוב",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "טוען…",
-    "sourceError": "לא ניתן לטעון את המקור. נסה שוב",
     "parentFolder": "תיקיית אב",
     "docsOnly": "תיעוד בלבד",
     "people": "אנשים",
@@ -1083,7 +1081,6 @@
     "bio": "ביוגרפיה",
     "bioPlaceholder": "ספר על עצמך...",
     "socialLinks": "קישורים חברתיים",
-    "failedLoadProfile": "טעינת נתוני הפרופיל נכשלה",
     "imageTooLarge5": "התמונה חייבת להיות קטנה מ-5MB",
     "imageTooLarge10": "התמונה חייבת להיות קטנה מ-10MB",
     "failedUpdateProfile": "עדכון הפרופיל נכשל",
@@ -1483,7 +1480,6 @@
     "solanaLinkFailed": "לא ניתן היה לחבר את הארנק הזה",
     "solanaUnlinked": "ארנק Solana נותק",
     "solanaUnlinkFailed": "לא ניתן היה לנתק את הארנק הזה",
-    "sessionsLoadFailed": "הטעינה של הפעלות נכשלה",
     "sessionRevoked": "הציוד נסגר",
     "sessionRevokeFailed": "לא ניתן היה להתנתק ממכשיר זה",
     "sessionsRevokedOne": "מכשיר אחד התנתק",
@@ -1967,7 +1963,6 @@
     "expired": "פג תוקף",
     "inactive": "לא פעיל",
     "totalVolume": "נפח כולל",
-    "failedLoadTransactions": "טעינת העסקאות נכשלה",
     "date": "תאריך",
     "type": "סוג",
     "amount": "סכום",
@@ -2436,7 +2431,6 @@
     "writeReply": "כתוב תגובה...",
     "replyToComment": "תגובה",
     "replyingTo": "משיב ל-{{name}}",
-    "requestAuthorChip": "מחבר",
     "commentEdited": "נערך",
     "showOneMoreReply": "הצג עוד תגובה אחת",
     "showMoreReplies": "הצג עוד {{count}} תגובות",
@@ -2619,7 +2613,6 @@
     "usernameAvailable": "שם המשתמש זמין!",
     "signUp": "הירשם",
     "notFound": "הפרופיל לא נמצא",
-    "unableToLoad": "לא ניתן לטעון את הפרופיל. נסה מאוחר יותר.",
     "makeOffer": "הצע ל-{{handle}}",
     "submitOffer": "הגש הצעה",
     "validOfferAmount": "הכנס סכום חוקי",
@@ -3347,8 +3340,7 @@
       "deleteDescription": "פעולה זו מסירה את ההערה ואת תשובותיה עבור כולם.",
       "signInToComment": "היכנס כדי להצטרף לדיון",
       "empty": "אין שאלות עדיין. התחילו את הדיון.",
-      "joinOnProposal": "הצטרפות לדיון",
-      "authorChip": "מחבר ההצעה"
+      "joinOnProposal": "הצטרפות לדיון"
     },
     "voteFailedHoldTokens": "ההצבעה נכשלה. אתה חייב להחזיק אסימוני Riftn כדי להצביע.",
     "closesInDays": "{{count}} נשארו",
@@ -3443,7 +3435,6 @@
     "justNow": "עכשיו",
     "youFallback": "אתה",
     "searchPlaceholder": "חיפוש בתגובות ובציטוטים...",
-    "loadFailed": "טעינת התגובות נכשלה",
     "assistantReplying": "עוזר Riftn משיב…",
     "emptyRepliesTitle": "עדיין אין תשובות",
     "emptyQuotesTitle": "עדיין אין ציטוטים",
@@ -3874,8 +3865,7 @@
     "stakeConfirmedOn": "{{amount}} אסימונים אושרו על {{chain}}.",
     "pricePerToken": "@ ${{price}}/אסימון",
     "pendingConfirmed": "{{amount}} אסימונים אושרו. היסטוריית ההפקדה שלך מתעדכנת. אל תשלח שוב.",
-    "pendingSubmitted": "{{amount}} אסימונים נשלחו. האישור עדיין נבדק. אל תשלח שוב.",
-    "statsLoadFailed": "לא ניתן לטעון סטטיסטיקות של תרמיל"
+    "pendingSubmitted": "{{amount}} אסימונים נשלחו. האישור עדיין נבדק. אל תשלח שוב."
   },
   "communities": {
     "sortTop": "מוביל",
@@ -15049,7 +15039,6 @@
     "4759498ac2a7": "יצירה",
     "af8be239071a": "יצירת חדר חדש",
     "eb8482c5ca05": "הגדרות החדר",
-    "a802859daeb1": "לא ניתן לטעון את הצ'אט",
     "979975195132": "אין חדרי צ'אט זמינים",
     "867524581f01": "דלג אל המאוחר ביותר",
     "1a428649f489": "הגדרות החדר",
@@ -15795,7 +15784,6 @@
     "3a84120779c5": "יש להחליק כדי לבחור את החלק",
     "1cb1b494ee3b": "הקטע תואם לסרטון שלך ({{value1}}).",
     "0418db35eb35": "השתמשו בצליל הזה",
-    "d0c1a3684775": "השירים לא נטענו. יש לנסות שוב בעוד רגע.",
     "55fd43d20da5": "הסרת סאונד",
     "d14064f80f52": "הוספת צליל",
     "db66c92fd9e0": "חיפוש צלילים...",
@@ -16329,7 +16317,6 @@
     "f47bd0deae98": "אישור ותשלום",
     "b8ed5279e897": "שולח…",
     "f7cb7531a9bf": "שליחה לבדיקה",
-    "e141f9175006": "טעינת היסטוריית השיחות נכשלה",
     "a7367485803a": "טעינת השיחה נכשלה",
     "09d6990a101a": "השיחה נמחקה",
     "d14b3e7b0776": "לא הצליחתי למחוק שיחה",

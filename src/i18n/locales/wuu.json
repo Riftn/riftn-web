@@ -43,7 +43,6 @@
     "muteDone": "已屏蔽 {{topic}}。带有它的帖子已从你的动态中隐藏。"
   },
   "audienceWeeks": {
-    "loadFailed": "无法加载你的受众",
     "empty": "这几周还没有已登录的观众。",
     "soonBody": "新观众、回访观众、常客和关注者将按周显示在这里。",
     "soonTitle": "每周受众即将推出",
@@ -66,7 +65,6 @@
   },
   "buildActivity": {
     "loadingSource": "加载中…",
-    "sourceError": "无法加载源代码。重试",
     "parentFolder": "上级文件夹",
     "docsOnly": "仅文档",
     "people": "成员",
@@ -936,7 +934,6 @@
     "bio": "简介",
     "bioPlaceholder": "介绍一下侬自家...",
     "socialLinks": "社交链接",
-    "failedLoadProfile": "加载个人档案失败",
     "imageTooLarge5": "图片必须小于5MB",
     "imageTooLarge10": "图片必须小于10MB",
     "failedUpdateProfile": "更新个人档案失败",
@@ -1331,7 +1328,6 @@
     "solanaLinkFailed": "迭只钱包连勿上",
     "solanaUnlinked": "Solana 钱包断开了",
     "solanaUnlinkFailed": "迭只钱包断勿开",
-    "sessionsLoadFailed": "載入會話失敗",
     "sessionRevoked": "裝置已登出",
     "sessionRevokeFailed": "無法登出該裝置",
     "sessionsRevokedOne": "1個裝置已登出",
@@ -1852,7 +1848,6 @@
     "expired": "已过期",
     "inactive": "非活跃",
     "totalVolume": "总量",
-    "failedLoadTransactions": "加载交易失败",
     "date": "日期",
     "type": "类型",
     "amount": "金额",
@@ -2314,7 +2309,6 @@
     "writeReply": "写个回复...",
     "replyToComment": "回覆",
     "replyingTo": "回覆 {{name}}",
-    "requestAuthorChip": "作者",
     "commentEdited": "修改过",
     "showOneMoreReply": "再显示一个回复",
     "showMoreReplies": "显示 {{count}} 条更多回复",
@@ -2501,7 +2495,6 @@
     "usernameAvailable": "用户名可用！",
     "signUp": "注册",
     "notFound": "搜弗到个人档案",
-    "unableToLoad": "弗好加载个人档案。请晚眼再试。",
     "makeOffer": "向 {{handle}} 出价",
     "submitOffer": "提交报价",
     "validOfferAmount": "请输入有效个报价金额",
@@ -3228,8 +3221,7 @@
       "deleteDescription": "这将移除所有人的评论及其回复。",
       "signInToComment": "登录以加入讨论",
       "empty": "还没有问题。开始讨论吧。",
-      "joinOnProposal": "加入讨论",
-      "authorChip": "提议作者"
+      "joinOnProposal": "加入讨论"
     },
     "voteFailedHoldTokens": "投票失败。您必须持有 Riftn 代币才能投票。",
     "closesInDays": "{{count}}秒鐘",
@@ -3324,7 +3316,6 @@
     "justNow": "刚刚",
     "youFallback": "侬",
     "searchPlaceholder": "搜索评论搭引用...",
-    "loadFailed": "评论加载失败",
     "assistantReplying": "Riftn 助手正在回复…",
     "emptyRepliesTitle": "还没回复",
     "emptyQuotesTitle": "还没引用",
@@ -3745,8 +3736,7 @@
     "stakeConfirmedOn": "{{amount}} 代币已在 {{chain}} 上确认。",
     "pricePerToken": "@ ${{price}}/代币",
     "pendingConfirmed": "{{amount}} 隻代幣已確認。正在更新您的存款記錄。請勿重複發送。",
-    "pendingSubmitted": "{{amount}} 隻代幣已提交。正在檢查確認。請勿重複發送。",
-    "statsLoadFailed": "無法載入鎖定統計"
+    "pendingSubmitted": "{{amount}} 隻代幣已提交。正在檢查確認。請勿重複發送。"
   },
   "communities": {
     "sortTop": "热门",
@@ -14803,7 +14793,6 @@
     "4759498ac2a7": "建立",
     "af8be239071a": "建立新聊天室",
     "eb8482c5ca05": "聊天室設定",
-    "a802859daeb1": "聊天室無法載入",
     "979975195132": "無聊天室可用",
     "867524581f01": "跳至最新",
     "1a428649f489": "聊天室設定",
@@ -15484,7 +15473,6 @@
     "3a84120779c5": "滑动挑选片段",
     "1cb1b494ee3b": "片段与您的视频匹配（{{value1}}）。",
     "0418db35eb35": "使用此声音",
-    "d0c1a3684775": "歌曲未能加载。稍后再试。",
     "55fd43d20da5": "移除声音",
     "d14064f80f52": "添加声音",
     "db66c92fd9e0": "搜尋聲音...",
@@ -15911,7 +15899,6 @@
     "f47bd0deae98": "確認 & 付款",
     "b8ed5279e897": "發送中…",
     "f7cb7531a9bf": "送交審核",
-    "e141f9175006": "無法載入對話記錄",
     "a7367485803a": "無法載入對話",
     "09d6990a101a": "对话已删除",
     "d14b3e7b0776": "無法刪除對話",
