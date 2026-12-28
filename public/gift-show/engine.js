@@ -6,15 +6,15 @@
  * from 1,000 Tokens up are the scenes in scenes.js, made of rendered 3D pieces;
  * the ones under that are the icons in small.js.
  */
-import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt} from './small.js?v=5';
+import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt,loadCrowd} from './small.js?v=6';
 import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=17';
-export {flySmall,flyInto,giftPicture} from './small.js?v=5';
+export {flySmall,flyInto,giftPicture} from './small.js?v=6';
 
 /** Seconds each gift plays for. */
 export const GIFT_SECONDS={...Object.fromEntries(Object.entries(SCENES).map(([k,s])=>[k,s.D])),...SMALL_SECONDS};
 export const GIFT_KEYS=[...Object.keys(SCENES),...SMALL_KEYS];
 /* A gift that was replaced: an app or a page that has not updated yet still asks for it by its old name. */
-const OLD_KEYS={gold3:'moon'};
+const OLD_KEYS={gold3:'moon',clover:'applause'};
 const keyOf=key=>OLD_KEYS[key]||key;
 const clamp=v=>Math.max(0,Math.min(1,v));
 
@@ -50,7 +50,7 @@ export function drawGift(ctx,key,t,w,h,opts={}){
  if(!SMALL_SECONDS[key])return;
  // The small gifts fly from the heart button (flySmall). Asked for here, one rises up the middle of its box: a stream overlay has no button.
  ctx.clearRect(0,0,w,h);const size=Math.min(w,h)*.26;
- drawSmall(ctx,key,t,{from:{x:w/2+size*.25,y:h-size*.7},rise:h-size*2,size});
+ drawSmall(ctx,key,t,{from:{x:w/2+size*.25,y:h-size*.7},rise:h-size*2,size,stage:{w,h}});
 }
 
 /** The most one frame moves a gift on, and the gap between frames that means the page was put away. */
@@ -104,5 +104,5 @@ export function playGift(canvas,key,opts={}){
    }
    raf=requestAnimationFrame(frame)};
   raf=requestAnimationFrame(frame)};
- Promise.race([Promise.all([loadGiftArt(),readyScene(key)]),new Promise(r=>setTimeout(r,WAIT_MS))]).then(start,start);
+ Promise.race([Promise.all([loadGiftArt(),key==='applause'?loadCrowd():readyScene(key)]),new Promise(r=>setTimeout(r,WAIT_MS))]).then(start,start);
  return{done,stop:end,seconds}}

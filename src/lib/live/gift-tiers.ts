@@ -16,7 +16,7 @@
  */
 
 /** The small gifts, 100 to 900: an icon that flies up from the heart button instead of a show on the screen. */
-export type SmallGiftKey = 'rose' | 'wave' | 'star' | 'maple' | 'earth' | 'planet' | 'clover' | 'posy' | 'rocket';
+export type SmallGiftKey = 'rose' | 'wave' | 'star' | 'maple' | 'earth' | 'planet' | 'applause' | 'posy' | 'rocket';
 
 export type GiftTierKey =
   | 'heart'
@@ -243,7 +243,7 @@ export const GIFT_TIERS: readonly GiftTier[] = [
   small('rocket', 900, 'Rockets', '🚀', 2800),
   // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
   small('posy', 800, 'Butterfly', '🦋'),
-  small('clover', 700, 'Clovers', '🍀'),
+  small('applause', 700, 'Applause', '👏'),
   small('planet', 600, 'Planets', '🪐'),
   small('earth', 500, 'Earth', '🌍'),
   small('maple', 400, 'Maple Leaves', '🍁'),
@@ -264,6 +264,7 @@ export function tierFromAmount(amount: number): GiftTier {
 const EARLIER_NAMES: Record<string, string> = {
   'Golden Screen (10s)': 'Golden Screen',
   Bouquet: 'Butterfly',
+  Clovers: 'Applause',
 };
 
 /**

@@ -15,7 +15,7 @@ type Move = 'sway' | 'beat' | 'bob' | 'drift';
 const MOVES: Record<string, Move> = {
   heart: 'beat', nice: 'beat',
   wave: 'bob', planet: 'bob', rocket: 'bob', moon: 'bob', party: 'bob', earth: 'bob', star: 'bob', posy: 'bob',
-  maple: 'drift', clover: 'drift',
+  maple: 'drift', applause: 'bob',
 };
 
 /** The ones with a sheet of real views (rows of eight), and how much bigger to draw a view so it fills the tile like the still does. */
