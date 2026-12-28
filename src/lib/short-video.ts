@@ -147,6 +147,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
     isReposted: nft.isReposted ?? false,
     views: formatLikes(viewCount),
     durationSeconds: Math.round(durationSeconds),
+    createdAt: nft.createdAt,
     uploadedAgo: nft.uploadedAgo || nft.createdAt || '1d ago',
     creatorUsername: nft.minterUsername || nft.mintername || nft.creator?.username || 'user',
     creatorId: minterAddress,

@@ -36,6 +36,9 @@ import { putOnList, takeBack, useTheList, type Listed } from './the-list';
 import Volume from '@/components/ui/cut-icons/volume';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import Messages from '@/components/ui/cut-icons/messages';
+import Previous from '@/components/ui/cut-icons/previous';
+import Next from '@/components/ui/cut-icons/next';
+import Close from '@/components/ui/cut-icons/close';
 import './office.css';
 
 type Row = { id: string; title: string; description?: string; is_private?: boolean | null };
@@ -483,7 +486,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     <header><img className="hq-logo" src="/hq/logo-door-plate.svg" alt="Riftn HQ" width="159" height="38"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
       <button className="hq-sound hq-chatter" data-off={!team.chatty || undefined} aria-label={team.chatty?t('hq.chatterOff','Stop the team chatting'):t('hq.chatterOn','Let the team chat')} onClick={team.toggle}><Messages aria-hidden="true"/></button>
-      <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>
+      <button onClick={close}>{t('hq.leave','Exit HQ')}</button></div></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
         <button key={d.name} aria-pressed={section<0 && near===i} data-full={i===4 && full!=='fine'?full:undefined} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
@@ -530,9 +533,9 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
         {picked.startsWith(ASKED) && !embedded && <button onClick={()=>open(picked.slice(ASKED.length))}>{t('hq.openIt','Open')}</button>}</p>}
       {!failed && section>=0 && <footer className="hq-slide">
         <small>{t('hq.slide','Swipe or scroll sideways')}</small>
-        <div><button className="hq-cheer" aria-label={t('common.previous','Previous')} onClick={()=>game.current?.slide(-1)}>‹</button>
+        <div><button className="hq-cheer" aria-label={t('common.previous','Previous')} onClick={()=>game.current?.slide(-1)}><Previous aria-hidden="true" className="h-5 w-5"/></button>
           <button className="hq-cheer" onClick={()=>game.current?.leaveWall()}>{t('hq.back','Back')}</button>
-          <button className="hq-cheer" aria-label={t('common.next','Next')} onClick={()=>game.current?.slide(1)}>›</button></div>
+          <button className="hq-cheer" aria-label={t('common.next','Next')} onClick={()=>game.current?.slide(1)}><Next aria-hidden="true" className="h-5 w-5"/></button></div>
       </footer>}
       {!failed && section<0 && <footer>
         <div>{near>=0 && <button onClick={()=>inspect(near)}>
@@ -552,7 +555,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
         {!embedded && listed.id && <button onClick={()=>open(listed.id!)}>{t('hq.openIt','Open')}</button>}
         {listed.mood==='added' && <button disabled={listed.state==='undoing'} onClick={()=>void undo()}>{t('hq.undo','Undo')}</button>}
       </div>}
-      <button className="hq-listed-close" aria-label={t('common.close','Close')} onClick={()=>setListed(null)}>×</button>
+      <button className="hq-listed-close" aria-label={t('common.close','Close')} onClick={()=>setListed(null)}><Close aria-hidden="true" className="h-[18px] w-[18px]"/></button>
     </div>}
     {person && !opened && <section>
       <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')}</button></div>

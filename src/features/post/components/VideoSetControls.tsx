@@ -56,13 +56,13 @@ interface VideoSetControlsProps {
   total: number;
   onPick: (index: number) => void;
   onStep: (step: -1 | 1) => void;
-  /** On the picture (full-screen players) or in a row under the card. */
+  /** On the picture (full-screen players) or in a row right under the picture. */
   overlay: boolean;
   /** Overlay only: how far down the dots sit. */
   topOffset?: string;
 }
 
-/** Dots for each video and bare arrows to step through them. */
+/** Dots for each video, and bare arrows for a mouse; fingers swipe. */
 export function VideoSetControls({ index, total, onPick, onStep, overlay, topOffset = 'calc(env(safe-area-inset-top) + 4.25rem)' }: VideoSetControlsProps) {
   const { t: _copy } = _useCopy();
   const arrow = (step: -1 | 1) => {
@@ -78,7 +78,7 @@ export function VideoSetControls({ index, total, onPick, onStep, overlay, topOff
         onClick={(e) => { e.stopPropagation(); onStep(step); }}
         className={cn(
           'p-1 transition-opacity duration-200',
-          overlay ? 'pointer-events-auto text-white [filter:drop-shadow(0_1px_3px_rgba(0,0,0,.7))]' : 'text-foreground',
+          overlay ? 'pointer-events-auto text-white [filter:drop-shadow(0_1px_3px_rgba(0,0,0,.7))]' : 'text-foreground [@media(hover:none)]:hidden',
           off && 'opacity-30',
         )}
       >
@@ -109,7 +109,7 @@ export function VideoSetControls({ index, total, onPick, onStep, overlay, topOff
   );
   if (!overlay) {
     return (
-      <div data-video-set-nav="below" className="flex items-center justify-center gap-3 py-2">
+      <div data-video-set-nav="below" className="flex items-center justify-center gap-3 pb-1 pt-2.5">
         {arrow(-1)}
         {dots}
         {arrow(1)}

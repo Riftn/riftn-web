@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Hand } from 'lucide-react';
+import X from '@/components/ui/cut-icons/close';
+import VolumeX from '@/components/ui/cut-icons/mute';
+import Volume2 from '@/components/ui/cut-icons/volume';
 import { formatCount } from '@/lib/format-count';
 import { gameVoice } from '@/lib/game-voice/game-voice';
 import type { Refusal, Said, useTogether } from './useTogether';
@@ -77,7 +80,7 @@ export function HqChat({ together: { state, guest, own, people, lines, waves, sa
       <button onClick={() => emote('wave')} disabled={state !== 'in'}>{t('hq.wave', 'Wave')}</button>
       {voice && call.phase === 'on' && <button aria-pressed={call.live} data-talking={call.speaking || undefined} onClick={() => void (call.needsTap ? gameVoice.resume() : gameVoice.toggleMic())}>
         {call.live ? t('arcade.voice.micOn', 'Mic on') : t('arcade.voice.micOff', 'Mic off')}</button>}
-      <button className="hq-chat-close" aria-label={t('common.close', 'Close')} onClick={() => { setSeen(last); setOpen(false); }}>×</button>
+      <button className="hq-chat-close" aria-label={t('common.close', 'Close')} onClick={() => { setSeen(last); setOpen(false); }}><X aria-hidden className="h-[18px] w-[18px]" /></button>
     </div>
     {status && <p role="status">{status}</p>}
     {who ? <ul className="hq-said">
@@ -86,7 +89,7 @@ export function HqChat({ together: { state, guest, own, people, lines, waves, sa
         const speaker = heard.get(name);
         return <li key={id} data-talking={(speaker?.speaking && !speaker.muted) || undefined}><b>{name}</b>
           {voice && speaker?.here && <button aria-pressed={speaker.muted} aria-label={speaker.muted ? t('arcade.voice.unmutePlayer', { defaultValue: 'Unmute {{name}}', name }) : t('arcade.voice.mutePlayer', { defaultValue: 'Mute {{name}}', name })}
-            onClick={() => gameVoice.toggleMute(speaker.uid)}>{speaker.muted ? '🔇︎' : '🔊︎'}</button>}</li>;
+            onClick={() => gameVoice.toggleMute(speaker.uid)}>{speaker.muted ? <VolumeX aria-hidden className="h-4 w-4" /> : <Volume2 aria-hidden className="h-4 w-4" />}</button>}</li>;
       })}
       {people.length > 100 && <li>+{formatCount(people.length - 100)}</li>}
     </ul> : <ul className="hq-said" ref={list} aria-live="polite">

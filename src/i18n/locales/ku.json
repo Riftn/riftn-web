@@ -33,6 +33,7 @@
     "menuLabel": "Xelata Mezin"
   },
   "books": {
+    "tabForYou": "Ji bo te",
     "tabSerials": "Rêzefîlm",
     "tabLibrary": "Pirtûkxaneya Min",
     "tabClassics": "Klasîkên Belaş",
@@ -6248,8 +6249,8 @@
     "emptyNone": "Niha xelatên vekirî tune.",
     "clearFilters": "Parzûnan pak bike",
     "recentlyCompleted": "Nû temamkirî",
-    "typeShill": "Shill",
-    "typeShillShort": "Shill",
+    "typeShill": "Şîrove",
+    "typeShillShort": "Şîrove",
     "typeClipping": "Klîpkirin",
     "typeContract": "Peyman",
     "typeShillDesc": "Ji bo her şîroveya piştrastkirî li ser X, YouTube, IG, TikTok pere bide.",

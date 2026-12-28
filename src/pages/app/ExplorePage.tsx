@@ -977,7 +977,7 @@ export default function ExplorePage() {
                 {!isDebouncingSearch && resolvedTicker && !isResolvingContract && /^0x[a-f0-9]{40}$/i.test(baseEffectiveQuery.trim()) && (
                   <div className="mb-1 flex items-center gap-2 py-1 text-xs text-muted-foreground">
                     <span className="truncate max-w-[120px] font-mono">{baseEffectiveQuery.trim().slice(0, 6)}…{baseEffectiveQuery.trim().slice(-4)}</span>
-                    <span>→</span>
+                    <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0" />
                     <span className="font-semibold text-foreground">{resolvedTicker}</span>
                   </div>
                 )}

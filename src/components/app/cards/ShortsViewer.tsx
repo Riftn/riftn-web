@@ -72,6 +72,7 @@ import { useSuperpowers } from '@/hooks/use-superpowers';
 import { motion, AnimatePresence, PanInfo, type HTMLMotionProps, type MotionValue, useMotionValue, useTransform, animate } from 'framer-motion';
 import { useTranslation as useContentTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { useTranslation as useI18n } from 'react-i18next';
+import { formatPostAge, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { BadgedName } from '@/components/app/BadgedName';
 import { useShortsPagination } from '@/hooks/use-shorts-pagination';
@@ -544,7 +545,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     return asViewerSlide(entry);
   }), [entries, kidsMode, opened, showMature]);
   const { t: _copy } = _useCopy();
-  const { t } = useI18n();
+  const { t, i18n } = useI18n();
   const { theme } = useAppTheme();
   const mediaIcons = theme === 'scroller' || theme === 'immersive';
   const Power = mediaIcons ? PowerIcon : Zap;
@@ -2253,6 +2254,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const desktopFeed = (!!scrollerHeader || immersiveReel) && !isMobile && !isFullscreen && !mini.minimized;
   keepCommentsRef.current = desktopFeed;
   const scrollerAvatar = theme === 'scroller' && side;
+  // Scroller has no post row of its own, so the creator's line says when it was posted.
+  const postAge = theme === 'scroller' ? formatPostAge(parsePostTimestamp(currentShort.createdAt), i18n.language, t) : '';
   const canFollow = !isOwnShort && !!currentShort?.creatorId && !followCheckingCreators.has(currentShort.creatorId) &&
     !isCreatorFollowed(currentShort.creatorId);
   const followBadge = canFollow && !isMobile &&
@@ -2465,7 +2468,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                           {currentShort.displayName}
                         </BadgedName>
                       )}
-                      <span className="max-w-full text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
+                      <span className="max-w-full text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}{postAge && ` · ${postAge}`}</span>
                     </button>
                     {isMobile && canFollow && (
                       <button type="button" data-keep-dark data-shorts-follow
@@ -3085,7 +3088,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                             {currentShort.displayName}
                           </BadgedName>
                         )}
-                        <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
+                        <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}{postAge && ` · ${postAge}`}</span>
                       </button>
                     </div>
                     <DuetCredit duetOf={currentShort.duetOf} className="mb-1.5" />

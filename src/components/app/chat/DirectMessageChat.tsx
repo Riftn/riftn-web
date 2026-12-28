@@ -92,7 +92,7 @@ import { useOlderLines } from '@/hooks/use-older-lines';
 import { landOnUnread } from '@/lib/land-on-unread';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
-import { SendStatus } from './SendStatus';
+import { SendStatus, SentMark } from './SendStatus';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import { findUnreadAnchor, type UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, countFromLine, spotBefore, newestLineOnScreen } from '@/lib/chat-read-position';
@@ -1561,7 +1561,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                           {(message as { isEdited?: boolean }).isEdited && <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>}
                           {message.encrypted && <Lock className="w-2.5 h-2.5" aria-label={tr('messages.encrypted')} />}
                           <span className={`inline-flex min-w-[14px] justify-end ${message.isRead ? 'text-white' : ''}`}>
-                            {message.sendState === 'sending' ? <SendStatus state="sending" /> : message.isRead ? '✓✓' : '✓'}
+                            {message.sendState === 'sending' ? <SendStatus state="sending" /> : <SentMark read={message.isRead} />}
                           </span>
                         </span>
                       )}
@@ -1970,7 +1970,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
               )}
               {message.sendState === 'sending' || albumUploading
                 ? <SendStatus state="sending" />
-                : (message.isRead ? "✓✓" : "✓")}
+                : <SentMark read={message.isRead} />}
             </span>
           )}
         </div>

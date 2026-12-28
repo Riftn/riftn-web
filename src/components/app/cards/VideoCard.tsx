@@ -745,6 +745,8 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 
 interface VideoCardProps {
   video: VideoItem;
+  /** Drawn right under the picture (a carousel's dots). */
+  underMedia?: ReactNode;
   onPostPlayback?: (playback: PostPlayback | null) => void;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
@@ -818,7 +820,7 @@ function unmutePlaying(video: HTMLVideoElement, onRefused: () => void) {
   const timer = setTimeout(() => video.removeEventListener('pause', settle), 300);
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -2817,7 +2819,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             creatorUsername={video.creatorUsername}
             badgeBalance={video.creatorBadgeBalance}
           />
-          {!postPage && <div className="flex items-center gap-1">
+          {!postHeadSlot && <div className="flex items-center gap-1">
             <PostShopButton tokenId={videoTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} data-head-shop="" />
             {(isOwnPost || boosted) && (
               <PostHeaderBoostButton
@@ -3784,6 +3786,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         <div aria-hidden="true" data-video-inline-hold style={{ width: inlineBox.width, height: inlineBox.height, flex: 'none' }} />
       )}
       </WideRailsRow>
+      {underMedia}
 
       {/* Compact avatar row for carousel mode (hideActions) - avatar + AI + dots below thumbnail */}
       {hideActions && !isImmersive && !audioDeck && (
@@ -3960,7 +3963,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
         </div>
         {!hideActions && (
           <>
-            {((postPage && !postHeadSlot) || stage) && (!stage || isOwnPost) && (
+            {((postPage && isImmersive && !postHeadSlot) || stage) && (!stage || isOwnPost) && (
               <div data-post-panel-actions className="flex items-center justify-end gap-1 mb-2">
                 {!stage && <PostShopButton tokenId={videoTokenId} className="flex h-8 w-8 items-center justify-center text-zinc-400 hover:text-white" iconClassName="h-5 w-5" />}
                 {isOwnPost && (
@@ -4468,7 +4471,7 @@ export const VideoCard = memo(walledRow(function FilteredVideoCard(props: VideoC
 /**
  * A post with more than one video (features/post/lib/video-set): the card
  * stays the post's own (title, likes, comments), and only the picture swaps
- * to the video picked. Swipe sideways on the card, or use the arrows and dots.
+ * to the video picked. Swipe sideways on the card or tap a dot; a mouse gets arrows too.
  */
 function VideoSetCard(props: VideoCardProps) {
   const { video } = props;
@@ -4477,14 +4480,13 @@ function VideoSetCard(props: VideoCardProps) {
   const shown: VideoItem = set.slide ? { ...video, ...videoSlideSource(set.slide) } : video;
   // Full-screen cards have nothing under the picture: the dots and arrows go on it.
   const overlay = !!(props.isImmersive || props.postPage);
+  const below = <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay={false} />;
   return (
     <div data-video-set={set.total} className={overlay ? 'relative h-full w-full' : 'relative'} {...swipe}>
-      <VideoCardBody {...props} video={shown} />
+      <VideoCardBody {...props} video={shown} underMedia={overlay ? undefined : below} />
       {/* Wide screens put comments beside the picture: the controls sit under the card there. */}
       {overlay && <div className="contents lg:hidden"><VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay /></div>}
-      <div className={overlay ? 'hidden lg:block' : undefined}>
-        <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay={false} />
-      </div>
+      {overlay && <div className="hidden lg:block">{below}</div>}
     </div>
   );
 }

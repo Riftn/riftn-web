@@ -40,6 +40,7 @@ import PieChart from "@/components/ui/cut-icons/fractions";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import TeamIcon from "@/components/ui/cut-icons/team";
 import { TeamSettings } from "@/components/app/settings/TeamSettings";
+import { useLiveTeamSession } from "@/lib/team-session";
 import Check from "@/components/ui/cut-icons/check";
 import Copy from "@/components/ui/cut-icons/copy";
 import LogOut from "@/components/ui/cut-icons/sign-out";
@@ -1520,6 +1521,7 @@ function ProfileSettings() {
  * app-store review sheet, which has no web equivalent.
  */
 function SupportSettings() {
+  const helping = !!useLiveTeamSession();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -1559,24 +1561,29 @@ function SupportSettings() {
           onClick={() => navigate('/docs/privacy')}
           action={arrow}
         />
-        <SettingsRow
-          as="button"
-          anchor="deactivate-account"
-          icon={<Pause />}
-          title={t('accountDeactivation.title', 'Deactivate account')}
-          description={t('accountDeactivation.short', 'Hide your profile for now. Sign back in to restore it')}
-          onClick={() => navigate('/delete-account#deactivate')}
-          action={arrow}
-        />
-        <SettingsRow
-          as="button"
-          anchor="delete-account"
-          icon={<Trash2 style={{ color: '#ef4444' }} />}
-          title={t('accountDeletion.title', 'Delete account')}
-          description={t('accountDeletion.description', 'Permanently delete your account and personal data')}
-          onClick={() => navigate('/delete-account')}
-          action={arrow}
-        />
+        {/* Someone helping run this account can't close it (the server refuses it too). */}
+        {!helping && (
+          <>
+            <SettingsRow
+              as="button"
+              anchor="deactivate-account"
+              icon={<Pause />}
+              title={t('accountDeactivation.title', 'Deactivate account')}
+              description={t('accountDeactivation.short', 'Hide your profile for now. Sign back in to restore it')}
+              onClick={() => navigate('/delete-account#deactivate')}
+              action={arrow}
+            />
+            <SettingsRow
+              as="button"
+              anchor="delete-account"
+              icon={<Trash2 style={{ color: '#ef4444' }} />}
+              title={t('accountDeletion.title', 'Delete account')}
+              description={t('accountDeletion.description', 'Permanently delete your account and personal data')}
+              onClick={() => navigate('/delete-account')}
+              action={arrow}
+            />
+          </>
+        )}
       </div>
     </div>
   );

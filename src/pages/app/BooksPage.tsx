@@ -28,7 +28,6 @@ const PAGE_URL = 'https://riftn.com/app/books';
 type Tab = 'foryou' | 'library' | 'serials' | 'classics';
 const TABS: Tab[] = ['foryou', 'library', 'serials', 'classics'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
-const BAR = { background: 'var(--kit-chip-bg)' } as const;
 
 function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
   if (b.classic || b.mode === 'free') return b.classic ? tx('freeClassic') : tx('free');
@@ -334,19 +333,19 @@ export default function BooksPage() {
 
 function ShelfSkeleton() {
   return (
-    <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="mb-3 h-3.5 w-24 rounded" style={BAR} />
+    <div className="mt-4" aria-hidden>
+      <div className="theme-skeleton mb-3 h-3.5 w-24 rounded" />
       <div className="flex gap-4 lg:gap-5">
-        <div className="h-[150px] w-[100px] rounded-lg lg:h-[198px] lg:w-[132px]" style={BAR} />
+        <div className="theme-skeleton h-[150px] w-[100px] rounded-lg lg:h-[198px] lg:w-[132px]" />
         <div className="flex flex-1 flex-col justify-center gap-2">
-          <div className="h-4 w-2/3 rounded" style={BAR} />
-          <div className="h-3 w-1/2 rounded" style={BAR} />
-          <div className="mt-3 h-9 w-40 rounded-[10px]" style={BAR} />
+          <div className="theme-skeleton h-4 w-2/3 rounded" />
+          <div className="theme-skeleton h-3 w-1/2 rounded" />
+          <div className="theme-skeleton mt-3 h-9 w-40 rounded-[10px]" />
         </div>
       </div>
-      <div className="mb-3 mt-6 h-3.5 w-24 rounded" style={BAR} />
+      <div className="theme-skeleton mb-3 mt-6 h-3.5 w-24 rounded" />
       <div className="flex gap-3 overflow-hidden">
-        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[126px] w-[84px] shrink-0 rounded-lg lg:h-[138px] lg:w-[92px]" style={BAR} />)}
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="theme-skeleton h-[126px] w-[84px] shrink-0 rounded-lg lg:h-[138px] lg:w-[92px]" />)}
       </div>
     </div>
   );
@@ -355,15 +354,15 @@ function ShelfSkeleton() {
 /** My library, Free classics and a genre: one line per book. */
 function RowsSkeleton() {
   return (
-    <div className="mt-2 animate-pulse" aria-hidden>
+    <div className="mt-2" aria-hidden>
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0" style={HAIRLINE}>
-          <div className="h-[66px] w-11 shrink-0 rounded-md" style={BAR} />
+          <div className="theme-skeleton h-[66px] w-11 shrink-0 rounded-md" />
           <div className="flex-1 space-y-2">
-            <div className="h-3.5 w-3/5 rounded" style={BAR} />
-            <div className="h-3 w-2/5 rounded" style={BAR} />
+            <div className="theme-skeleton h-3.5 w-3/5 rounded" />
+            <div className="theme-skeleton h-3 w-2/5 rounded" />
           </div>
-          <div className="h-8 w-[68px] shrink-0 rounded-lg" style={BAR} />
+          <div className="theme-skeleton h-8 w-[68px] shrink-0 rounded-lg" />
         </div>
       ))}
     </div>
@@ -373,18 +372,18 @@ function RowsSkeleton() {
 /** Serials: new chapters, each with its writer, cover and first lines. */
 function ChaptersSkeleton() {
   return (
-    <div className="mt-2 animate-pulse" aria-hidden>
+    <div className="mt-2" aria-hidden>
       {[0, 1, 2].map((i) => (
         <div key={i} className="border-b py-3 last:border-b-0" style={HAIRLINE}>
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 shrink-0 rounded-full" style={BAR} />
-            <div className="flex-1 space-y-1.5"><div className="h-3 w-1/3 rounded" style={BAR} /><div className="h-2.5 w-1/2 rounded" style={BAR} /></div>
+            <div className="theme-skeleton h-8 w-8 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-1.5"><div className="theme-skeleton h-3 w-1/3 rounded" /><div className="theme-skeleton h-2.5 w-1/2 rounded" /></div>
           </div>
           <div className="mt-3 flex gap-3">
-            <div className="h-[87px] w-[58px] shrink-0 rounded-md" style={BAR} />
-            <div className="flex-1 space-y-2.5 pt-1"><div className="h-2.5 w-3/5 rounded" style={BAR} /><div className="h-4 w-11/12 rounded" style={BAR} /><div className="h-2.5 w-2/5 rounded" style={BAR} /></div>
+            <div className="theme-skeleton h-[87px] w-[58px] shrink-0 rounded-md" />
+            <div className="flex-1 space-y-2.5 pt-1"><div className="theme-skeleton h-2.5 w-3/5 rounded" /><div className="theme-skeleton h-4 w-11/12 rounded" /><div className="theme-skeleton h-2.5 w-2/5 rounded" /></div>
           </div>
-          <div className="mt-4 space-y-2.5"><div className="h-3 w-full rounded" style={BAR} /><div className="h-3 w-11/12 rounded" style={BAR} /><div className="h-3 w-2/3 rounded" style={BAR} /></div>
+          <div className="mt-4 space-y-2.5"><div className="theme-skeleton h-3 w-full rounded" /><div className="theme-skeleton h-3 w-11/12 rounded" /><div className="theme-skeleton h-3 w-2/3 rounded" /></div>
         </div>
       ))}
     </div>

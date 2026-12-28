@@ -274,6 +274,7 @@
   /* cards inside a page (members, communities) are light panes */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-follow-card],
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-cached-page='communities'] [data-kit-body] button.rounded-xl {
+    --fc-line: var(--g-line);
     background: var(--g-quiet) !important;
     border-color: transparent !important;
     box-shadow: inset 0 0 0 1px var(--g-line) !important;

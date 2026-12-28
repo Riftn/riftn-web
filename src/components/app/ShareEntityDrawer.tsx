@@ -141,11 +141,11 @@ export function ShareEntityDrawer({
   return (
     <>
       <Drawer open={open && toDm === 'no'} onOpenChange={onOpenChange}>
-        <DrawerContent column glass className="max-h-[60dvh]" data-no-navigate>
-          <DrawerHeader className="sr-only">
+        <DrawerContent scrollable column glass className="px-4 pb-6" data-no-navigate>
+          <DrawerHeader className="pb-1 pl-0">
             <DrawerTitle>{_copy("copy.29887a5ff984", { defaultValue: "Share" })}</DrawerTitle>
           </DrawerHeader>
-          <div className="divide-y divide-white/10 px-4 pb-4 pt-2">
+          <div className="divide-y divide-white/10">
             <ShareAction
               icon={<Link2 className="w-5 h-5 text-zinc-300" />}
               label={_copy("copy.dbf362d4f210", { defaultValue: "Copy link" })}
