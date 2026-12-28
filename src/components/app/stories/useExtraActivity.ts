@@ -4,9 +4,9 @@ import { tvPath, useShelfTv, type ShelfTv } from "@/lib/shelf-tv";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
 import { useScheduledSpaces, useSpacesLoading } from "@/contexts/StageContext";
-import { useHomePostFilter } from "@/hooks/use-home-post-filter";
+import type { useLiveNowItems } from "../feeds/LiveNowBar";
 import { useKidsModeLock } from "@/hooks/use-kids-mode";
-import { mapApiLiveStreamToLocal, useDeHubLive } from "@/hooks/use-dehub-feed";
+import { mapApiLiveStreamToLocal } from "@/hooks/use-dehub-feed";
 import { useEvents } from "@/hooks/use-events";
 import { extractReplayUrl } from "@/lib/live-replay";
 import { resolveViewCount } from "@/lib/engagement";
@@ -43,15 +43,15 @@ function useQuietMoment(hurry: boolean) {
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, enabled: boolean, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
+export function useExtraActivity(viewer: string, source: ReturnType<typeof useLiveNowItems>, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
   const kids = useKidsModeLock();
-  const visible = useHomePostFilter();
-  const active = enabled && !kids;
+  // Replays and scheduled shows come from the same feed as the live tiles.
+  const { liveData, loading: liveLoading, publicPost: visible } = source;
+  const active = !kids;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const spaces = useScheduledSpaces();
   const spacesLoading = useSpacesLoading();
-  const live = useDeHubLive({ enabled: active });
   // Mints, news and events are extras: with a row from last time on screen they
   // start after Home itself has settled. Without one the row waits for them.
   const quiet = useQuietMoment(hurry);
@@ -73,7 +73,7 @@ export function useExtraActivity(viewer: string, enabled: boolean, hurry = false
   const rows = useMemo(() => {
     const found: Extra[] = [];
     if (!active) return found;
-    const streams: Stream[] = live.data?.pages.flatMap(page => page.data) || [];
+    const streams: Stream[] = liveData?.pages.flatMap(page => page.data) || [];
     for (const stage of spaces) {
       if (!stage.scheduled_at || stage.status !== "scheduled") continue;
       const wallet = stage.host_wallet_address;
@@ -124,11 +124,11 @@ export function useExtraActivity(viewer: string, enabled: boolean, hurry = false
       path: "/app/post/" + post.tokenId, open: () => { cacheNftForNavigation(queryClient, post); navigate("/app/post/" + post.tokenId); } });
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
-  }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate, queryClient]);
+  }, [active, minute, spaces, liveData, market.data, events.data, official.data, visible, navigate, queryClient]);
   // For a row kept from the last visit, which has no links of its own.
   const openRow = (row: Extra) => {
     const same = rows.find(({ kind, id }) => kind === row.kind && id === row.id);
     if (same) same.open(); else if (row.path) navigate(row.path);
   };
-  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || live.isLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
+  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || liveLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
 }

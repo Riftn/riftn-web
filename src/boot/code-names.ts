@@ -95,14 +95,25 @@ export function waitForNames(w: CodeWindow): void {
     const full: Record<string, string> = {};
     const short: Record<string, string> = {};
     const imports: Record<string, string> = {};
-    const names = [...scripts.split(',').map(name => [name, '.js']), ...styles.split(',').map(name => [name, '.css'])];
-    const size = hashes.length / names.length;
-    names.forEach(([name, type], i) => {
-      const file = `${name}-${hashes.slice(i * size, (i + 1) * size)}${type}`;
-      full[name + type] = file;
-      short[file] = name + type;
-      if (type === '.js') imports[`/assets/${name}.js`] = `/assets/${file}`;
-    });
+    const js = scripts.split(',');
+    const css = styles.split(',');
+    const size = hashes.length / (js.length + css.length);
+    // Import maps need short-to-full names. Only the fallback loader looks
+    // up scripts in reverse. Stylesheets use full names in both cases.
+    for (let i = 0; i < js.length; i++) {
+      const key = js[i] + '.js';
+      const file = js[i] + '-' + hashes.slice(i * size, (i + 1) * size) + '.js';
+      if (mapped) {
+        full[key] = file;
+        imports['/assets/' + key] = '/assets/' + file;
+      } else {
+        short[file] = key;
+      }
+    }
+    for (let i = 0; i < css.length; i++) {
+      const offset = (js.length + i) * size;
+      full[css[i] + '.css'] = css[i] + '-' + hashes.slice(offset, offset + size) + '.css';
+    }
     w.__codeUrl = name => {
       const file = name.replace(/^assets\//, '');
       return mapped || file.endsWith('.css') ? `/assets/${full[file] ?? file}` : `/assets/by-name/${id}/${short[file] ?? file}`;
