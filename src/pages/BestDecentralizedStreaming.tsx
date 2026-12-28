@@ -230,7 +230,7 @@ export default function BestDecentralizedStreaming() {
       <SEOHead title={localized.data?.title} description={localized.data?.description} url={url} type="article"
         jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: localized.data?.h1, description: localized.data?.description, mainEntityOfPage: url, datePublished: '2026-09-13', dateModified: '2026-09-29', author: { '@type': 'Organization', name: 'Riftn' } }} />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-16">
           {localized.data ? <article data-scene-pane="roomy" className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
             : <div data-scene-pane="roomy"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
         </div>
@@ -248,7 +248,7 @@ export default function BestDecentralizedStreaming() {
         jsonLd={jsonLd}
       />
       <main data-glass-page className="min-h-screen bg-black text-white">
-        <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-16"><article data-scene-pane="roomy">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-16"><article data-scene-pane="roomy">
           <nav aria-label={_copy("copy.2bd873d6c734", { defaultValue: "Breadcrumb" })} className="text-xs text-zinc-500 mb-6">
             <Link to="/" className="hover:text-white">Riftn</Link>
             <span className="mx-2">/</span>

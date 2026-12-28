@@ -7777,7 +7777,6 @@
     "removeReminder": "Quitar recordatorio",
     "remindMe": "Avisarme cuando empiece",
     "shareStage": "Compartir sala de audio",
-    "hostedBy": "Presentado por",
     "inTime": "· en {{time}}",
     "startNow": "Empezar ahora",
     "cancel": "Cancelar",
@@ -20472,7 +20471,6 @@
     "ed0b7f073c24": "Esta publicación aún se está minteando. Prueba en un minuto.",
     "0a78f0f5908f": "Publicación no encontrada",
     "cc0a24992143": "Es posible que esta publicación se haya eliminado o que el enlace sea incorrecto.",
-    "ea6c575a126d": "Anfitrión: @",
     "9ff3a615582e": "Empezar ahora",
     "28348a7f1d16": "Transmitido ",
     "eb04b4470ed5": " hace",
@@ -26269,6 +26267,8 @@
     "endBeforeStart": "La fecha de fin es anterior a la de inicio"
   },
   "cards": {
+    "sortRarest": "Más raras",
+    "sortNewest": "Más recientes",
     "hiddenListFull": "Tu lista de ocultos está llena. Recupera algunas publicaciones primero.",
     "tab": "Cartas",
     "rarityNew": "Aún no circula",
@@ -26832,7 +26832,7 @@
     "descriptionPlaceholder": "¿De qué trata?",
     "draft": "Borrador",
     "draftToast": "Guardado como borrador",
-    "dropHint": "EPUB, DOCX, Markdown o texto",
+    "dropHint": "EPUB, DOCX, Markdown o texto. Empieza cada capítulo con «Capítulo 1» o un título.",
     "dropLine": "El capítulo {{n}} pierde el {{pct}} % de los lectores.",
     "dropManuscript": "Elige tu manuscrito",
     "earlyAccess": "Acceso anticipado",

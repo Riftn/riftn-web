@@ -290,7 +290,7 @@ export default function Top100CryptosPage() {
       )}
 
       {!clean && !isLoading && visibleAssets.length > 0 && (
-        <div data-page-bento data-kit-section className="border border-white/10 overflow-x-auto">
+        <div data-page-bento data-kit-section className="bg-zinc-900 overflow-x-auto">
           <table className="w-full min-w-[540px]">
             <thead>
               <tr className="border-b border-white/10 text-zinc-500 text-xs">

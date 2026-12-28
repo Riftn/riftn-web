@@ -69,6 +69,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { readPublicTimeZone } from '@/hooks/use-profile-local-time';
 import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { ProfileSongSetting } from '@/components/app/settings/ProfileSongSetting';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
@@ -700,6 +701,8 @@ function ProfileSettings() {
   const [displayName, setDisplayName] = useSurfaceDraft("pages/app/SettingsPage.tsx:displayName", '');
   const [username, setUsername] = useSurfaceDraft("pages/app/SettingsPage.tsx:username", '');
   const [bio, setBio] = useSurfaceDraft("pages/app/SettingsPage.tsx:bio", '');
+  const bioRef = useRef<HTMLTextAreaElement>(null);
+  const bioMention = useEditMention(bioRef, setBio, true);
   const [publicTimeZone, setPublicTimeZone] = useState('');
   const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [twitterLink, setTwitterLink] = useSurfaceDraft("pages/app/SettingsPage.tsx:twitterLink", '');
@@ -1316,10 +1319,13 @@ function ProfileSettings() {
         <Textarea
           id="settings-bio"
           placeholder={t('settings.bioPlaceholder')}
+          ref={bioRef}
           value={bio}
-          onChange={(e) => setBio(e.target.value)}
+          onChange={bioMention.onChange}
+          onKeyDown={bioMention.onKeyDown}
           className="min-h-[100px] rounded-xl border-zinc-700 bg-zinc-800 text-white placeholder:text-zinc-500"
         />
+        {bioMention.picker}
       </div>
 
       {/* What the profile shows: each row is one short line, the reasons sit behind its "i". */}

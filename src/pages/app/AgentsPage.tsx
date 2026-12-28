@@ -328,7 +328,7 @@ export default function AgentsPage() {
 
         {/* Create new agent */}
         {isCreating ? (
-          <Card data-kit-section className="bg-white/5 border-white/10">
+          <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
             <CardHeader>
               <CardTitle className="text-white">{t('agents.newAgent')}</CardTitle>
             </CardHeader>
@@ -407,7 +407,7 @@ export default function AgentsPage() {
         ) : (
           <>
             {listedAgents?.map((agent) => (
-              <Card key={agent.id} data-kit-section className="border-white/20 bg-black/35 backdrop-blur-xl">
+              <Card key={agent.id} data-kit-section className="rounded-xl border-0 bg-zinc-900">
                 <CardContent className="p-4">
                   <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                     <Link to={profilePath(encodeURIComponent(agent.name))} aria-label={t('feed.viewProfile', { name: agent.name })} className="flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">

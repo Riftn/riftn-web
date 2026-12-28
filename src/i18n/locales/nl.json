@@ -7966,7 +7966,6 @@
     "removeReminder": "Herinnering verwijderen",
     "remindMe": "Herinner me wanneer het begint",
     "shareStage": "Audioruimte delen",
-    "hostedBy": "Georganiseerd door",
     "inTime": "· over {{time}}",
     "startNow": "Begin nu",
     "cancel": "Annuleren",
@@ -20720,7 +20719,6 @@
     "ed0b7f073c24": "Deze post wordt nog gemint. Probeer het over een minuut opnieuw.",
     "0a78f0f5908f": "Bericht niet gevonden",
     "cc0a24992143": "Dit bericht is mogelijk verwijderd of de link is onjuist.",
-    "ea6c575a126d": "Verhuurd door @",
     "9ff3a615582e": "Begin nu",
     "28348a7f1d16": "Uitgezonden ",
     "eb04b4470ed5": " geleden",
@@ -26517,6 +26515,8 @@
     "endBeforeStart": "De einddatum ligt voor de begindatum"
   },
   "cards": {
+    "sortRarest": "Zeldzaamst",
+    "sortNewest": "Nieuwste",
     "hiddenListFull": "Je verborgen lijst is vol. Zet eerst wat posts terug.",
     "tab": "Kaarten",
     "rarityNew": "Nog niet in omloop",
@@ -27080,7 +27080,7 @@
     "descriptionPlaceholder": "Waar gaat het over?",
     "draft": "Concept",
     "draftToast": "Opgeslagen als concept",
-    "dropHint": "EPUB, DOCX, Markdown of tekst",
+    "dropHint": "EPUB, DOCX, Markdown of tekst. Begin elk hoofdstuk met “Hoofdstuk 1” of een kop.",
     "dropLine": "Hoofdstuk {{n}} verliest {{pct}}% van de lezers.",
     "dropManuscript": "Kies je manuscript",
     "earlyAccess": "Vroege toegang",

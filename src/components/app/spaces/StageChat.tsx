@@ -37,6 +37,7 @@ interface StageChatProps {
    */
   enabled?: boolean;
   className?: string;
+  onPage?: boolean;
   /** Height of the scrolling list. Taller in the room than under a recording. */
   listClassName?: string;
 }
@@ -45,6 +46,7 @@ export function StageChat({
   space,
   enabled = true,
   className,
+  onPage,
   listClassName = 'h-56',
 }: StageChatProps) {
   const { t } = useTranslation();
@@ -111,6 +113,7 @@ export function StageChat({
       }
       listClassName={listClassName}
       className={className}
+      onPage={onPage}
     />
   );
 }

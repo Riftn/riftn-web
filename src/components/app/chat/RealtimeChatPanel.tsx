@@ -117,6 +117,8 @@ export interface RealtimeChatPanelProps {
   /** Height of the scrolling list — the main thing that differs per surface. */
   listClassName?: string;
   className?: string;
+  /** Stands on the page itself, so it is a page section, not a box in a panel. */
+  onPage?: boolean;
   maxLength?: number;
   /** Set when the messages could not load. */
   onRetry?: () => unknown;
@@ -224,6 +226,7 @@ export function RealtimeChatPanel({
   signInLabel: signInLabelProp,
   listClassName = 'h-56',
   className,
+  onPage,
   maxLength = 500,
   onRetry,
   error = null,
@@ -404,7 +407,8 @@ export function RealtimeChatPanel({
 
   return (
     <div
-      className={cn('rounded-xl border border-white/[0.12] bg-white/[0.03] p-3', className)}
+      {...(onPage && { 'data-page-bento': '', 'data-kit-section': '' })}
+      className={cn('rounded-xl', onPage ? 'bg-zinc-900 p-4' : 'border border-white/[0.12] bg-white/[0.03] p-3', className)}
       onClick={onClick}
     >
       <div className="flex items-center gap-1.5 mb-2">

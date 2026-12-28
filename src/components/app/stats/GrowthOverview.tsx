@@ -74,7 +74,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
   // Light themes draw the lit parts in ink for contrast.
   const ink = '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]';
   return (
-    <article ref={card} data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
+    <article ref={card} data-page-bento data-kit-section className="min-w-0 bg-zinc-900 p-4">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center">
           <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-8 w-8 object-contain" />
@@ -213,7 +213,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
       </div>
 
       {/* Every rung already reached, newest first, dated from the daily history. */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+      <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
         <h3 className="text-sm font-semibold text-white">{t('statsGrowth.finishedTitle')}</h3>
         
         {finished.length === 0 ? (

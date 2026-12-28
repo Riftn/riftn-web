@@ -207,6 +207,11 @@ html[data-theme] [data-post-shot-actions] > [data-kit-button='primary']:not(#_):
     padding-top: 1.125rem;
     padding-bottom: 1.125rem;
   }
+  /* Sections in a wrapper that already stands 16px in (pages outside the app). */
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-edge-sections] > [data-kit-section]:not(#_) { margin-inline: -1rem; }
+  html:is([data-theme='system'], [data-theme='immersive'])[data-system-tone='dark'] [data-edge-sections] > [data-feed-root] { margin-inline: -0.75rem; }
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-stage-surface]:not(#_) { background: transparent !important; border-radius: 0; box-shadow: none !important; }
+  html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-stage-surface] > [data-stage-body]:not(#_) { padding-inline: 0; }
   /* A card's own inner padding would start its words 16px further in than every other section. */
   html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-kit-section]:not(#_) > [data-card-body]:not(#_) { padding: 0; }
   html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light']) [data-kit-body] [data-stage-card='past']:not(#_):not(#_):not(#_):not(#_):not(#_) { border-color: transparent !important; background: none !important; box-shadow: none !important; }

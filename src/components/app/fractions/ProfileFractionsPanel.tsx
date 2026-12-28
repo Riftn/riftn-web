@@ -38,6 +38,7 @@ import { SellFractionsDrawer } from './SellFractionsDrawer';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { CardActionsDrawer } from './CardActionsDrawer';
 import Send from '@/components/ui/cut-icons/send';
+import Sort from '@/components/ui/cut-icons/sort';
 
 interface ProfileFractionsPanelProps {
   profileAddress: string | undefined;
@@ -93,6 +94,12 @@ function SetRow({ set, active, onPick }: { set: CardSetData; active: boolean; on
   );
 }
 
+const SORT_KEY = 'riftn.cardSort';
+type CardSort = 'rarest' | 'newest';
+function readSort(): CardSort {
+  try { return localStorage.getItem(SORT_KEY) === 'newest' ? 'newest' : 'rarest'; } catch { return 'rarest'; }
+}
+
 export function ProfileFractionsPanel({ profileAddress, profileName, preview }: ProfileFractionsPanelProps) {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
@@ -115,7 +122,17 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
   // can show them again (and bring each back from its menu).
   const { hidden, setHidden } = useHiddenCards(preview ? null : profileAddress);
   const [showHidden, setShowHidden] = useState(false);
-  const allCards = useMemo(() => data?.cards ?? [], [data]);
+  // The server sends the rarest first; newest is by post.
+  const [sort, setSort] = useState<CardSort>(readSort);
+  const flipSort = () => {
+    const next: CardSort = sort === 'newest' ? 'rarest' : 'newest';
+    setSort(next);
+    try { localStorage.setItem(SORT_KEY, next); } catch { /* private window: this visit only */ }
+  };
+  const allCards = useMemo(() => {
+    const list = data?.cards ?? [];
+    return sort === 'newest' ? [...list].sort((a, b) => Number(b.tokenId) - Number(a.tokenId)) : list;
+  }, [data, sort]);
   const hiddenCount = useMemo(() => allCards.filter((c) => hidden.has(cardKey(c))).length, [allCards, hidden]);
   const everything = useMemo(
     () => (isOwnProfile && showHidden ? allCards : allCards.filter((c) => !hidden.has(cardKey(c)))),
@@ -191,8 +208,9 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
       )}
       <CardTradeDrawer want={trading} owner={profileAddress || ''} ownerName={profileName} onClose={() => setTrading(null)} />
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-xs text-zinc-400">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-xs text-zinc-400">
           {t('cards.cardCount', { count: everything.length, value: formatCount(everything.length), defaultValue: '{{value}} cards' })}
           {sets.length > 0 && (
             <>
@@ -205,6 +223,18 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
             </>
           )}
         </p>
+        {everything.length > 1 && (
+          <button
+            type="button"
+            onClick={flipSort}
+            data-card-sort={sort}
+            className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-white"
+          >
+            <Sort className="h-4 w-4" />
+            {sort === 'newest' ? t('cards.sortNewest', { defaultValue: 'Newest' }) : t('cards.sortRarest', { defaultValue: 'Rarest' })}
+          </button>
+        )}
+        </div>
         {badges.length > 0 && (
           <div className="flex flex-wrap gap-1.5" data-card-badges>
             {badges.slice(0, 6).map((b) => (

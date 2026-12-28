@@ -246,7 +246,7 @@ function MonthlyChart({ title, note, rows }: { title: string; note: string; rows
   const hasEstimate = rows.some((row) => row.estimated >= 0.005);
 
   return (
-    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+    <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
       <div className="flex items-baseline justify-between gap-2 mb-3 flex-wrap">
         <span className="text-sm font-semibold text-white">{title}</span>
         <span className="flex items-center gap-3 flex-wrap">
@@ -305,7 +305,7 @@ interface Figure {
 /** A period's headline figures, each with its source line under it. */
 function FigureCard({ title, hint, figures }: { title: string; hint: string; figures: Figure[] }) {
   return (
-    <div data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
+    <div data-page-bento data-kit-section className="min-w-0 bg-zinc-900 p-4">
       <div className="flex items-baseline justify-between gap-2 mb-1 flex-wrap">
         <h3 className="text-sm font-semibold text-white">{title}</h3>
         <span className="text-[11px] text-zinc-500">{hint}</span>
@@ -365,7 +365,7 @@ function SourceList({
   const max = Math.max(0, ...withValue.map((s) => totals.get(s.id) ?? 0));
 
   return (
-    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+    <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className="w-4 h-4 text-zinc-400" />
         <span className="text-sm font-semibold text-white">{title}</span>
@@ -430,7 +430,7 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800">
+    <div data-page-bento data-kit-section className="bg-zinc-900">
       <Button
         type="button"
         variant="ghost"

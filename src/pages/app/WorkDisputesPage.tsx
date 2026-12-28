@@ -80,7 +80,7 @@ export default function WorkDisputesPage() {
         const set = (patch: Partial<typeof v>) => setDraft({ ...draft, [k]: { ...v, ...patch } });
 
         return (
-          <div key={k} data-kit-section className="bg-black/60 backdrop-blur-[24px] border border-white/10 p-5">
+          <div key={k} data-kit-section className="bg-zinc-900 p-4">
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="min-w-0">
                 <Link to={j ? bountyPath(j) : `/work/${d.job_id}`} className="text-lg font-semibold text-white hover:underline inline-flex items-center gap-1">

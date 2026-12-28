@@ -70,7 +70,7 @@ export function TokenTaxSplit({ split, onOpen }: { split: TaxSplit; onOpen: (sou
   const to = yearOf(split.period.to);
 
   return (
-    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+    <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
       <div className="flex items-center gap-2 mb-1">
         <Flame className="w-4 h-4 text-zinc-400 shrink-0" />
         <span className="text-sm font-semibold text-white">{t('stats.taxSplit.title', 'Where revenue went')}</span>

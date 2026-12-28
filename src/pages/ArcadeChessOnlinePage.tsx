@@ -674,7 +674,7 @@ export default function ArcadeChessOnlinePage() {
         description={_copy("copy.f627491c1ceb", { defaultValue: "Challenge another player to cinematic 3D chess. Open a challenge or accept one from the lobby." })}
         noindex
       />
-      <div className="mx-auto max-w-2xl px-3 pt-3">
+      <div className="mx-auto max-w-2xl px-3 pt-3 max-sm:[html:is([data-theme=system],[data-theme=immersive],[data-theme=minimal],[data-theme=light])_&]:px-0">
         <PageIsland title="Crownfall" icon={<Crown />} backFallback="/arcade/kings-gambit" className="top-0" />
         <PageBody>
           <div data-keep-dark className="relative mb-3 flex min-h-40 items-end overflow-hidden rounded-2xl p-3">
