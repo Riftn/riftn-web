@@ -416,9 +416,8 @@ export function PostActionBar({
       // again — the composer already has them, and the mint provisions the
       // stream, so going live is just posting a live post.
       onClick={onPost}
-      data-golive-cta={isLive ? '' : undefined}
-      data-scheduled={isLive && isScheduled ? '' : undefined}
-      data-contrast-solid={isLive ? '' : undefined}
+      data-golive-cta={isLive && !isScheduled ? '' : undefined}
+      data-contrast-solid={isLive && !isScheduled ? '' : undefined}
       aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
       disabled={(!canPost && !isLive) || isPosting}
       className={cn(
@@ -426,9 +425,7 @@ export function PostActionBar({
         isLive ? "h-11 w-full disabled:opacity-80" : "h-9 px-3 sm:px-4 disabled:opacity-50",
         isLive && !isScheduled
           ? "bg-red-500 text-white hover:bg-red-600" 
-          : isScheduled
-            ? "bg-amber-500 text-black hover:bg-amber-400"
-            : "bg-white text-black hover:bg-zinc-200"
+          : "bg-white text-black hover:bg-zinc-200"
       )}
     >
       {isLive ? (

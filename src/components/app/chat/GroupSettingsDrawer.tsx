@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * GroupSettingsDrawer Component
@@ -115,7 +115,6 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       setEditDescription(data.description || '');
     } catch (err) {
       console.error('[GroupSettings] Failed to fetch info:', err);
-      toast.error(_copy("copy.edbff8a650ac", { defaultValue: "Couldn't load group info" }));
     } finally {
       setIsLoading(false);
     }
@@ -201,7 +200,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
     <>
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass className="px-4 pb-8 max-h-[80dvh]">
-          <DrawerHeader className="border-b border-white/10 mb-4">
+          <DrawerHeader className="pl-0 border-b border-white/10 mb-4 text-left">
             <DrawerTitle className="text-white flex items-center gap-2">
               <Users className="w-5 h-5" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DrawerTitle>
           </DrawerHeader>
@@ -218,7 +217,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -226,7 +225,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                     <Textarea
                       value={editDescription}
                       onChange={(e) => setEditDescription(e.target.value)}
-                      className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 resize-none"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 resize-none"
                       rows={3}
                     />
                   </div>
@@ -300,7 +299,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                         value={memberSearch}
                         onChange={(e) => setMemberSearch(e.target.value)}
                         placeholder={_copy("copy.beb0e209e98e", { defaultValue: "Search users..." })}
-                        className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 pl-9 h-9 text-sm"
+                        className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 pl-9 h-9 text-sm"
                         autoFocus
                       />
                     </div>
@@ -433,7 +432,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
               </div>
             </div>
           ) : (
-            <AppState icon="communities" size="drawer" title={_copy("copy.c306f1b599ea", { defaultValue: "Group not found" })} />
+            <LoadFailed onRetry={fetchInfo} size="drawer" />
           )}
         </DrawerContent>
       </Drawer>

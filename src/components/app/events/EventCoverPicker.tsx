@@ -60,7 +60,7 @@ export function EventCoverPicker({ preview, onPick, onRemove, disabled }: EventC
             title={t('events.removeCover')}
             className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm active:scale-[0.97]"
           >
-            <X className="h-4 w-4" />
+            <X data-item-x className="h-4 w-4" />
           </button>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleChange} />

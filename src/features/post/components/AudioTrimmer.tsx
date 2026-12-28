@@ -324,12 +324,8 @@ export function AudioTrimmer({
         <div className="p-4 sm:p-6 flex-1 overflow-y-auto">
           {/* File name display */}
           {displayFileName && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl
-              bg-gradient-to-br from-white/5 via-white/[0.02] to-transparent
-              border border-white/10">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                <Music className="w-4 h-4 text-white" />
-              </div>
+            <div className="mb-4 flex items-center gap-3">
+              <Music className="h-5 w-5 shrink-0 text-white" />
               <div className="min-w-0 flex-1">
                 <p className="text-white text-sm font-medium truncate">{displayFileName}</p>
                 <p className="text-zinc-500 text-xs">{formatTime(duration)}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</p>
@@ -341,22 +337,14 @@ export function AudioTrimmer({
           <div className="flex items-center justify-between mb-4 text-sm">
             <span className="text-zinc-400">{_copy("copy.a00808a0584f", { defaultValue: "Select up to " })}{maxDuration}s
             </span>
-            <span className={cn(
-              "font-medium px-2 py-0.5 rounded-lg text-xs",
-              selectionDuration > maxDuration 
-                ? "bg-red-500/20 text-red-400 border border-red-500/30" 
-                : "bg-white/10 text-white border border-white/20"
-            )}>
+            <span className={cn("font-medium", selectionDuration > maxDuration ? "text-red-400" : "text-white")}>
               {formatTime(selectionDuration)}{_copy("copy.97a2e8815acd", { defaultValue: " selected" })}</span>
           </div>
 
           {/* Waveform */}
           <div 
             ref={waveformRef}
-            className="relative h-28 sm:h-32 rounded-xl overflow-hidden select-none touch-none
-              bg-gradient-to-br from-white/5 via-white/[0.02] to-transparent
-              backdrop-blur-sm border border-white/10
-              shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+            className="relative h-28 touch-none select-none overflow-hidden rounded-xl border border-white/10 bg-white/5 sm:h-32"
           >
             {isLoading ? (
               <div aria-hidden="true" className="absolute inset-0 flex items-center justify-around px-1">
@@ -454,9 +442,8 @@ export function AudioTrimmer({
             <button
               onClick={togglePlayPause}
               disabled={isLoading}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center transition-colors duration-150
-                bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10
-                disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label={isPlaying ? _copy("copy.858e4ba7a29f", { defaultValue: "Pause" }) : _copy("copy.436e61016e26", { defaultValue: "Play" })}
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:w-14"
             >
               {isPlaying ? (
                 <Pause className="w-6 h-6 text-white" />
@@ -477,7 +464,7 @@ export function AudioTrimmer({
                 className={cn(
                   "px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300",
                   playbackSpeed === speed
-                    ? "bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.2)]"
+                    ? "border border-transparent bg-white text-black"
                     : "bg-white/5 border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white hover:border-white/20"
                 )}
               >

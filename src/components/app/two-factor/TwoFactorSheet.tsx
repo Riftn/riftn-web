@@ -381,7 +381,7 @@ function SecretKey({ secret }: { secret: string }) {
   const { t } = useTranslation();
   const grouped = secret.replace(/(.{4})/g, '$1 ').trim();
   return (
-    <div className="w-full rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+    <div className="w-full">
       <div className="mb-1 text-xs text-white/40">{t('twoFactor.setupKey', 'Or type this setup key')}</div>
       <div className="flex items-center gap-3">
         <code className="min-w-0 flex-1 break-words font-mono text-[15px] tracking-wider text-white">{grouped}</code>

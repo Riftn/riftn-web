@@ -41,6 +41,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import usdcLogo from '@/assets/usdc-logo.png';
 import usdtLogo from '@/assets/usdt-logo.png';
+import { StatusNote } from '@/components/app/StatusNote';
 
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 
@@ -234,7 +235,7 @@ export function DmTipDialog({
         </DrawerHeader>
         <div className="flex flex-col gap-4">
           {recipientPrivate ? (
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">{_copy("copy.1e8349d4cb8e", { defaultValue: "This account has private balance mode on, so Riftn cannot send tokens or tips to it." })}</div>
+            <StatusNote>{_copy("copy.1e8349d4cb8e", { defaultValue: "This account has private balance mode on, so Riftn cannot send tokens or tips to it." })}</StatusNote>
           ) : null}
           <TipAmountChips
             amounts={quickAmounts}

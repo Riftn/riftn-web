@@ -92,11 +92,8 @@ export function PPVDrawerContent({
       )}
       {done ? (
         <div className="flex flex-col items-center gap-2 py-8 text-white" data-unlock-sheet="done">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-current text-white animate-in zoom-in-50 duration-300">
-            <Check className="h-7 w-7" strokeWidth={2.6} />
-          </span>
+          <Check className="h-8 w-8" strokeWidth={2.6} />
           <p className="text-lg font-semibold">{t('dmPaidLock.sheetUnlocked', 'Unlocked')}</p>
-          <p className="text-sm text-white/65">{t('drawers.ppvOpening', 'Opening the post…')}</p>
         </div>
       ) : shortfall ? (
         <PPVTopUpStep

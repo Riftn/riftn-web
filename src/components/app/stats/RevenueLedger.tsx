@@ -248,40 +248,6 @@ export function RevenueLedger({
                 ))}
               </div>
 
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="text-xs text-zinc-400 tabular-nums">
-                  {tax
-                    ? t('stats.taxLedger.summary', '{{entries}} lines · {{total}} at the BNB price on each day · every line checkable on BscScan', {
-                        entries: formatCount(view.items.length),
-                        total: formatUsd(view.total),
-                      })
-                    : t('stats.ledger.summary', '{{entries}} entries · {{total}} · {{proven}} with an on-chain transaction · {{range}}', {
-                        entries: formatCount(view.items.length),
-                        total: formatUsd(view.total),
-                        proven: formatCount(view.proven),
-                        range: rangeLabel,
-                      })}
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadCsv(
-                      ledger,
-                      view.items,
-                      view.labels,
-                      tax
-                        ? `riftn-token-tax-${view.active ?? 'all'}.csv`
-                        : `riftn-revenue-${source ?? 'all'}-${windowDays == null ? 'all-time' : `${windowDays}d`}.csv`,
-                    )
-                  }
-                  disabled={view.items.length === 0}
-                  className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white bg-zinc-800/50 hover:bg-zinc-800 border border-zinc-800 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40"
-                >
-                  <Download className="w-3 h-3" />
-                  {t('stats.ledger.csv', 'Download CSV')}
-                </button>
-              </div>
-
               {view.items.length === 0 ? (
                 <p className="text-sm text-zinc-500 py-4">
                   {tax
@@ -289,70 +255,104 @@ export function RevenueLedger({
                     : t('stats.ledger.empty', 'No revenue entries in this window.')}
                 </p>
               ) : (
-                <ol className="divide-y divide-zinc-800 border-y border-zinc-800">
-                  {view.items.slice(0, shown).map((item, i) => {
-                    const url = proofUrl(ledger, item);
-                    const proofId = item.ref?.tx ?? item.ref?.address;
-                    // The USD column already says it; repeating "40 USD" beside "$40.00" is noise.
-                    const amount = item.unit === 'USD' ? null : formatAmount(item);
-                    const details = [
-                      amount,
-                      item.count
-                        ? item.count === 1
-                          ? t('stats.ledger.paymentOne', '1 payment that day')
-                          : t('stats.ledger.payments', '{{n}} payments that day', { n: item.count })
-                        : null,
-                      item.note,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ');
-                    return (
-                      <li key={`${item.date}-${item.source}-${proofId ?? i}-${i}`} className="py-2">
-                        {/* Two lines on every width, so a phone never has to truncate
-                            the source name to make room for the proof link. */}
-                        <div className="flex items-baseline gap-3">
-                          <span className="hidden sm:block w-[4.75rem] shrink-0 text-[11px] text-zinc-500 tabular-nums">
-                            {item.date}
-                          </span>
-                          <span className="flex-1 min-w-0 text-sm text-white truncate">
-                            {view.labels.get(item.source) ?? item.source}
-                          </span>
-                          <span className="text-sm text-white tabular-nums shrink-0">{item.priced === false ? t('stats.money.sourceUnavailable', 'Unavailable') : formatUsd(item.usd)}</span>
-                        </div>
-                        <div className="flex items-baseline gap-3 sm:pl-[5.5rem]">
-                          <span className="flex-1 min-w-0 text-[11px] text-zinc-500 leading-snug">
-                            <span className="sm:hidden tabular-nums">{item.date}</span>
-                            <span className="sm:hidden">{details ? ' · ' : ''}</span>
-                            {details}
-                          </span>
-                          {url && proofId ? (
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white transition-colors shrink-0"
-                              title={
-                                item.ref!.tx
-                                  ? proofId
-                                  : t('stats.taxLedger.contractProof', 'Every claim that day is in this contract’s event log: {{address}}', {
-                                      address: proofId,
-                                    })
-                              }
-                            >
-                              {item.ref!.chain === 'bsc' ? 'BscScan' : 'BaseScan'}
-                              <span className="hidden sm:inline font-mono">{shortHash(proofId)}</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-zinc-600 shrink-0">
-                              {t('stats.ledger.private', 'off-chain record')}
+                <>
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="text-xs text-zinc-400 tabular-nums">
+                      {tax
+                        ? t('stats.taxLedger.summary', '{{entries}} lines · {{total}} at the BNB price on each day · every line checkable on BscScan', {
+                            entries: formatCount(view.items.length),
+                            total: formatUsd(view.total),
+                          })
+                        : t('stats.ledger.summary', '{{entries}} entries · {{total}} · {{proven}} with an on-chain transaction · {{range}}', {
+                            entries: formatCount(view.items.length),
+                            total: formatUsd(view.total),
+                            proven: formatCount(view.proven),
+                            range: rangeLabel,
+                          })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadCsv(
+                          ledger,
+                          view.items,
+                          view.labels,
+                          tax
+                            ? `riftn-token-tax-${view.active ?? 'all'}.csv`
+                            : `riftn-revenue-${source ?? 'all'}-${windowDays == null ? 'all-time' : `${windowDays}d`}.csv`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white bg-zinc-800/50 hover:bg-zinc-800 border border-zinc-800 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40"
+                    >
+                      <Download className="w-3 h-3" />
+                      {t('stats.ledger.csv', 'Download CSV')}
+                    </button>
+                  </div>
+                  <ol className="divide-y divide-zinc-800 border-y border-zinc-800">
+                    {view.items.slice(0, shown).map((item, i) => {
+                      const url = proofUrl(ledger, item);
+                      const proofId = item.ref?.tx ?? item.ref?.address;
+                      // The USD column already says it; repeating "40 USD" beside "$40.00" is noise.
+                      const amount = item.unit === 'USD' ? null : formatAmount(item);
+                      const details = [
+                        amount,
+                        item.count
+                          ? item.count === 1
+                            ? t('stats.ledger.paymentOne', '1 payment that day')
+                            : t('stats.ledger.payments', '{{n}} payments that day', { n: item.count })
+                          : null,
+                        item.note,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ');
+                      return (
+                        <li key={`${item.date}-${item.source}-${proofId ?? i}-${i}`} className="py-2">
+                          {/* Two lines on every width, so a phone never has to truncate
+                              the source name to make room for the proof link. */}
+                          <div className="flex items-baseline gap-3">
+                            <span className="hidden sm:block w-[4.75rem] shrink-0 text-[11px] text-zinc-500 tabular-nums">
+                              {item.date}
                             </span>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
+                            <span className="flex-1 min-w-0 text-sm text-white truncate">
+                              {view.labels.get(item.source) ?? item.source}
+                            </span>
+                            <span className="text-sm text-white tabular-nums shrink-0">{item.priced === false ? t('stats.money.sourceUnavailable', 'Unavailable') : formatUsd(item.usd)}</span>
+                          </div>
+                          <div className="flex items-baseline gap-3 sm:pl-[5.5rem]">
+                            <span className="flex-1 min-w-0 text-[11px] text-zinc-500 leading-snug">
+                              <span className="sm:hidden tabular-nums">{item.date}</span>
+                              <span className="sm:hidden">{details ? ' · ' : ''}</span>
+                              {details}
+                            </span>
+                            {url && proofId ? (
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white transition-colors shrink-0"
+                                title={
+                                  item.ref!.tx
+                                    ? proofId
+                                    : t('stats.taxLedger.contractProof', 'Every claim that day is in this contract’s event log: {{address}}', {
+                                        address: proofId,
+                                      })
+                                }
+                              >
+                                {item.ref!.chain === 'bsc' ? 'BscScan' : 'BaseScan'}
+                                <span className="hidden sm:inline font-mono">{shortHash(proofId)}</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-zinc-600 shrink-0">
+                                {t('stats.ledger.private', 'off-chain record')}
+                              </span>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
               )}
 
               {view.items.length > shown && (

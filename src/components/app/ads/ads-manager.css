@@ -42,7 +42,7 @@ html:not([data-focus-keys]) :is(.ads-drop, .ads-swap):focus-within { outline: no
 .ads-sizes i > span { display: block; border: 1.5px solid currentColor; border-radius: 3px; }
 .ads-sizes b { font-size: 12px; font-weight: 600; line-height: 1.3; }
 .ads-sizes small { font-size: 11px; line-height: 1.3; opacity: 0.82; font-variant-numeric: tabular-nums; }
-.ads-sizes > button[aria-pressed='true'] { background: #fff; color: #111114; border-color: transparent; }
+.ads-sizes > button[aria-pressed='true'] { background: var(--kit-chip-active-bg); color: var(--kit-chip-active-ink); border-color: transparent; }
 .ads-sizes > button:disabled { opacity: 0.45; }
 .ads-preview { padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .ads-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
@@ -55,7 +55,7 @@ html:not([data-focus-keys]) :is(.ads-drop, .ads-swap):focus-within { outline: no
 .ads-segment > button, .ads-chips > button { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: inherit; white-space: nowrap; }
 .ads-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ads-chips > button { min-height: 40px; flex: 1 1 auto; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-:is(.ads-segment, .ads-chips) > button[aria-pressed='true'] { background: #fff; color: #111114; border-color: transparent; }
+:is(.ads-segment, .ads-chips) > button[aria-pressed='true'] { background: var(--kit-chip-active-bg); color: var(--kit-chip-active-ink); border-color: transparent; }
 :is(.ads-segment, .ads-chips) > button:disabled { opacity: 0.45; }
 
 .ads-field { display: grid; gap: 6px; }
@@ -87,7 +87,6 @@ html:not([data-focus-keys]) :is(.ads-drop, .ads-swap):focus-within { outline: no
 .ads-table td.ads-wrap { white-space: normal; min-width: 84px; }
 
 :is([data-system-tone='light'], [data-theme='light']) .ads-segment { color: #111114; }
-:is([data-system-tone='light'], [data-theme='light']) :is(.ads-segment, .ads-chips, .ads-sizes) > button[aria-pressed='true'] { background: #111114; color: #fff; }
 /* The top pill clears its buttons on the light themes with seven :not(#_), and a switch must keep its two looks. */
 html:is([data-system-tone='light'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .ads-advanced [data-switch-track] { background: #a1a1aa !important; }
 html:is([data-system-tone='light'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .ads-advanced [data-switch-track][data-state='checked'] { background: #111114 !important; }

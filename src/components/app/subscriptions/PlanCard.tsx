@@ -10,6 +10,7 @@ import Upload from "@/components/ui/cut-icons/upload";
 import Info from "@/components/ui/cut-icons/information";
 
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -65,7 +66,7 @@ function formatAmount(value: number | undefined, maximumFractionDigits = 4): str
 /** Shared shape for the two "you cannot buy this" notices. */
 function PlanNotice({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 mb-4 rounded-xl bg-white/[0.06] border border-white/10 p-3">
+    <div className="mb-4 flex items-start gap-2">
       <Info className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
       <p className="text-xs text-white/70">{children}</p>
     </div>
@@ -360,7 +361,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
               </AlertDialogDescription>
             </AlertDialogHeader>
             {tokenPay.on ? (
-              <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-2" data-subscribe-tokens>
+              <div className="space-y-2 text-sm" data-subscribe-tokens>
                 <div className="flex justify-between text-zinc-400">
                   <span>{t('subscriptions.youPayNow')}</span>
                   <TokenAmount value={totalDhbEstimate} className="font-medium text-white" />
@@ -373,8 +374,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
                 )}
                 {term > 0 && (
                   <label className="flex items-start gap-2 text-sm text-white">
-                    <input type="checkbox" className="mt-1" checked={autoRenew} disabled={busy}
-                      onChange={(event) => setAutoRenew(event.target.checked)} />
+                    <Checkbox className="mt-0.5" checked={autoRenew} disabled={busy} onCheckedChange={(on) => setAutoRenew(on === true)} />
                     <span>{t('subscriptions.renewEvery', { amount: Number(dhbEstimate).toLocaleString(undefined, { maximumFractionDigits: 3 }), days: term === 12 ? 365 : term * 30 })}
                       <span className="block text-xs text-zinc-400">{t('subscriptions.renewHelp')}</span>
                     </span>
@@ -385,7 +385,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
                 </p>
               </div>
             ) : (
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm">
+            <div className="text-sm">
               <div className="flex justify-between text-zinc-400">
                 <span>{t('subscriptions.planPrice')}</span>
                 <span className="text-white">{formattedPrice}</span>

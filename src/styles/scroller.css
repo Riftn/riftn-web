@@ -813,7 +813,7 @@ html[data-theme="scroller"] :is([data-glass-menu], [data-glass-tooltip], [data-c
 /* Use the same action hierarchy in page content and portalled sheets. */
 html[data-theme="scroller"] {
   & [data-theme-button]:is([data-button-variant="default"], [data-button-variant="secondary"], [data-button-variant="glass"], [data-button-variant="outline"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-keep-white], [data-media-tile]),
-  & :is([data-follow-card], [data-follow-row]) [data-fc-follow] {
+  & [data-follow-row] [data-fc-follow] {
     background: var(--scroller-raised);
     color: hsl(var(--foreground));
     border-color: transparent;

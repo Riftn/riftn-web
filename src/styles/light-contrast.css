@@ -352,6 +352,10 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   & :is(.border-white\/40, .border-white\/50, .border-white\/60, .border-white\/70, .border-white\/80, .border-white\/90):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
     border-color: rgb(11 11 13 / 0.6) !important;
   }
+  /* A chosen chip or tile whose rim is softer than that. */
+  & :is([aria-pressed='true'], [aria-checked='true'], [data-selected='true']):is(.border-white\/20, .border-white\/25, .border-white\/30, .border-white\/35):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    border-color: rgb(11 11 13 / 0.6) !important;
+  }
   /* The ring around the picked card, or the message just jumped to. */
   & :is(.ring-white, .ring-white\/40, .ring-white\/50, .ring-white\/60, .ring-white\/70, .ring-white\/80):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
     --tw-ring-color: rgb(11 11 13 / 0.7) !important;

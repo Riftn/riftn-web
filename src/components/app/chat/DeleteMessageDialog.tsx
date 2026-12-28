@@ -15,7 +15,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, EyeOff, Trash2, X } from 'lucide-react';
+import { EyeOff, Trash2, X } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -23,7 +23,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { cn } from '@/lib/utils';
 import { setChatDeleteChoice, useChatDeleteChoice } from '@/lib/chat-delete-choice';
 
 export type DeleteScope = 'me' | 'everyone';
@@ -142,14 +141,7 @@ export function DeleteMessageDialog({
             onClick={() => setRemember((v) => !v)}
             className={ROW}
           >
-            <span
-              className={cn('grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] transition-colors [&>svg]:h-3 [&>svg]:w-3')}
-              style={remember
-                ? { background: 'var(--stage-accent, #fff)', color: 'var(--stage-on-accent, #000)' }
-                : { boxShadow: 'inset 0 0 0 1.5px var(--stage-muted, #9a9aa2)' }}
-            >
-              {remember && <Check strokeWidth={3.5} />}
-            </span>
+            <span aria-hidden data-tick data-state={remember ? 'checked' : 'unchecked'} />
             <span className="min-w-0 flex-1">
               <span className="block">{t('msgDelete.remember', { defaultValue: 'Remember my choice' })}</span>
               {remember && (

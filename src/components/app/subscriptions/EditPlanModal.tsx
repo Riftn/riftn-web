@@ -26,6 +26,7 @@ import {
   subscriptionPaymentToken,
 } from '@/lib/subscription-pricing';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { StatusNote } from '@/components/app/StatusNote';
 
 interface EditPlanModalProps {
   open: boolean;
@@ -285,19 +286,17 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
               so it silently did nothing. Whether a plan can be bought is
               decided on chain — which is what this says instead. */}
           {published && (priceChanged || durationChanged) && (
-            <div className="rounded-xl bg-white/[0.06] border border-white/10 p-3">
-              <p className="text-xs text-white/70">
-                {t('subscriptions.republishWarning', {
-                  field: t(
-                    priceChanged && durationChanged
-                      ? 'subscriptions.fieldPriceAndDuration'
-                      : priceChanged
-                        ? 'subscriptions.fieldPrice'
-                        : 'subscriptions.fieldDuration',
-                  ),
-                })}
-              </p>
-            </div>
+            <StatusNote>
+              {t('subscriptions.republishWarning', {
+                field: t(
+                  priceChanged && durationChanged
+                    ? 'subscriptions.fieldPriceAndDuration'
+                    : priceChanged
+                      ? 'subscriptions.fieldPrice'
+                      : 'subscriptions.fieldDuration',
+                ),
+              })}
+            </StatusNote>
           )}
 
           {/* Submit */}

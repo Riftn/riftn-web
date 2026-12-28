@@ -3,13 +3,12 @@ import { AppState } from '@/components/app/AppState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import Sparkles from "@/components/ui/cut-icons/assistant";
-
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { Input } from '@/components/ui/input';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserSkills, type UserSkill } from '@/hooks/use-user-skills';
 import { SkillCard } from './SkillCard';
@@ -29,7 +28,8 @@ const FILTER_KEYS: Record<Filter, string> = {
   mine: 'skills.filterMine',
 };
 
-export function SkillsLibrary() {
+/** `bare`: the pop-up around it already says what this is. */
+export function SkillsLibrary({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
@@ -56,31 +56,12 @@ export function SkillsLibrary() {
     });
   }, [skills, query, filter, walletAddress]);
 
-  const counts = useMemo(() => {
-    const wallet = walletAddress?.toLowerCase();
-    return {
-      all: skills.length,
-      featured: skills.filter((s) => s.is_featured).length,
-      mine: skills.filter((s) => wallet && s.creator_wallet_address.toLowerCase() === wallet).length,
-    } as Record<Filter, number>;
-  }, [skills, walletAddress]);
-
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4" /> {t('skills.skills')}
-        </h2>
-        <LiquidGlassBubble2
-          onClick={() => { setEditing(null); setCreateOpen(true); }}
-          disabled={!walletAddress}
-          label={t('skills.createSkill')}
-          icon={<Plus className="w-4 h-4" />}
-          width="150px"
-        />
-      </div>
+      {!bare && <h2 className="text-lg font-semibold text-white">{t('skills.skills')}</h2>}
 
-      <div className="relative">
+      <div className="flex items-center gap-2">
+      <div className="relative min-w-0 flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
         <Input
           type="search"
@@ -89,6 +70,15 @@ export function SkillsLibrary() {
           placeholder={t('common.search')}
           className="pl-9 bg-white/5 border-white/10"
         />
+      </div>
+        <KitButton
+          variant="quiet"
+          className="shrink-0"
+          onClick={() => { setEditing(null); setCreateOpen(true); }}
+          disabled={!walletAddress}
+        >
+          <Plus className="w-4 h-4" /> {t('skills.createSkill')}
+        </KitButton>
       </div>
 
       {/* Filter — full-width segmented control, one row of its own so it never
@@ -109,26 +99,19 @@ export function SkillsLibrary() {
               }`}
             >
               {t(FILTER_KEYS[f])}
-              <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-white/5 text-zinc-400'}`}>
-                {counts[f]}
-              </span>
             </button>
           );
         })}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="aspect-[4/3] rounded-2xl theme-skeleton border border-white/5 animate-pulse" />
-          ))}
-        </div>
+        <PageRowsLoading rows={4} bare />
       ) : isError && !skills.length ? (
         <LoadFailed onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
         <AppState icon="assistant" title={query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="divide-y divide-white/10">
           {filtered.map((s) => (
             <SkillCard key={s.id} skill={s} onClick={() => navigate(`/app/assistant?skill=${s.slug}`)} />
           ))}

@@ -29,7 +29,6 @@ import Lock from "@/components/ui/cut-icons/privacy";
 import Pencil from "@/components/ui/cut-icons/edit";
 
 import Share2 from "@/components/ui/cut-icons/feedshare";
-import X from "@/components/ui/cut-icons/close";
 
 import { RsvpButtons } from './RsvpButtons';
 import { cn } from '@/lib/utils';
@@ -311,13 +310,6 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    aria-label={t('common.close')}
-                    onClick={() => onOpenChange(false)}
-                    className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
-                  >
-                    <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>

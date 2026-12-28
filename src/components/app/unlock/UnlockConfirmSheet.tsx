@@ -23,12 +23,11 @@ interface UnlockConfirmSheetProps {
   priceLabel: string;
   dhbLabel: string;
   phase: UnlockPhase;
-  doneLabel: string;
   onPay: () => void;
 }
 
 export function UnlockConfirmSheet({
-  open, onOpenChange, title, who, sub, previewUrl, priceLabel, dhbLabel, phase, doneLabel, onPay,
+  open, onOpenChange, title, who, sub, previewUrl, priceLabel, dhbLabel, phase, onPay,
 }: UnlockConfirmSheetProps) {
   const { t } = useTranslation();
   const busy = phase === 'paying' || phase === 'confirming';
@@ -37,11 +36,8 @@ export function UnlockConfirmSheet({
       <DrawerContent column glass className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-unlock-sheet={phase}>
         {phase === 'done' ? (
           <div className="flex flex-col items-center gap-2 py-8 text-white">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-current text-white animate-in zoom-in-50 duration-300">
-              <Check className="h-7 w-7" strokeWidth={2.6} />
-            </span>
+            <Check className="h-8 w-8" strokeWidth={2.6} />
             <p className="text-lg font-semibold">{t('dmPaidLock.sheetUnlocked', 'Unlocked')}</p>
-            <p className="text-sm text-white/65">{doneLabel}</p>
           </div>
         ) : (
           <>

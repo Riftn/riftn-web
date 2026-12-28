@@ -12,11 +12,11 @@ export function SkillsBrowserModal({ open, onOpenChange }: Props) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto bg-black/80 backdrop-blur-[24px] border-white/10">
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto border-white/10">
         <DialogHeader>
           <DialogTitle className="text-white">{t('skills.skillsLibrary')}</DialogTitle>
         </DialogHeader>
-        <SkillsLibrary />
+        <SkillsLibrary bare />
       </DialogContent>
     </Dialog>
   );

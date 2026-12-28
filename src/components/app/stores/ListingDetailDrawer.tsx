@@ -196,7 +196,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
         <div className="px-4 pb-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {/* Photo gallery: swipe on phones, arrows on devices with a mouse. */}
           {images.length > 0 && (
-            <div className="group relative mx-auto aspect-square max-h-[40vh] overflow-hidden rounded-xl bg-muted">
+            <div className="group relative mx-auto aspect-square max-h-[40vh] overflow-hidden rounded-xl bg-white/5">
               <div
                 ref={galleryRef}
                 data-vaul-no-drag
@@ -272,7 +272,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                       aria-checked={selected}
                       disabled={out}
                       onClick={() => setVariantId(v.id)}
-                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-white/10 bg-white/[0.05] text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
+                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.05] text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
                     >
                       {v.label}
                       {v.price != null && <span className={selected ? 'ml-1.5 opacity-80' : 'ml-1.5 text-muted-foreground'}>${v.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}

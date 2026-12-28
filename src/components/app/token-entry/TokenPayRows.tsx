@@ -5,7 +5,7 @@ import { TokenAmount } from '@/components/app/subscriptions/TokenAmount';
 export function TokenPayRows({ label, cost, balance, note }: { label?: string; cost?: number; balance: number | null; note?: string }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl bg-white/5 border border-white/10 p-4 text-sm space-y-2" data-token-pay>
+    <div className="space-y-2 text-sm" data-token-pay>
       {cost !== undefined && (
         <div className="flex justify-between gap-3 text-zinc-400">
           <span>{label}</span>

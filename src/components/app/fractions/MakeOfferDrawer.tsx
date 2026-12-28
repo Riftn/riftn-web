@@ -117,14 +117,12 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
 
           {/* Summary */}
           {qty > 0 && prc > 0 && (
-            <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-              <div className="flex justify-between text-sm">
-                <span className="text-white/60">{t('fractions.totalOfferValue')}</span>
-                <span className="text-white font-medium flex items-center gap-1.5">
-                  <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-                  {total.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                </span>
-              </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-white/60">{t('fractions.totalOfferValue')}</span>
+              <span className="text-white font-medium flex items-center gap-1.5">
+                <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
+                {total.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              </span>
             </div>
           )}
 

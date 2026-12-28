@@ -98,7 +98,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
                 value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
                 placeholder={_copy("copy.c90ad8c46274", { defaultValue: "Room name" })}
-                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
               />
             </div>
             <div className="space-y-1.5">
@@ -107,7 +107,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
                 value={roomDescription}
                 onChange={(e) => setRoomDescription(e.target.value)}
                 placeholder={_copy("copy.3858fb70fcea", { defaultValue: "Room description" })}
-                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
               />
             </div>
             <Button
@@ -115,7 +115,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
               disabled={isSaving}
               className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-medium gap-2"
             >
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}{_copy("copy.ec92e1dc9bb3", { defaultValue: "Save settings" })}</Button>
+              {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}{_copy("copy.ec92e1dc9bb3", { defaultValue: "Save settings" })}</Button>
           </div>
 
           {/* Divider */}
@@ -130,7 +130,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
                 value={modAddress}
                 onChange={(e) => setModAddress(e.target.value)}
                 placeholder={_copy("copy.9b37f756f45a", { defaultValue: "Wallet address (0x...)" })}
-                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 flex-1 text-sm"
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 flex-1 text-sm"
               />
               <Button
                 onClick={handleAddModerator}

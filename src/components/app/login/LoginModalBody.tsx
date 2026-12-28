@@ -591,7 +591,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
   }, [setStep]);
 
   const profileMovedNotice = profileMovedMessage ? (
-    <div role="alert" className="flex items-start gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-sm text-white">
+    <div role="alert" className="flex items-start gap-2 text-sm text-white">
       <Wallet className="w-4 h-4 mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0 space-y-1">
         <p className="font-medium">{t('loginModal.profileMovedTitle', 'Your profile moved')}</p>
@@ -669,7 +669,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       } catch { /* clipboard blocked in this browser */ }
     };
     return (
-      <div role="alert" className="flex items-start gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-sm text-white">
+      <div role="alert" className="flex items-start gap-2 text-sm text-white">
         <span className="shrink-0"><GoogleIcon /></span>
         <div className="flex-1 min-w-0 space-y-2">
           <p className="font-medium">
@@ -716,7 +716,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       )}
       {profileMovedNotice}
       {walletSignupBlocked && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-sm text-white">
+        <div role="alert" className="flex items-start gap-2 text-sm text-white">
           <Wallet className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0 space-y-1">
             <p className="font-medium">{t('loginModal.walletBlockedTitle', 'This wallet is brand new')}</p>
@@ -872,7 +872,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       )}
       {profileMovedNotice}
       {walletSignupBlocked && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-sm text-white">
+        <div role="alert" className="flex items-start gap-2 text-sm text-white">
           <Wallet className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0 space-y-1">
             <p className="font-medium">{t('loginModal.walletBlockedTitle', 'This wallet is brand new')}</p>

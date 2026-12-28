@@ -3691,7 +3691,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             no history, it only stops new ones. */}
         {commentsDisabled ? (
           <div data-comment-composer="off" className={cn("mt-auto", isMobile ? "pt-2 pb-1" : "pt-3")}>
-            <div className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3">
+            <div className="flex items-center justify-center gap-2 px-4 py-3">
               <MessageSquare className="w-4 h-4 text-zinc-500 shrink-0" />
               <span className="text-sm text-zinc-400">{t('comments.turnedOff')}</span>
             </div>
@@ -3701,7 +3701,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
              thread is readable and not writable. Says WHY, because "nothing
              happens when I tap the box" is the alternative. */
           <div data-comment-composer="kids-only" className={cn("mt-auto", isMobile ? "pt-2 pb-1" : "pt-3")}>
-            <div className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3">
+            <div className="flex items-center justify-center gap-2 px-4 py-3">
               <Baby className="w-4 h-4 text-zinc-500 shrink-0" />
               <span className="text-sm text-zinc-400 text-center">
                 {t('comments.kidsOnlyThread', 'This post is for kids. Only Kids Mode can comment on it.')}
@@ -3729,7 +3729,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           {/* Common Ground: say up front that the first reply goes through the
               steps, so the sheet is not a surprise when Post is tapped. */}
           {commonGround && !isOwnThread && (
-            <div data-common-ground-banner className="mb-2 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+            <div data-common-ground-banner className="mb-2 flex items-start gap-2">
               <Handshake className="w-4 h-4 mt-0.5 shrink-0 text-zinc-300" />
               <p className="text-xs text-zinc-300">{t('conversation.commonGround.banner')}</p>
             </div>

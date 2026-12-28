@@ -57,7 +57,7 @@ const isOwnToken = (address?: string, symbol?: string) =>
 export function SwapActionCard(props: SwapActionCardProps) {
   const { action } = props;
   if (DHB_SALES_PAUSED && (isOwnToken(action.tokenOut, action.tokenOutSymbol) || isOwnToken(action.tokenIn, action.tokenInSymbol))) {
-    return <TokenLaunchNotify compact className="mt-2" />;
+    return <TokenLaunchNotify compact className="mt-2 rounded-xl border border-white/10 bg-white/5 p-4" />;
   }
   return <SwapActionCardMarket {...props} />;
 }

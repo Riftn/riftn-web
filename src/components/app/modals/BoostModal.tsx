@@ -204,7 +204,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
     <>
     <Drawer open={open && !buyOpen} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pb-2">
+        <DrawerHeader className="pl-0 pb-2 text-left">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             <ThemedIcon icon="superpowers" alt="" className="w-8 h-8 object-contain" />
             {t('superpowers.title')}
@@ -226,10 +226,10 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4 py-2 max-h-[70vh] overflow-y-auto">
-            {postTitle && <p className="text-xs text-zinc-400 line-clamp-2 px-1">{postTitle}</p>}
+          <div className="flex flex-col gap-4 py-2">
+            {postTitle && <p className="text-xs text-zinc-400 line-clamp-2">{postTitle}</p>}
 
-            <div className="flex items-center gap-3 rounded-xl bg-white/5 p-4">
+            <div className="flex items-center gap-3">
               {badgeArt && <img src={badgeArt} alt={status.tier} className="w-9 h-9 shrink-0" />}
               <div className="min-w-0 flex-1">
                 <p className="text-white text-sm font-medium">{status.tier}</p>
@@ -268,7 +268,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                   return (
                     <div
                       key={booking.id}
-                      className="flex items-center gap-3 rounded-[10px] px-2 py-2"
+                      className="flex items-center gap-3 py-2"
                     >
                       <SuperPowerIcon power={booking.power} alt="" className="w-6 h-6 shrink-0 object-contain" />
                       <p className="min-w-0 flex-1 text-[13px] text-white leading-snug">{line}</p>
@@ -276,7 +276,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                         {formatTimeAgo(booking.startsAt)}
                       </span>
                       {booking.signalDeliveryStatus === 'sent' && (
-                        <Check className="w-3.5 h-3.5 shrink-0 text-green-400" aria-hidden="true" />
+                        <Check className="w-3.5 h-3.5 shrink-0 text-white" aria-hidden="true" />
                       )}
                     </div>
                   );
@@ -297,7 +297,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                     onClick={() => power.enabled && setChosen(power.key)}
                     disabled={!power.enabled}
                     className={cn(
-                      'flex items-start gap-3 rounded-lg p-3 text-left transition-colors',
+                      '-mx-2 flex items-start gap-3 rounded-lg px-2 py-3 text-left transition-colors',
                       isChosen ? 'bg-white/10' : 'hover:bg-white/5',
                       !power.enabled && 'opacity-50 cursor-not-allowed',
                     )}
@@ -307,7 +307,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                       <span className="flex items-center gap-2">
                         <span className="text-sm text-white">{power.label}</span>
                         {isChosen && power.enabled && (
-                          <Check className="w-3.5 h-3.5 text-green-400" />
+                          <Check className="w-3.5 h-3.5 text-white" />
                         )}
                       </span>
                       <span className="block text-[12px] text-zinc-500 leading-snug">

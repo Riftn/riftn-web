@@ -231,9 +231,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
         aria-label={selectMode ? name : t('network.viewProfileOf', { name, defaultValue: 'View {{name}}' })}
       >
         {selectMode && (
-          <span aria-hidden className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors', selected ? 'border-white bg-white text-zinc-950 [html[data-system-tone=light]_&]:border-[#111114] [html[data-system-tone=light]_&]:bg-[#111114] [html[data-system-tone=light]_&]:text-white [html[data-theme=light]_&]:border-[#111114] [html[data-theme=light]_&]:bg-[#111114] [html[data-theme=light]_&]:text-white' : 'border-white/30 [html[data-system-tone=light]_&]:border-black/30 [html[data-theme=light]_&]:border-black/30')}>
-            {selected && <Check className="h-3.5 w-3.5" />}
-          </span>
+          <span aria-hidden data-tick data-state={selected ? 'checked' : 'unchecked'} className="text-white" />
         )}
         <Avatar className="h-10 w-10 shrink-0">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
@@ -1079,9 +1077,7 @@ export function FollowersListDrawer({
                   onClick={() => (group.id === FAVORITES_GROUP_ID ? toggleFavorite(user.address) : toggleMember(group.id, user.address))}
                   className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
                 >
-                  <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', member ? 'border-white bg-white text-zinc-950' : 'border-white/30')}>
-                    {member && <Check className="h-3.5 w-3.5" />}
-                  </span>
+                  <span aria-hidden data-tick data-state={member ? 'checked' : 'unchecked'} />
                   <span className="min-w-0 flex-1 truncate">{listName(group)}</span>
                   <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">{formatCount(group.members.length)}</span>
                 </button>

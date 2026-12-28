@@ -62,8 +62,8 @@ export function ArcadeFinderBar({ finder, places, focus, onEnter }: { finder: Fi
   // Only what is there to be found.
   const genres = GENRES.filter((genre) => places.some((place) => factsOf(place.id).genre === genre));
   const chip = (key: string, on: boolean, label: string, press: () => void) => (
-    <button key={key} type="button" data-filter-chip data-active={on ? 'true' : 'false'} aria-pressed={on} onClick={press}
-      className={cn('min-h-11 shrink-0 rounded-lg px-3 text-[13px] font-semibold transition-colors sm:min-h-9', on ? 'bg-white text-black' : 'bg-zinc-800 text-zinc-200 [@media(hover:hover)]:hover:bg-zinc-700')}>{label}</button>
+    <button key={key} type="button" aria-pressed={on} onClick={press}
+      className={cn('min-h-11 shrink-0 rounded-lg border px-3 text-[13px] font-semibold transition-colors sm:min-h-9', on ? 'border-transparent bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-200 [@media(hover:hover)]:hover:bg-white/10')}>{label}</button>
   );
   return (
     <div className="flex min-w-0 flex-col gap-3" role="search">
@@ -72,7 +72,7 @@ export function ArcadeFinderBar({ finder, places, focus, onEnter }: { finder: Fi
           <Search className="pointer-events-none absolute start-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" aria-hidden />
           <Input type="search" enterKeyHint="search" autoFocus={focus} value={look.query} maxLength={60} placeholder={t('arcade.findHint', 'Search games and creators')} aria-label={t('arcade.findHint', 'Search games and creators')}
             onChange={(event) => change({ query: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }}
-            className="h-11 rounded-[10px] border-zinc-700 bg-zinc-800 ps-10 text-base text-white placeholder:text-zinc-400 sm:text-sm" />
+            className="h-11 rounded-[10px] border-white/10 bg-white/5 ps-10 text-base text-white placeholder:text-zinc-400 sm:text-sm" />
         </div>
         <div className="flex min-w-0 gap-2">
           <Pick label={t('arcade.genre', 'Genre')} value={look.genre ?? ''} options={[['', t('arcade.allGenres', 'All genres')], ...genres.map((genre): [string, string] => [genre, words.genre[genre]])]} onPick={(genre) => change({ genre: (genre || null) as Genre | null })} />

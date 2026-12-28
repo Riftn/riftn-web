@@ -2375,7 +2375,6 @@ function UnlockRevealGallery() {
         priceLabel="$5"
         dhbLabel="≈ 5,000 tokens"
         phase={phase ?? 'idle'}
-        doneLabel="Opening your photo…"
         onPay={() => setPhase('paying')}
       />
     </section>

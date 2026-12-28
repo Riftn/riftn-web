@@ -2,7 +2,6 @@ import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, Loader2 } from 'lucide-react';
-import Coins from '@/components/ui/cut-icons/coins';
 import Share2 from '@/components/ui/cut-icons/feedshare';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
@@ -18,7 +17,6 @@ import { useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
 import { PlatformIcon } from '@/components/app/settings/platform-icon';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
-const CARD = 'rounded-2xl border border-white/10 bg-white/[0.06] p-4';
 const LABEL = 'mb-2 text-xs font-medium text-white/50';
 
 interface MultiPostSheetViewProps {
@@ -95,19 +93,19 @@ export function MultiPostSheetView({
               {using > 0 && <span className="normal-case tracking-normal">{t('multiPost.creditsUsed', { count: using, balance })}</span>}
             </div>
             {loading ? (
-              <PageRowsLoading rows={2} picture="h-8 w-8" className="px-4 py-3" />
+              <PageRowsLoading rows={2} picture="h-5 w-5" className="py-3" />
             ) : onRetry ? (
               <LoadFailed onRetry={onRetry} />
             ) : accounts.length === 0 ? (
               <p className="text-sm text-white/60">{t('multiPost.noAccounts')}</p>
             ) : (
-              <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06]">
+              <div className="divide-y divide-white/10">
                 {accounts.map((account) => {
                   const on = !account.pending && selected.includes(account.id);
                   const name = PLATFORM_NAMES[account.platform] ?? account.platform;
                   return (
-                    <div key={account.id} className="flex items-center gap-3 px-4 py-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10"><PlatformIcon platform={account.platform} /></span>
+                    <div key={account.id} className="flex items-center gap-3 py-3">
+                      <PlatformIcon platform={account.platform} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm">{name}</span>
                         <span className="block truncate text-xs text-white/50">
@@ -153,12 +151,11 @@ export function MultiPostSheetView({
           </section>
 
           <section aria-label={t('multiPost.creditsHeading')}>
-            <div className={LABEL}>{t('multiPost.creditsHeading')}</div>
-            <div className={CARD}>
-              <div className="mb-3 flex items-center gap-2">
-                <Coins className="h-4 w-4" />
-                <span className="text-sm font-medium">{t('multiPost.credits', { count: balance })}</span>
-              </div>
+            <div className={cn(LABEL, 'flex items-center justify-between gap-2')}>
+              <span>{t('multiPost.creditsHeading')}</span>
+              {balance > 0 && <span className="text-white">{t('multiPost.credits', { count: balance })}</span>}
+            </div>
+            <div>
               <div className="mb-1 flex items-baseline justify-between text-sm">
                 <span className="text-white/80">{t('multiPost.topUpTitle')}</span>
                 <span className="text-emerald-300">

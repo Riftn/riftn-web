@@ -58,7 +58,8 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   @media (max-width: 639px) {
     & :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [data-kit-tabs]:not([data-kit-pill-tabs]) { padding-inline: 16px; }
   }
-  & [data-kit-chip] {
+  /* In a pop-up a choice keeps its key: bare words there read like text. */
+  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *)) {
     position: relative;
     height: 40px;
     padding: 0 !important;
@@ -68,9 +69,9 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     color: var(--lo-mute) !important;
     font-size: 15px;
   }
-  & [data-kit-chip][data-size='sm'] { height: 34px; font-size: 13px; }
-  & [data-kit-chip][data-active='true'] { color: #fff !important; }
-  & [data-kit-chip][data-active='true']:not([data-size='sm'])::after {
+  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-size='sm'] { height: 34px; font-size: 13px; }
+  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-active='true'] { color: #fff !important; }
+  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-active='true']:not([data-size='sm'])::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
@@ -160,7 +161,6 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
 
   /* A pop-up, a page that asks one question, or a page outside the app that a stranger lands on: its buttons
      are soft keys, never bare words that read like text and never a white slab. */
-  & [data-tip-chips] { gap: 22px; }
   & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet], [data-one-task], [data-glass-page]:not(#app-root *, [data-creator-page], [data-builder-surface])) [data-kit-button] {
     padding-inline: 16px;
     background: rgb(255 255 255 / 0.08) !important;

@@ -176,7 +176,7 @@ html[data-theme="war"] .article-cover { outline: 1px solid var(--art-glass-line)
   align-items: center;
   gap: 6px;
   border: 1px solid var(--art-line);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 6px 12px;
   color: var(--art-ink-2);
   font-size: 13px;
@@ -189,7 +189,7 @@ html[data-theme="war"] .article-cover { outline: 1px solid var(--art-glass-line)
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 8px 16px;
   font-weight: 600;
   font-size: 14px;
@@ -204,7 +204,7 @@ html[data-theme="war"] :is(.article-chip, .article-cta, .article-pill) { border-
 .article-pill {
   background: var(--art-glass);
   border: 1px solid var(--art-glass-line);
-  border-radius: 999px;
+  border-radius: 12px;
   backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }

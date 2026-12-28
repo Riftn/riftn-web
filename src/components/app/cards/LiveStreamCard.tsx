@@ -3771,7 +3771,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {/* Activity Log Drawer */}
       <Drawer open={showActivityLog} onOpenChange={setShowActivityLog}>
         <DrawerContent column glass className="px-4 pb-8 max-h-[70dvh]">
-          <DrawerHeader className="border-b border-white/10 mb-4">
+          <DrawerHeader className="pl-0 border-b border-white/10 mb-4 text-left">
             <DrawerTitle className="text-white flex items-center gap-2">
               <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream activity" })}</DrawerTitle>
           </DrawerHeader>

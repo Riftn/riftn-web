@@ -39,7 +39,7 @@ export function SlowKeyframeNotice({ streamId }: { streamId?: string | null }) {
   if (gap == null || gap <= SLOW_KEYFRAME_WARN_SEC) return null;
   const secs = Math.max(3, Math.round(gap));
   return (
-    <div role="status" data-testid="slow-keyframe-notice" className="flex gap-3 rounded-xl border border-white/15 bg-white/[0.06] p-3">
+    <div role="status" data-testid="slow-keyframe-notice" className="flex gap-3">
       <Timer className="mt-0.5 h-4 w-4 shrink-0 text-white" aria-hidden />
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold leading-5 text-white">

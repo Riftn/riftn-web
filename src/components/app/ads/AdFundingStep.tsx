@@ -321,7 +321,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
   return (
     <div className="flex flex-col gap-4">
       {/* What is missing */}
-      <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 space-y-2.5">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between text-sm">
           <span className="text-zinc-400">{t('ads.yourDhbOnBase')}</span>
           <span className="text-zinc-300">{formatCompact(haveDhb)} <DhbCoin /></span>

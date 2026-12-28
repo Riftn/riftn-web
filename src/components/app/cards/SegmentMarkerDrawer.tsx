@@ -90,7 +90,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
       {/* No overlay dim and no modal lock: the point is to watch the video
           underneath while marking where the sponsor read ends. */}
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pb-2">
+        <DrawerHeader className="pl-0 pb-2 text-left">
           <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
@@ -149,7 +149,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
         </div>
 
         {/* Existing */}
-        <div className="mt-4 max-h-[40vh] overflow-y-auto">
+        <div className="mt-4">
           {isLoading ? (
             <PageRowsLoading rows={3} className="py-2" />
           ) : isError && !segments.length ? (

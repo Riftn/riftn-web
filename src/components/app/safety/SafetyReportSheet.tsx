@@ -53,9 +53,8 @@ export default function SafetyReportSheet({ report, onClose, send }: {
               aria-checked={reason === id}
               onClick={() => setReason(id)}
               data-selected={reason === id ? 'true' : undefined}
-              data-keep-white={reason === id ? '' : undefined}
-              className={reason === id ? 'h-10 rounded-[10px] bg-white px-3 text-[13px] font-semibold text-black' : 'h-10 rounded-[10px] px-3 text-[13px] font-semibold text-white'}
-              style={reason === id ? undefined : KIT_BOX}
+              className={reason === id ? 'h-10 rounded-[10px] px-3 text-[13px] font-semibold' : 'h-10 rounded-[10px] px-3 text-[13px] font-semibold text-white'}
+              style={reason === id ? { background: 'var(--kit-chip-active-bg)', color: 'var(--kit-chip-active-ink)' } : KIT_BOX}
             >
               {tx(key)}
             </button>

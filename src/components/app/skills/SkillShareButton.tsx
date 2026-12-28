@@ -16,7 +16,7 @@ export function SkillShareComposer({ slug, onClose }: { slug: string; onClose: (
 }
 
 /** `onShare`: a sheet holding this button closes itself and shows the composer, so the two never stack. */
-export function SkillShareButton({ slug, onShare }: { slug: string; onShare?: () => void }) {
+export function SkillShareButton({ slug, onShare, iconOnly }: { slug: string; onShare?: () => void; iconOnly?: boolean }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [open, setOpen] = useState(false);
@@ -24,12 +24,12 @@ export function SkillShareButton({ slug, onShare }: { slug: string; onShare?: ()
     <div data-no-navigate onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
       <button
         type="button"
-        className="flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 rounded-lg"
+        className={iconOnly ? 'flex size-9 items-center justify-center text-white/70 hover:text-white' : 'flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 rounded-lg'}
         onClick={() => { if (!isAuthenticated) { openLoginModal(); return; } if (onShare) onShare(); else setOpen(true); }}
         aria-label={t('postOptions.share')}
       >
-        <Share className="w-3.5 h-3.5" />
-        {t('postOptions.share')}
+        <Share className={iconOnly ? 'size-4' : 'w-3.5 h-3.5'} />
+        {!iconOnly && t('postOptions.share')}
       </button>
       {open && <SkillShareComposer slug={slug} onClose={() => setOpen(false)} />}
     </div>

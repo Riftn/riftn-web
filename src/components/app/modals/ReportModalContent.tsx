@@ -247,13 +247,13 @@ export function ReportModal({
         >
           {/* Reason Selection */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-zinc-300">{_copy("copy.194c91101778", { defaultValue: "Why are you reporting this?" })}</Label>
             {isLoadingReasons ? (
               <PageRowsLoading rows={4} className="py-2" />
             ) : (
               <RadioGroup 
                 value={selectedReason} 
                 onValueChange={setSelectedReason}
+                aria-label={_copy("copy.194c91101778", { defaultValue: "Why are you reporting this?" })}
                 className="-mx-3 gap-0"
               >
                 {reasons.map((reason) => (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import Play from '@/components/ui/cut-icons/play';
 import { apiCall } from '@/lib/api/dehub/core';
 
@@ -53,12 +54,7 @@ function PreviewPlayer({ tokenId }: { tokenId: string }) {
   return (
     <div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-[var(--control-fill,transparent)]">
       {failed ? (
-        <div className="space-y-3 p-3 text-center">
-          <p role="status" className="text-sm text-foreground">{t('ppvPreview.unavailable', { defaultValue: 'Preview unavailable' })}</p>
-          <Button variant="glass" onClick={() => { setFailed(false); setUrl(''); setAttempt(value => value + 1); }}>
-            {t('ppvPreview.retry', { defaultValue: 'Try again' })}
-          </Button>
-        </div>
+        <LoadFailed onRetry={() => { setFailed(false); setUrl(''); setAttempt(value => value + 1); }} />
       ) : url ? (
         <video
           className="h-full w-full bg-black object-contain"

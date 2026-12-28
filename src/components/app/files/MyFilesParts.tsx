@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Globe, Link2, Lock, Users, Check, Copy, Play } from 'lucide-react';
+import { Globe, Link2, Lock, Users, Copy, Play } from 'lucide-react';
 import { cachedThumb, canThumb, thumbUrl } from './file-thumbs';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -267,14 +267,12 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
             className="flex w-full items-center gap-3 py-3 text-left disabled:opacity-45"
             style={{ borderColor: 'var(--kit-hairline)' }}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white" style={{ background: 'var(--kit-chip-bg)' }}>{m.icon}</span>
+            <span className="grid w-6 shrink-0 place-items-center text-white">{m.icon}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold text-white">{m.label}</span>
               <span className="block text-[13px] text-zinc-400">{m.hint}</span>
             </span>
-            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', mode === m.id ? 'border-transparent bg-white text-black' : 'border-white/30')}>
-              {mode === m.id ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
-            </span>
+            <span aria-hidden data-tick="radio" data-state={mode === m.id ? 'checked' : 'unchecked'} className="text-white" />
           </button>
         ))}
       </div>

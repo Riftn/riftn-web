@@ -6,7 +6,7 @@ import { personMenu } from '@/lib/item-menu';
  * One suggested account as a mini profile: their cover banner, the avatar
  * sitting over its lower edge, name and badge, @handle, two lines of bio, why
  * they were suggested (people you know who follow them, or that they follow
- * you), their follower count and a solid Follow button. A bare X in the
+ * you), their follower count and Follow, drawn into the card's bottom corner. A bare X in the
  * banner's top corner skips them: just the glyph, no chip behind it.
  *
  * Used by the feed's follow row and by Explore. All colour, radius and glass
@@ -197,7 +197,7 @@ export function FollowCardPlaceholder() {
         </span>
         <span data-fc-handle>&nbsp;</span>
         <p data-fc-bio>&nbsp;</p>
-        <div data-fc-foot><span className="h-8" /></div>
+        <div data-fc-foot><span className="h-[30px]" /></div>
       </div>
     </article>
   );

@@ -203,7 +203,7 @@ export function WhySeeingSheet({ open, onOpenChange, tokenId, authorId, authorLa
     <Drawer open={open} onOpenChange={onOpenChange}>
       {open && (
         <DrawerContent scrollable column glass className="px-4 pb-6" data-why-seeing-sheet>
-          <DrawerHeader className="pb-2">
+          <DrawerHeader className="pl-0 pb-2 text-left">
             <DrawerTitle className="text-lg text-white">{t('whySeeing.title')}</DrawerTitle>
             <DrawerDescription className="sr-only">{t('whySeeing.subtitle')}</DrawerDescription>
           </DrawerHeader>

@@ -97,7 +97,6 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useTapGestures } from '@/hooks/use-tap-gestures';
 import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
-import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
 import { SubscribeFromPrice } from './SubscribeFromPrice';
 import { isTokenUnlocked, markTokenUnlocked } from '@/lib/unlocked-tokens-store';
@@ -136,6 +135,7 @@ const BoostModal = lazy(() =>
  * Lazy for the same reason, and more so: the subscriber sheet renders PlanCard,
  * which reaches the subscription contracts. Feed cards are the boot path.
  */
+const GateSheet = lazy(() => import('./GateSheet'));
 const SubscriberGateDrawer = lazy(() =>
   import('./SubscriberGateDrawer').then((m) => ({ default: m.SubscriberGateDrawer }))
 );
@@ -562,7 +562,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }}
           />
           {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-2">
+            <DrawerHeader className="pl-0 pb-2 text-left">
               <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-1">
@@ -999,7 +999,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       {/* Poll Creator Drawer */}
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent column glass className="px-4 pb-8" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-          <DrawerHeader className="pb-2">
+          <DrawerHeader className="pl-0 pb-2 text-left">
             <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3 mt-1">
@@ -1114,43 +1114,21 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       {isLocked && (
         <Drawer open={showLockedDrawer} onOpenChange={setShowLockedDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Lock className="w-5 h-5 text-white" />
-                {t('drawers.gatedTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowLockedDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              {post.lockedPrice && post.lockedPrice > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.mustHoldToView')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={formatCompact(post.lockedPrice)} currency={post.lockedCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.gatedDescription')}
-              </p>
-              {post.lockedPrice && post.lockedPrice > 0 && (
-                <VerifyUnlockButton
-                  requiredAmount={post.lockedPrice}
-                  currency={post.lockedCurrency || 'DHB'}
-                  tokenAddress={post.lockedTokenAddress}
-                  chainId={post.lockedChainId}
-                  onUnlocked={() => {
-                    setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(post.id);
-                    queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
-                    queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
-                  }}
-                />
-              )}
-            </div>
+            <Suspense fallback={<GateSheetLoading />}>
+              <GateSheet
+                price={post.lockedPrice}
+                currency={post.lockedCurrency}
+                tokenAddress={post.lockedTokenAddress}
+                chainId={post.lockedChainId}
+                onUnlocked={() => {
+                setShowLockedDrawer(false);
+                setLocallyUnlocked(true);
+                markTokenUnlocked(post.id);
+                queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
+                queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
+                }}
+              />
+            </Suspense>
           </DrawerContent>
         </Drawer>
       )}

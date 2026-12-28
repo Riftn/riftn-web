@@ -3,6 +3,7 @@ import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { tokenLabel, tokensWord } from '@/lib/token-label';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -12,6 +13,7 @@ import Send from '@/components/ui/cut-icons/send';
 import User from '@/components/ui/cut-icons/profile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { DhbCoin } from '@/components/app/DhbAmount';
@@ -97,7 +99,6 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const banned = !!auth?.user?.isBanned;
   const [open, setOpen] = useState(false);
   const [savingRenewal, setSavingRenewal] = useState(false);
-  const [renewalFailed, setRenewalFailed] = useState(false);
   const renewals = useQuery({
     queryKey: ['subscription-renewals', walletAddress],
     queryFn: getMySubscriptions,
@@ -106,12 +107,11 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   });
   const changeRenewal = async (sub: Subscription) => {
     setSavingRenewal(true);
-    setRenewalFailed(false);
     try {
       const saved = await setSubscriptionRenewal(sub, !sub.autoRenew);
-      if (saved.autoRenew !== !sub.autoRenew) setRenewalFailed(true);
+      if (saved.autoRenew !== !sub.autoRenew) throw new Error('unchanged');
     } catch {
-      setRenewalFailed(true);
+      toast.error(t('agents.fee.renewSaveFailed'));
     } finally {
       await renewals.refetch();
       setSavingRenewal(false);
@@ -196,11 +196,10 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                       amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
                     })}</span>
                   </span>
-                  <input type="checkbox" checked={!!sub.autoRenew} disabled={savingRenewal}
-                    onChange={() => void changeRenewal(sub)} />
+                  <Switch checked={!!sub.autoRenew} disabled={savingRenewal} onCheckedChange={() => void changeRenewal(sub)} />
                 </label>
               ))}
-              {(renewalFailed || renewals.isError) && <p role="alert" className="text-sm text-white">{t('subscriptions.renewError')}</p>}
+              {renewals.isError && <LoadFailed onRetry={() => renewals.refetch()} busy={renewals.isFetching} />}
               <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">

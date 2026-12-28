@@ -202,7 +202,6 @@ export function StreamShopRail({ tokenId }: { tokenId: string | null }) {
         <div className="flex items-center gap-2 mb-2.5">
           <ShoppingBag className="w-4 h-4 text-zinc-400" />
           <h3 className="text-sm font-semibold text-white">{t('live.shopThisStream')}</h3>
-          <span className="text-xs text-zinc-500">{sellable.length}</span>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600 ml-auto sm:hidden" />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">

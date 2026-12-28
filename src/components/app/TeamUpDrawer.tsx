@@ -6,10 +6,8 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import Lock from "@/components/ui/cut-icons/privacy";
-import Users from "@/components/ui/cut-icons/communities";
 
 import Search from "@/components/ui/cut-icons/search";
-import X from "@/components/ui/cut-icons/close";
 
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -38,6 +36,7 @@ import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { personName, personHandle } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { AppState } from '@/components/app/AppState';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -178,22 +177,12 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pb-3 flex flex-row items-start justify-between gap-3">
-          <div className="min-w-0">
-            <DrawerTitle className="text-white text-lg flex items-center gap-2">
-              <SuperPowerIcon power="team_up" alt="" className="w-8 h-8 shrink-0 object-contain" />
-              {t('superpowers.teamUp.title')}
-            </DrawerTitle>
-            <p className="text-[12px] text-zinc-400 mt-1">{t('superpowers.teamUp.subtitle')}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label={t('common.close')}
-            className="text-zinc-400 hover:text-white transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
+        <DrawerHeader className="pl-0 pb-3 text-left">
+          <DrawerTitle className="text-white text-lg flex items-center gap-2">
+            <SuperPowerIcon power="team_up" alt="" className="w-8 h-8 shrink-0 object-contain" />
+            {t('superpowers.teamUp.title')}
+          </DrawerTitle>
+          <p className="text-[12px] text-zinc-400">{t('superpowers.teamUp.subtitle')}</p>
         </DrawerHeader>
 
         {!isAuthenticated ? (
@@ -202,13 +191,9 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             <Button onClick={() => openLoginModal()} className="self-start">{t('superpowers.teamUp.signIn')}</Button>
           </div>
         ) : mine.isLoading ? (
-          <div className="space-y-2" aria-label={t('superpowers.teamUp.loadingTeam')}>
-            <div className="h-20 rounded-xl theme-skeleton animate-pulse" />
-            <div className="h-14 rounded-xl theme-skeleton animate-pulse" />
-            <div className="h-14 rounded-xl theme-skeleton animate-pulse" />
-          </div>
+          <PageRowsLoading rows={4} round />
         ) : team && !browsing ? (
-          <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <Button variant="outline" onClick={() => setBrowsing(true)}>{t('superpowers.teamUp.searchPlaceholder')}</Button>
             <section className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
@@ -290,7 +275,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
               )}
             </section>
 
-            {isOwner && team.isPrivate && (
+            {isOwner && team.isPrivate && (team.joinRequests ?? []).length > 0 && (
               <section className="flex flex-col gap-2">
                 <h3 className="text-xs font-semibold text-zinc-500">
                   {t('superpowers.teamUp.joinRequests')}
@@ -300,15 +285,10 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                     </span>
                   )}
                 </h3>
-                {(team.joinRequests ?? []).length === 0 ? (
-                  <p className="rounded-xl border border-white/10 px-3 py-3 text-[12px] text-zinc-500">
-                    {t('superpowers.teamUp.noRequests')}
-                  </p>
-                ) : (
-                  (team.joinRequests ?? []).map(request => {
+                {(team.joinRequests ?? []).map(request => {
                     const avatar = buildAvatarUrl(request.address, request.avatarImageUrl, 72);
                     return (
-                      <div key={request.address} className="rounded-xl bg-white/[0.03] px-3 py-2.5 flex flex-col gap-2">
+                      <div key={request.address} className="flex flex-col gap-2 py-1.5">
                         <div className="flex items-center gap-3">
                           <Avatar className="h-9 w-9">
                             {avatar && <AvatarImage src={avatar} />}
@@ -352,8 +332,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                         </div>
                       </div>
                     );
-                  })
-                )}
+                  })}
               </section>
             )}
 
@@ -366,7 +345,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                 const canRemove = isOwner && !owner;
                 const avatar = buildAvatarUrl(member.address, member.avatarImageUrl, 72);
                 return (
-                  <div key={member.address} className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
+                  <div key={member.address} className="flex items-center gap-3 py-1.5">
                     <Avatar className="h-9 w-9">
                       {avatar && <AvatarImage src={avatar} />}
                       <AvatarFallback className="text-xs text-zinc-300">{initials(member)}</AvatarFallback>
@@ -436,7 +415,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             )}
           </div>
         ) : (
-          <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-5">
+          <div className="flex flex-col gap-5">
             {team ? (
               <Button variant="outline" onClick={() => setBrowsing(false)}>{team.name}</Button>
             ) : (
@@ -507,19 +486,16 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
               ) : teams.isLoadingError ? (
                 <LoadFailed onRetry={teams.refetch} />
               ) : (teams.data ?? []).length === 0 ? (
-                <div className="rounded-xl border border-white/10 px-4 py-7 text-center">
-                  <Users className="w-6 h-6 text-zinc-600 mx-auto" aria-hidden="true" />
-                  <p className="text-sm text-zinc-400 mt-2">{t('superpowers.teamUp.none')}</p>
-                </div>
+                <AppState icon="superpowers" size="drawer" title={t('superpowers.teamUp.none')} />
               ) : (
-                <div className="flex flex-col gap-2">
+                <div className="divide-y divide-white/10">
                   {(teams.data ?? []).map(candidate => {
                     const full = candidate.memberCount >= candidate.maxMembers;
                     const pending = !team && candidate.myRequestPending === true;
                     const joined = !team && !candidate.isPrivate && join.variables?.teamId === candidate.id && (join.isPending || join.isSuccess);
                     const composing = !team && requesting === candidate.id;
                     return (
-                      <div key={candidate.id} className="rounded-xl bg-white/[0.03] px-3.5 py-3 flex flex-col gap-2">
+                      <div key={candidate.id} className="flex flex-col gap-2 py-3">
                         <div className="flex items-center gap-3">
                           <div className="min-w-0 flex-1">
                             <p className="text-sm text-white font-medium flex items-center gap-2 min-w-0">

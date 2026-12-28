@@ -46,7 +46,7 @@ export function DmFeeInfoBanner({
   return (
     <div className="px-4 py-4 space-y-4">
       {/* Main info card */}
-      <div className="bg-zinc-800/60 border border-white/10 rounded-2xl p-4">
+      <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <div className="flex items-start gap-3 mb-3">
           <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
             <BrandIcon src={padlockImg} alt={_copy("copy.db44b8db4f05", { defaultValue: "Lock" })} className="w-8 h-8 object-contain" />

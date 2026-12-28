@@ -64,6 +64,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
         <DialogHeader>
           <DialogTitle>{t('bookmarks.playlist.fromRiftnTitle', { defaultValue: 'Add songs from Riftn' })}</DialogTitle>
         </DialogHeader>
+        <div className="shrink-0">
         <GlowTabs<Scope>
           tabs={[
             { id: 'all', label: t('bookmarks.playlist.scopeAll', { defaultValue: 'Everyone' }) },
@@ -72,6 +73,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
           value={scope}
           onChange={setScope}
         />
+        </div>
         <Input
           autoFocus
           value={search}
@@ -114,13 +116,13 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
                         </span>
                       </span>
                       <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-foreground/15 text-foreground"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center text-foreground"
                         aria-label={done
                           ? t('bookmarks.playlist.added', { defaultValue: 'Added' })
                           : t('bookmarks.playlist.add', { defaultValue: 'Add' })}
                       >
                         {adding === item.id ? <Loader2 className="h-4 w-4 animate-spin" />
-                          : done ? <Check className="h-4 w-4 text-primary" /> : <Plus className="h-4 w-4" />}
+                          : done ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                       </span>
                     </button>
                   </li>

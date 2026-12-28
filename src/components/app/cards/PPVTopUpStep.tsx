@@ -123,7 +123,7 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 space-y-2.5">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between text-sm">
           <span className="text-zinc-400">{t('drawers.unlockPrice')}</span>
           <DhbAmount amount={formatCompact(shortfall.priceDhb)} className="text-zinc-300" />

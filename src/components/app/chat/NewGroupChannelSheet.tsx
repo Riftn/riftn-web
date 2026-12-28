@@ -18,7 +18,6 @@ import Image from '@/components/ui/cut-icons/images';
 import World from '@/components/ui/cut-icons/world';
 import Lock from '@/components/ui/cut-icons/privacy';
 import X from '@/components/ui/cut-icons/close';
-import Check from '@/components/ui/cut-icons/check';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useCreateCommunity, uploadCommunityMedia } from '@/hooks/use-communities';
@@ -44,13 +43,7 @@ function Choice({ active, onClick, icon, title, detail }: { active: boolean; onC
     >
       <span className="flex items-center gap-1.5 text-sm font-medium text-white">
         {icon}{title}
-        <span
-          aria-hidden
-          style={{ borderRadius: 9999 }}
-          className={cn('ml-auto flex h-4 w-4 shrink-0 items-center justify-center rounded-full border', active ? 'border-white bg-white text-black' : 'border-white/30')}
-        >
-          {active && <Check className="h-3 w-3" />}
-        </span>
+        <span aria-hidden data-tick="radio" data-state={active ? 'checked' : 'unchecked'} className="ml-auto" />
       </span>
       {detail && <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{detail}</span>}
     </button>

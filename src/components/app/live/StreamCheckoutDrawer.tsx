@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ShopRecipient } from '@/lib/api/dehub/app-tokens';
 import { ShippingAddressForm } from './ShippingAddressForm';
-import { Loader2, ShoppingCart, ImageIcon, Truck, AlertTriangle, PauseCircle } from 'lucide-react';
+import { Loader2, ShoppingCart, ImageIcon, Truck, PauseCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { type StreamProduct } from '@/hooks/use-stream-shopping';
 import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
@@ -162,10 +162,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
           )}
 
           {isSelf && (
-            <div className="flex gap-2.5 p-3 rounded-xl border border-white/10 bg-white/5">
-              <AlertTriangle className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-zinc-400">{t('live.ownListing')}</p>
-            </div>
+            <p className="text-sm text-zinc-300">{t('live.ownListing')}</p>
           )}
 
           {!isSelf && quote && !quote.paymentsFrozen && (
