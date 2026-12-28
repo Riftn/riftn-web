@@ -213,6 +213,8 @@ export function ViewingPreferencesSync() {
   useNavOrderSync('bar');
   useNavOrderSync('home');
   useNavOrderSync('railHidden');
+  useNavOrderSync('railTop');
+  useNavOrderSync('railFolded');
   useFollowGroupSync();
   useAdLoadSync();
   useFeedVideoShapeSync();

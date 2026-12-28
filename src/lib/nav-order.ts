@@ -24,10 +24,15 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * `railHidden` is not an order but rides the same store: the desktop rail
- * rows a person unticked in the rail's Edit menu, which sit under More.
+ * Three are not orders but ride the same store, all for the desktop rail:
+ * `railHidden`, the rows a person unticked in the rail's Edit menu;
+ * `railTop`, rows dragged into the block above the groups (`!id`: out of it);
+ * `railFolded`, the groups folded shut.
  */
-export type NavOrderSurface = 'menu' | 'rail' | 'bar' | 'home' | 'railHidden';
+export type NavOrderSurface = 'menu' | 'rail' | 'bar' | 'home' | 'railHidden' | 'railTop' | 'railFolded';
+
+/** Lists that name rows without ordering them: a retired id must not pull its new home in. */
+const RAW_SURFACES: ReadonlySet<NavOrderSurface> = new Set<NavOrderSurface>(['railHidden', 'railTop', 'railFolded']);
 
 /** Keys in the account's preference blob. Same names in dehub-mobile. */
 export const NAV_ORDER_PREF_KEYS: Record<NavOrderSurface, string> = {
@@ -36,6 +41,8 @@ export const NAV_ORDER_PREF_KEYS: Record<NavOrderSurface, string> = {
   bar: 'barOrder',
   home: 'homeShortcuts',
   railHidden: 'railHidden',
+  railTop: 'railTop',
+  railFolded: 'railFolded',
 };
 
 const STORAGE_PREFIX = 'dehub.navOrder.';
@@ -109,7 +116,7 @@ export function readNavOrder(surface: NavOrderSurface): string[] {
   let ids = EMPTY;
   if (raw) {
     try {
-      ids = sanitiseNavOrder(JSON.parse(raw), surface !== 'railHidden');
+      ids = sanitiseNavOrder(JSON.parse(raw), !RAW_SURFACES.has(surface));
     } catch {
       ids = EMPTY;
     }
@@ -119,7 +126,7 @@ export function readNavOrder(surface: NavOrderSurface): string[] {
 }
 
 export function writeNavOrder(surface: NavOrderSurface, ids: string[]) {
-  const clean = sanitiseNavOrder(ids, surface !== 'railHidden');
+  const clean = sanitiseNavOrder(ids, !RAW_SURFACES.has(surface));
   try {
     if (clean.length) localStorage.setItem(STORAGE_PREFIX + surface, JSON.stringify(clean));
     else localStorage.removeItem(STORAGE_PREFIX + surface);

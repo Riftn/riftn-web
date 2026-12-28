@@ -150,6 +150,11 @@ html[data-theme="minimal"] [data-audio-chart-sort] button[aria-pressed='true']::
 @media (hover:none) { [data-listening-desk-scroll] { overscroll-behavior:auto; } }
 [data-listening-desk-layout][data-chart-compact] { grid-template-columns:minmax(0,1fr); }
 [data-listening-desk-layout][data-chart-compact] [data-listening-desk-tracks] { min-height:0; height:420px; }
+/* A chart with the page to itself scrolls with the page, and a player beside it stays in sight. */
+[data-listening-desk][data-chart-full] [data-listening-desk-layout] { align-items:start; }
+[data-listening-desk][data-chart-full] [data-listening-desk-layout] [data-listening-desk-tracks] { height:auto; min-height:0; }
+[data-listening-desk][data-chart-full] [data-listening-desk-scroll] { position:static; overflow:visible; padding-bottom:0; -webkit-mask-image:none; mask-image:none; }
+@media(min-width:1101px) { [data-listening-desk][data-chart-full] [data-listening-desk-player] { position:sticky; top:.75rem; } }
 [data-music-mode-switch] { display:inline-flex; gap:2px; padding:2px; margin:0 0 8px; border-radius:999px; background:#ffffff14; }
 html:is([data-theme="light"],[data-system-tone="light"]) [data-music-mode-switch] { background:#0000000d; }
 [data-music-mode-switch] > button { padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; line-height:16px; color:inherit; opacity:.65; background:transparent; }

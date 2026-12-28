@@ -68,6 +68,7 @@ export function ChartDesk<S extends string>({
   isSearchingMore = false,
   compact = false,
   minimise = false,
+  full = false,
 }: {
   header: ReactNode;
   searchLabel?: string;
@@ -95,6 +96,8 @@ export function ChartDesk<S extends string>({
   compact?: boolean;
   /** A Minimise button over the open player, for charts whose song moves to the corner player. */
   minimise?: boolean;
+  /** The chart has the page to itself: its list is as long as it is, with no scroller inside. */
+  full?: boolean;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
@@ -118,7 +121,13 @@ export function ChartDesk<S extends string>({
   // after it folds away: a playing song moves to the corner player.
   const [opened, setOpened] = useState(!compact);
   const [everOpened, setEverOpened] = useState(!compact);
+  // On a phone the player opens above the list. From far down a full page it would open out of sight.
+  const deskRef = useRef<HTMLDivElement>(null);
+  const showPlayer = () => {
+    if (full && window.matchMedia('(max-width: 1100px)').matches && (deskRef.current?.getBoundingClientRect().top ?? 0) < 0) deskRef.current?.scrollIntoView({ block: 'start' });
+  };
   const pick = (id: string) => {
+    showPlayer();
     if (!compact) { setSelectedId(id); return; }
     if (opened && id === selected?.id) { setOpened(false); return; }
     if (id !== selected?.id || !everOpened) startOnOpen.current = true;
@@ -172,7 +181,7 @@ export function ChartDesk<S extends string>({
   }, [sort]);
 
   return (
-    <div data-listening-desk>
+    <div ref={deskRef} data-listening-desk data-chart-full={full ? '' : undefined} className={full ? 'scroll-mt-28' : undefined}>
       <div className="relative">
         {header}
         <button
