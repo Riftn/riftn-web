@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Bell, BellRing, Check, Lock, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { Bell, BellRing, Check, Download, Lock, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,6 +40,7 @@ export default function BookPage() {
   const [missing, setMissing] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
   const [adding, setAdding] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [stats, setStats] = useState<BookStats | null>(null);
 
@@ -216,6 +217,19 @@ export default function BookPage() {
     </div>
   );
 
+  const download = async () => {
+    if (!book || downloading) return;
+    setDownloading(true);
+    try {
+      const file = await booksApi.epub(book.id);
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0))], { type: 'application/epub+zip' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) { toast.error(bookErrorText(err) || tx('errGeneric')); } finally { setDownloading(false); }
+  };
+
   const authorTools = v?.isAuthor && book ? (
     <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-author-tools>
       <p className="text-[12px] font-semibold text-zinc-400">{tx('yourBook')}</p>
@@ -223,6 +237,7 @@ export default function BookPage() {
         <button type="button" data-kit-button="primary" className={FIT_BUTTON} onClick={() => setAdding(true)}><Plus className="h-4 w-4 shrink-0" />{tx('addChapter')}</button>
         <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="h-4 w-4 shrink-0" />{tx('editBook')}</button>
         {book.status !== 'published' ? <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={publishNow}>{tx('publishNow')}</button> : null}
+        <button type="button" data-kit-button="quiet" className={FIT_BUTTON} disabled={downloading || !book.chapterCount} onClick={download}><Download className="h-4 w-4 shrink-0" />{tx('downloadFile')}</button>
         <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4 shrink-0" />{tx('delete')}</button>
       </div>
     </section>
