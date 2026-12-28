@@ -396,24 +396,23 @@ def line_path(text: str, ref: str | None, lang: str) -> str:
     return os.path.join(_lines_dir or "", hashlib.sha256(key.encode()).hexdigest() + ".npy")
 
 
+# The model's existing forward hook also runs in ordinary video jobs. Only
+# the thread synthesizing an uncached Stage part gets a pacing callback.
+_stage = threading.local()
+
+
 class StageBudget:
-    """Pace uncached speech against one core. Never impose a cutoff on a job."""
+    """Share one core while keeping the original six-hour attempt alive."""
 
     def __init__(self, accepted: float, lines: list[dict], resumed: bool = False):
         # Include queue time and previous attempts. Leave 30 minutes for
         # encoding, URL renewal, transfer, callback retries and timing error.
-        self.until = accepted + 6 * 3600 - 30 * 60
+        self.until = accepted + 5.5 * 3600
         self.started = time.monotonic()
         self.room = self.until - time.time()
         self.remaining = sum(len(line["text"]) for line in lines)
-        # A restart must not renew the sleep allowance. Spread at most five
-        # minutes across the text, even when the initial lines are very fast.
-        self.total = max(1, self.remaining)
-        self.allowance = 0.0 if resumed else 300.0
-        self.slept = 0.0
-        self.recent = 0.0
+        self.recent = self.work = self.slept = 0.0
         self.chars = 0
-        self.work = 0.0
         self.checked = float("-inf")
         self.resume_at = self.started
         try:
@@ -421,42 +420,84 @@ class StageBudget:
         except ValueError:
             duty = 0.75
         self.duty = duty if 0.1 <= duty <= 1 else 0.75
+        # A restart has no fresh timing history. Avoid pacing late resumes.
+        if resumed and self.room <= 30 * 60:
+            self.duty = 1.0
 
-    def synthesize(self, text: str, ref: str | None, lang: str) -> np.ndarray:
-        # Wait only before another cache miss. The previous part is already
-        # saved and time spent fitting it or reading cached parts counts.
-        rate = max(self.recent, self.work / max(1, self.chars))
-        reserve = 1.5 * rate * max(0, self.remaining)
-        earned = self.allowance * self.chars / self.total
+    def _left(self, now: float) -> float:
+        return min(self.until - time.time(), self.room - (now - self.started))
+
+    def _target(self, now: float) -> float:
+        left = self._left(now)
+        if self.duty == 1 or left <= 60:
+            return 1.0
+        if not self.chars:
+            # A single long part can occupy the core before the first sample.
+            return max(0.95, self.duty) if left > 30 * 60 else 1.0
+        rate = max(self.recent, self.work / self.chars)
+        # Charge host waits and cache/fit overhead against the clock. Exclude
+        # deliberate sleeps from the work estimate so pacing doesn't compound.
+        estimate = rate * max(0, self.remaining)
+        if left <= estimate:
+            return 1.0
+        if now - self.checked >= 5:
+            self.busy = host_busy()
+            self.checked = now
+        duty = self.duty * (0.75 if self.busy else 1)
+        # Spend slack proportionally across the remaining work, with 2% for
+        # estimation error. A five CPU-hour job needs at least 5/5.5 of a core.
+        duty = max(duty, 1.02 * estimate / left)
+        # Early lines can be much faster than the rest. On long jobs hold
+        # back most of the apparent slack until the final quarter of the text.
+        if self.chars <= 3 * self.remaining and self.work + estimate > 0.4 * self.room:
+            duty = max(duty, 0.95)
+        return min(1.0, duty)
+
+    def _wait(self) -> None:
         for _ in range(30):
             now = time.monotonic()
-            slack = min(self.until - time.time(), self.room - (now - self.started)) - reserve
-            pause = min(1.0, self.resume_at - now, slack, earned - self.slept)
+            pause = min(1.0, self.resume_at - now, self._left(now) - 60)
             if pause <= 0:
                 break
             time.sleep(pause)
-            self.slept += max(pause, time.monotonic() - now)
+            self.slept += time.monotonic() - now
 
-        start = time.monotonic()
+    def checkpoint(self, final: bool = False) -> None:
+        now = time.monotonic()
+        if not final and now - self.window < 0.25:
+            return
         cpu = time.process_time()
-        wav = synth(text, ref, lang)
+        target = self._target(now)
+        # Credit time already spent waiting for video jobs or host pressure.
+        # Discard debt from a slow non-interruptible operation after 30s.
+        # Process time includes parallel threads. A one-core duty budget must
+        # never charge more than one busy second per second of active work.
+        busy = min(cpu - self.cpu, now - self.window)
+        self.resume_at = now if target >= 1 else min(now + 30, self.window + busy / target)
+        if not final:
+            self._wait()
+            self.window = time.monotonic()
+            self.cpu = time.process_time()
+
+    def synthesize(self, text: str, ref: str | None, lang: str) -> np.ndarray:
+        # A completed part is cached before waiting for the next cache miss.
+        self._wait()
+        start = self.window = time.monotonic()
+        self.cpu = time.process_time()
+        before = self.slept
+        _stage.budget = self
+        try:
+            wav = synth(text, ref, lang)
+        finally:
+            del _stage.budget
         if not len(wav):
             raise RuntimeError("empty Stage speech part")
-        used = time.process_time() - cpu
-        now = time.monotonic()
-        elapsed = now - start
+        elapsed = time.monotonic() - start - (self.slept - before)
         self.work += elapsed
-        self.recent = 0.75 * self.recent + 0.25 * elapsed / max(1, len(text))
+        self.recent = 0.5 * self.recent + 0.5 * elapsed / max(1, len(text))
         self.chars += len(text)
-        # Cached parts count as outstanding work, conservatively.
         self.remaining -= len(text)
-        if self.duty < 1:
-            if now - self.checked >= 5:
-                self.busy = host_busy()
-                self.checked = now
-            duty = self.duty * (0.75 if self.busy else 1)
-            # Credit waits inside synth and discard debt beyond 30 seconds.
-            self.resume_at = now + min(30.0, used / duty - elapsed)
+        self.checkpoint(final=True)
         return wav
 
 
@@ -469,6 +510,8 @@ def read_line(text: str, ref: str | None, lang: str, budget: StageBudget | None 
     try:
         kept = np.load(path, allow_pickle=False)
         if budget is None or kept.size:
+            if budget is not None:
+                budget.remaining -= len(text)
             return kept
     except FileNotFoundError:
         pass
@@ -528,6 +571,9 @@ def wait_for_host() -> None:
 def make_room() -> None:
     step_aside()
     wait_for_host()
+    budget = getattr(_stage, "budget", None)
+    if budget is not None:
+        budget.checkpoint()
 
 
 # ───────────────────────────── one at a time ─────────────────────────────

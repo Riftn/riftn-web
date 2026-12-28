@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -224,10 +225,11 @@ class StageBudgetTests(unittest.TestCase):
         self.wall = 100000.0
         self.cpu = 0.0
         self.sleeps = []
-        clock = self.enterContext(patch.object(handler, 'time'))
-        clock.time.side_effect = clock.monotonic.side_effect = lambda: self.wall
-        clock.process_time.side_effect = lambda: self.cpu
-        clock.sleep.side_effect = self.sleep
+        clock = SimpleNamespace(time=lambda: self.wall, monotonic=lambda: self.wall,
+                                process_time=lambda: self.cpu, sleep=self.sleep)
+        self.enterContext(patch.object(handler, 'time', clock))
+        self.enterContext(patch.object(handler, 'step_aside', lambda: None))
+        self.enterContext(patch.object(handler, 'wait_for_host', lambda: None))
         self.busy = self.enterContext(patch.object(handler, 'host_busy', return_value=False))
         self.enterContext(patch.dict(os.environ, {'STAGE_DUB_CPU_DUTY': '0.75'}))
         self.enterContext(patch.object(handler, '_lines_dir', None))
@@ -274,7 +276,7 @@ class StageBudgetTests(unittest.TestCase):
         self.assertEqual(self.pair(chars=10000), 0)
         self.assertEqual(self.pair(age=5.5 * 3600), 0)
         self.assertEqual(self.pair(age=7 * 3600), 0)
-        self.assertEqual(self.pair(age=5.5 * 3600 - 8), 0.5)
+        self.assertEqual(self.pair(age=5.5 * 3600 - 8), 0)
         self.assertEqual(self.generate.call_count, 8)
 
     def test_slow_second_half_cannot_spend_the_delivery_margin(self):
@@ -286,15 +288,60 @@ class StageBudgetTests(unittest.TestCase):
                 self.cost = self.elapsed = first if i < count else later
                 budget.synthesize(line['text'], None, 'es')
             work = (first + later) * count
-            self.assertLessEqual(self.wall - started, work + 300.001)
             self.assertLess(self.wall - started, 6 * 3600)
             if work < 5.5 * 3600:
                 self.assertLess(self.wall - started, 5.5 * 3600)
 
-    def test_restart_does_not_grant_another_sleep_allowance(self):
-        budget = handler.StageBudget(self.wall - 100, [{'text': 'ab'}], resumed=True)
-        for text in 'ab':
-            budget.synthesize(text, None, 'en')
+    def run_parts(self, costs, age=0, threads=1):
+        def forward(text, ref, lang):
+            for _ in range(cost * 2):
+                self.wall += 0.5
+                self.cpu += 0.5 * threads
+                handler.make_room()
+            return self.audio
+
+        text = 'x' * 40
+        started = self.wall
+        budget = handler.StageBudget(started - age, [{'text': text}] * len(costs), resumed=bool(age))
+        samples = []
+        with patch.object(handler, 'synth', forward):
+            for cost in costs:
+                self.assertIs(budget.synthesize(text, None, 'es'), self.audio)
+                samples.append(self.wall - started)
+        self.assertEqual(budget.remaining, 0)
+        return samples
+
+    def test_five_cpu_hours_are_paced_in_every_quarter(self):
+        samples = self.run_parts([9] * 2000)
+        previous = 0
+        for elapsed in samples[499::500]:
+            self.assertLessEqual(4500 / (elapsed - previous), 0.96)
+            previous = elapsed
+        self.assertLess(18000 / samples[-1], 0.93)
+        self.assertLessEqual(samples[-1], 5.5 * 3600)
+
+    def test_cost_quadruples_in_final_quarter(self):
+        elapsed = self.run_parts([6] * 1500 + [24] * 500)[-1]
+        # Even unpaced synthesis needs 5h50. Stop spending slack on slowdown.
+        self.assertLess(elapsed, 6 * 3600 - 90)
+
+    def test_parallel_cpu_time_cannot_multiply_the_delay(self):
+        elapsed = self.run_parts([6] * 960 + [14] * 960, threads=2)[-1]
+        self.assertLess(elapsed, 5.5 * 3600)
+
+    def test_long_part_and_restart_use_original_deadline(self):
+        self.assertGreater(self.run_parts([120])[0], 125)
+        self.assertGreater(self.run_parts([120], age=100)[0], 125)
+        self.assertEqual(self.run_parts([120, 120], age=5 * 3600), [120, 240])
+
+    def test_failed_stage_part_cannot_pace_following_video(self):
+        self.generate.side_effect = RuntimeError('failed synthesis')
+        budget = handler.StageBudget(self.wall, [{'text': 'a'}])
+        with self.assertRaises(RuntimeError):
+            budget.synthesize('a', None, 'es')
+        self.wall += 10
+        self.cpu += 10
+        handler.make_room()
         self.assertEqual(self.sleeps, [])
 
     def test_cached_parts_and_final_part_never_wait(self):
