@@ -1283,7 +1283,6 @@
   "coldWallet": {
     "paused": "Can’t be moved right now",
     "onBase": "On Base",
-    "coinsFailed": "Couldn’t load the coins. Try again",
     "stopped": "Recovery stopped",
     "twoFactor": "Authenticator or backup code",
     "sendTitle": "Send to cold wallet",
@@ -19636,7 +19635,6 @@
     "e139251e4f5b": "Delete post",
     "b3661ad568df": "This action cannot be undone. Your post will be permanently removed.",
     "685ecb984ac2": "Deleting...",
-    "868ffd193290": "Could not load post images. Try again.",
     "be7e2f201293": "Images",
     "0f0d5afa82cf": "Saves right away. Your link, views and comments stay.",
     "f6a4983ea9c5": "Couldn't load how many images you have left. Try again.",

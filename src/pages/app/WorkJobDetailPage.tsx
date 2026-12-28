@@ -11,7 +11,7 @@ import { Star, AlertTriangle, Clock } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Pencil from "@/components/ui/cut-icons/edit";
 
-import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import X from "@/components/ui/cut-icons/close";
 
 import {
@@ -94,7 +94,12 @@ export default function WorkJobDetailPage() {
   const [disputeReason, setDisputeReason] = useSurfaceDraft("pages/app/WorkJobDetailPage.tsx:disputeReason", '');
   const [showDispute, setShowDispute] = useState(false);
 
-  if (isLoading) return <PageBusy />;
+  if (isLoading) return (
+    <div>
+      <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
+      <PageBody measure><PageSection><PageRowsLoading rows={5} bare noTail /></PageSection></PageBody>
+    </div>
+  );
   if (!job) return (
     <div>
       <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />

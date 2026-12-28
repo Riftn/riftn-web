@@ -566,7 +566,7 @@ export function ConversationHistoryDrawer({
                 primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}
               />
             ) : isLoading ? (
-              <PageRowsLoading rows={5} className="py-3" />
+              <PageRowsLoading rows={5} bare noTail className="gap-6 px-4 py-5" />
             ) : activeTab === 'media' ? (
               /* ---- MEDIA TAB ---- */
               mediaItems.length === 0 && mediaState === 'loading' ? (
@@ -640,7 +640,7 @@ export function ConversationHistoryDrawer({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         onClick={() => handleLoadConversation(conversation.id)}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors mb-1 group ${
+                        className={`w-full flex items-center gap-3 px-2 py-3 rounded-xl text-left transition-colors mb-1 group ${
                           currentConversationId === conversation.id
                             ? 'bg-white/15'
                             : 'hover:bg-white/10'

@@ -20,6 +20,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { isFilesPreview, previewListing, previewSummary } from '@/components/app/files/files-preview';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
@@ -56,7 +57,6 @@ export default function MyFilesPage() {
   const [summary, setSummary] = useState<DriveSummary | null>(null);
   const [listing, setListing] = useState<DriveListing | null>(null);
   const [withMe, setWithMe] = useState<SharedWithMe[] | null>(null);
-  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -103,11 +103,10 @@ export default function MyFilesPage() {
   };
 
   const load = useCallback(async () => {
-    if (!isAuthenticated) { setLoading(false); return; }
+    if (!isAuthenticated) return;
     if (preview) {
       setSummary(previewSummary(preview));
       setListing(previewListing(preview));
-      setLoading(false);
       return;
     }
     try {
@@ -121,8 +120,6 @@ export default function MyFilesPage() {
       if (filter === 'with-me') setWithMe(await driveApi.sharedWithMe());
     } catch {
       setFailed(true);
-    } finally {
-      setLoading(false);
     }
   }, [isAuthenticated, preview, folderId, filter, query]);
 
@@ -275,7 +272,8 @@ export default function MyFilesPage() {
 
   const folders = listing?.folders || [];
   const files = listing?.files || [];
-  const empty = !loading && !failed && filter === 'all' && !folderId && !query && !folders.length && !files.length;
+  const waiting = !failed && (filter === 'with-me' ? !withMe : !listing);
+  const empty = !waiting && !failed && filter === 'all' && !folderId && !query && !folders.length && !files.length;
   const running = uploads.filter((u) => u.state === 'uploading' || u.state === 'waiting').length;
 
   const hiddenInputs = (
@@ -482,7 +480,7 @@ export default function MyFilesPage() {
     ) : withMe ? <PageEmpty icon="files" title={tx('sharedEmpty')} /> : null
   ) : null;
 
-  const emptyList = !loading && !failed && !empty && filter !== 'with-me' && !folders.length && !files.length ? (
+  const emptyList = waiting ? <PageRowsLoading rows={6} noTail className="mt-5" /> : !failed && !empty && filter !== 'with-me' && !folders.length && !files.length ? (
     <PageEmpty icon="files" title={query ? tx('noResults') : filter === 'trash' ? tx('trashEmpty') : tx('nothingHere')} />
   ) : null;
 

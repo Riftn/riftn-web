@@ -114,7 +114,7 @@ export function SaveToFolderSheet({ address, target, onClose }: {
     <Dialog open={!!target} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent data-save-to-folder className="sm:max-w-sm">
         <DialogTitle className="text-white">{t('savedFolders.saveTo', { defaultValue: 'Save to' })}</DialogTitle>
-        <div className="-mx-1 max-h-[60vh] overflow-y-auto px-1">
+        <div className="-mx-3 max-h-[60vh] overflow-y-auto">
           {folders.isLoading
             ? <PageRowsLoading rows={3} label={t('common.loading', { defaultValue: 'Loading…' })} className="px-3 py-2" />
             : <SavedFolderPickList address={address} folders={folders.data?.folders ?? []} busy={busy} onPick={(id) => void save(id)} />}

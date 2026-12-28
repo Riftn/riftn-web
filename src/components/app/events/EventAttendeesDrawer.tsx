@@ -124,10 +124,10 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[80dvh]">
         <DrawerHeader>
-          <DrawerTitle className="text-white">{t(type === 'going' ? 'events.going' : 'events.interested')} ({attendees.length}{hasMore ? '+' : ''})</DrawerTitle>
+          <DrawerTitle className="text-white">{t(type === 'going' ? 'events.going' : 'events.interested')}{attendees.length ? ` (${attendees.length}${hasMore ? '+' : ''})` : ''}</DrawerTitle>
         </DrawerHeader>
 
-        <div className="px-4 pb-6 overflow-y-auto max-h-[60vh] space-y-1">
+        <div className="px-1 pb-6 overflow-y-auto max-h-[60vh] space-y-1">
           {attendees.length === 0 && !loading && failed && <LoadFailed onRetry={() => loadPage(0)} size="drawer" />}
           {attendees.length === 0 && !loading && !failed && (
             <AppState icon="events" size="drawer" title={t('events.noOneYet')} />

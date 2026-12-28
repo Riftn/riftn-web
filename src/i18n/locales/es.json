@@ -1283,7 +1283,6 @@
   "coldWallet": {
     "paused": "No se puede mover por ahora",
     "onBase": "En Base",
-    "coinsFailed": "No se pudieron cargar las monedas. Inténtalo de nuevo",
     "stopped": "Recuperación detenida",
     "twoFactor": "Código de autenticación o de respaldo",
     "sendTitle": "Enviar a la billetera fría",
@@ -19638,7 +19637,6 @@
     "e139251e4f5b": "Eliminar publicación",
     "b3661ad568df": "Esta acción no se puede deshacer. Tu publicación será eliminada permanentemente.",
     "685ecb984ac2": "Eliminando...",
-    "868ffd193290": "No se pudieron cargar las imágenes de la publicación. Reintentar",
     "be7e2f201293": "Imágenes",
     "0f0d5afa82cf": "Se guarda al momento. Enlace, vistas y comentarios se quedan.",
     "f6a4983ea9c5": "Límite de imágenes no disponible. Reintentar",
