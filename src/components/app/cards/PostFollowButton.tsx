@@ -27,10 +27,10 @@ export function PostFollowButton({ creatorId, name }: { creatorId: string; name:
         void toggleFollowFor(queryClient, creatorId, isFollowing, { name });
       }}
       className={cn(
-        // Colours and hairline: light-contrast.css. Level with the dots, which
-        // sit a little above the row's middle, with a full size tap target.
-        'relative h-6 shrink-0 -translate-y-[4px] rounded-md px-2 text-[12px] font-medium leading-none transition-colors',
-        "after:absolute after:-inset-2.5 after:content-['']",
+        // Colours and hairline: light-contrast.css. The same 20px height and the
+        // same line as the icons beside it, with a full size tap target.
+        'relative mr-0.5 h-5 shrink-0 -translate-y-[4.5px] rounded-md px-2 text-[12px] font-medium leading-none transition-colors',
+        "after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']",
         // Signed in, the seat waits for the answer instead of flashing Follow.
         walletAddress && !profile && known === undefined && 'invisible',
       )}

@@ -12,7 +12,10 @@ const CORNER_INSET = 6;
 /** The cut dots fill x 14-18, y 4-28 of their 32-unit grid. */
 const dotsShiftX = (size: number, corner: boolean) => size * (14 / 32) - (corner ? CORNER_INSET : 0);
 /** Lowers corner glyphs so the dots' top sits CORNER_INSET below the content's top. */
-const cornerDrop = (size: number) => CORNER_INSET - size * (4 / 32);
+export const cornerDrop = (size: number) => CORNER_INSET - size * (4 / 32);
+
+/** Margin that keeps 14px between two corner glyphs, whether the dots or another icon comes next. */
+export const headGap = (rowGap: number, beforeDots: boolean) => 14 - rowGap - (beforeDots ? dotsShiftX(HEADER_ICON_SIZE, true) : 0);
 
 type PostHeaderOptionsButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   iconSize?: number;
@@ -83,7 +86,7 @@ export function PostHeaderBoostButton({
       )}
       // The dots are pushed CORNER_INSET short of their own shift, so the
       // bolt keeps 14px between the two glyph boxes.
-      style={{ marginRight: 14 - rowGap - dotsShiftX(HEADER_ICON_SIZE, true), ...style }}
+      style={{ marginRight: headGap(rowGap, true), ...style }}
     >
       <Zap
         data-corner-dots=""

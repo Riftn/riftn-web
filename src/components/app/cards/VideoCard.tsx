@@ -113,6 +113,7 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
+import { PostShopButton } from './PostShopButton';
 import { useBoostedPost } from './boosted-post';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
@@ -2817,6 +2818,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             badgeBalance={video.creatorBadgeBalance}
           />
           {!postPage && <div className="flex items-center gap-1">
+            <PostShopButton tokenId={videoTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} data-head-shop="" />
             {(isOwnPost || boosted) && (
               <PostHeaderBoostButton
                 rowGap={4}
@@ -2837,6 +2839,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
       {postPage && postHeadSlot && !hideActions && createPortal(
           <div className="flex items-center gap-1">
+            <PostShopButton tokenId={videoTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} data-head-shop="" />
             {(isOwnPost || boosted) && (
               <PostHeaderBoostButton
                 rowGap={4}
@@ -3833,6 +3836,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
             here, top right of the caption, instead of on the media. */}
         {!isImmersive && !postPage && !stage && !hideActions && (
           <div data-caption-options data-video-caption-actions data-has-boost={isOwnPost ? "" : undefined} className="hidden">
+            <PostShopButton tokenId={videoTokenId} className="flex h-8 w-8 items-center justify-center" iconClassName="w-5 h-5" />
             {isOwnPost && (
               <button data-caption-boost onClick={() => setShowBoostModal(true)} aria-label={t('postOptions.boostPost')} className="flex h-8 w-8 items-center justify-center">
                 <Zap className="w-5 h-5" />
@@ -3958,6 +3962,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           <>
             {((postPage && !postHeadSlot) || stage) && (!stage || isOwnPost) && (
               <div data-post-panel-actions className="flex items-center justify-end gap-1 mb-2">
+                {!stage && <PostShopButton tokenId={videoTokenId} className="flex h-8 w-8 items-center justify-center text-zinc-400 hover:text-white" iconClassName="h-5 w-5" />}
                 {isOwnPost && (
                   <button type="button" aria-label={t('postOptions.boostPost')} className="h-8 w-8 flex items-center justify-center text-zinc-400 hover:text-white" onClick={(event) => { event.stopPropagation(); setShowBoostModal(true); }}>
                     <Zap className="h-5 w-5" />

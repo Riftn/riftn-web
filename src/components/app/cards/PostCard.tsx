@@ -46,6 +46,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
+import { PostShopButton } from './PostShopButton';
 import { useBoostedPost } from './boosted-post';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
@@ -543,6 +544,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           phone post page the buttons are in the Stage row above; the sheet
           stays mounted here for them. */}
       <div className={stage ? 'hidden' : 'z-10 flex shrink-0 items-start gap-2'}>
+        <PostShopButton tokenId={postTokenId} head={{ rowGap: 8, beforeDots: !(isOwnPost || boosted) }} />
         {(isOwnPost || boosted) && (
           <PostHeaderBoostButton
             rowGap={8}

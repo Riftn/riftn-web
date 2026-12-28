@@ -21,6 +21,7 @@ import MoreHorizontal from "@/components/ui/cut-icons/more";
 import { usePostStage } from './post-stage-context';
 import { useCoAuthors } from '@/lib/co-author-store';
 import { CoAuthorAvatarBadge, CoAuthorNames } from '@/components/app/cards/CoAuthorByline';
+import { PostShopButton } from '@/components/app/cards/PostShopButton';
 import { profilePath } from '@/lib/profile-path';
 
 interface StageCreatorRowProps {
@@ -139,6 +140,7 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
           {isFollowing ? t('follow.following') : t('follow.follow')}
         </button>
       )}
+      <PostShopButton tokenId={tokenId} data-stage-chip="" className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px]" iconClassName="h-5 w-5" />
       {onOptions && (
         <button
           type="button"
