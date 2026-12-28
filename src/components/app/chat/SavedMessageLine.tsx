@@ -17,6 +17,8 @@ import { personName, initialOf } from '@/lib/person-name';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 
+const NOTHING: SavedMessage = { conversationId: '', messageId: '', message: null };
+
 /** Opens an end-to-end encrypted line on this device, the same way the chat does. */
 function useOpenedMessage(item: SavedMessage): DmMessage | null | undefined {
   const raw = item.message ?? null;
@@ -38,6 +40,26 @@ function useOpenedMessage(item: SavedMessage): DmMessage | null | undefined {
 function duration(seconds: number | null | undefined) {
   const s = Math.max(0, Math.round(seconds || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** A folder's newest saved message in one glance: its picture (never a locked or sealed one) and a line of words. */
+export function useSavedGist(item: SavedMessage | undefined): { image?: string; text: string } {
+  const { t } = useTranslation();
+  const message = useOpenedMessage(item ?? NOTHING);
+  if (!item || !message) return { text: '' };
+  if (message.undecryptable) return { text: t('savedFolders.encrypted', { defaultValue: 'Encrypted message. Open the chat to read it' }) };
+  if (message.lock && !message.lock.unlocked && !message.lock.mine) return { text: t('savedFolders.locked', { defaultValue: 'Locked. Open the chat to unlock it' }) };
+  const words = message.content?.trim().replace(/\s+/g, ' ');
+  if (message.msgType === 'voice') return { text: `${t('savedFolders.voice', { defaultValue: 'Voice message' })} · ${duration(message.voiceDuration)}` };
+  if (message.msgType === 'poll' && message.poll) return { text: message.poll.question || t('savedFolders.poll', { defaultValue: 'Poll' }) };
+  const media = message.encMedia ? undefined : message.lock?.mediaUrl ? { ...message.mediaUrls?.[0], url: message.lock.mediaUrl } : message.mediaUrls?.[0];
+  const picture = media && (media.type === 'image' || message.msgType === 'gif');
+  const kind = message.encMedia?.kind ?? media?.type;
+  return {
+    image: picture ? getMediaUrl(media.url) || media.url : undefined,
+    text: words || (picture || kind === 'image' ? t('chatSearch.photo', { defaultValue: 'Photo' }) : kind === 'video' ? t('stories.video', { defaultValue: 'Video' })
+      : kind === 'audio' ? t('savedFolders.voice', { defaultValue: 'Voice message' }) : kind ? t('savedFolders.file', { defaultValue: 'File' }) : ''),
+  };
 }
 
 /** What a saved line holds, drawn like its chat bubble (photos, video, voice, file, text). */
