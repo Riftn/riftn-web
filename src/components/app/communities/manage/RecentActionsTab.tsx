@@ -278,8 +278,8 @@ const ActionRow = memo(function ActionRow({ entry, onPerson }: { entry: Communit
         )}
 
         {quoted && (
-          <blockquote className="mt-1.5 pl-2.5 border-l-2 border-white/10 text-zinc-500 text-xs italic break-words">
-            {quoted}
+          <blockquote className="mt-1 text-zinc-500 text-xs break-words">
+            “{quoted}”
           </blockquote>
         )}
 

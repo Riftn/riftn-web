@@ -116,7 +116,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className="bg-black/90 border-white/10 text-white max-h-[85dvh]">
+      <DrawerContent column glass className="max-h-[85dvh]">
         <DrawerHeader className="flex items-center justify-between">
           <DrawerTitle className="text-white">{_copy("copy.e509c6ee6d41", { defaultValue: "Train custom voice" })}</DrawerTitle>
           <button type="button" onClick={() => onOpenChange(false)} aria-label={t('common.close')} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10">

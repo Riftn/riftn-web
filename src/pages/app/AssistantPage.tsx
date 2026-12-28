@@ -1454,7 +1454,7 @@ function AssistantPageForAccount() {
         queueMessage(completedMessage);
 
         setIsAiToolProcessing(false);
-        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed!", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI tool" }) }));
+        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI tool" }) }));
       } else if (data.status === 'failed') {
         clearInterval(pollingRef.current[requestId]);
         delete pollingRef.current[requestId];
@@ -2206,7 +2206,7 @@ function AssistantPageForAccount() {
           onPaste={handlePaste}
           placeholder={isRecording ? t('assistant.listening') : attachedImage ? t('assistant.describeEdits') : t('assistant.askAnything')}
           className={`w-full bg-transparent text-[15px] text-white placeholder:text-white/45 focus:outline-none min-w-0 resize-none overflow-y-auto leading-relaxed px-1 pt-1 ${
-            isRecording ? 'text-white/60 italic' : ''
+            isRecording ? 'text-white/60' : ''
           }`}
           style={{ 
             minHeight: isEmptyChat ? '52px' : '26px',
@@ -2501,7 +2501,7 @@ function AssistantPageForAccount() {
         {/* Style Drawer */}
         <Drawer open={styleSheetOpen} onOpenChange={setStyleSheetOpen}>
           <DrawerContent column glass className="border-t border-white/10">
-            <DrawerHeader className="border-b border-white/10">
+            <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-white" />
                 {t('assistant.aiPersonality')}
@@ -2514,7 +2514,7 @@ function AssistantPageForAccount() {
         {/* Unified Settings Drawer */}
         <Drawer open={settingsSheetOpen} onOpenChange={setSettingsSheetOpen}>
           <DrawerContent column glass className="border-t border-white/10">
-            <DrawerHeader className="border-b border-white/10">
+            <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
                 <Settings className="w-5 h-5 text-white" />
                 {t('assistant.aiSettings')}

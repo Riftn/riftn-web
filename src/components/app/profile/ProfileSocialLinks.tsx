@@ -146,7 +146,7 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
       </DrawerTrigger>
       <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
         <DrawerHeader className="px-1">
-          <DrawerTitle className="text-white text-left">{t('profile.links', 'Links')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('profile.links', 'Links')}</DrawerTitle>
         </DrawerHeader>
         <div className="flex flex-col px-1">
           {githubUrl ? (

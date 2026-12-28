@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -200,7 +201,7 @@ function PostedRow({ job }: { job: WorkJob }) {
         <StatusWord tone={statusTone(job.status)}>{t(statusLabelKey(job.status))}</StatusWord>
       </div>
       <div className="text-xs text-white/50">
-        {job.total_budget.toLocaleString('en-US', { maximumFractionDigits: 4 })} {tokenLabel(job.currency)} · {new Date(job.created_at).toLocaleDateString()}
+        {job.total_budget.toLocaleString('en-US', { maximumFractionDigits: 4 })} {tokenLabel(job.currency)} · {shortDay(job.created_at)}
       </div>
       {/* Until the escrow contract is deployed nothing ever writes a hash, so
           the "no tx" note would be the most-repeated line on the page. */}
@@ -236,7 +237,7 @@ function SubmissionRow({ submission: s }: { submission: WorkSubmission & { job: 
         </StatusWord>
       </div>
       <div className="text-xs text-white/50">
-        {new Date(s.created_at).toLocaleDateString()}
+        {shortDay(s.created_at)}
         {(paid || awaitingPayment) && due > 0 && job && ` · ${due.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${tokenLabel(job.currency)}`}
       </div>
       {s.payout_tx_hash ? (

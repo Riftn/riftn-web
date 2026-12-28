@@ -40,7 +40,7 @@ export function TokenLimit({ value, limits = TOKEN_LIMITS, onChange, disabled, l
   const dollars = (tokens: number) => new Intl.NumberFormat(i18n.language.replace('_', '-'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(tokens / 1000);
   return (
     <Select value={String(value)} disabled={disabled} onValueChange={next => onChange(Number(next))}>
-      <SelectTrigger className="h-11 rounded-xl border-white/15 bg-white/[0.04] text-sm text-white" aria-label={label ?? t('accountConnect.limitTitle', { defaultValue: 'Daily Token limit' })}>
+      <SelectTrigger className="h-11 text-white" aria-label={label ?? t('accountConnect.limitTitle', { defaultValue: 'Daily Token limit' })}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

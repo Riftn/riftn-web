@@ -77,7 +77,7 @@ export function MultiPostSheetView({
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass data-multipost-sheet className="flex max-h-[88dvh] flex-col border-t border-white/10 text-white">
-        <DrawerHeader className="shrink-0 border-b border-white/10 text-left">
+        <DrawerHeader className="shrink-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Share2 className="h-5 w-5" />
             {t('multiPost.title')}

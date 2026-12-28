@@ -76,7 +76,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
     <>
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[85dvh] px-4 pb-8" data-live-rewards-sheet>
-        <DrawerHeader className="mb-3 border-b border-white/10 px-0">
+        <DrawerHeader className="mb-3 px-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <PointsIcon className="h-5 w-5" />
             {t('livePoints.title')}

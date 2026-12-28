@@ -39,7 +39,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass data-community-pins-panel className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-3 text-left">
+        <DrawerHeader className="pl-0 pb-3">
           <DrawerTitle>{t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })} · {items.length}</DrawerTitle>
         </DrawerHeader>
         <input

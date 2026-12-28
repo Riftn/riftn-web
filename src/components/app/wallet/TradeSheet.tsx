@@ -69,7 +69,7 @@ export function TradeSheet(props: TradeSheetProps) {
   if (DHB_SALES_PAUSED) {
     return (
       <Drawer open={props.open} onOpenChange={props.onOpenChange}>
-        <DrawerContent className="px-4 pb-8">
+        <DrawerContent glass className="px-4 pb-8">
           <DrawerTitle className="sr-only">Riftn</DrawerTitle>
           <TokenLaunchNotify compact className="mt-4" />
         </DrawerContent>

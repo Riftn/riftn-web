@@ -142,14 +142,14 @@ export function ScenesPanel({
       {editable && (
         <div className="space-y-2">
           <input
-            className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
             maxLength={60}
             value={custom.title ?? ''}
             placeholder={t(`studioDeck.scenes.names.${editable}`)}
             onChange={(e) => onCustomize(editable, { title: e.target.value })}
           />
           <input
-            className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
             maxLength={120}
             value={custom.subtitle ?? ''}
             placeholder={t('studioDeck.scenes.subtitle')}

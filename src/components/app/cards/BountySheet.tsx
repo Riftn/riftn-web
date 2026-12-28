@@ -96,7 +96,7 @@ export default function BountySheet({ tokenId, open, views, comments, amount, cu
 
   return (
     <div onClick={event => event.stopPropagation()}>
-      <DrawerHeader className="px-0 pb-1 text-left">
+      <DrawerHeader className="px-0 pb-1">
         <DrawerTitle className="flex items-center gap-2 text-white">
           <Gift className="h-5 w-5" />
           {t('drawers.bountyTitle')}

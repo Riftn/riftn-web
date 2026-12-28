@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { MAX_VIDEO_SET_EXTRAS, moveExtra, readClip, videoSetIds, type ExtraVideo } from '../lib/video-set';
 import { emojiTarget, titleCaret, titleWithEmoji } from '@/features/post/lib/emoji-target';
@@ -2820,7 +2821,7 @@ export function usePostForm(
 
       if (liveMode === 'video' && scheduledDate) {
         if (!mintResponse.stream?._id) throw new Error('Stream entity missing from mint response');
-        toast.success(_copy("copy.d5ddf917d361", { defaultValue: "Livestream scheduled for {{value1}}", value1: scheduledDate.toLocaleString() }), { id: 'mint-progress' });
+        toast.success(_copy("copy.d5ddf917d361", { defaultValue: "Livestream scheduled for {{value1}}", value1: shortDayTime(scheduledDate) }), { id: 'mint-progress' });
         resetForm();
         onClose();
         navigate('/app');

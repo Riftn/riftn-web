@@ -102,7 +102,7 @@ function CreatorsPageInner() {
   const field = (name: keyof typeof formData, label: string, placeholder?: string, required?: boolean) => (
     <div className="space-y-1.5">
       <Label htmlFor={name} className="text-zinc-300">{label}{required && <span aria-hidden className="text-red-400"> *</span>}</Label>
-      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} className="border-white/10 bg-white/[0.05]" />
+      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} />
     </div>
   );
   const handle = _copy("copy.93100fc44c0a", { defaultValue: "@username" });

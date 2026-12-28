@@ -562,7 +562,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }}
           />
           {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pl-0 pb-2 text-left">
+            <DrawerHeader className="pl-0 pb-2">
               <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-1">
@@ -999,7 +999,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       {/* Poll Creator Drawer */}
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent column glass className="px-4 pb-8" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-          <DrawerHeader className="pl-0 pb-2 text-left">
+          <DrawerHeader className="pl-0 pb-2">
             <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3 mt-1">
@@ -1016,7 +1016,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
               {pollOptions.map((opt, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input
-                    className="flex-1 bg-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-500 text-sm outline-none focus:ring-1 focus:ring-white/20"
+                    className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-white placeholder-zinc-500 text-sm outline-none"
                     placeholder={_copy("copy.c553678c42d5", { defaultValue: "Option {{value1}}", value1: i + 1 })}
                     value={opt}
                     onChange={e => {

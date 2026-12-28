@@ -267,7 +267,7 @@ const GovernanceCard = walledRow(function GovernanceCard({
           if (isMobile) {
             return (
               <Drawer open={showComments} onOpenChange={setShowComments}>
-                <DrawerContent className="bg-black/60 backdrop-blur-[24px] border-white/10 px-4 pb-6 max-h-[70dvh]">
+                <DrawerContent glass className="px-4 pb-6 max-h-[70dvh]">
                   <DrawerHeader className="px-0 pt-2 pb-0">
                     <DrawerTitle className="text-white text-sm">{t('governance.discussion.title')}</DrawerTitle>
                   </DrawerHeader>
@@ -387,16 +387,9 @@ function SubmitProposalDrawer({
     <Drawer open={open} onOpenChange={onOpenChange}>
       {/* scrollable: with an attachment the form outgrows the sheet, and the
           submit button sat below the fold with no way to reach it. */}
-      <DrawerContent column scrollable className="bg-black/60 backdrop-blur-[24px] border-white/10 max-h-[85dvh]">
-        <DrawerHeader className="relative">
+      <DrawerContent column glass scrollable className="max-h-[85dvh]">
+        <DrawerHeader>
           <DrawerTitle className="text-white text-lg font-bold">{t('governance.submitProposal')}</DrawerTitle>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-4">
@@ -407,7 +400,7 @@ function SubmitProposalDrawer({
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t('governance.titlePlaceholder')}
               maxLength={100}
-              className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 rounded-xl"
+              className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 rounded-xl"
             />
             <div className="flex justify-between mt-1">
               {errors.title && <span className="text-red-400 text-[11px]">{errors.title}</span>}
@@ -423,7 +416,7 @@ function SubmitProposalDrawer({
               placeholder={t('governance.descriptionPlaceholder')}
               maxLength={1000}
               rows={4}
-              className="w-full bg-zinc-900 border border-zinc-800 text-white placeholder:text-zinc-600 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent"
+              className="w-full bg-white/5 border border-white/10 text-white placeholder:text-zinc-500 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent"
             />
             <div className="flex justify-between mt-1">
               {errors.description && <span className="text-red-400 text-[11px]">{errors.description}</span>}

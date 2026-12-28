@@ -402,17 +402,19 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => { if (!open && !uploading) onClose(); }}>
-      <DrawerContent column glass
+      <DrawerContent
+        column
+        glass
         overlayClassName={aboveMomentEditor ? 'z-[2147482101]' : undefined}
         className={cn('border-t border-white/10 max-h-[90dvh]', aboveMomentEditor && 'z-[2147482102]')}>
-        <DrawerHeader className="border-b border-white/10 pb-3">
+        <DrawerHeader className="pb-3">
           <DrawerTitle className="text-white flex items-center gap-2">
             {picked ? (
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => { stopPreview(); setPicked(null); }}
-                className="-ml-1 grid h-8 w-8 place-items-center rounded-full hover:bg-white/10"
+                className="-ml-1.5 grid h-8 w-8 place-items-center rounded-lg [@media(hover:hover)]:hover:bg-white/10"
                 aria-label={t('common.back')}
               >
                 <Back className="h-5 w-5" />

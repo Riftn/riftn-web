@@ -18,7 +18,7 @@ export const SETTINGS_CONTROL_CLASS =
 
 /** Full-width form fields (profile, social links). Same material, one size. */
 export const SETTINGS_FIELD_CLASS =
-  'h-10 rounded-xl border-zinc-700 bg-zinc-800 text-white placeholder:text-zinc-500';
+  'h-10 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-zinc-500';
 
 /**
  * Action button that sits beside an input inside a settings form row. Same

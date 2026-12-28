@@ -13,8 +13,6 @@ import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { supabase } from '@/integrations/supabase/client';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
@@ -124,7 +122,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[80dvh]')}>
+      <DrawerContent column glass className="max-h-[80dvh]">
         <DrawerHeader>
           <DrawerTitle className="text-white">{t(type === 'going' ? 'events.going' : 'events.interested')} ({attendees.length}{hasMore ? '+' : ''})</DrawerTitle>
         </DrawerHeader>

@@ -191,7 +191,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
   const canSubmit = subject.trim().length >= 3 && description.trim().length >= 20 && !file.isPending;
 
   const fieldClass =
-    'w-full bg-zinc-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30';
+    'w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30';
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>

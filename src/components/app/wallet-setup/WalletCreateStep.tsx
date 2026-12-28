@@ -55,7 +55,7 @@ interface WalletCreateStepProps {
 /** How the new wallet's seed will be protected. */
 type Protection = 'biometric' | 'password';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 export function WalletCreateStep({ userId, onComplete, securing = false }: WalletCreateStepProps) {
   const { t: _copy } = _useCopy();

@@ -1,3 +1,4 @@
+import { shortDay, shortDayTime } from '@/lib/short-date';
 import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -114,7 +115,7 @@ await fetch('https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/miniapp-notif
 
 const EMBED = `<meta name="dehub:miniapp" content='{"version":"1","imageUrl":"https://app.example.com/card-3x2.png","button":{"title":"Play","url":"https://app.example.com/?room=42"}}' />`;
 
-const FIELD = 'rounded-xl border-white/15 bg-zinc-800 text-white placeholder:text-zinc-500';
+const FIELD = 'text-white placeholder:text-zinc-500';
 const BODY = 'text-[13px] leading-relaxed text-zinc-400';
 const SMALL = 'text-xs text-zinc-400';
 const ROW_HEAD = 'text-[13px] font-semibold text-white';
@@ -186,7 +187,7 @@ function StatsPanel({ slug }: { slug: string }) {
         <p className={`mb-2 ${SMALL}`}>{t('miniApps.dev.stats.chartTitle')}</p>
         <div className="flex h-20 items-end gap-[2px]" role="img" aria-label={t('miniApps.dev.stats.chartTitle')}>
           {data.daily.map((d) => (
-            <div key={d.day} title={`${new Date(d.day).toLocaleDateString()}: ${d.people}`} className="group flex h-full flex-1 items-end">
+            <div key={d.day} title={`${shortDay(d.day)}: ${d.people}`} className="group flex h-full flex-1 items-end">
               <div
                 className="w-full rounded-t-[4px] bg-zinc-200/80 group-hover:bg-white"
                 style={{ height: d.people ? `${Math.max(4, (d.people / max) * 100)}%` : '2px', opacity: d.people ? 1 : 0.25 }}
@@ -195,9 +196,9 @@ function StatsPanel({ slug }: { slug: string }) {
           ))}
         </div>
         <div className={`mt-1 flex justify-between ${SMALL}`}>
-          <span>{data.daily.length ? new Date(data.daily[0].day).toLocaleDateString() : ''}</span>
+          <span>{data.daily.length ? shortDay(data.daily[0].day) : ''}</span>
           <span>{t('miniApps.dev.stats.peak', { count: max })}</span>
-          <span>{data.daily.length ? new Date(data.daily[data.daily.length - 1].day).toLocaleDateString() : ''}</span>
+          <span>{data.daily.length ? shortDay(data.daily[data.daily.length - 1].day) : ''}</span>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-3">
@@ -243,7 +244,7 @@ function WebhookPanel({ slug }: { slug: string }) {
               {d.ok ? <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400" /> : <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" />}
               <span className="font-mono text-zinc-300">{d.event}</span>
               <span className="min-w-0 truncate">{d.status ?? d.error}</span>
-              <span className="ml-auto shrink-0">{new Date(d.created_at).toLocaleString()}</span>
+              <span className="ml-auto shrink-0">{shortDayTime(d.created_at)}</span>
             </li>
           ))}
         </ul>
@@ -437,7 +438,7 @@ function CloudAppRow({ app }: { app: CloudAppSummary }) {
               <p className={ROW_HEAD}>{t('miniApps.dev.cloud.errors')}</p>
               {detail.errors.slice(0, 5).map((e) => (
                 <p key={e.at} className="break-words font-mono text-xs text-amber-300">
-                  <span className="text-zinc-400">{new Date(e.at).toLocaleString()} </span>
+                  <span className="text-zinc-400">{shortDayTime(e.at)} </span>
                   {e.message.split('\n')[0]}
                 </p>
               ))}

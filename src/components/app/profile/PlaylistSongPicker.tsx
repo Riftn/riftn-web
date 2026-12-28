@@ -83,7 +83,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
         />
         <div className="min-h-[200px] flex-1 overflow-y-auto -mx-1 px-1" data-testid="playlist-song-results">
           {results.isFetching && !items.length ? (
-            <PageRowsLoading rows={4} className="p-2" />
+            <PageRowsLoading rows={4} className="py-2" />
           ) : results.isLoadingError ? (
             <LoadFailed icon="audio" onRetry={results.refetch} size="section" />
           ) : !items.length ? (
@@ -98,7 +98,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
                       type="button"
                       onClick={() => void add(item.id)}
                       disabled={done || adding === item.id}
-                      className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-foreground/5 disabled:cursor-default"
+                      className="flex w-full items-center gap-3 rounded-xl py-2 text-left disabled:cursor-default"
                     >
                       <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[20%] bg-foreground/10">
                         {item.thumbnail

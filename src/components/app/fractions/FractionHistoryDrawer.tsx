@@ -67,7 +67,7 @@ function Branch({ node, kids, supply, isCreator, known }: {
       )}
       <Link
         to={profilePath(node.username || node.address)}
-        className={cn('flex items-center gap-3 rounded-[10px] px-2 py-2', former && 'opacity-45')}
+        className={cn('flex items-center gap-3 py-2', former && 'opacity-45')}
         data-history-node={former ? 'former' : 'holder'}
       >
         <Face node={node} />

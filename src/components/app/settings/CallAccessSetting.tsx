@@ -51,7 +51,7 @@ export function CallAccessSetting() {
         </button>
       </DrawerTrigger>
       <DrawerContent column glass className="max-h-[90dvh] border-t border-white/10">
-        <DrawerHeader className="pb-2 text-start"><DrawerTitle className="text-white">{title}</DrawerTitle></DrawerHeader>
+        <DrawerHeader className="pb-2"><DrawerTitle className="text-white">{title}</DrawerTitle></DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 scrollbar-hide">
           <div role="radiogroup" aria-label={title} className="divide-y divide-white/10">
             {options.map(option => (

@@ -1,3 +1,4 @@
+import { shortDay, shortDayTime } from '@/lib/short-date';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { tokenLabel, tokensWord } from '@/lib/token-label';
@@ -103,7 +104,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
       <div className="min-w-0">
         <p className="text-sm text-white truncate">{label}</p>
         <p className="text-xs text-zinc-500 truncate">
-          {new Date(entry.at).toLocaleString()}{entry.note ? ` · ${entry.note}` : ''}
+          {shortDayTime(entry.at)}{entry.note ? ` · ${entry.note}` : ''}
         </p>
         {url && (
           <a className="text-sm text-white underline underline-offset-2" href={url} target="_blank" rel="noopener noreferrer">
@@ -179,7 +180,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
       </button>
 
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent data-wallet-page className="bg-zinc-950 border-zinc-800">
+        <DrawerContent glass data-wallet-page>
           <DrawerHeader>
             <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
@@ -223,7 +224,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             <div>
               {renewals.data?.filter(s => s.isActive && s.renewalTokens && s.renewalMonths).map(sub => (
                 <label key={sub.id} className="flex items-center justify-between gap-3 py-3 text-white text-sm">
-                  <span>{sub.plan?.name} · {new Date(sub.endDate).toLocaleDateString()}
+                  <span>{sub.plan?.name} · {shortDay(sub.endDate)}
                     <span className="block text-zinc-400">{t('subscriptions.renewEvery', {
                       amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
                     })}</span>
@@ -465,8 +466,8 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onChange} dismissible={!sending}>
-        <DrawerContent data-wallet-page className="max-h-[92dvh] border-white/10 bg-zinc-950">
-          <DrawerHeader className="text-left">
+        <DrawerContent glass data-wallet-page className="max-h-[92dvh]">
+          <DrawerHeader>
             <DrawerTitle ref={title} tabIndex={-1} className="text-white">{stepTitle}</DrawerTitle>
           </DrawerHeader>
           <div className="overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{body}</div>

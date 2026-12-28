@@ -82,7 +82,7 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
   return (
     <Drawer open={!!want} onOpenChange={(v) => { if (!v && !sending) onClose(); }}>
       <DrawerContent scrollable column glass className="px-4 pb-6" data-card-trade>
-        <DrawerHeader className="pl-0 pb-2 text-left">
+        <DrawerHeader className="pl-0 pb-2">
           <DrawerTitle className="text-white text-lg">{t('cards.tradeTitle', { defaultValue: 'Trade cards' })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400 text-sm">
             {t('cards.tradeHint', { defaultValue: 'Pick one of your cards to offer. Both cards swap when they accept. No money changes hands.' })}

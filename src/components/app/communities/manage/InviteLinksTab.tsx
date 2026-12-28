@@ -318,7 +318,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
             <Select value={expiry} onValueChange={setExpiry}>
               <SelectTrigger
                 aria-label={t('communities.manage.invites.expiryLabel', { defaultValue: 'Expires after' })}
-                className="h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm"
+                className="text-white"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -339,7 +339,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
             <Select value={limit} onValueChange={setLimit}>
               <SelectTrigger
                 aria-label={t('communities.manage.invites.limitLabel', { defaultValue: 'Member limit' })}
-                className="h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm"
+                className="text-white"
               >
                 <SelectValue />
               </SelectTrigger>

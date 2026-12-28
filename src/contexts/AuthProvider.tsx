@@ -2386,8 +2386,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     toast.success(
       authResponse.result?.isNewAccount
-        ? i18n.t('toasts.welcome_to_dehub', 'Welcome to Riftn!')
-        : i18n.t('toasts.welcome_back', 'Welcome back!'),
+        ? i18n.t('toasts.welcome_to_dehub', 'Welcome to Riftn')
+        : i18n.t('toasts.welcome_back', 'Welcome back'),
     );
     authLogger.info('Login success', { method: 'wagmi', address: authAddress, username: normalizedUser.username, isNewAccount: !!authResponse.result?.isNewAccount });
   };
@@ -2715,8 +2715,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     toast.success(
       authResponse.result?.isNewAccount
-        ? i18n.t('toasts.welcome_to_dehub', 'Welcome to Riftn!')
-        : i18n.t('toasts.welcome_back', 'Welcome back!'),
+        ? i18n.t('toasts.welcome_to_dehub', 'Welcome to Riftn')
+        : i18n.t('toasts.welcome_back', 'Welcome back'),
       { id: toastId },
     );
   };

@@ -94,7 +94,7 @@ export function SendCoinPicker({ open, onOpenChange, coins, tokensBalance, onPic
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass data-wallet-page className="max-h-[85dvh]">
-        <DrawerHeader className="text-left"><DrawerTitle className="text-white">{heading}</DrawerTitle></DrawerHeader>
+        <DrawerHeader><DrawerTitle className="text-white">{heading}</DrawerTitle></DrawerHeader>
         <div className="space-y-1 overflow-y-auto overscroll-contain px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{list}</div>
       </DrawerContent>
     </Drawer>
@@ -433,8 +433,8 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onChange} dismissible={!sending}>
-        <DrawerContent data-wallet-page className="max-h-[92dvh] border-white/10 bg-zinc-950">
-          <DrawerHeader className="text-left"><DrawerTitle ref={title} tabIndex={-1} className="text-white">{heading}</DrawerTitle></DrawerHeader>
+        <DrawerContent glass data-wallet-page className="max-h-[92dvh]">
+          <DrawerHeader><DrawerTitle ref={title} tabIndex={-1} className="text-white">{heading}</DrawerTitle></DrawerHeader>
           <div className="overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{body}</div>
         </DrawerContent>
       </Drawer>

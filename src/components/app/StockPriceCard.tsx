@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, lazy, Suspense } from 'react';
 import type { StockQuote } from '@/hooks/use-stock-quote';
@@ -280,7 +281,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
                   {data.dividendRate != null && <StatRow label={_copy("copy.9031bdeee7ac", { defaultValue: "Annual dividend" })} value={formatPrice(data.dividendRate, data.currency)} />}
                   {data.dividendYield != null && <StatRow label={_copy("copy.b43b86317a9e", { defaultValue: "Dividend yield" })} value={`${(data.dividendYield * 100).toFixed(2)}%`} />}
                   {data.exDividendDate != null && (
-                    <StatRow label={_copy("copy.0e3909f00cbc", { defaultValue: "Ex-dividend date" })} value={new Date(data.exDividendDate * 1000).toLocaleDateString()} />
+                    <StatRow label={_copy("copy.0e3909f00cbc", { defaultValue: "Ex-dividend date" })} value={shortDay(data.exDividendDate * 1000)} />
                   )}
                 </div>
               )}
@@ -352,7 +353,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {data.earningsTimestamp != null && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.81920761dd55", { defaultValue: "Earnings" })}</SectionTitle>
-                  <StatRow label={_copy("copy.47446c03c79b", { defaultValue: "Next earnings" })} value={new Date(data.earningsTimestamp * 1000).toLocaleDateString()} />
+                  <StatRow label={_copy("copy.47446c03c79b", { defaultValue: "Next earnings" })} value={shortDay(data.earningsTimestamp * 1000)} />
                 </div>
               )}
 

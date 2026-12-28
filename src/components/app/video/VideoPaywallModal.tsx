@@ -385,7 +385,7 @@ const [modelSearch, setModelSearch] = useState('');
       }}
     >
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh] md:w-[min(40rem,var(--app-main-width,100vw))] md:left-[calc(var(--app-main-left,0px)_+_(var(--app-main-width,100vw)_-_min(40rem,var(--app-main-width,100vw)))_/_2)]">
-        <DrawerHeader className="text-left pb-2">
+        <DrawerHeader className="pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <BrandIcon src="/theme-icons/system/videos.webp" alt="" className="h-6 w-6 shrink-0 object-contain" />{_copy("copy.2fd59b9cdec1", { defaultValue: "Generate video" })}</DrawerTitle>
           <DrawerDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>

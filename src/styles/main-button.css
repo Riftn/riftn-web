@@ -1,10 +1,11 @@
 /*
- * The main button on Legacy, dark and light: one solid key, the same white on
- * black (ink on white) a chosen button has, on pages and in pop-ups alike.
+ * The main button on the plain themes (Legacy and Minimal, dark and light): one
+ * solid key, the same white on black (ink on white) a chosen button has, on
+ * pages and in pop-ups alike.
  * It is the one thing a page or a pop-up is there for. Buttons beside it stay
  * quiet: another variant, or `quiet` where the picture themes should go on
  * drawing both the same. The feed, the menus and buttons on a
- * photo keep their own look, and so does every other theme.
+ * photo keep their own look, and so do the picture themes.
  */
 /* The key beside it: one soft fill. On dark pages it is its words (legacy-open.css). */
 html[data-theme='system']:not([data-colourful]):not(#_):not(#_) [data-theme-button][data-quiet-button]:is([data-button-variant='default'], [data-button-variant='glass']):not([aria-pressed], [data-keep-dark], [data-on-media], :where([data-feed-item], [data-on-media], [data-keep-dark]) *) {
@@ -13,7 +14,7 @@ html[data-theme='system']:not([data-colourful]):not(#_):not(#_) [data-theme-butt
   box-shadow: inset 0 0 0 1px var(--kit-hairline);
 }
 
-html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   :is(
     [data-theme-button]:is([data-button-variant='default'], [data-button-variant='glass']),
     [data-kit-button='primary'],

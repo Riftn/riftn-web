@@ -204,7 +204,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
     <>
     <Drawer open={open && !buyOpen} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-2 text-left">
+        <DrawerHeader className="pl-0 pb-2">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             <ThemedIcon icon="superpowers" alt="" className="w-8 h-8 object-contain" />
             {t('superpowers.title')}

@@ -24,8 +24,10 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   :is([role='dialog'], [role='alertdialog'], [role='menu'], [data-sonner-toast])
   :is(button, a[role='button']):is([class^='bg-white/'], [class*=' bg-white/'], [class^='bg-zinc-'], [class*=' bg-zinc-'], [data-button]):not([data-primary-cta]):not([data-contrast-solid]):not([data-keep-dark]):not([data-keep-dark] *):not([data-on-media] *) {
   color: #242428 !important;
-  background: #eeeef1 !important;
+  background: var(--soft-key, #eeeef1) !important;
 }
+/* On cream paper that cool grey turned lilac beside the warm fields. */
+html[data-theme='light'] { --soft-key: rgba(0, 0, 0, 0.06); }
 /* The light "selected chip" rule (theme-controls.css) whitens the icons of a
    bg-white + dark-label key, but the pale fill above wins its background, so
    keys like the composer's Post button showed a white icon on white. */
@@ -365,4 +367,21 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   & button.border-white[aria-pressed='true']:empty:not([data-keep-dark] *, [data-on-media] *) {
     border-color: #0b0b0d !important;
   }
+}
+
+/* Minimal Light: a text box is written as white at 5% with a white line, which
+   is nothing at all on cream paper. Same fill and line as the wallet's boxes. */
+html[data-theme="light"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select, [role="combobox"])[class*="bg-white/"]:not([data-keep-dark] *, [data-on-media] *, .dark-surface *) {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* The same for a box drawn around a bare field, and for the dashed outline of
+   an empty picture slot. */
+html[data-theme="light"] :is([role="dialog"], [data-vaul-drawer]) :is(div, label)[class*="border-white/"]:has(> :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea)):not([data-keep-dark] *, [data-on-media] *, .dark-surface *) {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .border-dashed[class*="border-white/"]:not([data-keep-dark] *, [data-on-media] *, .dark-surface *) {
+  border-color: rgba(0, 0, 0, 0.24) !important;
 }

@@ -102,7 +102,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass data-builder-space className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-3 text-left">
+        <DrawerHeader className="pl-0 pb-3">
           <DrawerTitle>{t('builderSpace.title', 'Builder')}</DrawerTitle>
         </DrawerHeader>
 

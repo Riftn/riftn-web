@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -387,7 +388,7 @@ export function CashtagPriceCard({ pair, symbol, cmcData }: CashtagPriceCardProp
                   <StatRow label={_copy("copy.c78ffe195710", { defaultValue: "Platform" })} value={`${cmcData.platform.name} (${cmcData.platform.symbol})`} />
                 )}
                 {cmcData?.dateAdded && (
-                  <StatRow label={_copy("copy.d582e0b1b245", { defaultValue: "CMC listed" })} value={new Date(cmcData.dateAdded).toLocaleDateString()} />
+                  <StatRow label={_copy("copy.d582e0b1b245", { defaultValue: "CMC listed" })} value={shortDay(cmcData.dateAdded)} />
                 )}
               </div>
 

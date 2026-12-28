@@ -15,7 +15,6 @@ import Clock from '@/components/ui/cut-icons/clock';
 import Edit from '@/components/ui/cut-icons/edit';
 import Send from '@/components/ui/cut-icons/send';
 import Trash from '@/components/ui/cut-icons/delete';
-import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { ScheduleSheet } from '@/features/post/components/ScheduleSheet';
 import { cn } from '@/lib/utils';
@@ -204,16 +203,8 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
     <>
       <Drawer open={open && !moving} onOpenChange={onOpenChange}>
         <DrawerContent glass hideHandle column scrollable className="max-h-[88dvh] px-4 pb-4" data-scheduled-drawer>
-          <DrawerHeader className="relative mx-auto w-full max-w-[520px] px-0 pb-3">
-            <div className="flex items-center justify-between">
-              <button type="button" onClick={() => onOpenChange(false)} aria-label={t('common.close', { defaultValue: 'Close' })} className="-ml-2 rounded-xl p-2 transition-colors hover:bg-white/10">
-                <X className="h-5 w-5 text-white/70" />
-              </button>
-              <DrawerTitle className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-semibold text-white">
-                {t('dmSchedule.title', { defaultValue: 'Scheduled messages' })}
-              </DrawerTitle>
-              <span className="w-9" />
-            </div>
+          <DrawerHeader className="mx-auto w-full max-w-[520px] px-0 pb-3">
+            <DrawerTitle className="text-white">{t('dmSchedule.title', { defaultValue: 'Scheduled messages' })}</DrawerTitle>
           </DrawerHeader>
 
           <div className="mx-auto w-full max-w-[520px] space-y-2.5">
@@ -269,7 +260,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
                     </div>
                   ) : (
                     <>
-                      <p className={cn('mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed', row.unreadable ? 'italic text-white/50' : 'text-white/90')}>
+                      <p className={cn('mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed', row.unreadable ? 'text-white/50' : 'text-white/90')}>
                         {row.unreadable
                           ? t('dmSchedule.unreadable', { defaultValue: 'Written on another device. It will still be sent.' })
                           : row.text}

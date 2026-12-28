@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -97,7 +98,7 @@ export function BillingTab() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white">+{formatUsd(p.usd_value)}</p>
                   <p className="text-xs text-zinc-400">
-                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain === 'App' ? t('ads.fromApp', 'Riftn balance') : p.chain} · {new Date(p.created_at).toLocaleDateString()}
+                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain === 'App' ? t('ads.fromApp', 'Riftn balance') : p.chain} · {shortDay(p.created_at)}
                   </p>
                 </div>
                 {p.chain !== 'App' && <a

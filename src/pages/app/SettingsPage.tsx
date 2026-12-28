@@ -1316,7 +1316,7 @@ function ProfileSettings() {
           value={bio}
           onChange={bioMention.onChange}
           onKeyDown={bioMention.onKeyDown}
-          className="min-h-[100px] rounded-xl border-zinc-700 bg-zinc-800 text-white placeholder:text-zinc-500"
+          className="min-h-[100px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-zinc-500"
         />
         {bioMention.picker}
       </div>
@@ -4120,7 +4120,7 @@ function AssetsSettings() {
       <Drawer open={usernamesDrawerOpen} onOpenChange={setUsernamesDrawerOpen}>
         <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
           <DrawerHeader className="px-0">
-            <DrawerTitle className="text-left text-base">{t('settings.usernames')}</DrawerTitle>
+            <DrawerTitle className="text-base">{t('settings.usernames')}</DrawerTitle>
           </DrawerHeader>
           <UsernameVault />
         </DrawerContent>

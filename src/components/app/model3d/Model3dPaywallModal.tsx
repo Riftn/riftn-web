@@ -215,7 +215,7 @@ export function Model3dPaywallModal({
       }}
     >
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh]">
-        <DrawerHeader className="text-left pb-2">
+        <DrawerHeader className="pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             {_copy("copy.7163983bca7f", { defaultValue: "Generate 3D model" })}</DrawerTitle>
           <DrawerDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>

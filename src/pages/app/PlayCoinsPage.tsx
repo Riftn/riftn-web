@@ -166,7 +166,7 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
     setBusy(true);
     try {
       const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed, ...(picture ? { picture } : {}) });
-      toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining!', name: coin.name }));
+      toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining', name: coin.name }));
       onMade(coin);
     } catch (e) {
       toast.error(errorText(e));

@@ -117,7 +117,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[90dvh]">
-        <DrawerHeader className="pr-12 text-left">
+        <DrawerHeader className="pr-12">
           <DrawerTitle className="text-white">{t('events.editEvent')}</DrawerTitle>
         </DrawerHeader>
 
@@ -149,6 +149,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
+                    data-picker-field
                     className="w-full mt-1 justify-start text-left font-normal bg-white/5 border-white/10 text-white"
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -184,6 +185,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
+                    data-picker-field
                     className={cn(
                       'w-full mt-1 justify-start text-left font-normal bg-white/5 border-white/10 text-white',
                       !endDate && 'text-zinc-500'

@@ -24,7 +24,7 @@
 }
 [data-profile-arrange] .pa-note { padding: 28px 8px; text-align: center; font-size: 14px; opacity: 0.7; }
 [data-profile-arrange] .pa-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 10px; flex: none; }
-[data-profile-arrange] .pa-button { height: 42px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: inherit; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: none; }
+[data-profile-arrange] .pa-button { height: 42px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 600; color: inherit; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: none; }
 [data-profile-arrange] .pa-button--main { flex: 1 1 auto; background: color-mix(in srgb, currentColor 16%, transparent); }
 [data-profile-arrange] .pa-button:disabled { opacity: 0.45; }
 @media (min-width: 768px) {
@@ -50,7 +50,6 @@
   background: rgba(0, 0, 0, 0.6); color: #fff;
 }
 [data-profile-select] .pa-actions .pa-button { min-width: 0; padding: 0 12px; white-space: nowrap; }
-[data-profile-select] .pa-button--hide { font-variant-numeric: tabular-nums; }
 [data-profile-select] .pa-ask { padding-top: 10px; font-size: 14px; font-weight: 600; text-align: center; }
 [data-profile-select] .pa-button--delete { background: #dc2626; border-color: transparent; color: #fff; font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) {

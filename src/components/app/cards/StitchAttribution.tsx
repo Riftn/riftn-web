@@ -69,7 +69,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
   const { data, isLoading, isLoadingError, refetch } = useStitchList(tokenId, open);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[85vh] border-white/10 bg-zinc-950">
+      <DrawerContent glass className="max-h-[85vh]">
         <DrawerHeader>
           <DrawerTitle className="text-white text-lg">{t('remixLinks.stitch.listTitle', 'Stitches')}</DrawerTitle>
         </DrawerHeader>

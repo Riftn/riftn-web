@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { FilePick } from '@/components/app/FilePick';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { agentTaskRequest } from '@/lib/agent-tasks';
@@ -20,12 +21,10 @@ function ImageField({ label, current, file, onChange }: { label: string; current
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const source = preview || picture(current);
-  return <label className="block space-y-2 text-sm">
-    <span>{label}</span>
+  return <div className="space-y-2 text-sm">
     {source && <img src={source} alt={label} className="h-24 max-w-full rounded-xl object-cover" />}
-    <Input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label={label} data-theme-control-surface
-      onChange={event => onChange(event.target.files?.[0])} className="bg-transparent text-white file:mr-3 file:cursor-pointer" />
-  </label>;
+    <FilePick label={label} accept="image/jpeg,image/png,image/webp,image/gif" picked={!!file} onPick={picked => { if (picked) onChange(picked); }} />
+  </div>;
 }
 
 function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; agentId: string; profile: Profile; onClose: () => void }) {
@@ -64,9 +63,9 @@ function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; ag
         <ImageField label={t('agents.profile.banner')} current={profile.banner} file={banner} onChange={file => { setBanner(file); save.reset(); }} />
       </div>
       <p className="text-xs text-white/60">{t('agents.profile.imageHelp')}</p>
-      <label className="block space-y-1 text-sm"><span>{t('settings.username')}</span><Input value={username} maxLength={30} required pattern={'@?[a-zA-Z0-9_\\-]{1,30}'} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={event => { setUsername(event.target.value); save.reset(); }} data-theme-control-surface className="bg-transparent text-white" /></label>
-      <label className="block space-y-1 text-sm"><span>{t('settings.displayName')}</span><Input value={name} maxLength={100} onChange={event => { setName(event.target.value); save.reset(); }} data-theme-control-surface className="bg-transparent text-white" /></label>
-      <label className="block space-y-1 text-sm"><span>{t('settings.bio')}</span><Textarea value={bio} maxLength={2000} onChange={event => { setBio(event.target.value); save.reset(); }} data-theme-control-surface className="min-h-24 bg-transparent text-white" /></label>
+      <label className="block space-y-1 text-sm"><span>{t('settings.username')}</span><Input value={username} maxLength={30} required pattern={'@?[a-zA-Z0-9_\\-]{1,30}'} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={event => { setUsername(event.target.value); save.reset(); }} className="text-white" /></label>
+      <label className="block space-y-1 text-sm"><span>{t('settings.displayName')}</span><Input value={name} maxLength={100} onChange={event => { setName(event.target.value); save.reset(); }} className="text-white" /></label>
+      <label className="block space-y-1 text-sm"><span>{t('settings.bio')}</span><Textarea value={bio} maxLength={2000} onChange={event => { setBio(event.target.value); save.reset(); }} className="min-h-24 text-white" /></label>
       <div className="flex gap-2"><Button type="submit" disabled={!dirty || (name !== (profile.display_name || '') && !name.trim()) || save.isPending}>{save.isPending ? t('settings.saving') : t('common.save')}</Button><Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button></div>
     </fieldset>
     {save.error && <p role="alert" className="text-sm break-words">{save.error.message}</p>}

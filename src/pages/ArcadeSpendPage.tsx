@@ -22,7 +22,7 @@ import { pollLoaded } from '@/lib/poll-loaded';
 
 const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const quiet = button + ' border border-white/10 bg-white/[0.08] text-white [@media(hover:hover)]:hover:bg-white/[0.14]';
-const field = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground';
+const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-foreground md:text-sm';
 const panel = 'rounded-xl bg-zinc-900 p-4 text-foreground sm:p-5';
 const baseUrl = 'https://riftn.com' + SPEND_PATH;
 const linkTo = (id: string) => SPEND_PATH + '?game=' + encodeURIComponent(id);

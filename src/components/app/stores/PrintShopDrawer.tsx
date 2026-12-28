@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { LoadFailed } from '@/components/app/LoadFailed';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from '@/hooks/use-print-shop';
 import { stableListingId } from '@/lib/store-listing-id';
 import { groupOf, listingKey, SHOP_GROUPS, SHOP_INFO, shopText } from '@/lib/shop-providers';
@@ -38,8 +37,8 @@ export function PrintShopEntry({ storeId, listings }: { storeId: string; listing
         {any ? t('printShop.myShops') : t('printShop.connectShop')}
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent column className={GLASS_STYLES.drawer}>
-          <DrawerHeader className="flex flex-row items-center gap-2 text-left">
+        <DrawerContent column glass>
+          <DrawerHeader className="flex flex-row items-center gap-2">
             {shop && shops.length > 1 && (
               <button type="button" onClick={() => setPicked(null)} aria-label={t('common.back')} className="-ml-2.5 h-11 w-11 shrink-0 flex items-center justify-center text-white">
                 <ArrowLeft className="h-5 w-5 rtl:rotate-180" />

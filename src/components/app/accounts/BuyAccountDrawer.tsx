@@ -161,7 +161,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
   return (
     <>
       <Drawer open={open && !shareOpen} onOpenChange={o => { if (!o && !busy) onClose(); }}>
-        <DrawerContent column className="bg-zinc-950 border-white/10">
+        <DrawerContent column glass>
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white break-all">
               <span className="text-zinc-500">@</span>{listing.username}

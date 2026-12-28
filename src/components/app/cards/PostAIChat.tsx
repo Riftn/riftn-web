@@ -424,7 +424,7 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
             onKeyDown={handleKeyDown}
             placeholder={isRecording ? t('aiChat.listening') : t('aiChat.askAboutPost')}
             className={`flex-1 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none min-w-0 resize-none overflow-y-auto leading-relaxed py-1 ${
-              isRecording ? 'text-white/60 italic' : ''
+              isRecording ? 'text-white/60' : ''
             }`}
             style={{ 
               minHeight: '24px',

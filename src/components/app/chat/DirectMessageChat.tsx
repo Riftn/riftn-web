@@ -1851,11 +1851,11 @@ const MessageBubble = memo(walledRow(function MessageBubble({
           <OpenedBubble kind={message.destruct.kind} mine={isOwnMessage} openedAt={message.destruct.openedAt} onCameraFile={cameraFile} />
         )}
         {message.isDeleted && !message.destruct?.marker && (
-          <div className={`inline-block rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm italic ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>{_copy("copy.7e94d4b9a46b", { defaultValue: "Message deleted" })}</div>
+          <div className={`inline-block rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>{_copy("copy.7e94d4b9a46b", { defaultValue: "Message deleted" })}</div>
         )}
         {/* Encrypted on another device's key — never show the envelope */}
         {!message.isDeleted && !ownPrivatePhoto && message.undecryptable && (
-          <div className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm italic ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>
+          <div className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>
             <Lock className="w-3.5 h-3.5 flex-shrink-0" />
             {tr('messages.encryptedPreview')}
           </div>

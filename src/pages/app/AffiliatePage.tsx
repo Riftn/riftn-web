@@ -425,17 +425,17 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-4">
                   <LabeledField label={t('affiliateLanding.headline')} count={[landing.headline.length, 80]}>
-                    <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.headline} maxLength={80} onChange={(e) => setLanding((v) => ({ ...v, headline: e.target.value }))} placeholder={DEFAULT_AFFILIATE_LANDING.headline} />
+                    <Input className="text-white placeholder:text-white/45" value={landing.headline} maxLength={80} onChange={(e) => setLanding((v) => ({ ...v, headline: e.target.value }))} placeholder={DEFAULT_AFFILIATE_LANDING.headline} />
                   </LabeledField>
                   <LabeledField label={t('affiliateLanding.message')} count={[landing.message.length, 280]}>
-                    <textarea className="flex min-h-28 w-full rounded-xl border border-white/15 !bg-black/50 px-3 py-2 text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
+                    <textarea className="flex min-h-28 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-white md:text-sm placeholder:text-white/45 focus-visible:outline-none" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
                   </LabeledField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <LabeledField label={t('affiliateLanding.buttonText')} count={[landing.ctaLabel.length, 32]}>
-                      <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.ctaLabel} maxLength={32} onChange={(e) => setLanding((v) => ({ ...v, ctaLabel: e.target.value }))} />
+                      <Input className="text-white placeholder:text-white/45" value={landing.ctaLabel} maxLength={32} onChange={(e) => setLanding((v) => ({ ...v, ctaLabel: e.target.value }))} />
                     </LabeledField>
                     <LabeledField label={t('affiliateLanding.destination')}>
-                      <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.destination} maxLength={200} onChange={(e) => setLanding((v) => ({ ...v, destination: e.target.value }))} placeholder={_copy("copy.f53b52ad6d21", { defaultValue: "/app" })} />
+                      <Input className="text-white placeholder:text-white/45" value={landing.destination} maxLength={200} onChange={(e) => setLanding((v) => ({ ...v, destination: e.target.value }))} placeholder={_copy("copy.f53b52ad6d21", { defaultValue: "/app" })} />
                     </LabeledField>
                   </div>
                   <div className="space-y-3">
@@ -444,8 +444,8 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                     </div>
                     {landingCtas.map((cta, i) => (
                       <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-                        <Input aria-label={t('affiliateLanding.extraLabel')} className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={cta.label} maxLength={32} placeholder={t('affiliateLanding.extraLabel')} onChange={(e) => updateCta(i, { label: e.target.value })} />
-                        <Input aria-label={t('affiliateLanding.destination')} className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={cta.destination} maxLength={200} placeholder={_copy("copy.ae16d3d53b5c", { defaultValue: "/editor" })} onChange={(e) => updateCta(i, { destination: e.target.value })} />
+                        <Input aria-label={t('affiliateLanding.extraLabel')} className="text-white placeholder:text-white/45" value={cta.label} maxLength={32} placeholder={t('affiliateLanding.extraLabel')} onChange={(e) => updateCta(i, { label: e.target.value })} />
+                        <Input aria-label={t('affiliateLanding.destination')} className="text-white placeholder:text-white/45" value={cta.destination} maxLength={200} placeholder={_copy("copy.ae16d3d53b5c", { defaultValue: "/editor" })} onChange={(e) => updateCta(i, { destination: e.target.value })} />
                         <Button variant="ghost" size="icon" aria-label={t('affiliateLanding.removeButton')} onClick={() => setLanding((v) => ({ ...v, ctas: (v.ctas ?? []).filter((_, j) => j !== i) }))}>
                           <X className="h-4 w-4" />
                         </Button>

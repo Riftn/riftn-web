@@ -56,7 +56,7 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
   return (
     <Drawer open onOpenChange={open => { if (!open && !busy) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]" data-highlight-editor>
-        <DrawerHeader className="px-4 pb-2 text-left">
+        <DrawerHeader className="px-4 pb-2">
           <DrawerTitle className="text-white">
             {highlight ? t('stories.highlightEdit', { defaultValue: 'Edit highlight' }) : t('stories.highlightNewTitle', { defaultValue: 'New highlight' })}
           </DrawerTitle>

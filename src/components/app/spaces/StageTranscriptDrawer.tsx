@@ -604,8 +604,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[92dvh] flex flex-col">
-        <DrawerHeader className="border-b-0 p-3 pb-1">
+      <DrawerContent column glass className="max-h-[92dvh] flex flex-col">
+        <DrawerHeader className="p-3 pb-1">
           <div className="flex items-center justify-between gap-2">
             <DrawerTitle className="text-white flex items-center gap-2 min-w-0">
               <span className="truncate">{t('stages.transcript')}</span>

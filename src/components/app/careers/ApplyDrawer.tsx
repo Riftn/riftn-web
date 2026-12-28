@@ -34,7 +34,7 @@ export function ApplyDrawer({ job, companyName, onClose }: { job: Job; companyNa
   return (
     <Drawer open={open} onOpenChange={setOpen} onAnimationEnd={(isOpen) => { if (!isOpen) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="text-white">{job.title}</DrawerTitle>
           <DrawerDescription className="text-white/80">{t('careers.applyIntro', { defaultValue: '{{company}} sees your name, your message and your Riftn profile.', company: companyName })}</DrawerDescription>
         </DrawerHeader>

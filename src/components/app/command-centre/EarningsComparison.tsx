@@ -247,7 +247,7 @@ export function EarningsComparison() {
               value={estimatorViews}
               onChange={(e) => setEstimatorViews(e.target.value)}
               placeholder={_copy("copy.d4f0af4eced7", { defaultValue: "e.g. {{value1}}", value1: 250000 })}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-white text-sm placeholder:text-zinc-600"
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-sm placeholder:text-zinc-600"
             />
             {estimatorRows && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
