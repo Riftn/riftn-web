@@ -188,7 +188,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
                 <span className="text-white">{t('mintStorage.year', { defaultValue: 'Storage for 1 year' })}</span>
                 <span className="font-semibold tabular-nums text-white">{storagePrice ?? t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
               </div>
-              <p className="text-xs leading-snug text-white/70">{t('mintStorage.terms', { defaultValue: 'After 1 year, you need Premium and a yearly storage fee to keep posting.' })}</p>
+              <p className="text-xs leading-snug text-white/70">{t('mintStorage.terms', { defaultValue: 'Pays for 1 year. After that, you need Premium and a new payment each year to keep posting.' })}</p>
               {short && <p className="text-white">{t('postFile.short', { defaultValue: "You don't have enough tokens for this yet." })}</p>}
             </div>
           )}

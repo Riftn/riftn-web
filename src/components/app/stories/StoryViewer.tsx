@@ -662,14 +662,28 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     goItem(rel < 0.33 ? -1 : 1);
   };
 
-  // A mouse or trackpad scroll down closes the Moment, as the swipe does on touch.
-  const wheel = useRef({ sum: 0, at: 0 });
+  // A mouse or trackpad scroll down closes the Moment, and sideways turns to the next person, as the swipes do on touch.
+  const wheel = useRef({ sum: 0, side: 0, turned: false, at: 0 });
   const onWheel = (e: React.WheelEvent) => {
     const target = e.target as Element;
     if (sheet || typing || focus === 'typing' || openingOriginal || target.closest('[data-sv-sheet], input, textarea')) return;
     const now = performance.now();
-    if (now - wheel.current.at > 300) wheel.current.sum = 0;
+    if (now - wheel.current.at > 300) wheel.current = { sum: 0, side: 0, turned: false, at: now };
     wheel.current.at = now;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      // A row that scrolls sideways itself keeps the scroll.
+      for (let el: Element | null = target; el && el !== e.currentTarget; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+      }
+      wheel.current.side += e.deltaX;
+      // One person per swipe: the glide after it does not turn again.
+      if (!wheel.current.turned && Math.abs(wheel.current.side) > 80) {
+        wheel.current.turned = true;
+        const step = wheel.current.side > 0 ? 1 : -1;
+        if (step > 0 ? nextEntry : authorIdx > 0) goAuthor(step);
+      }
+      return;
+    }
     wheel.current.sum = Math.max(0, wheel.current.sum + e.deltaY);
     if (wheel.current.sum > 120) {
       wheel.current.sum = 0;

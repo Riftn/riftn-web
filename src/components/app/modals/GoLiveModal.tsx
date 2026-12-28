@@ -81,7 +81,7 @@ import { noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-ca
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
-const EncoderEffects = React.lazy(() => import('@/components/app/live/EncoderEffects'));
+const EncoderPicture = React.lazy(() => import('@/components/app/live/EncoderPicture'));
 const LivePostChat = React.lazy(() =>
   import('@/components/app/cards/LivePostChat').then((m) => ({ default: m.LivePostChat }))
 );
@@ -1851,6 +1851,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               {streamData && (
                 <>
                   <div className="min-w-0 space-y-4">
+                  {streamData.streamId && (
+                    <Suspense fallback={<div className="aspect-video w-full rounded-xl bg-black" />}>
+                      <EncoderPicture key={streamData.streamId} streamId={streamData.streamId} hlsUrl={streamData.hlsUrl} />
+                    </Suspense>
+                  )}
                   {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
 
                   {/*
@@ -1896,11 +1901,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       below the edge of the sheet. */}
                   {streamData.tokenId != null && (
                     <div className="relative h-[360px] min-w-0 md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:min-h-[440px]">
-                      {streamData.streamId && (
-                        <Suspense fallback={null}>
-                          <EncoderEffects key={streamData.streamId} streamId={streamData.streamId} />
-                        </Suspense>
-                      )}
                       <Suspense fallback={<ChatLinesLoading size="live" className="absolute inset-0" />}>
                         <LiveWatchPanelContext.Provider value={true}>
                           <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />

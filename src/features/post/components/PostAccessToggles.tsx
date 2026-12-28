@@ -644,7 +644,7 @@ export function PostAccessToggles({
       mintRequired={mintRequired} mintFeeLabel={mintFeeLabel} photoEditorRef={photoEditorRef} />
   );
   const mintTerms = mintPaysStorage && (shouldMint || mintRequired)
-    ? t('mintStorage.terms', { defaultValue: 'After 1 year, you need Premium and a yearly storage fee to keep posting.' })
+    ? t('mintStorage.terms', { defaultValue: 'Pays for 1 year. After that, you need Premium and a new payment each year to keep posting.' })
     : null;
   /** The same settings as the rows above, as tiles in the create post page's side column. */
   const settingTiles = () => (
