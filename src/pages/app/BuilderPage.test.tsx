@@ -3,8 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const api = vi.hoisted(() => ({ model: '', setModel: vi.fn() }));
+const api = vi.hoisted(() => ({ model: '', setModel: vi.fn(), create: vi.fn() }));
 vi.mock('@/lib/builder/api', () => ({
+  builderApi: { create: api.create, list: async () => ({ projects: [] }) },
   builderPricingApi: {
     pricing: async () => ({
       model: api.model,
@@ -35,25 +36,42 @@ const sendPrompt = () => {
   return box;
 };
 
-beforeEach(() => { api.setModel.mockReset().mockResolvedValue({}); localStorage.clear(); sessionStorage.clear(); });
+beforeEach(() => { api.setModel.mockReset().mockResolvedValue({}); api.create.mockReset().mockResolvedValue({ projectId: 'p1' }); localStorage.clear(); sessionStorage.clear(); });
 
 it('builds with the saved model when no stop was tapped, and empties the box', async () => {
   api.model = 'openai/gpt-x';
   open();
   await screen.findByText(/per ?prompt/i);
   const box = sendPrompt();
-  await waitFor(() => expect(where.pathname).toBe('/app/messages'));
-  expect(where.state).toMatchObject({ autoSendBody: 'A quiz' });
+  await waitFor(() => expect(where.pathname).toBe('/builder/preview/p1'));
+  expect(api.create).toHaveBeenCalledWith('A quiz', 'openai/gpt-x');
   expect(api.setModel).not.toHaveBeenCalled();
   await waitFor(() => expect(box.value).toBe(''));
 });
 
-it('saves the tapped stop before sending', async () => {
+it('builds with the tapped stop and saves it', async () => {
   api.model = 'openai/gpt-x';
   open();
   await screen.findByText(/per ?prompt/i);
   fireEvent.click(screen.getAllByRole('radio')[2]);
   sendPrompt();
-  await waitFor(() => expect(where.pathname).toBe('/app/messages'));
+  await waitFor(() => expect(where.pathname).toBe('/builder/preview/p1'));
+  expect(api.create).toHaveBeenCalledWith('A quiz', 'anthropic/claude-opus-1');
   expect(api.setModel).toHaveBeenCalledWith('anthropic/claude-opus-1');
+});
+
+it('puts an example in the box, ready to change', async () => {
+  open();
+  fireEvent.click(document.querySelector('[data-builder-example="focus"]')!);
+  const box = screen.getAllByRole('textbox')[0] as HTMLTextAreaElement;
+  expect(box.value).not.toBe('');
+  expect(api.create).not.toHaveBeenCalled();
+});
+
+it('opens the top-up when the balance is too low, and keeps the words', async () => {
+  api.create.mockRejectedValue(Object.assign(new Error('Not enough'), { status: 402 }));
+  open();
+  const box = sendPrompt();
+  await waitFor(() => expect(where.search).toBe('?topup=1'));
+  expect(box.value).toBe('A quiz');
 });
