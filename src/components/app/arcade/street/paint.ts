@@ -10,8 +10,6 @@ const pen = (canvas: HTMLCanvasElement, width: number, height: number): Pen => {
   canvas.height = Math.round(height);
   return canvas.getContext('2d')!;
 };
-const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
 
 const FACE = 'Manrope, sans-serif';
 
@@ -154,35 +152,28 @@ export function spill() {
   return canvas;
 }
 
-/** Wet paving: dark, with puddles that let the reflection through. */
-export function ground() {
-  const canvas = document.createElement('canvas'), x = pen(canvas, 1024, 1024), next = roll(5);
-  x.fillStyle = 'rgba(9,10,15,.69)';
-  x.fillRect(0, 0, 1024, 1024);
-  for (let row = 0; row < 20; row++) for (let col = -1; col < 16; col++) {
-    const left = col * 64 + (row % 2) * 32, y = row * 51.2;
-    x.fillStyle = 'rgba(2,3,7,.82)';
-    x.fillRect(left, y, 64, 1.8);
-    x.fillRect(left, y, 1.3, 51.2);
-    x.fillStyle = 'rgba(235,202,162,.12)';
-    x.fillRect(left + 2, y + 2, 60, .85);
-    x.fillStyle = `rgba(12,14,24,${next() * .28})`;
-    x.fillRect(left + 2, y + 3, 62, 48);
+/** The town hall's double doors, with the lamps on behind the glass. */
+export function hallDoors() {
+  const canvas = document.createElement('canvas'), x = pen(canvas, 640, 360), lit = x.createRadialGradient(320, 170, 8, 320, 180, 170);
+  lit.addColorStop(0, '#ffe27a'); lit.addColorStop(0.4, '#ffbe3a'); lit.addColorStop(1, '#d9760f');
+  x.fillStyle = '#5a2a0c';
+  x.fillRect(0, 0, 640, 360);
+  x.fillStyle = lit;
+  x.beginPath();
+  x.arc(320, 168, 96, Math.PI, 0);
+  x.fill();
+  x.strokeStyle = '#6b3410';
+  x.lineWidth = 5;
+  for (const turn of [0.25, 0.5, 0.75]) { x.beginPath(); x.moveTo(320, 168); x.lineTo(320 - Math.cos(turn * Math.PI) * 98, 168 - Math.sin(turn * Math.PI) * 98); x.stroke(); }
+  x.beginPath(); x.arc(320, 168, 44, Math.PI, 0); x.stroke();
+  for (const way of [-1, 1]) for (const across of [0, 1]) for (const row of [0, 1, 2]) {
+    x.fillStyle = lit;
+    x.fillRect(320 + way * (28 + across * 38) - 15, 180 + row * 27, 30, 22);
+    x.fillStyle = '#8a4715';
+    if (row === 2) x.fillRect(320 + way * (28 + across * 38) - 15, 266, 30, 40);
   }
-  x.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 26; i++) {
-    // Whole puddles only, or the paving shows its seams.
-    const size = 60 + next() * 150, left = size + next() * (1024 - size * 2), top = size + next() * (1024 - size * 2);
-    const wet = x.createRadialGradient(left, top, size * 0.2, left, top, size);
-    wet.addColorStop(0, 'rgba(0,0,0,.42)'); wet.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = wet;
-    x.fillRect(left - size, top - size, size * 2, size * 2);
-  }
-  x.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 9000; i++) {
-    x.fillStyle = `rgba(${next() > 0.5 ? '190,200,220' : '0,0,0'},${next() * 0.09})`;
-    x.fillRect(next() * 1024, next() * 1024, 2, 2);
-  }
+  x.fillStyle = '#ffdf8a';
+  for (const way of [-1, 1]) x.fillRect(320 + way * 8 - 2, 226, 4, 22);
   return canvas;
 }
 

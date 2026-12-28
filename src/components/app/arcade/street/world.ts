@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { HOME, smallArt, soon } from '../arcade-view';
 import { backdrop } from './backdrop';
 import { PLANTER, planters } from './green';
-import { glow, ground, homeward, sign, spill, title, type Plate, type Tint } from './paint';
+import { glow, hallDoors, homeward, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
 import { heavens } from './sky';
-import { wetLight } from './wet';
+import { wetStreet, type Beam } from './wet';
 import { cabinets } from './cabinet';
 
 /** One building on the street. */
@@ -177,7 +177,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
     const light = flat(glow(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     const carpet = flat(spill(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-    const portal = gates.raise(shown.map!);
+    const portal = place.end ? gates.raise(texture(hallDoors()), 6) : gates.raise(shown.map!);
     portal.group.position.x = hole.x;
     if (!place.end) portal.group.scale.setScalar(WIDER);
     const step = board(DOOR.width * 2.1, 5.2, carpet, hole.x, 0.05, 2.9);
@@ -323,35 +323,37 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const behind = backdrop(renderer, keep, narrow, { sideAt, front: HOME_Z + 14, end: (square >= 0 ? buildings[square].group.position.z : -(rows - 1) * GAP - 46) - (narrow ? 22 : 28), gap: GAP });
   street.add(behind.group);
 
-  // The wet street: the same buildings upside down under a ground that lets some of them through.
+  // The wet street: the same buildings upside down, smeared by the stones and whole in the puddles.
+  const water = wetStreet(renderer, keep, sharp, scene.fog as THREE.Fog);
   const mirror = street.clone(true);
   const lying: THREE.Object3D[] = [];
   mirror.traverse((one) => { if (one.userData.floor) lying.push(one); });
   lying.forEach((one) => one.removeFromParent());
+  // The town hall is seen from all along the street, where a mirror image would slide over the ground with you. Its light lies still instead (below).
+  if (square >= 0) mirror.children[square].removeFromParent();
   mirror.scale.y = -1;
-  scene.add(mirror);
-  const stones = texture(ground());
-  stones.anisotropy = sharp;
-  stones.wrapS = stones.wrapT = THREE.RepeatWrapping;
-  stones.repeat.set(12, 14);
+  water.under.add(mirror);
   const length = Math.max(220, rows * GAP + 240) + HOME_Z + 60 - 40;
-  stones.repeat.y = length / 16;
-  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(240, length)), keep(new THREE.MeshBasicMaterial({ map: stones, transparent: true })));
+  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(240, length)), water.look);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.01, HOME_Z + 60 - length / 2);
-  floor.renderOrder = 1;
+  // After what stands on it, so no dot of ground is worked out and then covered.
+  floor.renderOrder = 3;
   scene.add(floor);
-  const shines: { at: THREE.Vector3; colour: THREE.Color }[] = buildings.flatMap((building, i) => i === square
-    ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => ({ at: building.group.localToWorld(new THREE.Vector3(x, -1, 4.3)), colour: new THREE.Color(0xff9a35).multiplyScalar(Math.abs(x) > 3 ? 1.5 : 1.15) }))
-    : [{ at: building.door, colour: building.light.color }]);
-  for (const x of [-3, 0, 3]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z), colour: home.colour.clone().multiplyScalar(0.6) });
-  if (!narrow) for (const at of green.lamps) shines.push({ at, colour: new THREE.Color(0xff9a3c).multiplyScalar(0.42) });
-  const wet = wetLight(keep, shines, sharp), glare = new THREE.Color();
+  const shines: Beam[] = buildings.flatMap(({ group, door, light }, i) => i === square
+    ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => {
+      const at = group.localToWorld(new THREE.Vector3(x, -1, 4.3));
+      return { at, to: new THREE.Vector3(at.x * 0.6, 0, HOME_Z), wide: x ? 3.6 : 6, colour: new THREE.Color(0xffb14a).multiplyScalar(Math.abs(x) > 3 ? 0.8 : x ? 0.9 : 1.35) };
+    })
+    : [{ at: door, to: new THREE.Vector3(0, 0, 8.5).applyQuaternion(group.quaternion).add(door), wide: 6, colour: light.color }]);
+  for (const x of [-3, 0, 3]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z), to: new THREE.Vector3(x, 0, HOME_Z - 24), wide: 3, colour: home.colour.clone().multiplyScalar(0.6) });
+  if (!narrow) for (const at of green.lamps) shines.push({ at, to: new THREE.Vector3(at.x * 0.6, 0, at.z + 7), wide: 2, colour: new THREE.Color(0xff9a3c).multiplyScalar(0.42) });
+  const wet = water.beams(shines), glare = new THREE.Color();
   shine = (index) => {
     const one = shines.findIndex(({ at }) => at === buildings[index].door);
     if (one < 0 || index === square) return;
     // Further rows lie over each other from the start, so each gives less.
-    wet.setColorAt(one, glare.copy(buildings[index].light.color).multiplyScalar(1.25 / (1 + Math.floor(index / 2) * 0.35)));
+    wet.setColorAt(one, glare.copy(buildings[index].light.color).multiplyScalar(0.8 / (1 + Math.floor(index / 2) * 0.2)));
     wet.instanceColor!.needsUpdate = dirty = true;
   };
   buildings.forEach((_, index) => shine!(index));
@@ -612,6 +614,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     camera.updateProjectionMatrix();
     gates.tall.value = height * ratio;
     dots.value = ratio;
+    water.fit();
     gates.going.ratio.value = width / height;
     dirty = true;
   };
@@ -673,11 +676,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // Standing still, only the portals move: half the pictures will do, and none when no portal is in sight.
     if (!awake) { frames = slow = 0; if (tired || !alive || now - drawn < 30) return; }
     dirty = false;
-    if (drying && mirror.visible) {
+    if (drying && water.wetness.value) {
       // The ground dries over the reflections before they go.
       const dry = Math.min(1, (now - drying) / 900);
-      (floor.material as THREE.MeshBasicMaterial).opacity = 1 + dry * 2;
-      if (dry === 1) mirror.visible = false;
+      water.wetness.value = 1 - dry;
       dirty = true;
     }
     place_(now);
@@ -685,6 +687,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     camera.updateMatrixWorld();
     alive = stir(now, Math.min((now - drawn) / 1000, 0.1));
     drawn = now;
+    water.reflect(camera);
     renderer.render(scene, camera);
     // Once through the door you stay there until the street hears you are outside again.
     if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
@@ -694,8 +697,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       if (frames === 34) {
         if (slow / 30 > 27) {
           // A new size wipes the canvas, so it is drawn again before anybody sees that.
-          if (ratio > 1) { ratio = Math.max(1, ratio * 0.7); fit(); renderer.render(scene, camera); }
-          else if (mirror.visible) drying ||= now;
+          if (ratio > 1) { ratio = Math.max(1, ratio * 0.7); fit(); water.reflect(camera); renderer.render(scene, camera); }
+          else if (water.wetness.value) drying ||= now;
           else tired = true;
         }
         frames = slow = 0;
