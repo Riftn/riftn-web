@@ -9,7 +9,7 @@ const HALF = ARCH.width / 2, SPRING = ARCH.height - HALF;
 const EDGE = /* glsl */`
   float edge(vec2 p) { return p.y > ${SPRING.toFixed(3)} ? length(p - vec2(0., ${SPRING.toFixed(3)})) - ${HALF.toFixed(3)} : abs(p.x) - ${HALF.toFixed(3)}; }
 `;
-const HAZE = /* glsl */`float haze(float far) { return 1. - .75 * smoothstep(22., 78., far); }`;
+const HAZE = /* glsl */`uniform float carry; float haze(float far) { return 1. - .75 * smoothstep(22., 78., far / carry); }`;
 /** Where the eye is, in the portal's own metres. Works for the reflection too. */
 const SEEN = /* glsl */`
   varying vec3 at; varying vec3 from; varying float far;
@@ -239,9 +239,10 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
   const black = keep(new THREE.MeshBasicMaterial({ color: '#050507' }));
   const adding = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
-  const raise = (art: THREE.Texture): Portal => {
+  /** `carry` is how many times further than a machine's it can be seen. */
+  const raise = (art: THREE.Texture, carry = 1): Portal => {
     const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 };
-    const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall };
+    const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall, carry: { value: carry } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
     const group = new THREE.Group(), stone = made(STONE_V, STONE);
     const add = (thing: THREE.Object3D, z: number, floor = false) => { thing.position.z = z; thing.userData.floor = floor; group.add(thing); };
