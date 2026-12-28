@@ -10,7 +10,8 @@ import { useMemo, useState } from 'react';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, isToday, isTomorrow } from 'date-fns';
+import { isToday, isTomorrow } from 'date-fns';
+import { clockTime, dayAt, weekDay } from '@/lib/day-time';
 import { FileText, Mic2, Radio } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -116,7 +117,7 @@ export default function PlannedPage() {
         ? t('whenSheet.today', { defaultValue: 'Today' })
         : isTomorrow(item.at)
           ? t('whenSheet.tomorrow', { defaultValue: 'Tomorrow' })
-          : format(item.at, 'EEEE d MMM');
+          : weekDay(item.at, 'long');
       const last = groups[groups.length - 1];
       if (last?.label === label) last.items.push(item);
       else groups.push({ label, items: [item] });
@@ -151,7 +152,7 @@ export default function PlannedPage() {
       else if (item.kind === 'stage' && item.spaceId) {
         if (!(await rescheduleScheduledSpace(item.spaceId, at))) throw new Error('');
       }
-    }, t('planned.moved', { defaultValue: 'Moved to {{when}}', when: format(at, 'EEE d MMM, h:mm a') }));
+    }, t('planned.moved', { defaultValue: 'Moved to {{when}}', when: dayAt(at) }));
 
   const sendNow = (item: PlannedItem) =>
     item.kind === 'stage' && item.spaceId
@@ -242,7 +243,7 @@ export default function PlannedPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] font-semibold text-white">{item.title}</p>
                         <p className="mt-0.5 truncate text-[12px] text-white/55">
-                          {kindLabel} · {format(item.at, 'h:mm a')}
+                          {kindLabel} · {clockTime(item.at)}
                           {countdown && ` · ${t('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}`}
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">

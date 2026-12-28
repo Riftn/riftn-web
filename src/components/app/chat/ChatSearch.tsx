@@ -16,6 +16,7 @@ import { searchLiveChat, type LiveChatMessage, type LiveChatSearchPerson } from 
 import { formatCount } from '@/lib/format-count';
 import { personName, initialOf } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 /*
  * Search inside one chat room, in one box.
  *
@@ -166,12 +167,6 @@ function Face({ person, className = 'h-8 w-8' }: { person: Pick<ChatSearchPerson
     </Avatar>
   );
 }
-
-const shortDate = (iso: string) => {
-  const d = new Date(iso);
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(undefined, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
-};
 
 /* ── The box ─────────────────────────────────────────────────────────── */
 
@@ -435,7 +430,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-sm font-semibold text-white">{who.name}</span>
-                        <span className="flex-shrink-0 text-[11px] text-zinc-500">{shortDate(m.createdAt)}</span>
+                        <span className="flex-shrink-0 text-[11px] text-zinc-500">{shortDay(m.createdAt)}</span>
                       </span>
                       <span className="block truncate text-sm text-zinc-300">{messageLabel(m)}</span>
                     </span>

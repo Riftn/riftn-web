@@ -80,6 +80,7 @@ import {
 } from '@/lib/api/dehub/youtube-migration';
 
 import { formatCount } from '@/lib/format-count';
+import { shortDay } from '@/lib/short-date';
 type Stage = 'loading' | 'idle' | 'fetching' | 'listing' | 'quoting' | 'paying' | 'processing' | 'done';
 
 /** The last channel that listed successfully. Purely so a batch resumed after
@@ -139,11 +140,6 @@ function formatViews(count?: number): string | null {
   return i18n.t('comments.viewCount', { count });
 }
 
-function formatPublishedAt(iso?: string): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : new Intl.DateTimeFormat(i18n.language || 'en', { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
-}
 
 export default function YoutubeMigratePage() {
   const immersive = useImmersivePage();
@@ -600,7 +596,7 @@ export default function YoutubeMigratePage() {
                 const checked = v.alreadyImported || selected.has(v.youtubeVideoId);
                 const duration = formatDuration(v.durationSeconds);
                 const views = formatViews(v.viewCount);
-                const published = formatPublishedAt(v.publishedAt);
+                const published = shortDay(v.publishedAt);
                 return (
                   <div
                     key={v.youtubeVideoId}

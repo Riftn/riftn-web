@@ -1694,7 +1694,7 @@ html[data-theme='osaka'] #app-root
 }
 
 /* Dividers. */
-html[data-theme='osaka'] #app-root :is(hr, [role='separator']):not([data-keep-dark]) {
+html[data-theme='osaka'] #app-root :is(hr, [role='separator']:empty):not([data-keep-dark]) {
   border-color: rgb(var(--osaka-mist) / 0.09) !important;
   background-color: rgb(var(--osaka-mist) / 0.09) !important;
 }

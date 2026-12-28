@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { fitImage } from '@/lib/media-url';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { shortDay } from '@/lib/short-date';
 
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
@@ -11,13 +12,13 @@ function Portrait({ person }: { person: Activity }) {
 }
 
 export function BuildActivity({ preview = false }: { preview?: boolean }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const a = useActivity();
   const p = a.selected;
   const grid = p ? contributionGrid(p, a.year) : null;
   /** "12 commits" on the code tab, "12 actions" on the builders tab. */
   const units = (count: number) => t(a.code ? 'buildActivity.commits' : 'buildActivity.actions', { count });
-  const day = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
+  const day = (date: string) => shortDay(`${date}T00:00:00`);
   if (a.error) return <button type="button" onClick={a.retry}>{t('buildActivity.retry')}</button>;
   if (!a.history) return <section data-page-bento className="mb-3 rounded-2xl bg-zinc-900 p-3 sm:p-4"><PageRowsLoading rows={4} round label={t('buildActivity.loading')} /></section>;
   return (

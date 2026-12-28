@@ -10,6 +10,7 @@ import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import { MissionCountdown } from './MissionCountdown';
 import { missionBoard, type Mission } from './growthReport';
 import './mission-motion.css';
+import { shortDayTime } from '@/lib/short-date';
 
 
 function download(stats: UserStats, csv: boolean) {
@@ -155,7 +156,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
   const labelOf = (key: string, fallback: string) => t(`statsGrowth.goals.${key}`, { defaultValue: fallback });
   // Members is every account, one figure everywhere on the page.
   const periodOf = (key: string, fallback: string) => key === 'registered' ? t('statsGrowth.allMembers') : t(`statsGrowth.periods.${key}`, { defaultValue: fallback });
-  const snapshotTime = Number.isNaN(Date.parse(stats.fetchedAt)) ? stats.fetchedAt : new Date(stats.fetchedAt).toLocaleString(i18n.language || 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const snapshotTime = Number.isNaN(Date.parse(stats.fetchedAt)) ? stats.fetchedAt : shortDayTime(stats.fetchedAt);
   const formatDate = (iso: string, month: boolean) => {
     const when = new Date((month ? iso + '-01' : iso) + 'T00:00:00Z');
     const options: Intl.DateTimeFormatOptions = month

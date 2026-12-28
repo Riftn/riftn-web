@@ -1,5 +1,5 @@
 import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
-import { formatMessageTime } from '@/i18n/date-locale';
+import { sentAt } from '@/lib/sent-at';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { InPlaceEditField, editOnClick } from './InPlaceEdit';
@@ -400,12 +400,6 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
   const { refs: chatAssetRefs, displayText: chatDisplayText } = useAssetRefsInText(chatLinkFreeText);
 
 
-  const formatDate = (date: Date) => {
-    const dd = String(date.getDate()).padStart(2, '0');
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const yy = String(date.getFullYear()).slice(-2);
-    return `${dd}/${mm}/${yy}`;
-  };
 
   const senderName = assistant ? _copy('copy.a39a7ffad4a3', { defaultValue: 'assistant' }) : message.userName;
   const handleProfileClick = () => {
@@ -743,7 +737,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               <DehubLinkEmbeds links={chatDehubLinks} />
               <AssetRefCards refs={chatAssetRefs} />
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+                <span className="text-zinc-500 text-[11px] whitespace-nowrap">{sentAt(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
@@ -787,7 +781,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               </p>
             )}
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{sentAt(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
@@ -811,7 +805,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
           <div className="mt-1 flex flex-col gap-1">
             <VoiceWaveformPlayer src={message.audioUrl} />
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{sentAt(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
@@ -825,7 +819,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               ? <GroupGiftCard id={message.giftId} communityId="global" walletAddress={currentUserAddress} canTake={!!currentUserAddress} />
               : <p className="break-words text-sm text-zinc-300">{message.content}</p>}
             <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="whitespace-nowrap text-[11px] text-zinc-400">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              <span className="whitespace-nowrap text-[11px] text-zinc-400">{sentAt(message.timestamp)}</span>
               {sendMark}
               {downvoteControl}
               {actionRow}

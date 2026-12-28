@@ -7,7 +7,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { dayRange } from '@/lib/day-time';
 import { Flame } from "lucide-react";
 import Calendar from "@/components/ui/cut-icons/events";
 import MapPin from "@/components/ui/cut-icons/location";
@@ -92,8 +92,7 @@ export function EventLinkEmbed({ eventNumber, fallback = null }: EventLinkEmbedP
         <h3 className="font-semibold text-white text-sm line-clamp-1">{event.title}</h3>
         <p className="text-xs text-zinc-400 flex items-center gap-1">
           <Calendar className="w-3 h-3" />
-          {format(startDate, 'EEE, MMM d · h:mm a')}
-          {event.ends_at && ` – ${format(new Date(event.ends_at), 'h:mm a')}`}
+          {dayRange(startDate, event.ends_at)}
         </p>
         {event.location && (
           <p className="text-xs text-zinc-400 flex items-center gap-1 truncate">

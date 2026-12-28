@@ -1,7 +1,7 @@
 /** Small parts the create post page uses for more than one type. */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { Loader2, Save } from 'lucide-react';
 import Calendar from '@/components/ui/cut-icons/events';
 import Music from '@/components/ui/cut-icons/music';
@@ -81,7 +81,7 @@ export function PlanButtons({ canSave, onSave, onSchedule, scheduledDate }: { ca
       <button type="button" className="cp-btn cp-small" onClick={onSave} disabled={!canSave}><Save />{t('articles.saveDraft', 'Save draft')}</button>
       {onSchedule && (
         <button type="button" className="cp-btn cp-small" data-on={scheduledDate ? '' : undefined} onClick={onSchedule}>
-          <Calendar /><span>{scheduledDate ? format(scheduledDate, 'd MMM, HH:mm') : t('copy.f4830a1dae29', { defaultValue: 'Schedule' })}</span>
+          <Calendar /><span>{scheduledDate ? dayAt(scheduledDate) : t('copy.f4830a1dae29', { defaultValue: 'Schedule' })}</span>
         </button>
       )}
     </div>
@@ -100,7 +100,7 @@ export function TimingCards({ stage, scheduledDate, onNow, onLater }: { stage: b
       </button>
       <button type="button" role="radio" aria-checked={!!scheduledDate} onClick={onLater} className="cp-card">
         <Calendar />
-        <span><b>{scheduledDate ? format(scheduledDate, 'EEE d MMM, HH:mm') : t('liveTiming.later', { defaultValue: 'Schedule for later' })}</b>
+        <span><b>{scheduledDate ? dayAt(scheduledDate) : t('liveTiming.later', { defaultValue: 'Schedule for later' })}</b>
           <i>{t('createPage.live.remind', { defaultValue: 'People can set a reminder' })}</i></span>
       </button>
     </div>

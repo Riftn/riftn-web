@@ -18,6 +18,7 @@ import { CalendarIcon } from 'lucide-react';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { format } from 'date-fns';
+import { shortDay } from '@/lib/short-date';
 import { cn } from '@/lib/utils';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { useUpdateEvent } from '@/hooks/use-events';
@@ -153,7 +154,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
                     className="w-full mt-1 justify-start text-left font-normal bg-white/5 border-white/10 text-white"
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {format(startDate, 'MMM d, yyyy')}
+                    {shortDay(startDate)}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className={cn('w-auto p-0', GLASS_STYLES.popover)} align="start">
@@ -192,7 +193,7 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {endDate ? format(endDate, 'MMM d, yyyy') : t('events.optional')}
+                    {endDate ? shortDay(endDate) : t('events.optional')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className={cn('w-auto p-0', GLASS_STYLES.popover)} align="start">

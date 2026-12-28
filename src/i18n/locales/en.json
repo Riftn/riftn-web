@@ -1498,7 +1498,6 @@
     "messageOptions": "Message options",
     "pin": "Pin",
     "unpin": "Unpin",
-    "pinned": "Pinned",
     "pinnedToast": "Pinned to the top",
     "unpinnedToast": "Unpinned",
     "deletedTop": "Folder deleted. What was inside is back in Saved messages",
@@ -25672,7 +25671,6 @@
       "done": "{{pet}} has a new look"
     },
     "free": "Free",
-    "freeHint": "Your first snack on each live is free",
     "invite": {
       "title": "Bring a pet?",
       "bring": "Bring it",
@@ -27488,5 +27486,32 @@
     "help": "Something not working?",
     "address": "Address to paste in the app",
     "nothingYet": "Nothing yet."
+  },
+  "bitcoin": {
+    "request": "Request",
+    "scan": "Scan",
+    "receiveTitle": "Receive bitcoin",
+    "requestTitle": "Request bitcoin",
+    "sendTitle": "Send bitcoin",
+    "keepSmall": "Keep only spending money here, up to {{amount}}.",
+    "got": "You got bitcoin",
+    "gotAmount": "You got {{amount}}",
+    "full": "You hold {{amount}} or more. Send some on before you get more.",
+    "tooMuch": "You can ask for up to {{amount}}.",
+    "copyInvoice": "Copy invoice",
+    "note": "Note",
+    "amount": "Amount in sats",
+    "sendTo": "Lightning invoice or address",
+    "cantRead": "This isn’t a Lightning invoice or address.",
+    "addressFailed": "This Lightning address didn’t answer. Check it, or ask for an invoice.",
+    "addressAmount": "This address doesn’t take that amount.",
+    "notSent": "Nothing was sent. Try again.",
+    "onItsWay": "On its way. Don’t send it again yet.",
+    "sent": "Sent",
+    "cameBack": "It didn’t go through. Your bitcoin comes back to you.",
+    "upTo": "Up to {{amount}}",
+    "final": "Sent bitcoin can’t be taken back.",
+    "feeShort": "There isn’t enough left for the fee.",
+    "noCamera": "Allow the camera to scan, or paste the code."
   }
 }

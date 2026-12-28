@@ -323,17 +323,16 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 
 /* Stores and Careers on the scene themes: the large picture is a rounded card
    inside the page inset, not a square slab edge to edge, and the rows under it
-   (shelves, product grid, the "Hiring?" line) are cards. The Chat page's first
-   row is a card too. */
+   (shelves, product grid, the "Hiring?" line) are cards. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-hero { margin-inline: 0; border-radius: 16px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page { padding-top: 8px; }
-html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child:not([data-msg-phone-b] *), [data-scene-pane], .show-page .show-hero[data-waiting]) {
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-scene-pane], .show-page .show-hero[data-waiting]) {
   background: var(--scene-glass);
   box-shadow: var(--glass-edge-flat);
   backdrop-filter: var(--tint-glass-blur);
 }
-html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child:not([data-msg-phone-b] *), [data-scene-pane], .show-page .show-hero[data-waiting]) { background: var(--scene-glass); box-shadow: var(--glass-edge-flat); backdrop-filter: var(--tint-glass-blur); }
-html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child:not([data-msg-phone-b] *), [data-scene-pane]) { border-radius: 16px; padding: 12px; }
+html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-scene-pane], .show-page .show-hero[data-waiting]) { background: var(--scene-glass); box-shadow: var(--glass-edge-flat); backdrop-filter: var(--tint-glass-blur); }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-scene-pane]) { border-radius: 16px; padding: 12px; }
 /* A pane that holds one message and its button. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-scene-pane='roomy']:not(#_) { padding: 24px 16px; }
 /* The bar on the pages outside the app has no fill of its own, so off System
@@ -370,8 +369,7 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 html:is([data-theme='war'], [data-theme='hacker']) [data-kit-body]:has([data-kit-section], [data-page-bento]) [data-glow-tabs]:not(:is([data-kit-section], [data-page-bento], [data-scene-pane], [role='dialog']) *) { border-radius: 2px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-stats-sections] { margin-bottom: 8px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-body > .show-line { border-bottom: 0; }
-html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-chat-list-row]:first-child:not([data-msg-phone-b] *) { border-top: 0; margin: 8px 12px; width: calc(100% - 24px); }
-html[data-theme='war'] :is(.show-page .show-hero, :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child:not([data-msg-phone-b] *), [data-scene-pane])) { border-radius: 2px; }
+html[data-theme='war'] :is(.show-page .show-hero, :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-scene-pane])) { border-radius: 2px; }
 
 /* The Live tab's rows (streams, stages, TV, categories) are such panes, so a
    stream or a recording inside one needs no box of its own. */

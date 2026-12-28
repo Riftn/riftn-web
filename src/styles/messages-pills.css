@@ -54,4 +54,3 @@ html[data-msg-pills] [data-chat-list-row] .unread-count-chip {
   height: 20px;
   border-radius: 999px;
 }
-html[data-msg-pills] [data-msg-cards] [data-chat-list-row][data-unread]::before { display: none; }

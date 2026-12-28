@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AppState } from '@/components/app/AppState';
 import type { DraftPayload } from '../types';
+import { shortDayTime } from '@/lib/short-date';
 
 export interface Draft {
   id: string;
@@ -49,22 +50,8 @@ export function DraftsSheet({
   onDeleteDraft,
   canSave 
 }: DraftsSheetProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  /*
-   * The timestamp was formatted with a hardcoded English pattern — "Sep 21,
-   * 2026 • 4:12 PM" in every language, including the ones that do not use a
-   * 12-hour clock or a Latin month name. Intl follows the interface language
-   * and needs no locale data shipped with it.
-   */
-  const formatSavedAt = (date: Date) => {
-    if (Number.isNaN(date?.getTime?.())) return '';
-    return new Intl.DateTimeFormat(i18n.language, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(date);
-  };
 
   const handleDelete = (id: string) => {
     setDeletingId(id);
@@ -174,7 +161,7 @@ export function DraftsSheet({
 
                         <div className="flex items-center gap-1.5 mt-2 text-xs text-zinc-500">
                           <Clock className="w-3 h-3" />
-                          {formatSavedAt(draft.createdAt)}
+                          {shortDayTime(draft.createdAt)}
                         </div>
                       </div>
 

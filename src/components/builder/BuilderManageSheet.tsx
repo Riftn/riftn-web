@@ -22,6 +22,7 @@ import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/bui
 import { useAuth } from '@/contexts/AuthContext';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { shortDayTime } from '@/lib/short-date';
 
 interface Props {
   open: boolean;
@@ -33,7 +34,7 @@ interface Props {
 }
 
 export function BuilderManageSheet({ open, onOpenChange, project, listing, onChanged }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   const [slug, setSlug] = useState(project.slug ?? '');
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
@@ -213,7 +214,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
                 <li key={v.version} className="flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <div className="font-medium">
-                      v{v.version} · {new Date(v.created_at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                      v{v.version} · {shortDayTime(v.created_at)}
                     </div>
                     {v.summary && <div className="text-xs text-muted-foreground line-clamp-2">{v.summary}</div>}
                   </div>

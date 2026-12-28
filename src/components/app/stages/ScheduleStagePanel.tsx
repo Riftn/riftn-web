@@ -17,7 +17,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
+import { dayAt, weekDay } from '@/lib/day-time';
 import { stageUtcClock } from '@/lib/stage-time';
 import { Loader2, ImagePlus } from "lucide-react";
 import Calendar from "@/components/ui/cut-icons/events";
@@ -164,7 +164,7 @@ export function ScheduleStagePanel({
           <h3 className="text-white font-semibold">{t('stages.stageScheduled')}</h3>
           {at && (
             <p className="text-sm text-white/60">
-              {format(at, 'EEEE, d MMMM · h:mm a')}
+              {dayAt(at, 'long')}
               <span className="text-white/40"> · {stageUtcClock(at)}</span>
             </p>
           )}
@@ -176,7 +176,7 @@ export function ScheduleStagePanel({
             // Pre-filled, not published: the composer still asks for the mint.
             openPostModal(
               at
-                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}}: live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: format(at, 'EEE d MMM'), value3: stageUtcClock(at) })}\n\n${link}`
+                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}}: live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: weekDay(at), value3: stageUtcClock(at) })}\n\n${link}`
                 : `${_copy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}}: live on Stages", value1: scheduled.title })}\n\n${link}`,
             );
             onDone();
@@ -244,7 +244,7 @@ export function ScheduleStagePanel({
           className="!h-11 w-full !justify-between !rounded-xl !px-3 text-left"
         >
           <span className="text-sm font-semibold">
-            {when ? format(new Date(when), 'EEE d MMM, p') : _copy("copy.bdb2527c8a90", { defaultValue: "Starts at *" })}
+            {when ? dayAt(when) : _copy("copy.bdb2527c8a90", { defaultValue: "Starts at *" })}
           </span>
           <Calendar className="h-4 w-4 opacity-70" />
         </button>

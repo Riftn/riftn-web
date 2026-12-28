@@ -54,6 +54,7 @@ import { localizeSuperPower } from '@/i18n/superpower-copy';
 import { superpowerErrorText } from '@/lib/superpower-error-text';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 
 interface BoostModalProps {
   open: boolean;
@@ -197,7 +198,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
   );
 
   const refillsOn = status?.cycleEndsAt
-    ? new Date(status.cycleEndsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+    ? shortDay(status.cycleEndsAt)
     : null;
 
   return (

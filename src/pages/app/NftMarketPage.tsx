@@ -40,6 +40,7 @@ import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, wal
 import { currentPrice } from '@/lib/market/seaport';
 import { pollLoaded } from '@/lib/poll-loaded';
 import { deviceWidth } from '@/lib/media-url';
+import { shortDay } from '@/lib/short-date';
 
 type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
@@ -52,7 +53,7 @@ function ago(iso: string | null | undefined): string {
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return shortDay(iso);
 }
 type Sort = 'new' | 'price_asc' | 'price_desc';
 

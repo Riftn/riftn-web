@@ -22,6 +22,7 @@ import { BroadcasterViewersSheet } from '../BroadcasterViewersSheet';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { personName } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDayTime } from '@/lib/short-date';
 interface Props {
   /** The creator's address, to find their last finished stream. */
   address: string | null | undefined;
@@ -113,7 +114,7 @@ export function RecapPanel({ address, streamId }: Props) {
               <p className="truncate text-sm font-medium text-white">{r.title || t('liveRecap.untitled')}</p>
               {r.startedAt && (
                 <p className="text-xs text-zinc-500">
-                  {new Date(r.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                  {shortDayTime(r.startedAt)}
                 </p>
               )}
             </div>

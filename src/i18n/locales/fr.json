@@ -1498,7 +1498,6 @@
     "messageOptions": "Options du message",
     "pin": "Épingler",
     "unpin": "Désépingler",
-    "pinned": "Épinglés",
     "pinnedToast": "Épinglé en haut",
     "unpinnedToast": "Désépinglé",
     "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
@@ -25705,7 +25704,6 @@
       "done": "{{pet}} a un nouveau look"
     },
     "free": "Gratuit",
-    "freeHint": "Ton premier en-cas de chaque live est gratuit",
     "invite": {
       "title": "Amener un animal ?",
       "bring": "L'amener",
@@ -27521,5 +27519,32 @@
     "help": "Quelque chose ne marche pas ?",
     "address": "Adresse à coller dans l’app",
     "nothingYet": "Rien pour l’instant."
+  },
+  "bitcoin": {
+    "request": "Demander",
+    "scan": "Scanner",
+    "receiveTitle": "Recevoir du bitcoin",
+    "requestTitle": "Demander du bitcoin",
+    "sendTitle": "Envoyer du bitcoin",
+    "keepSmall": "Gardez ici seulement de l’argent de poche, jusqu’à {{amount}}.",
+    "got": "Vous avez reçu du bitcoin",
+    "gotAmount": "Vous avez reçu {{amount}}",
+    "full": "Vous avez déjà {{amount}} ou plus. Envoyez-en avant d’en recevoir d’autres.",
+    "tooMuch": "Vous pouvez demander jusqu’à {{amount}}.",
+    "copyInvoice": "Copier la facture",
+    "note": "Note",
+    "amount": "Montant en sats",
+    "sendTo": "Facture ou adresse Lightning",
+    "cantRead": "Ce n’est pas une facture ni une adresse Lightning.",
+    "addressFailed": "Cette adresse Lightning ne répond pas. Vérifiez-la ou demandez une facture.",
+    "addressAmount": "Cette adresse n’accepte pas ce montant.",
+    "notSent": "Rien n’a été envoyé. Réessayez.",
+    "onItsWay": "En route. Ne le renvoyez pas pour l’instant.",
+    "sent": "Envoyé",
+    "cameBack": "Le paiement a échoué. Votre bitcoin vous revient.",
+    "upTo": "Jusqu’à {{amount}}",
+    "final": "Un envoi de bitcoin est définitif.",
+    "feeShort": "Il ne reste pas assez pour les frais.",
+    "noCamera": "Autorisez la caméra pour scanner, ou collez le code."
   }
 }

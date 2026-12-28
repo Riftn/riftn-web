@@ -48,6 +48,7 @@ import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
 import { personHandle } from '@/lib/person-name';
+import { shortDay } from '@/lib/short-date';
 interface StagesCarouselProps {
   onOpenStages: () => void;
 }
@@ -298,7 +299,7 @@ export function StagesChart({ full }: StagesCarouselProps & { full?: boolean }) 
   const subtitle = (space: AudioSpace) => {
     const host = personHandle({ username: space.host_username });
     if (space.status === 'live') return `${host} · ${_copy('music.listeningCount', { count: (space.speaker_count || 1) + (space.listener_count || 0) })}`;
-    if (space.status === 'scheduled' && space.scheduled_at) return `${host} · ${new Date(space.scheduled_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+    if (space.status === 'scheduled' && space.scheduled_at) return `${host} · ${shortDay(space.scheduled_at)}`;
     return space.total_listens ? `${host} · ${_copy('audioPost.listens', { count: space.total_listens })}` : host;
   };
 

@@ -181,20 +181,7 @@ html[data-theme='immersive'] [data-gallery-tile]:focus-visible {
 
 /* ---- Grid ---- */
 [data-gallery-grid-head] { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-[data-gallery-grid-head] h2 { position: relative; padding-left: 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-/* The lit bar from Chat's unread rows marks the section. */
-[data-gallery-grid-head] h2::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4px;
-  height: 22px;
-  margin-top: -11px;
-  border-radius: 3px;
-  background: var(--cg-accent);
-  box-shadow: 0 0 10px var(--cg-accent);
-}
+[data-gallery-grid-head] h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 [data-gallery-grid-head] p { font-size: 13px; color: var(--cg-muted); }
 
 [data-gallery-tile] {

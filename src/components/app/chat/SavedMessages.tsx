@@ -3,7 +3,7 @@ import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useMemo, useState, type ReactNode } from 'react';
 import { AppState } from '@/components/app/AppState';
 import { initialOf } from '@/lib/person-name';
-import { ArrowLeft, ArrowUp, Bookmark, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowUpDown, Bookmark, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -311,7 +311,8 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
               {!closed.includes('pins') && pinned.map(line)}
             </section>
           )}
-          {items.length > 0 && <button type="button" aria-pressed={sortByDate} className="my-1 min-h-10 text-sm text-foreground" onClick={() => setSortByDate(v => !v)}>
+          {items.length > 0 && <button type="button" className="my-1 flex min-h-10 items-center gap-2 self-start px-1 text-sm text-foreground" onClick={() => setSortByDate(v => !v)}>
+            <ArrowUpDown className="h-4 w-4" aria-hidden />
             {sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}
           </button>}
           {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
@@ -355,7 +356,6 @@ function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string;
 
 /** A folder on its own line: its newest picture (or a folder icon), name, the last thing saved and how many; ⋯ or right-click for its menu. */
 function FolderRow({ address, folder, count, onOpen, actions, menu }: { address: string; folder: SavedFolder; count: number; onOpen: () => void; actions: SavedMenuAction[]; menu: ReactNode }) {
-  const { t } = useTranslation();
   // The same list the folder shows once opened, so opening it is instant.
   const page = useSavedMessages(address, count > 0, folder.id).data?.pages[0];
   const { image, text } = useSavedGist(page?.items[0] ?? page?.pinned?.[0]);
@@ -368,13 +368,10 @@ function FolderRow({ address, folder, count, onOpen, actions, menu }: { address:
             {image && image !== broken ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setBroken(image)} /> : <Folder className="h-5 w-5" />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <span className="truncate text-[14px] font-semibold text-white">{folder.name}</span>
-              {folder.pinned && <Pin data-saved-folder-pinned className="h-3 w-3 shrink-0 text-zinc-400" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
-            </span>
+            <span className="block truncate text-[14px] font-semibold text-white">{folder.name}</span>
             {!!text && <span dir="auto" className="mt-0.5 block truncate text-[13px] text-zinc-400">{text}</span>}
           </span>
-          <span className="shrink-0 text-[13px] text-zinc-400">{formatCount(count)}</span>
+          {count > 0 && <span className="shrink-0 text-[13px] text-zinc-400">{formatCount(count)}</span>}
         </button>
         {menu}
       </div>

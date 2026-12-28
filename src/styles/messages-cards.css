@@ -5,7 +5,7 @@
    row at the top of the list. The full-screen /chat page never gets
    [data-msg-cards]. */
 
-/* ---- Shared: colours, tabs, the lit unread bar, ticks, avatars ---- */
+/* ---- Shared: colours, tabs, ticks, avatars ---- */
 [data-msg-cards] {
   --mc-accent: color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 62%, white);
   --mc-accent-ink: #fff;
@@ -50,19 +50,6 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
   background: var(--mc-card) !important;
   box-shadow: var(--mc-rim) !important;
   transition: box-shadow 150ms ease, transform 150ms ease;
-}
-/* Something new in this chat: a lit bar on the card's left edge. */
-[data-msg-cards] [data-chat-list-row][data-unread]::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4px;
-  height: 28px;
-  margin-top: -14px;
-  border-radius: 0 3px 3px 0;
-  background: var(--mc-accent);
-  box-shadow: 0 0 10px var(--mc-accent);
 }
 /* Ticked while picking: the card rings in the theme colour. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat-list-scroll] [data-chat-list-row][data-bulk-checked='true'] {
@@ -169,7 +156,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat
 }
 
 /* ---- Plain list (Settings > Appearance > Chats as cards, off): no cards,
-   no gaps, a line between chats. Tabs, header and the unread bar stay. ---- */
+   no gaps, a line between chats. Tabs and header stay. ---- */
 [data-msg-cards][data-msg-plain] [data-chat-list-body] { gap: 0; }
 [data-msg-cards][data-msg-plain] [data-chat-list-scroll] .overflow-hidden:has(> .flex > .w-full > [data-chat-list-row]) { border-radius: 0; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards][data-msg-plain] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {

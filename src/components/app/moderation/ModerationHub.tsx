@@ -38,6 +38,7 @@ import {
 } from '@/lib/moderation';
 import type { ImagePost, TextPost, VideoItem } from '@/types/feed.types';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 
 export type ModerationTab = 'appeals' | 'posts' | 'chat' | 'banned';
 
@@ -59,24 +60,15 @@ export function useModerationCopy() {
   return { tx, txn, lang: i18n.language };
 }
 
-function formatDay(iso: string | null | undefined, lang: string) {
-  if (!iso) return '';
-  try {
-    return new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
-
 function formatUntil(iso: string, lang: string) {
   const ms = new Date(iso).getTime() - Date.now();
-  if (!Number.isFinite(ms) || ms <= 0) return formatDay(iso, lang);
+  if (!Number.isFinite(ms) || ms <= 0) return shortDay(iso);
   const hours = Math.max(1, Math.round(ms / 3_600_000));
   try {
     const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
     return hours >= 48 ? rtf.format(Math.round(hours / 24), 'day') : rtf.format(hours, 'hour');
   } catch {
-    return formatDay(iso, lang);
+    return shortDay(iso);
   }
 }
 
@@ -217,7 +209,7 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
 
   return (
     <Row data-appeal-card={appeal.id}>
-      <PersonLine person={appeal.user} meta={appeal.bannedAt ? tx('bannedOn', { date: formatDay(appeal.bannedAt, lang) }) : undefined} />
+      <PersonLine person={appeal.user} meta={appeal.bannedAt ? tx('bannedOn', { date: shortDay(appeal.bannedAt) }) : undefined} />
       <ReasonLine reason={appeal.banReason} />
       <p className="mt-2 text-[13px] font-semibold leading-snug text-white">{tx('theyWrite')}</p>
       <p className="mt-0.5 whitespace-pre-line break-words text-[13px] leading-snug opacity-80">{appeal.statement}</p>
@@ -354,7 +346,7 @@ function ChatLinesList() {
 // ── Banned accounts ─────────────────────────────────────────────────────────
 
 function BannedList() {
-  const { tx, lang } = useModerationCopy();
+  const { tx } = useModerationCopy();
   const q = useBannedAccounts();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items);
   if (q.isLoading || q.isLoadingError) return <ListState loading={q.isLoading} error={q.isLoadingError} onRetry={() => q.refetch()} />;
@@ -365,7 +357,7 @@ function BannedList() {
       {items.map((b) => (
         <Row key={b.address}>
           <div className="flex items-center justify-between gap-3">
-            <PersonLine person={b} meta={b.bannedAt ? tx('bannedOn', { date: formatDay(b.bannedAt, lang) }) : undefined} />
+            <PersonLine person={b} meta={b.bannedAt ? tx('bannedOn', { date: shortDay(b.bannedAt) }) : undefined} />
             {b.appeal ? (
               <span data-kit-chip data-size="sm" data-active={b.appeal.status === 'open' ? 'true' : undefined} className="shrink-0">
                 {tx(statusKey[b.appeal.status])}

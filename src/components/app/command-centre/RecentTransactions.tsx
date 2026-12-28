@@ -9,7 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import { getNotifications } from '@/lib/api/dehub/notifications';
-import { format, subHours, subDays, subWeeks, subMonths } from 'date-fns';
+import { subHours, subDays, subWeeks, subMonths } from 'date-fns';
+import { shortDay } from '@/lib/short-date';
 import { useState, useMemo } from 'react';
 import { useOnchainDHBTransfers } from '@/hooks/use-onchain-dhb-transfers';
 import { cn } from '@/lib/utils';
@@ -341,7 +342,7 @@ export function RecentTransactions() {
         <>
         <div className="divide-y divide-white/10">
           {(showAll ? recent : recent.slice(0, FIRST_ROWS)).map((tx) => {
-            const dateStr = format(new Date(tx.createdAt), 'dd MMM');
+            const dateStr = shortDay(tx.createdAt);
             // In-app DHB moves (app: receipts) never touched a chain, so they have no explorer page.
             const explorerUrl = tx.txHash && !String(tx.txHash).startsWith('app:')
               ? (tx.chainId === 56 ? `https://bscscan.com/tx/${tx.txHash}` : `https://basescan.org/tx/${tx.txHash}`)

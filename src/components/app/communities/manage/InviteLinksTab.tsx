@@ -11,7 +11,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { Loader2 } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 import Link2 from "@/components/ui/cut-icons/link";
@@ -135,11 +135,11 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
               {state === 'expired'
                 ? t('communities.manage.invites.expiredWhen', {
                     defaultValue: 'expired {{when}}',
-                    when: formatDistanceToNow(new Date(link.expires_at), { addSuffix: true }),
+                    when: formatDistanceToNowStrict(new Date(link.expires_at), { addSuffix: true }),
                   })
                 : t('communities.manage.invites.expires', {
                     defaultValue: 'expires {{when}}',
-                    when: formatDistanceToNow(new Date(link.expires_at), { addSuffix: true }),
+                    when: formatDistanceToNowStrict(new Date(link.expires_at), { addSuffix: true }),
                   })}
             </>
           )}

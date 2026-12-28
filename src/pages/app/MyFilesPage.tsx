@@ -33,6 +33,7 @@ import {
 import { FileBadge, FilesSheet, ShareSheet, errorText, relativeChecked, shortCount, useFilesCopy, useWhen } from '@/components/app/files/MyFilesParts';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { SoundBar } from '@/components/ui/sound-bar';
+import { shortDayTime } from '@/lib/short-date';
 
 const PAGE_URL = 'https://riftn.com/app/files';
 const OG_IMAGE = 'https://riftn.com/og/files.jpg';
@@ -960,7 +961,7 @@ function FileDetails({ file, info, onShare, onDownload, onStar, onRename, onTras
         <DetailRow label={tx('colWho')} value={who} />
         <DetailRow label={tx('fileId')} value={file.fileId ? <CopyValue value={file.fileId} /> : tx('fileIdPending')} />
         <DetailRow label={tx('downloads')} value={shortCount(file.downloads)} />
-        <DetailRow label={tx('added')} value={new Date(file.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} />
+        <DetailRow label={tx('added')} value={shortDayTime(file.createdAt)} />
       </dl>
       <button type="button" data-kit-button="quiet" className="mt-4 w-full" onClick={onRename}>{tx('rename')}</button>
     </div>

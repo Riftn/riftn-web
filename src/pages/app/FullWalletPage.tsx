@@ -56,6 +56,7 @@ import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryToo
 import { useWalletAddresses } from '@/hooks/use-wallet-addresses';
 import { CopyAddressRows } from '@/components/app/wallet/CopyAddressRows';
 import { TradeSheet } from '@/components/app/wallet/TradeSheet';
+import { BitcoinRow } from '@/components/app/wallet/BitcoinRow';
 import { SubscriptionTokensRow } from '@/components/app/wallet/SubscriptionTokensRow';
 import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
 import { CHAIN_OPTIONS, TOKEN_ICONS } from '@/components/app/wallet/coin-icons';
@@ -469,6 +470,9 @@ export default function FullWalletPage() {
           <>
             {showAppTokens && <StorageBillRow />}
             {showAppTokens && <AppTokensRow onSend={() => setAppSendOpen(true)} />}
+            {!isBanned && walletAddress && isSmartWalletSession() && 'bitcoin btc lightning sats'.includes(assetSearch) && (
+              <BitcoinRow owner={walletAddress} price={prices.BTC} />
+            )}
             {withBalance.map(grouped => (
               <GroupedTokenRow key={grouped.symbol} grouped={grouped} onClick={() => handleGroupedTokenClick(grouped)} price={prices[grouped.symbol]} />
             ))}

@@ -13,7 +13,6 @@
 import { useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatDistanceToNow } from 'date-fns';
 import { Crown } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 import Eye from "@/components/ui/cut-icons/visibility";
@@ -32,6 +31,7 @@ import { profilePath } from '@/lib/profile-path';
 import { LiveAudienceProfileContext } from './live-audience-profile';
 import { personName, initialOf } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { timeAgo } from '@/lib/sent-at';
 
 const compact = (n: number) => {
   try {
@@ -56,7 +56,7 @@ function audienceProfilePath(account: LiveAudienceAccount): string | null {
 const ago = (iso?: string | null) => {
   if (!iso) return null;
   const d = new Date(iso);
-  return Number.isFinite(d.getTime()) ? formatDistanceToNow(d, { addSuffix: true }) : null;
+  return Number.isFinite(d.getTime()) ? timeAgo(d) : null;
 };
 
 interface RowProps {

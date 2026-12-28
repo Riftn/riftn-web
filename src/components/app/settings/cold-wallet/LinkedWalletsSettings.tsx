@@ -22,12 +22,12 @@ import { formatCount } from '@/lib/format-count';
 import { getBadgeStanding } from '@/lib/staking-badges';
 import { forgetWalletConnect } from '@/lib/wallet/cold-wallet';
 import { OutsideWalletProof, quietClass, shortAddress, useProblemText } from './OutsideWallet';
+import { shortDay } from '@/lib/short-date';
 
 type Step = 'home' | 'link' | 'unlink';
 export interface LinkedWalletsPreview { step: Step; data: LinkedWallets }
 
 const QUERY_KEY = 'linked-wallets';
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 
 function Line({ name, note, amount, off, onClick }: { name: ReactNode; note: string; amount: number; off?: boolean; onClick?: () => void }) {
   const inside = (
@@ -79,8 +79,8 @@ export function LinkedWalletsSettings({ preview }: { preview?: LinkedWalletsPrev
   };
 
   const note = (row: LinkedWallet) => ({
-    counting: t('linkedWallets.counting', 'Counting since {{date}}', { date: day(row.countsFrom) }),
-    waiting: t('linkedWallets.waiting', 'Counts from {{date}}', { date: day(row.countsFrom) }),
+    counting: t('linkedWallets.counting', 'Counting since {{date}}', { date: shortDay(row.countsFrom) }),
+    waiting: t('linkedWallets.waiting', 'Counts from {{date}}', { date: shortDay(row.countsFrom) }),
     has_account: t('linkedWallets.hasAccount', 'Not counted. It has its own Riftn account'),
     copied: t('linkedWallets.copied', 'Not counted. These tokens are already in Riftn'),
     not_allowed: t('linkedWallets.notAllowed', 'Not counted'),

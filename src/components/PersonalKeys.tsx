@@ -8,6 +8,7 @@ import { PERMISSIONS, TOKEN_LIMIT, namedPermissions, paysWithTokens, useConnecto
 import { MCP_URL } from '@/lib/mcp-url';
 import { askConfirm } from '@/lib/ask';
 import Copy from '@/components/ui/cut-icons/copy';
+import { shortDay } from '@/lib/short-date';
 
 /**
  * Personal MCP keys on /connect: for scripts, bots and apps that cannot open a
@@ -48,7 +49,7 @@ function CopyBox({ text, label }: { text: string; label: string }) {
 }
 
 function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const auth = useContext(AuthContext);
   const call = useConnector();
   const [name, setName] = useState('');
@@ -85,7 +86,6 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
     setKeys(items => (items ?? []).map(item => item.id === id ? { ...item, daily_tokens } : item));
   });
   const may = (allowed: string[]) => namedPermissions(allowed).map(({ key, title }) => t(`accountConnect.can${key}`, { defaultValue: title })).join(' · ');
-  const date = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' });
 
   return (
     <>
@@ -130,7 +130,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="break-words font-semibold">{key.client_name} <span className="font-mono text-xs font-normal text-white/70">dhk_…{key.hint}</span></p>
-                        <p className="text-[13px] text-white/70">{t('mcpKeys.expires', { date: date(key.expires_at) })}</p>
+                        <p className="text-[13px] text-white/70">{t('mcpKeys.expires', { date: shortDay(key.expires_at) })}</p>
                       </div>
                       <button type="button" data-kit-button="quiet" className="shrink-0" disabled={busy} onClick={() => remove(key.id, key.client_name)}>{t('mcpKeys.delete')}</button>
                     </div>

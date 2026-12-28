@@ -26,6 +26,7 @@ import {
   type DriveShareMode,
   type DriveShareRole,
 } from '@/lib/api/dehub/drive';
+import { shortDay } from '@/lib/short-date';
 
 export function useFilesCopy() {
   const { t } = useTranslation();
@@ -159,7 +160,7 @@ export function relativeChecked(iso: string | null | undefined, tx: ReturnType<t
   if (!iso) return tx('checkedNever');
   const hours = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
   if (hours < 24) return tx('checkedToday');
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return shortDay(iso);
 }
 
 export const shortCount = (n: number) => formatCount(n);

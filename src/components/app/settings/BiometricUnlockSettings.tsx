@@ -34,6 +34,7 @@ import {
 } from '@/lib/wallet-core/biometric-unlock';
 import { PasswordStrengthMeter } from '@/components/app/wallet-setup/PasswordStrengthMeter';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { shortDay } from '@/lib/short-date';
 
 const inputClass = 'h-12 text-white placeholder:text-white/40';
 
@@ -41,7 +42,7 @@ function formatWhen(iso: string | null): string | null {
   if (!iso) return null;
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
-  return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return shortDay(ms);
 }
 
 /** Ask for the wallet password, then enrol this device's biometrics. */

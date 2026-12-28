@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
-import { format, isSameDay } from 'date-fns';
+import { dayRange } from '@/lib/day-time';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { Flame } from "lucide-react";
 import MapPin from "@/components/ui/cut-icons/location";
@@ -65,8 +65,7 @@ export const EventCard = walledRow(function EventCard({ event, onClick }: EventC
         <div className="min-w-0 space-y-1.5">
           <p className="text-xs text-zinc-400 flex items-center gap-1">
             <Calendar className="w-3 h-3" />
-            {format(startDate, 'EEE, MMM d · h:mm a')}
-            {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
+            {dayRange(startDate, event.ends_at)}
           </p>
           <h3 className="font-semibold text-white text-sm line-clamp-2">{translation.title}</h3>
           <EventTranslateControl translation={translation} nested />

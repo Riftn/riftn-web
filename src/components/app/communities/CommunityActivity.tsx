@@ -26,7 +26,6 @@ import Check from "@/components/ui/cut-icons/check";
 import Search from "@/components/ui/cut-icons/search";
 import User from "@/components/ui/cut-icons/profile";
 
-import { formatDistanceToNow } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AppState } from '@/components/app/AppState';
@@ -43,6 +42,7 @@ import {
 } from '@/lib/community-notifications';
 import type { DeHubNotification } from '@/lib/api/dehub/notifications';
 import { profilePath } from '@/lib/profile-path';
+import { timeAgo } from '@/lib/sent-at';
 
 const PAGE_SIZE = 20;
 
@@ -54,7 +54,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
 
   const handle = profile?.handle;
   const avatarUrl = profile?.avatarUrl || notification.actorAvatar;
-  const timeAgo = formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true });
+  const when = timeAgo(notification.createdAt);
   const TypeIcon = communityNotificationIcon(notification.type as string);
 
   // The raw wallet address is never the headline: it says nothing a reader can
@@ -116,7 +116,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
         {preview && (
           <span className="block text-zinc-500 text-xs truncate">“{preview}”</span>
         )}
-        <span className="text-zinc-500 text-xs">{timeAgo}</span>
+        <span className="text-zinc-500 text-xs">{when}</span>
       </div>
     </button>
   );

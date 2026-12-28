@@ -40,7 +40,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, formatDistanceToNowStrict } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { CalendarPlus, Loader2, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Radio from "@/components/ui/cut-icons/live";
@@ -366,7 +367,7 @@ export default function StageDeepLinkPage() {
             {startsAt && (
               <p className="text-zinc-300 text-sm mt-2 flex items-center gap-1.5">
                 <CalendarDays className="w-4 h-4 shrink-0" />
-                {format(startsAt, 'EEEE, d MMMM · h:mm a')}
+                {dayAt(startsAt, 'long')}
                 {isOverdue ? (
                   <StatusWord tone="wait">{_copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" })}</StatusWord>
                 ) : (
@@ -520,7 +521,7 @@ export default function StageDeepLinkPage() {
             </div>
 
             {endedAt && (
-              <p className="text-zinc-400 text-sm mt-2">{_copy("copy.28348a7f1d16", { defaultValue: "Aired " })}{format(endedAt, 'EEEE, d MMMM · h:mm a')}
+              <p className="text-zinc-400 text-sm mt-2">{_copy("copy.28348a7f1d16", { defaultValue: "Aired " })}{dayAt(endedAt, 'long')}
               </p>
             )}
 

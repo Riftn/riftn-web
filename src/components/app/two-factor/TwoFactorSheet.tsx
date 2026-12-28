@@ -13,6 +13,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { TwoFactorCodeInput } from './TwoFactorCodeInput';
+import { shortDay } from '@/lib/short-date';
 
 export type TwoFactorStep = 'intro' | 'link' | 'confirm' | 'codes' | 'manage' | 'turn-off' | 'new-codes';
 
@@ -294,7 +295,7 @@ export function TwoFactorSheet({
                   </div>
                   <div className="text-sm text-white/50">
                     {status.enabledAt
-                      ? t('twoFactor.since', 'Authenticator app since {{date}}', { date: formatDate(status.enabledAt) })
+                      ? t('twoFactor.since', 'Authenticator app since {{date}}', { date: shortDay(status.enabledAt) })
                       : t('twoFactor.authenticatorApp', 'Authenticator app')}
                   </div>
                 </div>
@@ -409,13 +410,6 @@ export function QrTile({ value }: { value: string }) {
   return <div className="size-[184px] shrink-0 overflow-hidden rounded-2xl [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-function formatDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch {
-    return iso;
-  }
-}
 
 function downloadCodes(codes: string[]) {
   const body = ['Riftn backup codes', 'Each code works once.', '', ...codes, ''].join('\n');

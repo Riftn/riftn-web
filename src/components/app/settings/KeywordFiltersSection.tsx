@@ -19,6 +19,7 @@ import {
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { shortDayTime } from '@/lib/short-date';
 
 /** "For how long" choices, in seconds; null keeps the filter until removed. */
 const DURATIONS: Array<{ key: string; seconds: number | null }> = [
@@ -35,7 +36,7 @@ const DURATIONS: Array<{ key: string; seconds: number | null }> = [
  * the places picked. Matching is KeywordFilterGate's; this only edits the list.
  */
 export function KeywordFiltersSection() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { filters, isLoading, failed, refetch } = useKeywordFilterList();
   const [phrase, setPhrase] = useState('');
@@ -85,7 +86,7 @@ export function KeywordFiltersSection() {
       filter.contexts.length === FILTER_CONTEXTS.length ? null : filter.contexts.map((c) => t(`keywordFilters.${c}`)).join(', '),
       filter.expiresAt
         ? t('keywordFilters.until', {
-            date: new Date(filter.expiresAt).toLocaleString(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }),
+            date: shortDayTime(filter.expiresAt),
           })
         : null,
     ];
