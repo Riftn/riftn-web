@@ -35,10 +35,14 @@ const TOP = 4;
 
 export interface SourceRow { key: string; n: number; pct: number }
 
-/** Biggest places first, the rest folded into Other; percents add up to 100. */
-export function sourceRows(bySource: Record<string, number>): SourceRow[] {
+/** Biggest places first, the rest folded into Other; percents add up to 100.
+ * `known` is the whole life of the post: a place used before but not in this range stays listed with 0. */
+export function sourceRows(bySource: Record<string, number>, known: Record<string, number> = {}): SourceRow[] {
   const total = Object.values(bySource).reduce((s, n) => s + Math.max(0, n || 0), 0);
-  if (total <= 0) return [];
+  const unused = (keys: Array<string | undefined>) => keys.flatMap(key => (key ? [{ key, n: 0, pct: 0 }] : []));
+  const before = Object.entries(known).filter(([k, n]) => k !== 'other' && k in SOURCE_DEFAULTS && n > 0 && !(bySource[k] > 0)).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([k]) => k);
+  const hadOther = known.other > 0 ? 'other' : undefined;
+  if (total <= 0) return unused([...before, hadOther]);
   const named = Object.entries(bySource)
     .filter(([k, n]) => k !== 'other' && n > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -54,7 +58,9 @@ export function sourceRows(bySource: Record<string, number>): SourceRow[] {
     .map((v, i) => [v - Math.floor(v), i] as const)
     .sort((a, b) => b[0] - a[0])
     .forEach(([, i]) => { if (left > 0) { pct[i] += 1; left -= 1; } });
-  return rows.map((r, i) => ({ ...r, pct: pct[i] }));
+  const used = rows.map((r, i) => ({ ...r, pct: pct[i] }));
+  const other = used.filter(r => r.key === 'other');
+  return [...used.filter(r => r.key !== 'other'), ...unused(before), ...(other.length ? other : unused([hadOther]))];
 }
 
 
@@ -150,7 +156,7 @@ export function ReachSources({ stats, range, custom: shared, onCustom }: {
   const r = w.reach;
   const e = w.engaged;
   const kind = stats.engaged?.kind ?? null;
-  const rows = sourceRows(r.bySource || {});
+  const rows = sourceRows(r.bySource || {}, sources.ranges?.all?.bySource);
   const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' } as const;
   const since = formatPostDate(new Date(sources.since), i18n.language, dateOpts);
   const dayLabel = (d: string) => formatPostDate(new Date(`${d}T12:00:00Z`), i18n.language, { day: 'numeric', month: 'short' });
@@ -230,7 +236,7 @@ export function ReachSources({ stats, range, custom: shared, onCustom }: {
         {rows.length ? (
           <div className="flex flex-col gap-3" data-reach-sources>
             <div className="h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/10" aria-hidden>
-              {rows.map((row, i) => (
+              {rows.filter(row => row.n > 0).map((row, i) => (
                 <div key={row.key} className="h-full bg-white" style={{ width: `${Math.max(row.pct, 1)}%`, opacity: Math.max(0.25, 1 - i * 0.2) }} />
               ))}
             </div>

@@ -59,7 +59,15 @@ const steps = [
 
 // The first relative formatter loads its language tables, a long pause on a
 // slow phone. Plain American English reads the same without one.
-const plainEnglish = typeof navigator !== "undefined" && /^en(-US)?$/.test(navigator.language);
+const pageLanguage = () => (typeof document === "undefined" ? "" : document.documentElement.lang) || "en";
+
+// The page's own language, not the browser's: English pages showed "4 uur geleden".
+let madeFor = "";
+function language() {
+  const now = pageLanguage();
+  if (now !== madeFor) { madeFor = now; ago = clock = dayClock = undefined; }
+  return now;
+}
 
 // Building a formatter costs far more than using one, and the row asks for a
 // dozen on every redraw, so each kind is made once.
@@ -73,9 +81,10 @@ export function elapsed(at?: string | null) {
   if (!Number.isFinite(age) || age < 0) return "";
   const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
   const n = Math.max(1, Math.floor(age / size));
-  if (plainEnglish) return n + short + " ago";
+  const lang = language();
+  if (/^en(-US)?$/.test(lang)) return n + short + " ago";
   if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
-  ago ??= new Intl.RelativeTimeFormat(undefined, { style: "narrow" });
+  ago ??= new Intl.RelativeTimeFormat(lang, { style: "narrow" });
   return ago.format(-n, unit);
 }
 
@@ -145,10 +154,11 @@ export function detailOf(row: Extra) {
   if (row.kind !== "event" && !row.kind.startsWith("scheduled")) return elapsed(row.at);
   const date = new Date(row.at);
   if (!Number.isFinite(date.getTime())) return "";
+  const lang = language();
   if (date.toDateString() === new Date().toDateString()) {
-    clock ??= new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    clock ??= new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" });
     return clock.format(date);
   }
-  dayClock ??= new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  dayClock ??= new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit" });
   return dayClock.format(date);
 }
