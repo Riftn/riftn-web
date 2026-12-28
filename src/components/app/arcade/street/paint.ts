@@ -30,62 +30,105 @@ export function title(canvas: HTMLCanvasElement, words: string, tint: Tint, civi
   x.fillText(words, 512, 67);
 }
 
-/** Who made it, the way a post says it: picture, name, badge, handle. How it is played and what it costs go under that. */
-export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, price, ways }: { maker: { name: string; handle?: string }; by: string; price?: string; ways: string }, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
-  const scale = 112, x = pen(canvas, 6.8 * scale, 2.86 * scale), side = 1.2 * scale, top = 0.58 * scale;
+/** What a machine says about its game. */
+export interface Plate { maker: { name: string; handle?: string }; by: string; cost?: string; ways: readonly (readonly ['single' | 'multi' | 'online', string])[] }
+
+/** One person, two, or the world, round a middle and one across. */
+const WAY_MARK: Record<Plate['ways'][number][0], (x: Pen) => void> = {
+  single: (x) => person(x, 0, 1),
+  multi: (x) => { person(x, -0.46, 0.88); person(x, 0.56, 0.88); },
+  online: (x) => {
+    x.lineWidth = 0.17;
+    x.beginPath(); x.arc(0, 0, 0.74, 0, 7); x.stroke();
+    x.beginPath(); x.ellipse(0, 0, 0.33, 0.74, 0, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(-0.74, 0); x.lineTo(0.74, 0); x.stroke();
+  },
+};
+const person = (x: Pen, at: number, size: number) => {
+  x.beginPath(); x.arc(at, -0.4 * size, 0.33 * size, 0, 7); x.fill();
+  x.beginPath();
+  x.moveTo(at - 0.62 * size, 0.72 * size);
+  x.quadraticCurveTo(at - 0.62 * size, 0.08, at, 0.08);
+  x.quadraticCurveTo(at + 0.62 * size, 0.08, at + 0.62 * size, 0.72 * size);
+  x.fill();
+};
+
+/** Printed on the machine: who made it, the way a post says it, over a line in the game's light. How it is played and what it costs go under that. */
+export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
+  // Metres on the machine. The arch of the portal begins where the words end.
+  const scale = 176, x = pen(canvas, 6.8 * scale, 2.86 * scale), left = 0.2, right = 6.1, side = 0.94, top = 0.5, start = left + side + 0.26;
+  const px = (metres: number) => metres * scale;
+  const pale = tint.map((one) => Math.round(one + (255 - one) * 0.35)) as unknown as Tint;
+  const set = (weight: number, size: number) => { x.font = `${weight} ${px(size)}px ${FACE}`; };
+  /** Writes words that fit: a little smaller first, then cut short. Says how wide and how large they came out. */
+  const write = (words: string, at: number, line: number, weight: number, size: number, room: number, end = false) => {
+    let fit = size;
+    set(weight, fit);
+    while (x.measureText(words).width > px(room) && fit > size * 0.74) set(weight, fit -= 0.01);
+    let cut = words;
+    while (cut.length > 1 && x.measureText(cut === words ? cut : `${cut}…`).width > px(room)) cut = cut.slice(0, -1);
+    const shown = cut === words ? words : `${cut.trimEnd()}…`, width = x.measureText(shown).width / scale;
+    x.fillText(shown, px(end ? at - width : at), px(line));
+    return { width, size: fit };
+  };
   x.fillStyle = '#0a0a0e';
   x.fillRect(0, 0, canvas.width, canvas.height);
+  x.textAlign = 'left';
+  x.textBaseline = 'alphabetic';
+
   x.save();
   x.beginPath();
-  x.roundRect(0.14 * scale, top, side, side, side * 0.2);
+  x.roundRect(px(left), px(top), px(side), px(side), px(side * 0.2));
   x.clip();
   if (avatar) {
-    const grow = Math.max(side / avatar.width, side / avatar.height), w = avatar.width * grow, h = avatar.height * grow;
-    x.drawImage(avatar, 0.14 * scale + (side - w) / 2, top + (side - h) / 2, w, h);
+    const grow = Math.max(px(side) / avatar.width, px(side) / avatar.height), w = avatar.width * grow, h = avatar.height * grow;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(avatar, px(left) + (px(side) - w) / 2, px(top) + (px(side) - h) / 2, w, h);
   } else {
     x.fillStyle = '#27272a';
     x.fillRect(0, 0, canvas.width, canvas.height);
     x.fillStyle = '#a1a1aa';
-    x.font = `600 ${side * 0.46}px ${FACE}`;
+    set(600, side * 0.46);
     x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(name.replace(/^@/, '').slice(0, 1).toUpperCase(), 0.14 * scale + side / 2, top + side * 0.52);
+    x.fillText(name.replace(/^@/, '').slice(0, 1).toUpperCase(), px(left + side / 2), px(top + side * 0.66));
   }
   x.restore();
 
-  const left = 0.14 * scale + side + 0.32 * scale, letters = 0.62 * scale, baseline = handle ? top + 0.56 * scale : top + side / 2 + letters * 0.35;
-  const room = canvas.width - left - 0.1 * scale - (badge ? letters * 1.25 : 0);
-  const fits = (words: string, most: number) => {
-    let cut = words;
-    while (cut.length > 1 && x.measureText(cut === words ? cut : `${cut}…`).width > most) cut = cut.slice(0, -1);
-    return cut === words ? words : `${cut.trimEnd()}…`;
-  };
-  x.textAlign = 'left';
-  x.textBaseline = 'alphabetic';
-  x.fillStyle = 'rgba(255,255,255,.8)';
-  x.font = `500 ${0.36 * scale}px ${FACE}`;
-  x.fillText(fits(by, canvas.width - 0.3 * scale), 0.14 * scale, 0.4 * scale);
-  [ways, price].forEach((words, row) => {
-    if (!words) return;
-    x.fillStyle = '#fff';
-    let size = 0.38 * scale;
-    do x.font = `600 ${size}px ${FACE}`; while (x.measureText(words).width > canvas.width - 0.3 * scale && (size -= 2) > 0.28 * scale);
-    x.fillText(fits(words, canvas.width - 0.3 * scale), 0.14 * scale, top + side + (0.48 + row * 0.5) * scale);
-  });
+  x.fillStyle = 'rgba(255,255,255,.76)';
+  write(by, start, handle ? 0.72 : 0.86, 500, 0.28, right - start);
+  if (handle) write(`@${handle}`, start, 1.56, 500, 0.33, right - start);
   x.fillStyle = '#fff';
-  // A long name is written a little smaller before it is cut short.
-  let size = letters;
-  do x.font = `600 ${size}px ${FACE}`; while (x.measureText(name).width > room && (size -= 2) > letters * 0.72);
-  const shown = fits(name, room);
-  x.fillText(shown, left, baseline);
+  const line = handle ? 1.2 : 1.34, letters = write(name, start, line, 600, 0.5, right - start - (badge ? 0.64 : 0));
   if (badge) {
-    const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, size * 0.72, left + x.measureText(shown).width + size * 0.26, baseline);
+    const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, px(letters.size * 0.72), px(start + letters.width + letters.size * 0.26), px(line));
     x.drawImage(badge, spot.x, spot.y, spot.size, spot.size);
   }
-  if (handle) {
-    x.font = `400 ${0.46 * scale}px ${FACE}`;
-    x.fillStyle = 'rgba(255,255,255,.86)';
-    x.fillText(fits(`@${handle}`, canvas.width - left - 0.1 * scale), left, baseline + 0.58 * scale);
+
+  const fade = x.createLinearGradient(px(left), 0, px(right), 0);
+  fade.addColorStop(0, see(pale, 1)); fade.addColorStop(1, 'rgba(255,255,255,.1)');
+  x.fillStyle = fade;
+  x.fillRect(px(left), px(1.86), px(right - left), px(0.024));
+
+  // A price in a few words stands beside the ways to play, a longer one under them.
+  set(700, 0.35);
+  const price = cost ? x.measureText(cost).width / scale : 0, beside = price < 1.5;
+  x.fillStyle = see(pale, 1);
+  if (cost) write(cost, beside ? right : left, beside ? 2.37 : 2.74, 700, 0.35, right - left, beside);
+  const most = right - left - (beside && cost ? price + 0.28 : 0);
+  set(500, 0.32);
+  const whole = ways.reduce((sum, [, words]) => sum + 0.42 + x.measureText(words).width / scale, 0) + (ways.length - 1) * 0.26, fit = Math.min(1, most / whole);
+  x.fillStyle = x.strokeStyle = 'rgba(255,255,255,.94)';
+  let at = left;
+  for (const [way, words] of ways) {
+    x.save();
+    x.translate(px(at + 0.15 * fit), px(2.26));
+    x.scale(px(0.165 * fit), px(0.165 * fit));
+    WAY_MARK[way](x);
+    x.restore();
+    at += 0.42 * fit;
+    set(500, 0.32 * fit);
+    x.fillText(words, px(at), px(2.37));
+    at += x.measureText(words).width / scale + 0.26 * fit;
   }
 }
 

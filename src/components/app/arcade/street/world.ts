@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { HOME, smallArt, soon } from '../arcade-view';
 import { backdrop } from './backdrop';
 import { PLANTER, planters } from './green';
-import { glow, ground, homeward, sign, spill, title, type Tint } from './paint';
+import { glow, ground, homeward, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
@@ -21,11 +21,10 @@ export interface StreetPlace {
   /** Stands across the far end of the street instead of along it. */
   end?: boolean;
   maker: { name: string; handle?: string; avatar?: string; badge?: string };
-  /** "Created by", and what a game costs, in the reader's language. */
+  /** "Created by", what a game costs and how it is played, in the reader's language. */
   by: string;
-  price?: string;
-  /** "Single player · Online", in the reader's language. */
-  ways: string;
+  cost?: string;
+  ways: Plate['ways'];
 }
 
 export interface StreetEvents {
@@ -168,7 +167,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     name.width = 1024; name.height = 128;
     const lit = flat(name, { transparent: true, depthWrite: false, fog: !place.end });
     const letters = board(9.6, 1.2, lit, 0, 5.96, 1.27), roof = lamps.raise();
-    sign(person, place, null, null);
+    let faces: [HTMLImageElement | null, HTMLImageElement | null] = [null, null], shownAs = place;
+    const hue = (): Tint => place.id === 'tide-crown' ? [26, 255, 227] : place.id === 'street-slayer' ? [184, 71, 255] : place.end ? [255, 171, 45] : tint;
+    const print = () => { sign(person, shownAs, hue(), ...faces); plate.map!.needsUpdate = dirty = true; };
+    sign(person, place, hue(), null, null);
     const plate = flat(person);
     let makerRevision = 0;
     const maker = board(SCREEN - 2.6, 2.86, plate, -1.48, 1.63, 0.04);
@@ -210,7 +212,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     });
 
     const colour = () => {
-      const [r, g, b] = place.id === 'tide-crown' ? [26, 255, 227] : place.id === 'street-slayer' ? [184, 71, 255] : tint;
+      const [r, g, b] = hue();
       const base = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
       light.color.copy(base).multiplyScalar(0.68);
       carpet.color.copy(base).multiplyScalar(1.48);
@@ -247,8 +249,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         const revision = ++makerRevision;
         void Promise.all([picture(next.maker.avatar), picture(next.maker.badge)]).then(([avatar, badge]) => {
           if (closed || revision !== makerRevision) return;
-          sign(person, next, avatar, badge);
-          plate.map!.needsUpdate = dirty = true;
+          faces = [avatar, badge]; shownAs = next;
+          print();
         });
         dirty = true;
       },
@@ -271,6 +273,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         const least = Math.min(seen[0], seen[1], seen[2]) * 0.55;
         tint = [0, 1, 2].map((i) => Math.round(30 + (seen[i] - least) / (most - least) * 215)) as unknown as Tint;
         colour();
+        print();
         if (plain) title(name, place.title, tint);
         for (const one of [shown, lit]) one.map!.needsUpdate = true;
         dirty = true;
@@ -851,7 +854,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     repaint: (next) => {
       next.forEach((one, index) => {
-        if (JSON.stringify([one.title, one.maker, one.by, one.price, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.price, places[index]?.ways])) buildings[index]?.paint(one);
+        if (JSON.stringify([one.title, one.maker, one.by, one.cost, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.cost, places[index]?.ways])) buildings[index]?.paint(one);
       });
       places = next;
     },

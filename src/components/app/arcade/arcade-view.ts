@@ -33,9 +33,12 @@ export const likelyStreet = () => {
   return view === 'street' || (view !== 'list' && !prefersList() && 'WebGL2RenderingContext' in window);
 };
 export const NIGHT = '#070912';
-/** The street before its lights go on: a picture of its first view, on an upright screen. The phone app has its own screen over it until then. */
-export const streetStill = () => !('ReactNativeWebView' in window) && window.matchMedia('(max-aspect-ratio: 17/20)').matches ? '/arcade/street-still.webp' : undefined;
-export const STILL_STYLE = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45';
+export interface Still { src: string; view: 'wide' | 'tall'; /** Its width for a height of 1. */ wide: number }
+/** The entrance as a picture, for the view this screen gets. None where the street ends without its square. */
+export const streetStill = (): Still | undefined => {
+  if (new URLSearchParams(window.location.search).get('without')?.split(',').includes('square')) return undefined;
+  return window.matchMedia('(max-aspect-ratio: 17/20)').matches ? { src: '/arcade/street-tall.webp', view: 'tall', wide: 0.85 } : { src: '/arcade/street-wide.webp', view: 'wide', wide: 2.4 };
+};
 
 /** The copy 640 px wide that lies beside a game's picture. */
 export const smallArt = (art: string) => /^\/arcade\/[\w-]+\.(?:webp|jpg)$/.test(art) ? art.replace(/\.\w+$/, '.w640.webp') : undefined;

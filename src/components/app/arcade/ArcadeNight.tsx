@@ -1,20 +1,27 @@
-import { useState, type ComponentType } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { NIGHT, STILL_STYLE, can3D, prefersList, streetStill } from './arcade-view';
+import { can3D, prefersList } from './arcade-view';
+import { lightsDone, lightStreet } from './street-lights';
 
-export function StreetStill({ src }: { src: string | undefined }) {
-  return src ? <img ref={(image) => { if (image) image.style.cssText = STILL_STYLE; }} src={src} alt="" /> : null;
+/** The entrance with its lights coming on, wherever they had got to. */
+export function StreetLights() {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (box.current) lightStreet(box.current, 'ReactNativeWebView' in window);
+    // The next screen may take over in the same breath.
+    return () => { setTimeout(() => { if (!document.querySelector('[data-street-lights]')) lightsDone(); }); };
+  }, []);
+  return <div ref={box} data-street-lights aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#070912]" />;
 }
 
 /** The night the street stands in, while it is on its way. The page drew the same before the app was there (src/boot/page-start.ts). */
 export function ArcadeNight() {
   const { t } = useTranslation();
-  const [still] = useState(streetStill);
   return createPortal(
-    <div aria-busy="true" data-arcade-night className="fixed inset-0 z-[130]" style={{ background: NIGHT }}>
-      <StreetStill src={still} />
-      <b className="absolute start-[62px] top-[calc(6px+env(safe-area-inset-top))] text-lg font-semibold !leading-[44px] text-white md:start-[132px] md:top-[calc(14px+env(safe-area-inset-top))]">{t('arcade.title')}</b>
+    <div aria-busy="true" data-arcade-night className="fixed inset-0 z-[130]">
+      <StreetLights />
+      {!('ReactNativeWebView' in window) && <b className="absolute start-[62px] top-[calc(6px+env(safe-area-inset-top))] text-lg font-semibold !leading-[44px] text-white md:start-[70px] md:top-[calc(14px+env(safe-area-inset-top))]"><span className="invisible hidden text-sm font-semibold md:inline">{t('nav.home')}</span>{t('arcade.title')}</b>}
     </div>,
     document.body,
   );

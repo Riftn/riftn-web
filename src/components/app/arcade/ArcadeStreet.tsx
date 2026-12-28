@@ -18,10 +18,10 @@ import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
-import { StreetStill } from './ArcadeNight';
+import { StreetLights } from './ArcadeNight';
 import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { chooseMotion, HOME, soon, streetStill, wantsMotion } from './arcade-view';
+import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
@@ -82,7 +82,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
     else if (profileUrl) window.open(profileUrl, '_blank', 'noopener,noreferrer');
   };
   // The app opens the game on its own screen, over this one.
-  const arrive = (picture: HTMLCanvasElement) => { if (!open) carry(picture); };
+  const arrive = (picture: HTMLCanvasElement, home: boolean) => { if (!open) carry(picture, home); };
   const act = useRef({ go, visit, arrive, onHome });
   act.current = { go, visit, arrive, onHome };
 
@@ -105,7 +105,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, {
           at: (index) => { setAt(index); if (index !== null) stood.current = now()[index]?.id ?? ''; },
-          enter: (index, picture) => { if (picture) act.current.arrive(picture); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
+          enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
           failed: () => {
@@ -167,13 +167,22 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
     return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
 
-  // The picture of the first view goes once the street has faded in over it.
-  const [unlit, setUnlit] = useState(streetStill);
+  // The lights go once the street has faded in over them.
+  const [unlit, setUnlit] = useState(true);
   useEffect(() => {
     if (!ready || !unlit) return;
-    const timer = setTimeout(() => setUnlit(undefined), 600);
+    const timer = setTimeout(() => setUnlit(false), 600);
     return () => clearTimeout(timer);
   }, [ready, unlit]);
+
+  // The portal behind you opens onto Home, so Home gets ready once the street has settled.
+  useEffect(() => {
+    if (!ready || open) return;
+    const warm = () => window.dispatchEvent(new Event('riftn:warm-home'));
+    let idle = 0;
+    const timer = setTimeout(() => { if ('requestIdleCallback' in window) idle = requestIdleCallback(warm, { timeout: 4000 }); else warm(); }, 1200);
+    return () => { clearTimeout(timer); if (idle) cancelIdleCallback(idle); };
+  }, [ready, open]);
 
   // The words stay put while the next ones are on their way.
   const [shown, setShown] = useState(-1);
@@ -193,7 +202,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
 
   return createPortal(
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
-      <StreetStill src={unlit} />
+      {unlit && <StreetLights />}
       <div ref={host} data-street-world data-ready={ready || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}

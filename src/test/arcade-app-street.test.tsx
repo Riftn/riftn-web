@@ -6,7 +6,7 @@ import ArcadeStreetPage from '@/pages/ArcadeStreetPage';
 const game = (id: string) => ({ id, title: id, maker: {} });
 const answer = vi.hoisted(() => ({ now: { places: [] as unknown[], pending: true } }));
 vi.mock('@/components/app/arcade/arcade-places', () => ({ useArcadePlaces: () => answer.now }));
-vi.mock('@/components/app/arcade/arcade-view', () => ({ can3D: () => true }));
+vi.mock('@/components/app/arcade/arcade-view', async (original) => ({ ...await original<object>(), can3D: () => true }));
 vi.mock('@/components/app/arcade/ArcadeStreet', () => ({ default: ({ places }: { places: { id: string }[] }) => <p data-testid="street">{places.map(({ id }) => id).join()}</p> }));
 
 const page = () => <MemoryRouter initialEntries={['/arcade/street?without=okey']}><ArcadeStreetPage /></MemoryRouter>;

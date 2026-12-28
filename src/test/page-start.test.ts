@@ -299,7 +299,7 @@ describe('the Arcade street before the app is there', () => {
 
   it('stands there unlit, with its code and first pictures on their way', () => {
     expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
-    expect(night()?.querySelector('img')?.getAttribute('src')).toBe('/arcade/street-still.webp');
+    expect(night()?.querySelector('img')?.getAttribute('src')).toBe('/arcade/street-tall.webp');
     expect(night()?.textContent).toBe('Arcade');
     expect(asked().at(-1)).toContain('/arcade/a.w640.webp');
     expect(document.querySelector('.page-bones')).toBeNull();
@@ -311,16 +311,30 @@ describe('the Arcade street before the app is there', () => {
     expect(asked()[0]).toContain('get_categories');
   });
 
-  it('is only dark on a wide screen', () => {
-    upright((query) => !query.includes('aspect-ratio'));
+  it('has a wide picture for a wide screen, with every light to come on', () => {
+    upright((query) => query.includes('pointer'));
     startPage(street);
-    expect(night()?.querySelector('img')).toBeNull();
+    const pictures = [...night()!.querySelectorAll('img')];
+    expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set(['/arcade/street-wide.webp']));
+    // The dark, the hall, two far rows, two machines and the whole.
+    expect(pictures).toHaveLength(7);
+    expect(night()!.querySelectorAll('i').length).toBeGreaterThan(20);
   });
 
-  it('draws nothing under the phone app\'s own screen', () => {
-    (window as { ReactNativeWebView?: unknown }).ReactNativeWebView = {};
-    expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
-    expect(night()).toBeNull();
+  it('tells the phone app when there is something to see, and leaves the name to it', () => {
+    const postMessage = vi.fn();
+    (window as { ReactNativeWebView?: unknown }).ReactNativeWebView = { postMessage };
+    startPage(street);
+    expect(night()?.textContent).toBe('');
+    expect(postMessage).not.toHaveBeenCalled();
+    night()!.querySelector('img')!.dispatchEvent(new Event('load'));
+    expect(postMessage).toHaveBeenCalledWith('arcade:lights');
+  });
+
+  it('is only dark where the square is left out', () => {
+    history.replaceState(null, '', '/arcade/street?without=square');
+    startPage(street);
+    expect(night()?.querySelector('img')).toBeNull();
   });
 
   it.each([

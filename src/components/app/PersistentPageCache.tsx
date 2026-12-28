@@ -92,6 +92,9 @@ const AdsPage = lazyWithRetry(() => import('@/pages/app/AdsPage'));
 const ArcadePage = lazyWithRetry(() => import('@/pages/app/ArcadePage'));
 
 
+/** Sent by the Arcade street once it stands: its portal opens onto Home. */
+const WARM_HOME = 'riftn:warm-home';
+
 // Pages that get cached (mount-once, hide with CSS)
 interface CachedPageConfig {
   key: string;
@@ -378,6 +381,13 @@ export function PersistentPageCache({
       setMountedPages(prev => new Set(prev).add('home'));
     }
   }, [keepHomeVisible, mountedPages]);
+
+  // A page that leads straight to Home has it made ready behind itself.
+  useEffect(() => {
+    const warm = () => setMountedPages(prev => prev.has('home') ? prev : new Set(prev).add('home'));
+    window.addEventListener(WARM_HOME, warm);
+    return () => window.removeEventListener(WARM_HOME, warm);
+  }, []);
 
   // Is current route a cached page or a dynamic route (post, video, profile)?
   const isCachedRoute = !!activeCachedPage;
