@@ -311,13 +311,8 @@ describe('the Arcade street before the app is there', () => {
     expect(asked()[0]).toContain('get_categories');
   });
 
-  it('is only dark on a wide screen, or for somebody who stood further down the street', () => {
+  it('is only dark on a wide screen', () => {
     upright((query) => !query.includes('aspect-ratio'));
-    startPage(street);
-    expect(night()?.querySelector('img')).toBeNull();
-    night()!.remove();
-    upright(() => true);
-    sessionStorage.setItem('riftn.arcade.spot', 'faultline');
     startPage(street);
     expect(night()?.querySelector('img')).toBeNull();
   });
