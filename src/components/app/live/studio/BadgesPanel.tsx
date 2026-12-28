@@ -4,6 +4,7 @@
  * on offer earns it, and it shows beside their name in this creator's chat
  * from then on. The hype train badge is earned the same way, by riding one.
  */
+import { shortDay } from '@/lib/short-date';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -80,7 +81,7 @@ export function BadgesPanel() {
                     <span className="block truncate text-white">{b.name}</span>
                     <span className="block text-xs text-zinc-500">
                       {b.active
-                        ? t('liveHype.badges.until', { date: new Date(b.endsAt).toLocaleDateString() })
+                        ? t('liveHype.badges.until', { date: shortDay(b.endsAt) })
                         : t('liveHype.badges.ended')}
                       {' · '}
                       {t('liveHype.badges.holders', { count: b.holders ?? 0 })}

@@ -75,6 +75,7 @@ import "./styles/scene-headings.css";
 import "./styles/feed-separator.css";
 import "./styles/legacy-open.css";
 import "./styles/main-button.css";
+import "./styles/picker-field.css";
 import "./styles/solid-page-tops.css";
 // Mirrors the saved post separator onto <html> before the feed paints.
 import "./lib/feed-separator";

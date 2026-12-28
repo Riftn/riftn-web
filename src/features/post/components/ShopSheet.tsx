@@ -69,7 +69,7 @@ interface ShopSheetProps {
 }
 
 const inputClass =
-  'w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none';
+  'w-full h-12 px-4 text-base bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-zinc-500 outline-none';
 
 /**
  * Is this something the server will accept?
@@ -143,7 +143,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
-        <DrawerHeader className="text-left shrink-0">
+        <DrawerHeader className="shrink-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Store className="w-5 h-5" />{_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}</DrawerTitle>
         </DrawerHeader>

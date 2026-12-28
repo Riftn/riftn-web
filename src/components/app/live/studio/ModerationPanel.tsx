@@ -3,6 +3,7 @@
  * the creator's streams, the moderators they trust, who they banned, and what
  * happened. Only ever the creator's own stream chats — never the platform's.
  */
+import { shortDayTime } from '@/lib/short-date';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -281,7 +282,7 @@ export function ModerationPanel() {
               <ul className="max-h-60 space-y-1 overflow-y-auto text-xs text-zinc-300">
                 {data.log.map((entry, i) => (
                   <li key={i} className="flex gap-2">
-                    <span className="shrink-0 text-zinc-500">{new Date(entry.at).toLocaleString()}</span>
+                    <span className="shrink-0 text-zinc-500">{shortDayTime(entry.at)}</span>
                     <span>
                       {t(`liveStudio.moderation.actions.${entry.action}`, {
                         target: who(entry.target),

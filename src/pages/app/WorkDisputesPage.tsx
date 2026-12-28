@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { tokenLabel } from '@/lib/token-label';
 import { useState } from 'react';
@@ -89,7 +90,7 @@ export default function WorkDisputesPage() {
                 <div className="flex flex-wrap items-center gap-2 mt-2">
                   <span className="text-[11px] text-white/40">{t('work.openedBy')}</span>
                   <WorkUser address={d.opened_by_address} />
-                  <span className="text-[11px] text-white/40">· {new Date(d.created_at).toLocaleString()}</span>
+                  <span className="text-[11px] text-white/40">· {shortDayTime(d.created_at)}</span>
                 </div>
               </div>
               {j && (

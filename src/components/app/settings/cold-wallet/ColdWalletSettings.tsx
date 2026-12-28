@@ -340,9 +340,9 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
         </SettingsButton>}
       />
       <Drawer open={open} onOpenChange={close}>
-        <DrawerContent column className="border-white/10 bg-black/95">
-          <DrawerHeader><DrawerTitle className="text-center text-white">{titles[step] ?? t('coldWallet.title', 'Cold wallet')}</DrawerTitle></DrawerHeader>
-          <div className="space-y-4 overflow-y-auto px-6 pb-8">{body}</div>
+        <DrawerContent column glass>
+          <DrawerHeader><DrawerTitle className="text-white">{titles[step] ?? t('coldWallet.title', 'Cold wallet')}</DrawerTitle></DrawerHeader>
+          <div className="space-y-4 overflow-y-auto px-4 pb-8">{body}</div>
         </DrawerContent>
       </Drawer>
       <SendCoinDialog

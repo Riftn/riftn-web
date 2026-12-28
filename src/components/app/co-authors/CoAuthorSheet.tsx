@@ -118,7 +118,7 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
   return (
     <Drawer open onOpenChange={open => { if (!open) onClose(); }}>
       <DrawerContent scrollable column glass className="px-4 pb-6" data-co-author-sheet>
-        <DrawerHeader className="px-0 pb-2 text-left">
+        <DrawerHeader className="px-0 pb-2">
           <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
           <DrawerDescription className={hint ? 'text-zinc-400 text-sm' : 'sr-only'}>{hint || title}</DrawerDescription>
         </DrawerHeader>

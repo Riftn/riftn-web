@@ -196,7 +196,7 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
 
       {stage === 'tune' && (
         <div className="flex flex-col gap-5 py-2">
-          <h2 className="text-center text-lg font-semibold">{t('prompt.timelineReady', 'Your timeline is ready')}</h2>
+          <h2 className="text-lg font-semibold">{t('prompt.timelineReady', 'Your timeline is ready')}</h2>
 
           <div className="flex flex-col gap-4">
             {weights.length === 0 ? <PageRowsLoading rows={5} bare oneLine className="py-2" /> : weights.map((w) => {

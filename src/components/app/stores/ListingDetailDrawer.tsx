@@ -178,7 +178,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     <Drawer open={open && !shareOpen} onOpenChange={v => !v && onClose()}>
       <DrawerContent column hideClose className="bg-background text-foreground">
         <DrawerHeader className="flex flex-row items-center gap-2">
-          <DrawerTitle className="min-w-0 flex-1 truncate text-left text-foreground">{listing.title}</DrawerTitle>
+          <DrawerTitle className="min-w-0 flex-1 truncate text-foreground">{listing.title}</DrawerTitle>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
@@ -247,7 +247,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               <span className="text-xl font-bold flex items-center gap-1.5 text-foreground">
                 {quote ? <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" /> : `$${priceUsd.toLocaleString()}`}
               </span>
-              <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
+              {quote && <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
             </div>
             <p className="shrink-0 text-xs text-muted-foreground">
               {[

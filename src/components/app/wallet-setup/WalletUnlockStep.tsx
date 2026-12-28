@@ -69,7 +69,7 @@ interface WalletUnlockStepProps {
 
 type Phase = 'unlock' | 'recover' | 'recover-new-code' | 'enroll-offer' | 'set-password' | 'lost-device';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockStepProps) {
   const { t: _copy } = _useCopy();

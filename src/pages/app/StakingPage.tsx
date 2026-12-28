@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -604,7 +605,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       setEarlyFeeAccepted(true);
       toast.warning(t('toasts.early_withdrawal_fee'), {
         description: t('toasts.early_withdrawal_fee_detail', {
-          date: new Date(unlockAt * 1000).toLocaleDateString(),
+          date: shortDay(unlockAt * 1000),
           percent: (feeBps / 100).toFixed(feeBps % 100 === 0 ? 0 : 2),
           amount: formatNumber((amount * feeBps) / 10000, 2),
         }),
@@ -1037,7 +1038,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                   <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-5 py-3 text-xs text-white/70 items-center">
                     <span className="font-medium">{formatNumber(rec.amount)} <DhbCoin /></span>
                     <span className="text-white/50">{rec.chain}</span>
-                    <span className="text-white/40 hidden sm:block">{new Date(rec.created_at).toLocaleDateString()}</span>
+                    <span className="text-white/40 hidden sm:block">{shortDay(rec.created_at)}</span>
                     <a
                       href={explorer}
                       target="_blank"
@@ -1090,7 +1091,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                   <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-5 py-3 text-xs text-white/70 items-center">
                     <span className="font-medium">{formatNumber(rec.amount)} <DhbCoin /></span>
                     <span className="text-white/50">{rec.chain}</span>
-                    <span className="text-white/40 hidden sm:block">{new Date(rec.created_at).toLocaleDateString()}</span>
+                    <span className="text-white/40 hidden sm:block">{shortDay(rec.created_at)}</span>
                     <a
                       href={explorer}
                       target="_blank"

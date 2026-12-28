@@ -99,7 +99,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideHandle>
-        <DrawerHeader className="pb-3 pr-12 text-left">
+        <DrawerHeader className="pb-3 pr-12">
           <DrawerTitle className="text-white text-lg">{t('communities.createCommunity')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4">

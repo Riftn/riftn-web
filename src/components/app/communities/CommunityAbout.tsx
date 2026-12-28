@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { Shield, Globe, Loader2 } from "lucide-react";
@@ -112,7 +113,7 @@ export function CommunityAbout({ community, canManageSettings: canEdit = false }
         )}
         <div className="flex items-center gap-2 text-zinc-400 text-sm">
           <Calendar className="w-4 h-4" />
-          {t('communities.createdDate', { date: new Date(community.created_at).toLocaleDateString() })}
+          {t('communities.createdDate', { date: shortDay(community.created_at) })}
         </div>
       </div>
 

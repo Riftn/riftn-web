@@ -6,7 +6,6 @@ import Image from "@/components/ui/cut-icons/images";
 import Video from "@/components/ui/cut-icons/video";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 
-import X from "@/components/ui/cut-icons/close";
 import Mic from "@/components/ui/cut-icons/mic";
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -98,16 +97,10 @@ export function DraftsSheet({
         column
         className="max-h-[90dvh] overflow-hidden flex flex-col px-4 pb-6"
       >
-        <DrawerHeader className="relative pb-4 border-b border-white/10 shrink-0 px-0">
-          {/* Close and Save are the same height and sit the same distance from
-              the top as from their side, so each reads as tucked into its corner. */}
-          <div className="flex items-center justify-between">
-            <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 transition-colors">
-              <X className="w-5 h-5 text-zinc-400" />
-            </button>
-            <DrawerTitle className="text-white font-semibold absolute left-1/2 -translate-x-1/2">
-              {t('drafts.title')}
-            </DrawerTitle>
+        <DrawerHeader className="shrink-0 px-0 pb-4">
+          {/* The sheet draws its own close cross in the corner, so Save stops before it. */}
+          <div className="flex items-center justify-between gap-3 pr-8">
+            <DrawerTitle className="text-white">{t('drafts.title')}</DrawerTitle>
             <button
               onClick={handleSave}
               disabled={!canSave}
@@ -132,7 +125,7 @@ export function DraftsSheet({
               size="drawer"
             />
           ) : (
-            <div className="px-1">
+            <div>
               <AnimatePresence mode="popLayout">
                 {drafts.map((draft) => (
                   <motion.div
@@ -141,13 +134,13 @@ export function DraftsSheet({
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: deletingId === draft.id ? 0 : 1, y: 0, scale: deletingId === draft.id ? 0.9 : 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="group relative border-b border-white/[0.08] px-3 py-3 last:border-b-0 [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="group relative border-b border-white/[0.08] py-3 last:border-b-0 cursor-pointer"
                     onClick={() => handleLoad(draft)}
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <p className="text-white text-sm line-clamp-2">
-                          {draft.articleTitle || draft.text || <span className="text-zinc-500 italic">{t('drafts.noText')}</span>}
+                          {draft.articleTitle || draft.text || <span className="text-zinc-500">{t('drafts.noText')}</span>}
                         </p>
                         
                         {/* Media indicators */}

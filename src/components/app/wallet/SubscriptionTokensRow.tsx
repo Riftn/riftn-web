@@ -50,7 +50,7 @@ export function SubscriptionTokensRow() {
       </button>
 
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent className="bg-zinc-950 border-zinc-800">
+        <DrawerContent glass>
           <DrawerHeader>
             <DrawerTitle className="text-white">{t('credits.subscriptionTokens')}</DrawerTitle>
           </DrawerHeader>

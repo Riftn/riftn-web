@@ -86,12 +86,12 @@ export default function StoresPage() {
 
       <Drawer open={plusOpen} onOpenChange={setPlusOpen}>
         <DrawerContent column glass className="border-t border-white/10">
-          <DrawerHeader className="border-b border-white/10">
+          <DrawerHeader>
             <DrawerTitle className="text-white">{t('stores.create', { defaultValue: 'Create' })}</DrawerTitle>
           </DrawerHeader>
-          <div className="p-4">
+          <div className="px-4 pb-6">
             <button type="button" onClick={openStore}
-              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white [@media(hover:hover)]:hover:bg-white/10">
+              className="flex w-full items-center gap-3 rounded-xl py-3 text-left text-white">
               <ThemedIcon icon="stores" alt="" className="h-5 w-5 shrink-0 object-contain" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('stores.openStore', { defaultValue: 'Open a store' })}</span>
@@ -100,7 +100,7 @@ export default function StoresPage() {
               <ChevronRight className="h-4 w-4 text-white/40" />
             </button>
             <button type="button" onClick={addProduct}
-              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white [@media(hover:hover)]:hover:bg-white/10">
+              className="flex w-full items-center gap-3 rounded-xl py-3 text-left text-white">
               <Package className="h-5 w-5 shrink-0" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('stores.addProduct', { defaultValue: 'Add a product' })}</span>

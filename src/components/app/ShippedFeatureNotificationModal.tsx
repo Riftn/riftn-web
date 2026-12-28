@@ -54,13 +54,10 @@ export function ShippedFeatureNotificationModal() {
     navigate(destination);
   };
 
-  const isPlural = shown.length > 1;
-
   return (
     <Dialog open={show && isAuthenticated} onOpenChange={(open) => { if (!open) handleDismiss(); }}>
       <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
-        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your feedback shipped!" })}</DialogTitle>
-        <p className="mt-1 text-sm leading-relaxed text-zinc-400">{isPlural ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better. {{value1}} things you asked for are now live:", value1: shown.length }) : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better. Something you asked for is now live:" })}</p>
+        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your requests are live" })}</DialogTitle>
 
         <div className="mt-2 max-h-64 divide-y divide-white/10 overflow-y-auto">
           {shown.map((item) => (
@@ -78,8 +75,8 @@ export function ShippedFeatureNotificationModal() {
 
         <p className="mt-3 text-sm font-semibold text-white">{_copy("copy.f0c8bb34335b", { defaultValue: "You earned +{{value1}} points", value1: formatCount(shown.length * SHIPPED_POINTS) })}</p>
 
-        <KitButton variant="primary" className="mt-4 w-full" onClick={() => handleViewShipped(isPlural ? '/build?tab=shipped' : getShippedFeatureDestination(shown[0]))}>
-          {isPlural ? _copy("copy.20d4214b9d4b", { defaultValue: "View shipped requests" }) : _copy("copy.da4c7c208cf4", { defaultValue: "Check it out" })}
+        <KitButton variant="primary" className="mt-4 w-full" onClick={() => handleViewShipped(shown.length > 1 ? '/build?tab=shipped' : getShippedFeatureDestination(shown[0]))}>
+          {shown.length > 1 ? _copy("copy.20d4214b9d4b", { defaultValue: "View shipped requests" }) : _copy("copy.da4c7c208cf4", { defaultValue: "Check it out" })}
         </KitButton>
       </DialogContent>
     </Dialog>

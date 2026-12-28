@@ -17,7 +17,6 @@ import Camera from "@/components/ui/cut-icons/camera";
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { useUpdateStore, uploadStoreMedia } from '@/hooks/use-stores';
 import { useAuth } from '@/contexts/AuthContext';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { toast } from 'sonner';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
@@ -79,7 +78,7 @@ export function EditStoreDrawer({ store, open, onClose }: Props) {
 
   return (
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle className="text-white">{t('stores.editStore')}</DrawerTitle>
         </DrawerHeader>

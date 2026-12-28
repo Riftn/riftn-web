@@ -1,3 +1,4 @@
+import { shortDay, shortDayTime } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askSignIn } from "@/lib/ask-sign-in";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -71,13 +72,13 @@ export function CloudProjectsDialog({ open, onOpenChange }: { open: boolean; onO
           {project.accepted ? <Button size="sm" variant="outline" disabled={cloud.busy} onClick={()=>{void cloud.showReview(project);}}>{_copy("copy.aff0766a5290", { defaultValue: "Review" })}</Button> : <Button size="sm" disabled={cloud.busy} onClick={()=>{void cloud.acceptReview(project);}}>{_copy("copy.7e17aadc3039", { defaultValue: "Accept invitation" })}</Button>}
           <Button size="sm" variant="ghost" disabled={cloud.busy} onClick={()=>{void cloud.leaveReview(project);}}>{project.accepted ? _copy("copy.46924c1f6e5a", { defaultValue: "Leave review" }) : _copy("copy.2ce06dafd875", { defaultValue: "Decline invitation" })}</Button>
         </div></div>)}{!matchingShared.length && cloud.available && !cloud.busy && !cloud.error && <p className="text-sm text-white/50">{_copy("copy.3c991eb96538", { defaultValue: "No shared projects." })}</p>}</div> : cloud.selected ? <div className="space-y-2">{cloud.history.map(version => <div key={version.revision} className="border-b border-white/10 py-3">
-        <p className="text-sm">{_copy("copy.92b2c95e99f0", { defaultValue: "Version " })}{version.revision} · {new Date(version.savedAt).toLocaleString()}</p>
+        <p className="text-sm">{_copy("copy.92b2c95e99f0", { defaultValue: "Version " })}{version.revision} · {shortDayTime(version.savedAt)}</p>
         <p className="mb-2 truncate text-xs text-white/60">{version.title}</p>
         <div className="flex gap-2"><Button size="sm" variant="outline" disabled={cloud.busy} onClick={() => { void cloud.open(version.projectId, version.revision); }}>{_copy("copy.2c6d8d9c7563", { defaultValue: "Open copy" })}</Button>
           <Button size="sm" variant="outline" disabled={cloud.busy || version.revision === cloud.selected?.revision} onClick={() => { void cloud.restore(version.revision); }}>{_copy("copy.0323dd89503c", { defaultValue: "Restore as new version" })}</Button></div>
       </div>)}</div> : <div className="space-y-2">{matching.map(project => <div key={project.projectId} className="flex items-center gap-2 border-b border-white/10 py-3">
         <button className="min-w-0 flex-1 text-left" disabled={cloud.busy || cloud.viewTrash} onClick={() => { void cloud.open(project.projectId); }}><span className="block truncate text-sm">{project.title || _copy("copy.f59ab8d1331b", { defaultValue: "Untitled" })}</span>
-          <span className="text-xs text-white/50">{_copy("copy.92b2c95e99f0", { defaultValue: "Version " })}{project.revision} · {new Date(project.savedAt).toLocaleDateString()}</span></button>
+          <span className="text-xs text-white/50">{_copy("copy.92b2c95e99f0", { defaultValue: "Version " })}{project.revision} · {shortDay(project.savedAt)}</span></button>
         {!cloud.viewTrash && <Button variant="ghost" size="icon" disabled={cloud.busy} aria-label={_copy("copy.20a4d6a49b66", { defaultValue: "History for {{value1}}", value1: project.title })} onClick={() => { void cloud.showHistory(project); }}><History className="h-4 w-4" /></Button>}
         {!cloud.viewTrash && <Button variant="ghost" size="icon" disabled={cloud.busy} aria-label={_copy("copy.530630818e62", { defaultValue: "Review and share {{value1}}", value1: project.title })} onClick={()=>{void cloud.showReview({...project,ownerWallet:walletAddress?.toLowerCase() || "",role:"owner"});}}><MessageSquare className="h-4 w-4" /></Button>}
         <Button variant="ghost" size={cloud.viewTrash ? "sm" : "icon"} disabled={cloud.busy} aria-label={`${cloud.viewTrash ? _copy("copy.a76e13b98392", { defaultValue: "Restore" }) : _copy("copy.b250a454877d", { defaultValue: "Move to trash" })}: ${project.title}`} onClick={() => { void cloud.setTrash(project, !cloud.viewTrash); }}>

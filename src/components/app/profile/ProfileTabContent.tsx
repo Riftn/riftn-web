@@ -1512,7 +1512,7 @@ function ThreadUnavailableRow({ text }: { text: string }) {
       <div className="w-9 h-9 rounded-md bg-white/[0.05] shrink-0 flex items-center justify-center">
         <MessageSquare className="w-4 h-4 text-zinc-600" />
       </div>
-      <p className="text-sm text-zinc-500 italic">{text}</p>
+      <p className="text-sm text-zinc-500">{text}</p>
     </div>
   );
 }

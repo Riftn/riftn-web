@@ -182,7 +182,7 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
     <Drawer open={open} onOpenChange={(v) => { if (!saving) onOpenChange(v); }}>
       <DrawerContent column glass data-chat-background-editor className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
-          <DrawerTitle className="text-left text-lg text-white">{t('chatBackground.title', 'Chat background')}</DrawerTitle>
+          <DrawerTitle className="text-lg text-white">{t('chatBackground.title', 'Chat background')}</DrawerTitle>
           <p className="text-left text-sm text-white/70">{t('chatBackground.onlyYou', 'Only you see it. Each chat keeps its own.')}</p>
         </DrawerHeader>
 

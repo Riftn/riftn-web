@@ -60,7 +60,7 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
   return (
     <Drawer open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
-        <DrawerHeader className="pl-0 border-b border-white/10 mb-4 text-left">
+        <DrawerHeader className="pl-0 mb-4">
           <DrawerTitle className="text-white flex items-center gap-2">
             <Gift className="w-5 h-5" />
             {t('liveHype.gift.title')}
@@ -290,7 +290,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
                     onChange={(e) => setRecipient(e.target.value.slice(0, 64))}
                     placeholder={t('liveHype.gift.whoPlaceholder')}
                     autoComplete="off"
-                    className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
                   />
                 </div>
               )}

@@ -249,7 +249,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   return (
     <Drawer open={open} onOpenChange={(next) => { if (!create.isPending) onOpenChange(next); }}>
       <DrawerContent column glass hideHandle={false}>
-        <div className="mx-auto w-full max-w-lg overflow-y-auto p-5 pb-8 max-h-[88vh]">
+        <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{_copy("copy.3d08de9152fe", { defaultValue: "Propose to the DAO" })}</DrawerTitle>
           </DrawerHeader>
@@ -418,10 +418,10 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
   return (
     <Drawer open={!!proposal && !hiddenForUnlock} onOpenChange={(open) => { if (!sending && !submitting) onOpenChange(open); }}>
       <DrawerContent column glass hideHandle={false}>
-        <div className="mx-auto w-full max-w-lg overflow-y-auto p-5 pb-8 max-h-[88vh]">
+        <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4"><DrawerTitle className="text-white">{_copy("copy.2e9242e6ef08", { defaultValue: "Pay accepted buy offer" })}</DrawerTitle></DrawerHeader>
           <div className="space-y-4">
-            <div className="rounded-xl bg-white/[0.05] p-4">
+            <div>
               <div className="text-xs text-zinc-500">{_copy("copy.455d86c3047b", { defaultValue: "Agreed value" })}</div>
               <div className="text-2xl font-semibold text-white">{money.format(totalUsd)}</div>
               <div className="text-xs text-zinc-400">{_copy("copy.21f4c696f93f", { defaultValue: "for " })}<DhbAmount amount={number.format(proposal?.dhb_amount ?? 0)} /></div>
@@ -444,7 +444,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
               <p className="mt-1 text-xs text-zinc-500">{_copy("copy.54f8a0ff8d67", { defaultValue: "Live-price estimate. The DAO manually checks the USD value at payment time." })}</p>
             </div>
 
-            <div className="rounded-xl border border-white/10 p-3 text-xs text-zinc-400">{_copy("copy.1a29582cbc85", { defaultValue: "Direct to DAO · no escrow" })}<br />
+            <div className="text-xs text-zinc-400">{_copy("copy.1a29582cbc85", { defaultValue: "Direct to DAO · no escrow" })}<br />
               <span className="font-mono break-all text-zinc-300">{recipient ?? option.unavailableReason}</span>
             </div>
 

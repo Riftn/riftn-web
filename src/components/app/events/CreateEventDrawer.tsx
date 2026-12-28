@@ -149,7 +149,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[90dvh]')}>
+      <DrawerContent column glass className="max-h-[90dvh]">
         <DrawerHeader>
           <DrawerTitle className="text-white">{t('events.createEvent')}</DrawerTitle>
         </DrawerHeader>
@@ -200,6 +200,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
+                    data-picker-field
                     className={cn(
                       'w-full mt-1 justify-start text-left font-normal bg-white/5 border-white/10 text-white',
                       !startDate && 'text-zinc-500'
@@ -239,6 +240,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
+                    data-picker-field
                     className={cn(
                       'w-full mt-1 justify-start text-left font-normal bg-white/5 border-white/10 text-white',
                       !endDate && 'text-zinc-500'

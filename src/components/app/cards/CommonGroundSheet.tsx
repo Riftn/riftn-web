@@ -217,7 +217,7 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent data-common-ground-sheet glass className="max-h-[92vh]">
-          <DrawerHeader className="text-left pb-2">
+          <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="text-zinc-400 text-xs">{t('conversation.commonGround.sheetHint')}</DrawerDescription>
           </DrawerHeader>

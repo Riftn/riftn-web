@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * The Podcast tab of the importer page.
@@ -271,7 +272,7 @@ function EpisodeRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-white">{episode.title}</p>
         <p className="truncate text-xs text-zinc-500">
-          {[episode.publishedAt ? new Date(episode.publishedAt).toLocaleDateString() : null, formatDuration(episode.durationSec)]
+          {[episode.publishedAt ? shortDay(episode.publishedAt) : null, formatDuration(episode.durationSec)]
             .filter(Boolean)
             .join(' · ')}
         </p>

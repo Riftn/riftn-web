@@ -92,7 +92,7 @@ export function ImageTranslationSheet({
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent column glass className={aboveMoment ? "max-h-[70dvh] overflow-hidden z-[2147482010]" : "max-h-[70dvh] overflow-hidden"} overlayClassName={aboveMoment ? "z-[2147482009]" : undefined}>
-        <DrawerHeader className="border-b border-white/10 pb-3">
+        <DrawerHeader className="pb-3">
           <div className="flex items-center justify-between">
             <DrawerTitle className="text-white font-semibold flex items-center gap-2">
               <Languages className="w-5 h-5 text-white" />{_copy("copy.374c72f1af45", { defaultValue: "Image translation" })}</DrawerTitle>

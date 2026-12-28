@@ -290,12 +290,12 @@ export default function FractionsPage() {
 
       <Drawer open={createOpen} onOpenChange={setCreateOpen}>
         <DrawerContent column glass className="border-t border-white/10">
-          <DrawerHeader className="border-b border-white/10">
+          <DrawerHeader>
             <DrawerTitle className="text-white">{t('fractions.create', { defaultValue: 'Create' })}</DrawerTitle>
           </DrawerHeader>
-          <div className="p-4">
+          <div className="px-4 pb-6">
             <button type="button" onClick={() => startMaker('nft')}
-              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              className="flex w-full items-center gap-3 rounded-xl py-3 text-left text-white">
               <Diamond className="h-5 w-5 shrink-0" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('fractions.createNft', { defaultValue: 'NFT' })}</span>
@@ -304,7 +304,7 @@ export default function FractionsPage() {
               <ChevronRight className="h-4 w-4 text-white/40" />
             </button>
             <button type="button" onClick={() => startMaker('fraction')}
-              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              className="flex w-full items-center gap-3 rounded-xl py-3 text-left text-white">
               <PieChart className="h-5 w-5 shrink-0" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('fractions.createFraction', { defaultValue: 'Fraction' })}</span>

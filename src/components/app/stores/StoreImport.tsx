@@ -1,3 +1,4 @@
+import { FilePick } from '@/components/app/FilePick';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { readProducts } from '@/lib/store-csv';
@@ -50,21 +51,19 @@ export function StoreImport({ store, listings }: {
       </Button>
       {open && <>
         <p>{help}</p>
-        <input aria-label="Choose product CSV" type="file" accept=".csv,text/csv" disabled={reading || importer.isPending}
-          onChange={async event => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
+        <FilePick label="Choose a CSV file" accept=".csv,text/csv" disabled={reading || importer.isPending}
+          onPick={async file => {
             if (!file) return;
             change('');
             if (file.size > 500000) return setMessage('Use a CSV under 500 KB.');
             setReading(true);
             try { change(await file.text()); }
-            catch { setMessage('Could not read the file. Paste the CSV instead.'); }
+            catch { setMessage("Couldn't read the file. Paste the CSV instead."); }
             finally { setReading(false); }
           }} />
         <textarea aria-label="Paste product CSV" rows={4} value={csv} placeholder={template}
           disabled={reading || importer.isPending} onChange={event => change(event.target.value)}
-          className="w-full rounded-xl bg-background p-3 border border-border text-foreground" />
+          className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-foreground" />
         {preview.length > 0 && <ul className="max-h-60 overflow-y-auto">
           {preview.map(row => <li className="py-1 break-words" key={row.title}>{row.title} · ${row.price.toFixed(2)} · {row.stock_quantity ?? '∞'}</li>)}
         </ul>}

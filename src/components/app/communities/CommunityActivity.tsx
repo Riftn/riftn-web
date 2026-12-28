@@ -114,7 +114,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
           )}
         </div>
         {preview && (
-          <span className="block text-zinc-500 text-xs truncate italic">“{preview}”</span>
+          <span className="block text-zinc-500 text-xs truncate">“{preview}”</span>
         )}
         <span className="text-zinc-500 text-xs">{timeAgo}</span>
       </div>

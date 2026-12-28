@@ -26,7 +26,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   return (
     <Drawer open={open} onOpenChange={setOpen} onAnimationEnd={(isOpen) => { if (!isOpen) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="text-white">{job.title}</DrawerTitle>
           <DrawerDescription className="sr-only">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>

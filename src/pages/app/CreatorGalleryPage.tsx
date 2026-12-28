@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -94,10 +95,10 @@ export default function CreatorGalleryPage() {
         </div>
         <aside className="flex min-w-0 flex-col gap-3">
           <div data-gallery-card className="p-4">
-            {item.owner_wallet && authorName && <CardHeader username={authorName} handle={author?.username || undefined} avatarSeed={author?.avatarImageUrl || item.owner_wallet} creatorId={item.owner_wallet} creatorUsername={author?.username || undefined} contentType={item.video_url ? 'video' : 'image'} badgeLookupId={item.owner_wallet} timestamp={new Date(item.created_at).toLocaleDateString()} className="mb-3" />}
+            {item.owner_wallet && authorName && <CardHeader username={authorName} handle={author?.username || undefined} avatarSeed={author?.avatarImageUrl || item.owner_wallet} creatorId={item.owner_wallet} creatorUsername={author?.username || undefined} contentType={item.video_url ? 'video' : 'image'} badgeLookupId={item.owner_wallet} timestamp={shortDay(item.created_at)} className="mb-3" />}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0"><h2 className="text-lg font-bold leading-snug">{item.title || t('creator.aiGenerationAlt')}</h2>
-                <p data-gallery-muted className="text-xs">{new Date(item.created_at).toLocaleDateString()}</p></div>
+                <p data-gallery-muted className="text-xs">{shortDay(item.created_at)}</p></div>
               <div className="flex gap-1.5">
                 <button data-gallery-icon data-boxed aria-label={t('common.save', { defaultValue: 'Save' })} aria-pressed={item.saved} disabled={mutation.isPending} onClick={() => { if (!walletAddress) openLoginModal(); else mutation.mutate({ action: 'save', data: { saved: !item.saved } }); }}><Bookmark fill={item.saved ? 'currentColor' : 'none'} /></button>
                 <button data-gallery-icon data-boxed aria-label={t('common.download', { defaultValue: 'Download' })} onClick={() => void downloadMedia(item.image_url, `generation-${id}.png`).catch(() => toast.error(t('common.somethingWentWrong')))}><Download /></button>

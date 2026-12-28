@@ -186,7 +186,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
               rows={4}
               maxLength={20000}
               placeholder={t('communities.automod.bannedWordsPlaceholder', { defaultValue: 'scam\nrug pull' })}
-              className="mt-2 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm"
+              className="mt-2 rounded-xl border-white/10 bg-white/5 text-white text-sm"
             />
             <div className="mt-2 flex justify-end">
               <Button
@@ -246,7 +246,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
                 disabled={saving !== null}
                 onValueChange={(v) => save('am-flood', { automod: { flood_max: Number(v) } })}
               >
-                <SelectTrigger className="h-9 w-32 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm">
+                <SelectTrigger className="h-9 w-32 rounded-xl border-white/10 bg-white/5 text-white text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -263,7 +263,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
                 disabled={saving !== null}
                 onValueChange={(v) => save('am-flood', { automod: { flood_seconds: Number(v) } })}
               >
-                <SelectTrigger className="h-9 w-28 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm">
+                <SelectTrigger className="h-9 w-28 rounded-xl border-white/10 bg-white/5 text-white text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

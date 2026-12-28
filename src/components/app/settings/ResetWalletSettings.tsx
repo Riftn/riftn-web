@@ -29,7 +29,7 @@ import { getEmailLinkStatus } from '@/lib/api/dehub';
 import { assessPassword, MIN_PASSWORD_LENGTH } from '@/lib/wallet-core/passwordStrength';
 import { TWO_FACTOR_REQUIRED_CODE } from '@/lib/two-factor-login';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 /** What stands between this person and a reset, worked out when the drawer opens. */
 export type ResetWalletReadiness = 'checking' | 'ready' | 'no-login' | 'signed-in-with-wallet';
@@ -209,11 +209,11 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
 
   return (
     <Drawer open={open} onOpenChange={close}>
-      <DrawerContent column className="bg-black/95 border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader>
-          <DrawerTitle className="text-white text-center">{t('resetWallet.title', 'Reset wallet')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('resetWallet.title', 'Reset wallet')}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-6 pb-8 space-y-4">{body}</div>
+        <div className="px-4 pb-8 space-y-4">{body}</div>
       </DrawerContent>
     </Drawer>
   );

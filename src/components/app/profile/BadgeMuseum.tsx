@@ -379,7 +379,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
     <>
     <Drawer open={open && !picking} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[88dvh]" data-badge-museum>
-        <DrawerHeader className="px-4 pb-1 text-left">
+        <DrawerHeader className="px-4 pb-1">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Landmark aria-hidden className="h-5 w-5" />
             {t('badgeMuseum.title', 'Badge Museum')}

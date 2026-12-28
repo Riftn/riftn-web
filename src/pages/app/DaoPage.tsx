@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -102,7 +103,7 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
 
 function RecentRow({ item }: { item: DaoContribution }) {
   const profile = useContributorProfile(item.from);
-  const when = item.timestamp ? new Date(item.timestamp * 1000).toLocaleDateString() : '';
+  const when = item.timestamp ? shortDay(item.timestamp * 1000) : '';
   const row = 'grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 rounded-xl px-3 py-2 bg-white/[0.03]';
   const cells = (
     <>
@@ -163,7 +164,7 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className="bg-black/60 backdrop-blur-[24px] border-white/10 max-h-[85dvh]">
+      <DrawerContent column glass className="max-h-[85dvh]">
         <DrawerHeader>
           <DrawerTitle className="text-white text-lg font-bold">{t('dao.contribute')}</DrawerTitle>
         </DrawerHeader>
@@ -180,7 +181,7 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="1000"
-              className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 rounded-xl"
+              className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 rounded-xl"
             />
             <div className="flex items-center justify-between mt-2 gap-2">
               <div className="flex gap-1.5">

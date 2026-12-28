@@ -1983,7 +1983,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         {/* Desktop Options Drawer */}
         <Drawer open={showDesktopOptionsDrawer} onOpenChange={setShowDesktopOptionsDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pl-0 pb-2 text-left">
+            <DrawerHeader className="pl-0 pb-2">
               <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-1">

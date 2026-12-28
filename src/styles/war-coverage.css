@@ -336,6 +336,9 @@ html[data-theme='war']
   letter-spacing: 0.03em;
 }
 
+/* A bare field inside a box of its own: the box has the fill. */
+html[data-theme='war'] :is(input, textarea).bg-transparent { background: transparent !important; }
+
 /* Insets stay component-owned. Keeping padding out of this unlayered coverage
    rule lets icon-aware and compact controls retain their authored pl-*, pr-*
    and py-* utilities. */

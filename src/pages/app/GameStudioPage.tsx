@@ -77,7 +77,7 @@ function Workspace({ wallet }: { wallet: string }) {
   const games = projects.data?.filter(p => all || p.listed || /\b(game|arcade|games)\b/i.test(p.name + ' ' + p.prompt));
   return <>
     <PageSection title={selected ? t('arcade.studioEditing', { name: selected.name }) : t('arcade.studioNew')}>
-      <Textarea ref={field} aria-label={t('arcade.studioAsk')} className="min-h-28 rounded-xl border-white/15 bg-zinc-800 text-white placeholder:text-zinc-500" disabled={pending}
+      <Textarea ref={field} aria-label={t('arcade.studioAsk')} className="min-h-28 rounded-xl text-white placeholder:text-zinc-500" disabled={pending}
         placeholder={target ? t('arcade.studioAskEdit') : t('arcade.studioAsk')}
         maxLength={2000 - prefix.length} value={prompt} onChange={e => setPrompt(e.target.value)} />
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-zinc-400">

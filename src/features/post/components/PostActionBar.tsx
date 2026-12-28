@@ -547,14 +547,14 @@ export function PostActionBar({
   const optionsDrawer = (
       <Drawer open={postOptionsOpen} onOpenChange={setPostOptionsOpen}>
           <DrawerContent column glass className="border-t border-white/10 max-h-[80dvh]">
-            <DrawerHeader className="border-b border-white/10">
+            <DrawerHeader>
               <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
             </DrawerHeader>
-            <div className="overflow-y-auto p-4">
+            <div className="overflow-y-auto px-1 pb-6">
               {!isLive && onAddFile && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onAddFile(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasFile && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', hasFile && 'bg-white/15')}
                 >
                   <Upload className="h-5 w-5" />
                   {hasFile ? t('postFile.change', { defaultValue: 'Change the file' }) : t('postFile.option', { defaultValue: 'File, free or for sale' })}
@@ -563,7 +563,7 @@ export function PostActionBar({
               {!isLive && !isComic && onTogglePoll && (
                 <button type="button" aria-pressed={!!hasPoll}
                   onClick={() => { setPostOptionsOpen(false); onTogglePoll(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasPoll && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', hasPoll && 'bg-white/15')}
                 >
                   <BarChart2 className="h-5 w-5" />
                   {hasPoll ? _copy('copy.03ed4421a6d5', { defaultValue: 'Remove poll' }) : _copy('copy.1dd3d9f671d4', { defaultValue: 'Add poll' })}
@@ -572,7 +572,7 @@ export function PostActionBar({
               {!isLive && !isComic && onToggleQuiz && (
                 <button type="button" aria-pressed={!!hasQuiz}
                   onClick={() => { setPostOptionsOpen(false); onToggleQuiz(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasQuiz && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', hasQuiz && 'bg-white/15')}
                 >
                   <GraduationCap className="h-5 w-5" />
                   {hasQuiz ? t('quiz.remove', { defaultValue: 'Remove quiz' }) : t('quiz.add', { defaultValue: 'Add quiz' })}
@@ -581,7 +581,7 @@ export function PostActionBar({
               {!isLive && onTagPeople && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onTagPeople(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', tagCount > 0 && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', tagCount > 0 && 'bg-white/15')}
                 >
                   <UserRound className="h-5 w-5" />
                   <span className="flex-1">{t('photoTags.title', { defaultValue: 'Tag people' })}</span>
@@ -591,7 +591,7 @@ export function PostActionBar({
               {!isLive && !hasVideo && !hasPoll && onToggleComic && (
                 <button type="button" aria-pressed={!!isComic}
                   onClick={() => { setPostOptionsOpen(false); onToggleComic(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', isComic && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', isComic && 'bg-white/15')}
                 >
                   <BookOpen className="h-5 w-5" />
                   <span className="flex-1">{_copy('comic.tab', { defaultValue: 'Comic' })}</span>
@@ -601,7 +601,7 @@ export function PostActionBar({
               {onTextImage && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onTextImage(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10"
                 >
                   <Type className="h-5 w-5" />
                   {t('upload.textToImage', { defaultValue: 'Turn text into an image' })}
@@ -610,7 +610,7 @@ export function PostActionBar({
               {!isLive && !hasVideo && onOpenPainting && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onOpenPainting(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10"
                 >
                   <Paintbrush className="h-5 w-5" />
                   <span className="flex-1">{t('painting.title', { defaultValue: 'Painting' })}</span>
@@ -619,7 +619,7 @@ export function PostActionBar({
               {!isLive && !hasVideo && onOpenFreeImages && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onOpenFreeImages(); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10"
                 >
                   <ImageIcon className="h-5 w-5" />
                   <span className="flex-1">{t('freeImages.title', { defaultValue: 'Free images' })}</span>
@@ -628,7 +628,7 @@ export function PostActionBar({
               {!isLive && onToggleContentWarning && (
                 <button type="button" aria-pressed={!!hasContentWarning}
                   onClick={() => { setPostOptionsOpen(false); onToggleContentWarning(); }}
-                  className={cn('flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10', hasContentWarning && 'bg-white/15')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10', hasContentWarning && 'bg-white/15')}
                 >
                   <AlertTriangle className="h-5 w-5" />
                   {hasContentWarning ? t('contentWarning.remove') : t('contentWarning.add')}
@@ -637,7 +637,7 @@ export function PostActionBar({
               {!isLive && (
                 <button type="button"
                   onClick={() => { setPostOptionsOpen(false); onCloseModal?.(); navigate('/fractions?tab=nfts&view=create'); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/10"
                 >
                   <ThemedIcon icon="nfts" alt="" className="h-5 w-5 object-contain" />
                   <span className="flex-1">{t('nftMarket.createNft', { defaultValue: 'NFT' })}</span>
@@ -652,7 +652,7 @@ export function PostActionBar({
   const enhanceDrawer = (
       <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
           <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
-            <DrawerHeader className="border-b border-white/10">
+            <DrawerHeader>
               {(styleView || langView || suggestView) && (
                 <button
                   type="button"

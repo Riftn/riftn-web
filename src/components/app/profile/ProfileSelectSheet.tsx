@@ -28,6 +28,7 @@ import { loadArrangeRows, type ArrangeRow } from './ProfileArrangeSheet';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 
 /** Far more than the arrange sheet: clearing out an old channel is the point here. */
 const SELECT_LIMIT = 2000;
@@ -206,13 +207,13 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
       </div>
       {asking && !busy && <p className="pa-ask" role="alert">{t('profile.select.confirm', "Delete the selected posts? This can't be undone.")}</p>}
       <div className="pa-actions">
-        <button type="button" className="pa-button pa-button--quiet" disabled={busy} onClick={() => (asking ? setAsking(false) : onOpenChange(false))}>
+        <KitButton variant="quiet" className="whitespace-nowrap" disabled={busy} onClick={() => (asking ? setAsking(false) : onOpenChange(false))}>
           {asking ? t('profile.select.keep', 'Keep them') : t('common.cancel', 'Cancel')}
-        </button>
+        </KitButton>
         {!asking && working?.on !== 'delete' && (
-          <button
-            type="button"
-            className="pa-button pa-button--main pa-button--hide"
+          <KitButton
+            variant="quiet"
+            className="flex-1 whitespace-nowrap tabular-nums md:flex-none md:min-w-[140px]"
             disabled={!busy && change.ids.length === 0}
             aria-busy={busy || undefined}
             onClick={setHidden}
@@ -226,7 +227,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
                 : change.hide
                   ? t('profile.select.hideCount', { defaultValue: 'Hide {{total}}', total: change.ids.length })
                   : t('profile.select.showCount', { defaultValue: 'Show {{total}}', total: change.ids.length })}
-          </button>
+          </KitButton>
         )}
         {(!working || working.on === 'delete') && <button
           type="button"
@@ -253,7 +254,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
     return (
       <Drawer open={open} onOpenChange={setOpen} dismissible={!busy}>
         <DrawerContent glass hideHandle={false} data-profile-arrange data-profile-select className="flex h-[88dvh] max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 pb-1 pt-1 text-left">
+          <DrawerHeader className="px-0 pb-1 pt-1">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="pa-hint">{hint}</DrawerDescription>
           </DrawerHeader>

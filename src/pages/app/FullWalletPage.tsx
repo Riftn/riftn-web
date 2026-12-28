@@ -807,7 +807,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
       {/* Buy Method Sub-Drawer */}
       <Drawer open={buyMethodOpen} onOpenChange={setBuyMethodOpen}>
         <DrawerContent column glass hideHandle={false} data-wallet-page>
-          <div className="p-5 pb-8 space-y-2">
+          <div className="p-4 pb-8 space-y-2">
             <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.e8c84f1c82bf", { defaultValue: "Buy " })}{tokenLabel(grouped?.symbol)}</h3>
             {grouped?.symbol !== 'DHB' && (
               <>
@@ -943,13 +943,13 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
   return (
     <Drawer open={open} onOpenChange={v => { onOpenChange(v); if (!v) { setTokenInfo(null); } }}>
       <DrawerContent column glass hideHandle={false} data-wallet-page>
-        <div className="p-5 pb-8 max-h-[85vh] overflow-y-auto">
+        <div className="p-4 pb-8 max-h-[85vh] overflow-y-auto">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{t('wallet.importCustomToken')}</DrawerTitle>
           </DrawerHeader>
           <div className="space-y-4">
             {/* Chain selector for import */}
-            <FadeRow className="-mx-5 flex gap-1.5 overflow-x-auto px-5 scrollbar-hide">
+            <FadeRow className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-hide">
               {CHAIN_OPTIONS.map(chain => (
                 <button
                   key={chain.id}

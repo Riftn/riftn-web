@@ -20,3 +20,11 @@ describe('marks on the light themes', () => {
     }
   });
 });
+
+it('gives a text box a fill and a line on Minimal Light', () => {
+  const box = css.slice(css.indexOf('Minimal Light: a text box'));
+  expect(box).toContain('html[data-theme="light"] :is(input:not(');
+  expect(box).toContain('[data-keep-dark] *');
+  expect(box).toMatch(/border-color: rgba\(0, 0, 0/);
+  expect(box).toContain('.border-dashed[class*="border-white/"]');
+});

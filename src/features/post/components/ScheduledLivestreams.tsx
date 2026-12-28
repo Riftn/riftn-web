@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -46,7 +47,7 @@ export default function ScheduledLivestreams({ onStart }: { onStart: (stream: Li
               const countdown = countdownParts(new Date(stream.scheduledAt), now);
               return (
                 <p className="mt-1 text-white/60">
-                  {new Date(stream.scheduledAt).toLocaleString()}
+                  {shortDayTime(stream.scheduledAt)}
                   {countdown && ` · ${_copy('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}`}
                 </p>
               );

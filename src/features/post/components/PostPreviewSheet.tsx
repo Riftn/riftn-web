@@ -87,7 +87,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, file,
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="border-t border-white/10 max-h-[92dvh]">
-        <DrawerHeader className="flex flex-row items-center justify-between gap-3 border-b border-white/10">
+        <DrawerHeader className="flex flex-row items-center justify-between gap-3">
           <DrawerTitle className="text-white">{t('upload.preview.title', { defaultValue: 'Preview' })}</DrawerTitle>
           <div className="hidden md:flex rounded-full bg-white/10 p-0.5 text-xs" role="tablist">
             {(['phone', 'desktop'] as const).map((w) => (

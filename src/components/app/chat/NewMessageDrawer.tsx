@@ -22,7 +22,7 @@ import X from '@/components/ui/cut-icons/close';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
 import Quote from '@/components/ui/cut-icons/quote';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { NameBadge } from '@/components/app/NameBadge';
 import { useUserSearchForDM } from '@/hooks/use-messages';
@@ -239,20 +239,11 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
-          <div className="flex items-center justify-between px-4 pb-2">
-            <span className="w-7" />
-            <DrawerTitle className="text-[15px] font-bold text-white">
+          <DrawerHeader className="pb-3 pt-2">
+            <DrawerTitle className="text-white">
               {t('communities.newChat.message', { defaultValue: 'New message' })}
             </DrawerTitle>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              aria-label={t('common.close', { defaultValue: 'Close' })}
-              className="w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          </DrawerHeader>
 
           <div className="px-4">
             <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-white/[0.07] border border-white/15">

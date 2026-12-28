@@ -54,11 +54,12 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
+        glass
         data-post-stats-sheet
         column
-        className="bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-hidden z-[200] flex flex-col max-h-[88dvh]"
+        className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[88dvh]"
       >
-        <DrawerHeader className="px-5 pt-4 pb-2 shrink-0">
+        <DrawerHeader className="px-4 pt-4 pb-2 shrink-0">
           <DrawerTitle className="text-base font-semibold text-white flex items-baseline justify-between">
             {t('postStats.howItsDoing', "How it's doing")}
             {data?.usual ? <span className="text-xs font-normal text-white/50">{t('postStats.vsUsual', 'vs your usual post')}</span> : null}

@@ -30,6 +30,7 @@ import { separateUserContent } from '@/hooks/use-dehub-profile';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 
 export interface ArrangeRow {
   tokenId: number;
@@ -200,18 +201,18 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
       </div>
       <div className="pa-actions">
         {hasCustomOrder && (
-          <button type="button" className="pa-button pa-button--quiet" disabled={saving} onClick={() => finish([])}>
+          <KitButton variant="quiet" disabled={saving} onClick={() => finish([])}>
             {t('profile.arrange.reset', 'Back to newest first')}
-          </button>
+          </KitButton>
         )}
-        <button
-          type="button"
-          className="pa-button pa-button--main"
+        <KitButton
+          variant="primary"
+          className="flex-1 md:flex-none md:min-w-[140px]"
           disabled={saving || state !== 'ready' || rows.length === 0}
           onClick={() => finish(rows.map((r) => r.tokenId))}
         >
           {saving ? t('profile.arrange.saving', 'Saving...') : t('profile.arrange.save', 'Save order')}
-        </button>
+        </KitButton>
       </div>
     </>
   );
@@ -220,7 +221,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent glass hideHandle={false} data-profile-arrange className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 pb-2 pt-1 text-left">
+          <DrawerHeader className="px-0 pb-2 pt-1">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="pa-hint">{hint}</DrawerDescription>
           </DrawerHeader>

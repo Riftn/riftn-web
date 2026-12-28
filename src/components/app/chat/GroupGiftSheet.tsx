@@ -74,7 +74,7 @@ export default function GroupGiftSheet({ communityId, walletAddress, post, onClo
   return (
     <Drawer open onOpenChange={open => { if (!open && !sending) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]" data-group-gift-sheet>
-        <DrawerHeader className="mx-auto flex w-full max-w-[560px] flex-row items-center justify-between gap-3 px-4 pb-2 pr-14 text-left xl:pr-4">
+        <DrawerHeader className="mx-auto flex w-full max-w-[560px] flex-row items-center justify-between gap-3 px-4 pb-2 pr-14 xl:pr-4">
           <DrawerTitle className="text-white">{communityId === 'global' ? t('groupGift.titleChat', { defaultValue: 'Gift for the chat' }) : t('groupGift.title', { defaultValue: 'Gift for the group' })}</DrawerTitle>
           {balance !== null && <span className="text-sm tabular-nums text-zinc-400"><TokenAmount amount={show(Math.floor(balance))} /></span>}
         </DrawerHeader>

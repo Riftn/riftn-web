@@ -17,7 +17,7 @@ export default function GateSheet({ price, currency, tokenAddress, chainId, onUn
   const amount = Number(price);
   return (
     <>
-      <DrawerHeader className="px-0 pb-1 text-left">
+      <DrawerHeader className="px-0 pb-1">
         <DrawerTitle className="flex items-center gap-2 text-white">
           <Lock className="h-5 w-5" />
           {t('drawers.gatedTitle')}

@@ -73,7 +73,7 @@ export function ProfileExperience({ experience, className }: { experience?: unkn
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
           <DrawerHeader className="px-1">
-            <DrawerTitle className="text-left text-white">{t('experience.title', { defaultValue: 'Experience' })}</DrawerTitle>
+            <DrawerTitle className="text-white">{t('experience.title', { defaultValue: 'Experience' })}</DrawerTitle>
           </DrawerHeader>
           <ul className="flex flex-col">
             {list.map((entry, index) => {

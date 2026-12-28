@@ -28,7 +28,7 @@ import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { openDmDock } from '@/hooks/use-dm-dock';
-import { ChevronDown, Globe, Loader2, SquarePen } from "lucide-react";
+import { ChevronDown, ChevronRight, Globe, Loader2, SquarePen } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
@@ -286,7 +286,6 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
   const newPostName = _copy('shareIn.newPost', { defaultValue: 'New post' });
   const showNewPost = !!incoming && postCanTake(incoming)
     && (!search.trim() || newPostName.toLowerCase().includes(search.trim().toLowerCase()));
-  const chooseLabel = incoming ? _copy("copy.0600175af842", { defaultValue: "Open chat" }) : undefined;
 
   const hasResults = showNewPost || showPublicChat || groups.length > 0 || filteredConversations.length > 0 || newUserResults.length > 0;
 
@@ -358,7 +357,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                 name={newPostName}
                 fee={0}
                 status="idle"
-                actionLabel={_copy('shareIn.writePost', { defaultValue: 'Write' })}
+                opens
                 onSend={() => onPick?.({ to: 'post' })}
               />
             )}
@@ -368,7 +367,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                 name={publicChatName}
                 fee={0}
                 status="idle"
-                actionLabel={_copy("copy.0600175af842", { defaultValue: "Open chat" })}
+                opens
                 onSend={sendToPublicChat}
               />
             )}
@@ -386,11 +385,11 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                   subtitle={kind === 'channel'
                     ? _copy('dm.shareKindChannel', { defaultValue: 'Channel' })
                     : kind === 'group'
-                      ? _copy('dm.shareKindGroup', { defaultValue: 'Group' })
+                      ? undefined
                       : _copy('dm.shareKindCommunity', { defaultValue: 'Community' })}
                   fee={0}
                   status={rowStatus[key] || 'idle'}
-                  actionLabel={chooseLabel}
+                  opens={!!incoming}
                   onSend={() => sendToGroup(group)}
                 />
               );
@@ -418,7 +417,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                   verified={u?.isVerified || u?.is_verified}
                   fee={fee}
                   status={status}
-                  actionLabel={chooseLabel}
+                  opens={!!incoming}
                   onSend={() => sendToConversation(conv)}
                 />
               );
@@ -445,7 +444,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                   verified={user.isVerified || user.is_verified}
                   fee={perMessageFeeOf(user)}
                   status={status}
-                  actionLabel={chooseLabel}
+                  opens={!!incoming}
                   onSend={() => sendToUser(user)}
                 />
               );
@@ -486,6 +485,8 @@ function IncomingPreview({ share }: { share: SharedIn }) {
   );
 }
 
+const ROW = 'flex w-full items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/[0.04]';
+
 function RecipientRow({
   icon,
   avatarUrl,
@@ -497,11 +498,11 @@ function RecipientRow({
   verified,
   fee,
   status,
-  actionLabel,
+  opens = false,
   onSend,
 }: {
-  /** Replaces "Send" on the button, for rows that open a chat instead. */
-  actionLabel?: string;
+  /** The row only opens a chat or a new post: all of it is the button, and nothing is sent. */
+  opens?: boolean;
   /** Stands in for the picture on rows that are a place, not a person. */
   icon?: ReactNode;
   avatarUrl?: string;
@@ -518,8 +519,8 @@ function RecipientRow({
   onSend: () => void;
 }) {
   const { t: _copy } = _useCopy();
-  return (
-    <div className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.04] transition-colors">
+  const who = (
+    <>
       <Avatar className="w-10 h-10">
         {avatarUrl && <AvatarImage src={avatarUrl} />}
         <AvatarFallback className="bg-zinc-700 text-white font-medium">
@@ -546,6 +547,20 @@ function RecipientRow({
             {fee.toLocaleString()} <DhbCoin />{_copy("copy.cf92bc9b461f", { defaultValue: " to message" })}</p>
         )}
       </div>
+    </>
+  );
+  // A chat that costs tokens to write in opens too: the price is said there.
+  if (opens || fee > 0) {
+    return (
+      <button type="button" onClick={onSend} className={cn(ROW, 'text-left')}>
+        {who}
+        <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-zinc-500" />
+      </button>
+    );
+  }
+  return (
+    <div className={ROW}>
+      {who}
       <button
         type="button"
         onClick={onSend}
@@ -560,10 +575,6 @@ function RecipientRow({
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : status === 'sent' ? (
           <><Check className="w-3.5 h-3.5" />{_copy("copy.55e8d6528d42", { defaultValue: " Sent" })}</>
-        ) : actionLabel ? (
-          actionLabel
-        ) : fee > 0 ? (
-          _copy("copy.0600175af842", { defaultValue: "Open chat" })
         ) : (
           <><Send className="w-3.5 h-3.5" />{_copy("copy.72f38da4fe92", { defaultValue: " Send" })}</>
         )}

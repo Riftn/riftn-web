@@ -238,7 +238,7 @@ export function BooksSheet({ open, onOpenChange, title, subtitle, children, wide
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass data-books-sheet>
-          <DrawerHeader className="px-4 pb-2 text-left">
+          <DrawerHeader className="px-4 pb-2">
             <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
           </DrawerHeader>

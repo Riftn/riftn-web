@@ -80,7 +80,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable glass className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-3 text-left">
+        <DrawerHeader className="pl-0 pb-3">
           <DrawerTitle>
             {project.emoji} {project.name}
           </DrawerTitle>

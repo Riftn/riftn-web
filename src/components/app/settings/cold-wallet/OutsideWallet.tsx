@@ -22,7 +22,7 @@ import {
 import { pairingLink, PHONE_WALLETS } from '@/lib/wallet/wallet-app-links';
 
 export const quietClass = 'w-full h-11 bg-white/10 hover:bg-white/15 border border-white/10 text-white font-medium rounded-xl';
-export const fieldClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+export const fieldClass = 'h-12 text-white placeholder:text-white/40';
 
 /** The sheet's one main action. */
 export function PrimaryButton(props: ButtonProps) {

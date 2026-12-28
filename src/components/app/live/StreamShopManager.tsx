@@ -30,7 +30,6 @@ import { useMyListings } from '@/hooks/use-stores';
 import {
   useStreamProducts, useStreamProductActions, useStreamOrders, effectivePrice,
 } from '@/hooks/use-stream-shopping';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
@@ -75,7 +74,7 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
           <Plus className="w-3.5 h-3.5" /> {t('live.add')}
         </Button>
       </DrawerTrigger>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle>{t('live.addToStream')}</DrawerTitle>
         </DrawerHeader>

@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -340,14 +341,14 @@ export default function AgentsPage() {
                   value={newAgentName}
                   onChange={(e) => setNewAgentName(e.target.value)}
                   placeholder={t('agents.agentNamePlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white"
+                  className="text-white"
                 />
               </div>
               <div>
                 <label className="text-sm text-white/75 mb-1 block" htmlFor="new-agent-display-name">{t('agents.agentDisplayName')}</label>
                 <Input id="new-agent-display-name" value={newAgentDisplayName} onChange={(e) => setNewAgentDisplayName(e.target.value)}
                   maxLength={100} placeholder={t('agents.agentDisplayNamePlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white" />
+                  className="text-white" />
               </div>
               <div>
                 <label className="text-sm text-white/60 mb-1 block">{t('agents.agentDescription')}</label>
@@ -355,7 +356,7 @@ export default function AgentsPage() {
                   value={newAgentDescription}
                   onChange={(e) => setNewAgentDescription(e.target.value)}
                   placeholder={t('agents.agentDescriptionPlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white min-h-[80px]"
+                  className="text-white min-h-[80px]"
                 />
               </div>
               <div className="flex gap-2">
@@ -567,7 +568,7 @@ export default function AgentsPage() {
                   {/* Meta info */}
                   <div className="flex items-center justify-between text-xs text-white/40">
                     <span>
-                      {t('agents.created')} {new Date(agent.created_at).toLocaleDateString()}
+                      {t('agents.created')} {shortDay(agent.created_at)}
                     </span>
                     <Button
                       size="sm"

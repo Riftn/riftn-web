@@ -591,7 +591,7 @@ export function PostAccessToggles({
   const validBounty = [viewers, commenters, likes, follows].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
     && Number(tempW2eTotal) >= 1e-18 && Number.isFinite(totalBounty) && totalBounty > 0;
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
+  const inputClass = "w-full h-12 px-4 text-base bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   // Shop board. The row is only rendered when the composer wired it up, so
   // surfaces that have not adopted it yet are unchanged.
@@ -1388,7 +1388,7 @@ export function PostAccessToggles({
 
       <Drawer open={ppvDrawerOpen} onOpenChange={setPpvDrawerOpen}>
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
-          <DrawerHeader className="text-left shrink-0">
+          <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
               <Ticket className="w-5 h-5" />
               {t('drawers.setPpvPrice')}
@@ -1473,7 +1473,7 @@ export function PostAccessToggles({
       {/* Bounty Drawer */}
       <Drawer open={bountyDrawerOpen} onOpenChange={setBountyDrawerOpen}>
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
-          <DrawerHeader className="text-left shrink-0">
+          <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
               <Gift className="w-5 h-5" />
               {t('drawers.setupBounty')}
@@ -1621,7 +1621,7 @@ export function PostAccessToggles({
       {/* Token Gated Drawer */}
       <Drawer open={tokenDrawerOpen} onOpenChange={setTokenDrawerOpen}>
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
-          <DrawerHeader className="text-left shrink-0">
+          <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
               <Shield className="w-5 h-5" />
               {t('drawers.tokenGateSettings')}

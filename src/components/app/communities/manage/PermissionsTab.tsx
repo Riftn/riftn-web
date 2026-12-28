@@ -176,7 +176,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
           >
             <SelectTrigger
               aria-label={t('communities.manage.slowMode', { defaultValue: 'Slow mode' })}
-              className="h-9 w-40 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm"
+              className="h-9 w-40 rounded-xl border-white/10 bg-white/5 text-white text-sm"
             >
               <SelectValue placeholder={slowModeLabel} />
             </SelectTrigger>

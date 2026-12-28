@@ -60,7 +60,7 @@ export function BulkDeleteDrawer({ wallet, open, onOpenChange, positions, onDone
   return (
     <Drawer open={open} dismissible={!busy} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
       <DrawerContent column glass data-bulk-delete>
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="text-white">{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             {t('fractions.delManyBody', { n: formatCount(positions.length), defaultValue: 'Every fraction you hold of the selected posts ({{n}}) is destroyed. They stop earning, and nobody can bring them back.' })}
