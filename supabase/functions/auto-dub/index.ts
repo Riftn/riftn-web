@@ -433,6 +433,19 @@ async function request(db: any, body: any, worker: WorkerConfig, signedIn: boole
   if (row.status === 'ready') return json({ ok: true, status: 'unavailable' });
   if (!retryable(row)) return json({ ok: true, status: row.status });
 
+  if (t.source_kind === 'stage' && row.status === 'pending') {
+    // Register the viewer's request before checking the translation. The
+    // drain can then pick it up even if the viewer leaves before it is ready.
+    // Only the first viewer should try immediate dispatch.
+    if (row.last_attempt_at) return json({ ok: true, status: 'pending' });
+    const { data: queued, error } = await db.from('video_dubs')
+      .update({ last_attempt_at: new Date().toISOString() })
+      .eq('id', row.id).eq('status', 'pending').is('last_attempt_at', null)
+      .select('id');
+    if (error) return json({ error: 'could not queue Stage dub' }, 500);
+    if (!queued?.length) return json({ ok: true, status: 'pending' });
+  }
+
   const r = await submit(db, row, worker);
   const status = r === 'error' ? 'failed' : r === 'waiting-translation' || r === 'busy' ? 'pending' : 'processing';
   return json({ ok: true, status, submit: r });

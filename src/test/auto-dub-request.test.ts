@@ -15,6 +15,9 @@ const dispatch = vi.fn(async () => new Response(null, { status: 202 }));
 const sign = vi.fn(async () => ({ data: { signedUrl: 'https://media.test/upload' } }));
 const upsert = vi.fn();
 const update = vi.fn();
+const pendingFilter = vi.fn().mockReturnThis();
+let translated = true;
+let won = true;
 const pending = { id: 'dub', transcript_id: 't', language: 'es', status: 'pending', attempts: 0 };
 let dub: Record<string, unknown> | null;
 let kind: 'stage' | 'video';
@@ -34,6 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   wallet.mockResolvedValue('viewer');
   kind = 'stage';
+  translated = won = true;
   dub = null;
   upsert.mockImplementation(() => { dub ??= pending; });
   from.mockImplementation((table: string) => {
@@ -42,7 +46,7 @@ beforeEach(() => {
       transcripts: { id: 't', source_kind: kind, source_ref: 'recording', source_lang: 'en', status: 'ready', visibility: 'public' },
       video_dubs: dub,
       audio_spaces: { status: 'ended', recording_url: 'https://media.test/replay' },
-      transcript_translations: { status: 'ready', segments: [{ text: 'Hola' }] },
+      transcript_translations: { status: translated ? 'ready' : 'processing', segments: [{ text: 'Hola' }] },
     };
     const query = {
       select: () => query,
@@ -50,7 +54,10 @@ beforeEach(() => {
       maybeSingle: async () => ({ data: rows[table] }),
       upsert, update,
     };
-    update.mockReturnValue({ eq: vi.fn().mockReturnThis(), select: async () => ({ data: [{ id: 'dub' }] }) });
+    update.mockReturnValue({
+      eq: vi.fn().mockReturnThis(), is: pendingFilter,
+      select: async () => ({ data: won ? [{ id: 'dub' }] : [] }),
+    });
     return query;
   });
 });
@@ -105,4 +112,30 @@ it.each(['stage', 'video'] as const)('dispatches an authorized %s request to its
   expect(upsert).toHaveBeenCalledWith({ transcript_id: 't', language: 'es' }, expect.objectContaining({ ignoreDuplicates: true }));
   expect(dispatch).toHaveBeenCalledTimes(1);
   expect(dispatch).toHaveBeenCalledWith(source === 'stage' ? 'https://worker.test/stage-jobs' : 'https://worker.test/jobs', expect.anything());
+});
+
+it('keeps a Stage request eligible for the drain while translation finishes', async () => {
+  translated = false;
+  expect(await request(true)).toMatchObject({ status: 'pending', submit: 'waiting-translation' });
+  expect(update).toHaveBeenCalledExactlyOnceWith({ last_attempt_at: expect.any(String) });
+  expect(pendingFilter).toHaveBeenCalledWith('last_attempt_at', null);
+  expect(sign).not.toHaveBeenCalled();
+  expect(dispatch).not.toHaveBeenCalled();
+});
+
+it('recovers an unattempted row only on an explicit Stage request', async () => {
+  dub = { ...pending, last_attempt_at: null };
+  expect(await request()).toMatchObject({ status: 'unavailable' });
+  expectReadOnly();
+  expect(await request(true)).toMatchObject({ status: 'processing' });
+  expect(dispatch).toHaveBeenCalledTimes(1);
+});
+
+it.each(['queued', 'concurrent'])('does not resubmit a %s Stage request', async scenario => {
+  dub = { ...pending, last_attempt_at: scenario === 'queued' ? '2026-01-01T00:00:00Z' : null };
+  won = false;
+  expect(await request(true)).toMatchObject({ status: 'pending' });
+  expect(update).toHaveBeenCalledTimes(scenario === 'queued' ? 0 : 1);
+  expect(sign).not.toHaveBeenCalled();
+  expect(dispatch).not.toHaveBeenCalled();
 });
