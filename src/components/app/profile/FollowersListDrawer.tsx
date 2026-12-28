@@ -1,7 +1,6 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
-import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { memo, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
-import { growingPage } from '@/lib/growing-page';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
@@ -41,21 +40,35 @@ import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
 import {
   getFollowList,
-  getNetworkCounts,
   followUser,
   followUsersBatch,
   removeFollower,
   blockUser,
   type FollowListItem,
   type FollowBatchResult,
-  type NetworkCounts,
 } from '@/lib/api/dehub';
 import { muteUser, unmuteUser } from '@/lib/api/dehub/mutes';
 import { useFollowOverrides, toggleFollowFor, markFollowedFor } from '@/hooks/use-follow';
-import { buildAvatarUrl } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
 import { useFollowGroups, MAX_GROUPS, MAX_GROUP_NAME, FAVORITES_GROUP_ID, type FollowGroup } from '@/hooks/use-follow-groups';
+import {
+  dropFromLists,
+  dropPerson,
+  mapFollowListItem,
+  patchPerson,
+  refreshNetwork,
+  useListMembers,
+  useNetworkCounts,
+  useNetworkPeople,
+  warmListMembers,
+  warmNetworkPeople,
+  type NetworkSort,
+  type PeopleTab,
+  type PeopleView,
+  type UserListItem,
+} from '@/hooks/use-network-people';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { toast } from 'sonner';
@@ -67,19 +80,18 @@ import { ReportModal } from '@/components/app/modals/ReportModal';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { BadgedName } from '@/components/app/BadgedName';
 import { formatCount } from '@/lib/format-count';
-import type { BadgeLock } from '@/lib/staking-badges';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
 
-const PAGE_SIZE = 30;
-const LIST_CHUNK = 100;
+/** Lists read ahead while the Lists tab is open, so opening one is instant. */
+const WARM_LISTS = 6;
 const FOLLOW_BACK_ALL_REVEAL_THRESHOLD = 2;
 const BULK_FOLLOW_CONCURRENCY = 4;
 const BULK_FOLLOW_BATCH_SIZE = 50;
 
 export type NetworkTab = 'friends' | 'following' | 'followers' | 'lists';
-type NetworkSort = 'recent' | 'oldest' | 'joined' | 'az' | 'za';
 type NetworkFilter = 'all' | 'notBack';
+type DisplayTab = NetworkTab | 'notBack';
 
 /** @riftn: every member follows it, so its list opens on the earliest members. */
 const OFFICIAL_ACCOUNT_ADDRESS = '0x06da979225262715ed57449d0573329a1e685140';
@@ -93,14 +105,6 @@ const SORT_LABELS: Record<NetworkSort, [string, string]> = {
   az: ['network.sortAz', 'A to Z'],
   za: ['network.sortZa', 'Z to A'],
 };
-const SORT_API: Record<NetworkSort, { sortBy: 'createdAt' | 'displayName' | 'joined'; sortOrder: 'asc' | 'desc' }> = {
-  recent: { sortBy: 'createdAt', sortOrder: 'desc' },
-  oldest: { sortBy: 'createdAt', sortOrder: 'asc' },
-  joined: { sortBy: 'joined', sortOrder: 'desc' },
-  az: { sortBy: 'displayName', sortOrder: 'asc' },
-  za: { sortBy: 'displayName', sortOrder: 'desc' },
-};
-
 function readSavedSort(): NetworkSort | null {
   try {
     const raw = localStorage.getItem(SORT_STORAGE_KEY);
@@ -120,24 +124,6 @@ function getErrorMessage(error: unknown): string {
   return String(error);
 }
 
-interface UserListItem {
-  address: string;
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
-  isVerified?: boolean;
-  isFollowing?: boolean;
-  followsYou?: boolean;
-  isPrivate?: boolean;
-  isPending?: boolean;
-  /** Staked tokens for the badge — already zeroed when the holder opted out. */
-  badgeBalance?: number | string | null;
-  /** The tier they locked in, which can outrank what the balance earns today. */
-  badgeLock?: BadgeLock | null;
-  followedAt?: string;
-  joinedAt?: string;
-}
-
 interface FollowersListDrawerProps {
   inline?: boolean;
   open: boolean;
@@ -149,23 +135,6 @@ interface FollowersListDrawerProps {
   newCount?: number;
   /** Usernames the notification named, so they are marked wherever they sort. */
   newUsernames?: string[];
-}
-
-function mapFollowListItem(item: FollowListItem): UserListItem {
-  return {
-    address: item.address,
-    username: item.username,
-    displayName: item.displayName || item.username,
-    avatarUrl: buildAvatarUrl(item.address, item.avatarImageUrl || item.avatarUrl),
-    isVerified: item.isVerified,
-    isFollowing: item.isFollowing,
-    followsYou: item.followsYou,
-    isPrivate: item.isPrivate,
-    badgeBalance: item.hideBadgeAndBalance ? 0 : item.badgeBalance,
-    badgeLock: item.hideBadgeAndBalance ? null : item.badgeLock,
-    followedAt: item.followedAt,
-    joinedAt: item.createdAt,
-  };
 }
 
 function nameOf(user: UserListItem) {
@@ -348,6 +317,149 @@ type SheetState =
   | { kind: 'list'; group: FollowGroup }
   | { kind: 'deleteList'; group: FollowGroup };
 
+/** Each tab scrolls in a box of its own, laid over the others: only the picked one shows. */
+const paneClass = (active: boolean, inline: boolean) =>
+  cn('absolute inset-0 overflow-y-auto overscroll-contain px-2 pb-6', inline && 'max-md:pb-24', !active && 'invisible');
+
+interface PeopleRowsProps extends Pick<NetworkRowProps, 'onUserClick' | 'onFollowToggle' | 'onMenu' | 'onSelectToggle' | 'showFollowsYou'> {
+  users: UserListItem[];
+  loading: boolean;
+  failed: boolean;
+  /** Why this list is not for you to see, when that is the answer. */
+  closed?: string;
+  onRetry: () => void;
+  empty: { search: string } | { title: string; description?: string };
+  viewer?: string | null;
+  isNew?: (user: UserListItem, index: number) => boolean;
+  /** Set while people are being picked. */
+  selected?: string[];
+  children?: React.ReactNode;
+}
+
+function PeopleRows({ users, loading, failed, closed, onRetry, empty, viewer, isNew, selected, children, ...row }: PeopleRowsProps) {
+  const { t } = useTranslation();
+  if (loading) {
+    return (
+      <div className="flex flex-col">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 px-2 py-2">
+            <Skeleton className="h-10 w-10 rounded-[20%]" />
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-32" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="h-8 w-20 rounded-lg" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (closed) return <AppState icon="accounts" kind="empty" size="drawer" title={closed} />;
+  if (failed) return <LoadFailed icon="accounts" size="drawer" onRetry={onRetry} />;
+  if (users.length === 0) {
+    return 'search' in empty
+      ? <AppState icon="search" kind="search-empty" size="drawer" title={t('follow.noResults')} description={t('follow.noMatches', { query: empty.search })} />
+      : <AppState icon="accounts" kind="empty" size="drawer" title={empty.title} description={empty.description} />;
+  }
+  return (
+    <div role="list" className="flex flex-col">
+      {users.map((user, index) => (
+        <NetworkRow
+          key={user.address}
+          user={user}
+          isNew={!!isNew?.(user, index)}
+          isSelf={!!viewer && viewer.toLowerCase() === user.address.toLowerCase()}
+          followDisabled={false}
+          selectMode={!!selected}
+          selected={!!selected?.includes(user.address.toLowerCase())}
+          {...row}
+        />
+      ))}
+      {children}
+    </div>
+  );
+}
+
+interface PeoplePaneProps extends Pick<NetworkRowProps, 'onUserClick' | 'onFollowToggle' | 'onMenu'> {
+  active: boolean;
+  /** What the tab in view shows. A pane behind it keeps its own last one. */
+  view: PeopleView;
+  viewer?: string | null;
+  profile: string;
+  isOwn: boolean;
+  inline: boolean;
+  /** How many rows at the top are new. */
+  newCount: number;
+  newUsernames?: Set<string>;
+}
+
+/** One of the people tabs. While another tab is in view nothing the panel does redraws it. */
+const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, profile, isOwn, inline, newCount, newUsernames, ...row }: PeoplePaneProps) {
+  const { t } = useTranslation();
+  const [view, setView] = useState(current);
+  if (active && view !== current) setView(current);
+  const people = useNetworkPeople(viewer, profile, view, active);
+  const followOverrides = useFollowOverrides();
+  const users = useMemo(() => applyOverrides(people.users, followOverrides), [people.users, followOverrides]);
+
+  // Another sort, search or filter is another list: it starts at its top.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const viewKey = `${view.sort}|${view.filter ?? ''}|${view.search}`;
+  useLayoutEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [viewKey]);
+
+  // The second page follows the first quietly: 30 people are three screens of
+  // the sheet, and the first flick would stop dead at their end.
+  const sentinelRef = useNextPageAhead({
+    hasNextPage: active && people.hasMore, isFetchingNextPage: people.isLoadingMore, fetchNextPage: people.loadMore, near: 1400, shown: users.length,
+  });
+
+  const empty = (): PeopleRowsProps['empty'] => {
+    if (view.search) return { search: view.search };
+    if (view.filter) {
+      return { title: t('network.noFiltered', 'No one here'), description: view.tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
+    }
+    if (view.tab === 'friends') return { title: t('network.noFriends', 'No friends yet') };
+    return view.tab === 'followers'
+      ? { title: t('follow.noFollowersYet') }
+      : { title: t('follow.notFollowingAnyone'), description: t('follow.followToSeeThem') };
+  };
+
+  const closed = () => {
+    const reason = people.error ? getErrorMessage(people.error).toLowerCase() : '';
+    if (reason.includes('hidden')) return t('follow.errHidden');
+    return reason.includes('authentication required') ? t('follow.errPrivate') : undefined;
+  };
+
+  return (
+    <div ref={scrollRef} data-network-pane={active ? 'on' : 'off'} aria-hidden={!active || undefined} className={paneClass(active, inline)}>
+      <PeopleRows
+        users={users}
+        loading={people.isLoading}
+        failed={people.failed}
+        closed={closed()}
+        onRetry={() => void people.retry()}
+        empty={empty()}
+        viewer={viewer}
+        isNew={(user, index) => view.tab === 'followers' && (
+          index < newCount || !!newUsernames?.has((user.username || '').replace('@', '').toLowerCase())
+        )}
+        showFollowsYou={view.tab === 'following' || !isOwn}
+        {...row}
+      >
+        {people.isLoadingMore && <PageRowsLoading rows={2} round className="px-4 py-3" />}
+        {people.hasMore && <div ref={sentinelRef} className="h-1" />}
+      </PeopleRows>
+    </div>
+  );
+}, (before, after) => !before.active && !after.active);
+
+function applyOverrides(list: UserListItem[], overrides: ReadonlyMap<string, boolean>): UserListItem[] {
+  return list.map(u => {
+    const override = overrides.get(u.address.toLowerCase());
+    return override === undefined || override === u.isFollowing ? u : { ...u, isFollowing: override };
+  });
+}
+
 export function FollowersListDrawer({
   inline = false,
   open,
@@ -367,12 +479,22 @@ export function FollowersListDrawer({
   const isOwn = !!currentUserAddress && profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
   const [tab, setTab] = useState<NetworkTab>(listType);
   const [filter, setFilter] = useState<NetworkFilter>('all');
+  // Tabs opened since the panel came up stay drawn behind the one in view, so
+  // going back to one shows it exactly as it was left.
+  const [visited, setVisited] = useState<DisplayTab[]>([]);
   // Opening again (or from another button) starts on the tab it was opened for.
-  useEffect(() => {
-    if (!open) return;
-    setTab(listType === 'lists' && !isOwn ? 'following' : listType);
-    setFilter('all');
-  }, [open, listType, isOwn]);
+  const openedAs = open ? `${listType}:${isOwn}` : '';
+  const [openedFor, setOpenedFor] = useState('');
+  if (openedAs !== openedFor) {
+    setOpenedFor(openedAs);
+    if (open) {
+      setTab(listType === 'lists' && !isOwn ? 'following' : listType);
+      setFilter('all');
+      setVisited([]);
+    }
+  }
+  const pane: DisplayTab = inline && tab === 'following' && filter === 'notBack' ? 'notBack' : tab;
+  if (open && openedAs === openedFor && !visited.includes(pane)) setVisited([...visited, pane]);
 
   const officialFollowers = tab === 'followers' && profileAddress?.toLowerCase() === OFFICIAL_ACCOUNT_ADDRESS;
   const [savedSort, setSavedSort] = useState<NetworkSort | null>(() => readSavedSort());
@@ -381,21 +503,10 @@ export function FollowersListDrawer({
     setSavedSort(next);
     try { localStorage.setItem(SORT_STORAGE_KEY, next); } catch { /* private mode */ }
   }, []);
-  const [users, setUsers] = useState<UserListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useSurfaceDraft('components/app/profile/FollowersListDrawer.tsx:searchQuery', '');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [totalCount, setTotalCount] = useState<number | null>(null);
-  const [counts, setCounts] = useState<NetworkCounts | null>(null);
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [reportUser, setReportUser] = useState<string | null>(null);
-  const requestRef = useRef(0);
-  const [reloadKey, setReloadKey] = useState(0);
-
   const { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } = useFollowGroups();
   // Select and act (on a list): pick people, then message, share, add or remove them together.
   const [selectMode, setSelectMode] = useState(false);
@@ -408,6 +519,9 @@ export function FollowersListDrawer({
     const lower = user.address.toLowerCase();
     setSelected(prev => (prev.includes(lower) ? prev.filter(a => a !== lower) : [...prev, lower]));
   }, []);
+  // A new device has no lists until the account's own copy arrives.
+  const prefs = useUserPreferences();
+  const listsPending = groups.length === 0 && !!prefs && !prefs.hydrated;
   const [newListName, setNewListName] = useSurfaceDraft('components/app/profile/FollowersListDrawer.tsx:newGroupName', '');
   const [renameDraft, setRenameDraft] = useState('');
 
@@ -428,143 +542,53 @@ export function FollowersListDrawer({
   const followBackAnnouncedRef = useRef(false);
   const followBackStreakRef = useRef(0);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const refreshCounts = useCallback(() => {
-    if (!profileAddress) return;
-    getNetworkCounts(profileAddress).then(setCounts).catch(() => setCounts(null));
-  }, [profileAddress]);
-  useEffect(() => { if (open) refreshCounts(); }, [open, refreshCounts]);
+  const counts = useNetworkCounts(currentUserAddress, profileAddress, open);
   const countsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshCountsSoon = useCallback(() => {
     if (countsTimer.current) clearTimeout(countsTimer.current);
-    countsTimer.current = setTimeout(refreshCounts, 900);
-  }, [refreshCounts]);
+    countsTimer.current = setTimeout(() => refreshNetwork(queryClient, currentUserAddress), 900);
+  }, [queryClient, currentUserAddress]);
 
   const apiFilter = filter === 'notBack' && isOwn
     ? (tab === 'following' ? 'notFollowingBack' : tab === 'followers' ? 'notFollowedBack' : undefined)
     : undefined;
 
-  /** Fill in what the server leaves implied on your own lists. */
-  const stampOwn = useCallback((rows: UserListItem[], listTab: NetworkTab): UserListItem[] => {
-    if (!isOwn) return rows;
-    return rows.map(u => ({
-      ...u,
-      isFollowing: listTab === 'following' || listTab === 'friends' || listTab === 'lists' ? true : u.isFollowing,
-      followsYou: listTab === 'followers' || listTab === 'friends' ? true : u.followsYou,
-    }));
-  }, [isOwn]);
+  const view = useMemo<PeopleView>(() => ({
+    tab: tab === 'lists' ? 'following' : tab,
+    sort,
+    search: tab === 'lists' ? '' : debouncedSearch,
+    filter: apiFilter,
+  }), [tab, sort, debouncedSearch, apiFilter]);
+  const people = useNetworkPeople(currentUserAddress, profileAddress, view, open && tab !== 'lists');
+  const { users, hasMore } = people;
 
-  const fetchPage = useCallback(async (pageNo: number) => {
-    const type = tab === 'friends' ? 'friends' : tab === 'followers' ? 'followers' : 'following';
-    return getFollowList(profileAddress, type, {
-      ...growingPage(pageNo, PAGE_SIZE, PAGE_SIZE * 2),
-      ...SORT_API[sort],
-      ...(debouncedSearch ? { search: debouncedSearch } : {}),
-      ...(apiFilter ? { filter: apiFilter } : {}),
-    });
-  }, [tab, profileAddress, sort, debouncedSearch, apiFilter]);
-
-  // First page of a list tab, whenever what it shows changes.
+  // Once the first tab is in, the others are read behind it.
+  const firstTabIn = open && (tab === 'lists' || !people.isLoading);
   useEffect(() => {
-    if (!open || !profileAddress || tab === 'lists') return;
-    const request = ++requestRef.current;
-    setIsLoading(true);
-    setError(null);
-    scrollRef.current?.scrollTo({ top: 0 });
-    fetchPage(1)
-      .then(({ items, pagination }) => {
-        if (request !== requestRef.current) return;
-        setUsers(stampOwn(items.map(mapFollowListItem), tab));
-        setPage(1);
-        setHasMore(pagination?.hasMore ?? false);
-        setTotalCount(pagination?.totalCount ?? null);
-      })
-      .catch((err: unknown) => {
-        if (request !== requestRef.current) return;
-        const msg = getErrorMessage(err).toLowerCase();
-        setUsers([]);
-        if (msg.includes('hidden')) setError(t('follow.errHidden'));
-        else if (msg.includes('authentication required')) setError(t('follow.errPrivate'));
-        else setError(t('common.failedToLoad'));
-      })
-      .finally(() => { if (request === requestRef.current) setIsLoading(false); });
-  }, [open, profileAddress, tab, fetchPage, stampOwn, t, reloadKey]);
+    if (!firstTabIn || !profileAddress) return;
+    const sortFor = (of: PeopleTab): NetworkSort =>
+      savedSort ?? (of === 'followers' && profileAddress.toLowerCase() === OFFICIAL_ACCOUNT_ADDRESS ? 'oldest' : 'recent');
+    const views: PeopleView[] = (['friends', 'following', 'followers'] as const).map(of => ({ tab: of, sort: sortFor(of), search: '' }));
+    if (inline && isOwn) views.push({ tab: 'following', sort: sortFor('following'), search: '', filter: 'notFollowingBack' });
+    warmNetworkPeople(queryClient, currentUserAddress, profileAddress, views);
+  }, [firstTabIn, profileAddress, savedSort, inline, isOwn, queryClient, currentUserAddress]);
 
-  // A list's members: the people you follow who are in it, loaded whole so
-  // search and sort cover all of them.
-  const [listMembers, setListMembers] = useState<UserListItem[]>([]);
-  const memberKey = activeList ? activeList.members.join(',') : '';
+  const listMembers = useListMembers(currentUserAddress, activeList, open && tab === 'lists');
   useEffect(() => {
-    if (!open || tab !== 'lists' || !activeList || !profileAddress) return;
-    const request = ++requestRef.current;
-    const members = activeList.members;
-    if (!members.length) { setListMembers([]); setIsLoading(false); return; }
-    setIsLoading(true);
-    setError(null);
-    (async () => {
-      const out: UserListItem[] = [];
-      for (let i = 0; i < members.length; i += LIST_CHUNK) {
-        const { items } = await getFollowList(profileAddress, 'following', {
-          only: members.slice(i, i + LIST_CHUNK),
-          limit: LIST_CHUNK,
-        });
-        out.push(...items.map(mapFollowListItem));
-      }
-      if (request !== requestRef.current) return;
-      setListMembers(stampOwn(out, 'lists'));
-    })()
-      .catch(() => { if (request === requestRef.current) setError(t('common.failedToLoad')); })
-      .finally(() => { if (request === requestRef.current) setIsLoading(false); });
-    // memberKey stands in for the members array.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, tab, activeListId, memberKey, profileAddress, stampOwn, t, reloadKey]);
-
-  const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || tab === 'lists') return;
-    const request = requestRef.current;
-    setIsLoadingMore(true);
-    try {
-      const { items, pagination } = await fetchPage(page + 1);
-      if (request !== requestRef.current) return;
-      const next = stampOwn(items.map(mapFollowListItem), tab);
-      setUsers(prev => {
-        const seen = new Set(prev.map(u => u.address.toLowerCase()));
-        return [...prev, ...next.filter(u => !seen.has(u.address.toLowerCase()))];
-      });
-      setPage(p => p + 1);
-      setHasMore(pagination?.hasMore ?? false);
-    } catch (err) {
-      console.warn('Failed to load more of the network list:', err);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [isLoadingMore, hasMore, tab, fetchPage, page, stampOwn]);
-
-  // The second page follows the first quietly: 30 people are three screens of
-  // the sheet, and the first flick would stop dead at their end.
-  const sentinelRef = useNextPageAhead({
-    hasNextPage: open && hasMore && tab !== 'lists', isFetchingNextPage: isLoadingMore, fetchNextPage: loadMore, near: 1400, shown: users.length,
-  });
+    if (!open || tab !== 'lists' || !isOwn || !currentUserAddress) return;
+    warmListMembers(queryClient, currentUserAddress, groups.filter(g => g.members.length > 0).slice(0, WARM_LISTS));
+  }, [open, tab, isOwn, groups, queryClient, currentUserAddress]);
 
   // Closing resets everything but the remembered sort.
   useEffect(() => {
     if (open) return;
-    requestRef.current++;
-    setUsers([]);
-    setListMembers([]);
-    setError(null);
-    setPage(1);
-    setHasMore(false);
-    setTotalCount(null);
     setSearchQuery.initialize('');
     setDebouncedSearch('');
-    setFilter('all');
     setSheet(null);
     setActiveListId(null);
     followBackStreakRef.current = 0;
@@ -579,16 +603,8 @@ export function FollowersListDrawer({
   }, [open, setSearchQuery]);
 
   const patchUser = useCallback((address: string, patch: Partial<UserListItem>) => {
-    const lower = address.toLowerCase();
-    const apply = (list: UserListItem[]) => list.map(u => (u.address.toLowerCase() === lower ? { ...u, ...patch } : u));
-    setUsers(apply);
-    setListMembers(apply);
-  }, []);
-  const dropUser = useCallback((address: string) => {
-    const lower = address.toLowerCase();
-    setUsers(prev => prev.filter(u => u.address.toLowerCase() !== lower));
-    setTotalCount(c => (c && c > 0 ? c - 1 : c));
-  }, []);
+    patchPerson(queryClient, currentUserAddress, address, patch);
+  }, [queryClient, currentUserAddress]);
 
   const handleUserClick = (user: UserListItem) => {
     onOpenChange(false);
@@ -657,18 +673,15 @@ export function FollowersListDrawer({
   const isCurrentUser = useCallback((address: string) =>
     currentUserAddress?.toLowerCase() === address.toLowerCase(), [currentUserAddress]);
 
-  const withOverrides = useCallback((list: UserListItem[]) => list.map(u => {
-    const override = followOverrides.get(u.address.toLowerCase());
-    return override === undefined || override === u.isFollowing ? u : { ...u, isFollowing: override };
-  }), [followOverrides]);
+  const withOverrides = useCallback((list: UserListItem[]) => applyOverrides(list, followOverrides), [followOverrides]);
 
   const shownListMembers = useMemo(() => {
     const q = debouncedSearch.toLowerCase();
     const matching = q
-      ? listMembers.filter(u => `${u.displayName || ''} ${u.username || ''} ${u.address}`.toLowerCase().includes(q))
-      : listMembers;
+      ? listMembers.users.filter(u => `${u.displayName || ''} ${u.username || ''} ${u.address}`.toLowerCase().includes(q))
+      : listMembers.users;
     return withOverrides(sortLocally(matching, sort));
-  }, [listMembers, debouncedSearch, sort, withOverrides]);
+  }, [listMembers.users, debouncedSearch, sort, withOverrides]);
   const displayUsers = useMemo(() => withOverrides(users), [users, withOverrides]);
 
   const newUsernameSet = useMemo(
@@ -736,7 +749,6 @@ export function FollowersListDrawer({
         onSelect: () => {
           close();
           toggleMember(group.id, user.address);
-          setListMembers(prev => prev.filter(u => u.address.toLowerCase() !== lower));
           toast.success(t('network.removedFromList', { name, list: listName(group), defaultValue: '{{name}} removed from {{list}}' }), {
             action: { label: t('common.undo', 'Undo'), onClick: () => toggleMember(group.id, user.address) },
           });
@@ -779,13 +791,17 @@ export function FollowersListDrawer({
     const name = nameOf(user);
     if (action === 'block') {
       const ok = await runAction(() => blockUser(user.address), t('network.blocked', { name, defaultValue: 'Blocked {{name}}' }));
-      if (ok) { dropUser(user.address); refreshCountsSoon(); }
+      if (ok) {
+        dropPerson(queryClient, currentUserAddress, profileAddress, user.address, ['friends', 'following', 'followers']);
+        dropFromLists(queryClient, currentUserAddress, user.address);
+        refreshCountsSoon();
+      }
       return;
     }
     const ok = await runAction(() => removeFollower(user.address), t('network.removedFollower', { name, defaultValue: '{{name}} no longer follows you' }));
     if (ok) {
-      if (tab === 'followers' || tab === 'friends') dropUser(user.address);
-      else patchUser(user.address, { followsYou: false });
+      dropPerson(queryClient, currentUserAddress, profileAddress, user.address, ['followers', 'friends']);
+      patchUser(user.address, { followsYou: false });
       refreshCountsSoon();
     }
   };
@@ -953,9 +969,8 @@ export function FollowersListDrawer({
 
   // ---- Render ----------------------------------------------------------
 
-  type DisplayTab = NetworkTab | 'notBack';
   const tabCount = (key: DisplayTab): number | null => {
-    if (key === 'lists') return groups.length;
+    if (key === 'lists') return listsPending ? null : groups.length;
     if (key === 'notBack') {
       // Friends are mutual follows, so the difference covers every page.
       return typeof counts?.following === 'number' && typeof counts.friends === 'number'
@@ -998,26 +1013,7 @@ export function FollowersListDrawer({
   const showFilters = isOwn && ((!inline && tab === 'following') || tab === 'followers');
   const inListView = tab === 'lists' && !!activeList;
   const showSearch = tab !== 'lists' || inListView;
-  const shown = inListView ? shownListMembers : displayUsers;
-  const resultCount = inListView ? shownListMembers.length : totalCount;
-
-  const emptyState = () => {
-    if (debouncedSearch) {
-      return { icon: 'search' as const, kind: 'search-empty' as const, title: t('follow.noResults'), description: t('follow.noMatches', { query: debouncedSearch }) };
-    }
-    if (inListView) {
-      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.listEmpty', 'No one in this list yet'), description: t('network.listEmptyDesc', 'Open the menu next to anyone you follow and pick Add to list.') };
-    }
-    if (filter === 'notBack') {
-      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFiltered', 'No one here'), description: tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
-    }
-    if (tab === 'friends') {
-      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFriends', 'No friends yet') };
-    }
-    return tab === 'followers'
-      ? { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.noFollowersYet') }
-      : { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.notFollowingAnyone'), description: t('follow.followToSeeThem') };
-  };
+  const resultCount = inListView ? shownListMembers.length : people.totalCount;
 
   const createList = () => {
     const created = createGroup(newListName);
@@ -1226,7 +1222,9 @@ export function FollowersListDrawer({
         </Button>
       </div>
       <p className="text-[12px] leading-4 text-zinc-400">{t('network.listsHint', 'Only you can see your lists. Each one is also a filter on your Following feed.')}</p>
-      {groups.length === 0 ? (
+      {listsPending ? (
+        <PageRowsLoading rows={3} />
+      ) : groups.length === 0 ? (
         <AppState icon="accounts" kind="empty" size="drawer" title={t('network.noLists', 'No lists yet')} description={t('network.noListsDesc', 'Make a list like Close friends or Artists, then add people from the menu next to their name.')} />
       ) : (
         <div role="list" className="flex flex-col">
@@ -1264,64 +1262,6 @@ export function FollowersListDrawer({
     </div>
   );
 
-  const renderPeople = () => {
-    if (isLoading) {
-      return (
-        <div className="flex flex-col">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 px-2 py-2">
-              <Skeleton className="h-10 w-10 rounded-[20%]" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-3.5 w-32" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-              <Skeleton className="h-8 w-20 rounded-lg" />
-            </div>
-          ))}
-        </div>
-      );
-    }
-    if (error) {
-      return (
-        <LoadFailed icon="accounts" size="drawer" onRetry={() => setReloadKey(k => k + 1)} />
-      );
-    }
-    if (shown.length === 0) {
-      const state = emptyState();
-      return <AppState icon={state.icon} kind={state.kind} size="drawer" title={state.title} description={state.description} />;
-    }
-    return (
-      <div role="list" className="flex flex-col">
-        {shown.map((user, index) => {
-          const isNew = tab === 'followers' && marksNew && (
-            newUsernameSet.has((user.username || '').replace('@', '').toLowerCase()) ||
-            (topRowsAreNew && index < newCount)
-          );
-          return (
-            <NetworkRow
-              key={user.address}
-              user={user}
-              isNew={isNew}
-              isSelf={isCurrentUser(user.address)}
-              showFollowsYou={tab === 'following' || tab === 'lists' || !isOwn}
-              followDisabled={false}
-              onUserClick={onUserClickStable}
-              onFollowToggle={onFollowToggleStable}
-              onMenu={onMenuStable}
-              selectMode={selectMode}
-              selected={selectMode && selected.includes(user.address.toLowerCase())}
-              onSelectToggle={onSelectToggleStable}
-            />
-          );
-        })}
-        {isLoadingMore && (
-          <PageRowsLoading rows={2} round className="px-4 py-3" />
-        )}
-        {!inListView && hasMore && <div ref={sentinelRef} className="h-1" />}
-      </div>
-    );
-  };
-
   const { theme } = useAppTheme();
   const scrollerNetwork = theme === 'scroller' && inline;
   const immersiveNetwork = (useImmersivePage() && inline) || scrollerNetwork;
@@ -1339,7 +1279,7 @@ export function FollowersListDrawer({
             onChange={selectTab}
           /> : <GlassFilterRow<DisplayTab>
             items={tabItems}
-            activeKey={inline && tab === 'following' && filter === 'notBack' ? 'notBack' : tab}
+            activeKey={pane}
             onSelect={selectTab}
             borderRadius="0.625rem"
             buttonClassName="min-w-max flex-1 px-2 py-2"
@@ -1451,7 +1391,7 @@ export function FollowersListDrawer({
               onChange={setFilter}
             />
             {/* The picked tab already carries the full count. */}
-            {(debouncedSearch || filter !== 'all') && resultCount !== null && !isLoading && (
+            {(debouncedSearch || filter !== 'all') && resultCount !== null && !people.isLoading && (
               <span data-network-result-count aria-live="polite" className="ml-auto shrink-0 text-[12px] tabular-nums text-zinc-400">
                 {t('network.peopleCount', { count: resultCount, n: formatCount(resultCount), defaultValue: '{{n}} people' })}
               </span>
@@ -1473,18 +1413,58 @@ export function FollowersListDrawer({
           </div>
         )}
 
-        <div ref={scrollRef} className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6', inline && 'max-md:pb-24')} style={{ WebkitOverflowScrolling: 'touch' }}>
-          {tab === 'lists' && !activeList ? <div className="px-2">{renderLists()}</div> : renderPeople()}
+        <div className="relative min-h-0 flex-1">
+          {visited.filter(key => key !== 'lists').map(key => (
+            <PeoplePane
+              key={key}
+              active={open && pane === key}
+              view={view}
+              viewer={currentUserAddress}
+              profile={profileAddress}
+              isOwn={isOwn}
+              inline={inline}
+              newCount={topRowsAreNew ? newCount : 0}
+              newUsernames={marksNew ? newUsernameSet : undefined}
+              onUserClick={onUserClickStable}
+              onFollowToggle={onFollowToggleStable}
+              onMenu={onMenuStable}
+            />
+          ))}
+          {isOwn && visited.includes('lists') && (
+            <div className={paneClass(tab === 'lists' && !activeList, inline)} aria-hidden={tab !== 'lists' || !!activeList || undefined}>
+              <div className="px-2">{renderLists()}</div>
+            </div>
+          )}
+          {inListView && activeList && (
+            <div key={activeList.id} className={paneClass(true, inline)}>
+              <PeopleRows
+                users={shownListMembers}
+                loading={listMembers.isLoading || (!listMembers.users.length && !listMembers.complete && listMembers.isFetching)}
+                failed={listMembers.failed}
+                onRetry={() => void listMembers.retry()}
+                empty={debouncedSearch
+                  ? { search: debouncedSearch }
+                  : { title: t('network.listEmpty', 'No one in this list yet'), description: t('network.listEmptyDesc', 'Open the menu next to anyone you follow and pick Add to list.') }}
+                viewer={currentUserAddress}
+                showFollowsYou
+                onUserClick={onUserClickStable}
+                onFollowToggle={onFollowToggleStable}
+                onMenu={onMenuStable}
+                selected={selectMode ? selected : undefined}
+                onSelectToggle={onSelectToggleStable}
+              />
+            </div>
+          )}
         </div>
 
         {inListView && activeList && selectMode && (
           <div data-list-bulk-bar className="mx-2 mb-2 flex items-center gap-1 rounded-2xl border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-4 fade-in duration-200">
             <button
               type="button"
-              onClick={() => setSelected(selected.length === listMembers.length ? [] : listMembers.map(u => u.address.toLowerCase()))}
+              onClick={() => setSelected(selected.length === listMembers.users.length ? [] : listMembers.users.map(u => u.address.toLowerCase()))}
               className="h-10 shrink-0 rounded-xl px-3 text-[13px] font-semibold tabular-nums text-white [@media(hover:hover)]:hover:bg-white/[0.08]"
             >
-              {selected.length === listMembers.length && selected.length > 0
+              {selected.length === listMembers.users.length && selected.length > 0
                 ? t('network.selectNone', 'None')
                 : t('network.selectedCount', { count: selected.length, defaultValue: '{{count}} selected' })}
             </button>
@@ -1497,7 +1477,6 @@ export function FollowersListDrawer({
                 const group = activeList;
                 const picked = [...selected];
                 removeMembers(group.id, picked);
-                setListMembers(prev => prev.filter(u => !picked.includes(u.address.toLowerCase())));
                 setSelected([]);
                 toast.success(t('network.removedManyFromList', { count: picked.length, list: listName(group), defaultValue: '{{count}} removed from {{list}}' }), {
                   action: { label: t('common.undo', 'Undo'), onClick: () => addMembers(group.id, picked) },
