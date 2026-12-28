@@ -67,7 +67,7 @@ export class Fates {
   // the picture swings back behind her from wherever it had got to
   unwind() { const G = this.G, C = G.cam, p = G.pl, S = G.S, t = S.track.t(p.s).clone().setZ(0).normalize(), l = new V3().crossVectors(up, t), r = C.p.clone().sub(S.at(p.s, p.x, 0)), a = r.dot(l), b = -r.dot(t); C.az = Math.atan2(a, b); C.db = clamp(Math.hypot(a, b) - (G.tall ? 7.8 : 6.9), -3.2, 5); C.dh = clamp(r.z - (G.tall ? 4.7 : 3.9) - p.h, -3.0, 5); C.tz = clamp(p.h * .3, 0, 4); C.az_ = C.db_ = C.dh_ = C.tz_ = 0; }
   // no hearts left: it stays as it is, and the count comes up beside it
-  last() { const G = this.G, F = this.f; G.end(LINE[F.kind]); }
+  last() { const G = this.G, F = this.f; G.end(F.kind === 'alone' && !G.alone ? 'Heartbroken' : LINE[F.kind]); }
   clean() { const G = this.G, F = this.f; if (!F) return; this.f = null; F.stop?.(); G.mum.shut = 0; G.mum.u.uTint.value.setRGB(1, 1, 1); G.kids.forEach(k => { if (k.tn) k.a.u.uTint.value.copy(k.tn); k.look = null; k.k0 = 0; if (k.st !== 'back') k.pose = null; }); this.props.forEach(m => m.visible = false); G.mum.scarfM?.matrix.identity(); }
   hush(t = .08) { const G = this.G; G.tsT = .12; G.ts = .3; G.after(t, () => { if (this.f) G.tsT = 1; }); }      // the blow lands, and for a blink nothing moves
   // ---------------------------------------------------------------- run over
