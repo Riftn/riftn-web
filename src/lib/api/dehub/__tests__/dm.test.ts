@@ -307,24 +307,3 @@ describe('getUserOnlineStatus', () => {
     expect(result.online).toBe(false);
   });
 });
-
-// ── Group operations (Riftn backend does not support group DMs — 1:1 only) ──
-
-describe('group operations', () => {
-  it('createGroup throws clear error (group not supported)', async () => {
-    const { createGroup } = await import('@/lib/api/dehub/dm');
-    await expect(createGroup('Test Group', ['0x1', '0x2'], 'A group')).rejects.toThrow(
-      'Group chat is not supported'
-    );
-  });
-
-  it('joinGroup throws clear error', async () => {
-    const { joinGroup } = await import('@/lib/api/dehub/dm');
-    await expect(joinGroup('g1')).rejects.toThrow('Group chat is not supported');
-  });
-
-  it('leaveGroup throws clear error', async () => {
-    const { leaveGroup } = await import('@/lib/api/dehub/dm');
-    await expect(leaveGroup('g1')).rejects.toThrow('Group chat is not supported');
-  });
-});

@@ -1,4 +1,3 @@
-import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -12,7 +11,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { formatUnits, parseUnits } from 'ethers';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiCall } from '@/lib/api/dehub/core';
-import { ArrowDownToLine, ArrowUpFromLine, Loader2, Clock, AlertTriangle } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Loader2, AlertTriangle } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -63,48 +62,6 @@ const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: stri
 
 const UNSTAKE_COOLDOWN_DAYS = 12;
 const UNSTAKE_COOLDOWN_MS = UNSTAKE_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
-
-function UnstakeCountdown({ timestamp }: { timestamp: number }) {
-  const { t: _copy } = _useCopy();
-  const [now, setNow] = useState(Date.now());
-  // This page lives in PersistentPageCache — without the route gate every
-  // unstake row would tick a 1s re-render for the whole session while hidden.
-  const isStakeRouteActive = useIsStakeRouteActive();
-
-  useEffect(() => {
-    if (!isStakeRouteActive) return;
-    setNow(Date.now());
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, [isStakeRouteActive]);
-
-  const createdAt = timestamp * 1000;
-  const endTime = createdAt + UNSTAKE_COOLDOWN_MS;
-  const remaining = endTime - now;
-
-  if (remaining <= 0) {
-    return (
-      <StatusWord className="text-white">{_copy("copy.5fa7aac5375c", { defaultValue: "Ready" })}</StatusWord>
-    );
-  }
-
-  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((remaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
-  const secs = Math.floor((remaining % (1000 * 60)) / 1000);
-
-  const progress = 1 - remaining / UNSTAKE_COOLDOWN_MS;
-
-  return (
-    <span className="inline-flex sm:flex-col sm:items-center items-center gap-1.5 sm:gap-0.5 text-[11px] tabular-nums text-white/70">
-      <Clock className="w-3 h-3 shrink-0 sm:hidden" />
-      <span>{days}d {String(hours).padStart(2, '0')}h {String(mins).padStart(2, '0')}m {String(secs).padStart(2, '0')}s</span>
-      <span role="progressbar" className="w-12 h-1 rounded-full bg-white/10 overflow-hidden">
-        <span data-progress-fill className="block h-full rounded-full bg-white/60 transition-all" style={{ width: `${(progress * 100).toFixed(1)}%` }} />
-      </span>
-    </span>
-  );
-}
 
 function formatNumber(val: string | number, decimals = 0): string {
   const num = typeof val === 'string' ? parseFloat(val) : val;
@@ -158,7 +115,7 @@ export default function StakingPage() {
         <div className="flex flex-col gap-4 sm:gap-5">
           <AppStakingStats />
           <AppTokenStaking />
-          <PageSection as="div" flush className="empty:hidden"><FanBadgeEntry className="rounded-none border-0 bg-transparent px-4 py-3" /></PageSection>
+          <PageSection as="div" flush className="empty:hidden"><FanBadgeEntry className="rounded-none border-0 bg-transparent px-4 py-3 [html:is([data-theme=system],[data-theme=immersive])_&]:px-0" /></PageSection>
           <PageSection as="div"><AppStakingBadgeProgress /></PageSection>
           <WhyStake />
         </div>
@@ -199,7 +156,7 @@ function AppStakingStats() {
   const price = prices?.DHB ?? 0;
   const empty = !stats.data;
   return (
-    <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
+    <PageSection as="div" flush data-two-columns className="grid grid-cols-3 divide-x divide-white/10">
       <StatTile label={t('staking.totalStaked')} value={empty ? '—' : formatNumber(total)}
         sub={empty ? '' : `${((total / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
       <StatTile label={t('staking.stakers', 'Stakers')} value={empty ? '—' : formatCount(stats.data?.stakers ?? 0)} />
@@ -257,7 +214,6 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
   const sendingStake = useRef(false);
   const [stakeAmount, setStakeAmount] = useSurfaceDraft("pages/app/StakingPage.tsx:stakeAmount", '');
   const [unstakeAmount, setUnstakeAmount] = useSurfaceDraft("pages/app/StakingPage.tsx:unstakeAmount", '');
-  const [isApproving, setIsApproving] = useState(false);
   const [isStaking, setIsStaking] = useState(false);
   const [isUnstaking, setIsUnstaking] = useState(false);
   // The early-withdrawal fee has been quoted for the amount currently in the
@@ -563,7 +519,6 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
     } finally {
       sendingStake.current = false;
       setIsStaking(false);
-      setIsApproving(false);
       setStakingChainLabel('');
     }
   };
@@ -813,7 +768,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       )}
 
       {/* Stats Grid */}
-      <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
+      <PageSection as="div" flush data-two-columns className="grid grid-cols-3 divide-x divide-white/10">
         <StatTile label={t('staking.totalStaked')} value={noStats ? '—' : formatNumber(stats?.totalStaked ?? '0')} sub={noStats ? '' : `${((Number(stats?.totalStaked ?? 0) / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
         <StatTile label={t('staking.totalValueLocked')} value={noStats ? '—' : formatUSD(tvl)} sub={t('staking.pricePerToken', { price: dhbPrice.toFixed(6) })} />
         <StatTile label={t('staking.estApy')} value={`${ESTIMATED_APY}%`} sub={t('staking.variableRate')} />
@@ -892,8 +847,8 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             <LiquidGlassBubble2
               label={t('staking.stake')}
               icon={<ArrowDownToLine className="w-[22px] h-[22px]" />}
-              loading={isApproving || isStaking}
-              loadingLabel={isApproving ? t('staking.approving') : t('staking.staking')}
+              loading={isStaking}
+              loadingLabel={t('staking.staking')}
               disabled={!stakeAmount || !!pendingStake}
               onClick={handleStake}
             />

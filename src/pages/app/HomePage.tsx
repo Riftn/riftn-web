@@ -35,13 +35,11 @@ import { LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/
 import { isLightChoice } from '@/lib/theme-light';
 import { FeedFilterAnchor } from '@/components/app/navigation/FeedFilterAnchor';
 import { FeedPillGlow } from '@/components/app/navigation/FeedPillGlow';
-import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 import { cn } from '@/lib/utils';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth, SCROLL_TOP_FIRST_PX } from '@/lib/document-scroll';
 import { setImagesFeedScrollView, IMAGES_BACK_TO_COLLAGE_EVENT } from '@/lib/images-feed-mode';
-import { setTabSwitchTime } from '@/lib/gesture-state';
 import { getLiteMode } from '@/hooks/use-connection-quality';
 import { clearPrefetchState } from '@/hooks/use-feed-prefetch';
 import { refreshFeedQueries } from '@/lib/feed-refresh-queries';
@@ -702,8 +700,6 @@ export default function HomePage() {
       navigate('/shorts');
       return;
     }
-    // Island mode: picking a feed closes the capsule's dropdown.
-    if (document.documentElement.dataset.theme === 'immersive') setTimeout(() => setFeedTabsOpen(false), 350);
     // If a post overlay is currently covering the feed, tapping any tab should
     // dismiss the overlay and take the user back to the feed on that tab —
     // otherwise the tab change happens underneath the overlay and looks broken.
@@ -1021,11 +1017,9 @@ export default function HomePage() {
       
       if (isLeftSwipe && currentIndex < tabValues.length - 1) {
         setActiveTab(tabValues[currentIndex + 1]);
-        setTabSwitchTime(); // Mark tab switch for carousel cooldown
         resetFilters();
       } else if (isRightSwipe && currentIndex > 0) {
         setActiveTab(tabValues[currentIndex - 1]);
-        setTabSwitchTime(); // Mark tab switch for carousel cooldown
         resetFilters();
       }
     }
@@ -1061,12 +1055,10 @@ export default function HomePage() {
       
       if (e.deltaX > 0 && currentIndex < tabValues.length - 1) {
         setActiveTab(tabValues[currentIndex + 1]);
-        setTabSwitchTime(); // Mark tab switch for carousel cooldown
         resetFilters();
         gestureTriggered.current = true;
       } else if (e.deltaX < 0 && currentIndex > 0) {
         setActiveTab(tabValues[currentIndex - 1]);
-        setTabSwitchTime(); // Mark tab switch for carousel cooldown
         resetFilters();
         gestureTriggered.current = true;
       }

@@ -984,46 +984,6 @@ export async function unblockConversation(conversationId: string): Promise<{ suc
   }
 }
 
-// ─── Group Chat ───────────────────────────────────────────────────────────────
-// Note: Riftn backend does not support group DMs (chat-system.md: "All DMs are 1:1 only").
-// These functions fail gracefully with a clear error.
-
-const groupNotSupported = () => _translateCopy("copy.6522198fff85", { defaultValue: "Group chat is not supported. Riftn DMs are 1:1 only." });
-
-export async function createGroup(
-  _name: string,
-  _memberAddresses: string[],
-  _description?: string
-): Promise<DeHubConversation> {
-  throw new Error(groupNotSupported());
-}
-
-export async function getGroupInfo(_groupId: string): Promise<GroupInfo> {
-  throw new Error(groupNotSupported());
-}
-
-export async function joinGroup(_groupId: string): Promise<{ success: boolean }> {
-  throw new Error(groupNotSupported());
-}
-
-export async function updateGroup(
-  _groupId: string,
-  _updates: { name?: string; description?: string; avatarUrl?: string }
-): Promise<GroupInfo> {
-  throw new Error(groupNotSupported());
-}
-
-export async function leaveGroup(_groupId: string): Promise<{ success: boolean }> {
-  throw new Error(groupNotSupported());
-}
-
-export async function blockUserInGroup(
-  _groupId: string,
-  _userAddress: string
-): Promise<{ success: boolean }> {
-  throw new Error(groupNotSupported());
-}
-
 // ─── User Status ──────────────────────────────────────────────────────────────
 
 export async function getUserOnlineStatus(address: string): Promise<UserOnlineStatus> {

@@ -1,7 +1,6 @@
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { AppState } from '@/components/app/AppState';
-import { personName, shortWallet } from '@/lib/person-name';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -20,10 +19,8 @@ import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { Tv } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Radio from "@/components/ui/cut-icons/live";
-import MicOff from "@/components/ui/cut-icons/mic-off";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
-import Play from "@/components/ui/cut-icons/play";
 
 import { useNavigate } from 'react-router-dom';
 import { LiveFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
@@ -31,9 +28,6 @@ import { cn } from '@/lib/utils';
 import { LiveCard } from '@/components/app/cards/LiveCard';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
-// Direct, not through '@/components/app/tv': the barrel re-exports TVChat, which
-// dragged the whole RealtimeChatPanel onto the first-paint path for a card the
-// live feed only shows a thumbnail of. See scripts/boot-path-report.mjs.
 import { TVPreviewCard } from '@/components/app/tv/TVPreviewCard';
 import { StagesCarousel } from '@/components/app/music/StagesCarousel';
 import { useQuery } from '@tanstack/react-query';
@@ -41,9 +35,6 @@ import { getTVChannelsByCountry } from '@/lib/api/live-tv';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { openStageModal } from '@/contexts/StageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { toggleStageRecording, useStagePlayback } from '@/lib/stage-playback';
-import { StageRateButton } from '@/components/app/stages/StageRateButton';
-import type { AudioSpace } from '@/types/audio-spaces.types';
 import { CinematicLive } from '@/components/app/feeds/CinematicLive';
 import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
 import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
@@ -280,74 +271,6 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
         </>
       )}
 
-    </div>
-  );
-}
-
-// Past Stages (recordings) section
-//
-// Playback goes through lib/stage-playback, the same engine as every other
-// surface — this section was the last one holding a private `new Audio()`,
-// which is why its rows kept playing after you opened a recording somewhere
-// else, and why they had no scrub bar and no speed control of their own.
-// Leaving the page stops a non-popped-out recording via the corner player's
-// route gate, exactly as it does for the other surfaces.
-function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
-  const { t: _copy } = _useCopy();
-  const { spaceId: loadedId, paused: playbackPaused } = useStagePlayback();
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 px-1">
-        <span className="w-2 h-2 bg-white/40 rounded-full" />
-        <h2 className="font-bold text-white">{_copy("copy.b1700068ccf2", { defaultValue: "Past stages" })}</h2>
-      </div>
-      <div className="divide-y divide-white/10">
-        {stages.map(stage => {
-          const isLoaded = loadedId === stage.id;
-          const isPlaying = isLoaded && !playbackPaused;
-
-          return (
-            <div key={stage.id} className="py-3">
-              <div className="flex items-center gap-3">
-                {/* Play button if recording exists */}
-                {stage.recording_url ? (
-                  <button
-                    onClick={() => toggleStageRecording(stage)}
-                    className="shrink-0 w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all"
-                  >
-                    {isPlaying ? (
-                      <span className="flex gap-0.5">
-                        <span data-live-pulse className="w-1 h-3 bg-white rounded-full animate-pulse" />
-                        <span data-live-pulse className="w-1 h-3 bg-white rounded-full animate-pulse [animation-delay:0.15s]" />
-                        <span data-live-pulse className="w-1 h-3 bg-white rounded-full animate-pulse [animation-delay:0.3s]" />
-                      </span>
-                    ) : (
-                      <Play className="w-4 h-4 text-white ml-0.5" />
-                    )}
-                  </button>
-                ) : (
-                  <div className="shrink-0 w-9 h-9 flex items-center justify-center">
-                    <MicOff className="w-4 h-4 text-white/20" />
-                  </div>
-                )}
-
-                <div className="flex-1 min-w-0">
-                  <p className="text-white font-medium text-sm truncate">{stage.title}</p>
-                  <p className="text-white/50 text-xs mt-0.5">
-                    {personName({ username: stage.host_username }, shortWallet(stage.host_wallet_address))} · {formatCount(stage.speaker_count || 0)}{_copy("copy.a2010905262a", { defaultValue: " speakers" })}{stage.ended_at && ` · ${new Date(stage.ended_at).toLocaleDateString()}`}
-                  </p>
-                  {!stage.recording_url && (
-                    <p className="text-white/25 text-xs mt-0.5">{_copy("copy.da849530a46b", { defaultValue: "No recording" })}</p>
-                  )}
-                </div>
-
-                {stage.recording_url && <StageRateButton />}
-              </div>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }

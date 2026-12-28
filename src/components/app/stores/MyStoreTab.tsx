@@ -68,7 +68,6 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const [editListing, setEditListing] = useState<any>(null);
   const [editStore, setEditStore] = useState<any>(null);
   const [subTab, setSubTab] = useState<StoreSubTab>('listings');
-  const [showSetupFlow, setShowSetupFlow] = useState(false);
   // One share drawer for the store link and every product link.
   const [shareTarget, setShareTarget] = useState<{ url: string; title: string } | null>(null);
 
@@ -96,7 +95,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   // A failed read with nothing cached must not look like "no store yet": that
   // walks an existing seller into setting up a duplicate. Gated on the empty
   // list so a failed background refresh keeps a working dashboard.
-  if (storesFailed && stores.length === 0 && !createStoreOpen && !showSetupFlow) {
+  if (storesFailed && stores.length === 0 && !createStoreOpen) {
     return (
       <AppState
         kind="error"
@@ -107,11 +106,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   }
 
   // Show setup flow if no stores or explicitly requested
-  if (stores.length === 0 || createStoreOpen || showSetupFlow) {
+  if (stores.length === 0 || createStoreOpen) {
     return (
       <SetupStoreFlow
-        onComplete={(id) => { setSelectedStoreId(id); setSubTab("listings"); setShowSetupFlow(false); onCreateStoreClose?.(); }}
-        onCancel={stores.length > 0 ? () => { setShowSetupFlow(false); onCreateStoreClose?.(); } : undefined}
+        onComplete={(id) => { setSelectedStoreId(id); setSubTab("listings"); onCreateStoreClose?.(); }}
+        onCancel={stores.length > 0 ? () => onCreateStoreClose?.() : undefined}
       />
     );
   }

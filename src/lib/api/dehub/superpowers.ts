@@ -339,22 +339,6 @@ export async function fetchSuperpowerTiers(): Promise<SuperPowerLadder> {
   return { ...response.result, tiers: response.result.tiers.map(row => ({ ...row, name: canonicalTierName(row.name) })), powers: response.result.powers.map(currentTier) };
 }
 
-/**
- * The boosted post to show this viewer, or null when nothing is running.
- *
- * Each call is an independent weighted draw, so the cache window on the caller
- * *is* the rotation: cache for five minutes and a viewer sees one boost per
- * refresh. Do not cache it for the session.
- *
- * Deliberately unauthenticated at this layer — `apiCall` still sends a token
- * when one is present, which the server uses only to avoid showing someone
- * their own boost. A signed-out viewer gets the slot too.
- */
-export async function fetchBoostSlot(): Promise<BoostSlot | null> {
-  const response = await apiCall<{ result: BoostSlot | null }>('/api/superpowers/slot');
-  return response.result ?? null;
-}
-
 export interface QueuedBoost extends BoostSlot {
   startsAt: string;
 }

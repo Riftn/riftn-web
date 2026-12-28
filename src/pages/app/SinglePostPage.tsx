@@ -95,7 +95,6 @@ import { articleReaderReady } from '@/components/app/article/article-reader';
 import { PostBgLayer, ProfilePostBgArtContext, postBgHostProps, useAuthorPostBg } from '@/components/app/profile/PostBackground';
 import { CommentsWrapper } from '@/components/app/cards/CommentsWrapper';
 import { PostCommentsPeek } from '@/components/app/post-stage/PostCommentsPeek';
-import { PostAIChatLazy } from '@/components/app/cards/PostAIChatLazy';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { PostUtilityMenuItems } from '@/components/app/cards/PostUtilityMenuItems';
 import { TipModalLazy as TipModal } from '@/components/app/modals/TipModalLazy';
@@ -1110,7 +1109,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const hasHistory = isFromFeed || !!(location.key && location.key !== 'default') || window.history.length > 1;
   
   // State for desktop AI chat and options drawer
-  const [showDesktopAIChat, setShowDesktopAIChat] = useState(false);
   const [showDesktopOptionsDrawer, setShowDesktopOptionsDrawer] = useState(false);
   const [showDesktopReportModal, setShowDesktopReportModal] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
@@ -1972,19 +1970,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             </div>
           </div>
         )}
-
-        {/* Desktop AI Chat */}
-        <PostAIChatLazy
-          isOpen={showDesktopAIChat}
-          onClose={() => setShowDesktopAIChat(false)}
-          postContext={{
-            type: 'video',
-            author: videoData.channel,
-            title: post.title || post.name || videoData.title,
-            imageUrl: videoData.thumbnail,
-            videoUrl: videoData.videoUrl,
-          }}
-        />
 
         {/* Desktop Report Modal */}
         <ReportModal

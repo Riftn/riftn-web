@@ -1646,8 +1646,3 @@ interface TranslatableGroupProps {
   text: string;
   children: ReactNode;
 }
-
-export function TranslatableGroup({ text, children }: TranslatableGroupProps) {
-  // TranslatableGroup now just renders children — translation controls are in PostMetadata
-  return <>{children}</>;
-}

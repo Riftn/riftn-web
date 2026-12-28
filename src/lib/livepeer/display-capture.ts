@@ -100,13 +100,6 @@ function sharedAudioConstraints(quiet: boolean): MediaTrackConstraints {
   return { ...SHARED_AUDIO_CONSTRAINTS, suppressLocalAudioPlayback: quiet } as MediaTrackConstraints;
 }
 
-export function liveSharedTabAudio(stream: MediaStream | null): MediaStreamTrack | null {
-  const video = stream?.getVideoTracks()[0];
-  if (video?.readyState !== 'live' || displaySurfaceOf(video) !== 'browser') return null;
-  const audio = stream?.getAudioTracks()[0];
-  return audio?.readyState === 'live' ? audio : null;
-}
-
 export function isSharedTabAudioSuppressed(audio: MediaStreamTrack): boolean {
   const settings: MediaTrackSettings & { suppressLocalAudioPlayback?: boolean } = audio.getSettings();
   return settings.suppressLocalAudioPlayback === true;

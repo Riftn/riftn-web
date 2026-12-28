@@ -8,7 +8,6 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { personName } from '@/lib/person-name';
 
 export type ChatMediaKind = 'all' | 'image' | 'gif' | 'voice';
-export const CHAT_MEDIA_KINDS: ChatMediaKind[] = ['all', 'image', 'gif', 'voice'];
 
 export interface ChatMediaItem {
   id: string;

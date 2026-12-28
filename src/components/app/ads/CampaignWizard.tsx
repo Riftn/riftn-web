@@ -309,7 +309,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!submitting && !funding) onOpenChange(o); }}>
       <DialogContent className="ads-wizard max-w-3xl sm:max-w-3xl max-h-[88dvh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
-        <DialogHeader>
+        <DialogHeader className="text-left">
           <DialogTitle className="text-white flex items-center gap-2">
             {fundingCampaignId ? <Wallet className="w-5 h-5" /> : <Rocket className="w-5 h-5" />}
             {fundingCampaignId ? t('ads.fundYourCampaign') : t('ads.newCampaign')}

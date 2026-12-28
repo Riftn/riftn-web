@@ -22,7 +22,6 @@ import Menu from "@/components/ui/cut-icons/menu";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { feedTabsFor } from '@/constants/app.constants';
-import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 
 import { setFeedIslandPortal } from '@/lib/feed-island-portal';
 import { MobileAccountButton } from './MobileAccountButton';
@@ -90,7 +89,6 @@ export function FeedIslandCapsule({
   // The mark goes Home. Already on Home: another feed goes back to the Home
   // feed at its top; the Home feed itself scrolls up and refreshes.
   const goHome = () => {
-    setFeedTabsOpen(false);
     if (!isHomePath(pathname)) {
       // Land on the Home feed, not whichever feed Home last showed.
       try {

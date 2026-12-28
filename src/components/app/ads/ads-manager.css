@@ -54,7 +54,9 @@ html:not([data-focus-keys]) :is(.ads-drop, .ads-swap):focus-within { outline: no
 .ads-form > .ads-segment > button { flex: 1; }
 .ads-segment > button, .ads-chips > button { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: inherit; white-space: nowrap; }
 .ads-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ads-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); }
 .ads-chips > button { min-height: 40px; flex: 1 1 auto; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.ads-amounts > button { padding: 0 2px; }
 :is(.ads-segment, .ads-chips) > button[aria-pressed='true'] { background: var(--kit-chip-active-bg); color: var(--kit-chip-active-ink); border-color: transparent; }
 :is(.ads-segment, .ads-chips) > button:disabled { opacity: 0.45; }
 

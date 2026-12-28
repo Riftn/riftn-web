@@ -357,26 +357,3 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     isUpdating: updateMutation.isPending,
   };
 }
-
-/**
- * Hook to check another user's privacy settings (for profile pages).
- * Reads from the customs field already present on the profile query.
- */
-export function useUserPrivacySettings(walletAddress?: string) {
-  const { data: profile } = useDeHubProfile({
-    userId: walletAddress,
-    enabled: !!walletAddress,
-  });
-
-  const customs = profile?.customs;
-  const { showFollowersFollowing, hideFollowerCounts } = parseVisibility(customs?.followVisibility);
-
-  return {
-    settings: null,
-    isLoading: false,
-    showFollowersFollowing,
-    hideFollowerCounts,
-    defaultPostVisibility: (customs?.defaultPostVisibility as 'public' | 'private') ?? 'public',
-    aiScraping: getAiScrapingPreference(customs),
-  };
-}

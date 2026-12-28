@@ -1666,6 +1666,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // route changed — must not leave the OS holding a dead session.
   useEffect(() => () => releaseMediaSession(instanceId), [instanceId]);
 
+  // Many clips end on a black picture, which left a black card in the feed: a
+  // card that has played to its end shows its cover again.
+  const [atEnd, setAtEnd] = useState(false);
   const handleVideoEnded = useCallback(() => {
     // Ads always loop — never stop
     if ((video.isAd || isLooping) && videoRef.current) {
@@ -1675,6 +1678,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     }
     isPlayingRef.current = false;
     setIsPlaying(false);
+    setAtEnd(true);
     videoPlaybackManager.stop(instanceId);
   }, [instanceId, isLooping, video.isAd]);
 
@@ -1764,6 +1768,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     if (videoRef.current) {
       const ct = videoRef.current.currentTime;
       const dur = videoRef.current.duration;
+      if (!videoRef.current.ended) setAtEnd(false);
       if (controlsVisible && !scrubbingRef.current) setCurrentTime(ct);
 
       // Track video view progress (fires view when threshold met)
@@ -1982,6 +1987,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       setNearViewport(true);
       isPlayingRef.current = !el.paused;
       setIsPlaying(!el.paused);
+      setAtEnd(el.ended);
       if (video.soundtrackUrl) {
         setIsMuted(handoffAudioFor(`synced:${video.id}:${video.soundtrackUrl}`)?.muted ?? el.muted);
       } else {
@@ -2012,7 +2018,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // a thin line down each side of it. Where the clip fills its frame the cover
   // stays: nothing of it can show there.
   const videoFrameShown = useVideoFrameShown(videoRef, ownsVideoElement);
-  const hideCover = ownsVideoElement
+  const coverBack = atEnd && !postPage && !isFullscreen && !!thumbnail;
+  const hideCover = ownsVideoElement && !coverBack
     && (isFullscreen || (videoFrameShown && !hasError && posterFit !== 'object-cover'));
 
   const kidsMode = useKidsModeLock();
@@ -3281,7 +3288,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   data-watch-page={canDock ? '' : undefined}
                   ref={postPage ? attachPostSlot : attachVideoSlot}
                   aria-hidden={!mediaAttached || undefined}
-                  className={cn("absolute inset-0 w-full h-full", hasError && "invisible")}
+                  className={cn("absolute inset-0 w-full h-full transition-opacity duration-200", hasError && "invisible", coverBack && "opacity-0")}
                 />
                 <AltTextBadge text={video.mediaDescriptions?.[0]} className="absolute left-2 top-2" />
               </>

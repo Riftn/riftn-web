@@ -45,16 +45,6 @@ export async function searchMusicVideos(query: string): Promise<VideoItem[]> {
   return toItems([res.data || []]);
 }
 
-/** Everything musical: Music-category posts of any kind plus every audio upload. */
-export async function searchAllMusic(query: string): Promise<VideoItem[]> {
-  const lists = await Promise.all([
-    searchNFTs({ category: 'Music', postType: 'all', search: query, unit: MUSIC_SEARCH_SIZE, sortMode: 'trending' }).catch(() => none),
-    searchNFTs({ postType: 'feed-audio', search: query, unit: MUSIC_SEARCH_SIZE, sortMode: 'trending' }).catch(() => none),
-    searchNFTs({ postType: 'audio', search: query, unit: MUSIC_SEARCH_SIZE, sortMode: 'trending' }).catch(() => none),
-  ]);
-  return toItems(lists.map(res => res.data || []));
-}
-
 /** Stations whose name or genre matches, from the whole radio directory. */
 export async function searchRadio(query: string): Promise<RadioStation[]> {
   const [byName, byTag] = await Promise.all([

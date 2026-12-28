@@ -188,13 +188,6 @@ export async function saveMyPet(settings: PetSettings): Promise<StreamPet | null
   return parsePet(res?.pet);
 }
 
-/** A creator's pet for their profile; null when they have none or hid it. */
-export async function getCreatorPet(creator: string): Promise<StreamPet | null> {
-  if (!creator) return null;
-  const res: any = unwrap(await apiCall(`/api/live-overlay/creator/${encodeURIComponent(creator)}/pet`));
-  return parsePet(res?.pet);
-}
-
 export interface StreamPetState {
   pet: StreamPet | null;
   /** This viewer's first snack on this live, still to give. Signed out counts as still to give. */
