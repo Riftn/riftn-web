@@ -439,6 +439,9 @@ export function useInProgressFeatures(authorWallet?: string) {
   });
 }
 
+/** How many of someone's newest shipped requests are checked for a notice they have not seen. */
+const SHIPPED_NOTICE_LOOKBACK = 100;
+
 /**
  * "Options": requests waiting for someone to pick one of the choices
  * @assistant posted, whichever of Prompts or Queued they sit in. Newest
@@ -534,19 +537,22 @@ export function useUnnotifiedShippedFeatures() {
       const wallet = walletAddress!.toLowerCase();
 
       try {
-        const [shippedRes, notifiedRes] = await Promise.all([
-          supabase
-            .from('feature_requests')
-            .select('id, title, description, category, shipped_url, updated_at')
-            .eq('author_wallet_address', wallet)
-            .in('status', ['completed', 'shipped']),
-          shippedNotifications()
-            .select('feature_request_id')
-            .eq('wallet_address', wallet)
-            .setHeader('x-wallet-address', wallet),
-        ]);
+        const shippedRes = await supabase
+          .from('feature_requests')
+          .select('id, title, description, category, shipped_url, updated_at')
+          .eq('author_wallet_address', wallet)
+          .in('status', ['completed', 'shipped'])
+          .order('updated_at', { ascending: false })
+          .limit(SHIPPED_NOTICE_LOOKBACK);
+        if (shippedRes.error || !shippedRes.data?.length) return [];
 
-        if (shippedRes.error || notifiedRes.error) return [];
+        // Asked for by id: a whole history stops at 1,000 rows, and everything past that came up again on every visit.
+        const notifiedRes = await shippedNotifications()
+          .select('feature_request_id')
+          .eq('wallet_address', wallet)
+          .in('feature_request_id', shippedRes.data.map((f) => f.id))
+          .setHeader('x-wallet-address', wallet);
+        if (notifiedRes.error) return [];
 
         const notifiedIds = new Set(
           ((notifiedRes.data || []) as { feature_request_id: string }[]).map((n) => n.feature_request_id)

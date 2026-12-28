@@ -27,7 +27,7 @@ export const REPLY_CAP = 10;
 
 // Thread replies can be top-level. Process complete histories before filtering
 // by month so neither a pending turn nor a build's lifetime cap resets.
-function countReplies(comments: BuilderCommentRow[], authors: Map<string, string>, since: number) {
+function countReplies(comments: BuilderCommentRow[], authors: Map<string, string>, since: number, onReply?: (wallet: string, at: number) => void) {
   const turns = new Map<string, number>();
   const awarded = new Map<string, number>();
   const totals = new Map<string, number>();
@@ -47,6 +47,7 @@ function countReplies(comments: BuilderCommentRow[], authors: Map<string, string
     turns.delete(id);
     awarded.set(id, count + 1);
     if (at >= since) totals.set(wallet, (totals.get(wallet) ?? 0) + 1);
+    onReply?.(wallet, at);
   }
   return totals;
 }
@@ -185,4 +186,33 @@ export function rankBuilders(
     || (b.lastShippedAt ?? '').localeCompare(a.lastShippedAt ?? '')
     || (a.username ?? a.wallet).localeCompare(b.username ?? b.wallet));
   return out;
+}
+
+/**
+ * What each builder did on each UTC day: requests posted, comments on other
+ * people's requests and counted replies on their own.
+ */
+export function builderDays(requests: BuilderRequestRow[], comments: BuilderCommentRow[]): Map<string, Record<string, number>> {
+  const days = new Map<string, Record<string, number>>();
+  const add = (wallet: string, at: number) => {
+    if (TEAM_ACCOUNTS.has(wallet) || !Number.isFinite(at)) return;
+    const own = days.get(wallet) ?? {};
+    const date = new Date(at).toISOString().slice(0, 10);
+    own[date] = (own[date] ?? 0) + 1;
+    days.set(wallet, own);
+  };
+  const authorOf = new Map<string, string>();
+  for (const r of requests) {
+    if (!r.author_wallet_address) continue;
+    const wallet = r.author_wallet_address.toLowerCase();
+    authorOf.set(r.id, wallet);
+    add(wallet, Date.parse(r.created_at));
+  }
+  for (const c of comments) {
+    const wallet = c.wallet_address?.toLowerCase();
+    const author = authorOf.get(c.feature_request_id);
+    if (wallet && author && author !== wallet) add(wallet, Date.parse(c.created_at));
+  }
+  countReplies(comments, authorOf, 0, add);
+  return days;
 }

@@ -29,7 +29,7 @@ beforeEach(() => getMintStorage.mockReset().mockResolvedValue(quote));
 it('shows a live its storage price and terms, and mints at that price', async () => {
   const onConfirm = sheet('live');
   await screen.findByText('224 tokens');
-  expect(screen.getByText(/After 1 year/)).toBeTruthy();
+  expect(screen.getByText(/Pays for 1 year/)).toBeTruthy();
   confirm();
   expect(onConfirm).toHaveBeenCalledWith(8453, expect.objectContaining({ storageTokens: 224 }));
 });
@@ -45,7 +45,7 @@ it('says nothing while the charge is switched off', async () => {
   getMintStorage.mockResolvedValue({ ...quote, chargeable: false });
   const onConfirm = sheet('video');
   await waitFor(() => { confirm(); expect(onConfirm).toHaveBeenCalled(); });
-  expect(screen.queryByText(/After 1 year/)).toBeNull();
+  expect(screen.queryByText(/Pays for 1 year/)).toBeNull();
   expect(onConfirm.mock.calls[0][1].storageTokens).toBeUndefined();
 });
 

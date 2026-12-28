@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
+import { useTopBuilderRows } from '@/hooks/use-top-builders';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { personName } from '@/lib/person-name';
+import { builderDays, periodStart, rankBuilders } from '@/lib/top-builders';
 
 export interface Activity {
   id: string;
@@ -33,25 +37,47 @@ async function load<T>(name: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
+/** Everyone who builds on the board, read live from the board itself. */
+function useBuilders() {
+  // The same read as the month's top builders, so the page asks once.
+  const { data, isError, refetch } = useTopBuilderRows(true, periodStart('month'));
+  const builders = useMemo<Activity[]>(() => {
+    if (!data) return [];
+    const days = builderDays(data.requests, data.comments);
+    const requests = new Map<string, number>();
+    for (const r of data.requests) {
+      const wallet = r.author_wallet_address?.toLowerCase();
+      if (wallet) requests.set(wallet, (requests.get(wallet) ?? 0) + 1);
+    }
+    return rankBuilders(data.requests, data.comments, 0, data.profiles).map(b => {
+      const own = days.get(b.wallet) ?? {};
+      return {
+        id: b.wallet, name: personName({ username: b.username, displayName: null }, '') || personName(b),
+        avatar: buildAvatarUrl(b.wallet, b.avatar) || undefined,
+        days: own, total: Object.values(own).reduce((sum, n) => sum + n, 0),
+        requests: requests.get(b.wallet) ?? 0, comments: b.comments, replies: b.replies,
+        shipped: b.shipped, votes: b.votes, points: b.points,
+      };
+    });
+  }, [data]);
+  return { builders, ready: !!data, isError: isError && !data, refetch };
+}
+
 export function useActivity() {
+  const board = useBuilders();
   const [code, setCode] = useState(false);
   const [selected, select] = useState<Activity | null>(null);
   const [year, setYear] = useState('');
   const [date, setDate] = useState('');
   const [filter, setFilter] = useState('');
   const result = useQuery({
-    queryKey: ['public-client-activity', 2],
+    queryKey: ['public-client-activity', 3],
     staleTime: 300000,
     retry: false,
-    queryFn: async ({ signal }) => {
-      const [builders, history] = await Promise.all([
-        load<Activity[]>('builders', signal), load<History>('history', signal),
-      ]);
-      return { builders, history };
-    },
+    queryFn: ({ signal }) => load<History>('history', signal),
   });
-  const history = result.data?.history;
-  const builders = result.data?.builders ?? [];
+  const history = board.ready ? result.data : undefined;
+  const { builders } = board;
   const authors = history?.authors.filter(p => !p.bot) ?? [];
   const rows = (code ? authors : builders).filter(p => p.name.toLowerCase().includes(filter.trim().toLowerCase()));
   function open(person: Activity | null) {
@@ -65,7 +91,7 @@ export function useActivity() {
     setFilter('');
   }
   return { builders, authors, rows, history, selected, open, changeTab, code, year, setYear, date, setDate, filter, setFilter,
-    error: result.isError, retry: () => { void result.refetch(); } };
+    error: result.isError || board.isError, retry: () => { void result.refetch(); void board.refetch(); } };
 }
 
 const day = 86400000;

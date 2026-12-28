@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rankBuilders, periodStart, type BuilderRequestRow, type BuilderCommentRow } from './top-builders';
+import { builderDays, rankBuilders, periodStart, type BuilderRequestRow, type BuilderCommentRow } from './top-builders';
 import { ASSISTANT_ADDRESS } from './assistant';
 
 describe('Build reply points', () => {
@@ -132,5 +132,24 @@ describe('rankBuilders', () => {
     ];
     const out = rankBuilders(requests, comments, since, profiles);
     expect(out.map((b) => [b.username, b.points])).toEqual([['ann', 4], ['bob', 0], ['cat', 0]]);
+  });
+});
+
+describe('builderDays', () => {
+  const request = (id: string, wallet: string, day: string) => ({
+    id, author_wallet_address: wallet, status: 'open', vote_count: 0, created_at: `${day}T10:00:00Z`, updated_at: day,
+  });
+  it('adds up to the requests, comments and replies the board counts', () => {
+    const requests = [request('own', '0xA', '2026-12-01'), request('other', '0xB', '2026-12-02')];
+    const comments = [
+      { feature_request_id: 'other', wallet_address: '0xa', created_at: '2026-12-02T23:59:00Z' },
+      { feature_request_id: 'own', wallet_address: '0xa', created_at: '2026-12-03T09:00:00Z' },
+      { feature_request_id: 'own', wallet_address: ASSISTANT_ADDRESS, created_at: '2026-12-03T10:00:00Z' },
+      { feature_request_id: 'own', wallet_address: '0xa', created_at: '2026-12-04T10:00:00Z' },
+    ];
+    const days = builderDays(requests, comments);
+    expect(days.get('0xa')).toEqual({ '2026-12-01': 1, '2026-12-02': 1, '2026-12-04': 1 });
+    expect(days.get('0xb')).toEqual({ '2026-12-02': 1 });
+    expect(days.has(ASSISTANT_ADDRESS)).toBe(false);
   });
 });
