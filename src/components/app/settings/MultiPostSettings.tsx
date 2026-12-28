@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { socialReachQueryKey } from '@/hooks/use-social-reach';
+import { syncSocialReach } from '@/lib/social-reach';
+import { toast } from 'sonner';
+import { toastTokensShort } from '@/lib/riftn-pay';
+import { Check, Clock, Loader2, Unlink } from "lucide-react";
+import Coins from "@/components/ui/cut-icons/coins";
+import Link2 from "@/components/ui/cut-icons/link";
+
+import Plus from "@/components/ui/cut-icons/add";
+
+
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { useAuth } from '@/contexts/AuthContext';
+import { MULTIPOST_QUERY_KEY, PlatformIcon } from '@/components/app/settings/platform-icon';
+import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS, SettingsRow } from '@/components/app/settings/SettingsRow';
+import {
+  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundlePriceUsd, creditsFor,
+} from '@/lib/social-pricing';
+import {
+  MULTIPOST_PLATFORMS, PLATFORM_NAMES, MultipostError, buyCredits, disconnectAccount, getMultipostStatus, startConnect,
+} from '@/lib/multipost';
+import { MULTIPOST_CHANNEL, MULTIPOST_POPUP_PARAM, openMultipostWindow, type MultipostPopupResult } from '@/lib/multipost-popup';
+import { useCrossPostStore } from '@/store/crossPostStore';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+
+/** Connections here are the same ones the profile's total reach counts. */
+function refreshReach(qc: QueryClient, wallet: string | null | undefined) {
+  syncSocialReach()
+    .then((accounts) => { if (wallet) qc.setQueryData(socialReachQueryKey(wallet), accounts); })
+    .catch(() => { /* the profile catches up when its cache expires */ });
+}
+
+/**
+ * Everything multi-posting needs: status, connecting, disconnecting and buying
+ * credits. Settings uses it as a page; the composer uses it `inPost`, where a
+ * platform sign-in runs in its own small window so the post never unloads, and
+ * an account connected from there is switched on for that post.
+ */
+export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {}) {
+  const { t } = useTranslation();
+  const { isAuthenticated, walletAddress } = useAuth();
+  const qc = useQueryClient();
+  const [buying, setBuying] = useState(false);
+  const [connecting, setConnecting] = useState<string | null>(null);
+  const knownIds = useRef<Set<string> | null>(null);
+  const watchTimer = useRef<number | null>(null);
+
+  const status = useQuery({
+    queryKey: MULTIPOST_QUERY_KEY,
+    queryFn: getMultipostStatus,
+    enabled: isAuthenticated,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    // Farcaster approval happens in another app, so keep checking while it's pending.
+    refetchInterval: (query) => (query.state.data?.accounts?.some((a) => a.pending) ? 5000 : false),
+  });
+  const refresh = useCallback(() => qc.invalidateQueries({ queryKey: MULTIPOST_QUERY_KEY }), [qc]);
+
+  useEffect(() => () => { if (watchTimer.current) window.clearInterval(watchTimer.current); }, []);
+
+  // The sign-in window reports back over a same-site channel, even when the
+  // platform's own pages cut the link to this window on the way.
+  useEffect(() => {
+    if (!inPost || typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(MULTIPOST_CHANNEL);
+    channel.onmessage = (event: MessageEvent<MultipostPopupResult>) => {
+      const { connected, platform: raw } = event.data ?? {};
+      const platform = PLATFORM_NAMES[connected || raw || ''] ?? connected ?? '';
+      if (connected) {
+        toast.success(t('multiPost.connectedToast', { platform }));
+        refreshReach(qc, walletAddress);
+      } else {
+        toast.error(t('multiPost.connectFailed', { platform }));
+      }
+      setConnecting(null);
+      refresh();
+    };
+    return () => channel.close();
+  }, [inPost, qc, refresh, t, walletAddress]);
+
+  // A newly connected account goes straight into this post.
+  const accounts = status.data?.accounts;
+  useEffect(() => {
+    if (!inPost || !knownIds.current || !accounts) return;
+    const fresh = accounts.filter((a) => !a.pending && !knownIds.current!.has(a.id)).map((a) => a.id);
+    if (!fresh.length) return;
+    knownIds.current = null;
+    const { selected, set } = useCrossPostStore.getState();
+    set([...selected, ...fresh.filter((id) => !selected.includes(id))]);
+  }, [inPost, accounts]);
+
+  const handleConnect = async (platform: string) => {
+    // Opened inside the tap so the browser allows it; the link arrives a moment later.
+    const popup = inPost && platform !== 'farcaster' ? openMultipostWindow() : null;
+    knownIds.current = new Set((status.data?.accounts ?? []).filter((a) => !a.pending).map((a) => a.id));
+    setConnecting(platform);
+    try {
+      const back = popup ? `&${MULTIPOST_POPUP_PARAM}=1` : '';
+      const redirect = `${window.location.origin}/app/settings?tab=multipost${back}`;
+      const url = await startConnect(platform, redirect);
+      if (!url) {
+        popup?.close();
+        refresh();
+        setConnecting(null);
+        return;
+      }
+      if (platform === 'farcaster') {
+        // Approval happens in the Farcaster app; stay here and watch for it.
+        window.open(url, '_blank', 'noopener');
+        refresh();
+        setConnecting(null);
+        return;
+      }
+      if (popup) {
+        popup.location.href = url;
+        if (watchTimer.current) window.clearInterval(watchTimer.current);
+        watchTimer.current = window.setInterval(() => {
+          if (!popup.closed) return;
+          window.clearInterval(watchTimer.current!);
+          watchTimer.current = null;
+          setConnecting(null);
+          refresh();
+        }, 800);
+        return;
+      }
+      window.location.href = url;
+    } catch (err) {
+      popup?.close();
+      // The provider's reason comes back in English ("X (Twitter) requires a
+      // payment method..."); show our own words in the reader's language.
+      console.warn('[multipost] connect failed', platform, err);
+      toast.error(err instanceof MultipostError && err.data?.code === 'MULTIPOST_PAYMENT_REQUIRED'
+        ? t('multiPost.purchaseRequired', { defaultValue: 'Buy Multi-Posting credits to connect your accounts.' })
+        : t('multiPost.connectFailed', { platform: PLATFORM_NAMES[platform] }));
+      setConnecting(null);
+    }
+  };
+
+  const handleDisconnect = async (accountId: string) => {
+    try {
+      await disconnectAccount(accountId);
+      toast.success(t('multiPost.disconnected'));
+      refresh();
+      refreshReach(qc, walletAddress);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleBuy = async (credits: number) => {
+    setBuying(true);
+    try {
+      await buyCredits(credits, walletAddress ?? null);
+      toast.success(t('multiPost.bought', { count: credits }));
+      refresh();
+    } catch (err) {
+      if (!toastTokensShort(err)) toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBuying(false);
+    }
+  };
+
+  return { isAuthenticated, status, buying, connecting, handleConnect, handleDisconnect, handleBuy };
+}
+
+export function MultiPostSettings() {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuth();
+  const qc = useQueryClient();
+  const [stopIndex, setStopIndex] = useState(2);
+  const { isAuthenticated, status, buying, connecting, handleConnect, handleDisconnect, handleBuy: buy } = useMultipostSetup();
+
+  // Back from a platform's sign-in page.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const connected = params.get('connected');
+    const error = params.get('error');
+    if (!connected && !error) return;
+    const platform = PLATFORM_NAMES[connected || params.get('platform') || ''] ?? connected ?? '';
+    if (connected) toast.success(t('multiPost.connectedToast', { platform }));
+    else toast.error(t('multiPost.connectFailed', { platform }));
+    [MULTIPOST_POPUP_PARAM, 'connected', 'error', 'error_message', 'platform', 'profileId', 'accountId', 'username', 'request_id', 'stage', 'is_user_fixable', 'error_reason']
+      .forEach((k) => params.delete(k));
+    const query = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+    qc.invalidateQueries({ queryKey: MULTIPOST_QUERY_KEY });
+    if (connected) refreshReach(qc, walletAddress);
+  }, [qc, t, walletAddress]);
+
+  if (!isAuthenticated) {
+    return <p className="text-sm text-zinc-400">{t('multiPost.signIn')}</p>;
+  }
+
+  const credits = BUNDLE_STOPS[stopIndex];
+  const total = bundlePriceUsd(credits);
+  const accounts = status.data?.accounts ?? [];
+  const connectedPlatforms = new Set(accounts.filter((a) => !a.pending).map((a) => a.platform));
+  const handleBuy = () => buy(credits);
+
+  return (
+    <div className="space-y-8" data-setting-anchor="multipost">
+      <h2 className="text-lg font-semibold text-white">{t('multiPost.title')}</h2>
+
+      <section>
+        <h3 className={SETTINGS_HEADING_CLASS}><Coins className="h-4 w-4" />{t('multiPost.creditsHeading')}</h3>
+        <SettingsRow
+          icon={<Coins />}
+          title={t('multiPost.credits', { count: status.data?.credits ?? 0 })}
+          description={
+            <>
+              {t('multiPost.creditRules', { x: creditsFor('twitter'), farcaster: creditsFor('farcaster'), other: DEFAULT_PLATFORM_CREDITS })}{' '}
+              {t('multiPost.payAsYouGoCredits', { price: CREDIT_PRICE_USD.toFixed(2) })}
+            </>
+          }
+        />
+        <div className="mt-4 border-t border-white/10 pt-4">
+          <div className="mb-3"><span className="text-sm font-medium text-white">{t('multiPost.addCredits')}</span></div>
+          <Slider
+            min={0}
+            max={BUNDLE_STOPS.length - 1}
+            step={1}
+            value={[stopIndex]}
+            onValueChange={([v]) => setStopIndex(v)}
+            aria-label={t('multiPost.addCredits')}
+            aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
+          />
+          <div className="mt-1 flex justify-between text-[11px] text-zinc-500">
+            {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}K` : s}</span>)}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-base font-semibold text-white">{t('multiPost.topUpCredits', { count: credits })}</div>
+              <div className="text-xs text-zinc-400">
+                {t('multiPost.total', { usd: total.toFixed(2) })} · {t('multiPost.perCredit', { price: CREDIT_PRICE_USD.toFixed(2) })}
+              </div>
+            </div>
+            <Button className={SETTINGS_CONTROL_CLASS} onClick={handleBuy} disabled={buying}>
+              {buying ? t('multiPost.buying') : t('multiPost.buy')}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3 className={SETTINGS_HEADING_CLASS}><Link2 className="h-4 w-4" />{t('multiPost.connectedHeading')}</h3>
+        {status.isLoading ? (
+          <PageRowsLoading rows={2} />
+        ) : status.isError ? (
+          <LoadFailed onRetry={status.refetch} />
+        ) : accounts.length === 0 ? (
+          <p className="text-sm text-zinc-500">{t('multiPost.noAccounts')}</p>
+        ) : (
+          <div className="space-y-4">
+            {accounts.map((account) => (
+              <SettingsRow
+                key={account.id}
+                icon={<PlatformIcon platform={account.platform} />}
+                title={PLATFORM_NAMES[account.platform] ?? account.platform}
+                description={
+                  account.pending
+                    ? t('multiPost.pendingApproval')
+                    : account.username ? `@${account.username.replace(/^@/, '')}` : undefined
+                }
+                action={
+                  <div className="flex gap-2">
+                    {account.pending && account.approvalUrl && (
+                      <Button className={SETTINGS_CONTROL_CLASS} onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}>
+                        <Clock className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.approve')}
+                      </Button>
+                    )}
+                    <Button className={SETTINGS_CONTROL_CLASS} onClick={() => handleDisconnect(account.id)}>
+                      <Unlink className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.disconnect')}
+                    </Button>
+                  </div>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h3 className={SETTINGS_HEADING_CLASS}><Plus className="h-4 w-4" />{t('multiPost.connectMore')}</h3>
+        {status.data?.hasPaidAccess === false && (
+          <p className="mb-3 text-sm text-zinc-400">
+            {t('multiPost.purchaseRequired', { defaultValue: 'Buy Multi-Posting credits to connect your accounts.' })}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {MULTIPOST_PLATFORMS.map((platform) => (
+            <button
+              key={platform}
+              type="button"
+              aria-label={connectedPlatforms.has(platform) ? undefined : `${t('multiPost.connect')} ${PLATFORM_NAMES[platform]}`}
+              onClick={() => handleConnect(platform)}
+              disabled={connecting !== null || status.data?.hasPaidAccess === false}
+              className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-left text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+            >
+              <span className="shrink-0"><PlatformIcon platform={platform} /></span>
+              <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
+              {connecting === platform ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : connectedPlatforms.has(platform) && <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-zinc-500">{t('multiPost.platformNotes')} {t('multiPost.farcasterNote')}</p>
+      </section>
+    </div>
+  );
+}
